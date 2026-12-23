@@ -19,7 +19,9 @@ struct AladdinPmu {
     unsigned int efuse0;         /* +0x808: efuse value (R) */
     unsigned int efuse1;         /* +0x80C: efuse value (R) */
     unsigned int reg_810;        /* +0x810 */
-    unsigned int pad6[17];       /* +0x814..0x857 */
+    unsigned int pad6[15];       /* +0x814..0x84F */
+    unsigned int reg_850;        /* +0x850 */
+    unsigned int reg_854;        /* +0x854 */
     unsigned int reg_858;        /* +0x858 */
 };
 
@@ -76,4 +78,14 @@ void pmu_set_804_bit8(void)
 void pmu_clear_804_bit8(void)
 {
     g_pmu.reg_804 &= ~0x100U;
+}
+
+void pmu_prepare_sleep_6320(void)
+{
+    g_pmu.reg_850 = 0xFFFFFFFFU;
+    g_pmu.reg_854 = 0xFFFFFFFFU;
+    g_pmu.reg_854 &= ~(1U << 27);
+    g_pmu.ctrl |= (1U << 10);
+    g_pmu.reg_850 = 0xFFFFFFFFU;
+    g_pmu.reg_854 = 0xFFFFFFFFU;
 }

@@ -2,6 +2,7 @@
 /* VIC interrupt controller helpers (0x00013308..0x00013424). */
 
 #define VIC_BASE       0xDC000000U
+#define VIC_INTSELECT  (*(volatile unsigned int *)(VIC_BASE + 0x0CU))
 #define VIC_INTENABLE  (*(volatile unsigned int *)(VIC_BASE + 0x10U))
 #define VIC_INTENCLEAR (*(volatile unsigned int *)(VIC_BASE + 0x14U))
 
@@ -10,6 +11,11 @@ extern const unsigned int *g_vic_irq_map;
 void vic_enable_irq(unsigned int idx)
 {
     VIC_INTENABLE = 1U << g_vic_irq_map[idx];
+}
+
+void vic_select_irq(unsigned int idx)
+{
+    VIC_INTSELECT &= ~(1U << g_vic_irq_map[idx]);
 }
 
 void vic_disable_irq(unsigned int idx)

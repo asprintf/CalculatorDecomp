@@ -15,6 +15,7 @@ addr	name	evidence
 0x00003E58	nand_geom_page_size	returns 1 << g_nand_geom.page_shift
 0x00003E70	nand_geom_get_10	returns g_nand_geom.field_10
 0x00003E80	nand_geom_page_align_down	addr & (~0U << g_nand_geom.page_shift)
+0x00003E98	nand_geom_align_down_block	addr & -(field_14 << page_shift)
 0x00003EE4	nand_geom_get_18	returns g_nand_geom.field_18
 0x00003EF4	nand_geom_get_flag24	returns g_nand_geom.flag_24
 0x00005634	nand_print_bad_blocks	xref '-- Bad Block list --' @ 0x2055c
@@ -31,15 +32,22 @@ addr	name	evidence
 0x00006190	pmu_get_810_bit0	Aladdin PMU: returns 0x90140810 & 1
 0x0000627C	pmu_set_804_bit8	Aladdin PMU: 0x90140804 |= 0x100
 0x00006294	pmu_clear_804_bit8	Aladdin PMU: 0x90140804 &= ~0x100
+0x00006320	pmu_prepare_sleep_6320	Aladdin PMU: clears 0x850/0x854, sets ctrl bit 10
+0x00006F64	set_var_a70c	sets g_var_a70c = val
 0x000075B8	TI_PMU_wakeupStatus	xref 'TI_PMU_wakeupStatus' & '../device/pmu/src/pmu.c'
 0x00007954	zero_pair_struct	zeros u32+4 and two u16s at +0,+2
 0x00007FBC	get_flag_a402a72c	returns *(u8*)0xA402A72C
 0x00008734	clear_stats_48_64	zeros p[12..16]
 0x0000883C	uart_tx_task	xref 'uart_tx' @ 0x2090d
+0x000088E8	uart_save_regs	saves UART regs[9..12] into ctx
 0x00008B64	serial_status_bit1	returns (s->regs[6] >> 1) & 1
 0x00008B78	serial_status_bit0	returns s->regs[6] & 1
 0x00008B88	serial_reg9_bit0	returns s->regs[9] & 1
+0x00008C54	uart_set_ctrl_bit4	updates UART reg[4] bit 4 from ctx
+0x00008C80	uart_set_ctrl_bits01	updates UART reg[4] bits 1:0 from ctx
 0x00009478	keypad_read_inv16	returns (~0x900D0024) & 0xffff
+0x0000A570	nu_llist_place	Nucleus PLUS circular doubly-linked list insert
+0x0000A618	nu_llist_remove	Nucleus PLUS circular doubly-linked list remove
 0x0000B870	reset_entry	vector table @ 0x20
 0x0000BB9C	fiq_entry	vector table @ 0x3c
 0x0000BF10	undef_entry	vector table @ 0x24
@@ -53,6 +61,10 @@ addr	name	evidence
 0x0000D7F4	boot_fastboot_resume	xref 'Fastboot resuming'
 0x0000D888	boot_sdram_memtest	xref 'SDRAM memory test:   '
 0x0000DA10	boot_check_nand	xref 'Checking for NAND: '
+0x0000DE48	get_var_cc5c_addr	returns &g_var_cc5c
+0x0000DE80	stub_zero_de80	returns 0
+0x0000DED0	stub_zero_ded0	returns 0
+0x0000DF6C	stub_zero_df6c	returns 0
 0x0000DF74	boot_stage_banner	xref 'Boot ROM Stage  '
 0x0000E09C	boot_xmodem_download	xref 'Begin XMODEM file transfer.'
 0x0000E2AC	keypad_is_key_pressed	g_keypad_state[row] & (1 << col)
@@ -64,8 +76,14 @@ addr	name	evidence
 0x0000F888	crc32_init	returns 0xffffffff
 0x0000F890	crc32_finish	returns ~crc
 0x0000FB50	boot_print_banner	xref 'Build: 2018/3/2, 14:16:20'
+0x000112A4	mmu_get_l1_entry	returns g_mmu_l1_table[va >> 20]
+0x0001156C	get_var_8ba8_addr	returns &g_var_8ba8
+0x00011694	set_var_8360	sets g_var_8360 = val
+0x000116B4	obj_get_name	returns name_ptr or inline name at +0x24
+0x000116D0	misc_cache_chip_id	caches 0x900A0000 id[23:0] and tag[31:24]
 0x000117D0	hex_nibble	nibble to uppercase ASCII hex
 0x00013308	vic_enable_irq	VIC_INTENABLE = 1 << g_vic_irq_map[idx]
+0x00013354	vic_select_irq	VIC_INTSELECT &= ~(1 << g_vic_irq_map[idx])
 0x0001337C	vic_disable_irq	VIC_INTENCLEAR = 1 << g_vic_irq_map[idx]
 0x000133E8	vic_get_irq_bit	returns g_vic_irq_map[idx]
 0x000133FC	vic_get_intenable	returns VIC_INTENABLE
@@ -79,12 +97,16 @@ addr	name	evidence
 0x00013704	isdigit	sub #48; cmp #9; movhi #0; movls #1
 0x00013718	isxdigit	calls isdigit + 'A'..'F' + 'a'..'f'
 0x00013754	toupper	sub #97; cmp #25; subls #32
+0x00015350	rand	LCG PRNG: seed=seed*11035+12345; (seed/32767)&0x7fff
+0x000153EC	srand	sets g_rand_seed
 0x00015494	memcpy_thunk	b 0x156fc
 0x00015498	memset	GCC 4.5.2 -O2 -funroll-loops --param max-unroll-times=2
 0x000155FC	strlen	10/10 exact match GCC 4.5.2
 0x00015624	strncpy	8 strb unroll-by-2 copy + zero-fill GCC 4.5.2
 0x000156FC	memcpy	word/block copy called via 0x15494
 0x000157D0	isspace	c == ' ' || (unsigned)(c - '\t') <= 4
+0x0001652C	get_var_8830_addr	returns &g_var_8830
+0x00016538	get_var_8878_addr	returns &g_var_8878
 0x0001695C	dma_hisr_init	xref 'DMA_HISR' @ 0x2223f
 0x00016D2C	nu_init_16d2c	Nucleus PLUS zero-init triple (fcb8,fcc4,fcc0)
 0x00016D58	nu_init_16d58	Nucleus PLUS zero-init triple (fd78,fd70,fd74)

@@ -73,6 +73,11 @@
    "status": "match",
    "score": 1.0
   },
+  "00003E98": {
+   "name": "nand_geom_align_down_block",
+   "status": "differs",
+   "score": 0.571
+  },
   "00003EE4": {
    "name": "nand_geom_get_18",
    "status": "match",
@@ -148,6 +153,16 @@
    "status": "match",
    "score": 1.0
   },
+  "00006320": {
+   "name": "pmu_prepare_sleep_6320",
+   "status": "match",
+   "score": 1.0
+  },
+  "00006F64": {
+   "name": "set_var_a70c",
+   "status": "match",
+   "score": 1.0
+  },
   "00007954": {
    "name": "zero_pair_struct",
    "status": "match",
@@ -160,6 +175,11 @@
   },
   "00008734": {
    "name": "clear_stats_48_64",
+   "status": "match",
+   "score": 1.0
+  },
+  "000088E8": {
+   "name": "uart_save_regs",
    "status": "match",
    "score": 1.0
   },
@@ -178,8 +198,48 @@
    "status": "match",
    "score": 1.0
   },
+  "00008C54": {
+   "name": "uart_set_ctrl_bit4",
+   "status": "differs",
+   "score": 0.952
+  },
+  "00008C80": {
+   "name": "uart_set_ctrl_bits01",
+   "status": "differs",
+   "score": 0.952
+  },
   "00009478": {
    "name": "keypad_read_inv16",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000A570": {
+   "name": "nu_llist_place",
+   "status": "differs",
+   "score": 0.429
+  },
+  "0000A618": {
+   "name": "nu_llist_remove",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000DE48": {
+   "name": "get_var_cc5c_addr",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000DE80": {
+   "name": "stub_zero_de80",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000DED0": {
+   "name": "stub_zero_ded0",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000DF6C": {
+   "name": "stub_zero_df6c",
    "status": "match",
    "score": 1.0
   },
@@ -203,6 +263,31 @@
    "status": "match",
    "score": 1.0
   },
+  "000112A4": {
+   "name": "mmu_get_l1_entry",
+   "status": "match",
+   "score": 1.0
+  },
+  "0001156C": {
+   "name": "get_var_8ba8_addr",
+   "status": "match",
+   "score": 1.0
+  },
+  "00011694": {
+   "name": "set_var_8360",
+   "status": "match",
+   "score": 1.0
+  },
+  "000116B4": {
+   "name": "obj_get_name",
+   "status": "match",
+   "score": 1.0
+  },
+  "000116D0": {
+   "name": "misc_cache_chip_id",
+   "status": "differs",
+   "score": 0.583
+  },
   "000117D0": {
    "name": "hex_nibble",
    "status": "match",
@@ -212,6 +297,11 @@
    "name": "vic_enable_irq",
    "status": "match",
    "score": 1.0
+  },
+  "00013354": {
+   "name": "vic_select_irq",
+   "status": "differs",
+   "score": 0.778
   },
   "0001337C": {
    "name": "vic_disable_irq",
@@ -273,6 +363,16 @@
    "status": "match",
    "score": 1.0
   },
+  "00015350": {
+   "name": "rand",
+   "status": "differs",
+   "score": 0.37
+  },
+  "000153EC": {
+   "name": "srand",
+   "status": "match",
+   "score": 1.0
+  },
   "00015498": {
    "name": "memset",
    "status": "differs",
@@ -290,6 +390,16 @@
   },
   "000157D0": {
    "name": "isspace",
+   "status": "match",
+   "score": 1.0
+  },
+  "0001652C": {
+   "name": "get_var_8830_addr",
+   "status": "match",
+   "score": 1.0
+  },
+  "00016538": {
+   "name": "get_var_8878_addr",
    "status": "match",
    "score": 1.0
   },
