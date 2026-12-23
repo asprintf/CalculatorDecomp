@@ -171,8 +171,8 @@ int nu_wrap_99fc(void *p)
 {
     int r = sub_000099FC(p);
     if (r == 0) return 0;
-    if (r == -50) return 1;
-    return -1;
+    if (r != -50) return -1;
+    return 1;
 }
 
 /* 0x0001A868 */

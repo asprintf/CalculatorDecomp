@@ -90,6 +90,8 @@ addr	name	evidence
 0x00006524	pmu_setup_8_3000	src/pmu_ext.c
 0x00006F48	pmu_get_table_6f48	src/pmu_ext.c
 0x00006F64	set_var_a70c	sets g_var_a70c = val
+0x00006F74	mmio_bic_locked	src/pmu_ext.c
+0x00006F9C	mmio_orr_locked	src/pmu_ext.c
 0x00007030	drv_get_handle_15	src/drv_clients.c
 0x0000709C	drv15_cmd_3f9	src/drv_clients.c
 0x000070C8	drv15_get_u32_3f8	src/drv_clients.c
@@ -364,6 +366,7 @@ addr	name	evidence
 0x000135A8	irq_table_set_handler	sets g_irq_table.handlers[idx]
 0x000135C0	irq_table_get_handler	gets handler or fallback default
 0x000135EC	__aeabi_uidiv	byte-matched Sourcery 2011.03 _udivsi3.o
+0x000136E0	__aeabi_uidivmod	byte-matched Sourcery 2011.03 _udivsi3.o
 0x00013704	isdigit	sub #48; cmp #9; movhi #0; movls #1
 0x00013718	isxdigit	calls isdigit + 'A'..'F' + 'a'..'f'
 0x00013754	toupper	sub #97; cmp #25; subls #32

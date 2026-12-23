@@ -1,7 +1,7 @@
+/* CFLAGS: -Os */
 /* Small thunks, lookup stubs, and empty hooks across the BootROM. */
 
 extern const unsigned int g_table_3a40[6];
-extern int sub_00011708(void);
 extern void sub_00003A58(void);
 extern void sub_00002B5C(void);
 extern void sub_00009AD0(void *p);
@@ -15,9 +15,9 @@ extern void sub_00013138(void);
 extern void sub_0000D438(void);
 extern void sub_0000D958(void);
 extern void sub_0000D4D8(void);
-extern void sub_000030AC(void);
-extern void sub_00003078(void);
-extern void sub_0000FD64(void);
+extern void drv23_get_u16_3ea(void);
+extern void drv23_get_u16_3eb(void);
+extern int sub_0000FD64(void);
 extern void sub_00013B50(int a, int b, int c, int d);
 extern void sub_000172D4(void);
 extern void *memset(void *dst, int c, unsigned int n);
@@ -27,24 +27,22 @@ extern void sub_000121CC(unsigned int tag, unsigned int arg);
 extern void sub_00012248(unsigned int tag, unsigned int arg);
 extern void sub_0000291C(int pin, int val);
 extern void sub_00007780(int code);
-extern int sub_0000DF6C(void);
-extern void sub_000135EC(void);
+extern int stub_zero_df6c(void);
+extern int is_model_cx2(void);
+extern void thunk_d438(void);
+extern int is_model_101(void);
+extern void call_8264_flag(void *arg);
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 extern unsigned int __aeabi_uidivmod(unsigned int n, unsigned int d);
-extern int sub_00011734(void);
-extern unsigned int sub_000096B4(void);
+extern unsigned int nu_elapsed_ticks(void);
 extern void sub_0000166C(int *a, int *b, unsigned char *c);
 extern unsigned int sub_0000F40C(int code);
-extern int sub_0000DE80(int id);
-extern void sub_00010F58(unsigned int a, unsigned int b);
-extern unsigned int sub_00008184(void);
-extern void sub_000081E0(unsigned char *out);
-extern void sub_0000F39C(void);
-extern void sub_0000D364(unsigned int a);
+extern int stub_zero_de80(int id);
+extern unsigned int call_8138_flag(void);
+extern void call_8194_flag(unsigned char *out);
 extern void sub_00008708(const char *fmt, ...);
 extern void sub_0000D9A0(int a, const char *s);
-extern int sub_00007180(void);
-extern void sub_000094D8(unsigned int ms);
+extern int drv15_get_u32_40a(void);
 extern void sub_0000DCCC(void);
 extern void sub_00013A30(void);
 extern void sub_00009E48(void *p);
@@ -60,7 +58,7 @@ extern const char g_boot_100_msg[];
 extern const char g_boot_f3a0_msg[];
 extern unsigned int g_var_ec00;
 extern int sub_0000DEDC(void);
-extern void sub_000116D0(void);
+extern void misc_cache_chip_id(void);
 extern unsigned int g_misc_id;
 extern void sub_00007018(void);
 extern void sub_00007020(void);
@@ -68,23 +66,22 @@ extern void sub_00007028(void);
 extern unsigned int g_var_a70c;
 extern void sub_00002A48(int pin, int val);
 extern unsigned char g_var_ec1c;
-extern void sub_000072DC(void);
+extern void drv15_cmd_404(void);
 extern void sub_000073C8(int v);
-extern unsigned int sub_00003E58(void);
+extern unsigned int nand_geom_page_size(void);
 extern unsigned int sub_00003EB8(void);
 extern unsigned int g_nand_map[];
 extern unsigned int g_nand_stats[];
-extern unsigned int sub_00012658(void);
-extern unsigned int sub_000125D8(void);
-extern unsigned int sub_000058D8(int idx);
-extern unsigned int sub_0000591C(int idx);
+extern unsigned int drv_get_total_size(void);
+extern unsigned int drv_get_info_18(void);
+extern unsigned int nand_stats_get(int idx);
 extern void sub_00005994(int a, int b);
 extern void sub_000059F4(int b);
-extern void sub_0000DE48(void);
+extern void get_var_cc5c_addr(void);
 extern void sub_000098B4_2(void);
 extern void sub_000099FC_2(void);
 extern void sub_00009AD0_2(void);
-extern unsigned int sub_0000D034(void);
+extern unsigned int rtos_get_clock(void);
 
 /* 0x00001B1C */
 void thunk_2b5c(void) { sub_00002B5C(); }
@@ -100,7 +97,7 @@ unsigned int get_table_3a40(unsigned int idx)
 /* 0x00003E34 */
 void model_init_3e34(void)
 {
-    if (sub_00011708())
+    if (is_model_cx2())
         sub_00003A58();
 }
 
@@ -110,7 +107,7 @@ void thunk_add16_9ad0(unsigned char *p) { sub_00009AD0(p + 16); }
 /* 0x00004620 */
 unsigned int nand_div_page_size(unsigned int n)
 {
-    return __aeabi_uidiv(n, sub_00003E58());
+    return __aeabi_uidiv(n, nand_geom_page_size());
 }
 
 /* 0x00004748 */
@@ -122,21 +119,20 @@ unsigned int nand_block_parity_4096(unsigned int n)
 /* 0x0000591C */
 unsigned int nand_map_scaled(int idx)
 {
-    return g_nand_map[idx] * sub_00012658();
+    return g_nand_map[idx] * drv_get_total_size();
 }
 
 /* 0x00005938 */
 void nand_stats_add_scaled(int map_idx, int stat_idx)
 {
-    unsigned int prev = sub_000058D8(stat_idx);
-    g_nand_stats[stat_idx] = sub_0000591C(map_idx) + prev;
+    g_nand_stats[stat_idx] = nand_stats_get(stat_idx) + nand_map_scaled(map_idx);
 }
 
 /* 0x00005968 */
 void nand_stats_update_13(void)
 {
     g_nand_stats[14] = g_nand_stats[13];
-    g_nand_stats[13] = sub_000125D8() * sub_00012658();
+    g_nand_stats[13] = drv_get_info_18() * drv_get_total_size();
 }
 
 /* 0x00005A2C */
@@ -152,7 +148,7 @@ unsigned int clock_calc_5e24(unsigned int cfg)
 {
     if (!(cfg & 1u))
         return 0;
-    return (cfg >> 24) * __aeabi_uidiv(0x016E3600u, (cfg >> 16) & 0x1Fu);
+    return (cfg >> 24) * __aeabi_uidiv(0x016E3600u, (cfg & 0x1F0000u) >> 16);
 }
 
 /* 0x000087D8 */
@@ -174,7 +170,7 @@ unsigned int timer2_read_inv16_thunk(void) { return timer2_read_inv16(); }
 void delay_ms_thunk(unsigned int ms) { sub_00009498(ms); }
 
 /* 0x0000D364 */
-void nop_d364(void) {}
+void nop_d364(unsigned int a) { (void)a; }
 
 /* 0x0000D3C4 */
 void thunk_13138_a(void) { sub_00013138(); }
@@ -186,7 +182,7 @@ void thunk_13138_b(void) { sub_00013138(); }
 void boot_d3d8(void)
 {
     sub_00013138();
-    sub_0000F39C();
+    thunk_d438();
 }
 
 /* 0x0000D990 */
@@ -229,19 +225,19 @@ void zero_160_set_88(unsigned int *p, unsigned int val)
 /* 0x0000F198 */
 int batt_is_low(void)
 {
-    return sub_0000DE80(3) <= 0xBB7;
+    return stub_zero_de80(3) <= 0xBB7;
 }
 
 /* 0x0000F1BC */
 int batt_is_ok(void)
 {
-    return sub_0000DE80(3) > 0xBB8;
+    return stub_zero_de80(3) > 0xBB8;
 }
 
 /* 0x0000F230 */
 int pmu_flag_7180_is_zero(void)
 {
-    return sub_00007180() == 0;
+    return drv15_get_u32_40a() == 0;
 }
 
 /* 0x0000F244 */
@@ -251,7 +247,7 @@ void wait_pmu_flag_7180(void)
     for (i = 0; i < 200; i++) {
         if (!pmu_flag_7180_is_zero())
             break;
-        sub_000094D8(10);
+        delay_ms_thunk(10);
     }
 }
 
@@ -262,14 +258,14 @@ void thunk_d438(void) { sub_0000D438(); }
 void boot_f3a0(unsigned int a, unsigned int b)
 {
     sub_00008708(g_boot_f3a0_msg, a);
-    sub_0000D364(b);
-    sub_0000F39C();
+    nop_d364(b);
+    thunk_d438();
 }
 
 /* 0x0000F3FC */
 unsigned char call_8184_u8(void)
 {
-    return (unsigned char)sub_00008184();
+    return (unsigned char)call_8138_flag();
 }
 
 /* 0x0000F410 */
@@ -285,7 +281,7 @@ unsigned int call_f40c_24(void) { return sub_0000F40C(24); }
 unsigned char call_81e0_u8(void)
 {
     unsigned char b;
-    sub_000081E0(&b);
+    call_8194_flag(&b);
     return b;
 }
 
@@ -295,9 +291,9 @@ void nop_f854(void) {}
 /* 0x0000F858 */
 void record_elapsed_f858(void)
 {
-    unsigned int t = sub_000096B4();
-    unsigned int *base = (unsigned int *)(sub_00011734() ? 0xA4012EB0u : 0xA403F600u);
-    base[0x64 / 4] = t;
+    unsigned int t = nu_elapsed_ticks();
+    unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    *(volatile unsigned int *)((unsigned char *)base + 0x64) = t;
 }
 
 /* 0x0000F8FC */
@@ -310,10 +306,10 @@ unsigned char call_166c_u8(void)
 }
 
 /* 0x0000FAD0 */
-void thunk_30ac(void) { sub_000030AC(); }
+void thunk_30ac(void) { drv23_get_u16_3ea(); }
 
 /* 0x0000FAD4 */
-void thunk_3078(void) { sub_00003078(); }
+void thunk_3078(void) { drv23_get_u16_3eb(); }
 
 /* 0x0000FAFC */
 unsigned char div10_u8(unsigned int x)
@@ -339,10 +335,8 @@ void thunk_fd64(void) { sub_0000FD64(); }
 /* 0x0000FDD0 */
 int call_fd64_if_5(void)
 {
-    if (sub_0000DF6C() == 5) {
-        sub_0000FD64();
-        return 1;
-    }
+    if (stub_zero_df6c() == 5)
+        return sub_0000FD64();
     return 0;
 }
 
@@ -374,21 +368,21 @@ void init_ec00_once(void)
 /* 0x00011708 */
 int is_model_cx2(void)
 {
-    sub_000116D0();
+    misc_cache_chip_id();
     return g_misc_id == 0x202u;
 }
 
 /* 0x00011734 */
 int is_model_101(void)
 {
-    sub_000116D0();
+    misc_cache_chip_id();
     return g_misc_id == 0x101u;
 }
 
 /* 0x00011760 */
 int is_model_10(void)
 {
-    sub_000116D0();
+    misc_cache_chip_id();
     return g_misc_id == 0x10u;
 }
 
@@ -445,7 +439,7 @@ void gpio_pin28_enable_if_flag(void)
 {
     gpio_pin28_set();
     if (g_var_ec1c)
-        sub_000072DC();
+        drv15_cmd_404();
 }
 
 /* 0x00012EB4 */
@@ -459,7 +453,10 @@ void gpio_pins_28_27_off(void)
 void gpio_set_ec1c_mode(int on)
 {
     gpio_pins_28_27_off();
-    g_var_ec1c = on ? 3 : 0;
+    if (on)
+        g_var_ec1c = 3;
+    else
+        g_var_ec1c = 0;
 }
 
 /* 0x00013094 */

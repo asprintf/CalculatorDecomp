@@ -72,16 +72,14 @@ unsigned int pmu_freq_to_code(unsigned int freq)
     if (freq > 0x13F7B1BFu) return 0x55u;
     if (freq > 0x0D1CEEFFu) return 0x44u;
     if (freq > 0x05F5E0FFu) return 0x33u;
-    if (freq > 0x02FAF07Fu) return 0x22u;
-    return 0x11u;
+    return freq > 0x02FAF07Fu ? 0x22u : 0x11u;
 }
 
 /* 0x000060EC: pack PLL table entry into control word. */
 unsigned int pmu_pack_pll_cfg(int idx)
 {
-    const struct PmuPllEntry *e = &g_pmu_pll_tbl[idx];
-    unsigned int v = (e->en & 1u) | (e->div << 24) | 0x20300u;
-    return v | ((e->flag & 1u) << 4);
+    const struct PmuPllEntry *e = (const struct PmuPllEntry *)((const unsigned char *)g_pmu_freq_tbl + 0x48) + idx;
+    return (e->en & 1u) | (e->div << 24) | 0x20300u | ((e->flag & 1u) << 4);
 }
 
 /* 0x000061A4: update PMU+0x800 bits by mode id. */
@@ -123,13 +121,18 @@ void pmu_set_830_834_field(int unused, int sel, const unsigned char *cfg)
     unsigned int b2 = cfg[2];
 
     (void)unused;
-    if (sel == 2) {
-        g_pmu[0x830 / 4] = (g_pmu[0x830 / 4] & ~0x0C000000u) | (b0 << 26);
-    } else if (sel == 16) {
-        unsigned int fld = b0 | ((b2 & 3u) << 2);
-        g_pmu[0x834 / 4] = (g_pmu[0x834 / 4] & ~0x000F0000u) | (fld << 16);
-    } else if (sel == 1) {
+    switch (sel) {
+    case 1:
         g_pmu[0x830 / 4] = (g_pmu[0x830 / 4] & ~0x03000000u) | (b0 << 24);
+        break;
+    case 2:
+        g_pmu[0x830 / 4] = (g_pmu[0x830 / 4] & ~0x0C000000u) | (b0 << 26);
+        break;
+    case 16:
+        g_pmu[0x834 / 4] = (g_pmu[0x834 / 4] & ~0x000F0000u) | ((b0 | ((b2 & 3u) << 2)) << 16);
+        break;
+    default:
+        break;
     }
 }
 
@@ -195,21 +198,23 @@ void pmu_set_818_bit4(int unused, int on)
 {
     (void)unused;
     if (on == 1)
-        mmio_bic_locked(&g_pmu[0x818 / 4], 0x10u);
+        mmio_bic_locked((volatile unsigned int *)0x90140818u, 0x10u);
     else
-        mmio_orr_locked(&g_pmu[0x818 / 4], 0x10u);
+        mmio_orr_locked((volatile unsigned int *)0x90140818u, 0x10u);
 }
 
 /* 0x000064FC */
 void pmu_setup_8_c00(void)
 {
-    mmio_bic_locked(&g_pmu[0x08 / 4], 0xC00u);
-    mmio_orr_locked(&g_pmu[0x08 / 4], 0x01000000u);
+    volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
+    mmio_bic_locked(reg, 0xC00u);
+    mmio_orr_locked(reg, 0x01000000u);
 }
 
 /* 0x00006524 */
 void pmu_setup_8_3000(void)
 {
-    mmio_bic_locked(&g_pmu[0x08 / 4], 0x3000u);
-    mmio_orr_locked(&g_pmu[0x08 / 4], 0x01000000u);
+    volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
+    mmio_bic_locked(reg, 0x3000u);
+    mmio_orr_locked(reg, 0x01000000u);
 }

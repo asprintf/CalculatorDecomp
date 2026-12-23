@@ -53,3 +53,34 @@ char *strncpy(char *dst, const char *src, unsigned int n)
         d[i] = '\0';
     return dst;
 }
+
+/* 0x000153FC: byte-wise memory comparison returning -1, 0, or 1. */
+int memcmp(const void *a, const void *b, unsigned int n)
+{
+    const unsigned char *p = (const unsigned char *)a;
+    const unsigned char *q = (const unsigned char *)b;
+    const unsigned char *end = p + n;
+
+    while (p < end) {
+        if (*p != *q)
+            return *p < *q ? -1 : 1;
+        p++;
+        q++;
+    }
+    return 0;
+}
+
+/* 0x000157E8: reverse buf[0..len-1] in place. */
+void reverse_bytes(unsigned char *buf, unsigned int len)
+{
+    unsigned char *lo = buf;
+    unsigned char *hi = buf + len;
+    unsigned int half = len >> 1;
+    unsigned int i;
+
+    for (i = 0; i < half; i++) {
+        unsigned char t = *lo;
+        *lo++ = *--hi;
+        *hi = t;
+    }
+}

@@ -1,3 +1,4 @@
+/* CFLAGS: -Os -fno-ivopts */
 /* Clean-room libc and utility leaf helpers reconstructed from disassembly. */
 
 /* 0x0000E24C: count set bits in a 32-bit integer. */
@@ -5,10 +6,10 @@ unsigned char popcount_u32(unsigned int x)
 {
     unsigned char count = 0;
 
-    while (x != 0) {
+    do {
         count += (unsigned char)(x & 1u);
         x >>= 1;
-    }
+    } while (x != 0);
     return count;
 }
 
@@ -60,11 +61,12 @@ const unsigned char *memchr_nz(const unsigned char *s, unsigned int max, unsigne
 int u32_to_hex_str(unsigned int val, char *out, unsigned int width)
 {
     unsigned char i = 0;
+    char *p = out + width;
 
-    out[width] = 0;
+    *p = 0;
     while (i < width) {
         unsigned int nib = val & 0xFu;
-        out[width - 1 - i] = (char)(nib <= 9u ? nib + '0' : nib + '7');
+        *--p = (char)(nib <= 9u ? nib + '0' : nib + '7');
         val >>= 4;
         i++;
     }
@@ -80,39 +82,15 @@ void zero_u32_array(unsigned int *dst, unsigned int n)
         dst[i] = 0;
 }
 
-/* 0x000153FC: byte-wise memory comparison returning -1, 0, or 1. */
-int memcmp(const void *a, const void *b, unsigned int n)
-{
-    const unsigned char *p = (const unsigned char *)a;
-    const unsigned char *q = (const unsigned char *)b;
-    unsigned int i;
-
-    for (i = 0; i < n; i++) {
-        if (p[i] != q[i])
-            return p[i] < q[i] ? -1 : 1;
-    }
-    return 0;
-}
-
-/* 0x000157E8: reverse buf[0..len-1] in place. */
-void reverse_bytes(unsigned char *buf, unsigned int len)
-{
-    unsigned int i;
-    unsigned int half = len >> 1;
-
-    for (i = 0; i < half; i++) {
-        unsigned char t = buf[i];
-        buf[i] = buf[len - 1 - i];
-        buf[len - 1 - i] = t;
-    }
-}
-
 /* 0x00015F80: copy NUL-terminated string from src to dst. */
 void strcpy_inline(char *dst, const char *src)
 {
     unsigned int i = 0;
+    char c;
 
     do {
-        dst[i] = src[i];
-    } while (src[i++] != 0);
+        c = src[i];
+        dst[i] = c;
+        i++;
+    } while (c != 0);
 }

@@ -2,7 +2,7 @@
 /* UART register save/control helpers (0x000088E8..0x00008CAC). */
 
 struct UartCtx {
-    volatile unsigned int *regs;  /* +0x00 */
+    volatile unsigned int * volatile regs;  /* +0x00 */
     unsigned int pad0[6];         /* +0x04..0x1B */
     unsigned int ctrl_bit4;       /* +0x1C */
     unsigned int ctrl_bits01;     /* +0x20 */

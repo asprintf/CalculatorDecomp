@@ -1,3 +1,4 @@
+/* CFLAGS: -Os */
 /* Hardware helpers: UART, Fastboot RAM cache, Keypad, SDRAM bus test, PL190 VIC save/restore. */
 
 extern unsigned int g_init_tbl_start;
@@ -15,7 +16,7 @@ extern int sub_00007F3C(void *p);
 extern void sub_00008138(unsigned char flag);
 extern void sub_00008194(unsigned char flag, void *p);
 extern void sub_00008264(unsigned char flag, void *p);
-extern void sub_000089BC(void *ctx, const void *buf, unsigned int len);
+extern void thunk_89bc(void *ctx, const void *buf, unsigned int len);
 extern void sub_00008A98(void *ctx);
 extern void sub_00009AD0(void *p);
 extern int sub_0000960C(int (*pred)(void *), void *arg, unsigned int timeout);
@@ -27,7 +28,7 @@ extern void sub_0000E2C8(unsigned int addr);
 extern void vic_disable_irq(int idx);
 extern void rtos_activate_hisr(void *hisr);
 extern unsigned char g_keypad_hisr[];
-extern int sub_00011734(void);
+extern int is_model_101(void);
 
 struct UartCtx {
     volatile unsigned int *regs;
@@ -81,14 +82,14 @@ int uart_not_has_44(unsigned char *ctx)
 /* 0x000087F0 */
 void uart_write_byte(void *ctx, unsigned char b)
 {
-    sub_000089BC(ctx, &b, 1);
+    thunk_89bc(ctx, &b, 1);
 }
 
 /* 0x0000880C */
 void uart_write_str(void *ctx, const char *s)
 {
     unsigned int len = strlen(s);
-    sub_000089BC(ctx, s, len);
+    thunk_89bc(ctx, s, len);
 }
 
 /* 0x00008B20 */
@@ -162,7 +163,7 @@ void call_8264_flag(void *p)
 /* 0x0000D4A8 */
 void boot_set_delay_d4a8(int val)
 {
-    unsigned short *base = (unsigned short *)(sub_00011734() ? 0xA4012EB0u : 0xA403F600u);
+    unsigned short *base = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[7] = (unsigned short)(val + 1000);
 }
 
