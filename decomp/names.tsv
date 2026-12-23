@@ -22,15 +22,15 @@ addr	name	evidence
 0x000058E8	nand_map_get	returns g_nand_map[idx] (0xA4027BA0)
 0x000058F8	nand_map_set	sets g_nand_map[idx] = val
 0x00005908	nand_stats_latch	copies g_nand_stats[14] to [13]
-0x00005F68	mmio_9014_check_bits_2_3	checks (0x90140858 & 0x0c) == 0x0c
-0x00005F88	mmio_9014_check_bits_4_5	checks (0x90140858 & 0x30) == 0x30
-0x00005FF4	mmio_9014_clear_0	writes ~0 to 0x90140800
-0x00006008	mmio_9014_get_810_bit8	returns (0x90140810 & 0x100) >> 8
-0x00006178	mmio_9014_inc_clamp_32	if (v <= 32) v++
-0x00006184	mmio_9014_dec_floor_3	if (v > 3) v--
-0x00006190	mmio_9014_get_810_bit0	returns 0x90140810 & 1
-0x0000627C	mmio_9014_set_804_bit8	0x90140804 |= 0x100
-0x00006294	mmio_9014_clear_804_bit8	0x90140804 &= ~0x100
+0x00005F68	pmu_check_bits_2_3	Aladdin PMU: checks (0x90140858 & 0x0c) == 0x0c
+0x00005F88	pmu_check_bits_4_5	Aladdin PMU: checks (0x90140858 & 0x30) == 0x30
+0x00005FF4	pmu_clear_wakeup	Aladdin PMU: writes ~0 to wakeup reason (0x90140000)
+0x00006008	pmu_get_810_bit8	Aladdin PMU: returns (0x90140810 & 0x100) >> 8
+0x00006178	pmu_inc_clamp_32	if (v <= 32) v++
+0x00006184	pmu_dec_floor_3	if (v > 3) v--
+0x00006190	pmu_get_810_bit0	Aladdin PMU: returns 0x90140810 & 1
+0x0000627C	pmu_set_804_bit8	Aladdin PMU: 0x90140804 |= 0x100
+0x00006294	pmu_clear_804_bit8	Aladdin PMU: 0x90140804 &= ~0x100
 0x000075B8	TI_PMU_wakeupStatus	xref 'TI_PMU_wakeupStatus' & '../device/pmu/src/pmu.c'
 0x00007954	zero_pair_struct	zeros u32+4 and two u16s at +0,+2
 0x00007FBC	get_flag_a402a72c	returns *(u8*)0xA402A72C

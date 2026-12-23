@@ -1,7 +1,7 @@
 addr	name
 0x900D0000	g_mmio_900d
 0x90120000	g_mmio_9012
-0x90140000	g_mmio_9014
+0x90140000	g_pmu
 0xA4027BA0	g_nand_map
 0xA4028394	g_vic_irq_map
 0xA4029400	g_auth

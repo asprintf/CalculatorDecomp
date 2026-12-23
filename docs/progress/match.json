@@ -104,47 +104,47 @@
    "score": 1.0
   },
   "00005F68": {
-   "name": "mmio_9014_check_bits_2_3",
+   "name": "pmu_check_bits_2_3",
    "status": "differs",
    "score": 0.571
   },
   "00005F88": {
-   "name": "mmio_9014_check_bits_4_5",
+   "name": "pmu_check_bits_4_5",
    "status": "differs",
    "score": 0.571
   },
   "00005FF4": {
-   "name": "mmio_9014_clear_0",
+   "name": "pmu_clear_wakeup",
    "status": "match",
    "score": 1.0
   },
   "00006008": {
-   "name": "mmio_9014_get_810_bit8",
+   "name": "pmu_get_810_bit8",
    "status": "match",
    "score": 1.0
   },
   "00006178": {
-   "name": "mmio_9014_inc_clamp_32",
+   "name": "pmu_inc_clamp_32",
    "status": "match",
    "score": 1.0
   },
   "00006184": {
-   "name": "mmio_9014_dec_floor_3",
+   "name": "pmu_dec_floor_3",
    "status": "match",
    "score": 1.0
   },
   "00006190": {
-   "name": "mmio_9014_get_810_bit0",
+   "name": "pmu_get_810_bit0",
    "status": "match",
    "score": 1.0
   },
   "0000627C": {
-   "name": "mmio_9014_set_804_bit8",
+   "name": "pmu_set_804_bit8",
    "status": "match",
    "score": 1.0
   },
   "00006294": {
-   "name": "mmio_9014_clear_804_bit8",
+   "name": "pmu_clear_804_bit8",
    "status": "match",
    "score": 1.0
   },

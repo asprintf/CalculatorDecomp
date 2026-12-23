@@ -215,11 +215,11 @@
 <rect class="f4 sep1" x="267.9" y="286.6" width="10.2" height="7.5"><title>00005A2C sub_00005A2C, 40 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="278.1" y="270.7" width="7.5" height="9.3"><title>00004748 sub_00004748, 36 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="285.6" y="270.7" width="5.8" height="9.3"><title>00004620 sub_00004620, 28 bytes, unidentified</title></rect>
-<rect class="f1 sep1" x="291.4" y="270.7" width="5.8" height="9.3"><title>00005F68 mmio_9014_check_bits_2_3, 28 bytes, tested</title></rect>
-<rect class="f1 sep1" x="278.1" y="280.0" width="7.1" height="7.6"><title>00005F88 mmio_9014_check_bits_4_5, 28 bytes, tested</title></rect>
+<rect class="f1 sep1" x="291.4" y="270.7" width="5.8" height="9.3"><title>00005F68 pmu_check_bits_2_3, 28 bytes, tested</title></rect>
+<rect class="f1 sep1" x="278.1" y="280.0" width="7.1" height="7.6"><title>00005F88 pmu_check_bits_4_5, 28 bytes, tested</title></rect>
 <rect class="f4 sep1" x="278.1" y="287.6" width="7.1" height="6.5"><title>0000591C sub_0000591C, 24 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="285.2" y="280.0" width="6.0" height="5.1"><title>00005908 nand_stats_latch, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f0 sep1" x="291.2" y="280.0" width="6.0" height="5.1"><title>00005FF4 mmio_9014_clear_0, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="291.2" y="280.0" width="6.0" height="5.1"><title>00005FF4 pmu_clear_wakeup, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="285.2" y="285.1" width="5.2" height="4.5"><title>000058D8 nand_stats_get, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="285.2" y="289.6" width="5.2" height="4.5"><title>000058E8 nand_map_get, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="290.4" y="285.1" width="3.4" height="6.7"><title>000058F8 nand_map_set, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -364,15 +364,15 @@
 <rect class="f4 sep1" x="440.0" y="158.9" width="6.2" height="7.5"><title>000074D8 sub_000074D8, 24 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="446.2" y="158.9" width="6.2" height="7.5"><title>00007524 sub_00007524, 24 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="427.6" y="166.4" width="6.8" height="6.8"><title>00007570 sub_00007570, 24 bytes, unidentified</title></rect>
-<rect class="f0 sep1" x="427.6" y="173.1" width="6.8" height="5.7"><title>00006008 mmio_9014_get_810_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f0 sep1" x="427.6" y="178.8" width="6.8" height="5.7"><title>0000627C mmio_9014_set_804_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f0 sep1" x="434.4" y="166.4" width="6.0" height="6.5"><title>00006294 mmio_9014_clear_804_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="427.6" y="173.1" width="6.8" height="5.7"><title>00006008 pmu_get_810_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="427.6" y="178.8" width="6.8" height="5.7"><title>0000627C pmu_set_804_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="434.4" y="166.4" width="6.0" height="6.5"><title>00006294 pmu_clear_804_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f4 sep1" x="440.4" y="166.4" width="6.0" height="6.5"><title>00006F48 sub_00006F48, 20 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="446.4" y="166.4" width="6.0" height="6.5"><title>000072C8 sub_000072C8, 20 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="434.4" y="172.8" width="6.0" height="6.5"><title>00007954 zero_pair_struct, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f0 sep1" x="434.4" y="179.3" width="6.0" height="5.2"><title>00006190 mmio_9014_get_810_bit0, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f0 sep1" x="440.4" y="172.8" width="4.0" height="5.8"><title>00006178 mmio_9014_inc_clamp_32, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f0 sep1" x="440.4" y="178.6" width="4.0" height="5.8"><title>00006184 mmio_9014_dec_floor_3, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="434.4" y="179.3" width="6.0" height="5.2"><title>00006190 pmu_get_810_bit0, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="440.4" y="172.8" width="4.0" height="5.8"><title>00006178 pmu_inc_clamp_32, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="440.4" y="178.6" width="4.0" height="5.8"><title>00006184 pmu_dec_floor_3, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f4 sep1" x="444.4" y="172.8" width="4.0" height="5.8"><title>00006F64 sub_00006F64, 12 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="448.4" y="172.8" width="4.0" height="5.8"><title>00007FBC get_flag_a402a72c, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f4 sep1" x="444.4" y="178.6" width="2.7" height="2.9"><title>00006FC4 sub_00006FC4, 4 bytes, unidentified</title></rect>

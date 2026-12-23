@@ -17,7 +17,7 @@ Identified and verified byte-for-byte:
   ```
 - **Per-component optimization levels observed:**
   - Nucleus PLUS v1.15 (`0x16D2C`–`0x18404`), `libc` (`0x15498`–`0x156F8`), `ctype` (`0x13704`–`0x13760`, `0x157D0`): `-O2 -funroll-loops --param max-unroll-times=2`
-  - Driver modules (`nand_geom.c`, `vic.c`, `mmio_9014.c`, `misc_leaf.c`): `-Os`
+  - Driver modules (`nand_geom.c`, `vic.c`, `pmu.c`, `misc_leaf.c`): `-Os`
 - **Multilib:** default ARMv4T `libgcc.a` (no `CLZ` instructions anywhere in the ROM)
 
 ### `libgcc.a` Byte-for-Byte Verification (3,252 / 3,252 non-relocated bytes)
@@ -60,3 +60,13 @@ Identified and verified byte-for-byte:
 - `0x171F0`: Nucleus PLUS v1.15 banner xref
 - `0x19304`–`0x19C50+`: ASN.1 / bignum (`src/ncs_asn1_lib.c`, `src/ncs_a_int.c`)
 - `0x1F0A0`–`0x1FC3F`: `libgcc` (`_divsi3.o`, `_arm_addsubdf3.o`, `_arm_muldivdf3.o`, `_arm_cmpdf2.o`, `_arm_fixdfsi.o`)
+
+## Hardware Map Notes (Aladdin PMU @ `0x90140000`)
+- `0x90140000`: wakeup reason (cleared by writing `0xFFFFFFFF`)
+- `0x90140020`: control register (bit 1 = sleep & reset to `0x0`)
+- `0x90140030`: clocks / triggers interrupt
+- `0x90140050`: disable bus access to peripherals (`bit 0` misc `0x900A0000`, `bit 9` 3DES `0xC8010000`, `bit 10` SHA-256 `0xCC000000`, `bit 11` timer `0x900C0000`, `bit 13` watchdog? `0x90060000`, `bit 26` I2C? `0x90050000`)
+- `0x90140060`: secondary disable register?
+- `0x901400C4`: unknown (write)
+- `0x90140800`–`0x90140804`: unknown (R/W)
+- `0x90140808`–`0x9014080C`: efuse values (R)
