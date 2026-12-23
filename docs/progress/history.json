@@ -1,20 +1,20 @@
 [
  {
   "day": "2026-12-23",
-  "sha": "e743e98441",
+  "sha": "8119496f63",
   "tested": 316,
-  "reconstructed": 114,
+  "reconstructed": 186,
   "named": 22,
-  "unidentified": 516,
+  "unidentified": 444,
   "total": 968,
   "bytes": {
    "tested": 14852,
-   "reconstructed": 4996,
+   "reconstructed": 7836,
    "named": 2952,
-   "unidentified": 90932,
+   "unidentified": 88092,
    "total": 113732,
-   "matched": 13228
+   "matched": 14560
   },
-  "matched": 305
+  "matched": 340
  }
 ]

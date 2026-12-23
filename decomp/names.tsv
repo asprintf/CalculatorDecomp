@@ -26,7 +26,7 @@ addr	name	evidence
 0x00001B1C	thunk_2b5c	src/misc_leaf3.c
 0x0000266C	drv_get_handle_18	src/drv_clients.c
 0x000026A0	drv_ioctl_18	src/drv_clients.c
-0x000026CC	drv18_cmd_3f6	src/drv_clients2.c
+0x000026C8	drv18_cmd_3f6	src/drv_clients2.c
 0x00002A94	drv18_cmd_3e9	src/misc_leaf5.c
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
 0x00002D7C	hisr_2d7c_trigger	src/misc_leaf4.c

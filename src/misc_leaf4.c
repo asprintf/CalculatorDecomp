@@ -42,7 +42,7 @@ extern int sub_0000992C(void *obj, const void *name, unsigned int a, unsigned in
 extern void sub_00009E48(void *p);
 extern int sub_0000DD50(void *p);
 extern void sub_0000E8BC(unsigned int a, unsigned int b, unsigned int c);
-extern void sub_0000EF94(void *obj);
+extern void sub_0000EF94(void *obj, unsigned int val);
 extern unsigned int sub_0001007C(const void *p);
 extern void sub_00011E90(unsigned int a, unsigned int b);
 extern void sub_00012004(unsigned int a, unsigned int b, unsigned int c);
@@ -257,10 +257,11 @@ void nand_print_info_eba8(void)
 /* 0x0000F0F0: push byte into bit accumulator struct and flush via 0xEF94. */
 void bit_acc_push_f0f0(unsigned char *ctx, unsigned int byte)
 {
+    unsigned int val = (*(unsigned int *)(ctx + 0x9C) << 8) + byte;
     *(unsigned int *)(ctx + 4) += 1u;
     *(unsigned short *)(ctx + 0x9A) = (unsigned short)(*(unsigned short *)(ctx + 0x9A) + 8u);
-    *(unsigned int *)(ctx + 0x9C) = (*(unsigned int *)(ctx + 0x9C) << 8) + byte;
-    sub_0000EF94(ctx);
+    *(unsigned int *)(ctx + 0x9C) = val;
+    sub_0000EF94(ctx, val);
 }
 
 /* 0x0000FAD8: pack two nibble readings from 0xFAD0 and 0xFAD4. */

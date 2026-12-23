@@ -121,7 +121,7 @@ int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj)
     return sub_00010250(r, (unsigned int *)(obj + 0x44)) != 0;
 }
 
-/* 0x00010F1C: convert ASCII hex char to nibble (0..15), returning uppercased char if invalid. */
+/* 0x00010F1C: convert ASCII hex char to nibble (0..15), returning 0 if invalid. */
 unsigned char hex_char_to_nibble(int c)
 {
     unsigned char u = (unsigned char)toupper(c);
@@ -129,7 +129,7 @@ unsigned char hex_char_to_nibble(int c)
         return (unsigned char)(u - '0');
     if (isxdigit(u))
         return (unsigned char)(u - '7');
-    return u;
+    return 0;
 }
 
 /* 0x00010F98: fill 4KB-page-count array slice at dst[pages*idx..] with val. */
