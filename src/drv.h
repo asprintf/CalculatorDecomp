@@ -9,7 +9,10 @@ struct DrvReq {
     int status;
     unsigned int arg0;
     unsigned int arg1;
-    unsigned int pad[5];
+    unsigned int field_14;
+    unsigned int arg2;
+    unsigned int arg3;
+    unsigned int pad[2];
 };
 
 struct DrvObj {
@@ -74,10 +77,13 @@ int drv_ioctl_22(struct DrvReq *req);
 void *drv_get_handle_24(void);
 void *drv_get_handle_15(void);
 unsigned int drv15_get_u32_40a(void);
+void drv15_cmd_40d(void);
 void drv15_cmd_404(void);
 void *drv_get_handle_25(void);
 int drv_ioctl_25(struct DrvReq *req);
 void *drv_get_handle_8(void);
+unsigned int drv8_cmd_3ef(unsigned int a, unsigned int b);
+int drv8_cmd_3ed(unsigned int a, unsigned int b);
 unsigned int drv_get_info_28(void);
 unsigned int drv_get_info_18(void);
 unsigned int drv_get_info_14(void);

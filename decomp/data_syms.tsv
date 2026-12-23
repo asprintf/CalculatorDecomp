@@ -24,6 +24,7 @@ addr	name
 0xA402848C	g_rand_seed
 0xA4028830	g_var_8830
 0xA4028878	g_var_8878
+0xA40289F4	g_var_89f4
 0xA4028B9C	g_init_array_start
 0xA4028BA8	g_init_array_end
 0xA4028BA8	g_init_tbl_start
@@ -33,6 +34,7 @@ addr	name
 0xA4029418	g_drv_h_14
 0xA402941C	g_drv_h_17
 0xA4029434	g_drv_h_18
+0xA4029570	g_hisr_9570
 0xA402A5C8	g_drv_h_23
 0xA402A620	g_drv_h_22
 0xA402A624	g_nand_geom
@@ -50,17 +52,20 @@ addr	name
 0xA402CC5C	g_var_cc5c
 0xA402CC60	g_keypad_state
 0xA402CC80	g_keypad_hisr
+0xA402DC00	g_var_dc00
 0xA402EC00	g_var_ec00
 0xA402EC04	g_misc_id
 0xA402EC10	g_drv_h_8
 0xA402EC18	g_drv_h_16
 0xA402EC1C	g_var_ec1c
+0xA402EC58	g_var_ec58
 0xA402EC5C	g_vic_save_34
 0xA402EC60	g_vic_save_100
 0xA402ECA0	g_vic_save_200
 0xA402ECE0	g_irq_table
 0xA402EE4C	g_nu_ee4c
 0xA402EE84	g_dma_hisr_obj
+0xA402F6E4	g_ncs_locks
 0xA402F70C	g_nu_f70c
 0xA402F710	g_nu_f710
 0xA402F714	g_nu_f714
@@ -92,6 +97,7 @@ addr	name
 0xA402FDB8	g_nu_fdb8
 0xA402FDBC	g_nu_fdbc
 0xA402FDC4	g_nu_fdc4
+0xA402FE40	g_ncs_fe40
 0xA402FE44	g_ncs_fe44
 0xA4034000	g_mmu_l1_table
 0xDC000000	g_vic

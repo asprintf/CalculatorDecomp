@@ -1,0 +1,256 @@
+/* CFLAGS: -Os */
+/* Additional small leaf helpers: DMA HISR/IRQ, ASN.1, NCS locks, driver helpers. */
+
+#include "drv.h"
+#include "libc.h"
+#include "nucleus/nucleus.h"
+
+extern void *g_ncs_locks[10];
+extern unsigned int g_ncs_fe40;
+
+extern unsigned int vic_get_irq_bit(unsigned int idx);
+extern void vic_enable_irq(unsigned int idx);
+extern unsigned int drv_align_down_12540(unsigned int addr);
+extern unsigned int drv_align_down_12564(unsigned int addr);
+extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
+extern unsigned int div_ceil_4k(unsigned int n);
+extern unsigned int nand_geom_page_size(void);
+extern void keypad_wait_ready(void);
+extern unsigned char keypad_total_pressed(void);
+extern void sub_00004A6C(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e);
+extern unsigned int sub_0000A360(unsigned int a, unsigned int *out, unsigned int n, unsigned int z);
+extern void sub_0000A840(unsigned int bit, unsigned int flag, unsigned int *out);
+extern void sub_0000AF04(unsigned int ms);
+extern void sub_0000B478(void *hisr);
+extern int sub_0000F43C(unsigned char *out, unsigned int flag);
+extern int sub_00010178(const void *a, const void *b, unsigned int tag);
+extern int sub_00010250(int r, unsigned int *out);
+extern int sub_000134BC(void);
+extern void sub_00016864(unsigned char ch);
+extern void *sub_0001A890(unsigned int kind);
+extern void sub_0001FC40(void);
+extern void sub_0001FC68(void);
+extern void sub_000124D0(void);
+extern int sub_0001A848(void *p, int val);
+extern int sub_0001A834(void *p);
+
+/* 0x00002A94: drv18 ioctl 0x3E9 with non-NULL ptr check. */
+int drv18_cmd_3e9(unsigned int a, void *ptr)
+{
+    struct DrvReq req;
+    if (!ptr)
+        return -15;
+    req.cmd = 0x3E9u;
+    req.flags = 0;
+    req.arg0 = a;
+    req.arg1 = (unsigned int)ptr;
+    return drv_ioctl_18(&req);
+}
+
+/* 0x00004B3C: call 0x4A6C with c offset by page_size. */
+void nand_call_4a6c_page_off(unsigned int a, unsigned int b, unsigned int c, unsigned int d, unsigned int e)
+{
+    unsigned short c2 = (unsigned short)(c + nand_geom_page_size());
+    sub_00004A6C(a, b, c2, d, e);
+}
+
+/* 0x00005CF4: drv24 ioctl 0x3ED with arg0/arg3. */
+void drv24_cmd_3ed(unsigned int a, unsigned int b)
+{
+    void *h = drv_get_handle_24();
+    if (h) {
+        struct DrvReq req;
+        req.cmd = 0x3EDu;
+        req.arg0 = a;
+        req.arg3 = b;
+        drv_ioctl(h, &req);
+    }
+}
+
+/* 0x0000654C: PMU mode dispatch. */
+void pmu_mode_654c(unsigned char *obj, unsigned char mode)
+{
+    if (mode == 12) {
+        sub_0001FC40();
+    } else if (mode > 12) {
+        if (mode == 13)
+            sub_0001FC68();
+    } else if (mode <= 8) {
+        obj[0x55] = mode;
+        sub_0000AF04(10);
+    }
+}
+
+/* 0x0000D518: wait until <= 4 keys pressed (up to 20 x 10 ms). */
+void keypad_wait_release(void)
+{
+    unsigned int i = 0;
+
+    keypad_wait_ready();
+    while (keypad_total_pressed() > 4u) {
+        if (i == 20u)
+            break;
+        i++;
+        sub_0000AF04(10);
+        keypad_wait_ready();
+    }
+}
+
+/* 0x0000F510: poll 0xF43C up to 5120 times until it returns 0. */
+unsigned int poll_f43c_5120(void)
+{
+    unsigned char b;
+    unsigned short i = 0;
+
+    while (i < 5120u) {
+        if (sub_0000F43C(&b, 0) == 0)
+            break;
+        i++;
+    }
+    return i;
+}
+
+/* 0x00010300: match ASN.1 tag 0x80A0 and decode into obj+0x44. */
+int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj)
+{
+    int r = sub_00010178(a, b, 0x80A0u);
+    if (!r) {
+        *(unsigned int *)(obj + 0x44) = 0xFFFFFFFFu;
+        return 1;
+    }
+    return sub_00010250(r, (unsigned int *)(obj + 0x44)) != 0;
+}
+
+/* 0x00010F1C: convert ASCII hex char to nibble (0..15), returning uppercased char if invalid. */
+unsigned char hex_char_to_nibble(int c)
+{
+    unsigned char u = (unsigned char)toupper(c);
+    if (isdigit(u))
+        return (unsigned char)(u - '0');
+    if (isxdigit(u))
+        return (unsigned char)(u - '7');
+    return u;
+}
+
+/* 0x00010F98: fill 4KB-page-count array slice at dst[pages*idx..] with val. */
+void fill_64k_pages(unsigned int *dst, unsigned int idx, unsigned int val)
+{
+    unsigned int pages = div_ceil_4k(0x10000u);
+    unsigned int *p = dst + pages * idx;
+    while (pages != 0) {
+        *p++ = val;
+        pages--;
+    }
+}
+
+/* 0x00012208: drv8 ioctl 0x3EE with 3-word stack arg. */
+int drv8_cmd_3ee(unsigned int a, unsigned int b, unsigned int c)
+{
+    struct DrvReq req;
+    unsigned int args[3];
+    args[0] = a;
+    args[1] = b;
+    args[2] = c;
+    req.cmd = 0x3EEu;
+    req.arg1 = (unsigned int)args;
+    drv_ioctl(drv_get_handle_8(), &req);
+    return req.status;
+}
+
+/* 0x00012670: count shift-sized units from aligned addr to next block boundary. */
+unsigned int drv_span_units(unsigned int addr)
+{
+    unsigned int base, end;
+    sub_000124D0();
+    base = drv_align_down_12540(addr);
+    end = drv_align_down_12564(base + drv_get_total_size());
+    return __aeabi_uidiv(end - base, drv_get_shift_size());
+}
+
+/* 0x00013540: compute offset using 0x134BC or fallback total_size + arg. */
+unsigned int drv_calc_offset_13540(unsigned int arg)
+{
+    int r = sub_000134BC();
+    if (r == -1)
+        return (drv_get_total_size() + arg) - drv_get_shift_size();
+    return (unsigned int)r - drv_get_shift_size();
+}
+
+/* 0x00016924: DMA HISR init — disable DMA INT, create HISR, register IRQ 3. */
+void dma_hisr_create(void)
+{
+    volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
+    unsigned int dummy;
+    dma[0x24 / 4] &= ~1u;
+    sub_0000B478(g_dma_hisr_obj);
+    sub_0000A840(vic_get_irq_bit(3u), 0, &dummy);
+}
+
+/* 0x000169E4: DMA IRQ dispatch — handle active channels 0..5, re-enable IRQ 3. */
+void dma_irq_dispatch(void)
+{
+    volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
+    unsigned int status = dma[0];
+    unsigned int ch;
+
+    for (ch = 0; ch < 6u; ch++) {
+        if (status & (1u << ch))
+            sub_00016864((unsigned char)ch);
+    }
+    vic_enable_irq(3u);
+}
+
+/* 0x00017AF0: allocate/query word via 0xA360, setting g_ncs_fe44 on failure. */
+unsigned int nu_alloc_17af0(unsigned int size)
+{
+    unsigned int out;
+    if (sub_0000A360(g_ncs_fe40, &out, size, 0) != 0) {
+        g_ncs_fe44 = 1u;
+        out = 0;
+    }
+    return out;
+}
+
+/* 0x0001A128: get bit n from bitstring (returns 0 if out of range). */
+int asn1_get_bit_1a128(unsigned int **bs, int bit)
+{
+    int word_idx;
+    if (bit < 0)
+        return 0;
+    word_idx = bit >> 5;
+    if ((int)bs[1] <= word_idx)
+        return 0;
+    return (int)((bs[0][word_idx] >> (bit & 31)) & 1u);
+}
+
+/* 0x0001A740: lazily allocate 10 lock handles in g_ncs_locks. */
+void ncs_init_locks(void)
+{
+    int i;
+    for (i = 0; i < 10; i++) {
+        if (!g_ncs_locks[i])
+            g_ncs_locks[i] = sub_0001A890(1u);
+    }
+}
+
+/* 0x0001A778: lock/unlock NCS mutex slot type (mode & 1 locks, else unlocks). */
+void ncs_lock(int mode, int type)
+{
+    if (!g_ncs_locks[type])
+        ncs_init_locks();
+    if (mode & 1)
+        nu_wrap_99fc(g_ncs_locks[type]);
+    else
+        nu_wrap_98b4(g_ncs_locks[type]);
+}
+
+/* 0x0001A7C4: locked integer increment via ncs_lock callback. */
+int ncs_add_lock(int *ptr, int delta, int type)
+{
+    int ret;
+    ncs_lock(9, type);
+    *ptr += delta;
+    ret = *ptr;
+    ncs_lock(10, type);
+    return ret;
+}

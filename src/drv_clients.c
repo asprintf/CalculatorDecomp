@@ -7,9 +7,9 @@ extern unsigned int g_var_a70c;
 
 extern void sub_00011CB0(struct DrvReq *req, int flag);
 extern void sub_000124D0(void);
-extern unsigned int sub_00007018(void);
-extern unsigned int sub_00007020(void);
-extern unsigned int sub_00007028(void);
+extern unsigned int clk_get_3(void);
+extern unsigned int clk_get_2(void);
+extern unsigned int clk_get_1(void);
 
 /* 0x0000131C */
 void *drv_get_handle_14(void)
@@ -343,7 +343,7 @@ unsigned int drv15_get_u32_3fc(void)
 unsigned int drv15_get_3fc_dispatch(void)
 {
     if (g_var_a70c)
-        return sub_00007018();
+        return clk_get_3();
     return drv15_get_u32_3fc();
 }
 
@@ -360,7 +360,7 @@ unsigned int drv15_get_u32_3fb(void)
 unsigned int drv15_get_3fb_dispatch(void)
 {
     if (g_var_a70c)
-        return sub_00007020();
+        return clk_get_2();
     return drv15_get_u32_3fb();
 }
 
@@ -377,7 +377,7 @@ unsigned int drv15_get_u32_3fa(void)
 unsigned int drv15_get_3fa_dispatch(void)
 {
     if (g_var_a70c)
-        return sub_00007028();
+        return clk_get_1();
     return drv15_get_u32_3fa();
 }
 

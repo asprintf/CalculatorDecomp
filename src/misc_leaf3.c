@@ -393,10 +393,10 @@ void call_82c4_if_8360(void *arg)
 }
 
 /* 0x000126D0 */
-void warn_121cc(unsigned int arg) { sub_000121CC(0x20524157u, arg); }
+void warn_121cc(unsigned int arg) { drv8_cmd_3ef(0x20524157u, arg); }
 
 /* 0x000126F4 */
-void warn_12248(unsigned int arg) { sub_00012248(0x20524157u, arg); }
+void warn_12248(unsigned int arg) { drv8_cmd_3ed(0x20524157u, arg); }
 
 /* 0x000129B4 */
 struct DrvObj *call_11578_20(unsigned int arg) { return drv_open(20, arg); }
