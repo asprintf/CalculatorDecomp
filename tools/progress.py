@@ -30,7 +30,7 @@ class WorkTree:
     def list(self, prefix, suffix):
         d = self.root / prefix
         if not d.is_dir(): return []
-        return sorted(str(p.relative_to(self.root)) for p in d.glob("*" + suffix))
+        return sorted(str(p.relative_to(self.root)) for p in d.rglob("*" + suffix))
 
 class GitRef:
     def __init__(self, ref, root=ROOT): self.ref, self.root = ref, root
@@ -39,7 +39,7 @@ class GitRef:
     def text(self, path):
         r = self._git("show", "%s:%s" % (self.ref, path)); return r.stdout if r.returncode == 0 else ""
     def list(self, prefix, suffix):
-        r = self._git("ls-tree", "--name-only", self.ref, prefix + "/")
+        r = self._git("ls-tree", "-r", "--name-only", self.ref, prefix + "/")
         return sorted(l for l in r.stdout.splitlines() if l.endswith(suffix))
 
 DEF = re.compile(r"^[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)

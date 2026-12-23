@@ -196,7 +196,7 @@ def main(argv=None):
         print("match_c: GCC 4.5.2 not found (set GCC452_BIN or unpack to /tmp/cs452): skipped")
         return 0
     rom = Rom(Path(a.rom).read_bytes())
-    c_files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").glob("*.c"))
+    c_files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.c"))
     if a.names:
         c_files = [f for f in c_files if any(n in a.names for n, _ in c_functions(ROOT / f))]
     results = {}

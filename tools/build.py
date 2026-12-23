@@ -63,7 +63,7 @@ def compile_c(tc_bin, out_dir, c_files=None):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     if c_files is None:
-        c_files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").glob("*.c"))
+        c_files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.c"))
     objs = {}
     for rel in c_files:
         src = ROOT / rel

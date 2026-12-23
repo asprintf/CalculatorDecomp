@@ -214,12 +214,17 @@
    "score": 1.0
   },
   "0000A570": {
-   "name": "nu_llist_place",
+   "name": "CSC_Place_On_List",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000A5A0": {
+   "name": "CSC_Priority_Place_On_List",
    "status": "differs",
-   "score": 0.429
+   "score": 0.881
   },
   "0000A618": {
-   "name": "nu_llist_remove",
+   "name": "CSC_Remove_From_List",
    "status": "match",
    "score": 1.0
   },

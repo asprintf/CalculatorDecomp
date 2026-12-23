@@ -1,5 +1,14 @@
 addr	name	evidence
 0x00000040	irq_entry	vector table @ 0x38
+0x0000004C	irq_default_handler	src/vectors.S: acks PMU+0x24 and VIC EOI
+0x000007D4	cp15_nop_7d4	src/cp15.S: bx lr stub
+0x000007D8	cp15_clean_inv_dcache_icache	src/cp15.S: clean+inv D-cache, drain WB, inv I-cache
+0x000007F4	cp15_get_ctrl	src/cp15.S: mrc p15 c1 control reg
+0x000007FC	cp15_orr_ctrl	src/cp15.S: orr bits into p15 c1 control reg
+0x0000080C	cp15_get_c15	src/cp15.S: mrc p15 c15 aux reg
+0x00000814	cp15_orr_c15	src/cp15.S: orr bits into p15 c15 aux reg
+0x00000824	NU_SUPERVISOR_MODE	src/cp15.S: switch CPSR mode to SVC (0x13)
+0x00000838	stub_neg1_838	src/cp15.S: returns -1
 0x00001000	auth_set_prod_tables	sets g_auth.prod_root/dev_root & mode=0
 0x00001028	auth_set_dev_tables	sets g_auth.prod_entries/dev_entries & mode=1
 0x00001050	auth_get_root_table	returns dev_root or prod_root based on use_dev
@@ -46,14 +55,65 @@ addr	name	evidence
 0x00008C54	uart_set_ctrl_bit4	updates UART reg[4] bit 4 from ctx
 0x00008C80	uart_set_ctrl_bits01	updates UART reg[4] bits 1:0 from ctx
 0x00009478	timer2_read_inv16	SP804 timer2: (~0x900D0024) & 0xffff
-0x0000A570	nu_llist_place	Nucleus PLUS circular doubly-linked list insert
-0x0000A618	nu_llist_remove	Nucleus PLUS circular doubly-linked list remove
+0x0000A570	CSC_Place_On_List	src/nucleus/csc.c: circular doubly-linked list insert (tail / before head)
+0x0000A5A0	CSC_Priority_Place_On_List	src/nucleus/csc.c: circular doubly-linked list priority insert (inferred name)
+0x0000A618	CSC_Remove_From_List	src/nucleus/csc.c: circular doubly-linked list remove
 0x0000B870	reset_entry	vector table @ 0x20
+0x0000B8D4	startup_get_boot_flag	src/startup.S: reads boot flag at 0xA4028268
+0x0000B8E0	vic_set_handler	src/startup.S: sets IRQ vector table slot
+0x0000B920	vic_get_handler	src/startup.S: reads IRQ vector table slot
+0x0000B968	irq_dispatch_tail	src/startup.S: IRQ tail with optional reschedule
+0x0000B9F8	runtime_init_data_bss	src/startup.S: copies .data and zeroes .bss
+0x0000BA08	runtime_copy_data	src/startup.S: copies initialized .data to SRAM
+0x0000BA34	runtime_zero_bss	src/startup.S: zeroes .bss in SRAM
+0x0000BA50	setup_mode_stacks	src/startup.S: sets IRQ/FIQ/ABT/UND/SYS/SVC stacks
+0x0000BAEC	early_hw_init	src/startup.S: detects model ID and calls soc_init
+0x0000BB34	init_icache_mmu	src/startup.S: enables I-cache and calls mmu_init_tables
+0x0000BB50	vic_irq_stub	src/startup.S: PL190 VIC IRQ dispatch stub
 0x0000BB9C	fiq_entry	vector table @ 0x3c
+0x0000BBAC	vic_init_vectors	src/startup.S: installs VIC stub and copies vectors to SRAM
+0x0000BBFC	cache_clean_inv_drain_b	src/startup.S: clean+inv D-cache, drain WB, inv I-cache
+0x0000BC20	vic_enable_irq19	src/startup.S: enables VIC vector slot 19
+0x0000BC44	early_platform_init	src/startup.S: calls soc_init_timer_v1/v2 by model ID
+0x0000BC70	detect_model_id	src/startup.S: reads hardware ID from 0x900A0000
+0x0000BCF0	mmu_init_tables	src/startup.S: populates L1 table and enables MMU
+0x0000BE78	mmu_set_l1_entry	src/startup.S: writes L1 section entry
 0x0000BF10	undef_entry	vector table @ 0x24
 0x0000BF4C	swi_entry	vector table @ 0x28
 0x0000BF88	pabt_entry	vector table @ 0x2c
 0x0000BFC4	dabt_entry	vector table @ 0x30
+0x0000C09C	reserved_entry	src/startup.S: reserved vector @ 0x34
+0x0000C194	soc_init_v1	src/startup.S: v1 SoC/DDR/ADC/GPIO/SPI init
+0x0000C37C	soc_init_timer_v1	src/startup.S: configures SP804 timer2 and VIC IRQ 19
+0x0000C4AC	soc_init_v2	src/startup.S: CX II VIC/SRAM/GPIO/PMU init
+0x0000C62C	soc_init_timer_v2	src/startup.S: delegates to soc_init_timer_v1
+0x0000C69C	rtos_set_idle_cb	src/nucleus/nucleus_port.S: registers idle callback
+0x0000C6B4	rtos_set_switch_cb	src/nucleus/nucleus_port.S: registers context-switch callback
+0x0000C700	rtos_control_interrupts	src/nucleus/nucleus_port.S: sets/returns CPSR I/F lock bits
+0x0000C748	rtos_build_task_frame	src/nucleus/nucleus_port.S: builds initial task stack frame
+0x0000C7F4	rtos_build_hisr_frame	src/nucleus/nucleus_port.S: builds initial HISR stack frame
+0x0000C8E0	rtos_check_stack	src/nucleus/nucleus_port.S: checks thread stack bounds
+0x0000C93C	rtos_schedule	src/nucleus/nucleus_port.S: scheduler loop and context restore
+0x0000CA20	rtos_relinquish	src/nucleus/nucleus_port.S: saves context and yields to scheduler
+0x0000CA98	rtos_reset_task	src/nucleus/nucleus_port.S: resets task SP and yields
+0x0000CB00	rtos_get_cur_thread	src/nucleus/nucleus_port.S: returns current thread pointer
+0x0000CB0C	rtos_set_cur_hisr	src/nucleus/nucleus_port.S: sets pending HISR pointer
+0x0000CB18	rtos_protect	src/nucleus/nucleus_port.S: acquires RTOS protection lock
+0x0000CB80	rtos_unprotect	src/nucleus/nucleus_port.S: releases RTOS protection lock
+0x0000CBE0	rtos_release_protect	src/nucleus/nucleus_port.S: releases protection lock and reschedules
+0x0000CC74	rtos_set_protect_ptr	src/nucleus/nucleus_port.S: stores protection ptr on thread
+0x0000CC88	rtos_force_protect	src/nucleus/nucleus_port.S: waits for target thread protection release
+0x0000CCD0	rtos_save_solicited	src/nucleus/nucleus_port.S: saves solicited context and resumes
+0x0000CD30	rtos_enter_isr	src/nucleus/nucleus_port.S: ISR entry context save
+0x0000CE90	rtos_activate_hisr	src/nucleus/nucleus_port.S: enqueues HISR on ready list
+0x0000CF20	rtos_hisr_shell	src/nucleus/nucleus_port.S: HISR dispatch wrapper
+0x0000D034	rtos_get_clock	src/nucleus/nucleus_port.S: returns system tick count
+0x0000D040	rtos_get_timer_val	src/nucleus/nucleus_port.S: returns timer countdown
+0x0000D04C	rtos_start_timer	src/nucleus/nucleus_port.S: starts timer countdown
+0x0000D064	rtos_update_timer_min	src/nucleus/nucleus_port.S: lowers timer countdown under IRQ lock
+0x0000D088	rtos_expire_timer	src/nucleus/nucleus_port.S: marks timer state expired
+0x0000D098	rtos_get_active_timer	src/nucleus/nucleus_port.S: returns active time-sliced thread
+0x0000D0BC	rtos_tick_isr	src/nucleus/nucleus_port.S: SP804 timer2 tick ISR
 0x0000D39C	boot_kernel_error	xref 'Kernel error.' & 'panic.ldf'
 0x0000D3E8	boot_set_ship_mode	xref 'setShipMode:  TRUE/FALSE'
 0x0000D550	boot_print_option	xref 'Boot option: '
@@ -76,6 +136,7 @@ addr	name	evidence
 0x0000F888	crc32_init	returns 0xffffffff
 0x0000F890	crc32_finish	returns ~crc
 0x0000FB50	boot_print_banner	xref 'Build: 2018/3/2, 14:16:20'
+0x00011284	mmu_tlb_inv_mva	src/tlb.S: invalidates I/D TLB entry by MVA
 0x000112A4	mmu_get_l1_entry	returns g_mmu_l1_table[va >> 20]
 0x0001156C	get_var_8ba8_addr	returns &g_var_8ba8
 0x00011694	set_var_8360	sets g_var_8360 = val
@@ -147,3 +208,16 @@ addr	name	evidence
 0x0001FBB4	__aeabi_dcmpge	byte-matched Sourcery 2011.03 _arm_cmpdf2.o
 0x0001FBCC	__aeabi_dcmpgt	byte-matched Sourcery 2011.03 _arm_cmpdf2.o
 0x0001FBE4	__aeabi_d2iz	byte-matched Sourcery 2011.03 _arm_fixdfsi.o
+0x0001FC40	sram_veneer_1fc40	src/trampolines.S: indirect jump to 0xA4028BDC
+0x0001FC48	sram_veneer_1fc48	src/trampolines.S: indirect jump to 0xA4028FCC
+0x0001FC50	sram_veneer_1fc50	src/trampolines.S: indirect jump to 0xA4028DEC
+0x0001FC58	sram_veneer_1fc58	src/trampolines.S: indirect jump to 0xA4028DCC
+0x0001FC60	sram_veneer_1fc60	src/trampolines.S: indirect jump to 0xA4028DC0
+0x0001FC68	sram_veneer_1fc68	src/trampolines.S: indirect jump to 0xA4028D90
+0x000237D4	pwr_suspend_resume	src/sleep.S: suspend to RAM and resume on wake IRQ
+0x00023908	pwr_idle_wfi	src/sleep.S: DDR self-refresh around WFI
+0x00023928	pwr_enter_sleep_mode	src/sleep.S: sleep mode with PMU/VIC/DDR reconfig
+0x000239CC	pwr_ddr_self_refresh_enter	src/sleep.S: FTDDR3030 self-refresh enter
+0x000239DC	pwr_ddr_self_refresh_exit	src/sleep.S: FTDDR3030 self-refresh exit
+0x000239F8	pwr_lcd_standby_enter	src/sleep.S: LCD standby enter around WFI
+0x00023A70	pwr_lcd_standby_exit	src/sleep.S: LCD standby exit around WFI

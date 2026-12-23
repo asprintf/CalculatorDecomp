@@ -3,6 +3,7 @@
 #   make              compile src/*.c with GCC 4.5.2 (Sourcery 2011.03-42) to $(OUT)/
 #   make test         link test ELF and run Unicorn differential tests against the ROM
 #   make match        per-function byte match of src/*.c against the ROM
+#   make match-s      byte-for-byte check of src/*.S against the ROM
 #   make match-lib    byte check of the ROM's libgcc objects against libgcc.a
 #   make progress     regenerate badges, charts, checklist and history
 #   make clean
@@ -16,7 +17,7 @@ ROM    ?= rom/btrom.img.tns
 PYTHON ?= .venv/bin/python
 OUT    ?= out
 
-.PHONY: all build test match match-lib progress clean check-rom
+.PHONY: all build test match match-s match-lib progress clean check-rom
 
 all: build
 
@@ -32,6 +33,9 @@ check-rom:
 
 match: check-rom
 	python3 tools/match_c.py $(ROM) --write -v
+
+match-s: check-rom
+	python3 tools/match_s.py $(ROM) -v
 
 match-lib: check-rom
 	python3 tools/match_lib.py $(ROM)
