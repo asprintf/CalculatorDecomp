@@ -1,0 +1,38 @@
+/* CFLAGS: -Os */
+/* VIC interrupt controller helpers (0x00013308..0x00013424). */
+
+#define VIC_BASE       0xDC000000U
+#define VIC_INTENABLE  (*(volatile unsigned int *)(VIC_BASE + 0x10U))
+#define VIC_INTENCLEAR (*(volatile unsigned int *)(VIC_BASE + 0x14U))
+
+extern const unsigned int *g_vic_irq_map;
+
+void vic_enable_irq(unsigned int idx)
+{
+    VIC_INTENABLE = 1U << g_vic_irq_map[idx];
+}
+
+void vic_disable_irq(unsigned int idx)
+{
+    VIC_INTENCLEAR = 1U << g_vic_irq_map[idx];
+}
+
+unsigned int vic_get_irq_bit(unsigned int idx)
+{
+    return g_vic_irq_map[idx];
+}
+
+unsigned int vic_get_intenable(void)
+{
+    return VIC_INTENABLE;
+}
+
+void vic_set_intenable(unsigned int mask)
+{
+    VIC_INTENABLE = mask;
+}
+
+void vic_clear_all_irqs(void)
+{
+    VIC_INTENCLEAR = 0xFFFFFFFFU;
+}

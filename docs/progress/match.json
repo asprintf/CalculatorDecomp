@@ -43,6 +43,16 @@
    "status": "match",
    "score": 1.0
   },
+  "0000174C": {
+   "name": "is_valid_slot_32",
+   "status": "match",
+   "score": 1.0
+  },
+  "00003A94": {
+   "name": "mmio_9012_bit8",
+   "status": "match",
+   "score": 1.0
+  },
   "00003E4C": {
    "name": "nand_geom_get",
    "status": "match",
@@ -93,6 +103,161 @@
    "status": "match",
    "score": 1.0
   },
+  "00005F68": {
+   "name": "mmio_9014_check_bits_2_3",
+   "status": "differs",
+   "score": 0.571
+  },
+  "00005F88": {
+   "name": "mmio_9014_check_bits_4_5",
+   "status": "differs",
+   "score": 0.571
+  },
+  "00005FF4": {
+   "name": "mmio_9014_clear_0",
+   "status": "match",
+   "score": 1.0
+  },
+  "00006008": {
+   "name": "mmio_9014_get_810_bit8",
+   "status": "match",
+   "score": 1.0
+  },
+  "00006178": {
+   "name": "mmio_9014_inc_clamp_32",
+   "status": "match",
+   "score": 1.0
+  },
+  "00006184": {
+   "name": "mmio_9014_dec_floor_3",
+   "status": "match",
+   "score": 1.0
+  },
+  "00006190": {
+   "name": "mmio_9014_get_810_bit0",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000627C": {
+   "name": "mmio_9014_set_804_bit8",
+   "status": "match",
+   "score": 1.0
+  },
+  "00006294": {
+   "name": "mmio_9014_clear_804_bit8",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007954": {
+   "name": "zero_pair_struct",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007FBC": {
+   "name": "get_flag_a402a72c",
+   "status": "match",
+   "score": 1.0
+  },
+  "00008734": {
+   "name": "clear_stats_48_64",
+   "status": "match",
+   "score": 1.0
+  },
+  "00008B64": {
+   "name": "serial_status_bit1",
+   "status": "match",
+   "score": 1.0
+  },
+  "00008B78": {
+   "name": "serial_status_bit0",
+   "status": "match",
+   "score": 1.0
+  },
+  "00008B88": {
+   "name": "serial_reg9_bit0",
+   "status": "match",
+   "score": 1.0
+  },
+  "00009478": {
+   "name": "keypad_read_inv16",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000E2AC": {
+   "name": "keypad_is_key_pressed",
+   "status": "differs",
+   "score": 0.833
+  },
+  "0000E468": {
+   "name": "keypad_get_78",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000F888": {
+   "name": "crc32_init",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000F890": {
+   "name": "crc32_finish",
+   "status": "match",
+   "score": 1.0
+  },
+  "000117D0": {
+   "name": "hex_nibble",
+   "status": "match",
+   "score": 1.0
+  },
+  "00013308": {
+   "name": "vic_enable_irq",
+   "status": "match",
+   "score": 1.0
+  },
+  "0001337C": {
+   "name": "vic_disable_irq",
+   "status": "match",
+   "score": 1.0
+  },
+  "000133E8": {
+   "name": "vic_get_irq_bit",
+   "status": "match",
+   "score": 1.0
+  },
+  "000133FC": {
+   "name": "vic_get_intenable",
+   "status": "match",
+   "score": 1.0
+  },
+  "00013408": {
+   "name": "vic_set_intenable",
+   "status": "match",
+   "score": 1.0
+  },
+  "00013414": {
+   "name": "vic_clear_all_irqs",
+   "status": "match",
+   "score": 1.0
+  },
+  "0001357C": {
+   "name": "irq_table_set_default",
+   "status": "match",
+   "score": 1.0
+  },
+  "00013590": {
+   "name": "irq_table_get_default",
+   "status": "match",
+   "score": 1.0
+  },
+  "000135A8": {
+   "name": "irq_table_set_handler",
+   "status": "differs",
+   "score": 0.6
+  },
+  "000135C0": {
+   "name": "irq_table_get_handler",
+   "status": "differs",
+   "score": 0.762
+  },
   "00013704": {
    "name": "isdigit",
    "status": "match",
@@ -122,6 +287,11 @@
    "name": "strncpy",
    "status": "differs",
    "score": 0.336
+  },
+  "000157D0": {
+   "name": "isspace",
+   "status": "match",
+   "score": 1.0
   },
   "000135EC": {
    "name": "__aeabi_uidiv",

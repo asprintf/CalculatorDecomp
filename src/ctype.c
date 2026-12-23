@@ -19,3 +19,8 @@ int toupper(int c)
         c -= 32;
     return c;
 }
+
+int isspace(int c)
+{
+    return c == ' ' || (unsigned int)(c - '\t') <= 4U;
+}

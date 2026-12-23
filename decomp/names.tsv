@@ -8,7 +8,9 @@ addr	name	evidence
 0x000010D0	auth_toggle_dev_mode	toggles g_auth.use_dev
 0x000010EC	auth_clear_dev_mode	clears g_auth.use_dev
 0x00001130	auth_entry_size	returns 0x10e (270)
+0x0000174C	is_valid_slot_32	returns slot <= 32
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
+0x00003A94	mmio_9012_bit8	returns (0x90120004 & 0x100) >> 8
 0x00003E4C	nand_geom_get	returns &g_nand_geom (0xA402A624)
 0x00003E58	nand_geom_page_size	returns 1 << g_nand_geom.page_shift
 0x00003E70	nand_geom_get_10	returns g_nand_geom.field_10
@@ -20,8 +22,24 @@ addr	name	evidence
 0x000058E8	nand_map_get	returns g_nand_map[idx] (0xA4027BA0)
 0x000058F8	nand_map_set	sets g_nand_map[idx] = val
 0x00005908	nand_stats_latch	copies g_nand_stats[14] to [13]
+0x00005F68	mmio_9014_check_bits_2_3	checks (0x90140858 & 0x0c) == 0x0c
+0x00005F88	mmio_9014_check_bits_4_5	checks (0x90140858 & 0x30) == 0x30
+0x00005FF4	mmio_9014_clear_0	writes ~0 to 0x90140800
+0x00006008	mmio_9014_get_810_bit8	returns (0x90140810 & 0x100) >> 8
+0x00006178	mmio_9014_inc_clamp_32	if (v <= 32) v++
+0x00006184	mmio_9014_dec_floor_3	if (v > 3) v--
+0x00006190	mmio_9014_get_810_bit0	returns 0x90140810 & 1
+0x0000627C	mmio_9014_set_804_bit8	0x90140804 |= 0x100
+0x00006294	mmio_9014_clear_804_bit8	0x90140804 &= ~0x100
 0x000075B8	TI_PMU_wakeupStatus	xref 'TI_PMU_wakeupStatus' & '../device/pmu/src/pmu.c'
+0x00007954	zero_pair_struct	zeros u32+4 and two u16s at +0,+2
+0x00007FBC	get_flag_a402a72c	returns *(u8*)0xA402A72C
+0x00008734	clear_stats_48_64	zeros p[12..16]
 0x0000883C	uart_tx_task	xref 'uart_tx' @ 0x2090d
+0x00008B64	serial_status_bit1	returns (s->regs[6] >> 1) & 1
+0x00008B78	serial_status_bit0	returns s->regs[6] & 1
+0x00008B88	serial_reg9_bit0	returns s->regs[9] & 1
+0x00009478	keypad_read_inv16	returns (~0x900D0024) & 0xffff
 0x0000B870	reset_entry	vector table @ 0x20
 0x0000BB9C	fiq_entry	vector table @ 0x3c
 0x0000BF10	undef_entry	vector table @ 0x24
@@ -37,11 +55,26 @@ addr	name	evidence
 0x0000DA10	boot_check_nand	xref 'Checking for NAND: '
 0x0000DF74	boot_stage_banner	xref 'Boot ROM Stage  '
 0x0000E09C	boot_xmodem_download	xref 'Begin XMODEM file transfer.'
+0x0000E2AC	keypad_is_key_pressed	g_keypad_state[row] & (1 << col)
+0x0000E468	keypad_get_78	returns *(u32*)(g_keypad_state + 0x78)
 0x0000E49C	boot_keypad_init	xref 'keypadH' @ 0x20fdc
 0x0000ED6C	boot_clear_sdram	xref 'Clearing SDRAM...'
 0x0000F1E0	boot_check_battery	xref 'Checking battery level.'
 0x0000F274	boot_power_off	xref 'Turning device off'
+0x0000F888	crc32_init	returns 0xffffffff
+0x0000F890	crc32_finish	returns ~crc
 0x0000FB50	boot_print_banner	xref 'Build: 2018/3/2, 14:16:20'
+0x000117D0	hex_nibble	nibble to uppercase ASCII hex
+0x00013308	vic_enable_irq	VIC_INTENABLE = 1 << g_vic_irq_map[idx]
+0x0001337C	vic_disable_irq	VIC_INTENCLEAR = 1 << g_vic_irq_map[idx]
+0x000133E8	vic_get_irq_bit	returns g_vic_irq_map[idx]
+0x000133FC	vic_get_intenable	returns VIC_INTENABLE
+0x00013408	vic_set_intenable	VIC_INTENABLE = mask
+0x00013414	vic_clear_all_irqs	VIC_INTENCLEAR = 0xffffffff
+0x0001357C	irq_table_set_default	sets g_irq_table.defaults[idx]
+0x00013590	irq_table_get_default	gets g_irq_table.defaults[idx]
+0x000135A8	irq_table_set_handler	sets g_irq_table.handlers[idx]
+0x000135C0	irq_table_get_handler	gets handler or fallback default
 0x000135EC	__aeabi_uidiv	byte-matched Sourcery 2011.03 _udivsi3.o
 0x00013704	isdigit	sub #48; cmp #9; movhi #0; movls #1
 0x00013718	isxdigit	calls isdigit + 'A'..'F' + 'a'..'f'
@@ -51,6 +84,7 @@ addr	name	evidence
 0x000155FC	strlen	10/10 exact match GCC 4.5.2
 0x00015624	strncpy	8 strb unroll-by-2 copy + zero-fill GCC 4.5.2
 0x000156FC	memcpy	word/block copy called via 0x15494
+0x000157D0	isspace	c == ' ' || (unsigned)(c - '\t') <= 4
 0x0001695C	dma_hisr_init	xref 'DMA_HISR' @ 0x2223f
 0x000171F0	nucleus_banner_ref	xref 'Copyright MGC 2005 - Nucleus PLUS - v. 1.15'
 0x0001F0A0	__aeabi_idiv	byte-matched Sourcery 2011.03 _divsi3.o

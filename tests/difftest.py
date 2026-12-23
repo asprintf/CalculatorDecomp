@@ -25,6 +25,10 @@ BUF_BASE = 0x50000000
 BUF_SIZE = 0x10000
 SRAM_BASE = 0xA4020000
 SRAM_SIZE = 0x20000
+MMIO_BASE = 0x90000000
+MMIO_SIZE = 0x200000
+VIC_BASE = 0xDC000000
+VIC_SIZE = 0x10000
 
 
 def load_syms(elf_path):
@@ -47,6 +51,8 @@ def run_once(rom, code_bin, addr, args=(), mem_init=None, max_insns=50000):
     uc.mem_map(TRAP, 0x1000)
     uc.mem_map(BUF_BASE, BUF_SIZE)
     uc.mem_map(SRAM_BASE, SRAM_SIZE)
+    uc.mem_map(MMIO_BASE, MMIO_SIZE)
+    uc.mem_map(VIC_BASE, VIC_SIZE)
     if mem_init:
         for a, data in mem_init.items():
             uc.mem_write(a, data)
@@ -167,13 +173,99 @@ def main():
           for s in (b"", b"a", b"ab", b"hello", b"1234567890abcdef")
           for n in (0, 1, 2, 3, 4, 5, 6, 12, 20)],
          [(BUF_BASE, 64)]),
+        ("isspace", ROM_BASE + 0x000157D0,
+         [((c,), {}) for c in list(range(-2, 130)) + [0xFF, 0x120, 0xFFFFFFFF]], []),
+
+        ("is_valid_slot_32", ROM_BASE + 0x0000174C,
+         [((v,), {}) for v in (0, 1, 31, 32, 33, 100, 0xFFFFFFFF)], []),
+        ("mmio_9012_bit8", ROM_BASE + 0x00003A94,
+         [((), {0x90120004: struct.pack("<I", v)}) for v in (0, 0xFF, 0x100, 0x1FF, 0xFFFFFFFF)], []),
+
+        ("mmio_9014_check_bits_2_3", ROM_BASE + 0x00005F68,
+         [((), {0x90140858: struct.pack("<I", v)}) for v in (0, 4, 8, 12, 0x3C, 0xFF, 0xFFFFFFFF)], []),
+        ("mmio_9014_check_bits_4_5", ROM_BASE + 0x00005F88,
+         [((), {0x90140858: struct.pack("<I", v)}) for v in (0, 0x10, 0x20, 0x30, 0x3C, 0xFF, 0xFFFFFFFF)], []),
+        ("mmio_9014_clear_0", ROM_BASE + 0x00005FF4,
+         [((), {0x90140000: struct.pack("<I", 0x12345678)})], [(0x90140000, 4)]),
+        ("mmio_9014_get_810_bit8", ROM_BASE + 0x00006008,
+         [((), {0x90140810: struct.pack("<I", v)}) for v in (0, 1, 0x100, 0x101, 0xFFFFFFFF)], []),
+        ("mmio_9014_inc_clamp_32", ROM_BASE + 0x00006178,
+         [((v,), {}) for v in (0, 1, 31, 32, 33, 100, 0xFFFFFFFF)], []),
+        ("mmio_9014_dec_floor_3", ROM_BASE + 0x00006184,
+         [((v,), {}) for v in (0, 1, 2, 3, 4, 5, 100, 0xFFFFFFFF)], []),
+        ("mmio_9014_get_810_bit0", ROM_BASE + 0x00006190,
+         [((), {0x90140810: struct.pack("<I", v)}) for v in (0, 1, 2, 0x100, 0x101, 0xFFFFFFFF)], []),
+        ("mmio_9014_set_804_bit8", ROM_BASE + 0x0000627C,
+         [((), {0x90140804: struct.pack("<I", v)}) for v in (0, 1, 0x100, 0xFF00)], [(0x90140804, 4)]),
+        ("mmio_9014_clear_804_bit8", ROM_BASE + 0x00006294,
+         [((), {0x90140804: struct.pack("<I", v)}) for v in (0, 0x100, 0xFFFF, 0xFFFFFFFF)], [(0x90140804, 4)]),
+
+        ("zero_pair_struct", ROM_BASE + 0x00007954,
+         [((BUF_BASE,), {BUF_BASE: b"\xFF" * 16})], [(BUF_BASE, 16)]),
+        ("get_flag_a402a72c", ROM_BASE + 0x00007FBC,
+         [((), {0xA402A72C: bytes([v])}) for v in (0, 1, 0x7F, 0xFF)], []),
+        ("clear_stats_48_64", ROM_BASE + 0x00008734,
+         [((BUF_BASE,), {BUF_BASE: b"\xAA" * 80})], [(BUF_BASE, 80)]),
+        ("serial_status_bit1", ROM_BASE + 0x00008B64,
+         [((BUF_BASE,), {BUF_BASE: struct.pack("<I", BUF_BASE + 0x100), BUF_BASE + 0x118: struct.pack("<I", v)})
+          for v in (0, 1, 2, 3, 0xFFFFFFFF)], []),
+        ("serial_status_bit0", ROM_BASE + 0x00008B78,
+         [((BUF_BASE,), {BUF_BASE: struct.pack("<I", BUF_BASE + 0x100), BUF_BASE + 0x118: struct.pack("<I", v)})
+          for v in (0, 1, 2, 3, 0xFFFFFFFF)], []),
+        ("serial_reg9_bit0", ROM_BASE + 0x00008B88,
+         [((BUF_BASE,), {BUF_BASE: struct.pack("<I", BUF_BASE + 0x100), BUF_BASE + 0x124: struct.pack("<I", v)})
+          for v in (0, 1, 2, 3, 0xFFFFFFFF)], []),
+        ("keypad_read_inv16", ROM_BASE + 0x00009478,
+         [((), {0x900D0024: struct.pack("<I", v)}) for v in (0, 1, 0x1234, 0xFFFF, 0xFFFFFFFF)], []),
+        ("keypad_is_key_pressed", ROM_BASE + 0x0000E2AC,
+         [((r, c), {0xA402CC60: bytes(rng.getrandbits(8) for _ in range(128))})
+          for r in (0, 1, 5, 11) for c in (0, 3, 7, 15)], []),
+        ("keypad_get_78", ROM_BASE + 0x0000E468,
+         [((), {0xA402CCD8: struct.pack("<I", v)}) for v in (0, 1, 0xDEADBEEF)], []),
+        ("crc32_init", ROM_BASE + 0x0000F888, [((), {})], []),
+        ("crc32_finish", ROM_BASE + 0x0000F890,
+         [((v,), {}) for v in (0, 1, 0x12345678, 0xFFFFFFFF)], []),
+        ("hex_nibble", ROM_BASE + 0x000117D0,
+         [((v,), {}) for v in list(range(32)) + [0xFF, 0xFFFFFFFF]], []),
+
+        ("vic_enable_irq", ROM_BASE + 0x00013308,
+         [((i,), {0xA4028394: struct.pack("<I", BUF_BASE), BUF_BASE: struct.pack("<4I", 0, 5, 12, 31)})
+          for i in range(4)], [(0xDC000010, 4)]),
+        ("vic_disable_irq", ROM_BASE + 0x0001337C,
+         [((i,), {0xA4028394: struct.pack("<I", BUF_BASE), BUF_BASE: struct.pack("<4I", 0, 5, 12, 31)})
+          for i in range(4)], [(0xDC000014, 4)]),
+        ("vic_get_irq_bit", ROM_BASE + 0x000133E8,
+         [((i,), {0xA4028394: struct.pack("<I", BUF_BASE), BUF_BASE: struct.pack("<4I", 0, 5, 12, 31)})
+          for i in range(4)], []),
+        ("vic_get_intenable", ROM_BASE + 0x000133FC,
+         [((), {0xDC000010: struct.pack("<I", v)}) for v in (0, 0x101, 0xDEADBEEF)], []),
+        ("vic_set_intenable", ROM_BASE + 0x00013408,
+         [((v,), {}) for v in (0, 0x101, 0xDEADBEEF)], [(0xDC000010, 4)]),
+        ("vic_clear_all_irqs", ROM_BASE + 0x00013414,
+         [((), {0xDC000014: struct.pack("<I", 0)})], [(0xDC000014, 4)]),
+
+        ("irq_table_set_default", ROM_BASE + 0x0001357C,
+         [((i, 0x12340000 + i), {0xA402ECE0: bytes(16)}) for i in (0, 1, 2, 0xFFFFFFFF)],
+         [(0xA402ECE0, 16)]),
+        ("irq_table_get_default", ROM_BASE + 0x00013590,
+         [((i,), {0xA402ECE0: struct.pack("<2I", 0x1111, 0x2222)}) for i in (0, 1, 2, 0xFFFFFFFF)], []),
+        ("irq_table_set_handler", ROM_BASE + 0x000135A8,
+         [((i, 0x55550000 + i), {0xA402ECE0: bytes(168)}) for i in (0, 1, 37, 38, 0xFFFFFFFF)],
+         [(0xA402ECE0, 168)]),
+        ("irq_table_get_handler", ROM_BASE + 0x000135C0,
+         [((i, fb), {0xA402ECE0: struct.pack("<2I", 0xAAAA, 0xBBBB) + struct.pack("<38I", *[0 if k % 2 == 0 else 0x100 + k for k in range(38)])})
+          for i in (0, 1, 2, 37, 38) for fb in (0, 1, 2)], []),
     ]
 
     total_cases = 0
     for name, rom_addr, cases, check_mem in tests:
         # Note: memset/auth_set_* return void in ROM (r0 clobbered), so check memory only for void functions.
         if name in ("auth_set_prod_tables", "auth_set_dev_tables", "auth_toggle_dev_mode",
-                    "auth_clear_dev_mode", "nand_map_set", "nand_stats_latch", "memset"):
+                    "auth_clear_dev_mode", "nand_map_set", "nand_stats_latch", "memset",
+                    "mmio_9014_clear_0", "mmio_9014_set_804_bit8", "mmio_9014_clear_804_bit8",
+                    "zero_pair_struct", "clear_stats_48_64", "vic_enable_irq", "vic_disable_irq",
+                    "vic_set_intenable", "vic_clear_all_irqs", "irq_table_set_default",
+                    "irq_table_set_handler"):
             elf_addr = syms[name]
             for idx, (args, mem_init) in enumerate(cases):
                 _, uc_rom = run_once(rom, code_bin, rom_addr, args, mem_init)
