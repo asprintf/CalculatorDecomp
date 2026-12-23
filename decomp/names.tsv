@@ -1,5 +1,13 @@
 addr	name	evidence
 0x00000040	irq_entry	vector table @ 0x38
+0x00001000	auth_set_prod_tables	sets g_auth.prod_root/dev_root & mode=0
+0x00001028	auth_set_dev_tables	sets g_auth.prod_entries/dev_entries & mode=1
+0x00001050	auth_get_root_table	returns dev_root or prod_root based on use_dev
+0x0000107C	auth_get_entry	returns entry[idx] (0..31, stride 0x10e)
+0x000010C0	auth_is_dev_mode	returns g_auth.use_dev (caller prints dev/prod banner)
+0x000010D0	auth_toggle_dev_mode	toggles g_auth.use_dev
+0x000010EC	auth_clear_dev_mode	clears g_auth.use_dev
+0x00001130	auth_entry_size	returns 0x10e (270)
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
 0x00005634	nand_print_bad_blocks	xref '-- Bad Block list --' @ 0x2055c
 0x000075B8	TI_PMU_wakeupStatus	xref 'TI_PMU_wakeupStatus' & '../device/pmu/src/pmu.c'

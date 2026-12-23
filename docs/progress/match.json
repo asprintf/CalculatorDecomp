@@ -3,6 +3,46 @@
  "flags": "-O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin -ffreestanding -nostdlib -Wall",
  "generated_by": "tools/match_c.py",
  "functions": {
+  "00001000": {
+   "name": "auth_set_prod_tables",
+   "status": "match",
+   "score": 1.0
+  },
+  "00001028": {
+   "name": "auth_set_dev_tables",
+   "status": "match",
+   "score": 1.0
+  },
+  "00001050": {
+   "name": "auth_get_root_table",
+   "status": "differs",
+   "score": 0.947
+  },
+  "0000107C": {
+   "name": "auth_get_entry",
+   "status": "differs",
+   "score": 0.353
+  },
+  "000010C0": {
+   "name": "auth_is_dev_mode",
+   "status": "match",
+   "score": 1.0
+  },
+  "000010D0": {
+   "name": "auth_toggle_dev_mode",
+   "status": "differs",
+   "score": 0.667
+  },
+  "000010EC": {
+   "name": "auth_clear_dev_mode",
+   "status": "match",
+   "score": 1.0
+  },
+  "00001130": {
+   "name": "auth_entry_size",
+   "status": "match",
+   "score": 1.0
+  },
   "00013704": {
    "name": "isdigit",
    "status": "match",

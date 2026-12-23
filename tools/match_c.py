@@ -27,6 +27,10 @@ ROM_SIZE = 0x40000
 
 with open(ROOT / "decomp/names.tsv") as _f:
     FUNC_ADDRS = {r["name"]: int(r["addr"], 16) for r in csv.DictReader(_f, delimiter="\t")}
+_ds = ROOT / "decomp/data_syms.tsv"
+DATA_SYMS = ({r["name"]: int(r["addr"], 16) for r in csv.DictReader(_ds.open(), delimiter="\t")}
+             if _ds.is_file() else {})
+DATA_ADDRS = {addr: name for name, addr in DATA_SYMS.items()}
 DEF = re.compile(r"^[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
 
 
@@ -57,6 +61,8 @@ class Rom:
     def word(self, v):
         if v in self.funcs:
             return self.target(v)
+        if v in DATA_ADDRS:
+            return DATA_ADDRS[v]
         if BASE <= v < BASE + len(self.data):
             return "<rom-data>"
         return v

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="656" role="img" aria-label="Reconstruction progress: 0.6% of functions, 0.6% of code bytes">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="656" role="img" aria-label="Reconstruction progress: 1.4% of functions, 0.8% of code bytes">
 <style>
 .bg{fill:#fff}.sep{stroke:#fff;stroke-width:2}.sep1{stroke:#fff;stroke-width:1}text{font-family:system-ui,sans-serif;fill:#191919}.m{fill:#666}
 .f0{fill:#f47230}.f1{fill:#0f4a96}.f2{fill:#257de0}.f3{fill:#84b9f3}.f4{fill:#d0d7de}
@@ -8,12 +8,12 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 3/967 functions byte-matched (0.3%), 0.1% of code bytes</text>
-<text class="m" font-size="11" x="20" y="46">6/967 reconstructed, 0 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">3</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">3</tspan></text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 8/967 functions byte-matched (0.8%), 0.2% of code bytes</text>
+<text class="m" font-size="11" x="20" y="46">14/967 reconstructed, 0 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">8</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">6</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">44</tspan></text>
-<rect class="f4" x="494" y="55" width="11" height="11" rx="2"/><text font-size="12" x="510" y="65">unidentified <tspan class="m">917</tspan></text>
+<rect class="f4" x="494" y="55" width="11" height="11" rx="2"/><text font-size="12" x="510" y="65">unidentified <tspan class="m">909</tspan></text>
 <g><title>0x012000: 3 of 94 functions reconstructed</title>
 <rect class="f4 sep1" x="21.0" y="88.0" width="112.2" height="43.5"><title>00013B50 sub_00013B50, 2412 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="21.0" y="131.5" width="22.0" height="30.2"><title>00012868 sub_00012868, 328 bytes, unidentified</title></rect>
@@ -722,7 +722,7 @@
 <rect class="f4 sep1" x="587.4" y="400.6" width="6.4" height="2.4"><title>0001FC68 sub_0001FC68, 8 bytes, unidentified</title></rect>
 <text class="m" font-size="10" x="457.3" y="310.4">1E000  0/34</text>
 </g>
-<g><title>0x000000: 0 of 51 functions reconstructed</title>
+<g><title>0x000000: 8 of 51 functions reconstructed</title>
 <rect class="f4 sep1" x="595.8" y="88.0" width="101.2" height="56.1"><title>00001B20 sub_00001B20, 2864 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="595.8" y="144.1" width="26.8" height="41.4"><title>00001828 sub_00001828, 560 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="595.8" y="185.5" width="26.8" height="26.3"><title>0000039C sub_0000039C, 356 bytes, unidentified</title></rect>
@@ -738,7 +738,7 @@
 <rect class="f4 sep1" x="642.2" y="199.4" width="13.3" height="12.5"><title>000011AC sub_000011AC, 84 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="655.5" y="158.4" width="11.6" height="11.7"><title>0000053C sub_0000053C, 68 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="667.1" y="158.4" width="10.2" height="11.7"><title>0000025C sub_0000025C, 60 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="677.3" y="158.4" width="10.2" height="11.7"><title>0000107C sub_0000107C, 60 bytes, unidentified</title></rect>
+<rect class="f2 sep1" x="677.3" y="158.4" width="10.2" height="11.7"><title>0000107C auth_get_entry, 60 bytes, written, untested</title></rect>
 <rect class="f4 sep1" x="687.5" y="158.4" width="9.5" height="11.7"><title>0000153C sub_0000153C, 56 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="655.5" y="170.0" width="10.6" height="9.7"><title>000001E8 sub_000001E8, 52 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="666.1" y="170.0" width="10.6" height="9.7"><title>00001350 sub_00001350, 52 bytes, unidentified</title></rect>
@@ -749,32 +749,32 @@
 <rect class="f4 sep1" x="655.5" y="196.9" width="10.6" height="7.5"><title>0000004C sub_0000004C, 40 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="655.5" y="204.4" width="10.6" height="7.5"><title>00000228 sub_00000228, 40 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="666.2" y="179.8" width="8.1" height="9.8"><title>0000072C sub_0000072C, 40 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="674.3" y="179.8" width="8.1" height="9.8"><title>00001050 sub_00001050, 40 bytes, unidentified</title></rect>
+<rect class="f2 sep1" x="674.3" y="179.8" width="8.1" height="9.8"><title>00001050 auth_get_root_table, 40 bytes, written, untested</title></rect>
 <rect class="f4 sep1" x="682.4" y="179.8" width="7.3" height="9.8"><title>0000033C sub_0000033C, 36 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="689.7" y="179.8" width="7.3" height="9.8"><title>00001000 sub_00001000, 36 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="666.2" y="189.5" width="7.8" height="9.1"><title>00001028 sub_00001028, 36 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="689.7" y="179.8" width="7.3" height="9.8"><title>00001000 auth_set_prod_tables, 36 bytes, written, untested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="666.2" y="189.5" width="7.8" height="9.1"><title>00001028 auth_set_dev_tables, 36 bytes, written, untested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f4 sep1" x="666.2" y="198.7" width="7.8" height="7.1"><title>000007D8 sub_000007D8, 28 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="666.2" y="205.8" width="7.8" height="6.1"><title>000001CC sub_000001CC, 24 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="674.0" y="189.5" width="6.4" height="7.4"><title>00000368 sub_00000368, 24 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="674.0" y="197.0" width="6.4" height="7.4"><title>00000384 sub_00000384, 24 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="674.0" y="204.4" width="6.4" height="7.4"><title>000010D0 sub_000010D0, 24 bytes, unidentified</title></rect>
+<rect class="f2 sep1" x="674.0" y="204.4" width="6.4" height="7.4"><title>000010D0 auth_toggle_dev_mode, 24 bytes, written, untested</title></rect>
 <rect class="f4 sep1" x="680.3" y="189.5" width="6.4" height="6.2"><title>00000824 sub_00000824, 20 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="686.7" y="189.5" width="5.1" height="6.2"><title>0000052C sub_0000052C, 16 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="691.9" y="189.5" width="5.1" height="6.2"><title>000007FC sub_000007FC, 16 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="680.3" y="195.7" width="5.9" height="5.4"><title>00000814 sub_00000814, 16 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="680.3" y="201.1" width="5.9" height="5.4"><title>000010EC sub_000010EC, 16 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="680.3" y="201.1" width="5.9" height="5.4"><title>000010EC auth_clear_dev_mode, 16 bytes, written, untested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f4 sep1" x="680.3" y="206.5" width="5.9" height="5.4"><title>0000174C sub_0000174C, 16 bytes, unidentified</title></rect>
 <rect class="f3 sep1" x="686.2" y="195.7" width="5.4" height="4.4"><title>00000040 irq_entry, 12 bytes, named</title></rect>
 <rect class="f4 sep1" x="691.6" y="195.7" width="5.4" height="4.4"><title>0000021C sub_0000021C, 12 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="686.2" y="200.1" width="5.4" height="4.4"><title>00000250 sub_00000250, 12 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="691.6" y="200.1" width="5.4" height="4.4"><title>000010C0 sub_000010C0, 12 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="691.6" y="200.1" width="5.4" height="4.4"><title>000010C0 auth_is_dev_mode, 12 bytes, written, untested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f4 sep1" x="686.2" y="204.5" width="4.3" height="3.7"><title>000007F4 sub_000007F4, 8 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="686.2" y="208.2" width="4.3" height="3.7"><title>0000080C sub_0000080C, 8 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="690.5" y="204.5" width="3.2" height="4.9"><title>00000838 sub_00000838, 8 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="693.8" y="204.5" width="3.2" height="4.9"><title>00001130 sub_00001130, 8 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="693.8" y="204.5" width="3.2" height="4.9"><title>00001130 auth_entry_size, 8 bytes, written, untested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f4 sep1" x="690.5" y="209.4" width="3.2" height="2.4"><title>000007D4 sub_000007D4, 4 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="693.8" y="209.4" width="3.2" height="2.4"><title>00001B1C sub_00001B1C, 4 bytes, unidentified</title></rect>
-<text class="m" font-size="10" x="598.8" y="85.0">00000  0/51</text>
+<text class="m" font-size="10" x="598.8" y="85.0">00000  8/51</text>
 </g>
 <g><title>0x00C000: 0 of 73 functions reconstructed</title>
 <rect class="f3 sep1" x="699.0" y="88.0" width="41.6" height="29.5"><title>0000DA10 boot_check_nand, 620 bytes, named</title></rect>
