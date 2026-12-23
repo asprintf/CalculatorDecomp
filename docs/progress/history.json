@@ -1,0 +1,20 @@
+[
+ {
+  "day": "2026-12-23",
+  "sha": "365a487be2",
+  "tested": 0,
+  "reconstructed": 0,
+  "named": 30,
+  "unidentified": 937,
+  "total": 967,
+  "bytes": {
+   "tested": 0,
+   "reconstructed": 0,
+   "named": 4060,
+   "unidentified": 109644,
+   "total": 113704,
+   "matched": 0
+  },
+  "matched": 0
+ }
+]

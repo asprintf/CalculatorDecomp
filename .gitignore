@@ -1,0 +1,24 @@
+# Copyrighted TI BootROM / flash images and anything derived directly from them
+rom/
+*.img
+*.img.tns
+*.bin
+*.i64
+*.idb
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
+*.log
+
+# Raw mechanical decompiler output (derived from the ROM); publish hand-cleaned C instead
+ida_export/
+*.local.md
+
+# Build outputs and scratch
+/out/
+__pycache__/
+*.pyc
+*.o
+*.elf
