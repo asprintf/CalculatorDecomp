@@ -1,42 +1,11 @@
 /* CFLAGS: -Os */
 /* Lazy driver handle getters and fixed-code ioctl request wrappers. */
 
-struct DrvReq {
-    unsigned int cmd;
-    unsigned int flags;
-    int status;
-    unsigned int arg0;
-    unsigned int arg1;
-    unsigned int pad[5];
-};
+#include "drv.h"
 
-struct DrvInfo8364 {
-    unsigned int pad[3];
-    unsigned int shift;
-    unsigned int pad2;
-    unsigned int mult;
-    unsigned int count;
-    unsigned int pad3[3];
-    unsigned int field_28;
-};
-
-extern void * volatile g_drv_h_14;
-extern void * volatile g_drv_h_17;
-extern void * volatile g_drv_h_18;
-extern void * volatile g_drv_h_23;
-extern void * volatile g_drv_h_22;
-extern void * volatile g_drv_h_24;
-extern void * volatile g_drv_h_15;
-extern void * volatile g_drv_h_25;
-extern void * volatile g_drv_h_8;
-extern void * volatile g_drv_h_16;
 extern unsigned int g_var_a70c;
-extern struct DrvInfo8364 g_drv_info_8364;
 
-extern void *drv_open(int id, int arg);
-extern void drv_ioctl(void *h, struct DrvReq *req);
 extern void sub_00011CB0(struct DrvReq *req, int flag);
-extern void *call_11578_20(unsigned int arg);
 extern void sub_000124D0(void);
 extern unsigned int sub_00007018(void);
 extern unsigned int sub_00007020(void);

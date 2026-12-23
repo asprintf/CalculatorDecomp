@@ -1,6 +1,8 @@
 /* CFLAGS: -O2 -funroll-loops --param max-unroll-times=2 -fno-inline */
 /* Character classification helpers (0x00013704..0x00013760). */
 
+#include "libc.h"
+
 int isdigit(int c)
 {
     return (unsigned int)(c - '0') <= 9U;

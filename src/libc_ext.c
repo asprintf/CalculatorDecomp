@@ -1,6 +1,8 @@
 /* CFLAGS: -Os -fno-ivopts */
 /* Clean-room libc and utility leaf helpers reconstructed from disassembly. */
 
+#include "libc.h"
+
 /* 0x0000E24C: count set bits in a 32-bit integer. */
 unsigned char popcount_u32(unsigned int x)
 {

@@ -1,30 +1,8 @@
 /* CFLAGS: -Os */
 /* Device manager: lookup/open, ioctl dispatch, close, and small helpers. */
 
-struct DrvReq {
-    unsigned int cmd;
-    unsigned int flags;
-    int status;
-    unsigned int arg0;
-    unsigned int arg1;
-    unsigned int pad[5];
-};
-
-struct DrvObj {
-    unsigned int pad0[2];
-    int (*open_fn)(struct DrvObj *drv);
-    unsigned int nu_drv;
-    int is_open;
-    unsigned int pad1[20];
-    unsigned int id;
-    unsigned int sub_id;
-};
-
-extern struct DrvObj **get_var_8ba8_addr(void);
-extern int get_init_table_count(void);
-extern void *obj_get_name(struct DrvObj *drv);
-extern int nu_invoke_cb_16aa0(void *obj, void *req);
-extern int nu_delete_driver_16bbc(void *obj);
+#include "drv.h"
+#include "nucleus/nucleus.h"
 
 /* 0x00011578 */
 struct DrvObj *drv_open(unsigned int id, unsigned int sub_id)
@@ -71,7 +49,7 @@ int drv_ioctl(struct DrvObj *drv, struct DrvReq *req)
         return -15;
     if (!drv->nu_drv)
         return -51;
-    return nu_invoke_cb_16aa0(obj_get_name(drv), req);
+    return nu_invoke_cb_16aa0((unsigned int *)obj_get_name(drv), (unsigned int)req);
 }
 
 /* 0x000119F4 */
@@ -132,8 +110,8 @@ int drv_close(struct DrvObj *drv)
     if (!drv->nu_drv)
         return 0;
     req.cmd = 7u;
-    nu_invoke_cb_16aa0(obj_get_name(drv), &req);
-    nu_delete_driver_16bbc(obj_get_name(drv));
+    nu_invoke_cb_16aa0((unsigned int *)obj_get_name(drv), (unsigned int)&req);
+    nu_delete_driver_16bbc((unsigned int *)obj_get_name(drv));
     drv->nu_drv = 0;
     return 0;
 }

@@ -1,5 +1,7 @@
 /* Minimal C string/memory helpers (0x00015498..0x000156F8). */
 
+#include "libc.h"
+
 void *memset(void *dst, int val, unsigned int n)
 {
     unsigned char *p = (unsigned char *)dst;

@@ -1,11 +1,7 @@
 /* Clean-room reconstruction of Nucleus PLUS circular doubly-linked list helpers
  * (csc.c equivalent, 0x0000A570..0x0000A64C). */
 
-struct NuNode {
-    struct NuNode *prev;
-    struct NuNode *next;
-    unsigned char priority;
-};
+#include "nucleus.h"
 
 void CSC_Place_On_List(struct NuNode **head, struct NuNode *node)
 {

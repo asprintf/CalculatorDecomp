@@ -1,38 +1,13 @@
 /* Clean-room Nucleus PLUS C helpers reconstructed from disassembly. */
 
-extern unsigned int g_nu_f720;
-extern unsigned int g_nu_fcb8;
-extern unsigned int g_nu_fcc0;
-extern void *g_nu_fcc4;
-extern void *g_nu_cur_thread;
-extern unsigned int g_dma_hisr_obj[];
-extern unsigned int g_nu_ee4c[];
-extern unsigned int g_nu_tick_start;
-extern unsigned int g_init_array_start;
-extern unsigned int g_init_array_end;
-extern unsigned int g_ncs_fe44;
+#include "nucleus.h"
 
-extern void rtos_check_stack(void);
-extern void rtos_protect(void *p);
-extern void rtos_unprotect(void);
-extern void rtos_activate_hisr(void *hisr);
-extern unsigned int rtos_get_clock(void);
 extern void vic_disable_irq(int idx);
-extern void CSC_Remove_From_List(void **head, void *node);
 extern int sub_000098B4(void *p);
 extern int sub_000099FC(void *p);
 extern int sub_00009AD0(void *p);
 extern int sub_00009E48(void *p);
 extern void sub_00017240(void *p);
-
-struct NuWaitNode {
-    unsigned int pad[3];
-    unsigned char *owner;
-    unsigned int field_10;
-    int status_14;
-    unsigned int field_18;
-    int status_1c;
-};
 
 /* 0x00009658: invoke function pointers in [0xA4028B9C..0xA4028BA8). */
 void run_init_array(void)
@@ -61,7 +36,7 @@ void nu_cleanup_wait_988c(struct NuWaitNode *n)
     unsigned char *owner = n->owner;
     n->status_14 = -50;
     (*(unsigned int *)(owner + 0x20))--;
-    CSC_Remove_From_List((void **)(owner + 0x24), n);
+    CSC_Remove_From_List((struct NuNode **)(owner + 0x24), (struct NuNode *)n);
 }
 
 /* 0x00009E18: remove suspended node from owner's wait list at +0x40. */
@@ -71,7 +46,7 @@ void nu_cleanup_wait_9e18(struct NuWaitNode *n)
     n->status_1c = -50;
     n->field_18 = 0;
     (*(unsigned int *)(owner + 0x3C))--;
-    CSC_Remove_From_List((void **)(owner + 0x40), n);
+    CSC_Remove_From_List((struct NuNode **)(owner + 0x40), (struct NuNode *)n);
 }
 
 /* 0x0000A64C */
@@ -123,7 +98,7 @@ int nu_delete_driver_16bbc(unsigned int *drv)
     rtos_check_stack();
     rtos_protect(&g_nu_fcb8);
     drv[8] = 0;
-    CSC_Remove_From_List((void **)&g_nu_fcc4, drv);
+    CSC_Remove_From_List((struct NuNode **)&g_nu_fcc4, (struct NuNode *)drv);
     g_nu_fcc0--;
     rtos_unprotect();
     return 0;
@@ -143,7 +118,7 @@ void nu_cleanup_wait_16db0(struct NuWaitNode *n)
     n->field_18 = (unsigned int)-50;
     n->status_14 = 0;
     (*(unsigned int *)(owner + 0x34))--;
-    CSC_Remove_From_List((void **)(owner + 0x38), n);
+    CSC_Remove_From_List((struct NuNode **)(owner + 0x38), (struct NuNode *)n);
 }
 
 /* 0x000172C4 */
