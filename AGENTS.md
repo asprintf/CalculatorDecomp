@@ -1,0 +1,40 @@
+# AGENTS.md — CalculatorDecomp
+
+Clean-room byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`).
+
+## Target & Compiler
+- **Image:** `rom/btrom.img.tns` (512 KB, two identical 256 KB halves; real size is `0x40000` bytes at base `0x00000000`, ARM926EJ-S, ARMv5TE, little-endian, ARM mode)
+- **SRAM globals:** `0xA402xxxx` (internal SRAM at `0xA4000000`, size `0x40000`)
+- **Compiler:** `arm-none-eabi-gcc (Sourcery G++ Lite 2011.03-42) 4.5.2` (default ARMv4T `libgcc.a`, no `CLZ` instructions)
+- **Baseline flags (`tools/build.py`):**
+  ```text
+  -O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin -ffreestanding -nostdlib -Wall
+  ```
+- **Per-component flags** (override with `/* CFLAGS: -Os */` near the top of a `.c` file):
+  - Nucleus PLUS v1.15, `libc`, `ctype`, `rand`: baseline `-O2 -funroll-loops --param max-unroll-times=2`
+  - Driver modules (`nand_geom.c`, `vic.c`, `pmu.c`, `uart_regs.c`, `misc_leaf.c`, `misc_leaf2.c`, `irq_table.c`): `-Os`
+- See `docs/NOTES.md` for `libgcc.a` proof, subsystem anchors, and the CX II MMIO map.
+
+## Commands
+```sh
+make match        # compile src/*.c with GCC 4.5.2, compare vs ROM, write docs/progress/match.json
+make match-lib    # byte-check all 6 libgcc.a objects (3,252 / 3,252 bytes)
+make test         # link out/test.elf and run Unicorn differential tests (.venv/bin/python)
+make progress     # regenerate CHECKLIST.md and docs/progress/*
+make clean        # remove out/
+```
+Environment variables: `ROM` (default `rom/btrom.img.tns`), `PYTHON` (default `.venv/bin/python`), `GCC452_BIN` (default `/tmp/cs452/arm-2011.03/bin`).
+
+## Workflow for Adding Functions
+1. Pick functions from `decomp/funcs.txt` / `CHECKLIST.md` (and cross-check `docs/NOTES.md` for subsystem/MMIO names).
+2. Write clean C in `src/<module>.c` (using `extern` declarations matching `decomp/data_syms.tsv`).
+3. Register new symbols in `decomp/names.tsv` (and new SRAM/MMIO globals in `decomp/data_syms.tsv`).
+4. Add Unicorn differential test cases to `tests/difftest.py` (use `ROM_BASE + 0x...` so `tools/progress.py` marks them tested).
+5. Run `make match && make test && make progress` before committing.
+
+## Hard Rules
+- **Never commit** ROM dumps (`rom/`, `*.img*`, `*.bin`), IDA databases/logs, or raw mechanical decompiler output (`ida_export/`).
+- **Never include** decryption keys, key offsets, or key-extraction code anywhere in the repository, docs, or comments. Users must supply their own dump.
+- **Never use** conventional commit prefixes (`feat:`, `chore:`, `fix:`, etc.) — write plain, descriptive commit messages.
+- **Nucleus PLUS v1.15:** clean-room reconstruction from disassembly only; do not copy proprietary Nucleus source code into the repo.
+- Keep `tools/progress.py` / `docs/progress/*` / `CHECKLIST.md` generated — never hand-edit them.

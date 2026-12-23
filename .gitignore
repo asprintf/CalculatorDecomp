@@ -14,6 +14,8 @@ rom/
 
 # Raw mechanical decompiler output (derived from the ROM); publish hand-cleaned C instead
 ida_export/
+scratchpad/
+MEMORY.md
 *.local.md
 
 # Build outputs and scratch
