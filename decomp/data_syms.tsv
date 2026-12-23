@@ -74,7 +74,11 @@ addr	name
 0xA402F720	g_nu_f720
 0xA402F724	g_nu_f724
 0xA402F728	g_nu_f728
+0xA402FB94	g_nu_fb94
 0xA402FB98	g_nu_cur_thread
+0xA402F778	g_nu_f778
+0xA402F77C	g_nu_f77c
+0xA402F788	g_nu_f788
 0xA402FCB8	g_nu_fcb8
 0xA402FCC0	g_nu_fcc0
 0xA402FCC4	g_nu_fcc4

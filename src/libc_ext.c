@@ -8,10 +8,10 @@ unsigned char popcount_u32(unsigned int x)
 {
     unsigned char count = 0;
 
-    do {
+    while (x != 0) {
         count += (unsigned char)(x & 1u);
         x >>= 1;
-    } while (x != 0);
+    }
     return count;
 }
 
@@ -29,10 +29,10 @@ unsigned char bit_length_u32(unsigned int x)
 unsigned char sum8_checksum(const unsigned char *buf, unsigned short len)
 {
     unsigned char sum = 0;
-    unsigned short i;
+    unsigned int i;
 
     for (i = 0; i < len; i++)
-        sum += buf[i];
+        sum = (unsigned char)(sum + buf[i]);
     return sum;
 }
 

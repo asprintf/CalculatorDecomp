@@ -38,6 +38,8 @@ extern unsigned int g_nu_f70c;
 extern unsigned int g_nu_fda0, g_nu_fda4, g_nu_fdac;
 extern unsigned int g_nu_fdb0, g_nu_fdb4, g_nu_fdb8, g_nu_fdbc, g_nu_fdc4;
 extern unsigned int g_nu_ee4c[];
+extern unsigned int g_nu_f778, g_nu_f77c, g_nu_f788;
+extern struct NuNode *g_nu_fb94;
 extern void *g_nu_cur_thread;
 extern unsigned int g_nu_tick_start;
 extern unsigned int g_dma_hisr_obj[];
@@ -77,6 +79,9 @@ void nu_set_fe44_on_9e48(void *p);
 int nu_wrap_98b4(void *p);
 int nu_wrap_99fc(void *p);
 int nu_wrap_9ad0_free(void *p);
+void nu_sleep_task(unsigned int ticks);
+int nu_terminate_task(void *task);
+int nu_delete_obj_b478(unsigned int *obj);
 
 /* Data initializers and stubs (src/nucleus/nucleus_init.c) */
 void nu_init_16d2c(void);

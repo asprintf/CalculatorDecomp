@@ -6,6 +6,7 @@ extern void vic_disable_irq(int idx);
 extern int sub_000098B4(void *p);
 extern int sub_000099FC(void *p);
 extern int sub_00009AD0(void *p);
+extern void sub_0000AC8C(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
 extern int sub_00009E48(void *p);
 extern void sub_00017240(void *p);
 
@@ -157,5 +158,36 @@ int nu_wrap_9ad0_free(void *p)
     if (r != 0)
         return -1;
     nu_set_fe44_on_9e48(p);
+    return 0;
+}
+
+/* 0x0000AF04: sleep current Nucleus task for the given tick count. */
+void nu_sleep_task(unsigned int ticks)
+{
+    rtos_check_stack();
+    rtos_protect(&g_nu_f77c);
+    sub_0000AC8C(g_nu_cur_thread, 2u, 0u, 0u, ticks);
+    rtos_unprotect();
+}
+
+/* 0x0000AF4C: terminate Nucleus task unconditionally. */
+int nu_terminate_task(void *task)
+{
+    rtos_check_stack();
+    rtos_protect(&g_nu_f77c);
+    sub_0000AC8C(task, 1u, 0u, 0u, 0xFFFFFFFFu);
+    rtos_unprotect();
+    return 0;
+}
+
+/* 0x0000B478: remove object from Nucleus list g_nu_fb94 and clear created flag. */
+int nu_delete_obj_b478(unsigned int *obj)
+{
+    rtos_check_stack();
+    rtos_protect(&g_nu_f788);
+    CSC_Remove_From_List(&g_nu_fb94, (struct NuNode *)obj);
+    g_nu_f778--;
+    obj[3] = 0;
+    rtos_unprotect();
     return 0;
 }

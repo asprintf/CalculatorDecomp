@@ -20,8 +20,6 @@ extern unsigned char keypad_total_pressed(void);
 extern void sub_00004A6C(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e);
 extern unsigned int sub_0000A360(unsigned int a, unsigned int *out, unsigned int n, unsigned int z);
 extern void sub_0000A840(unsigned int bit, unsigned int flag, unsigned int *out);
-extern void sub_0000AF04(unsigned int ms);
-extern void sub_0000B478(void *hisr);
 extern int sub_0000F43C(unsigned char *out, unsigned int flag);
 extern int sub_00010178(const void *a, const void *b, unsigned int tag);
 extern int sub_00010250(int r, unsigned int *out);
@@ -77,7 +75,7 @@ void pmu_mode_654c(unsigned char *obj, unsigned char mode)
             sub_0001FC68();
     } else if (mode <= 8) {
         obj[0x55] = mode;
-        sub_0000AF04(10);
+        nu_sleep_task(10);
     }
 }
 
@@ -91,7 +89,7 @@ void keypad_wait_release(void)
         if (i == 20u)
             break;
         i++;
-        sub_0000AF04(10);
+        nu_sleep_task(10);
         keypad_wait_ready();
     }
 }
@@ -182,7 +180,7 @@ void dma_hisr_create(void)
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
     unsigned int dummy;
     dma[0x24 / 4] &= ~1u;
-    sub_0000B478(g_dma_hisr_obj);
+    nu_delete_obj_b478(g_dma_hisr_obj);
     sub_0000A840(vic_get_irq_bit(3u), 0, &dummy);
 }
 

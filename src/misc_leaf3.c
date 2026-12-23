@@ -35,7 +35,7 @@ extern void call_8264_flag(void *arg);
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 extern unsigned int __aeabi_uidivmod(unsigned int n, unsigned int d);
 extern void sub_0000166C(int *a, int *b, unsigned char *c);
-extern unsigned int sub_0000F40C(int code);
+extern int thunk_8250(unsigned char code);
 extern int stub_zero_de80(int id);
 extern unsigned int call_8138_flag(void);
 extern void call_8194_flag(unsigned char *out);
@@ -262,13 +262,13 @@ unsigned char call_8184_u8(void)
 }
 
 /* 0x0000F410 */
-unsigned int call_f40c_21(void) { return sub_0000F40C(21); }
+unsigned int call_f40c_21(void) { return thunk_8250(21); }
 
 /* 0x0000F418 */
-unsigned int call_f40c_6(void) { return sub_0000F40C(6); }
+unsigned int call_f40c_6(void) { return thunk_8250(6); }
 
 /* 0x0000F420 */
-unsigned int call_f40c_24(void) { return sub_0000F40C(24); }
+unsigned int call_f40c_24(void) { return thunk_8250(24); }
 
 /* 0x0000F428 */
 unsigned char call_81e0_u8(void)

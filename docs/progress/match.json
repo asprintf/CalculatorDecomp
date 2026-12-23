@@ -273,6 +273,11 @@
    "status": "match",
    "score": 1.0
   },
+  "000040B8": {
+   "name": "drv_release_40b8",
+   "status": "differs",
+   "score": 0.667
+  },
   "00004620": {
    "name": "nand_div_page_size",
    "status": "differs",
@@ -783,6 +788,11 @@
    "status": "match",
    "score": 1.0
   },
+  "000081F4": {
+   "name": "drv_7fcc_cmd_3eb",
+   "status": "differs",
+   "score": 0.744
+  },
   "000082C4": {
    "name": "call_8264_flag",
    "status": "match",
@@ -993,6 +1003,21 @@
    "status": "differs",
    "score": 0.667
   },
+  "0000AF04": {
+   "name": "nu_sleep_task",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000AF4C": {
+   "name": "nu_terminate_task",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000B478": {
+   "name": "nu_delete_obj_b478",
+   "status": "match",
+   "score": 1.0
+  },
   "0000D2E0": {
    "name": "fastboot_cache_get",
    "status": "differs",
@@ -1086,7 +1111,7 @@
   "0000E24C": {
    "name": "popcount_u32",
    "status": "differs",
-   "score": 0.444
+   "score": 0.6
   },
   "0000E274": {
    "name": "keypad_total_pressed",
@@ -1221,7 +1246,7 @@
   "0000F3C8": {
    "name": "sum8_checksum",
    "status": "differs",
-   "score": 0.24
+   "score": 0.348
   },
   "0000F3FC": {
    "name": "call_8184_u8",
@@ -1230,18 +1255,18 @@
   },
   "0000F410": {
    "name": "call_f40c_21",
-   "status": "differs",
-   "score": 0.5
+   "status": "match",
+   "score": 1.0
   },
   "0000F418": {
    "name": "call_f40c_6",
-   "status": "differs",
-   "score": 0.5
+   "status": "match",
+   "score": 1.0
   },
   "0000F420": {
    "name": "call_f40c_24",
-   "status": "differs",
-   "score": 0.5
+   "status": "match",
+   "score": 1.0
   },
   "0000F428": {
    "name": "call_81e0_u8",
@@ -1348,6 +1373,11 @@
    "status": "match",
    "score": 1.0
   },
+  "00010BEC": {
+   "name": "hex_str_to_u16",
+   "status": "differs",
+   "score": 0.412
+  },
   "00010ED4": {
    "name": "u32_to_hex_str",
    "status": "differs",
@@ -1382,6 +1412,11 @@
    "name": "get_cached_clamp127",
    "status": "differs",
    "score": 0.88
+  },
+  "00011060": {
+   "name": "mmu_unmap_ap0_sections",
+   "status": "differs",
+   "score": 0.824
   },
   "000112A4": {
    "name": "mmu_get_l1_entry",
@@ -1465,6 +1500,11 @@
   },
   "0001195C": {
    "name": "call_82c4_if_8360",
+   "status": "match",
+   "score": 1.0
+  },
+  "00011974": {
+   "name": "log_if_enabled_11974",
    "status": "match",
    "score": 1.0
   },
@@ -1713,6 +1753,11 @@
    "status": "differs",
    "score": 0.75
   },
+  "0001313C": {
+   "name": "wdog_disable",
+   "status": "differs",
+   "score": 0.966
+  },
   "0001324C": {
    "name": "vic_save_state",
    "status": "differs",
@@ -1873,6 +1918,11 @@
    "status": "differs",
    "score": 0.48
   },
+  "00016864": {
+   "name": "dma_ch_irq_handler",
+   "status": "differs",
+   "score": 0.387
+  },
   "00016924": {
    "name": "dma_hisr_create",
    "status": "match",
@@ -1881,7 +1931,7 @@
   "000169E4": {
    "name": "dma_irq_dispatch",
    "status": "differs",
-   "score": 0.867
+   "score": 0.8
   },
   "00016A20": {
    "name": "dma_hisr_trigger",
@@ -2132,6 +2182,11 @@
    "name": "nu_wrap_9ad0_free",
    "status": "differs",
    "score": 0.762
+  },
+  "0001A8F8": {
+   "name": "obj_free_fields_1a8f8",
+   "status": "match",
+   "score": 1.0
   },
   "0001B774": {
    "name": "copy_if_len_eq",

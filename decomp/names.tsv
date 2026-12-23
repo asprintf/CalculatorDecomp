@@ -70,6 +70,7 @@ addr	name	evidence
 0x00003EF4	nand_geom_get_flag24	returns g_nand_geom.flag_24
 0x0000402C	obj_init_402c	src/misc_leaf4.c
 0x00004064	thunk_add16_9ad0	src/misc_leaf3.c
+0x000040B8	drv_release_40b8	src/batch7.c
 0x00004620	nand_div_page_size	src/misc_leaf3.c
 0x00004748	nand_block_parity_4096	src/misc_leaf3.c
 0x00004B3C	nand_call_4a6c_page_off	src/misc_leaf5.c
@@ -186,6 +187,8 @@ addr	name	evidence
 0x000080E4	drv_7fcc_cmd_3ee	src/batch6.c
 0x00008184	call_8138_flag	src/hw_helpers.c
 0x000081E0	call_8194_flag	src/hw_helpers.c
+0x000081F4	drv_7fcc_cmd_3eb	src/batch7.c
+0x00008250	call_81f4_flag	src/batch7.c
 0x000082C4	call_8264_flag	src/hw_helpers.c
 0x00008360	set_flag_8360	src/misc_leaf4.c
 0x00008734	clear_stats_48_64	zeros p[12..16]
@@ -229,6 +232,9 @@ addr	name	evidence
 0x0000A618	CSC_Remove_From_List	src/nucleus/csc.c: circular doubly-linked list remove
 0x0000A64C	nu_check_stack_get_f720	src/nucleus/nucleus_helpers.c
 0x0000A808	nu_current_hisr	src/nucleus/nucleus_helpers.c
+0x0000AF04	nu_sleep_task	src/nucleus/nucleus_helpers.c
+0x0000AF4C	nu_terminate_task	src/nucleus/nucleus_helpers.c
+0x0000B478	nu_delete_obj_b478	src/nucleus/nucleus_helpers.c
 0x0000B870	reset_entry	vector table @ 0x20
 0x0000B8D4	startup_get_boot_flag	src/startup.S: reads boot flag at 0xA4028268
 0x0000B8E0	vic_set_handler	src/startup.S: sets IRQ vector table slot
@@ -345,6 +351,7 @@ addr	name	evidence
 0x0000F3A0	boot_f3a0	src/misc_leaf3.c
 0x0000F3C8	sum8_checksum	src/libc_ext.c
 0x0000F3FC	call_8184_u8	src/misc_leaf3.c
+0x0000F40C	thunk_8250	src/batch7.c
 0x0000F410	call_f40c_21	src/misc_leaf3.c
 0x0000F418	call_f40c_6	src/misc_leaf3.c
 0x0000F420	call_f40c_24	src/misc_leaf3.c
@@ -370,6 +377,7 @@ addr	name	evidence
 0x000100C0	asn1_skip_hdr_100c0	src/misc_leaf4.c
 0x000100D8	read_be16_mask_100d8	src/misc_leaf4.c
 0x00010300	asn1_decode_80a0	src/misc_leaf5.c
+0x00010BEC	hex_str_to_u16	src/batch7.c
 0x00010ED4	u32_to_hex_str	src/libc_ext.c
 0x00010F1C	hex_char_to_nibble	src/misc_leaf5.c
 0x00010F58	div_ceil_u32	src/misc_leaf3.c
@@ -377,6 +385,7 @@ addr	name	evidence
 0x00010F90	div_ceil_4k	src/misc_leaf3.c
 0x00010F98	fill_64k_pages	src/misc_leaf5.c
 0x00010FD4	get_cached_clamp127	src/misc_leaf4.c
+0x00011060	mmu_unmap_ap0_sections	src/batch7.c
 0x00011284	mmu_tlb_inv_mva	src/tlb.S: invalidates I/D TLB entry by MVA
 0x000112A4	mmu_get_l1_entry	returns g_mmu_l1_table[va >> 20]
 0x000112B8	zero_u32_array	src/libc_ext.c
@@ -395,6 +404,7 @@ addr	name	evidence
 0x000117D0	hex_nibble	nibble to uppercase ASCII hex
 0x0001186C	call_82c4_if_enabled	src/misc_leaf3.c
 0x0001195C	call_82c4_if_8360	src/misc_leaf3.c
+0x00011974	log_if_enabled_11974	src/batch7.c
 0x000119B4	drv_ioctl	src/drv_mgr.c
 0x000119F4	drv_get_u32_79	src/drv_mgr.c
 0x00011A34	drv_get_u32_78	src/drv_mgr.c
@@ -450,6 +460,7 @@ addr	name	evidence
 0x000130AC	drv_11cb0_cmd_66	src/drv_clients.c
 0x000130DC	drv_11cb0_cmd_65	src/drv_clients.c
 0x00013108	drv_11cb0_cmd_64	src/drv_clients.c
+0x0001313C	wdog_disable	src/batch7.c
 0x0001324C	vic_save_state	src/hw_helpers.c
 0x000132A8	vic_restore_state	src/hw_helpers.c
 0x00013308	vic_enable_irq	VIC_INTENABLE = 1 << g_vic_irq_map[idx]
@@ -486,6 +497,7 @@ addr	name	evidence
 0x0001652C	get_var_8830_addr	returns &g_var_8830
 0x00016538	get_var_8878_addr	returns &g_var_8878
 0x00016758	nu_set_pair_ee4c	src/nucleus/nucleus_helpers.c
+0x00016864	dma_ch_irq_handler	src/batch7.c
 0x00016924	dma_hisr_create	src/misc_leaf5.c
 0x0001695C	dma_hisr_init	xref 'DMA_HISR' @ 0x2223f
 0x000169E4	dma_irq_dispatch	src/misc_leaf5.c
@@ -540,6 +552,7 @@ addr	name	evidence
 0x0001A834	nu_wrap_98b4	src/nucleus/nucleus_helpers.c
 0x0001A848	nu_wrap_99fc	src/nucleus/nucleus_helpers.c
 0x0001A868	nu_wrap_9ad0_free	src/nucleus/nucleus_helpers.c
+0x0001A8F8	obj_free_fields_1a8f8	src/batch7.c
 0x0001B774	copy_if_len_eq	src/misc_leaf3.c
 0x0001C728	ncs_stream_push	pushes s->val to s->hist[s->count] if <= 11
 0x0001C834	zero_704_bytes	src/misc_leaf3.c
