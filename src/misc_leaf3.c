@@ -117,7 +117,8 @@ unsigned int nand_map_scaled(int idx)
 /* 0x00005938 */
 void nand_stats_add_scaled(int map_idx, int stat_idx)
 {
-    g_nand_stats[stat_idx] = nand_stats_get(stat_idx) + nand_map_scaled(map_idx);
+    unsigned int prev = nand_stats_get(map_idx);
+    g_nand_stats[stat_idx] = nand_map_scaled(map_idx) + prev;
 }
 
 /* 0x00005968 */

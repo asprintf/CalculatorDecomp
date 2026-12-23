@@ -300,8 +300,8 @@
   },
   "00005938": {
    "name": "nand_stats_add_scaled",
-   "status": "differs",
-   "score": 0.87
+   "status": "match",
+   "score": 1.0
   },
   "00005968": {
    "name": "nand_stats_update_13",
