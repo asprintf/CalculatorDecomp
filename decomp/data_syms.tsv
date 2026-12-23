@@ -1,2 +1,5 @@
 addr	name
+0xA4027BA0	g_nand_map
 0xA4029400	g_auth
+0xA402A624	g_nand_geom
+0xA402A6CC	g_nand_stats

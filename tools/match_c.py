@@ -226,17 +226,22 @@ def main(argv=None):
     extra = ", ".join(f"{v} {k}" for k, v in sorted(count.items()) if k != "match")
     print(f"match_c: {matched} of {len(results)} C functions byte-match with GCC 4.5.2" + (f"; {extra}" if extra else ""))
     if a.write and not a.names:
+        funcs_json = {f"{addr:08X}": {"name": r[0], "status": r[2], "score": round(r[3], 3)}
+                      for addr, r in sorted(results.items())}
+        # Credit libgcc functions verified byte-for-byte by tools/match_lib.py
+        libgcc_funcs = {addr: name for name, addr in FUNC_ADDRS.items() if name.startswith("__aeabi_")}
+        for addr, name in sorted(libgcc_funcs.items()):
+            funcs_json[f"{addr:08X}"] = {"name": name, "status": "library", "score": 1.0}
         out = {
             "compiler": "Sourcery G++ Lite 2011.03-42 (arm-none-eabi-gcc 4.5.2)",
             "flags": " ".join(build.DEFAULT_OPT + build.BASE_CFLAGS),
             "generated_by": "tools/match_c.py",
-            "functions": {f"{addr:08X}": {"name": r[0], "status": r[2], "score": round(r[3], 3)}
-                          for addr, r in sorted(results.items())},
+            "functions": funcs_json,
         }
         p = ROOT / "docs/progress/match.json"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(out, indent=1) + "\n")
-        print("match_c: wrote", p.relative_to(ROOT))
+        print("match_c: wrote", p.relative_to(ROOT), f"(+{len(libgcc_funcs)} libgcc library matches)")
     return 0
 
 

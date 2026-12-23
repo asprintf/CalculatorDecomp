@@ -43,6 +43,56 @@
    "status": "match",
    "score": 1.0
   },
+  "00003E4C": {
+   "name": "nand_geom_get",
+   "status": "match",
+   "score": 1.0
+  },
+  "00003E58": {
+   "name": "nand_geom_page_size",
+   "status": "match",
+   "score": 1.0
+  },
+  "00003E70": {
+   "name": "nand_geom_get_10",
+   "status": "match",
+   "score": 1.0
+  },
+  "00003E80": {
+   "name": "nand_geom_page_align_down",
+   "status": "match",
+   "score": 1.0
+  },
+  "00003EE4": {
+   "name": "nand_geom_get_18",
+   "status": "match",
+   "score": 1.0
+  },
+  "00003EF4": {
+   "name": "nand_geom_get_flag24",
+   "status": "match",
+   "score": 1.0
+  },
+  "000058D8": {
+   "name": "nand_stats_get",
+   "status": "match",
+   "score": 1.0
+  },
+  "000058E8": {
+   "name": "nand_map_get",
+   "status": "match",
+   "score": 1.0
+  },
+  "000058F8": {
+   "name": "nand_map_set",
+   "status": "match",
+   "score": 1.0
+  },
+  "00005908": {
+   "name": "nand_stats_latch",
+   "status": "match",
+   "score": 1.0
+  },
   "00013704": {
    "name": "isdigit",
    "status": "match",
@@ -72,6 +122,81 @@
    "name": "strncpy",
    "status": "differs",
    "score": 0.336
+  },
+  "000135EC": {
+   "name": "__aeabi_uidiv",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001F0A0": {
+   "name": "__aeabi_idiv",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001F1C8": {
+   "name": "__aeabi_idivmod",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001F1F0": {
+   "name": "__aeabi_dadd",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001F604": {
+   "name": "__aeabi_dmul",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001F894": {
+   "name": "__aeabi_ddiv",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001FAB0": {
+   "name": "__aeabi_cdcmpeq",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001FB38": {
+   "name": "__aeabi_cdrcmple",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001FB54": {
+   "name": "__aeabi_cdcmple",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001FB6C": {
+   "name": "__aeabi_dcmpeq",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001FB84": {
+   "name": "__aeabi_dcmplt",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001FB9C": {
+   "name": "__aeabi_dcmple",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001FBB4": {
+   "name": "__aeabi_dcmpge",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001FBCC": {
+   "name": "__aeabi_dcmpgt",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001FBE4": {
+   "name": "__aeabi_d2iz",
+   "status": "library",
+   "score": 1.0
   }
  }
 }

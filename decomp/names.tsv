@@ -9,7 +9,17 @@ addr	name	evidence
 0x000010EC	auth_clear_dev_mode	clears g_auth.use_dev
 0x00001130	auth_entry_size	returns 0x10e (270)
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
+0x00003E4C	nand_geom_get	returns &g_nand_geom (0xA402A624)
+0x00003E58	nand_geom_page_size	returns 1 << g_nand_geom.page_shift
+0x00003E70	nand_geom_get_10	returns g_nand_geom.field_10
+0x00003E80	nand_geom_page_align_down	addr & (~0U << g_nand_geom.page_shift)
+0x00003EE4	nand_geom_get_18	returns g_nand_geom.field_18
+0x00003EF4	nand_geom_get_flag24	returns g_nand_geom.flag_24
 0x00005634	nand_print_bad_blocks	xref '-- Bad Block list --' @ 0x2055c
+0x000058D8	nand_stats_get	returns g_nand_stats[idx] (0xA402A6CC)
+0x000058E8	nand_map_get	returns g_nand_map[idx] (0xA4027BA0)
+0x000058F8	nand_map_set	sets g_nand_map[idx] = val
+0x00005908	nand_stats_latch	copies g_nand_stats[14] to [13]
 0x000075B8	TI_PMU_wakeupStatus	xref 'TI_PMU_wakeupStatus' & '../device/pmu/src/pmu.c'
 0x0000883C	uart_tx_task	xref 'uart_tx' @ 0x2090d
 0x0000B870	reset_entry	vector table @ 0x20

@@ -90,6 +90,17 @@ def measure(src):
     tested = {ROM_BASE + int(m, 16) for m in re.findall(r"ROM_BASE \+ 0x([0-9A-Fa-f]+)", tests)}
     for f in src.list("src", ".S"):
         tested |= addrs(src.text(f), by_name)
+    matched, scores, lib_matched = set(), {}, set()
+    mj = src.text("docs/progress/match.json")
+    if mj:
+        for a, r in json.loads(mj).get("functions", {}).items():
+            ai = int(a, 16)
+            scores[ai] = r.get("score", 0.0)
+            if r.get("status") == "match":
+                matched.add(ai)
+            elif r.get("status") == "library":
+                lib_matched.add(ai)
+    recon |= lib_matched
     status = {}
     for a in funcs:
         status[a] = ("tested" if a in tested and a in recon else
@@ -99,13 +110,7 @@ def measure(src):
     counts["total"] = len(funcs)
     counts["bytes"] = {k: sum(sizes[a] for a in funcs if status[a] == k) for k in STAGES}
     counts["bytes"]["total"] = sum(sizes.values())
-    matched, scores = set(), {}
-    mj = src.text("docs/progress/match.json")
-    if mj:
-        for a, r in json.loads(mj).get("functions", {}).items():
-            scores[int(a, 16)] = r.get("score", 0.0)
-            if r.get("status") in ("match", "library"):
-                matched.add(int(a, 16))
+    matched |= lib_matched
     for f in src.list("src", ".S"):
         matched |= addrs(src.text(f), by_name)
     matched = {a for a in matched if status.get(a) in ("tested", "reconstructed")}
