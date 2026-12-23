@@ -18,6 +18,7 @@ ida_export/
 
 # Build outputs and scratch
 /out/
+.venv/
 __pycache__/
 *.pyc
 *.o

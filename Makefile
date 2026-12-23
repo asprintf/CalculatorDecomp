@@ -1,6 +1,7 @@
 # TI-Nspire CX II BootROM reconstruction -- shortcuts for tools/.
 #
 #   make              compile src/*.c with GCC 4.5.2 (Sourcery 2011.03-42) to $(OUT)/
+#   make test         link test ELF and run Unicorn differential tests against the ROM
 #   make match        per-function byte match of src/*.c against the ROM
 #   make match-lib    byte check of the ROM's libgcc objects against libgcc.a
 #   make progress     regenerate badges, charts, checklist and history
@@ -8,17 +9,23 @@
 #
 # Variables:
 #   ROM         path to your own btrom.img.tns dump (default rom/btrom.img.tns; first 256 KB used)
+#   PYTHON      python interpreter with unicorn (default .venv/bin/python)
 #   GCC452_BIN  directory containing arm-none-eabi-gcc 4.5.2 (default /tmp/cs452/arm-2011.03/bin)
 
-ROM  ?= rom/btrom.img.tns
-OUT  ?= out
+ROM    ?= rom/btrom.img.tns
+PYTHON ?= .venv/bin/python
+OUT    ?= out
 
-.PHONY: all build match match-lib progress clean check-rom
+.PHONY: all build test match match-lib progress clean check-rom
 
 all: build
 
 build:
 	python3 tools/build.py $(OUT)
+
+test: check-rom
+	python3 tools/link_test.py $(OUT)
+	$(PYTHON) tests/difftest.py $(ROM) $(OUT)/test.elf
 
 check-rom:
 	@test -f "$(ROM)" || { echo "no ROM dump at $(ROM): use make ... ROM=path/to/your/btrom.img.tns"; exit 1; }
