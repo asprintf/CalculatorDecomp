@@ -293,6 +293,126 @@
    "status": "match",
    "score": 1.0
   },
+  "00016D2C": {
+   "name": "nu_init_16d2c",
+   "status": "match",
+   "score": 1.0
+  },
+  "00016D58": {
+   "name": "nu_init_16d58",
+   "status": "match",
+   "score": 1.0
+  },
+  "00016D84": {
+   "name": "nu_init_16d84",
+   "status": "match",
+   "score": 1.0
+  },
+  "00017198": {
+   "name": "nu_init_17198",
+   "status": "match",
+   "score": 1.0
+  },
+  "000171C4": {
+   "name": "nu_init_171c4",
+   "status": "match",
+   "score": 1.0
+  },
+  "000171FC": {
+   "name": "nu_init_171fc",
+   "status": "match",
+   "score": 1.0
+  },
+  "00017228": {
+   "name": "nu_list_node_init",
+   "status": "match",
+   "score": 1.0
+  },
+  "000179E0": {
+   "name": "nu_init_179e0",
+   "status": "match",
+   "score": 1.0
+  },
+  "00017A0C": {
+   "name": "nu_init_17a0c",
+   "status": "match",
+   "score": 1.0
+  },
+  "00017A20": {
+   "name": "nu_init_17a20",
+   "status": "match",
+   "score": 1.0
+  },
+  "00017A4C": {
+   "name": "nu_init_17a4c",
+   "status": "match",
+   "score": 1.0
+  },
+  "00018368": {
+   "name": "nu_stub_zero_18368",
+   "status": "match",
+   "score": 1.0
+  },
+  "00018370": {
+   "name": "nu_stub_zero_18370",
+   "status": "match",
+   "score": 1.0
+  },
+  "00018378": {
+   "name": "nu_stub_zero_18378",
+   "status": "match",
+   "score": 1.0
+  },
+  "00018380": {
+   "name": "nu_stub_zero_18380",
+   "status": "match",
+   "score": 1.0
+  },
+  "000183CC": {
+   "name": "nu_stub_zero_183cc",
+   "status": "match",
+   "score": 1.0
+  },
+  "000183D4": {
+   "name": "nu_stub_zero_183d4",
+   "status": "match",
+   "score": 1.0
+  },
+  "000183DC": {
+   "name": "nu_stub_zero_183dc",
+   "status": "match",
+   "score": 1.0
+  },
+  "000183EC": {
+   "name": "nu_stub_zero_183ec",
+   "status": "match",
+   "score": 1.0
+  },
+  "000183F4": {
+   "name": "nu_stub_zero_183f4",
+   "status": "match",
+   "score": 1.0
+  },
+  "000183FC": {
+   "name": "nu_stub_zero_183fc",
+   "status": "match",
+   "score": 1.0
+  },
+  "00018404": {
+   "name": "nu_stub_zero_18404",
+   "status": "match",
+   "score": 1.0
+  },
+  "0001A81C": {
+   "name": "ncs_set_5th_arg",
+   "status": "match",
+   "score": 1.0
+  },
+  "0001C728": {
+   "name": "ncs_stream_push",
+   "status": "differs",
+   "score": 0.235
+  },
   "000135EC": {
    "name": "__aeabi_uidiv",
    "status": "library",

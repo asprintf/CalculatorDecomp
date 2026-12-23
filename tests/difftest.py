@@ -255,6 +255,37 @@ def main():
         ("irq_table_get_handler", ROM_BASE + 0x000135C0,
          [((i, fb), {0xA402ECE0: struct.pack("<2I", 0xAAAA, 0xBBBB) + struct.pack("<38I", *[0 if k % 2 == 0 else 0x100 + k for k in range(38)])})
           for i in (0, 1, 2, 37, 38) for fb in (0, 1, 2)], []),
+
+        ("nu_init_16d2c", ROM_BASE + 0x00016D2C, [((), {0xA402FCB8: b"\xFF" * 16})], [(0xA402FCB8, 16)]),
+        ("nu_init_16d58", ROM_BASE + 0x00016D58, [((), {0xA402FD70: b"\xFF" * 12})], [(0xA402FD70, 12)]),
+        ("nu_init_16d84", ROM_BASE + 0x00016D84, [((), {0xA402FD80: b"\xFF" * 16})], [(0xA402FD80, 16)]),
+        ("nu_init_17198", ROM_BASE + 0x00017198, [((), {0xA402FCC8: b"\xFF" * 12})], [(0xA402FCC8, 12)]),
+        ("nu_init_171c4", ROM_BASE + 0x000171C4, [((), {0xA402FD90: b"\xFF" * 12})], [(0xA402FD90, 12)]),
+        ("nu_init_171fc", ROM_BASE + 0x000171FC, [((), {0xA402F710: b"\xFF" * 16})], [(0xA402F710, 16)]),
+        ("nu_list_node_init", ROM_BASE + 0x00017228,
+         [((BUF_BASE, 0x12345678), {BUF_BASE: b"\xFF" * 24})], [(BUF_BASE, 24)]),
+        ("nu_init_179e0", ROM_BASE + 0x000179E0, [((), {0xA402F720: b"\xFF" * 12})], [(0xA402F720, 12)]),
+        ("nu_init_17a0c", ROM_BASE + 0x00017A0C, [((), {0xA402F70C: b"\xFF" * 4})], [(0xA402F70C, 4)]),
+        ("nu_init_17a20", ROM_BASE + 0x00017A20, [((), {0xA402FDA0: b"\xFF" * 16})], [(0xA402FDA0, 16)]),
+        ("nu_init_17a4c", ROM_BASE + 0x00017A4C, [((), {0xA402FDB0: b"\xFF" * 24})], [(0xA402FDB0, 24)]),
+        ("nu_stub_zero_18368", ROM_BASE + 0x00018368, [((), {})], []),
+        ("nu_stub_zero_18370", ROM_BASE + 0x00018370, [((), {})], []),
+        ("nu_stub_zero_18378", ROM_BASE + 0x00018378, [((), {})], []),
+        ("nu_stub_zero_18380", ROM_BASE + 0x00018380, [((), {})], []),
+        ("nu_stub_zero_183cc", ROM_BASE + 0x000183CC, [((), {})], []),
+        ("nu_stub_zero_183d4", ROM_BASE + 0x000183D4, [((), {})], []),
+        ("nu_stub_zero_183dc", ROM_BASE + 0x000183DC, [((), {})], []),
+        ("nu_stub_zero_183ec", ROM_BASE + 0x000183EC, [((), {})], []),
+        ("nu_stub_zero_183f4", ROM_BASE + 0x000183F4, [((), {})], []),
+        ("nu_stub_zero_183fc", ROM_BASE + 0x000183FC, [((), {})], []),
+        ("nu_stub_zero_18404", ROM_BASE + 0x00018404, [((), {})], []),
+        ("ncs_set_5th_arg", ROM_BASE + 0x0001A81C,
+         [((1, 2, 3, 4), {STACK_TOP - 0x100: struct.pack("<I", 0xCAFEBABE), 0xA402FE44: bytes(4)})],
+         [(0xA402FE44, 4)]),
+        ("ncs_stream_push", ROM_BASE + 0x0001C728,
+         [((BUF_BASE,), {BUF_BASE: struct.pack("<I", 0x12345678), BUF_BASE + 0x288: struct.pack("<i", cnt) + bytes(48)})
+          for cnt in (0, 1, 5, 11, 12, 20)],
+         [(BUF_BASE + 0x288, 52)]),
     ]
 
     total_cases = 0
@@ -265,7 +296,10 @@ def main():
                     "mmio_9014_clear_0", "mmio_9014_set_804_bit8", "mmio_9014_clear_804_bit8",
                     "zero_pair_struct", "clear_stats_48_64", "vic_enable_irq", "vic_disable_irq",
                     "vic_set_intenable", "vic_clear_all_irqs", "irq_table_set_default",
-                    "irq_table_set_handler"):
+                    "irq_table_set_handler", "nu_init_16d2c", "nu_init_16d58", "nu_init_16d84",
+                    "nu_init_17198", "nu_init_171c4", "nu_init_171fc", "nu_list_node_init",
+                    "nu_init_179e0", "nu_init_17a0c", "nu_init_17a20", "nu_init_17a4c",
+                    "ncs_set_5th_arg", "ncs_stream_push"):
             elf_addr = syms[name]
             for idx, (args, mem_init) in enumerate(cases):
                 _, uc_rom = run_once(rom, code_bin, rom_addr, args, mem_init)

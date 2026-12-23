@@ -86,7 +86,31 @@ addr	name	evidence
 0x000156FC	memcpy	word/block copy called via 0x15494
 0x000157D0	isspace	c == ' ' || (unsigned)(c - '\t') <= 4
 0x0001695C	dma_hisr_init	xref 'DMA_HISR' @ 0x2223f
+0x00016D2C	nu_init_16d2c	Nucleus PLUS zero-init triple (fcb8,fcc4,fcc0)
+0x00016D58	nu_init_16d58	Nucleus PLUS zero-init triple (fd78,fd70,fd74)
+0x00016D84	nu_init_16d84	Nucleus PLUS zero-init triple (fd84,fd80,fd8c)
+0x00017198	nu_init_17198	Nucleus PLUS zero-init triple (fcd0,fccc,fcc8)
+0x000171C4	nu_init_171c4	Nucleus PLUS zero-init triple (fd98,fd90,fd94)
 0x000171F0	nucleus_banner_ref	xref 'Copyright MGC 2005 - Nucleus PLUS - v. 1.15'
+0x000171FC	nu_init_171fc	Nucleus PLUS zero-init triple (f714,f710,f71c)
+0x00017228	nu_list_node_init	zeros node[0,3,4], sets node[2]=arg
+0x000179E0	nu_init_179e0	Nucleus PLUS zero-init triple (f728,f724,f720)
+0x00017A0C	nu_init_17a0c	Nucleus PLUS zero-init (f70c)
+0x00017A20	nu_init_17a20	Nucleus PLUS zero-init triple (fda4,fdac,fda0)
+0x00017A4C	nu_init_17a4c	Nucleus PLUS zero-init 5 globals (fdb0..fdc4)
+0x00018368	nu_stub_zero_18368	returns 0
+0x00018370	nu_stub_zero_18370	returns 0
+0x00018378	nu_stub_zero_18378	returns 0
+0x00018380	nu_stub_zero_18380	returns 0
+0x000183CC	nu_stub_zero_183cc	returns 0
+0x000183D4	nu_stub_zero_183d4	returns 0
+0x000183DC	nu_stub_zero_183dc	returns 0
+0x000183EC	nu_stub_zero_183ec	returns 0
+0x000183F4	nu_stub_zero_183f4	returns 0
+0x000183FC	nu_stub_zero_183fc	returns 0
+0x00018404	nu_stub_zero_18404	returns 0
+0x0001A81C	ncs_set_5th_arg	stores 5th arg into g_ncs_fe44
+0x0001C728	ncs_stream_push	pushes s->val to s->hist[s->count] if <= 11
 0x0001F0A0	__aeabi_idiv	byte-matched Sourcery 2011.03 _divsi3.o
 0x0001F1C8	__aeabi_idivmod	Sourcery 2011.03 _divsi3.o
 0x0001F1F0	__aeabi_dadd	byte-matched Sourcery 2011.03 _arm_addsubdf3.o

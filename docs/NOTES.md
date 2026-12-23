@@ -15,6 +15,9 @@ Identified and verified byte-for-byte:
   ```text
   -O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin
   ```
+- **Per-component optimization levels observed:**
+  - Nucleus PLUS v1.15 (`0x16D2C`–`0x18404`), `libc` (`0x15498`–`0x156F8`), `ctype` (`0x13704`–`0x13760`, `0x157D0`): `-O2 -funroll-loops --param max-unroll-times=2`
+  - Driver modules (`nand_geom.c`, `vic.c`, `mmio_9014.c`, `misc_leaf.c`): `-Os`
 - **Multilib:** default ARMv4T `libgcc.a` (no `CLZ` instructions anywhere in the ROM)
 
 ### `libgcc.a` Byte-for-Byte Verification (3,252 / 3,252 non-relocated bytes)
