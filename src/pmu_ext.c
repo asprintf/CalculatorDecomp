@@ -1,26 +1,8 @@
 /* CFLAGS: -Os */
 /* Aladdin PMU (0x90140000) additional helper functions. */
 
-extern volatile unsigned int g_pmu[];
-extern unsigned int rtos_control_interrupts(unsigned int mask);
-
-struct PmuFreqEntry {
-    unsigned int min_freq;
-    unsigned int pad1;
-    unsigned int pad2;
-};
-
-struct PmuPllEntry {
-    unsigned int en;
-    unsigned int div;
-    unsigned int pad[2];
-    unsigned int flag;
-};
-
-extern const struct PmuFreqEntry g_pmu_freq_tbl[];
-extern const struct PmuPllEntry g_pmu_pll_tbl[];
-extern const unsigned int g_pmu_lut_6f48[17];
-extern const unsigned int g_pmu_default_6f48;
+#include "nucleus/nucleus.h"
+#include "pmu.h"
 
 /* 0x00005F10: check if peripheral bit described by map[idx] is disabled (1=disabled/none). */
 int pmu_is_periph_disabled(const unsigned char *map, int idx)
@@ -30,8 +12,8 @@ int pmu_is_periph_disabled(const unsigned char *map, int idx)
     if (b == 0xFFu)
         return 1;
     if (b & 0x80u)
-        return (g_pmu[0x50 / 4] & (1u << (b & 0x7Fu))) == 0;
-    return (g_pmu[0x60 / 4] & (1u << b)) == 0;
+        return (g_pmu.periph_disable & (1u << (b & 0x7Fu))) == 0;
+    return (g_pmu.periph_dis2 & (1u << b)) == 0;
 }
 
 /* 0x00005FA8 */
@@ -43,7 +25,7 @@ unsigned char pmu_get_tbl_byte_56(const unsigned char *base, int idx)
 /* 0x00005FB4: find first set wakeup status bit matching map[0..16]. */
 unsigned char pmu_find_wakeup_bit(const unsigned char *map)
 {
-    unsigned int status = g_pmu[0];
+    unsigned int status = g_pmu.wakeup_reason;
     unsigned int i;
 
     for (i = 0; i < 17; i++) {
@@ -85,7 +67,7 @@ unsigned int pmu_pack_pll_cfg(int idx)
 /* 0x000061A4: update PMU+0x800 bits by mode id. */
 void pmu_set_800_mode(unsigned int mode)
 {
-    unsigned int v = g_pmu[0x800 / 4];
+    unsigned int v = g_pmu.reg_800;
 
     switch (mode) {
     case 0: v |= 0x10u; break;
@@ -95,13 +77,13 @@ void pmu_set_800_mode(unsigned int mode)
     case 8: v |= 0x02u; break;
     default: break;
     }
-    g_pmu[0x800 / 4] = v;
+    g_pmu.reg_800 = v;
 }
 
 /* 0x00006210: inverse update of PMU+0x800 bits by mode id. */
 void pmu_clr_800_mode(unsigned int mode)
 {
-    unsigned int v = g_pmu[0x800 / 4];
+    unsigned int v = g_pmu.reg_800;
 
     switch (mode) {
     case 0: v &= ~0x10u; break;
@@ -111,7 +93,7 @@ void pmu_clr_800_mode(unsigned int mode)
     case 8: v &= ~0x02u; break;
     default: break;
     }
-    g_pmu[0x800 / 4] = v;
+    g_pmu.reg_800 = v;
 }
 
 /* 0x000062AC: update bitfield in PMU+0x830 or PMU+0x834. */
@@ -123,13 +105,13 @@ void pmu_set_830_834_field(int unused, int sel, const unsigned char *cfg)
     (void)unused;
     switch (sel) {
     case 1:
-        g_pmu[0x830 / 4] = (g_pmu[0x830 / 4] & ~0x03000000u) | (b0 << 24);
+        g_pmu.reg_830 = (g_pmu.reg_830 & ~0x03000000u) | (b0 << 24);
         break;
     case 2:
-        g_pmu[0x830 / 4] = (g_pmu[0x830 / 4] & ~0x0C000000u) | (b0 << 26);
+        g_pmu.reg_830 = (g_pmu.reg_830 & ~0x0C000000u) | (b0 << 26);
         break;
     case 16:
-        g_pmu[0x834 / 4] = (g_pmu[0x834 / 4] & ~0x000F0000u) | ((b0 | ((b2 & 3u) << 2)) << 16);
+        g_pmu.reg_834 = (g_pmu.reg_834 & ~0x000F0000u) | ((b0 | ((b2 & 3u) << 2)) << 16);
         break;
     default:
         break;
@@ -168,9 +150,9 @@ void pmu_periph_enable_bit(const unsigned char *map, int idx)
     if (b == 0xFFu)
         return;
     if (b & 0x80u)
-        mmio_bic_locked(&g_pmu[0x50 / 4], 1u << (b & 0x7Fu));
+        mmio_bic_locked(&g_pmu.periph_disable, 1u << (b & 0x7Fu));
     else
-        mmio_bic_locked(&g_pmu[0x60 / 4], 1u << b);
+        mmio_bic_locked(&g_pmu.periph_dis2, 1u << b);
 }
 
 /* 0x0000641C: set mapped peripheral disable bit atomically. */
@@ -181,16 +163,16 @@ void pmu_periph_disable_bit(const unsigned char *map, int idx)
     if (b == 0xFFu)
         return;
     if (b & 0x80u)
-        mmio_orr_locked(&g_pmu[0x50 / 4], 1u << (b & 0x7Fu));
+        mmio_orr_locked(&g_pmu.periph_disable, 1u << (b & 0x7Fu));
     else
-        mmio_orr_locked(&g_pmu[0x60 / 4], 1u << b);
+        mmio_orr_locked(&g_pmu.periph_dis2, 1u << b);
 }
 
 /* 0x000064BC: set wakeup mask bit in PMU+0x00. */
 void pmu_set_wakeup_mask_bit(const unsigned char *map, int idx)
 {
     unsigned char bit = map[idx + 0x1D];
-    mmio_orr_locked(&g_pmu[0], 1u << bit);
+    mmio_orr_locked(&g_pmu.wakeup_reason, 1u << bit);
 }
 
 /* 0x000064D8: clear/set bit 4 of PMU+0x818. */

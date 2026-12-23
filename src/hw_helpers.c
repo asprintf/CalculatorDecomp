@@ -1,6 +1,9 @@
 /* CFLAGS: -Os */
 /* Hardware helpers: UART, Fastboot RAM cache, Keypad, SDRAM bus test, PL190 VIC save/restore. */
 
+#include "libc.h"
+#include "nucleus/nucleus.h"
+
 extern unsigned int g_init_tbl_start;
 extern unsigned int g_init_tbl_end;
 extern unsigned char g_keypad_state[];
@@ -9,9 +12,6 @@ extern unsigned int g_uart_ctx_8360;
 extern unsigned char g_flag_a402a72c;
 extern unsigned int g_var_a70c;
 extern void uart_save_regs(void *ctx);
-extern void *memset(void *dst, int c, unsigned int n);
-extern void *memcpy_thunk(void *dst, const void *src, unsigned int n);
-extern unsigned int strlen(const char *s);
 extern int sub_00007F3C(void *p);
 extern void sub_00008138(unsigned char flag);
 extern void sub_00008194(unsigned char flag, void *p);
@@ -26,7 +26,6 @@ extern unsigned int keypad_get_78(void);
 extern int sub_0000E274(void);
 extern void sub_0000E2C8(unsigned int addr);
 extern void vic_disable_irq(int idx);
-extern void rtos_activate_hisr(void *hisr);
 extern unsigned char g_keypad_hisr[];
 extern int is_model_101(void);
 

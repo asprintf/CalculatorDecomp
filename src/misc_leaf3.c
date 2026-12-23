@@ -1,6 +1,10 @@
 /* CFLAGS: -Os */
 /* Small thunks, lookup stubs, and empty hooks across the BootROM. */
 
+#include "drv.h"
+#include "libc.h"
+#include "nucleus/nucleus.h"
+
 extern const unsigned int g_table_3a40[6];
 extern void sub_00003A58(void);
 extern void sub_00002B5C(void);
@@ -15,14 +19,10 @@ extern void sub_00013138(void);
 extern void sub_0000D438(void);
 extern void sub_0000D958(void);
 extern void sub_0000D4D8(void);
-extern void drv23_get_u16_3ea(void);
-extern void drv23_get_u16_3eb(void);
 extern int sub_0000FD64(void);
 extern void sub_00013B50(int a, int b, int c, int d);
 extern void sub_000172D4(void);
-extern void *memset(void *dst, int c, unsigned int n);
 extern void sub_00009814(int code);
-extern void *drv_open(int id, unsigned int arg);
 extern void sub_000121CC(unsigned int tag, unsigned int arg);
 extern void sub_00012248(unsigned int tag, unsigned int arg);
 extern void sub_0000291C(int pin, int val);
@@ -34,7 +34,6 @@ extern int is_model_101(void);
 extern void call_8264_flag(void *arg);
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 extern unsigned int __aeabi_uidivmod(unsigned int n, unsigned int d);
-extern unsigned int nu_elapsed_ticks(void);
 extern void sub_0000166C(int *a, int *b, unsigned char *c);
 extern unsigned int sub_0000F40C(int code);
 extern int stub_zero_de80(int id);
@@ -42,13 +41,10 @@ extern unsigned int call_8138_flag(void);
 extern void call_8194_flag(unsigned char *out);
 extern void sub_00008708(const char *fmt, ...);
 extern void sub_0000D9A0(int a, const char *s);
-extern int drv15_get_u32_40a(void);
 extern void sub_0000DCCC(void);
 extern void sub_00013A30(void);
 extern void sub_00009E48(void *p);
 extern void sub_00019EE8(void *p);
-extern void *memcpy_thunk(void *dst, const void *src, unsigned int n);
-extern unsigned int g_ncs_fe44;
 extern unsigned int g_var_8360;
 extern const char g_build_date_str[];
 extern const char g_boot_mfg_msg[];
@@ -66,14 +62,11 @@ extern void sub_00007028(void);
 extern unsigned int g_var_a70c;
 extern void sub_00002A48(int pin, int val);
 extern unsigned char g_var_ec1c;
-extern void drv15_cmd_404(void);
 extern void sub_000073C8(int v);
 extern unsigned int nand_geom_page_size(void);
 extern unsigned int sub_00003EB8(void);
 extern unsigned int g_nand_map[];
 extern unsigned int g_nand_stats[];
-extern unsigned int drv_get_total_size(void);
-extern unsigned int drv_get_info_18(void);
 extern unsigned int nand_stats_get(int idx);
 extern void sub_00005994(int a, int b);
 extern void sub_000059F4(int b);
@@ -81,7 +74,6 @@ extern void get_var_cc5c_addr(void);
 extern void sub_000098B4_2(void);
 extern void sub_000099FC_2(void);
 extern void sub_00009AD0_2(void);
-extern unsigned int rtos_get_clock(void);
 
 /* 0x00001B1C */
 void thunk_2b5c(void) { sub_00002B5C(); }
@@ -407,7 +399,7 @@ void warn_121cc(unsigned int arg) { sub_000121CC(0x20524157u, arg); }
 void warn_12248(unsigned int arg) { sub_00012248(0x20524157u, arg); }
 
 /* 0x000129B4 */
-void *call_11578_20(unsigned int arg) { return drv_open(20, arg); }
+struct DrvObj *call_11578_20(unsigned int arg) { return drv_open(20, arg); }
 
 /* 0x00012E7C */
 void nop_12e7c(void) {}
