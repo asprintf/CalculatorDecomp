@@ -1,11 +1,29 @@
 addr	name	evidence
 0x00000040	irq_entry	vector table @ 0x38
+0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
+0x00005634	nand_print_bad_blocks	xref '-- Bad Block list --' @ 0x2055c
+0x000075B8	TI_PMU_wakeupStatus	xref 'TI_PMU_wakeupStatus' & '../device/pmu/src/pmu.c'
+0x0000883C	uart_tx_task	xref 'uart_tx' @ 0x2090d
 0x0000B870	reset_entry	vector table @ 0x20
 0x0000BB9C	fiq_entry	vector table @ 0x3c
 0x0000BF10	undef_entry	vector table @ 0x24
 0x0000BF4C	swi_entry	vector table @ 0x28
 0x0000BF88	pabt_entry	vector table @ 0x2c
 0x0000BFC4	dabt_entry	vector table @ 0x30
+0x0000D39C	boot_kernel_error	xref 'Kernel error.' & 'panic.ldf'
+0x0000D3E8	boot_set_ship_mode	xref 'setShipMode:  TRUE/FALSE'
+0x0000D550	boot_print_option	xref 'Boot option: '
+0x0000D5DC	boot_enter_recovery	xref 'Entering Recovery Mode.'
+0x0000D7F4	boot_fastboot_resume	xref 'Fastboot resuming'
+0x0000D888	boot_sdram_memtest	xref 'SDRAM memory test:   '
+0x0000DA10	boot_check_nand	xref 'Checking for NAND: '
+0x0000DF74	boot_stage_banner	xref 'Boot ROM Stage  '
+0x0000E09C	boot_xmodem_download	xref 'Begin XMODEM file transfer.'
+0x0000E49C	boot_keypad_init	xref 'keypadH' @ 0x20fdc
+0x0000ED6C	boot_clear_sdram	xref 'Clearing SDRAM...'
+0x0000F1E0	boot_check_battery	xref 'Checking battery level.'
+0x0000F274	boot_power_off	xref 'Turning device off'
+0x0000FB50	boot_print_banner	xref 'Build: 2018/3/2, 14:16:20'
 0x000135EC	__aeabi_uidiv	byte-matched Sourcery 2011.03 _udivsi3.o
 0x00013704	isdigit	sub #48; cmp #9; movhi #0; movls #1
 0x00013718	isxdigit	calls isdigit + 'A'..'F' + 'a'..'f'
@@ -15,6 +33,8 @@ addr	name	evidence
 0x000155FC	strlen	10/10 exact match GCC 4.5.2
 0x00015624	strncpy	8 strb unroll-by-2 copy + zero-fill GCC 4.5.2
 0x000156FC	memcpy	word/block copy called via 0x15494
+0x0001695C	dma_hisr_init	xref 'DMA_HISR' @ 0x2223f
+0x000171F0	nucleus_banner_ref	xref 'Copyright MGC 2005 - Nucleus PLUS - v. 1.15'
 0x0001F0A0	__aeabi_idiv	byte-matched Sourcery 2011.03 _divsi3.o
 0x0001F1C8	__aeabi_idivmod	Sourcery 2011.03 _divsi3.o
 0x0001F1F0	__aeabi_dadd	byte-matched Sourcery 2011.03 _arm_addsubdf3.o

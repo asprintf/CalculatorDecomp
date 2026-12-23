@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Compile src/*.c with Sourcery G++ Lite 2011.03-42 (arm-none-eabi-gcc 4.5.2).
+
+usage: tools/build.py [OUT_DIR]
+
+Toolchain lookup order:
+  1. $GCC452_BIN
+  2. /tmp/cs452/arm-2011.03/bin
+  3. PATH (only if arm-none-eabi-gcc reports version 4.5.2)
+
+Per-file overrides: add a line `/* CFLAGS: -Os ... */` near the top of a .c file
+to replace the default optimization flags for that translation unit.
+"""
+import os, re, shutil, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_OPT = ["-O2", "-funroll-loops", "--param", "max-unroll-times=2"]
+BASE_CFLAGS = [
+    "-mcpu=arm926ej-s",
+    "-mabi=aapcs",
+    "-mfloat-abi=soft",
+    "-marm",
+    "-fomit-frame-pointer",
+    "-fno-builtin",
+    "-ffreestanding",
+    "-nostdlib",
+    "-Wall",
+]
+CFLAGS_OVERRIDE = re.compile(r"/\*\s*CFLAGS:\s*([^*]+?)\s*\*/")
+
+
+def find_gcc452():
+    cands = []
+    if os.environ.get("GCC452_BIN"):
+        cands.append(Path(os.environ["GCC452_BIN"]))
+    cands.append(Path("/tmp/cs452/arm-2011.03/bin"))
+    which = shutil.which("arm-none-eabi-gcc")
+    if which:
+        cands.append(Path(which).parent)
+    for d in cands:
+        gcc = d / "arm-none-eabi-gcc"
+        if not gcc.is_file():
+            continue
+        try:
+            out = subprocess.check_output([str(gcc), "--version"], text=True, stderr=subprocess.DEVNULL)
+        except Exception:
+            continue
+        if "4.5.2" in out.splitlines()[0]:
+            return d
+    return None
+
+
+def file_cflags(path):
+    head = path.read_text(errors="replace")[:1024]
+    m = CFLAGS_OVERRIDE.search(head)
+    opt = m.group(1).split() if m else DEFAULT_OPT
+    return opt + BASE_CFLAGS
+
+
+def compile_c(tc_bin, out_dir, c_files=None):
+    gcc = tc_bin / "arm-none-eabi-gcc"
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if c_files is None:
+        c_files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").glob("*.c"))
+    objs = {}
+    for rel in c_files:
+        src = ROOT / rel
+        obj = out_dir / (Path(rel).stem + ".o")
+        cmd = [str(gcc)] + file_cflags(src) + ["-c", str(src), "-o", str(obj)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(f"failed compiling {rel}:\n{res.stderr}")
+        objs[rel] = obj
+    return objs
+
+
+def find_libgcc(tc_bin):
+    p = tc_bin.parent / "lib/gcc/arm-none-eabi/4.5.2/libgcc.a"
+    return p if p.is_file() else None
+
+
+def main(argv=None):
+    out_dir = Path(argv[1]) if argv and len(argv) > 1 else ROOT / "out"
+    tc = find_gcc452()
+    if not tc:
+        sys.exit("build: arm-none-eabi-gcc 4.5.2 not found (set GCC452_BIN or unpack to /tmp/cs452)")
+    objs = compile_c(tc, out_dir)
+    print(f"build: compiled {len(objs)} C files with {tc / 'arm-none-eabi-gcc'} into {out_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

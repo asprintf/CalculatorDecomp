@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""Per-function byte match of src/*.c against btrom.img.tns using GCC 4.5.2.
+
+usage: tools/match_c.py path/to/btrom.img.tns [--write] [-v] [NAME ...]
+
+Compiles src/*.c via tools/build.py, then compares every function listed in
+decomp/names.tsv against the first 256 KB of btrom.img.tns (ARM mode, base 0x0).
+Link-dependent fields are compared by meaning:
+  - BL / B (external): callee symbol name
+  - LDR [pc, #imm]: loaded word or referenced symbol name
+  - ADR: destination register only
+Trailing literal pool words referenced by the code are allowed.
+
+--write  record results in docs/progress/match.json (read by tools/progress.py)
+-v       print one line per function
+NAME ... check only these functions and show a unified diff on mismatch
+"""
+import argparse, csv, difflib, json, re, struct, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build, match_lib, progress
+
+BASE = 0x00000000
+ROM_SIZE = 0x40000
+
+with open(ROOT / "decomp/names.tsv") as _f:
+    FUNC_ADDRS = {r["name"]: int(r["addr"], 16) for r in csv.DictReader(_f, delimiter="\t")}
+DEF = re.compile(r"^[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
+
+
+def c_functions(path):
+    text = path.read_text()
+    return [(m.group(1), FUNC_ADDRS[m.group(1)])
+            for m in DEF.finditer(text) if m.group(1) in FUNC_ADDRS]
+
+
+class Rom:
+    def __init__(self, data):
+        self.data = data[:ROM_SIZE]
+        self.funcs = {}
+        for l in open(ROOT / "decomp/funcs.txt"):
+            p = l.split()
+            if len(p) >= 3 and not p[0].startswith("#"):
+                self.funcs[int(p[0], 16)] = (p[1] == "1", int(p[2]))
+        self.name = {addr: name for name, addr in FUNC_ADDRS.items()}
+
+    def u32(self, a):
+        return struct.unpack_from("<I", self.data, a - BASE)[0]
+
+    def target(self, a):
+        if a in self.funcs:
+            return self.name.get(a, f"sub_{a:08X}")
+        return self.name.get(a, f"0x{a:08X}")
+
+    def word(self, v):
+        if v in self.funcs:
+            return self.target(v)
+        if BASE <= v < BASE + len(self.data):
+            return "<rom-data>"
+        return v
+
+
+def arm_tokens(code, start, call_at, lit_at):
+    out, i, n = [], 0, len(code)
+    while i + 4 <= n:
+        w = struct.unpack_from("<I", code, i)[0]
+        if (w & 0x0E000000) == 0x0A000000 or (w & 0xFE000000) == 0xFA000000:
+            off = (w & 0xFFFFFF) << 2
+            if off & 0x2000000:
+                off -= 0x4000000
+            t = start + i + 8 + off
+            if (w & 0xFE000000) == 0xFA000000:
+                t += 2 * ((w >> 24) & 1)
+                kind = "BL"
+            else:
+                kind = "BL" if (w & 0x01000000) else ("B", w >> 28)
+            r = call_at(i, t)
+            if kind != "BL" and start <= t < start + n and str(r).startswith(("0x", "local+")):
+                r = f"local+{t - start}"
+            out.append((kind, r))
+            i += 4
+            continue
+        if (w & 0x0F7F0000) == 0x051F0000:
+            d = w & 0xFFF
+            la = start + i + 8 + (d if (w & 0x00800000) else -d)
+            out.append(("LDR", (w >> 12) & 15, w & 0xF0400000, lit_at(la - start)))
+            i += 4
+            continue
+        if (w & 0x0FEF0000) in (0x028F0000, 0x024F0000):
+            out.append(("ADR", (w >> 12) & 15))
+            i += 4
+            continue
+        out.append(w)
+        i += 4
+    return out
+
+
+class ObjFuncs:
+    def __init__(self, path):
+        self.o = match_lib.Obj(path.name, path.read_bytes())
+        self.funcs, self.at = {}, {}
+        for k, (n, v, info, sh) in enumerate(self.o.syms):
+            if (info & 0xF) == 2 and sh in self.o.data and not n.startswith("$"):
+                self.funcs[n] = (sh, v, self.o.sizes[k])
+                self.at[(sh, v)] = n
+        self.rel = {}
+        for sec, rels in self.o.rels.items():
+            for off, info in rels:
+                self.rel[(sec, off)] = self.o.syms[info >> 8]
+
+    def code_end(self, sec, off, size):
+        maps = self.o.map_at.get(sec, [])
+        code = [v for v, m in maps if m in ("a", "t") and off <= v < off + size]
+        last = max(code) if code else off
+        ends = [v for v, m in maps if m == "d" and last < v < off + size]
+        return min(ends) - off if ends else size
+
+    def describe(self, sym, addend):
+        n, v, info, sh = sym
+        if sh == 0:
+            return n if addend == 0 else (n, addend)
+        if (info & 0xF) == 2 or (sh, addend) in self.at:
+            return self.at.get((sh, v + addend), n)
+        return "<rom-data>"
+
+
+def compare(rom, obj, name, addr):
+    sec, off, size = obj.funcs[name]
+    rthumb, rsize = rom.funcs[addr]
+    if rthumb:
+        return "mode", 0.0, "ROM is Thumb", None
+    data = obj.o.data[sec]
+    n = obj.code_end(sec, off, size)
+
+    def o_call(i, t):
+        s = obj.rel.get((sec, off + i))
+        if s:
+            return obj.describe(s, 0)
+        return obj.at.get((sec, t), f"local+{t - off}")
+
+    def o_lit(lo):
+        p = off + lo
+        if p < 0 or p + 4 > len(data):
+            return None
+        w, = struct.unpack_from("<I", data, p)
+        s = obj.rel.get((sec, p))
+        if s:
+            return obj.describe(s, w)
+        return rom.word(w)
+
+    def r_call(i, t):
+        return rom.target(t)
+
+    def r_lit(lo):
+        a = addr + lo
+        return rom.word(rom.u32(a)) if BASE <= a < BASE + len(rom.data) - 3 else None
+
+    mine = arm_tokens(data[off:off + n], off, o_call, o_lit)
+    theirs = arm_tokens(rom.data[addr - BASE:addr - BASE + min(n, rsize)], addr, r_call, r_lit)
+    if mine == theirs and n <= rsize:
+        lits = set()
+        for i in range(0, n, 4):
+            w = rom.u32(addr + i)
+            if (w & 0x0F7F0000) == 0x051F0000:
+                d = w & 0xFFF
+                lits.add(addr + i + 8 + (d if (w & 0x00800000) else -d))
+        p = addr + n
+        while p < addr + rsize and p in lits:
+            p += 4
+        if p < addr + rsize:
+            return "size", 0.99, f"code equal, ROM has {addr + rsize - p} extra bytes", (mine, theirs)
+        return "match", 1.0, "", (mine, theirs)
+    full_theirs = arm_tokens(rom.data[addr - BASE:addr - BASE + rsize], addr, r_call, r_lit)
+    score = difflib.SequenceMatcher(None, mine, full_theirs, autojunk=False).ratio()
+    note = "" if n <= rsize else f"GCC code is {n - rsize} bytes longer"
+    return "differs", score, note, (mine, full_theirs)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("rom")
+    ap.add_argument("names", nargs="*")
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    a = ap.parse_args(argv)
+    tc = build.find_gcc452()
+    if not tc:
+        print("match_c: GCC 4.5.2 not found (set GCC452_BIN or unpack to /tmp/cs452): skipped")
+        return 0
+    rom = Rom(Path(a.rom).read_bytes())
+    c_files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").glob("*.c"))
+    if a.names:
+        c_files = [f for f in c_files if any(n in a.names for n, _ in c_functions(ROOT / f))]
+    results = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        objs = build.compile_c(tc, Path(tmp), c_files)
+        for f in c_files:
+            obj = ObjFuncs(objs[f])
+            for name, addr in c_functions(ROOT / f):
+                if addr not in rom.funcs or (a.names and name not in a.names):
+                    continue
+                if name not in obj.funcs:
+                    results[addr] = (name, f, "missing", 0.0, "not in object", None)
+                    continue
+                results[addr] = (name, f) + compare(rom, obj, name, addr)
+    count = {}
+    for addr in sorted(results):
+        name, f, st, score, note, toks = results[addr]
+        count[st] = count.get(st, 0) + 1
+        if a.verbose or a.names:
+            print(f"{addr:08X} {name:<26s} {st:<8s} {100*score:5.1f}% {note}")
+        if a.names and toks and st != "match":
+            fmt = lambda t: f"{t:08X}" if isinstance(t, int) else repr(t)
+            for l in difflib.unified_diff([fmt(t) for t in toks[1]], [fmt(t) for t in toks[0]],
+                                          "ROM", "GCC", lineterm="", n=2):
+                print("   " + l)
+    matched = count.get("match", 0)
+    extra = ", ".join(f"{v} {k}" for k, v in sorted(count.items()) if k != "match")
+    print(f"match_c: {matched} of {len(results)} C functions byte-match with GCC 4.5.2" + (f"; {extra}" if extra else ""))
+    if a.write and not a.names:
+        out = {
+            "compiler": "Sourcery G++ Lite 2011.03-42 (arm-none-eabi-gcc 4.5.2)",
+            "flags": " ".join(build.DEFAULT_OPT + build.BASE_CFLAGS),
+            "generated_by": "tools/match_c.py",
+            "functions": {f"{addr:08X}": {"name": r[0], "status": r[2], "score": round(r[3], 3)}
+                          for addr, r in sorted(results.items())},
+        }
+        p = ROOT / "docs/progress/match.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(out, indent=1) + "\n")
+        print("match_c: wrote", p.relative_to(ROOT))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

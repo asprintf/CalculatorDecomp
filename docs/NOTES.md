@@ -43,3 +43,17 @@ Identified and verified byte-for-byte:
 - `0x23928`–`0x23ae8`: additional code identified by IDA Pro
 - `0x25f00`–`0x3ffff`: additional populated region
 - `0x40000`–`0x7ffff`: exact byte-for-byte mirror of `0x00000`–`0x3ffff`
+
+## Subsystem Anchors (from `strings.json` xrefs)
+- `0x02C7C`: `ISRMGR` (`isrmgr_init`)
+- `0x05634`: NAND bad-block list (`nand_print_bad_blocks`)
+- `0x075B8`: Aladdin PMU (`../device/pmu/src/pmu.c`, `TI_PMU_wakeupStatus`)
+- `0x0883C`: UART TX task (`uart_tx`)
+- `0x0D39C`–`0x0FB50`: BootROM main stage (`panic.ldf`, `setShipMode`, Recovery, Fastboot, SDRAM test, NAND check, XMODEM, keypad, battery, power-off, `Build: 2018/3/2, 14:16:20`)
+- `0x135EC`: `libgcc` `_udivsi3.o`
+- `0x13704`–`0x13760`: `ctype` (`isdigit`, `isxdigit`, `toupper`)
+- `0x15494`–`0x157FF`: `libc` (`memcpy_thunk`, `memset`, `strlen`, `strncpy`, `memcpy`) — note: `strlen` matches 100% **with** `ivopts` enabled
+- `0x1695C`: `DMA_HISR`
+- `0x171F0`: Nucleus PLUS v1.15 banner xref
+- `0x19304`–`0x19C50+`: ASN.1 / bignum (`src/ncs_asn1_lib.c`, `src/ncs_a_int.c`)
+- `0x1F0A0`–`0x1FC3F`: `libgcc` (`_divsi3.o`, `_arm_addsubdf3.o`, `_arm_muldivdf3.o`, `_arm_cmpdf2.o`, `_arm_fixdfsi.o`)

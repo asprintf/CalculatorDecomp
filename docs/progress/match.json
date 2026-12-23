@@ -1,0 +1,37 @@
+{
+ "compiler": "Sourcery G++ Lite 2011.03-42 (arm-none-eabi-gcc 4.5.2)",
+ "flags": "-O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin -ffreestanding -nostdlib -Wall",
+ "generated_by": "tools/match_c.py",
+ "functions": {
+  "00013704": {
+   "name": "isdigit",
+   "status": "match",
+   "score": 1.0
+  },
+  "00013718": {
+   "name": "isxdigit",
+   "status": "differs",
+   "score": 0.839
+  },
+  "00013754": {
+   "name": "toupper",
+   "status": "match",
+   "score": 1.0
+  },
+  "00015498": {
+   "name": "memset",
+   "status": "differs",
+   "score": 0.14
+  },
+  "000155FC": {
+   "name": "strlen",
+   "status": "match",
+   "score": 1.0
+  },
+  "00015624": {
+   "name": "strncpy",
+   "status": "differs",
+   "score": 0.336
+  }
+ }
+}
