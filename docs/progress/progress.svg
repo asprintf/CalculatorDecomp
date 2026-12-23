@@ -662,7 +662,7 @@
 <rect class="f4 sep1" x="587.1" y="266.5" width="6.7" height="8.0"><title>000087F0 sub_000087F0, 28 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="566.0" y="274.6" width="7.8" height="5.9"><title>00008794 sub_00008794, 24 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="566.0" y="280.5" width="7.8" height="5.9"><title>000087AC sub_000087AC, 24 bytes, unidentified</title></rect>
-<rect class="f0 sep1" x="566.0" y="286.5" width="7.8" height="5.9"><title>00009478 keypad_read_inv16, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="566.0" y="286.5" width="7.8" height="5.9"><title>00009478 timer2_read_inv16, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f4 sep1" x="566.0" y="292.4" width="7.8" height="5.9"><title>000096B4 sub_000096B4, 24 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="573.8" y="274.6" width="6.7" height="5.8"><title>000087C4 sub_000087C4, 20 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="580.5" y="274.6" width="6.7" height="5.8"><title>00008B64 serial_status_bit1, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -960,7 +960,7 @@
 <rect class="f4 sep1" x="723.3" y="378.0" width="6.1" height="7.4"><title>00003E34 sub_00003E34, 24 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="710.1" y="385.4" width="6.8" height="6.6"><title>00003EB8 sub_00003EB8, 24 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="710.1" y="392.0" width="6.8" height="5.5"><title>00003A40 sub_00003A40, 20 bytes, unidentified</title></rect>
-<rect class="f0 sep1" x="710.1" y="397.5" width="6.8" height="5.5"><title>00003A94 mmio_9012_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="710.1" y="397.5" width="6.8" height="5.5"><title>00003A94 sdram_get_reg4_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="717.0" y="385.4" width="6.2" height="6.1"><title>00003E58 nand_geom_page_size, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="723.1" y="385.4" width="6.2" height="6.1"><title>00003E80 nand_geom_page_align_down, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f4 sep1" x="717.0" y="391.5" width="4.6" height="6.6"><title>00003D78 sub_00003D78, 16 bytes, unidentified</title></rect>

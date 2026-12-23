@@ -10,7 +10,7 @@ addr	name	evidence
 0x00001130	auth_entry_size	returns 0x10e (270)
 0x0000174C	is_valid_slot_32	returns slot <= 32
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
-0x00003A94	mmio_9012_bit8	returns (0x90120004 & 0x100) >> 8
+0x00003A94	sdram_get_reg4_bit8	FTDDR3030 SDRAM ctrl: (0x90120004 & 0x100) >> 8
 0x00003E4C	nand_geom_get	returns &g_nand_geom (0xA402A624)
 0x00003E58	nand_geom_page_size	returns 1 << g_nand_geom.page_shift
 0x00003E70	nand_geom_get_10	returns g_nand_geom.field_10
@@ -45,7 +45,7 @@ addr	name	evidence
 0x00008B88	serial_reg9_bit0	returns s->regs[9] & 1
 0x00008C54	uart_set_ctrl_bit4	updates UART reg[4] bit 4 from ctx
 0x00008C80	uart_set_ctrl_bits01	updates UART reg[4] bits 1:0 from ctx
-0x00009478	keypad_read_inv16	returns (~0x900D0024) & 0xffff
+0x00009478	timer2_read_inv16	SP804 timer2: (~0x900D0024) & 0xffff
 0x0000A570	nu_llist_place	Nucleus PLUS circular doubly-linked list insert
 0x0000A618	nu_llist_remove	Nucleus PLUS circular doubly-linked list remove
 0x0000B870	reset_entry	vector table @ 0x20

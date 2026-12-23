@@ -6,8 +6,8 @@ struct KeypadState {
     unsigned int field_78;     /* +0x78 */
 };
 
-extern volatile unsigned int g_mmio_9012[];
-extern volatile unsigned int g_mmio_900d[];
+extern volatile unsigned int g_sdram_ctrl[];
+extern volatile unsigned int g_timer2[];
 extern unsigned char g_flag_a402a72c;
 extern const struct KeypadState g_keypad_state;
 
@@ -16,9 +16,9 @@ int is_valid_slot_32(unsigned int slot)
     return slot <= 32U;
 }
 
-unsigned int mmio_9012_bit8(void)
+unsigned int sdram_get_reg4_bit8(void)
 {
-    return (g_mmio_9012[1] & 0x100U) >> 8;
+    return (g_sdram_ctrl[1] & 0x100U) >> 8;
 }
 
 void zero_pair_struct(unsigned int *p)
@@ -62,9 +62,9 @@ unsigned int serial_reg9_bit0(struct SerialWrap *s)
     return s->regs[9] & 1U;
 }
 
-unsigned int keypad_read_inv16(void)
+unsigned int timer2_read_inv16(void)
 {
-    return (~g_mmio_900d[9]) & 0xFFFFU;
+    return (~g_timer2[9]) & 0xFFFFU;
 }
 
 unsigned int keypad_is_key_pressed(unsigned int row, unsigned int col)

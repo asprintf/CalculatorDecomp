@@ -178,7 +178,7 @@ def main():
 
         ("is_valid_slot_32", ROM_BASE + 0x0000174C,
          [((v,), {}) for v in (0, 1, 31, 32, 33, 100, 0xFFFFFFFF)], []),
-        ("mmio_9012_bit8", ROM_BASE + 0x00003A94,
+        ("sdram_get_reg4_bit8", ROM_BASE + 0x00003A94,
          [((), {0x90120004: struct.pack("<I", v)}) for v in (0, 0xFF, 0x100, 0x1FF, 0xFFFFFFFF)], []),
 
         ("pmu_check_bits_2_3", ROM_BASE + 0x00005F68,
@@ -215,7 +215,7 @@ def main():
         ("serial_reg9_bit0", ROM_BASE + 0x00008B88,
          [((BUF_BASE,), {BUF_BASE: struct.pack("<I", BUF_BASE + 0x100), BUF_BASE + 0x124: struct.pack("<I", v)})
           for v in (0, 1, 2, 3, 0xFFFFFFFF)], []),
-        ("keypad_read_inv16", ROM_BASE + 0x00009478,
+        ("timer2_read_inv16", ROM_BASE + 0x00009478,
          [((), {0x900D0024: struct.pack("<I", v)}) for v in (0, 1, 0x1234, 0xFFFF, 0xFFFFFFFF)], []),
         ("keypad_is_key_pressed", ROM_BASE + 0x0000E2AC,
          [((r, c), {0xA402CC60: bytes(rng.getrandbits(8) for _ in range(128))})
