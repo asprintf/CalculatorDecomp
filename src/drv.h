@@ -12,7 +12,8 @@ struct DrvReq {
     unsigned int field_14;
     unsigned int arg2;
     unsigned int arg3;
-    unsigned int pad[2];
+    unsigned int out0;
+    unsigned int in1;
 };
 
 struct DrvObj {

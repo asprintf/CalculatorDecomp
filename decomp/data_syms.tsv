@@ -11,6 +11,7 @@ addr	name
 0x00021374	g_crc32_table
 0x0002178E	g_build_date_str
 0x000217FE	g_boot_100_msg
+0x0002183C	g_asn1_len_lut
 0x90030000	g_fastboot_ram
 0x900A0000	g_mmio_misc
 0x900D0000	g_timer2

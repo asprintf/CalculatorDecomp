@@ -27,6 +27,9 @@ addr	name	evidence
 0x0000266C	drv_get_handle_18	src/drv_clients.c
 0x000026A0	drv_ioctl_18	src/drv_clients.c
 0x000026C8	drv18_cmd_3f6	src/drv_clients2.c
+0x0000275C	drv18_cmd_3f4	src/batch6.c
+0x000027A0	drv18_cmd_3f3	src/batch6.c
+0x000027E8	drv18_cmd_3f2	src/batch6.c
 0x00002A94	drv18_cmd_3e9	src/misc_leaf5.c
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
 0x00002D7C	hisr_2d7c_trigger	src/misc_leaf4.c
@@ -85,6 +88,9 @@ addr	name	evidence
 0x00005CC0	drv24_cmd_3ee	src/drv_clients.c
 0x00005CF4	drv24_cmd_3ed	src/misc_leaf5.c
 0x00005D34	drv24_cmd_3ec	src/drv_clients.c
+0x00005D64	drv24_get_u32_3ea	src/batch6.c
+0x00005DA4	drv24_get_u32_3eb	src/batch6.c
+0x00005DE4	drv24_get_u32_3e9	src/batch6.c
 0x00005E24	clock_calc_5e24	src/misc_leaf3.c
 0x00005F10	pmu_is_periph_disabled	src/pmu_ext.c
 0x00005F68	pmu_check_bits_2_3	Aladdin PMU: checks (0x90140858 & 0x0c) == 0x0c
@@ -95,6 +101,7 @@ addr	name	evidence
 0x00006008	pmu_get_810_bit8	Aladdin PMU: returns (0x90140810 & 0x100) >> 8
 0x00006020	pmu_find_freq_band	src/pmu_ext.c
 0x00006054	pmu_freq_to_code	src/pmu_ext.c
+0x000060A8	pmu_pll_idx_to_code	src/batch6.c
 0x000060EC	pmu_pack_pll_cfg	src/pmu_ext.c
 0x00006178	pmu_inc_clamp_32	if (v <= 32) v++
 0x00006184	pmu_dec_floor_3	if (v > 3) v--
@@ -116,6 +123,7 @@ addr	name	evidence
 0x0000685C	pmu_check_clk_685c	src/misc_leaf4.c
 0x000068F4	pmu_wait_c00_68f4	src/misc_leaf4.c
 0x00006924	pmu_wait_3000_6924	src/misc_leaf4.c
+0x00006954	pmu_set_rail_state	src/batch6.c
 0x00006994	pmu_pair_6954	src/misc_leaf4.c
 0x00006F48	pmu_get_table_6f48	src/pmu_ext.c
 0x00006F64	set_var_a70c	sets g_var_a70c = val
@@ -169,10 +177,13 @@ addr	name	evidence
 0x000077AC	drv15_set_u32_3e9	src/drv_clients2.c
 0x000077EC	drv_get_handle_25	src/drv_clients.c
 0x00007820	drv_ioctl_25	src/drv_clients.c
+0x00007848	drv25_read_u16_3eb	src/batch6.c
+0x00007890	drv25_write_pkt	src/batch6.c
 0x0000792C	drv25_cmd_3ec	src/drv_clients.c
 0x00007954	zero_pair_struct	zeros u32+4 and two u16s at +0,+2
 0x00007F3C	nu_cmp_counts_7f3c	src/misc_leaf4.c
 0x00007FBC	get_flag_a402a72c	returns *(u8*)0xA402A72C
+0x000080E4	drv_7fcc_cmd_3ee	src/batch6.c
 0x00008184	call_8138_flag	src/hw_helpers.c
 0x000081E0	call_8194_flag	src/hw_helpers.c
 0x000082C4	call_8264_flag	src/hw_helpers.c
@@ -191,6 +202,8 @@ addr	name	evidence
 0x00008834	thunk_add68_7e7c	src/misc_leaf3.c
 0x0000883C	uart_tx_task	xref 'uart_tx' @ 0x2090d
 0x000088E8	uart_save_regs	saves UART regs[9..12] into ctx
+0x00008A98	uart_irq_disable	src/batch6.c
+0x00008ADC	uart_irq_enable	src/batch6.c
 0x00008B20	uart_set_loopback_en	src/hw_helpers.c
 0x00008B64	serial_status_bit1	returns (s->regs[6] >> 1) & 1
 0x00008B78	serial_status_bit0	returns s->regs[6] & 1
@@ -203,6 +216,7 @@ addr	name	evidence
 0x000090B8	uart_wait_rx_ready	src/hw_helpers.c
 0x00009478	timer2_read_inv16	SP804 timer2: (~0x900D0024) & 0xffff
 0x00009494	timer2_read_inv16_thunk	src/misc_leaf3.c
+0x00009498	delay_ms	src/batch6.c
 0x000094D8	delay_ms_thunk	src/misc_leaf3.c
 0x00009658	run_init_array	src/nucleus/nucleus_helpers.c
 0x00009684	nu_nop_9684	src/nucleus/nucleus_helpers.c
@@ -280,6 +294,7 @@ addr	name	evidence
 0x0000D3D8	boot_d3d8	src/misc_leaf3.c
 0x0000D3E8	boot_set_ship_mode	xref 'setShipMode:  TRUE/FALSE'
 0x0000D4A8	boot_set_delay_d4a8	src/hw_helpers.c
+0x0000D4D8	boot_d4d8	src/batch6.c
 0x0000D518	keypad_wait_release	src/misc_leaf5.c
 0x0000D550	boot_print_option	xref 'Boot option: '
 0x0000D5DC	boot_enter_recovery	xref 'Entering Recovery Mode.'
@@ -351,6 +366,7 @@ addr	name	evidence
 0x0000FDD0	call_fd64_if_5	src/misc_leaf3.c
 0x0000FEE0	memchr_nz	src/libc_ext.c
 0x0000FF2C	irq4_dispatch_ff2c	src/misc_leaf4.c
+0x0001007C	asn1_hdr_len_1007c	src/batch6.c
 0x000100C0	asn1_skip_hdr_100c0	src/misc_leaf4.c
 0x000100D8	read_be16_mask_100d8	src/misc_leaf4.c
 0x00010300	asn1_decode_80a0	src/misc_leaf5.c
@@ -390,6 +406,7 @@ addr	name	evidence
 0x000120A0	drv_get_handle_8	src/drv_clients.c
 0x000120D4	drv8_get_u8_3f5	src/drv_clients2.c
 0x00012108	drv8_cmd_3f4	src/drv_clients.c
+0x00012184	drv8_cmd_3f3	src/batch6.c
 0x000121CC	drv8_cmd_3ef	src/drv_clients2.c
 0x00012208	drv8_cmd_3ee	src/misc_leaf5.c
 0x00012248	drv8_cmd_3ed	src/drv_clients2.c
@@ -406,14 +423,19 @@ addr	name	evidence
 0x000126F4	warn_12248	src/misc_leaf3.c
 0x000129B4	call_11578_20	src/misc_leaf3.c
 0x000129C0	drv20_cmd_410	src/drv_clients.c
+0x000129EC	drv20_cmd_406	src/batch6.c
 0x00012A30	drv20_cmd_3fe	src/drv_clients.c
 0x00012A60	drv20_cmd_3fd	src/drv_clients2.c
 0x00012A94	drv20_cmd_3fc	src/drv_clients.c
+0x00012AC0	drv20_cmd_3f2	src/batch6.c
+0x00012B08	drv20_cmd_3e9	src/batch6.c
+0x00012B50	drv20_cmd_3e8	src/batch6.c
 0x00012B94	drv20_cmd_407	src/drv_clients2.c
 0x00012BC4	drv_get_handle_16	src/drv_clients.c
 0x00012BF8	drv16_cmd_3ee	src/drv_clients.c
 0x00012C28	drv16_cmd_3ed	src/drv_clients.c
 0x00012C58	drv16_set_u32_3e8	src/drv_clients.c
+0x00012DDC	mmu_remap_12ddc	src/batch6.c
 0x00012E7C	nop_12e7c	src/misc_leaf3.c
 0x00012E90	call_7780_10	src/misc_leaf3.c
 0x00012EB4	gpio_pins_28_27_off	src/misc_leaf3.c
@@ -503,11 +525,13 @@ addr	name	evidence
 0x000183FC	nu_stub_zero_183fc	returns 0
 0x00018404	nu_stub_zero_18404	returns 0
 0x00018E50	asn1_bitlen_bytes_18e50	src/misc_leaf4.c
+0x000191D8	asn1_object_size	src/batch6.c
 0x000192D4	nu_free_pair_192d4	src/misc_leaf4.c
 0x00019EB4	get_var_89f4_addr	src/misc_leaf4.c
 0x00019EC0	highest_bit_u8_19ec0	src/misc_leaf4.c
 0x00019F3C	bn_bitlen_19f3c	src/misc_leaf4.c
 0x0001A128	asn1_get_bit_1a128	src/misc_leaf5.c
+0x0001A630	obj_dup_1a630	src/batch6.c
 0x0001A670	zero_20_bytes	src/misc_leaf3.c
 0x0001A740	ncs_init_locks	src/misc_leaf5.c
 0x0001A778	ncs_lock	src/misc_leaf5.c

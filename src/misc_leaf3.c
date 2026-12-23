@@ -14,7 +14,7 @@ extern void sub_000099FC(void *p, int val);
 extern void sub_000089BC(void);
 extern void sub_00007E7C(void *p);
 extern unsigned int timer2_read_inv16(void);
-extern void sub_00009498(unsigned int ms);
+extern void delay_ms(unsigned int ms);
 extern void sub_00013138(void);
 extern void sub_0000D438(void);
 extern void sub_0000D958(void);
@@ -160,7 +160,7 @@ void thunk_add68_7e7c(unsigned char *p) { sub_00007E7C(p + 0x44); }
 unsigned int timer2_read_inv16_thunk(void) { return timer2_read_inv16(); }
 
 /* 0x000094D8 */
-void delay_ms_thunk(unsigned int ms) { sub_00009498(ms); }
+void delay_ms_thunk(unsigned int ms) { delay_ms(ms); }
 
 /* 0x0000D364 */
 void nop_d364(unsigned int a) { (void)a; }
