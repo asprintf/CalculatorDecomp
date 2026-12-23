@@ -43,8 +43,83 @@
    "status": "match",
    "score": 1.0
   },
+  "0000131C": {
+   "name": "drv_get_handle_14",
+   "status": "differs",
+   "score": 0.545
+  },
+  "00001638": {
+   "name": "drv_get_handle_17",
+   "status": "differs",
+   "score": 0.545
+  },
   "0000174C": {
    "name": "is_valid_slot_32",
+   "status": "match",
+   "score": 1.0
+  },
+  "00001B1C": {
+   "name": "thunk_2b5c",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000266C": {
+   "name": "drv_get_handle_18",
+   "status": "differs",
+   "score": 0.364
+  },
+  "000026A0": {
+   "name": "drv_ioctl_18",
+   "status": "differs",
+   "score": 0.762
+  },
+  "00002E08": {
+   "name": "drv_get_handle_23",
+   "status": "differs",
+   "score": 0.545
+  },
+  "00002E3C": {
+   "name": "drv_ioctl_23",
+   "status": "differs",
+   "score": 0.762
+  },
+  "00002EA0": {
+   "name": "drv23_get_u32_3fd",
+   "status": "differs",
+   "score": 0.917
+  },
+  "00002ED4": {
+   "name": "drv23_get_u32_3fc",
+   "status": "differs",
+   "score": 0.917
+  },
+  "00002F30": {
+   "name": "drv23_get_u8_3fa",
+   "status": "differs",
+   "score": 0.917
+  },
+  "00002F64": {
+   "name": "drv23_get_u16_3f4",
+   "status": "differs",
+   "score": 0.917
+  },
+  "00003048": {
+   "name": "drv23_get_u32_3ec",
+   "status": "differs",
+   "score": 0.917
+  },
+  "00003078": {
+   "name": "drv23_get_u16_3eb",
+   "status": "differs",
+   "score": 0.917
+  },
+  "000030AC": {
+   "name": "drv23_get_u16_3ea",
+   "status": "differs",
+   "score": 0.917
+  },
+  "00003A40": {
+   "name": "get_table_3a40",
    "status": "match",
    "score": 1.0
   },
@@ -52,6 +127,26 @@
    "name": "sdram_get_reg4_bit8",
    "status": "match",
    "score": 1.0
+  },
+  "00003CE8": {
+   "name": "drv_get_handle_22",
+   "status": "differs",
+   "score": 0.545
+  },
+  "00003D1C": {
+   "name": "drv_ioctl_22",
+   "status": "differs",
+   "score": 0.762
+  },
+  "00003D88": {
+   "name": "drv22_set_u32_3ec",
+   "status": "differs",
+   "score": 0.889
+  },
+  "00003E34": {
+   "name": "model_init_3e34",
+   "status": "differs",
+   "score": 0.833
   },
   "00003E4C": {
    "name": "nand_geom_get",
@@ -88,6 +183,21 @@
    "status": "match",
    "score": 1.0
   },
+  "00004064": {
+   "name": "thunk_add16_9ad0",
+   "status": "match",
+   "score": 1.0
+  },
+  "00004620": {
+   "name": "nand_div_page_size",
+   "status": "differs",
+   "score": 0.571
+  },
+  "00004748": {
+   "name": "nand_block_parity_4096",
+   "status": "match",
+   "score": 1.0
+  },
   "000058D8": {
    "name": "nand_stats_get",
    "status": "match",
@@ -108,6 +218,56 @@
    "status": "match",
    "score": 1.0
   },
+  "0000591C": {
+   "name": "nand_map_scaled",
+   "status": "differs",
+   "score": 0.833
+  },
+  "00005938": {
+   "name": "nand_stats_add_scaled",
+   "status": "differs",
+   "score": 0.348
+  },
+  "00005968": {
+   "name": "nand_stats_update_13",
+   "status": "differs",
+   "score": 0.8
+  },
+  "00005A2C": {
+   "name": "nand_stats_flush",
+   "status": "match",
+   "score": 1.0
+  },
+  "00005C58": {
+   "name": "drv_get_handle_24",
+   "status": "differs",
+   "score": 0.545
+  },
+  "00005C8C": {
+   "name": "drv24_cmd_3ef",
+   "status": "differs",
+   "score": 0.917
+  },
+  "00005CC0": {
+   "name": "drv24_cmd_3ee",
+   "status": "differs",
+   "score": 0.917
+  },
+  "00005D34": {
+   "name": "drv24_cmd_3ec",
+   "status": "differs",
+   "score": 0.917
+  },
+  "00005E24": {
+   "name": "clock_calc_5e24",
+   "status": "differs",
+   "score": 0.818
+  },
+  "00005F10": {
+   "name": "pmu_is_periph_disabled",
+   "status": "differs",
+   "score": 0.389
+  },
   "00005F68": {
    "name": "pmu_check_bits_2_3",
    "status": "differs",
@@ -118,6 +278,16 @@
    "status": "differs",
    "score": 0.571
   },
+  "00005FA8": {
+   "name": "pmu_get_tbl_byte_56",
+   "status": "match",
+   "score": 1.0
+  },
+  "00005FB4": {
+   "name": "pmu_find_wakeup_bit",
+   "status": "differs",
+   "score": 0.4
+  },
   "00005FF4": {
    "name": "pmu_clear_wakeup",
    "status": "match",
@@ -127,6 +297,21 @@
    "name": "pmu_get_810_bit8",
    "status": "match",
    "score": 1.0
+  },
+  "00006020": {
+   "name": "pmu_find_freq_band",
+   "status": "differs",
+   "score": 0.417
+  },
+  "00006054": {
+   "name": "pmu_freq_to_code",
+   "status": "differs",
+   "score": 0.8
+  },
+  "000060EC": {
+   "name": "pmu_pack_pll_cfg",
+   "status": "differs",
+   "score": 0.519
   },
   "00006178": {
    "name": "pmu_inc_clamp_32",
@@ -143,6 +328,16 @@
    "status": "match",
    "score": 1.0
   },
+  "000061A4": {
+   "name": "pmu_set_800_mode",
+   "status": "differs",
+   "score": 0.549
+  },
+  "00006210": {
+   "name": "pmu_clr_800_mode",
+   "status": "differs",
+   "score": 0.549
+  },
   "0000627C": {
    "name": "pmu_set_804_bit8",
    "status": "match",
@@ -153,8 +348,48 @@
    "status": "match",
    "score": 1.0
   },
+  "000062AC": {
+   "name": "pmu_set_830_834_field",
+   "status": "differs",
+   "score": 0.473
+  },
   "00006320": {
    "name": "pmu_prepare_sleep_6320",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000638C": {
+   "name": "pmu_periph_enable_bit",
+   "status": "differs",
+   "score": 0.091
+  },
+  "0000641C": {
+   "name": "pmu_periph_disable_bit",
+   "status": "differs",
+   "score": 0.091
+  },
+  "000064BC": {
+   "name": "pmu_set_wakeup_mask_bit",
+   "status": "differs",
+   "score": 0.833
+  },
+  "000064D8": {
+   "name": "pmu_set_818_bit4",
+   "status": "differs",
+   "score": 0.5
+  },
+  "000064FC": {
+   "name": "pmu_setup_8_c00",
+   "status": "differs",
+   "score": 0.471
+  },
+  "00006524": {
+   "name": "pmu_setup_8_3000",
+   "status": "differs",
+   "score": 0.471
+  },
+  "00006F48": {
+   "name": "pmu_get_table_6f48",
    "status": "match",
    "score": 1.0
   },
@@ -162,6 +397,156 @@
    "name": "set_var_a70c",
    "status": "match",
    "score": 1.0
+  },
+  "00007030": {
+   "name": "drv_get_handle_15",
+   "status": "differs",
+   "score": 0.364
+  },
+  "0000709C": {
+   "name": "drv15_cmd_3f9",
+   "status": "match",
+   "score": 1.0
+  },
+  "000070C8": {
+   "name": "drv15_get_u32_3f8",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007180": {
+   "name": "drv15_get_u32_40a",
+   "status": "match",
+   "score": 1.0
+  },
+  "000071B0": {
+   "name": "drv15_cmd_40d",
+   "status": "match",
+   "score": 1.0
+  },
+  "000071DC": {
+   "name": "drv15_cmd_40c",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007268": {
+   "name": "drv15_get_u32_408",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007298": {
+   "name": "drv15_get_u32_407",
+   "status": "match",
+   "score": 1.0
+  },
+  "000072C8": {
+   "name": "drv15_is_zero_407",
+   "status": "match",
+   "score": 1.0
+  },
+  "000072DC": {
+   "name": "drv15_cmd_404",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007338": {
+   "name": "drv15_get_u32_402",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007368": {
+   "name": "drv15_get_u8_406",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007398": {
+   "name": "drv15_get_u32_405",
+   "status": "match",
+   "score": 1.0
+  },
+  "000073F4": {
+   "name": "drv15_get_u8_400",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000744C": {
+   "name": "drv15_get_u32_3fe",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000747C": {
+   "name": "drv15_get_u32_3fd",
+   "status": "match",
+   "score": 1.0
+  },
+  "000074AC": {
+   "name": "drv15_get_u32_3fc",
+   "status": "match",
+   "score": 1.0
+  },
+  "000074D8": {
+   "name": "drv15_get_3fc_dispatch",
+   "status": "differs",
+   "score": 0.333
+  },
+  "000074F4": {
+   "name": "drv15_get_u32_3fb",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007524": {
+   "name": "drv15_get_3fb_dispatch",
+   "status": "differs",
+   "score": 0.333
+  },
+  "00007540": {
+   "name": "drv15_get_u32_3fa",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007570": {
+   "name": "drv15_get_3fa_dispatch",
+   "status": "differs",
+   "score": 0.333
+  },
+  "00007628": {
+   "name": "drv15_cmd_3f2",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007654": {
+   "name": "drv15_set_u32_3f0",
+   "status": "differs",
+   "score": 0.9
+  },
+  "000076D4": {
+   "name": "drv15_cmd_3ec",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000772C": {
+   "name": "drv15_cmd_3f4",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007754": {
+   "name": "drv15_cmd_3f3",
+   "status": "match",
+   "score": 1.0
+  },
+  "000077EC": {
+   "name": "drv_get_handle_25",
+   "status": "differs",
+   "score": 0.545
+  },
+  "00007820": {
+   "name": "drv_ioctl_25",
+   "status": "differs",
+   "score": 0.762
+  },
+  "0000792C": {
+   "name": "drv25_cmd_3ec",
+   "status": "differs",
+   "score": 0.526
   },
   "00007954": {
    "name": "zero_pair_struct",
@@ -173,8 +558,78 @@
    "status": "match",
    "score": 1.0
   },
+  "00008184": {
+   "name": "call_8138_flag",
+   "status": "match",
+   "score": 1.0
+  },
+  "000081E0": {
+   "name": "call_8194_flag",
+   "status": "match",
+   "score": 1.0
+  },
+  "000082C4": {
+   "name": "call_8264_flag",
+   "status": "match",
+   "score": 1.0
+  },
   "00008734": {
    "name": "clear_stats_48_64",
+   "status": "match",
+   "score": 1.0
+  },
+  "00008754": {
+   "name": "uart_reset_stats_save",
+   "status": "match",
+   "score": 1.0
+  },
+  "00008778": {
+   "name": "uart_unlock_8778",
+   "status": "match",
+   "score": 1.0
+  },
+  "00008794": {
+   "name": "uart_has_60",
+   "status": "match",
+   "score": 1.0
+  },
+  "000087AC": {
+   "name": "uart_has_44",
+   "status": "match",
+   "score": 1.0
+  },
+  "000087C4": {
+   "name": "uart_not_has_44",
+   "status": "match",
+   "score": 1.0
+  },
+  "000087D8": {
+   "name": "thunk_add8_98b4",
+   "status": "match",
+   "score": 1.0
+  },
+  "000087E0": {
+   "name": "thunk_add8_99fc_neg1",
+   "status": "match",
+   "score": 1.0
+  },
+  "000087EC": {
+   "name": "thunk_89bc",
+   "status": "match",
+   "score": 1.0
+  },
+  "000087F0": {
+   "name": "uart_write_byte",
+   "status": "differs",
+   "score": 0.5
+  },
+  "0000880C": {
+   "name": "uart_write_str",
+   "status": "differs",
+   "score": 0.9
+  },
+  "00008834": {
+   "name": "thunk_add68_7e7c",
    "status": "match",
    "score": 1.0
   },
@@ -182,6 +637,11 @@
    "name": "uart_save_regs",
    "status": "match",
    "score": 1.0
+  },
+  "00008B20": {
+   "name": "uart_set_loopback_en",
+   "status": "differs",
+   "score": 0.375
   },
   "00008B64": {
    "name": "serial_status_bit1",
@@ -198,6 +658,16 @@
    "status": "match",
    "score": 1.0
   },
+  "00008B98": {
+   "name": "uart_read_status_regs",
+   "status": "differs",
+   "score": 0.127
+  },
+  "00008C2C": {
+   "name": "uart_trigger_reg10_bit8",
+   "status": "differs",
+   "score": 0.211
+  },
   "00008C54": {
    "name": "uart_set_ctrl_bit4",
    "status": "differs",
@@ -208,10 +678,55 @@
    "status": "differs",
    "score": 0.952
   },
+  "00008FA8": {
+   "name": "uart_wait_tx_ready",
+   "status": "match",
+   "score": 1.0
+  },
+  "000090B8": {
+   "name": "uart_wait_rx_ready",
+   "status": "match",
+   "score": 1.0
+  },
   "00009478": {
    "name": "timer2_read_inv16",
    "status": "match",
    "score": 1.0
+  },
+  "00009494": {
+   "name": "timer2_read_inv16_thunk",
+   "status": "match",
+   "score": 1.0
+  },
+  "000094D8": {
+   "name": "delay_ms_thunk",
+   "status": "match",
+   "score": 1.0
+  },
+  "00009658": {
+   "name": "run_init_array",
+   "status": "differs",
+   "score": 0.053
+  },
+  "00009684": {
+   "name": "nu_nop_9684",
+   "status": "match",
+   "score": 1.0
+  },
+  "000096B4": {
+   "name": "nu_elapsed_ticks",
+   "status": "differs",
+   "score": 0.667
+  },
+  "0000988C": {
+   "name": "nu_cleanup_wait_988c",
+   "status": "differs",
+   "score": 0.526
+  },
+  "00009E18": {
+   "name": "nu_cleanup_wait_9e18",
+   "status": "differs",
+   "score": 0.609
   },
   "0000A570": {
    "name": "CSC_Place_On_List",
@@ -228,6 +743,66 @@
    "status": "match",
    "score": 1.0
   },
+  "0000A64C": {
+   "name": "nu_check_stack_get_f720",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000A808": {
+   "name": "nu_current_hisr",
+   "status": "differs",
+   "score": 0.667
+  },
+  "0000D2E0": {
+   "name": "fastboot_cache_get",
+   "status": "differs",
+   "score": 0.194
+  },
+  "0000D32C": {
+   "name": "fastboot_cache_clear",
+   "status": "differs",
+   "score": 0.261
+  },
+  "0000D364": {
+   "name": "nop_d364",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000D3C4": {
+   "name": "thunk_13138_a",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000D3C8": {
+   "name": "thunk_13138_b",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000D3D8": {
+   "name": "boot_d3d8",
+   "status": "differs",
+   "score": 0.75
+  },
+  "0000D4A8": {
+   "name": "boot_set_delay_d4a8",
+   "status": "differs",
+   "score": 0.5
+  },
+  "0000D990": {
+   "name": "boot_d990",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000D9E8": {
+   "name": "boot_mfg_install_msg",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000DD1C": {
+   "name": "boot_print_pct_dd1c",
+   "status": "differs",
+   "score": 0.696
+  },
   "0000DE48": {
    "name": "get_var_cc5c_addr",
    "status": "match",
@@ -243,20 +818,160 @@
    "status": "match",
    "score": 1.0
   },
+  "0000DED8": {
+   "name": "nop_ded8",
+   "status": "match",
+   "score": 1.0
+  },
   "0000DF6C": {
    "name": "stub_zero_df6c",
    "status": "match",
    "score": 1.0
+  },
+  "0000E24C": {
+   "name": "popcount_u32",
+   "status": "differs",
+   "score": 0.381
   },
   "0000E2AC": {
    "name": "keypad_is_key_pressed",
    "status": "differs",
    "score": 0.833
   },
+  "0000E348": {
+   "name": "keypad_get_4e",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000E35C": {
+   "name": "keypad_get_46",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000E384": {
+   "name": "keypad_get_56",
+   "status": "match",
+   "score": 1.0
+  },
   "0000E468": {
    "name": "keypad_get_78",
    "status": "match",
    "score": 1.0
+  },
+  "0000E48C": {
+   "name": "keypad_copy_state",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000E5B0": {
+   "name": "keypad_irq_activate",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000E64C": {
+   "name": "keypad_wait_ready",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000E698": {
+   "name": "call_fn_ptr",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000EBE4": {
+   "name": "sdram_data_bus_test",
+   "status": "differs",
+   "score": 0.042
+  },
+  "0000EC40": {
+   "name": "sdram_addr_pattern",
+   "status": "differs",
+   "score": 0.444
+  },
+  "0000EC6C": {
+   "name": "bit_length_u32",
+   "status": "differs",
+   "score": 0.222
+  },
+  "0000F120": {
+   "name": "nop_f120",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000F124": {
+   "name": "zero_160_set_88",
+   "status": "differs",
+   "score": 0.875
+  },
+  "0000F198": {
+   "name": "batt_is_low",
+   "status": "differs",
+   "score": 0.875
+  },
+  "0000F1BC": {
+   "name": "batt_is_ok",
+   "status": "differs",
+   "score": 0.875
+  },
+  "0000F230": {
+   "name": "pmu_flag_7180_is_zero",
+   "status": "differs",
+   "score": 0.8
+  },
+  "0000F244": {
+   "name": "wait_pmu_flag_7180",
+   "status": "differs",
+   "score": 0.467
+  },
+  "0000F39C": {
+   "name": "thunk_d438",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000F3A0": {
+   "name": "boot_f3a0",
+   "status": "differs",
+   "score": 0.526
+  },
+  "0000F3C8": {
+   "name": "sum8_checksum",
+   "status": "differs",
+   "score": 0.095
+  },
+  "0000F3FC": {
+   "name": "call_8184_u8",
+   "status": "differs",
+   "score": 0.75
+  },
+  "0000F410": {
+   "name": "call_f40c_21",
+   "status": "differs",
+   "score": 0.5
+  },
+  "0000F418": {
+   "name": "call_f40c_6",
+   "status": "differs",
+   "score": 0.5
+  },
+  "0000F420": {
+   "name": "call_f40c_24",
+   "status": "differs",
+   "score": 0.5
+  },
+  "0000F428": {
+   "name": "call_81e0_u8",
+   "status": "differs",
+   "score": 0.333
+  },
+  "0000F854": {
+   "name": "nop_f854",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000F858": {
+   "name": "record_elapsed_f858",
+   "status": "differs",
+   "score": 0.4
   },
   "0000F888": {
    "name": "crc32_init",
@@ -268,10 +983,95 @@
    "status": "match",
    "score": 1.0
   },
+  "0000F8FC": {
+   "name": "call_166c_u8",
+   "status": "differs",
+   "score": 0.706
+  },
+  "0000FAD0": {
+   "name": "thunk_30ac",
+   "status": "differs",
+   "score": 0.0
+  },
+  "0000FAD4": {
+   "name": "thunk_3078",
+   "status": "differs",
+   "score": 0.0
+  },
+  "0000FAFC": {
+   "name": "div10_u8",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000FB10": {
+   "name": "mod10_u8",
+   "status": "differs",
+   "score": 0.0
+  },
+  "0000FB5C": {
+   "name": "get_build_date_str",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000FDCC": {
+   "name": "thunk_fd64",
+   "status": "match",
+   "score": 1.0
+  },
+  "0000FDD0": {
+   "name": "call_fd64_if_5",
+   "status": "differs",
+   "score": 0.353
+  },
+  "0000FEE0": {
+   "name": "memchr_nz",
+   "status": "differs",
+   "score": 0.071
+  },
+  "00010ED4": {
+   "name": "u32_to_hex_str",
+   "status": "differs",
+   "score": 0.244
+  },
+  "00010F58": {
+   "name": "div_ceil_u32",
+   "status": "differs",
+   "score": 0.917
+  },
+  "00010F88": {
+   "name": "div_ceil_64k",
+   "status": "differs",
+   "score": 0.0
+  },
+  "00010F90": {
+   "name": "div_ceil_4k",
+   "status": "differs",
+   "score": 0.0
+  },
   "000112A4": {
    "name": "mmu_get_l1_entry",
    "status": "match",
    "score": 1.0
+  },
+  "000112B8": {
+   "name": "zero_u32_array",
+   "status": "differs",
+   "score": 0.065
+  },
+  "000113A8": {
+   "name": "panic_code_16",
+   "status": "match",
+   "score": 1.0
+  },
+  "000113B0": {
+   "name": "init_ec00_once",
+   "status": "match",
+   "score": 1.0
+  },
+  "00011550": {
+   "name": "get_init_table_count",
+   "status": "differs",
+   "score": 0.4
   },
   "0001156C": {
    "name": "get_var_8ba8_addr",
@@ -293,10 +1093,215 @@
    "status": "differs",
    "score": 0.583
   },
+  "00011708": {
+   "name": "is_model_cx2",
+   "status": "differs",
+   "score": 0.222
+  },
+  "00011734": {
+   "name": "is_model_101",
+   "status": "differs",
+   "score": 0.333
+  },
+  "00011760": {
+   "name": "is_model_10",
+   "status": "differs",
+   "score": 0.375
+  },
   "000117D0": {
    "name": "hex_nibble",
    "status": "match",
    "score": 1.0
+  },
+  "0001186C": {
+   "name": "call_82c4_if_enabled",
+   "status": "match",
+   "score": 1.0
+  },
+  "0001195C": {
+   "name": "call_82c4_if_8360",
+   "status": "differs",
+   "score": 0.6
+  },
+  "000120A0": {
+   "name": "drv_get_handle_8",
+   "status": "differs",
+   "score": 0.545
+  },
+  "00012108": {
+   "name": "drv8_cmd_3f4",
+   "status": "differs",
+   "score": 0.909
+  },
+  "000124A0": {
+   "name": "drv8_get_u32_3f6",
+   "status": "match",
+   "score": 1.0
+  },
+  "00012540": {
+   "name": "drv_align_down_12540",
+   "status": "differs",
+   "score": 0.75
+  },
+  "00012564": {
+   "name": "drv_align_down_12564",
+   "status": "differs",
+   "score": 0.5
+  },
+  "000125C0": {
+   "name": "drv_get_info_28",
+   "status": "match",
+   "score": 1.0
+  },
+  "000125D8": {
+   "name": "drv_get_info_18",
+   "status": "differs",
+   "score": 0.8
+  },
+  "000125F0": {
+   "name": "drv_get_info_14",
+   "status": "differs",
+   "score": 0.8
+  },
+  "00012638": {
+   "name": "drv_get_shift_size",
+   "status": "differs",
+   "score": 0.714
+  },
+  "00012658": {
+   "name": "drv_get_total_size",
+   "status": "differs",
+   "score": 0.615
+  },
+  "000126D0": {
+   "name": "warn_121cc",
+   "status": "differs",
+   "score": 0.667
+  },
+  "000126F4": {
+   "name": "warn_12248",
+   "status": "differs",
+   "score": 0.667
+  },
+  "000129B4": {
+   "name": "call_11578_20",
+   "status": "match",
+   "score": 1.0
+  },
+  "000129C0": {
+   "name": "drv20_cmd_410",
+   "status": "differs",
+   "score": 0.909
+  },
+  "00012A30": {
+   "name": "drv20_cmd_3fe",
+   "status": "match",
+   "score": 1.0
+  },
+  "00012A94": {
+   "name": "drv20_cmd_3fc",
+   "status": "differs",
+   "score": 0.909
+  },
+  "00012BC4": {
+   "name": "drv_get_handle_16",
+   "status": "differs",
+   "score": 0.545
+  },
+  "00012BF8": {
+   "name": "drv16_cmd_3ee",
+   "status": "match",
+   "score": 1.0
+  },
+  "00012C28": {
+   "name": "drv16_cmd_3ed",
+   "status": "match",
+   "score": 1.0
+  },
+  "00012C58": {
+   "name": "drv16_set_u32_3e8",
+   "status": "differs",
+   "score": 0.909
+  },
+  "00012E7C": {
+   "name": "nop_12e7c",
+   "status": "match",
+   "score": 1.0
+  },
+  "00012E90": {
+   "name": "call_7780_10",
+   "status": "match",
+   "score": 1.0
+  },
+  "00012EB4": {
+   "name": "gpio_pins_28_27_off",
+   "status": "differs",
+   "score": 0.875
+  },
+  "00012ED4": {
+   "name": "gpio_set_ec1c_mode",
+   "status": "differs",
+   "score": 0.706
+  },
+  "00012EFC": {
+   "name": "gpio_pin28_clr",
+   "status": "match",
+   "score": 1.0
+  },
+  "00012F08": {
+   "name": "gpio_pin27_set",
+   "status": "match",
+   "score": 1.0
+  },
+  "00012F14": {
+   "name": "gpio_pin27_clr",
+   "status": "match",
+   "score": 1.0
+  },
+  "00013030": {
+   "name": "gpio_pin28_set",
+   "status": "match",
+   "score": 1.0
+  },
+  "0001303C": {
+   "name": "gpio_pin28_pulse",
+   "status": "differs",
+   "score": 0.875
+  },
+  "0001305C": {
+   "name": "gpio_pin28_enable_if_flag",
+   "status": "differs",
+   "score": 0.625
+  },
+  "00013094": {
+   "name": "gpio_pin28_reset_12",
+   "status": "match",
+   "score": 1.0
+  },
+  "000130AC": {
+   "name": "drv_11cb0_cmd_66",
+   "status": "differs",
+   "score": 0.609
+  },
+  "000130DC": {
+   "name": "drv_11cb0_cmd_65",
+   "status": "differs",
+   "score": 0.909
+  },
+  "00013108": {
+   "name": "drv_11cb0_cmd_64",
+   "status": "differs",
+   "score": 0.609
+  },
+  "0001324C": {
+   "name": "vic_save_state",
+   "status": "differs",
+   "score": 0.051
+  },
+  "000132A8": {
+   "name": "vic_restore_state",
+   "status": "differs",
+   "score": 0.103
   },
   "00013308": {
    "name": "vic_enable_irq",
@@ -368,6 +1373,11 @@
    "status": "match",
    "score": 1.0
   },
+  "00013B48": {
+   "name": "thunk_13b50_0",
+   "status": "match",
+   "score": 1.0
+  },
   "00015350": {
    "name": "rand",
    "status": "differs",
@@ -377,6 +1387,11 @@
    "name": "srand",
    "status": "match",
    "score": 1.0
+  },
+  "000153FC": {
+   "name": "memcmp",
+   "status": "differs",
+   "score": 0.219
   },
   "00015498": {
    "name": "memset",
@@ -398,6 +1413,16 @@
    "status": "match",
    "score": 1.0
   },
+  "000157E8": {
+   "name": "reverse_bytes",
+   "status": "differs",
+   "score": 0.192
+  },
+  "00015F80": {
+   "name": "strcpy_inline",
+   "status": "differs",
+   "score": 0.667
+  },
   "0001652C": {
    "name": "get_var_8830_addr",
    "status": "match",
@@ -405,6 +1430,26 @@
   },
   "00016538": {
    "name": "get_var_8878_addr",
+   "status": "match",
+   "score": 1.0
+  },
+  "00016758": {
+   "name": "nu_set_pair_ee4c",
+   "status": "differs",
+   "score": 0.48
+  },
+  "00016A20": {
+   "name": "dma_hisr_trigger",
+   "status": "match",
+   "score": 1.0
+  },
+  "00016AA0": {
+   "name": "nu_invoke_cb_16aa0",
+   "status": "differs",
+   "score": 0.2
+  },
+  "00016CB4": {
+   "name": "nu_check_stack_get_fcc0",
    "status": "match",
    "score": 1.0
   },
@@ -422,6 +1467,11 @@
    "name": "nu_init_16d84",
    "status": "match",
    "score": 1.0
+  },
+  "00016DB0": {
+   "name": "nu_cleanup_wait_16db0",
+   "status": "differs",
+   "score": 0.609
   },
   "00017198": {
    "name": "nu_init_17198",
@@ -443,6 +1493,16 @@
    "status": "match",
    "score": 1.0
   },
+  "000172C4": {
+   "name": "nu_call_17240_if_linked",
+   "status": "match",
+   "score": 1.0
+  },
+  "000175D0": {
+   "name": "thunk_172d4",
+   "status": "match",
+   "score": 1.0
+  },
   "000179E0": {
    "name": "nu_init_179e0",
    "status": "match",
@@ -460,6 +1520,11 @@
   },
   "00017A4C": {
    "name": "nu_init_17a4c",
+   "status": "match",
+   "score": 1.0
+  },
+  "00017A90": {
+   "name": "nu_set_fe44_on_9e48",
    "status": "match",
    "score": 1.0
   },
@@ -518,15 +1583,45 @@
    "status": "match",
    "score": 1.0
   },
+  "0001A670": {
+   "name": "zero_20_bytes",
+   "status": "match",
+   "score": 1.0
+  },
   "0001A81C": {
    "name": "ncs_set_5th_arg",
    "status": "match",
    "score": 1.0
   },
+  "0001A834": {
+   "name": "nu_wrap_98b4",
+   "status": "match",
+   "score": 1.0
+  },
+  "0001A848": {
+   "name": "nu_wrap_99fc",
+   "status": "differs",
+   "score": 0.875
+  },
+  "0001A868": {
+   "name": "nu_wrap_9ad0_free",
+   "status": "differs",
+   "score": 0.762
+  },
+  "0001B774": {
+   "name": "copy_if_len_eq",
+   "status": "differs",
+   "score": 0.737
+  },
   "0001C728": {
    "name": "ncs_stream_push",
    "status": "differs",
    "score": 0.235
+  },
+  "0001C834": {
+   "name": "zero_704_bytes",
+   "status": "match",
+   "score": 1.0
   },
   "000135EC": {
    "name": "__aeabi_uidiv",

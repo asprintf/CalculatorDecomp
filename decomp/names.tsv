@@ -17,9 +17,28 @@ addr	name	evidence
 0x000010D0	auth_toggle_dev_mode	toggles g_auth.use_dev
 0x000010EC	auth_clear_dev_mode	clears g_auth.use_dev
 0x00001130	auth_entry_size	returns 0x10e (270)
+0x0000131C	drv_get_handle_14	src/drv_clients.c
+0x00001638	drv_get_handle_17	src/drv_clients.c
 0x0000174C	is_valid_slot_32	returns slot <= 32
+0x00001B1C	thunk_2b5c	src/misc_leaf3.c
+0x0000266C	drv_get_handle_18	src/drv_clients.c
+0x000026A0	drv_ioctl_18	src/drv_clients.c
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
+0x00002E08	drv_get_handle_23	src/drv_clients.c
+0x00002E3C	drv_ioctl_23	src/drv_clients.c
+0x00002EA0	drv23_get_u32_3fd	src/drv_clients.c
+0x00002ED4	drv23_get_u32_3fc	src/drv_clients.c
+0x00002F30	drv23_get_u8_3fa	src/drv_clients.c
+0x00002F64	drv23_get_u16_3f4	src/drv_clients.c
+0x00003048	drv23_get_u32_3ec	src/drv_clients.c
+0x00003078	drv23_get_u16_3eb	src/drv_clients.c
+0x000030AC	drv23_get_u16_3ea	src/drv_clients.c
+0x00003A40	get_table_3a40	src/misc_leaf3.c
 0x00003A94	sdram_get_reg4_bit8	FTDDR3030 SDRAM ctrl: (0x90120004 & 0x100) >> 8
+0x00003CE8	drv_get_handle_22	src/drv_clients.c
+0x00003D1C	drv_ioctl_22	src/drv_clients.c
+0x00003D88	drv22_set_u32_3ec	src/drv_clients.c
+0x00003E34	model_init_3e34	src/misc_leaf3.c
 0x00003E4C	nand_geom_get	returns &g_nand_geom (0xA402A624)
 0x00003E58	nand_geom_page_size	returns 1 << g_nand_geom.page_shift
 0x00003E70	nand_geom_get_10	returns g_nand_geom.field_10
@@ -27,37 +46,123 @@ addr	name	evidence
 0x00003E98	nand_geom_align_down_block	addr & -(field_14 << page_shift)
 0x00003EE4	nand_geom_get_18	returns g_nand_geom.field_18
 0x00003EF4	nand_geom_get_flag24	returns g_nand_geom.flag_24
+0x00004064	thunk_add16_9ad0	src/misc_leaf3.c
+0x00004620	nand_div_page_size	src/misc_leaf3.c
+0x00004748	nand_block_parity_4096	src/misc_leaf3.c
 0x00005634	nand_print_bad_blocks	xref '-- Bad Block list --' @ 0x2055c
 0x000058D8	nand_stats_get	returns g_nand_stats[idx] (0xA402A6CC)
 0x000058E8	nand_map_get	returns g_nand_map[idx] (0xA4027BA0)
 0x000058F8	nand_map_set	sets g_nand_map[idx] = val
 0x00005908	nand_stats_latch	copies g_nand_stats[14] to [13]
+0x0000591C	nand_map_scaled	src/misc_leaf3.c
+0x00005938	nand_stats_add_scaled	src/misc_leaf3.c
+0x00005968	nand_stats_update_13	src/misc_leaf3.c
+0x00005A2C	nand_stats_flush	src/misc_leaf3.c
+0x00005C58	drv_get_handle_24	src/drv_clients.c
+0x00005C8C	drv24_cmd_3ef	src/drv_clients.c
+0x00005CC0	drv24_cmd_3ee	src/drv_clients.c
+0x00005D34	drv24_cmd_3ec	src/drv_clients.c
+0x00005E24	clock_calc_5e24	src/misc_leaf3.c
+0x00005F10	pmu_is_periph_disabled	src/pmu_ext.c
 0x00005F68	pmu_check_bits_2_3	Aladdin PMU: checks (0x90140858 & 0x0c) == 0x0c
 0x00005F88	pmu_check_bits_4_5	Aladdin PMU: checks (0x90140858 & 0x30) == 0x30
+0x00005FA8	pmu_get_tbl_byte_56	src/pmu_ext.c
+0x00005FB4	pmu_find_wakeup_bit	src/pmu_ext.c
 0x00005FF4	pmu_clear_wakeup	Aladdin PMU: writes ~0 to wakeup reason (0x90140000)
 0x00006008	pmu_get_810_bit8	Aladdin PMU: returns (0x90140810 & 0x100) >> 8
+0x00006020	pmu_find_freq_band	src/pmu_ext.c
+0x00006054	pmu_freq_to_code	src/pmu_ext.c
+0x000060EC	pmu_pack_pll_cfg	src/pmu_ext.c
 0x00006178	pmu_inc_clamp_32	if (v <= 32) v++
 0x00006184	pmu_dec_floor_3	if (v > 3) v--
 0x00006190	pmu_get_810_bit0	Aladdin PMU: returns 0x90140810 & 1
+0x000061A4	pmu_set_800_mode	src/pmu_ext.c
+0x00006210	pmu_clr_800_mode	src/pmu_ext.c
 0x0000627C	pmu_set_804_bit8	Aladdin PMU: 0x90140804 |= 0x100
 0x00006294	pmu_clear_804_bit8	Aladdin PMU: 0x90140804 &= ~0x100
+0x000062AC	pmu_set_830_834_field	src/pmu_ext.c
 0x00006320	pmu_prepare_sleep_6320	Aladdin PMU: clears 0x850/0x854, sets ctrl bit 10
+0x0000638C	pmu_periph_enable_bit	src/pmu_ext.c
+0x0000641C	pmu_periph_disable_bit	src/pmu_ext.c
+0x000064BC	pmu_set_wakeup_mask_bit	src/pmu_ext.c
+0x000064D8	pmu_set_818_bit4	src/pmu_ext.c
+0x000064FC	pmu_setup_8_c00	src/pmu_ext.c
+0x00006524	pmu_setup_8_3000	src/pmu_ext.c
+0x00006F48	pmu_get_table_6f48	src/pmu_ext.c
 0x00006F64	set_var_a70c	sets g_var_a70c = val
+0x00007030	drv_get_handle_15	src/drv_clients.c
+0x0000709C	drv15_cmd_3f9	src/drv_clients.c
+0x000070C8	drv15_get_u32_3f8	src/drv_clients.c
+0x00007180	drv15_get_u32_40a	src/drv_clients.c
+0x000071B0	drv15_cmd_40d	src/drv_clients.c
+0x000071DC	drv15_cmd_40c	src/drv_clients.c
+0x00007268	drv15_get_u32_408	src/drv_clients.c
+0x00007298	drv15_get_u32_407	src/drv_clients.c
+0x000072C8	drv15_is_zero_407	src/drv_clients.c
+0x000072DC	drv15_cmd_404	src/drv_clients.c
+0x00007338	drv15_get_u32_402	src/drv_clients.c
+0x00007368	drv15_get_u8_406	src/drv_clients.c
+0x00007398	drv15_get_u32_405	src/drv_clients.c
+0x000073F4	drv15_get_u8_400	src/drv_clients.c
+0x0000744C	drv15_get_u32_3fe	src/drv_clients.c
+0x0000747C	drv15_get_u32_3fd	src/drv_clients.c
+0x000074AC	drv15_get_u32_3fc	src/drv_clients.c
+0x000074D8	drv15_get_3fc_dispatch	src/drv_clients.c
+0x000074F4	drv15_get_u32_3fb	src/drv_clients.c
+0x00007524	drv15_get_3fb_dispatch	src/drv_clients.c
+0x00007540	drv15_get_u32_3fa	src/drv_clients.c
+0x00007570	drv15_get_3fa_dispatch	src/drv_clients.c
 0x000075B8	TI_PMU_wakeupStatus	xref 'TI_PMU_wakeupStatus' & '../device/pmu/src/pmu.c'
+0x00007628	drv15_cmd_3f2	src/drv_clients.c
+0x00007654	drv15_set_u32_3f0	src/drv_clients.c
+0x000076D4	drv15_cmd_3ec	src/drv_clients.c
+0x0000772C	drv15_cmd_3f4	src/drv_clients.c
+0x00007754	drv15_cmd_3f3	src/drv_clients.c
+0x000077EC	drv_get_handle_25	src/drv_clients.c
+0x00007820	drv_ioctl_25	src/drv_clients.c
+0x0000792C	drv25_cmd_3ec	src/drv_clients.c
 0x00007954	zero_pair_struct	zeros u32+4 and two u16s at +0,+2
 0x00007FBC	get_flag_a402a72c	returns *(u8*)0xA402A72C
+0x00008184	call_8138_flag	src/hw_helpers.c
+0x000081E0	call_8194_flag	src/hw_helpers.c
+0x000082C4	call_8264_flag	src/hw_helpers.c
 0x00008734	clear_stats_48_64	zeros p[12..16]
+0x00008754	uart_reset_stats_save	src/hw_helpers.c
+0x00008778	uart_unlock_8778	src/hw_helpers.c
+0x00008794	uart_has_60	src/hw_helpers.c
+0x000087AC	uart_has_44	src/hw_helpers.c
+0x000087C4	uart_not_has_44	src/hw_helpers.c
+0x000087D8	thunk_add8_98b4	src/misc_leaf3.c
+0x000087E0	thunk_add8_99fc_neg1	src/misc_leaf3.c
+0x000087EC	thunk_89bc	src/misc_leaf3.c
+0x000087F0	uart_write_byte	src/hw_helpers.c
+0x0000880C	uart_write_str	src/hw_helpers.c
+0x00008834	thunk_add68_7e7c	src/misc_leaf3.c
 0x0000883C	uart_tx_task	xref 'uart_tx' @ 0x2090d
 0x000088E8	uart_save_regs	saves UART regs[9..12] into ctx
+0x00008B20	uart_set_loopback_en	src/hw_helpers.c
 0x00008B64	serial_status_bit1	returns (s->regs[6] >> 1) & 1
 0x00008B78	serial_status_bit0	returns s->regs[6] & 1
 0x00008B88	serial_reg9_bit0	returns s->regs[9] & 1
+0x00008B98	uart_read_status_regs	src/hw_helpers.c
+0x00008C2C	uart_trigger_reg10_bit8	src/hw_helpers.c
 0x00008C54	uart_set_ctrl_bit4	updates UART reg[4] bit 4 from ctx
 0x00008C80	uart_set_ctrl_bits01	updates UART reg[4] bits 1:0 from ctx
+0x00008FA8	uart_wait_tx_ready	src/hw_helpers.c
+0x000090B8	uart_wait_rx_ready	src/hw_helpers.c
 0x00009478	timer2_read_inv16	SP804 timer2: (~0x900D0024) & 0xffff
+0x00009494	timer2_read_inv16_thunk	src/misc_leaf3.c
+0x000094D8	delay_ms_thunk	src/misc_leaf3.c
+0x00009658	run_init_array	src/nucleus/nucleus_helpers.c
+0x00009684	nu_nop_9684	src/nucleus/nucleus_helpers.c
+0x000096B4	nu_elapsed_ticks	src/nucleus/nucleus_helpers.c
+0x0000988C	nu_cleanup_wait_988c	src/nucleus/nucleus_helpers.c
+0x00009E18	nu_cleanup_wait_9e18	src/nucleus/nucleus_helpers.c
 0x0000A570	CSC_Place_On_List	src/nucleus/csc.c: circular doubly-linked list insert (tail / before head)
 0x0000A5A0	CSC_Priority_Place_On_List	src/nucleus/csc.c: circular doubly-linked list priority insert (inferred name)
 0x0000A618	CSC_Remove_From_List	src/nucleus/csc.c: circular doubly-linked list remove
+0x0000A64C	nu_check_stack_get_f720	src/nucleus/nucleus_helpers.c
+0x0000A808	nu_current_hisr	src/nucleus/nucleus_helpers.c
 0x0000B870	reset_entry	vector table @ 0x20
 0x0000B8D4	startup_get_boot_flag	src/startup.S: reads boot flag at 0xA4028268
 0x0000B8E0	vic_set_handler	src/startup.S: sets IRQ vector table slot
@@ -114,35 +219,131 @@ addr	name	evidence
 0x0000D088	rtos_expire_timer	src/nucleus/nucleus_port.S: marks timer state expired
 0x0000D098	rtos_get_active_timer	src/nucleus/nucleus_port.S: returns active time-sliced thread
 0x0000D0BC	rtos_tick_isr	src/nucleus/nucleus_port.S: SP804 timer2 tick ISR
+0x0000D2E0	fastboot_cache_get	src/hw_helpers.c
+0x0000D32C	fastboot_cache_clear	src/hw_helpers.c
+0x0000D364	nop_d364	src/misc_leaf3.c
 0x0000D39C	boot_kernel_error	xref 'Kernel error.' & 'panic.ldf'
+0x0000D3C4	thunk_13138_a	src/misc_leaf3.c
+0x0000D3C8	thunk_13138_b	src/misc_leaf3.c
+0x0000D3D8	boot_d3d8	src/misc_leaf3.c
 0x0000D3E8	boot_set_ship_mode	xref 'setShipMode:  TRUE/FALSE'
+0x0000D4A8	boot_set_delay_d4a8	src/hw_helpers.c
 0x0000D550	boot_print_option	xref 'Boot option: '
 0x0000D5DC	boot_enter_recovery	xref 'Entering Recovery Mode.'
 0x0000D7F4	boot_fastboot_resume	xref 'Fastboot resuming'
 0x0000D888	boot_sdram_memtest	xref 'SDRAM memory test:   '
+0x0000D990	boot_d990	src/misc_leaf3.c
+0x0000D9E8	boot_mfg_install_msg	src/misc_leaf3.c
 0x0000DA10	boot_check_nand	xref 'Checking for NAND: '
+0x0000DD1C	boot_print_pct_dd1c	src/misc_leaf3.c
 0x0000DE48	get_var_cc5c_addr	returns &g_var_cc5c
 0x0000DE80	stub_zero_de80	returns 0
 0x0000DED0	stub_zero_ded0	returns 0
+0x0000DED8	nop_ded8	src/misc_leaf3.c
 0x0000DF6C	stub_zero_df6c	returns 0
 0x0000DF74	boot_stage_banner	xref 'Boot ROM Stage  '
 0x0000E09C	boot_xmodem_download	xref 'Begin XMODEM file transfer.'
+0x0000E24C	popcount_u32	src/libc_ext.c
 0x0000E2AC	keypad_is_key_pressed	g_keypad_state[row] & (1 << col)
+0x0000E348	keypad_get_4e	src/hw_helpers.c
+0x0000E35C	keypad_get_46	src/hw_helpers.c
+0x0000E384	keypad_get_56	src/hw_helpers.c
 0x0000E468	keypad_get_78	returns *(u32*)(g_keypad_state + 0x78)
+0x0000E48C	keypad_copy_state	src/hw_helpers.c
 0x0000E49C	boot_keypad_init	xref 'keypadH' @ 0x20fdc
+0x0000E5B0	keypad_irq_activate	src/hw_helpers.c
+0x0000E64C	keypad_wait_ready	src/hw_helpers.c
+0x0000E698	call_fn_ptr	src/hw_helpers.c
+0x0000EBE4	sdram_data_bus_test	src/hw_helpers.c
+0x0000EC40	sdram_addr_pattern	src/hw_helpers.c
+0x0000EC6C	bit_length_u32	src/libc_ext.c
 0x0000ED6C	boot_clear_sdram	xref 'Clearing SDRAM...'
+0x0000F120	nop_f120	src/misc_leaf3.c
+0x0000F124	zero_160_set_88	src/misc_leaf3.c
+0x0000F198	batt_is_low	src/misc_leaf3.c
+0x0000F1BC	batt_is_ok	src/misc_leaf3.c
 0x0000F1E0	boot_check_battery	xref 'Checking battery level.'
+0x0000F230	pmu_flag_7180_is_zero	src/misc_leaf3.c
+0x0000F244	wait_pmu_flag_7180	src/misc_leaf3.c
 0x0000F274	boot_power_off	xref 'Turning device off'
+0x0000F39C	thunk_d438	src/misc_leaf3.c
+0x0000F3A0	boot_f3a0	src/misc_leaf3.c
+0x0000F3C8	sum8_checksum	src/libc_ext.c
+0x0000F3FC	call_8184_u8	src/misc_leaf3.c
+0x0000F410	call_f40c_21	src/misc_leaf3.c
+0x0000F418	call_f40c_6	src/misc_leaf3.c
+0x0000F420	call_f40c_24	src/misc_leaf3.c
+0x0000F428	call_81e0_u8	src/misc_leaf3.c
+0x0000F854	nop_f854	src/misc_leaf3.c
+0x0000F858	record_elapsed_f858	src/misc_leaf3.c
 0x0000F888	crc32_init	returns 0xffffffff
 0x0000F890	crc32_finish	returns ~crc
+0x0000F8FC	call_166c_u8	src/misc_leaf3.c
+0x0000FAD0	thunk_30ac	src/misc_leaf3.c
+0x0000FAD4	thunk_3078	src/misc_leaf3.c
+0x0000FAFC	div10_u8	src/misc_leaf3.c
+0x0000FB10	mod10_u8	src/misc_leaf3.c
 0x0000FB50	boot_print_banner	xref 'Build: 2018/3/2, 14:16:20'
+0x0000FB5C	get_build_date_str	src/misc_leaf3.c
+0x0000FDCC	thunk_fd64	src/misc_leaf3.c
+0x0000FDD0	call_fd64_if_5	src/misc_leaf3.c
+0x0000FEE0	memchr_nz	src/libc_ext.c
+0x00010ED4	u32_to_hex_str	src/libc_ext.c
+0x00010F58	div_ceil_u32	src/misc_leaf3.c
+0x00010F88	div_ceil_64k	src/misc_leaf3.c
+0x00010F90	div_ceil_4k	src/misc_leaf3.c
 0x00011284	mmu_tlb_inv_mva	src/tlb.S: invalidates I/D TLB entry by MVA
 0x000112A4	mmu_get_l1_entry	returns g_mmu_l1_table[va >> 20]
+0x000112B8	zero_u32_array	src/libc_ext.c
+0x000113A8	panic_code_16	src/misc_leaf3.c
+0x000113B0	init_ec00_once	src/misc_leaf3.c
+0x00011550	get_init_table_count	src/hw_helpers.c
 0x0001156C	get_var_8ba8_addr	returns &g_var_8ba8
 0x00011694	set_var_8360	sets g_var_8360 = val
 0x000116B4	obj_get_name	returns name_ptr or inline name at +0x24
 0x000116D0	misc_cache_chip_id	caches 0x900A0000 id[23:0] and tag[31:24]
+0x00011708	is_model_cx2	src/misc_leaf3.c
+0x00011734	is_model_101	src/misc_leaf3.c
+0x00011760	is_model_10	src/misc_leaf3.c
 0x000117D0	hex_nibble	nibble to uppercase ASCII hex
+0x0001186C	call_82c4_if_enabled	src/misc_leaf3.c
+0x0001195C	call_82c4_if_8360	src/misc_leaf3.c
+0x000120A0	drv_get_handle_8	src/drv_clients.c
+0x00012108	drv8_cmd_3f4	src/drv_clients.c
+0x000124A0	drv8_get_u32_3f6	src/drv_clients.c
+0x00012540	drv_align_down_12540	src/drv_clients.c
+0x00012564	drv_align_down_12564	src/drv_clients.c
+0x000125C0	drv_get_info_28	src/drv_clients.c
+0x000125D8	drv_get_info_18	src/drv_clients.c
+0x000125F0	drv_get_info_14	src/drv_clients.c
+0x00012638	drv_get_shift_size	src/drv_clients.c
+0x00012658	drv_get_total_size	src/drv_clients.c
+0x000126D0	warn_121cc	src/misc_leaf3.c
+0x000126F4	warn_12248	src/misc_leaf3.c
+0x000129B4	call_11578_20	src/misc_leaf3.c
+0x000129C0	drv20_cmd_410	src/drv_clients.c
+0x00012A30	drv20_cmd_3fe	src/drv_clients.c
+0x00012A94	drv20_cmd_3fc	src/drv_clients.c
+0x00012BC4	drv_get_handle_16	src/drv_clients.c
+0x00012BF8	drv16_cmd_3ee	src/drv_clients.c
+0x00012C28	drv16_cmd_3ed	src/drv_clients.c
+0x00012C58	drv16_set_u32_3e8	src/drv_clients.c
+0x00012E7C	nop_12e7c	src/misc_leaf3.c
+0x00012E90	call_7780_10	src/misc_leaf3.c
+0x00012EB4	gpio_pins_28_27_off	src/misc_leaf3.c
+0x00012ED4	gpio_set_ec1c_mode	src/misc_leaf3.c
+0x00012EFC	gpio_pin28_clr	src/misc_leaf3.c
+0x00012F08	gpio_pin27_set	src/misc_leaf3.c
+0x00012F14	gpio_pin27_clr	src/misc_leaf3.c
+0x00013030	gpio_pin28_set	src/misc_leaf3.c
+0x0001303C	gpio_pin28_pulse	src/misc_leaf3.c
+0x0001305C	gpio_pin28_enable_if_flag	src/misc_leaf3.c
+0x00013094	gpio_pin28_reset_12	src/misc_leaf3.c
+0x000130AC	drv_11cb0_cmd_66	src/drv_clients.c
+0x000130DC	drv_11cb0_cmd_65	src/drv_clients.c
+0x00013108	drv_11cb0_cmd_64	src/drv_clients.c
+0x0001324C	vic_save_state	src/hw_helpers.c
+0x000132A8	vic_restore_state	src/hw_helpers.c
 0x00013308	vic_enable_irq	VIC_INTENABLE = 1 << g_vic_irq_map[idx]
 0x00013354	vic_select_irq	VIC_INTSELECT &= ~(1 << g_vic_irq_map[idx])
 0x0001337C	vic_disable_irq	VIC_INTENCLEAR = 1 << g_vic_irq_map[idx]
@@ -158,29 +359,41 @@ addr	name	evidence
 0x00013704	isdigit	sub #48; cmp #9; movhi #0; movls #1
 0x00013718	isxdigit	calls isdigit + 'A'..'F' + 'a'..'f'
 0x00013754	toupper	sub #97; cmp #25; subls #32
+0x00013B48	thunk_13b50_0	src/misc_leaf3.c
 0x00015350	rand	LCG PRNG: seed=seed*11035+12345; (seed/32767)&0x7fff
 0x000153EC	srand	sets g_rand_seed
+0x000153FC	memcmp	src/libc_ext.c
 0x00015494	memcpy_thunk	b 0x156fc
 0x00015498	memset	GCC 4.5.2 -O2 -funroll-loops --param max-unroll-times=2
 0x000155FC	strlen	10/10 exact match GCC 4.5.2
 0x00015624	strncpy	8 strb unroll-by-2 copy + zero-fill GCC 4.5.2
 0x000156FC	memcpy	word/block copy called via 0x15494
 0x000157D0	isspace	c == ' ' || (unsigned)(c - '\t') <= 4
+0x000157E8	reverse_bytes	src/libc_ext.c
+0x00015F80	strcpy_inline	src/libc_ext.c
 0x0001652C	get_var_8830_addr	returns &g_var_8830
 0x00016538	get_var_8878_addr	returns &g_var_8878
+0x00016758	nu_set_pair_ee4c	src/nucleus/nucleus_helpers.c
 0x0001695C	dma_hisr_init	xref 'DMA_HISR' @ 0x2223f
+0x00016A20	dma_hisr_trigger	src/nucleus/nucleus_helpers.c
+0x00016AA0	nu_invoke_cb_16aa0	src/nucleus/nucleus_helpers.c
+0x00016CB4	nu_check_stack_get_fcc0	src/nucleus/nucleus_helpers.c
 0x00016D2C	nu_init_16d2c	Nucleus PLUS zero-init triple (fcb8,fcc4,fcc0)
 0x00016D58	nu_init_16d58	Nucleus PLUS zero-init triple (fd78,fd70,fd74)
 0x00016D84	nu_init_16d84	Nucleus PLUS zero-init triple (fd84,fd80,fd8c)
+0x00016DB0	nu_cleanup_wait_16db0	src/nucleus/nucleus_helpers.c
 0x00017198	nu_init_17198	Nucleus PLUS zero-init triple (fcd0,fccc,fcc8)
 0x000171C4	nu_init_171c4	Nucleus PLUS zero-init triple (fd98,fd90,fd94)
 0x000171F0	nucleus_banner_ref	xref 'Copyright MGC 2005 - Nucleus PLUS - v. 1.15'
 0x000171FC	nu_init_171fc	Nucleus PLUS zero-init triple (f714,f710,f71c)
 0x00017228	nu_list_node_init	zeros node[0,3,4], sets node[2]=arg
+0x000172C4	nu_call_17240_if_linked	src/nucleus/nucleus_helpers.c
+0x000175D0	thunk_172d4	src/misc_leaf3.c
 0x000179E0	nu_init_179e0	Nucleus PLUS zero-init triple (f728,f724,f720)
 0x00017A0C	nu_init_17a0c	Nucleus PLUS zero-init (f70c)
 0x00017A20	nu_init_17a20	Nucleus PLUS zero-init triple (fda4,fdac,fda0)
 0x00017A4C	nu_init_17a4c	Nucleus PLUS zero-init 5 globals (fdb0..fdc4)
+0x00017A90	nu_set_fe44_on_9e48	src/nucleus/nucleus_helpers.c
 0x00018368	nu_stub_zero_18368	returns 0
 0x00018370	nu_stub_zero_18370	returns 0
 0x00018378	nu_stub_zero_18378	returns 0
@@ -192,8 +405,14 @@ addr	name	evidence
 0x000183F4	nu_stub_zero_183f4	returns 0
 0x000183FC	nu_stub_zero_183fc	returns 0
 0x00018404	nu_stub_zero_18404	returns 0
+0x0001A670	zero_20_bytes	src/misc_leaf3.c
 0x0001A81C	ncs_set_5th_arg	stores 5th arg into g_ncs_fe44
+0x0001A834	nu_wrap_98b4	src/nucleus/nucleus_helpers.c
+0x0001A848	nu_wrap_99fc	src/nucleus/nucleus_helpers.c
+0x0001A868	nu_wrap_9ad0_free	src/nucleus/nucleus_helpers.c
+0x0001B774	copy_if_len_eq	src/misc_leaf3.c
 0x0001C728	ncs_stream_push	pushes s->val to s->hist[s->count] if <= 11
+0x0001C834	zero_704_bytes	src/misc_leaf3.c
 0x0001F0A0	__aeabi_idiv	byte-matched Sourcery 2011.03 _divsi3.o
 0x0001F1C8	__aeabi_idivmod	Sourcery 2011.03 _divsi3.o
 0x0001F1F0	__aeabi_dadd	byte-matched Sourcery 2011.03 _arm_addsubdf3.o

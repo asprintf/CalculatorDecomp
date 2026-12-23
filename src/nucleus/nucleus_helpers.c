@@ -1,0 +1,173 @@
+/* Clean-room Nucleus PLUS C helpers reconstructed from disassembly. */
+
+extern unsigned int g_nu_f720;
+extern unsigned int g_nu_fcc0;
+extern void *g_nu_cur_thread;
+extern unsigned int g_dma_hisr_obj[];
+extern unsigned int g_nu_ee4c[];
+extern unsigned int g_nu_tick_start;
+extern unsigned int g_init_array_start;
+extern unsigned int g_init_array_end;
+extern unsigned int g_ncs_fe44;
+
+extern void rtos_check_stack(void);
+extern void rtos_protect(void *p);
+extern void rtos_unprotect(void);
+extern void rtos_activate_hisr(void *hisr);
+extern unsigned int rtos_get_clock(void);
+extern void vic_disable_irq(int idx);
+extern void CSC_Remove_From_List(void **head, void *node);
+extern int sub_000098B4(void *p);
+extern int sub_000099FC(void *p);
+extern int sub_00009AD0(void *p);
+extern int sub_00009E48(void *p);
+extern void sub_00017240(void *p);
+
+struct NuWaitNode {
+    unsigned int pad[3];
+    unsigned char *owner;
+    unsigned int field_10;
+    int status_14;
+    unsigned int field_18;
+    int status_1c;
+};
+
+/* 0x00009658: invoke function pointers in [0xA4028B9C..0xA4028BA8). */
+void run_init_array(void)
+{
+    void (**fn)(void) = (void (**)(void))&g_init_array_start;
+    void (**end)(void) = (void (**)(void))&g_init_array_end;
+
+    while (fn < end) {
+        (*fn)();
+        fn++;
+    }
+}
+
+/* 0x00009684 */
+void nu_nop_9684(void) {}
+
+/* 0x000096B4 */
+unsigned int nu_elapsed_ticks(void)
+{
+    return rtos_get_clock() - g_nu_tick_start;
+}
+
+/* 0x0000988C: remove suspended node from owner's wait list at +0x24. */
+void nu_cleanup_wait_988c(struct NuWaitNode *n)
+{
+    unsigned char *owner = n->owner;
+    n->status_14 = -50;
+    (*(unsigned int *)(owner + 0x20))--;
+    CSC_Remove_From_List((void **)(owner + 0x24), n);
+}
+
+/* 0x00009E18: remove suspended node from owner's wait list at +0x40. */
+void nu_cleanup_wait_9e18(struct NuWaitNode *n)
+{
+    unsigned char *owner = n->owner;
+    n->status_1c = -50;
+    n->field_18 = 0;
+    (*(unsigned int *)(owner + 0x3C))--;
+    CSC_Remove_From_List((void **)(owner + 0x40), n);
+}
+
+/* 0x0000A64C */
+unsigned int nu_check_stack_get_f720(void)
+{
+    rtos_check_stack();
+    return g_nu_f720;
+}
+
+/* 0x0000A808: return current thread if its ID is "HISR", else NULL. */
+void *nu_current_hisr(void)
+{
+    unsigned int *cur = (unsigned int *)g_nu_cur_thread;
+
+    if (!cur)
+        return 0;
+    if (cur[3] == 0x48495352u)
+        return cur;
+    return 0;
+}
+
+/* 0x00016758: atomically store (a, b) into g_nu_ee4c under protection lock. */
+void nu_set_pair_ee4c(int idx, unsigned int a, unsigned int b)
+{
+    rtos_protect(&g_nu_ee4c[0x30 / 4]);
+    g_nu_ee4c[idx + 6] = b;
+    g_nu_ee4c[idx] = a;
+    rtos_unprotect();
+}
+
+/* 0x00016A20: mask DMA IRQ 3 and activate DMA_HISR. */
+void dma_hisr_trigger(void)
+{
+    vic_disable_irq(3);
+    rtos_activate_hisr(g_dma_hisr_obj);
+}
+
+/* 0x00016AA0: check stack then invoke obj->cb(obj, arg). */
+int nu_invoke_cb_16aa0(unsigned int *obj, unsigned int arg)
+{
+    int (*cb)(unsigned int *, unsigned int) = (int (*)(unsigned int *, unsigned int))obj[9];
+    rtos_check_stack();
+    cb(obj, arg);
+    return 0;
+}
+
+/* 0x00016CB4 */
+unsigned int nu_check_stack_get_fcc0(void)
+{
+    rtos_check_stack();
+    return g_nu_fcc0;
+}
+
+/* 0x00016DB0: remove suspended node from owner's wait list at +0x38. */
+void nu_cleanup_wait_16db0(struct NuWaitNode *n)
+{
+    unsigned char *owner = n->owner;
+    n->field_18 = (unsigned int)-50;
+    n->status_14 = 0;
+    (*(unsigned int *)(owner + 0x34))--;
+    CSC_Remove_From_List((void **)(owner + 0x38), n);
+}
+
+/* 0x000172C4 */
+void nu_call_17240_if_linked(unsigned int *obj)
+{
+    if (obj[3])
+        sub_00017240(obj);
+}
+
+/* 0x00017A90 */
+void nu_set_fe44_on_9e48(void *p)
+{
+    if (sub_00009E48(p))
+        g_ncs_fe44 = 3;
+}
+
+/* 0x0001A834 */
+int nu_wrap_98b4(void *p)
+{
+    return sub_000098B4(p) ? -1 : 0;
+}
+
+/* 0x0001A848 */
+int nu_wrap_99fc(void *p)
+{
+    int r = sub_000099FC(p);
+    if (r == 0) return 0;
+    if (r == -50) return 1;
+    return -1;
+}
+
+/* 0x0001A868 */
+int nu_wrap_9ad0_free(void *p)
+{
+    int r = sub_00009AD0(p);
+    if (r != 0)
+        return -1;
+    nu_set_fe44_on_9e48(p);
+    return 0;
+}

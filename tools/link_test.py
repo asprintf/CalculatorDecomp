@@ -19,7 +19,23 @@ def main(argv=None):
     if not tc:
         sys.exit("link_test: GCC 4.5.2 not found (set GCC452_BIN or unpack to /tmp/cs452)")
     objs = build.compile_c(tc, out_dir / "obj")
+    nm = tc / "arm-none-eabi-nm"
+    defined = set()
+    undefined = set()
+    for o in objs.values():
+        out = subprocess.check_output([str(nm), str(o)], text=True)
+        for line in out.splitlines():
+            parts = line.split()
+            if len(parts) == 2 and parts[0] == "U":
+                undefined.add(parts[1])
+            elif len(parts) == 3 and parts[1].isupper():
+                defined.add(parts[2])
+    undefined -= defined
+
     ds_path = ROOT / "decomp/data_syms.tsv"
+    names_path = ROOT / "decomp/names.tsv"
+    name_addrs = ({r["name"]: r["addr"] for r in csv.DictReader(names_path.open(), delimiter="\t")}
+                  if names_path.is_file() else {})
     lds_lines = [
         "SECTIONS {",
         f"  . = 0x{CODE_BASE:08X};",
@@ -28,6 +44,13 @@ def main(argv=None):
     if ds_path.is_file():
         for r in csv.DictReader(ds_path.open(), delimiter="\t"):
             lds_lines.append(f"  {r['name']} = {r['addr']};")
+    for sym in sorted(undefined):
+        if sym in name_addrs:
+            lds_lines.append(f"  {sym} = {name_addrs[sym]};")
+        elif sym == "__aeabi_uidivmod":
+            lds_lines.append("  __aeabi_uidivmod = 0x000136E0;")
+        elif sym.startswith("sub_") and len(sym) == 12:
+            lds_lines.append(f"  {sym} = 0x{sym[4:]};")
     lds_lines.append("}")
     lds = out_dir / "test.ld"
     lds.write_text("\n".join(lds_lines) + "\n")
