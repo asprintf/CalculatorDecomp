@@ -22,7 +22,7 @@ extern void sub_00013B50(int a, int b, int c, int d);
 extern void sub_000172D4(void);
 extern void *memset(void *dst, int c, unsigned int n);
 extern void sub_00009814(int code);
-extern void *sub_00011578(int id, unsigned int arg);
+extern void *drv_open(int id, unsigned int arg);
 extern void sub_000121CC(unsigned int tag, unsigned int arg);
 extern void sub_00012248(unsigned int tag, unsigned int arg);
 extern void sub_0000291C(int pin, int val);
@@ -413,7 +413,7 @@ void warn_121cc(unsigned int arg) { sub_000121CC(0x20524157u, arg); }
 void warn_12248(unsigned int arg) { sub_00012248(0x20524157u, arg); }
 
 /* 0x000129B4 */
-void *call_11578_20(unsigned int arg) { return sub_00011578(20, arg); }
+void *call_11578_20(unsigned int arg) { return drv_open(20, arg); }
 
 /* 0x00012E7C */
 void nop_12e7c(void) {}

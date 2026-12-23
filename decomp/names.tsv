@@ -299,6 +299,8 @@ addr	name	evidence
 0x000113B0	init_ec00_once	src/misc_leaf3.c
 0x00011550	get_init_table_count	src/hw_helpers.c
 0x0001156C	get_var_8ba8_addr	returns &g_var_8ba8
+0x00011578	drv_open	src/drv_mgr.c
+0x00011604	drv_open_active	src/drv_mgr.c
 0x00011694	set_var_8360	sets g_var_8360 = val
 0x000116B4	obj_get_name	returns name_ptr or inline name at +0x24
 0x000116D0	misc_cache_chip_id	caches 0x900A0000 id[23:0] and tag[31:24]
@@ -308,6 +310,12 @@ addr	name	evidence
 0x000117D0	hex_nibble	nibble to uppercase ASCII hex
 0x0001186C	call_82c4_if_enabled	src/misc_leaf3.c
 0x0001195C	call_82c4_if_8360	src/misc_leaf3.c
+0x000119B4	drv_ioctl	src/drv_mgr.c
+0x000119F4	drv_get_u32_79	src/drv_mgr.c
+0x00011A34	drv_get_u32_78	src/drv_mgr.c
+0x00011A74	drv_cmd_6e_6f	src/drv_mgr.c
+0x00011AA0	drv_cmd_2_3	src/drv_mgr.c
+0x00011ACC	drv_close	src/drv_mgr.c
 0x000120A0	drv_get_handle_8	src/drv_clients.c
 0x00012108	drv8_cmd_3f4	src/drv_clients.c
 0x000124A0	drv8_get_u32_3f6	src/drv_clients.c
@@ -377,6 +385,7 @@ addr	name	evidence
 0x0001695C	dma_hisr_init	xref 'DMA_HISR' @ 0x2223f
 0x00016A20	dma_hisr_trigger	src/nucleus/nucleus_helpers.c
 0x00016AA0	nu_invoke_cb_16aa0	src/nucleus/nucleus_helpers.c
+0x00016BBC	nu_delete_driver_16bbc	src/nucleus/nucleus_helpers.c
 0x00016CB4	nu_check_stack_get_fcc0	src/nucleus/nucleus_helpers.c
 0x00016D2C	nu_init_16d2c	Nucleus PLUS zero-init triple (fcb8,fcc4,fcc0)
 0x00016D58	nu_init_16d58	Nucleus PLUS zero-init triple (fd78,fd70,fd74)

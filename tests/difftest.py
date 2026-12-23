@@ -518,6 +518,291 @@ def main():
          [(BUF_BASE + 0x34, 8), (BUF_BASE + 0x74, 8)]),
     ]
 
+    # Device manager (0x11578..0x11ACC), nu_delete_driver_16bbc (0x16BBC), and drv_clients.c wrappers.
+    STUB_OPEN_OK = BUF_BASE + 0x8000
+    STUB_OPEN_NO = BUF_BASE + 0x8008
+    STUB_IOCTL = BUF_BASE + 0x8010
+    LOG_BUF = BUF_BASE + 0x9000
+    DRV_OBJ = BUF_BASE + 0xA000
+    open_ok_code = struct.pack("<2I", 0xE3A00001, 0xE12FFF1E)
+    open_no_code = struct.pack("<2I", 0xE3A00000, 0xE12FFF1E)
+    ioctl_code = struct.pack(
+        "<18I",
+        0xE59FC03C,  # ldr r12, [pc, #0x3c] -> LOG_BUF
+        0xE5912000,  # ldr r2, [r1, #0] (cmd)
+        0xE58C2000,  # str r2, [r12, #0]
+        0xE5913004,  # ldr r3, [r1, #4] (flags)
+        0xE58C3004,  # str r3, [r12, #4]
+        0xE591300C,  # ldr r3, [r1, #12] (arg0)
+        0xE58C3008,  # str r3, [r12, #8]
+        0xE5913010,  # ldr r3, [r1, #16] (arg1)
+        0xE58C300C,  # str r3, [r12, #12]
+        0xE58C0010,  # str r0, [r12, #16] (nu_drv obj)
+        0xE59C3014,  # ldr r3, [r12, #20] (cfg_status)
+        0xE5813008,  # str r3, [r1, #8]
+        0xE59C3018,  # ldr r3, [r12, #24] (cfg_arg0)
+        0xE0233002,  # eor r3, r3, r2
+        0xE581300C,  # str r3, [r1, #12]
+        0xE3A00000,  # mov r0, #0
+        0xE12FFF1E,  # bx lr
+        LOG_BUF,
+    )
+
+    def make_drv_env(drv_id=15, sub_id=0, is_open=0, nu_drv=1, name_flag=0,
+                     open_fn=STUB_OPEN_OK, status=0, arg0=0xA5B6C7D8,
+                     handle_addr=None, drv_addr=DRV_OBJ, extra=None):
+        mem = {
+            STUB_OPEN_OK: open_ok_code,
+            STUB_OPEN_NO: open_no_code,
+            STUB_IOCTL: ioctl_code,
+            LOG_BUF: struct.pack("<7I", 0, 0, 0, 0, 0, status & 0xFFFFFFFF, arg0 & 0xFFFFFFFF),
+            0xA402F704: struct.pack("<I", 0),  # g_nu_cur_thread = NULL (check_stack no-op)
+        }
+        buf = bytearray(0x90)
+        struct.pack_into("<III", buf, 0x08, open_fn, nu_drv, is_open)
+        struct.pack_into("<I", buf, 0x24 + 0x24, STUB_IOCTL)  # inline obj[9]
+        struct.pack_into("<III", buf, 0x64, drv_id, sub_id, 0)
+        struct.pack_into("<I", buf, 0x74, name_flag)
+        if name_flag:
+            ext = drv_addr + 0x100
+            ext_buf = bytearray(0x30)
+            struct.pack_into("<I", ext_buf, 0x24, STUB_IOCTL)
+            mem[ext] = bytes(ext_buf)
+            struct.pack_into("<I", buf, 0x80, ext)
+        mem[drv_addr] = bytes(buf)
+        if handle_addr is not None:
+            mem[handle_addr] = struct.pack("<I", drv_addr)
+        if extra:
+            mem.update(extra)
+        return mem
+
+    def make_open_tbl(entries):
+        # entries: list of (id, sub_id, is_open, open_fn)
+        mem = {STUB_OPEN_OK: open_ok_code, STUB_OPEN_NO: open_no_code}
+        ptrs = []
+        for i, (did, sid, is_open, fn) in enumerate(entries):
+            daddr = DRV_OBJ + i * 0x100
+            buf = bytearray(0x90)
+            struct.pack_into("<III", buf, 0x08, fn, 1, is_open)
+            struct.pack_into("<II", buf, 0x64, did, sid)
+            mem[daddr] = bytes(buf)
+            ptrs.append(daddr)
+        mem[0xA4028BA8] = struct.pack(f"<{len(ptrs)}I", *ptrs)
+        return mem
+
+    drv_tests = [
+        ("drv_open", ROM_BASE + 0x00011578,
+         [((14, 0xFFFFFFFF), make_open_tbl([(14, 0x80000001, 0, STUB_OPEN_OK)])),
+          ((14, 1), make_open_tbl([(14, 0x80000001, 0, STUB_OPEN_OK)])),
+          ((14, 2), make_open_tbl([(14, 0x80000001, 0, STUB_OPEN_OK)])),
+          ((14, 0xFFFFFFFF), make_open_tbl([(14, 0, 1, STUB_OPEN_OK), (14, 0, 0, STUB_OPEN_NO), (14, 0, 0, STUB_OPEN_OK)])),
+          ((99, 0xFFFFFFFF), make_open_tbl([(14, 0, 0, STUB_OPEN_OK)]))],
+         []),
+        ("drv_open_active", ROM_BASE + 0x00011604,
+         [((14, 0), make_open_tbl([(14, 0, 1, STUB_OPEN_OK)])),
+          ((14, 0), make_open_tbl([(14, 0, 0, STUB_OPEN_OK)])),
+          ((14, 1), make_open_tbl([(14, 0x80000001, 1, STUB_OPEN_OK)])),
+          ((14, 0x80000001), make_open_tbl([(14, 0x80000001, 1, STUB_OPEN_OK)])),
+          ((14, 0), make_open_tbl([(14, 0, 1, STUB_OPEN_NO), (14, 0, 1, STUB_OPEN_OK)]))],
+         []),
+        ("drv_ioctl", ROM_BASE + 0x000119B4,
+         [((0, BUF_BASE), make_drv_env()),
+          ((DRV_OBJ, 0), make_drv_env()),
+          ((DRV_OBJ, BUF_BASE), make_drv_env(nu_drv=0)),
+          ((DRV_OBJ, BUF_BASE), make_drv_env(extra={BUF_BASE: struct.pack("<10I", 0x55, 1, 9, 0x11, 0x22, 0, 0, 0, 0, 0)})),
+          ((DRV_OBJ, BUF_BASE), make_drv_env(name_flag=1, extra={BUF_BASE: struct.pack("<10I", 0x77, 2, 0, 0x33, 0x44, 0, 0, 0, 0, 0)}))],
+         [(LOG_BUF, 20), (BUF_BASE, 16)]),
+        ("drv_get_u32_79", ROM_BASE + 0x000119F4,
+         [((DRV_OBJ, BUF_BASE), make_drv_env(arg0=0x12345678)),
+          ((DRV_OBJ, 0), make_drv_env()),
+          ((0, BUF_BASE), make_drv_env())],
+         [(LOG_BUF, 4), (BUF_BASE, 4)]),
+        ("drv_get_u32_78", ROM_BASE + 0x00011A34,
+         [((DRV_OBJ, BUF_BASE), make_drv_env(arg0=0x87654321)),
+          ((DRV_OBJ, 0), make_drv_env()),
+          ((0, BUF_BASE), make_drv_env())],
+         [(LOG_BUF, 4), (BUF_BASE, 4)]),
+        ("drv_cmd_6e_6f", ROM_BASE + 0x00011A74,
+         [((DRV_OBJ, 0), make_drv_env()), ((DRV_OBJ, 1), make_drv_env()), ((0, 1), make_drv_env())],
+         [(LOG_BUF, 4)]),
+        ("drv_cmd_2_3", ROM_BASE + 0x00011AA0,
+         [((DRV_OBJ, 0), make_drv_env()), ((DRV_OBJ, 1), make_drv_env()), ((0, 0), make_drv_env())],
+         [(LOG_BUF, 4)]),
+        ("nu_delete_driver_16bbc", ROM_BASE + 0x00016BBC,
+         [((BUF_BASE + 0x100,),
+           {0xA402F704: struct.pack("<I", 0),
+            0xA402FCB8: struct.pack("<I", 0),
+            0xA402FCC0: struct.pack("<I", 1),
+            0xA402FCC4: struct.pack("<I", BUF_BASE + 0x100),
+            BUF_BASE + 0x100: struct.pack("<10I", BUF_BASE + 0x100, BUF_BASE + 0x100, 0, 0, 0, 0, 0, 0, 0x44525652, 0)})],
+         [(0xA402FCC0, 8), (BUF_BASE + 0x120, 4)]),
+        ("drv_close", ROM_BASE + 0x00011ACC,
+         [((0,), make_drv_env()),
+          ((DRV_OBJ,), make_drv_env(nu_drv=0)),
+          ((DRV_OBJ,),
+           make_drv_env(extra={
+               0xA402FCB8: struct.pack("<I", 0),
+               0xA402FCC0: struct.pack("<I", 1),
+               0xA402FCC4: struct.pack("<I", DRV_OBJ + 0x24),
+               DRV_OBJ + 0x24: struct.pack("<10I", DRV_OBJ + 0x24, DRV_OBJ + 0x24, 0, 0, 0, 0, 0, 0, 0x44525652, STUB_IOCTL),
+           }))],
+         [(LOG_BUF, 4), (DRV_OBJ + 0x0C, 4), (0xA402FCC0, 8)]),
+    ]
+
+    # Add tests for drv_clients.c handle getters, ioctl dispatchers, and fixed-cmd wrappers.
+    for h_name, h_rom, h_addr, h_id in [
+        ("drv_get_handle_14", ROM_BASE + 0x0000131C, 0xA4029418, 14),
+        ("drv_get_handle_17", ROM_BASE + 0x00001638, 0xA402941C, 17),
+        ("drv_get_handle_18", ROM_BASE + 0x0000266C, 0xA4029434, 18),
+        ("drv_get_handle_23", ROM_BASE + 0x00002E08, 0xA402A5C8, 23),
+        ("drv_get_handle_22", ROM_BASE + 0x00003CE8, 0xA402A620, 22),
+        ("drv_get_handle_24", ROM_BASE + 0x00005C58, 0xA402A708, 24),
+        ("drv_get_handle_15", ROM_BASE + 0x00007030, 0xA402A710, 15),
+        ("drv_get_handle_25", ROM_BASE + 0x000077EC, 0xA402A714, 25),
+        ("drv_get_handle_8",  ROM_BASE + 0x000120A0, 0xA402EC10, 8),
+        ("drv_get_handle_16", ROM_BASE + 0x00012BC4, 0xA402EC18, 16),
+    ]:
+        drv_tests.append((h_name, h_rom,
+                          [((), {h_addr: struct.pack("<I", 0x50001234)}),
+                           ((), make_open_tbl([(h_id, 0, 0, STUB_OPEN_OK)])),
+                           ((), make_open_tbl([(99, 0, 0, STUB_OPEN_OK)]))],
+                          [(h_addr, 4)]))
+
+    for i_name, i_rom, h_addr in [
+        ("drv_ioctl_18", ROM_BASE + 0x000026A0, 0xA4029434),
+        ("drv_ioctl_23", ROM_BASE + 0x00002E3C, 0xA402A5C8),
+        ("drv_ioctl_22", ROM_BASE + 0x00003D1C, 0xA402A620),
+        ("drv_ioctl_25", ROM_BASE + 0x00007820, 0xA402A714),
+    ]:
+        req_b = struct.pack("<10I", 0x3FC, 0, 99, 0x11, 0x22, 0, 0, 0, 0, 0)
+        drv_tests.append((i_name, i_rom,
+                          [((BUF_BASE,), make_drv_env(handle_addr=h_addr, status=-7, extra={BUF_BASE: req_b})),
+                           ((BUF_BASE,), {h_addr: struct.pack("<I", 0), BUF_BASE: req_b})],
+                          [(BUF_BASE, 16)]))
+
+    for w_name, w_rom in [
+        ("drv23_get_u32_3fd", ROM_BASE + 0x00002EA0), ("drv23_get_u32_3fc", ROM_BASE + 0x00002ED4),
+        ("drv23_get_u8_3fa",  ROM_BASE + 0x00002F30), ("drv23_get_u16_3f4", ROM_BASE + 0x00002F64),
+        ("drv23_get_u32_3ec", ROM_BASE + 0x00003048), ("drv23_get_u16_3eb", ROM_BASE + 0x00003078),
+        ("drv23_get_u16_3ea", ROM_BASE + 0x000030AC),
+    ]:
+        drv_tests.append((w_name, w_rom,
+                          [((), make_drv_env(handle_addr=0xA402A5C8, status=0, arg0=0xDEADBEEF)),
+                           ((), make_drv_env(handle_addr=0xA402A5C8, status=-1, arg0=0xDEADBEEF))],
+                          [(LOG_BUF, 8)]))
+
+    drv_tests.append(("drv22_set_u32_3ec", ROM_BASE + 0x00003D88,
+                      [((0xCAFEBABE,), make_drv_env(handle_addr=0xA402A620))],
+                      [(LOG_BUF, 4), (LOG_BUF + 8, 4)]))
+
+    for w_name, w_rom in [
+        ("drv24_cmd_3ef", ROM_BASE + 0x00005C8C), ("drv24_cmd_3ee", ROM_BASE + 0x00005CC0), ("drv24_cmd_3ec", ROM_BASE + 0x00005D34),
+    ]:
+        drv_tests.append((w_name, w_rom,
+                          [((), make_drv_env(handle_addr=0xA402A708)),
+                           ((), {0xA402A708: struct.pack("<I", 0), LOG_BUF: struct.pack("<I", 0x11111111)})],
+                          [(LOG_BUF, 4)]))
+
+    for w_name, w_rom in [
+        ("drv15_cmd_3f9", ROM_BASE + 0x0000709C), ("drv15_cmd_40d", ROM_BASE + 0x000071B0), ("drv15_cmd_40c", ROM_BASE + 0x000071DC),
+        ("drv15_cmd_404", ROM_BASE + 0x000072DC), ("drv15_cmd_3f2", ROM_BASE + 0x00007628), ("drv15_cmd_3ec", ROM_BASE + 0x000076D4),
+        ("drv15_cmd_3f4", ROM_BASE + 0x0000772C), ("drv15_cmd_3f3", ROM_BASE + 0x00007754),
+    ]:
+        drv_tests.append((w_name, w_rom,
+                          [((), make_drv_env(handle_addr=0xA402A710))],
+                          [(LOG_BUF, 4)]))
+
+    for w_name, w_rom in [
+        ("drv15_get_u32_3f8", ROM_BASE + 0x000070C8), ("drv15_get_u32_40a", ROM_BASE + 0x00007180),
+        ("drv15_get_u32_408", ROM_BASE + 0x00007268), ("drv15_get_u32_407", ROM_BASE + 0x00007298),
+        ("drv15_is_zero_407", ROM_BASE + 0x000072C8), ("drv15_get_u32_402", ROM_BASE + 0x00007338),
+        ("drv15_get_u8_406",  ROM_BASE + 0x00007368), ("drv15_get_u32_405", ROM_BASE + 0x00007398),
+        ("drv15_get_u8_400",  ROM_BASE + 0x000073F4), ("drv15_get_u32_3fe", ROM_BASE + 0x0000744C),
+        ("drv15_get_u32_3fd", ROM_BASE + 0x0000747C), ("drv15_get_u32_3fc", ROM_BASE + 0x000074AC),
+        ("drv15_get_u32_3fb", ROM_BASE + 0x000074F4), ("drv15_get_u32_3fa", ROM_BASE + 0x00007540),
+    ]:
+        drv_tests.append((w_name, w_rom,
+                          [((), make_drv_env(handle_addr=0xA402A710, arg0=0x13579BDF))],
+                          [(LOG_BUF, 4)]))
+
+    for w_name, w_rom in [
+        ("drv15_get_3fc_dispatch", ROM_BASE + 0x000074D8),
+        ("drv15_get_3fb_dispatch", ROM_BASE + 0x00007524),
+        ("drv15_get_3fa_dispatch", ROM_BASE + 0x00007570),
+    ]:
+        drv_tests.append((w_name, w_rom,
+                          [((), make_drv_env(handle_addr=0xA402A710, arg0=0x55AA33CC,
+                                             extra={0xA402A70C: struct.pack("<I", 0)}))],
+                          [(LOG_BUF, 4)]))
+
+    drv_tests.append(("drv15_set_u32_3f0", ROM_BASE + 0x00007654,
+                      [((0x11223344,), make_drv_env(handle_addr=0xA402A710))],
+                      [(LOG_BUF, 4), (LOG_BUF + 8, 4)]))
+    drv_tests.append(("drv25_cmd_3ec", ROM_BASE + 0x0000792C,
+                      [((), make_drv_env(handle_addr=0xA402A714))],
+                      [(LOG_BUF, 8)]))
+    drv_tests.append(("drv8_cmd_3f4", ROM_BASE + 0x00012108,
+                      [((0x77,), make_drv_env(handle_addr=0xA402EC10, status=-3))],
+                      [(LOG_BUF, 4), (LOG_BUF + 8, 4)]))
+    drv_tests.append(("drv8_get_u32_3f6", ROM_BASE + 0x000124A0,
+                      [((), make_drv_env(handle_addr=0xA402EC10, arg0=0xAABBCCDD))],
+                      [(LOG_BUF, 4)]))
+
+    info_init = {
+        0xA402EC14: struct.pack("<I", 1),
+        0xA4028364: struct.pack("<11I", 0, 0, 0, 9, 0, 64, 128, 0, 0, 0, 0x123456),
+    }
+    for w_name, w_rom, args in [
+        ("drv_align_down_12540", ROM_BASE + 0x00012540, (0x12345678,)),
+        ("drv_align_down_12564", ROM_BASE + 0x00012564, (0x12345678,)),
+        ("drv_get_info_28",      ROM_BASE + 0x000125C0, ()),
+        ("drv_get_info_18",      ROM_BASE + 0x000125D8, ()),
+        ("drv_get_info_14",      ROM_BASE + 0x000125F0, ()),
+        ("drv_get_shift_size",   ROM_BASE + 0x00012638, ()),
+        ("drv_get_total_size",   ROM_BASE + 0x00012658, ()),
+    ]:
+        drv_tests.append((w_name, w_rom, [(args, info_init)], []))
+
+    def make_drv20_env(sub_id, status=0):
+        mem = make_open_tbl([(20, sub_id, 0, STUB_OPEN_OK)])
+        mem[STUB_IOCTL] = ioctl_code
+        mem[LOG_BUF] = struct.pack("<7I", 0, 0, 0, 0, 0, status & 0xFFFFFFFF, 0)
+        mem[0xA402F704] = struct.pack("<I", 0)
+        buf = bytearray(mem[DRV_OBJ])
+        struct.pack_into("<I", buf, 0x24 + 0x24, STUB_IOCTL)
+        mem[DRV_OBJ] = bytes(buf)
+        return mem
+
+    drv_tests.append(("drv20_cmd_410", ROM_BASE + 0x000129C0,
+                      [((2, 0x55), make_drv20_env(2, status=-4))], [(LOG_BUF, 4), (LOG_BUF + 8, 4)]))
+    drv_tests.append(("drv20_cmd_3fe", ROM_BASE + 0x00012A30,
+                      [((2,), make_drv20_env(2, status=0))], [(LOG_BUF, 4)]))
+    drv_tests.append(("drv20_cmd_3fc", ROM_BASE + 0x00012A94,
+                      [((2, 0x99), make_drv20_env(2, status=-2))], [(LOG_BUF, 4), (LOG_BUF + 8, 4)]))
+    drv_tests.append(("drv16_cmd_3ee", ROM_BASE + 0x00012BF8,
+                      [((), make_drv_env(handle_addr=0xA402EC18, status=-5))], [(LOG_BUF, 4)]))
+    drv_tests.append(("drv16_cmd_3ed", ROM_BASE + 0x00012C28,
+                      [((), make_drv_env(handle_addr=0xA402EC18, status=0))], [(LOG_BUF, 4)]))
+    drv_tests.append(("drv16_set_u32_3e8", ROM_BASE + 0x00012C58,
+                      [((0x33445566,), make_drv_env(handle_addr=0xA402EC18, status=0))],
+                      [(LOG_BUF, 4), (LOG_BUF + 12, 4)]))
+
+    for w_name, w_rom in [
+        ("drv_11cb0_cmd_66", ROM_BASE + 0x000130AC),
+        ("drv_11cb0_cmd_65", ROM_BASE + 0x000130DC),
+        ("drv_11cb0_cmd_64", ROM_BASE + 0x00013108),
+    ]:
+        drv_tests.append((w_name, w_rom,
+                          [((), make_drv_env(status=0, extra={
+                              0xA402FCB8: struct.pack("<I", 0),
+                              0xA402FCC0: struct.pack("<I", 1),
+                              0xA402FCC4: struct.pack("<I", DRV_OBJ + 0x24),
+                              DRV_OBJ + 0x24: struct.pack("<10I", DRV_OBJ + 0x24, DRV_OBJ + 0x24, 0, 0, 0, 0, 0, 0, 0x44525652, STUB_IOCTL),
+                          }))],
+                          [(LOG_BUF, 8)]))
+
+    tests.extend(drv_tests)
+
     total_cases = 0
     for name, rom_addr, cases, check_mem in tests:
         # Note: memset/auth_set_* return void in ROM (r0 clobbered), so check memory only for void functions.
@@ -539,7 +824,11 @@ def main():
                     "uart_read_status_regs", "nop_d364",
                     "nop_ded8", "nop_f120", "zero_160_set_88", "nop_f854", "nop_12e7c",
                     "zero_20_bytes", "zero_704_bytes", "nu_nop_9684",
-                    "nu_cleanup_wait_988c", "nu_cleanup_wait_9e18", "nu_cleanup_wait_16db0"):
+                    "nu_cleanup_wait_988c", "nu_cleanup_wait_9e18", "nu_cleanup_wait_16db0",
+                    "drv22_set_u32_3ec", "drv24_cmd_3ef", "drv24_cmd_3ee", "drv24_cmd_3ec",
+                    "drv15_cmd_3f9", "drv15_cmd_40d", "drv15_cmd_40c", "drv15_cmd_404",
+                    "drv15_cmd_3f2", "drv15_set_u32_3f0", "drv15_cmd_3ec", "drv15_cmd_3f4",
+                    "drv15_cmd_3f3", "drv25_cmd_3ec"):
             elf_addr = syms[name]
             for idx, (args, mem_init) in enumerate(cases):
                 _, uc_rom = run_once(rom, code_bin, rom_addr, args, mem_init)

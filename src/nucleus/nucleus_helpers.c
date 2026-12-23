@@ -1,7 +1,9 @@
 /* Clean-room Nucleus PLUS C helpers reconstructed from disassembly. */
 
 extern unsigned int g_nu_f720;
+extern unsigned int g_nu_fcb8;
 extern unsigned int g_nu_fcc0;
+extern void *g_nu_fcc4;
 extern void *g_nu_cur_thread;
 extern unsigned int g_dma_hisr_obj[];
 extern unsigned int g_nu_ee4c[];
@@ -110,9 +112,20 @@ void dma_hisr_trigger(void)
 /* 0x00016AA0: check stack then invoke obj->cb(obj, arg). */
 int nu_invoke_cb_16aa0(unsigned int *obj, unsigned int arg)
 {
-    int (*cb)(unsigned int *, unsigned int) = (int (*)(unsigned int *, unsigned int))obj[9];
     rtos_check_stack();
-    cb(obj, arg);
+    ((int (*)(unsigned int *, unsigned int))obj[9])(obj, arg);
+    return 0;
+}
+
+/* 0x00016BBC: remove driver from created list and decrement count. */
+int nu_delete_driver_16bbc(unsigned int *drv)
+{
+    rtos_check_stack();
+    rtos_protect(&g_nu_fcb8);
+    drv[8] = 0;
+    CSC_Remove_From_List((void **)&g_nu_fcc4, drv);
+    g_nu_fcc0--;
+    rtos_unprotect();
     return 0;
 }
 

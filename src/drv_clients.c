@@ -1,3 +1,4 @@
+/* CFLAGS: -Os */
 /* Lazy driver handle getters and fixed-code ioctl request wrappers. */
 
 struct DrvReq {
@@ -13,27 +14,27 @@ struct DrvInfo8364 {
     unsigned int pad[3];
     unsigned int shift;
     unsigned int pad2;
-    unsigned int count;
     unsigned int mult;
+    unsigned int count;
     unsigned int pad3[3];
     unsigned int field_28;
 };
 
-extern void *g_drv_h_14;
-extern void *g_drv_h_17;
-extern void *g_drv_h_18;
-extern void *g_drv_h_23;
-extern void *g_drv_h_22;
-extern void *g_drv_h_24;
-extern void *g_drv_h_15;
-extern void *g_drv_h_25;
-extern void *g_drv_h_8;
-extern void *g_drv_h_16;
+extern void * volatile g_drv_h_14;
+extern void * volatile g_drv_h_17;
+extern void * volatile g_drv_h_18;
+extern void * volatile g_drv_h_23;
+extern void * volatile g_drv_h_22;
+extern void * volatile g_drv_h_24;
+extern void * volatile g_drv_h_15;
+extern void * volatile g_drv_h_25;
+extern void * volatile g_drv_h_8;
+extern void * volatile g_drv_h_16;
 extern unsigned int g_var_a70c;
 extern struct DrvInfo8364 g_drv_info_8364;
 
-extern void *sub_00011578(int id, int arg);
-extern void sub_000119B4(void *h, struct DrvReq *req);
+extern void *drv_open(int id, int arg);
+extern void drv_ioctl(void *h, struct DrvReq *req);
 extern void sub_00011CB0(struct DrvReq *req, int flag);
 extern void *call_11578_20(unsigned int arg);
 extern void sub_000124D0(void);
@@ -45,7 +46,7 @@ extern unsigned int sub_00007028(void);
 void *drv_get_handle_14(void)
 {
     if (!g_drv_h_14)
-        g_drv_h_14 = sub_00011578(14, -1);
+        g_drv_h_14 = drv_open(14, -1);
     return g_drv_h_14;
 }
 
@@ -53,7 +54,7 @@ void *drv_get_handle_14(void)
 void *drv_get_handle_17(void)
 {
     if (!g_drv_h_17)
-        g_drv_h_17 = sub_00011578(17, -1);
+        g_drv_h_17 = drv_open(17, -1);
     return g_drv_h_17;
 }
 
@@ -61,7 +62,7 @@ void *drv_get_handle_17(void)
 void *drv_get_handle_18(void)
 {
     if (!g_drv_h_18)
-        g_drv_h_18 = sub_00011578(18, -1);
+        g_drv_h_18 = drv_open(18, -1);
     return g_drv_h_18;
 }
 
@@ -71,7 +72,7 @@ int drv_ioctl_18(struct DrvReq *req)
     void *h = drv_get_handle_18();
     if (!h)
         return -6;
-    sub_000119B4(h, req);
+    drv_ioctl(h, req);
     return req->status;
 }
 
@@ -79,7 +80,7 @@ int drv_ioctl_18(struct DrvReq *req)
 void *drv_get_handle_23(void)
 {
     if (!g_drv_h_23)
-        g_drv_h_23 = sub_00011578(23, -1);
+        g_drv_h_23 = drv_open(23, -1);
     return g_drv_h_23;
 }
 
@@ -89,7 +90,7 @@ int drv_ioctl_23(struct DrvReq *req)
     void *h = drv_get_handle_23();
     if (!h)
         return -6;
-    sub_000119B4(h, req);
+    drv_ioctl(h, req);
     return req->status;
 }
 
@@ -99,7 +100,7 @@ unsigned int drv23_get_u32_3fd(void)
     struct DrvReq req;
     req.cmd = 0x3FDu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? req.arg0 : 0u;
+    return drv_ioctl_23(&req) != 0 ? 0u : req.arg0;
 }
 
 /* 0x00002ED4 */
@@ -108,7 +109,7 @@ unsigned int drv23_get_u32_3fc(void)
     struct DrvReq req;
     req.cmd = 0x3FCu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? req.arg0 : 0u;
+    return drv_ioctl_23(&req) != 0 ? 0u : req.arg0;
 }
 
 /* 0x00002F30 */
@@ -117,7 +118,7 @@ unsigned char drv23_get_u8_3fa(void)
     struct DrvReq req;
     req.cmd = 0x3FAu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned char)req.arg0 : 0u;
+    return drv_ioctl_23(&req) != 0 ? 0u : (unsigned char)req.arg0;
 }
 
 /* 0x00002F64 */
@@ -126,7 +127,7 @@ unsigned short drv23_get_u16_3f4(void)
     struct DrvReq req;
     req.cmd = 0x3F4u;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned short)req.arg0 : 0u;
+    return drv_ioctl_23(&req) != 0 ? 0u : (unsigned short)req.arg0;
 }
 
 /* 0x00003048 */
@@ -135,7 +136,7 @@ unsigned int drv23_get_u32_3ec(void)
     struct DrvReq req;
     req.cmd = 0x3ECu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? req.arg0 : 0u;
+    return drv_ioctl_23(&req) != 0 ? 0u : req.arg0;
 }
 
 /* 0x00003078 */
@@ -144,7 +145,7 @@ unsigned short drv23_get_u16_3eb(void)
     struct DrvReq req;
     req.cmd = 0x3EBu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned short)req.arg0 : 0u;
+    return drv_ioctl_23(&req) != 0 ? 0u : (unsigned short)req.arg0;
 }
 
 /* 0x000030AC */
@@ -153,14 +154,14 @@ unsigned short drv23_get_u16_3ea(void)
     struct DrvReq req;
     req.cmd = 0x3EAu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned short)req.arg0 : 0u;
+    return drv_ioctl_23(&req) != 0 ? 0u : (unsigned short)req.arg0;
 }
 
 /* 0x00003CE8 */
 void *drv_get_handle_22(void)
 {
     if (!g_drv_h_22)
-        g_drv_h_22 = sub_00011578(22, -1);
+        g_drv_h_22 = drv_open(22, -1);
     return g_drv_h_22;
 }
 
@@ -170,7 +171,7 @@ int drv_ioctl_22(struct DrvReq *req)
     void *h = drv_get_handle_22();
     if (!h)
         return -6;
-    sub_000119B4(h, req);
+    drv_ioctl(h, req);
     return req->status;
 }
 
@@ -187,7 +188,7 @@ void drv22_set_u32_3ec(unsigned int val)
 void *drv_get_handle_24(void)
 {
     if (!g_drv_h_24)
-        g_drv_h_24 = sub_00011578(24, -1);
+        g_drv_h_24 = drv_open(24, -1);
     return g_drv_h_24;
 }
 
@@ -198,7 +199,7 @@ void drv24_cmd_3ef(void)
     if (h) {
         struct DrvReq req;
         req.cmd = 0x3EFu;
-        sub_000119B4(h, &req);
+        drv_ioctl(h, &req);
     }
 }
 
@@ -209,7 +210,7 @@ void drv24_cmd_3ee(void)
     if (h) {
         struct DrvReq req;
         req.cmd = 0x3EEu;
-        sub_000119B4(h, &req);
+        drv_ioctl(h, &req);
     }
 }
 
@@ -220,7 +221,7 @@ void drv24_cmd_3ec(void)
     if (h) {
         struct DrvReq req;
         req.cmd = 0x3ECu;
-        sub_000119B4(h, &req);
+        drv_ioctl(h, &req);
     }
 }
 
@@ -228,7 +229,7 @@ void drv24_cmd_3ec(void)
 void *drv_get_handle_15(void)
 {
     if (!g_drv_h_15)
-        g_drv_h_15 = sub_00011578(15, -1);
+        g_drv_h_15 = drv_open(15, -1);
     return g_drv_h_15;
 }
 
@@ -237,7 +238,7 @@ void drv15_cmd_3f9(void)
 {
     struct DrvReq req;
     req.cmd = 0x3F9u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
 }
 
 /* 0x000070C8 */
@@ -245,7 +246,7 @@ unsigned int drv15_get_u32_3f8(void)
 {
     struct DrvReq req;
     req.cmd = 0x3F8u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return req.arg0;
 }
 
@@ -254,7 +255,7 @@ unsigned int drv15_get_u32_40a(void)
 {
     struct DrvReq req;
     req.cmd = 0x40Au;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return req.arg0;
 }
 
@@ -263,7 +264,7 @@ void drv15_cmd_40d(void)
 {
     struct DrvReq req;
     req.cmd = 0x40Du;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
 }
 
 /* 0x000071DC */
@@ -271,7 +272,7 @@ void drv15_cmd_40c(void)
 {
     struct DrvReq req;
     req.cmd = 0x40Cu;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
 }
 
 /* 0x00007268 */
@@ -279,7 +280,7 @@ unsigned int drv15_get_u32_408(void)
 {
     struct DrvReq req;
     req.cmd = 0x408u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return req.arg0;
 }
 
@@ -288,7 +289,7 @@ unsigned int drv15_get_u32_407(void)
 {
     struct DrvReq req;
     req.cmd = 0x407u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return req.arg0;
 }
 
@@ -303,7 +304,7 @@ void drv15_cmd_404(void)
 {
     struct DrvReq req;
     req.cmd = 0x404u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
 }
 
 /* 0x00007338 */
@@ -311,7 +312,7 @@ unsigned int drv15_get_u32_402(void)
 {
     struct DrvReq req;
     req.cmd = 0x402u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return req.arg0;
 }
 
@@ -320,7 +321,7 @@ unsigned char drv15_get_u8_406(void)
 {
     struct DrvReq req;
     req.cmd = 0x406u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return (unsigned char)req.arg0;
 }
 
@@ -329,7 +330,7 @@ unsigned int drv15_get_u32_405(void)
 {
     struct DrvReq req;
     req.cmd = 0x405u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return req.arg0;
 }
 
@@ -338,7 +339,7 @@ unsigned char drv15_get_u8_400(void)
 {
     struct DrvReq req;
     req.cmd = 0x400u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return (unsigned char)req.arg0;
 }
 
@@ -347,7 +348,7 @@ unsigned int drv15_get_u32_3fe(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FEu;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return req.arg0;
 }
 
@@ -356,7 +357,7 @@ unsigned int drv15_get_u32_3fd(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FDu;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return req.arg0;
 }
 
@@ -365,7 +366,7 @@ unsigned int drv15_get_u32_3fc(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FCu;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return req.arg0;
 }
 
@@ -382,7 +383,7 @@ unsigned int drv15_get_u32_3fb(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FBu;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return req.arg0;
 }
 
@@ -399,7 +400,7 @@ unsigned int drv15_get_u32_3fa(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FAu;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
     return req.arg0;
 }
 
@@ -416,7 +417,7 @@ void drv15_cmd_3f2(void)
 {
     struct DrvReq req;
     req.cmd = 0x3F2u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
 }
 
 /* 0x00007654 */
@@ -425,7 +426,7 @@ void drv15_set_u32_3f0(unsigned int val)
     struct DrvReq req;
     req.cmd = 0x3F0u;
     req.arg0 = val;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
 }
 
 /* 0x000076D4 */
@@ -433,7 +434,7 @@ void drv15_cmd_3ec(void)
 {
     struct DrvReq req;
     req.cmd = 0x3ECu;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
 }
 
 /* 0x0000772C */
@@ -441,7 +442,7 @@ void drv15_cmd_3f4(void)
 {
     struct DrvReq req;
     req.cmd = 0x3F4u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
 }
 
 /* 0x00007754 */
@@ -449,14 +450,14 @@ void drv15_cmd_3f3(void)
 {
     struct DrvReq req;
     req.cmd = 0x3F3u;
-    sub_000119B4(drv_get_handle_15(), &req);
+    drv_ioctl(drv_get_handle_15(), &req);
 }
 
 /* 0x000077EC */
 void *drv_get_handle_25(void)
 {
     if (!g_drv_h_25)
-        g_drv_h_25 = sub_00011578(25, -1);
+        g_drv_h_25 = drv_open(25, -1);
     return g_drv_h_25;
 }
 
@@ -466,7 +467,7 @@ int drv_ioctl_25(struct DrvReq *req)
     void *h = drv_get_handle_25();
     if (!h)
         return -6;
-    sub_000119B4(h, req);
+    drv_ioctl(h, req);
     return req->status;
 }
 
@@ -483,7 +484,7 @@ void drv25_cmd_3ec(void)
 void *drv_get_handle_8(void)
 {
     if (!g_drv_h_8)
-        g_drv_h_8 = sub_00011578(8, -1);
+        g_drv_h_8 = drv_open(8, -1);
     return g_drv_h_8;
 }
 
@@ -493,7 +494,7 @@ int drv8_cmd_3f4(unsigned int arg)
     struct DrvReq req;
     req.cmd = 0x3F4u;
     req.arg0 = arg;
-    sub_000119B4(drv_get_handle_8(), &req);
+    drv_ioctl(drv_get_handle_8(), &req);
     return req.status;
 }
 
@@ -502,7 +503,7 @@ unsigned int drv8_get_u32_3f6(void)
 {
     struct DrvReq req;
     req.cmd = 0x3F6u;
-    sub_000119B4(drv_get_handle_8(), &req);
+    drv_ioctl(drv_get_handle_8(), &req);
     return req.arg0;
 }
 
@@ -561,7 +562,7 @@ int drv20_cmd_410(unsigned int idx, unsigned int arg)
     struct DrvReq req;
     req.cmd = 0x410u;
     req.arg0 = arg;
-    sub_000119B4(call_11578_20(idx), &req);
+    drv_ioctl(call_11578_20(idx), &req);
     return req.status;
 }
 
@@ -570,7 +571,7 @@ int drv20_cmd_3fe(unsigned int idx)
 {
     struct DrvReq req;
     req.cmd = 0x3FEu;
-    sub_000119B4(call_11578_20(idx), &req);
+    drv_ioctl(call_11578_20(idx), &req);
     return req.status;
 }
 
@@ -580,7 +581,7 @@ int drv20_cmd_3fc(unsigned int idx, unsigned int arg)
     struct DrvReq req;
     req.cmd = 0x3FCu;
     req.arg0 = arg;
-    sub_000119B4(call_11578_20(idx), &req);
+    drv_ioctl(call_11578_20(idx), &req);
     return req.status;
 }
 
@@ -588,7 +589,7 @@ int drv20_cmd_3fc(unsigned int idx, unsigned int arg)
 void *drv_get_handle_16(void)
 {
     if (!g_drv_h_16)
-        g_drv_h_16 = sub_00011578(16, -1);
+        g_drv_h_16 = drv_open(16, -1);
     return g_drv_h_16;
 }
 
@@ -597,7 +598,7 @@ int drv16_cmd_3ee(void)
 {
     struct DrvReq req;
     req.cmd = 0x3EEu;
-    sub_000119B4(drv_get_handle_16(), &req);
+    drv_ioctl(drv_get_handle_16(), &req);
     return req.status;
 }
 
@@ -606,7 +607,7 @@ int drv16_cmd_3ed(void)
 {
     struct DrvReq req;
     req.cmd = 0x3EDu;
-    sub_000119B4(drv_get_handle_16(), &req);
+    drv_ioctl(drv_get_handle_16(), &req);
     return req.status;
 }
 
@@ -616,7 +617,7 @@ int drv16_set_u32_3e8(unsigned int val)
     struct DrvReq req;
     req.cmd = 0x3E8u;
     req.arg1 = val;
-    sub_000119B4(drv_get_handle_16(), &req);
+    drv_ioctl(drv_get_handle_16(), &req);
     return req.status;
 }
 
