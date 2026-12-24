@@ -1663,38 +1663,38 @@ def main():
     ]
     tests.extend(batch6_tests)
 
-    # Stub for 0x119B4: logs (cmd, flags, in1_byte) at LOG_BUF3, writes status to req+8, returns status.
-    def make_7fcc_ioctl_stub(handle_val, status=-2):
-        def _ioctl():
-            return bytes().join(struct.pack("<I", w) for w in (
-                0xE59FC028,  # ldr r12, [pc, #0x28] -> LOG_BUF3 (pc=+8, word 11)
-                0xE5912000,  # ldr r2, [r1, #0] (cmd)
-                0xE58C2000,  # str r2, [r12, #0]
-                0xE5912004,  # ldr r2, [r1, #4] (flags)
-                0xE58C2004,  # str r2, [r12, #4]
-                0xE5912024,  # ldr r2, [r1, #0x24] (in1 ptr)
-                0xE3520000,  # cmp r2, #0
-                0x15D22000,  # ldrbne r2, [r2]
-                0xE58C2008,  # str r2, [r12, #8]
-                0xE59F0008,  # ldr r0, [pc, #8] -> status (word 12)
-                0xE5810008,  # str r0, [r1, #8]
-                0xE12FFF1E,  # bx lr
-                LOG_BUF3,
-                status & 0xFFFFFFFF,
-            ))
-        return {
-            0x00007FCC: STUB_RET_VAL(handle_val),
-            0x000119B4: _ioctl(),
-        }
-
-    # Stub for 0x112A4: returns AP=0 section (0x2) for va==0x00200000, else AP=1 (0x402).
-    STUB_MMU_GET_ONE_AP0 = bytes().join(struct.pack("<I", w) for w in (
-        0xE3500508,  # cmp r0, #0x00200000
-        0x03A00002,  # moveq r0, #2
-        0x13A00F10,  # movne r0, #0x400 (AP=1)
-        0x13800002,  # orrne r0, r0, #2
+    # Stub for 0x7FCC + DRV_OBJ ioctl handler: runs real drv_ioctl(DRV_OBJ, &req),
+    # reads *(u8*)req->in1 (because &arg stack address differs between ROM and ELF)
+    # and logs (cmd, flags, in1_byte) at LOG_BUF3, writing status to req+8.
+    IOCTL_U8_CODE = bytes().join(struct.pack("<I", w) for w in (
+        0xE59FC02C,  # ldr r12, [pc, #0x2c] -> LOG_BUF3 (word 13)
+        0xE5912000,  # ldr r2, [r1, #0] (cmd)
+        0xE58C2000,  # str r2, [r12, #0]
+        0xE5912004,  # ldr r2, [r1, #4] (flags)
+        0xE58C2004,  # str r2, [r12, #4]
+        0xE5912024,  # ldr r2, [r1, #0x24] (in1 ptr)
+        0xE3520000,  # cmp r2, #0
+        0x15D22000,  # ldrbne r2, [r2]
+        0xE58C2008,  # str r2, [r12, #8]
+        0xE59C0018,  # ldr r0, [r12, #0x18] (cfg_status)
+        0xE5810008,  # str r0, [r1, #8]
+        0xE3A00000,  # mov r0, #0
         0xE12FFF1E,  # bx lr
+        LOG_BUF3,
     ))
+
+    def make_7fcc_ioctl_stub(handle_val, status=-2):
+        mem = make_drv3_env(status=status)
+        mem[STUB_IOCTL3] = IOCTL_U8_CODE
+        mem[0x00007FCC] = STUB_RET_VAL(handle_val)
+        return mem
+
+    # Real g_mmu_l1_table (0xA4034000, 4096 entries) for mmu_unmap_ap0_sections:
+    # entry 2 is AP=0 section (0x2 -> va 0x00200000), entry 5 is fault (0x0), entry 7 is AP=3 (0xC02), rest AP=1 (0x402).
+    MMU_L1_AP1_WITH_ONE_AP0 = struct.pack(
+        "<4096I",
+        *[0x2 if i == 2 else (0x0 if i == 5 else (0xC02 if i == 7 else 0x402)) for i in range(4096)]
+    )
     # Stub for 0x8644: logs (r0, r1, *(u32*)r2) at CALL_LOG.
     STUB_LOG_VA = bytes().join(struct.pack("<I", w) for w in (
         0xE59FC010,  # ldr r12, [pc, #0x10] -> CALL_LOG (word 6)
@@ -1761,12 +1761,14 @@ def main():
          })],
          [(BUF_BASE + 0x100 + 0x38, 4), (BUF_BASE + 0x100 + 0x0C, 4), (CALL_LOG, 8), (CALL_LOG + 16, 4)]),
         ("drv_7fcc_cmd_3eb", ROM_BASE + 0x000081F4,
-          [((1, 0), make_7fcc_ioctl_stub(0, status=-9)),
-          ((1, 0x15), make_7fcc_ioctl_stub(0, status=-9))],
+         [((1, 0), make_7fcc_ioctl_stub(0, status=-9)),
+          ((1, 0x15), make_7fcc_ioctl_stub(0, status=-9)),
+          ((1, 0x15), make_7fcc_ioctl_stub(DRV_OBJ, status=-9))],
          [(LOG_BUF3, 12)]),
         ("call_81f4_flag", ROM_BASE + 0x00008250,
          [((0,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(0, status=5)}),
-          ((0x15,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(0, status=5)})],
+          ((0x15,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(0, status=5)}),
+          ((0x15,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)})],
          [(LOG_BUF3, 12)]),
         ("nu_sleep_task", ROM_BASE + 0x0000AF04,
          [((25,), {
@@ -1790,7 +1792,7 @@ def main():
           ((NU_NODE1,), make_nu_del_mem(NU_NODE1))],
          [(0xA402FB94, 4), (0xA402F778, 4), (NU_NODE0, 16), (NU_NODE1, 16)]),
         ("thunk_8250", ROM_BASE + 0x0000F40C,
-         [((21,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(0, status=5)}),
+         [((21,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)}),
           ((0,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(0, status=5)})],
          [(LOG_BUF3, 12)]),
         ("hex_str_to_u16", ROM_BASE + 0x00010BEC,
@@ -1799,7 +1801,7 @@ def main():
           ((BUF_BASE, 4), {BUF_BASE: b"00FF"}),
           ((BUF_BASE, 5), {BUF_BASE: b"abcd1"})], []),
         ("mmu_unmap_ap0_sections", ROM_BASE + 0x00011060,
-         [((), {0x000112A4: STUB_MMU_GET_ONE_AP0, 0x00011344: stub_log(0, 1)})],
+         [((), {0xA4034000: MMU_L1_AP1_WITH_ONE_AP0, 0x00011344: stub_log(0, 1)})],
          [(CALL_LOG, 20)]),
         ("log_if_enabled_11974", ROM_BASE + 0x00011974,
          [((0, BUF_BASE + 0x80, 0x1234), {0xA402A72C: b"\x01", 0x00008644: STUB_LOG_VA}),
@@ -1807,13 +1809,12 @@ def main():
           ((BUF_BASE, BUF_BASE + 0x80, 0x1234), {BUF_BASE + 0x50: struct.pack("<I", 1), 0xA402A72C: b"\x01", 0x00008644: STUB_LOG_VA})],
          [(CALL_LOG, 12)]),
         ("wdog_disable", ROM_BASE + 0x00013138,
-         [((), {
+         [((), make_drv3_env(0xA402A710, extra={
              0x90060008: struct.pack("<I", 3),
              0x9006000C: struct.pack("<I", 0),
              0x90060C00: struct.pack("<I", 1),
-             0x000077AC: stub_log(0, 1),
-         })],
-         [(0x90060008, 4), (0x9006000C, 4), (0x90060C00, 4), (CALL_LOG, 20)]),
+         }))],
+         [(0x90060008, 4), (0x9006000C, 4), (0x90060C00, 4), (LOG_BUF3, 4), (LOG_BUF3 + 8, 4)]),
         ("dma_ch_irq_handler", ROM_BASE + 0x00016864,
          [((2,), {
              0xA402EE4C: struct.pack("<I", 0) * 12,
@@ -1842,9 +1843,9 @@ def main():
          [(CALL_LOG, 20)]),
     ]
     batch7_tests.extend([
-        ("call_f40c_21", ROM_BASE + 0x0000F410, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(0, status=5)})], [(LOG_BUF3, 12)]),
-        ("call_f40c_6", ROM_BASE + 0x0000F418, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(0, status=5)})], [(LOG_BUF3, 12)]),
-        ("call_f40c_24", ROM_BASE + 0x0000F420, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(0, status=5)})], [(LOG_BUF3, 12)]),
+        ("call_f40c_21", ROM_BASE + 0x0000F410, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)})], [(LOG_BUF3, 12)]),
+        ("call_f40c_6", ROM_BASE + 0x0000F418, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)})], [(LOG_BUF3, 12)]),
+        ("call_f40c_24", ROM_BASE + 0x0000F420, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)})], [(LOG_BUF3, 12)]),
     ])
     tests.extend(batch7_tests)
 
