@@ -5353,6 +5353,7 @@ def main():
         ("sub_00013B50", 0x00013B50), ("sub_000144D4", 0x000144D4), ("sub_000187C4", 0x000187C4),
         ("sub_0001C888", 0x0001C888), ("sub_0001CD88", 0x0001CD88), ("sub_0001E6B4", 0x0001E6B4),
         ("sub_00001B20", 0x00001B20), ("sub_000069BC", 0x000069BC),
+        ("wdog_disable", 0x00013138),
     ]
     for _nm, _ra in _new_m_syms:
         if _nm in syms:

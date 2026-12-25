@@ -495,7 +495,7 @@ addr	name	evidence
 0x000130AC	drv_11cb0_cmd_66	src/drv_clients.c
 0x000130DC	drv_11cb0_cmd_65	src/drv_clients.c
 0x00013108	drv_11cb0_cmd_64	src/drv_clients.c
-0x0001313C	wdog_disable	src/batch7.c
+0x00013138	wdog_disable	src/batch7.c
 0x0001324C	vic_save_state	src/hw_helpers.c
 0x000132A8	vic_restore_state	src/hw_helpers.c
 0x00013308	vic_enable_irq	VIC_INTENABLE = 1 << g_vic_irq_map[idx]

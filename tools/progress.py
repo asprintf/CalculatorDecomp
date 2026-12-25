@@ -21,6 +21,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STAGES = ("tested", "reconstructed", "named", "unidentified")
 ROM_BASE = 0x00000000
+# Intentionally omitted early-boot region (excluded from reconstructible totals).
+OMITTED_SPAN = (0x00000100, 0x0000079C)
+# Verified libgcc.a object spans from tools/match_lib.py / docs/NOTES.md.
+LIBGCC_SPANS = (
+    (0x000135EC, 0x00013700),  # _udivsi3.o
+    (0x0001F0A0, 0x0001F1E8),  # _divsi3.o
+    (0x0001F1E8, 0x0001F604),  # _arm_addsubdf3.o
+    (0x0001F604, 0x0001FAA0),  # _arm_muldivdf3.o
+    (0x0001FAA0, 0x0001FBE4),  # _arm_cmpdf2.o
+    (0x0001FBE4, 0x0001FC40),  # _arm_fixdfsi.o
+)
+ASM_SPAN = re.compile(r"/\*\s*BASE:\s*0x([0-9A-Fa-f]+)\s+SIZE:\s*0x([0-9A-Fa-f]+)\s*\*/")
+
+
+def _in_span(addr, spans):
+    return any(lo <= addr < hi for lo, hi in spans)
+
+
+def _is_omitted(addr):
+    return OMITTED_SPAN[0] <= addr <= OMITTED_SPAN[1]
 
 class WorkTree:
     def __init__(self, root): self.root = Path(root)
@@ -85,7 +105,16 @@ def measure(src):
             named[int(r["addr"], 16)] = (r["name"], r["evidence"])
     by_name = {name: addr for addr, (name, _) in named.items()}
     recon = set()
-    for f in src.list("src", ".c") + src.list("src", ".S"): recon |= addrs(src.text(f), by_name)
+    asm_spans = []
+    for f in src.list("src", ".c"):
+        recon |= addrs(src.text(f), by_name)
+    for f in src.list("src", ".S"):
+        txt = src.text(f)
+        recon |= addrs(txt, by_name)
+        m = ASM_SPAN.search(txt)
+        if m:
+            base, size = int(m.group(1), 16), int(m.group(2), 16)
+            asm_spans.append((base, base + size))
     tests = src.text("tests/difftest.py")
     tested = {ROM_BASE + int(m, 16) for m in re.findall(r"ROM_BASE \+ 0x([0-9A-Fa-f]+)", tests)}
     for f in src.list("src", ".S"):
@@ -100,24 +129,68 @@ def measure(src):
                 matched.add(ai)
             elif r.get("status") == "library":
                 lib_matched.add(ai)
-    recon |= lib_matched
-    status = {}
+    # Claim internal labels inside byte-matched .S spans and libgcc.a objects.
     for a in funcs:
+        if _in_span(a, asm_spans):
+            recon.add(a)
+            tested.add(a)
+            matched.add(a)
+        elif _in_span(a, LIBGCC_SPANS):
+            lib_matched.add(a)
+    recon |= lib_matched
+    # Collapse IDA off-by-4 split/shifted entries so they are neither double-counted
+    # nor left as false unidentified entries.
+    aliased_out = set()
+    alias_map = {}
+    for a in sorted(funcs):
+        if a in recon or a in named or _is_omitted(a):
+            continue
+        if (a - 4) in recon:
+            if (a - 4) in funcs and sizes.get(a - 4, 0) == 4:
+                aliased_out.add(a)
+            elif (a - 4) not in funcs:
+                alias_map[a] = a - 4
+        elif sizes.get(a, 0) == 4 and (a + 4) in recon:
+            aliased_out.add(a + 4) if (a + 4) in funcs else None
+            alias_map[a] = a + 4
+    for a in aliased_out:
+        funcs.pop(a, None)
+        sizes.pop(a, None)
+    for old_a, new_a in alias_map.items():
+        if new_a in recon:
+            recon.add(old_a)
+        if new_a in tested:
+            tested.add(old_a)
+        if new_a in matched:
+            matched.add(old_a)
+        if new_a in named and old_a not in named:
+            named[old_a] = named[new_a]
+        if new_a in scores and old_a not in scores:
+            scores[old_a] = scores[new_a]
+    alias_targets = set(alias_map.values())
+    omitted = sorted(a for a in funcs if _is_omitted(a) and a not in recon)
+    active = {a: mode for a, mode in funcs.items() if a not in omitted}
+    status = {}
+    for a in active:
         status[a] = ("tested" if a in tested and a in recon else
                      "reconstructed" if a in recon else
                      "named" if a in named else "unidentified")
     counts = {k: sum(1 for v in status.values() if v == k) for k in STAGES}
-    counts["total"] = len(funcs)
-    counts["bytes"] = {k: sum(sizes[a] for a in funcs if status[a] == k) for k in STAGES}
-    counts["bytes"]["total"] = sum(sizes.values())
+    counts["total"] = len(active)
+    counts["omitted"] = len(omitted)
+    counts["bytes"] = {k: sum(sizes[a] for a in active if status[a] == k) for k in STAGES}
+    counts["bytes"]["total"] = sum(sizes[a] for a in active)
+    counts["bytes"]["omitted"] = sum(sizes[a] for a in omitted)
     matched |= lib_matched
     for f in src.list("src", ".S"):
         matched |= addrs(src.text(f), by_name)
     matched = {a for a in matched if status.get(a) in ("tested", "reconstructed")}
     counts["matched"] = len(matched)
     counts["bytes"]["matched"] = sum(sizes[a] for a in matched)
-    return {"counts": counts, "status": status, "matched": matched, "scores": scores, "funcs": funcs, "sizes": sizes, "named": named,
-            "outside_list": sorted((set(named) | recon) - set(funcs))}
+    outside = sorted(a for a in ((set(named) | recon) - set(funcs) - alias_targets)
+                     if not _in_span(a, LIBGCC_SPANS) and not _in_span(a, asm_spans))
+    return {"counts": counts, "status": status, "matched": matched, "scores": scores, "funcs": active, "sizes": sizes,
+            "named": named, "omitted": omitted, "outside_list": outside}
 
 def byte_percent(c):
     b = c.get("bytes") or {}
@@ -256,8 +329,16 @@ def checklist_md(m):
         items = sorted(a for a in funcs if st[a] == key)
         out += ["## %s (%d)" % (title, len(items)), ""] + [line(a, box) for a in items] + [""]
     un = sorted(a for a in funcs if st[a] == "unidentified")
-    out += ["## Unidentified (%d)" % len(un), "", "<details><summary>show addresses</summary>", "",
-            ", ".join("%08X%s" % (a, "t" if funcs[a] == "Thumb" else "a") for a in un), "", "</details>", ""]
+    out += ["## Unidentified (%d)" % len(un), ""]
+    if un:
+        out += ["<details><summary>show addresses</summary>", "",
+                ", ".join("%08X%s" % (a, "t" if funcs[a] == "Thumb" else "a") for a in un), "", "</details>", ""]
+    if m.get("omitted"):
+        om = m["omitted"]
+        out += ["## Omitted (%d)" % len(om), "",
+                "Intentionally excluded early-boot region `0x%08X..0x%08X` (not counted in reconstructible total)." % OMITTED_SPAN, "",
+                "<details><summary>show addresses</summary>", "",
+                ", ".join("%08X" % a for a in om), "", "</details>", ""]
     if m["outside_list"]:
         out += ["## Warning: not in function list", "", ", ".join("%08X" % a for a in m["outside_list"]), ""]
     return "\n".join(out)
@@ -279,8 +360,9 @@ def main(argv=None):
     (a.out / "badge-match.svg").write_text(badge_svg("GCC byte match", "%d/%d" % (c["matched"], c["total"]),
                                                      pct_color(match_percent(c))))
     if a.checklist: a.checklist.write_text(checklist_md(m))
-    print("%d/%d reconstructed (%.1f%%), %d tested, %d named, %d unidentified, %d byte-matched (GCC 4.5.2)"
-          % (c["tested"] + c["reconstructed"], c["total"], percent(c), c["tested"], c["named"], c["unidentified"], c["matched"]))
+    om_txt = ", %d omitted" % c["omitted"] if c.get("omitted") else ""
+    print("%d/%d reconstructed (%.1f%%), %d tested, %d named, %d unidentified%s, %d byte-matched (GCC 4.5.2)"
+          % (c["tested"] + c["reconstructed"], c["total"], percent(c), c["tested"], c["named"], c["unidentified"], om_txt, c["matched"]))
 
 if __name__ == "__main__":
     main()

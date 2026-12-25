@@ -15,7 +15,7 @@ extern void sub_000089BC(void);
 extern void sub_00007E7C(void *p);
 extern unsigned int timer2_read_inv16(void);
 extern void delay_ms(unsigned int ms);
-extern void sub_00013138(void);
+extern int wdog_disable(void);
 extern void sub_0000D438(void);
 extern void read_u16_d958(void);
 extern void sub_0000D4D8(void);
@@ -166,15 +166,15 @@ void delay_ms_thunk(unsigned int ms) { delay_ms(ms); }
 void nop_d364(unsigned int a) { (void)a; }
 
 /* 0x0000D3C4 */
-void thunk_13138_a(void) { sub_00013138(); }
+void thunk_13138_a(void) { wdog_disable(); }
 
 /* 0x0000D3C8 */
-void thunk_13138_b(void) { sub_00013138(); }
+void thunk_13138_b(void) { wdog_disable(); }
 
 /* 0x0000D3D8 */
 void boot_d3d8(void)
 {
-    sub_00013138();
+    wdog_disable();
     thunk_d438();
 }
 
@@ -188,7 +188,7 @@ void boot_d990(void)
 /* 0x0000D9E8 */
 void boot_mfg_install_msg(void)
 {
-    sub_00013138();
+    wdog_disable();
     sub_00008708(g_boot_mfg_msg);
     sub_0000D9A0(0, g_boot_mfg_arg);
 }

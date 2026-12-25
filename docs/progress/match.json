@@ -1756,7 +1756,7 @@
   "0000D438": {
    "name": "sub_0000D438",
    "status": "differs",
-   "score": 0.654
+   "score": 0.692
   },
   "0000D4A8": {
    "name": "boot_set_delay_d4a8",
@@ -1836,12 +1836,12 @@
   "0000DA10": {
    "name": "boot_check_nand",
    "status": "differs",
-   "score": 0.792
+   "score": 0.799
   },
   "0000DCCC": {
    "name": "sub_0000DCCC",
-   "status": "differs",
-   "score": 0.944
+   "status": "match",
+   "score": 1.0
   },
   "0000DD1C": {
    "name": "boot_print_pct_dd1c",
@@ -2953,10 +2953,10 @@
    "status": "differs",
    "score": 0.833
   },
-  "0001313C": {
+  "00013138": {
    "name": "wdog_disable",
    "status": "differs",
-   "score": 0.966
+   "score": 0.125
   },
   "0001317C": {
    "name": "sub_0001317C",

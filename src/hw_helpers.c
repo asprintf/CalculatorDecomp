@@ -570,13 +570,12 @@ extern int sub_000099FC(void *sem, int timeout);
 extern int sub_000098B4(void *sem);
 extern int sub_00009E48(void *p);
 extern int sub_0000A360(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
-extern void sub_00013138(void);
+extern int wdog_disable(void);
 extern unsigned int drv24_get_u32_3e9(unsigned int idx);
 extern unsigned int drv24_get_u32_3eb(unsigned int idx);
 extern int sub_00011EF0(void *dst, unsigned int len, unsigned int src, unsigned int p0, unsigned int p1, void *cb);
 extern int sub_000032B0(void *buf, unsigned int *len);
 extern void sub_00003430(void *buf, unsigned int len, unsigned int arg);
-extern void wdog_disable(void);
 extern void nu_sleep_task(unsigned int ticks);
 extern int sub_0001317C(unsigned int mode);
 extern void thunk_d438(void);
@@ -720,7 +719,7 @@ void boot_enter_recovery(void)
     int i = 60;
 
     sub_00008708("Entering Recovery Mode.\r\n");
-    sub_00013138();
+    wdog_disable();
     do {
         sub_00008708("Waiting to connect...\r\n");
         nu_sleep_task(100u);
@@ -780,7 +779,7 @@ void boot_fastboot_resume(void)
     if (sub_0000D6F8(&bad_blk) != 0) {
         if (hdr[2]) {
             sub_00008708("Fastboot resuming\r\n");
-            sub_00013138();
+            wdog_disable();
             vic_clear_all_irqs();
             *(volatile unsigned int *)0x900D000Cu = 1u;
             hdr[2]();

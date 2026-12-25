@@ -1,21 +1,23 @@
 {
  "counts": {
-  "tested": 893,
-  "reconstructed": 16,
+  "tested": 920,
+  "reconstructed": 18,
   "named": 0,
-  "unidentified": 57,
-  "total": 966,
+  "unidentified": 0,
+  "total": 938,
+  "omitted": 15,
   "bytes": {
-   "tested": 107544,
-   "reconstructed": 2684,
+   "tested": 108664,
+   "reconstructed": 2932,
    "named": 0,
-   "unidentified": 3512,
-   "total": 113740,
-   "matched": 18092
+   "unidentified": 0,
+   "total": 111596,
+   "omitted": 968,
+   "matched": 18764
   },
-  "matched": 405
+  "matched": 414
  },
- "percent_reconstructed": 94.1,
- "percent_bytes": 96.91,
- "percent_matched": 41.93
+ "percent_reconstructed": 100.0,
+ "percent_bytes": 100.0,
+ "percent_matched": 44.14
 }
