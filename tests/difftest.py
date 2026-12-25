@@ -6,12 +6,15 @@ Maps the first 256 KB of btrom.img.tns at 0x00000000, SRAM at 0xA4020000..0xA404
 test code at 0x20000000, stack at 0x30000000..0x30010000, scratch buffers at
 0x50000000..0x50010000, and return trap at 0x40000000.
 """
-import csv, random, struct, subprocess, sys
+import csv, multiprocessing, os, random, struct, subprocess, sys, time
 from pathlib import Path
-from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
+from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
 from unicorn.arm_const import (
     UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3,
-    UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_CPU_ARM_926,
+    UC_ARM_REG_R4, UC_ARM_REG_R5, UC_ARM_REG_R6, UC_ARM_REG_R7,
+    UC_ARM_REG_R8, UC_ARM_REG_R9, UC_ARM_REG_R10, UC_ARM_REG_R11,
+    UC_ARM_REG_R12, UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC,
+    UC_ARM_REG_CPSR, UC_CPU_ARM_926,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,42 +44,194 @@ def load_syms(elf_path):
     return syms
 
 
+_Z256 = b"\x00" * 256
+_ZERO_REGS = (
+    UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3,
+    UC_ARM_REG_R4, UC_ARM_REG_R5, UC_ARM_REG_R6, UC_ARM_REG_R7,
+    UC_ARM_REG_R8, UC_ARM_REG_R9, UC_ARM_REG_R10, UC_ARM_REG_R11,
+    UC_ARM_REG_R12,
+)
+_INIT_CPSR = 0x400001D3
+
+
+class UcRunner:
+    """Reusable Unicorn ARM926EJ-S instance with fast 256-byte dirty-page isolation."""
+
+    def __init__(self, rom, code_bin):
+        self.rom = rom
+        self.code_bin = code_bin
+        self.code_size = max(0x10000, (len(code_bin) + 0xFFF) & ~0xFFF)
+        uc = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        uc.ctl_set_cpu_model(UC_CPU_ARM_926)
+        uc.mem_map(ROM_BASE, ROM_SIZE)
+        uc.mem_write(ROM_BASE, rom)
+        uc.mem_map(CODE_BASE, self.code_size)
+        uc.mem_write(CODE_BASE, code_bin)
+        uc.mem_map(STACK_BASE, 0x10000)
+        uc.mem_map(TRAP, 0x1000)
+        uc.mem_map(BUF_BASE, BUF_SIZE)
+        uc.mem_map(0x10000000, 0x1000)
+        uc.mem_map(SRAM_BASE, SRAM_SIZE)
+        uc.mem_map(0xA4010000, 0x10000)
+        uc.mem_map(MMIO_BASE, MMIO_SIZE)
+        uc.mem_map(0xBC000000, 0x1000)
+        uc.mem_map(0xCC000000, 0x1000)
+        uc.mem_map(VIC_BASE, VIC_SIZE)
+        self.uc = uc
+        self.dirty = set()
+        self.undo = []
+
+        def _on_write(uc_inst, access, addr, size, value, user_data):
+            start = addr & ~0xFF
+            end = (addr + max(size, 1) - 1) & ~0xFF
+            d = self.dirty
+            while start <= end:
+                d.add(start)
+                start += 0x100
+
+        uc.hook_add(UC_HOOK_MEM_WRITE, _on_write)
+
+    def reset(self):
+        uc = self.uc
+        if self.undo:
+            for a, orig in reversed(self.undo):
+                uc.mem_write(a, orig)
+                uc.ctl_remove_cache(a, a + len(orig))
+            self.undo.clear()
+        if self.dirty:
+            rom = self.rom
+            code_bin = self.code_bin
+            code_end = CODE_BASE + self.code_size
+            code_len = len(code_bin)
+            for pg in self.dirty:
+                if pg < ROM_SIZE:
+                    uc.mem_write(pg, rom[pg:pg + 0x100])
+                    uc.ctl_remove_cache(pg, pg + 0x100)
+                elif CODE_BASE <= pg < code_end:
+                    off = pg - CODE_BASE
+                    if off < code_len:
+                        chunk = code_bin[off:off + 0x100]
+                        if len(chunk) < 0x100:
+                            chunk = chunk + _Z256[:0x100 - len(chunk)]
+                        uc.mem_write(pg, chunk)
+                    else:
+                        uc.mem_write(pg, _Z256)
+                    uc.ctl_remove_cache(pg, pg + 0x100)
+                else:
+                    uc.mem_write(pg, _Z256)
+            self.dirty.clear()
+
+    def run(self, addr, args=(), mem_init=None, max_insns=2000000, on_read=None):
+        self.reset()
+        uc = self.uc
+        if mem_init:
+            dirty = self.dirty
+            undo = self.undo
+            code_end = CODE_BASE + self.code_size
+            for a, data in mem_init.items():
+                n = len(data)
+                if n == 0:
+                    continue
+                if a < ROM_SIZE or (CODE_BASE <= a < code_end):
+                    undo.append((a, bytes(uc.mem_read(a, n))))
+                    uc.mem_write(a, data)
+                    uc.ctl_remove_cache(a, a + n)
+                    continue
+                pg = a & ~0xFF
+                end = (a + n - 1) & ~0xFF
+                while pg <= end:
+                    dirty.add(pg)
+                    pg += 0x100
+                uc.mem_write(a, data)
+        rh = uc.hook_add(UC_HOOK_MEM_READ, on_read) if on_read else None
+        for r in _ZERO_REGS:
+            uc.reg_write(r, 0)
+        uc.reg_write(UC_ARM_REG_CPSR, _INIT_CPSR)
+        sp = STACK_TOP - 0x100
+        if len(args) > 4:
+            for i, v in enumerate(args[4:]):
+                uc.mem_write(sp + 4 * i, struct.pack("<I", v & 0xFFFFFFFF))
+            self.dirty.add(sp & ~0xFF)
+        uc.reg_write(UC_ARM_REG_SP, sp)
+        uc.reg_write(UC_ARM_REG_LR, TRAP)
+        for r, v in zip(_ZERO_REGS[:4], args):
+            uc.reg_write(r, v & 0xFFFFFFFF)
+        try:
+            uc.emu_start(addr, TRAP, count=max_insns)
+        finally:
+            if rh is not None:
+                uc.hook_del(rh)
+        pc = uc.reg_read(UC_ARM_REG_PC)
+        assert pc == TRAP, f"did not return to TRAP (pc=0x{pc:08X})"
+        return uc.reg_read(UC_ARM_REG_R0), uc
+
+
+_RUNNER_PAIR = None
+
+
+def _get_runners(rom, code_bin):
+    global _RUNNER_PAIR
+    if _RUNNER_PAIR is None:
+        _RUNNER_PAIR = (UcRunner(rom, code_bin), UcRunner(rom, code_bin))
+    return _RUNNER_PAIR
+
+
 def run_once(rom, code_bin, addr, args=(), mem_init=None, max_insns=2000000, on_read=None):
-    uc = Uc(UC_ARCH_ARM, UC_MODE_ARM)
-    uc.ctl_set_cpu_model(UC_CPU_ARM_926)
-    uc.mem_map(ROM_BASE, ROM_SIZE)
-    uc.mem_write(ROM_BASE, rom)
-    uc.mem_map(CODE_BASE, max(0x10000, (len(code_bin) + 0xFFF) & ~0xFFF))
-    uc.mem_write(CODE_BASE, code_bin)
-    uc.mem_map(STACK_BASE, 0x10000)
-    uc.mem_map(TRAP, 0x1000)
-    uc.mem_map(BUF_BASE, BUF_SIZE)
-    uc.mem_map(0x10000000, 0x1000)
-    uc.mem_map(SRAM_BASE, SRAM_SIZE)
-    uc.mem_map(0xA4010000, 0x10000)
-    uc.mem_map(MMIO_BASE, MMIO_SIZE)
-    uc.mem_map(0xBC000000, 0x1000)
-    uc.mem_map(0xCC000000, 0x1000)
-    uc.mem_map(VIC_BASE, VIC_SIZE)
-    if mem_init:
-        for a, data in mem_init.items():
-            uc.mem_write(a, data)
-    if on_read:
-        from unicorn import UC_HOOK_MEM_READ
-        uc.hook_add(UC_HOOK_MEM_READ, on_read)
-    sp = STACK_TOP - 0x100
-    if len(args) > 4:
-        for i, v in enumerate(args[4:]):
-            uc.mem_write(sp + 4 * i, struct.pack("<I", v & 0xFFFFFFFF))
-    uc.reg_write(UC_ARM_REG_SP, sp)
-    uc.reg_write(UC_ARM_REG_LR, TRAP)
-    regs = (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3)
-    for r, v in zip(regs, args):
-        uc.reg_write(r, v & 0xFFFFFFFF)
-    uc.emu_start(addr, TRAP, count=max_insns)
-    pc = uc.reg_read(UC_ARM_REG_PC)
-    assert pc == TRAP, f"did not return to TRAP (pc=0x{pc:08X})"
-    return uc.reg_read(UC_ARM_REG_R0), uc
+    # Use distinct runners for ROM vs ELF addresses so callers can compare both post-run.
+    r_rom, r_elf = _get_runners(rom, code_bin)
+    runner = r_elf if addr >= CODE_BASE else r_rom
+    return runner.run(addr, args, mem_init, max_insns, on_read)
+
+
+_FUZZ_SHARED = None
+
+
+def _fuzz_worker(shard_args):
+    shard_id, jobs = shard_args
+    rom, code_bin, syms = _FUZZ_SHARED
+    import fuzz_cases
+    r_rom = UcRunner(rom, code_bin)
+    r_elf = UcRunner(rom, code_bin)
+    count = 0
+    mismatches = 0
+    first_err = None
+    per = {}
+    for idx, (name, rom_addr, args, mem_init, check_mem, cmp_ret) in enumerate(fuzz_cases.iter_fuzz_cases()):
+        if idx % jobs != shard_id:
+            continue
+        elf_addr = syms[name]
+        try:
+            r0_rom, uc_rom = r_rom.run(rom_addr, args, mem_init)
+            r0_elf, uc_elf = r_elf.run(elf_addr, args, mem_init)
+        except Exception as exc:
+            c, b = per.get(name, (0, 0))
+            per[name] = (c + 1, b + 1)
+            count += 1
+            mismatches += 1
+            if first_err is None:
+                first_err = f"{name} fuzz#{idx} args={tuple(hex(a) for a in args)} EXC: {type(exc).__name__}: {exc}"
+            continue
+        ok = True
+        err = None
+        if cmp_ret and r0_rom != r0_elf:
+            ok = False
+            err = f"{name} fuzz#{idx} args={tuple(hex(a) for a in args)}: r0 rom=0x{r0_rom:08X} != elf=0x{r0_elf:08X}"
+        if ok and check_mem:
+            for ma, mlen in check_mem:
+                b_rom = bytes(uc_rom.mem_read(ma, mlen))
+                b_elf = bytes(uc_elf.mem_read(ma, mlen))
+                if b_rom != b_elf:
+                    ok = False
+                    err = f"{name} fuzz#{idx} args={tuple(hex(a) for a in args)} mem[0x{ma:08X}:{mlen}]: rom={b_rom.hex()} != elf={b_elf.hex()}"
+                    break
+        c, b = per.get(name, (0, 0))
+        per[name] = (c + 1, b + (0 if ok else 1))
+        count += 1
+        if not ok:
+            mismatches += 1
+            if first_err is None:
+                first_err = err
+    return count, mismatches, per, first_err
 
 
 def check_fn(rom, code_bin, syms, name, rom_addr, cases, check_mem=(), on_read_fn=None):
@@ -2346,7 +2501,40 @@ def main():
             n = check_fn(rom, code_bin, syms, name, rom_addr, cases, check_mem, on_read_fn=on_read_fn)
         total_cases += n
         print(f"PASS  {rom_addr:08X} {name:<26s} ({n} cases)")
-    print(f"difftest: {len(tests)}/{len(tests)} functions passed ({total_cases} total cases)")
+    print(f"smoke: {len(tests)}/{len(tests)} functions passed ({total_cases} cases)")
+
+    if os.environ.get("FAST") == "1":
+        print(f"difftest: {len(tests)}/{len(tests)} functions passed ({total_cases} total cases, FAST=1)")
+        return
+
+    global _FUZZ_SHARED
+    _FUZZ_SHARED = (rom, code_bin, syms)
+    jobs = max(1, int(os.environ.get("JOBS", os.cpu_count() or 1)))
+    t0 = time.perf_counter()
+    if jobs == 1:
+        results = [_fuzz_worker((0, 1))]
+    else:
+        ctx = multiprocessing.get_context("fork")
+        with ctx.Pool(jobs) as pool:
+            results = pool.map(_fuzz_worker, [(w, jobs) for w in range(jobs)])
+    elapsed = time.perf_counter() - t0
+    fuzz_total = sum(r[0] for r in results)
+    fuzz_bad = sum(r[1] for r in results)
+    per = {}
+    first_errs = []
+    for _, _, p, fe in results:
+        for k, (c, b) in p.items():
+            oc, ob = per.get(k, (0, 0))
+            per[k] = (oc + c, ob + b)
+        if fe:
+            first_errs.append(fe)
+    print(f"fuzz:  {len(per)} functions, {fuzz_total} cases, {fuzz_bad} mismatches ({jobs} jobs, {elapsed:.2f}s)")
+    if fuzz_bad:
+        for k, (c, b) in sorted(per.items()):
+            if b:
+                print(f"  FAIL {k:<26s} {b}/{c} mismatches")
+        raise AssertionError(first_errs[0])
+    print(f"difftest: {len(tests)}/{len(tests)} functions passed ({total_cases + fuzz_total} total cases)")
 
 
 if __name__ == "__main__":
