@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 501/938 functions byte-matched (53.4%), 21.9% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 505/938 functions byte-matched (53.8%), 22.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">501</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">437</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">505</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">433</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="114.2" height="43.5"><title>00013B50 sub_00013B50, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.5" width="22.4" height="30.1"><title>00012868 sub_00012868, 328 bytes, tested</title></rect>
@@ -352,9 +352,9 @@
 <rect class="f0 sep1" x="376.7" y="270.8" width="8.3" height="7.6"><title>000064D8 pmu_set_818_bit4, 32 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="376.7" y="278.4" width="8.3" height="5.7"><title>000064BC pmu_set_wakeup_mask_bit, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="376.7" y="284.1" width="8.3" height="5.7"><title>0000685C pmu_check_clk_685c, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="376.7" y="289.8" width="8.3" height="5.7"><title>000074D8 drv15_get_3fc_dispatch, 24 bytes, tested</title></rect>
-<rect class="f1 sep1" x="385.0" y="270.8" width="7.2" height="6.5"><title>00007524 drv15_get_3fb_dispatch, 24 bytes, tested</title></rect>
-<rect class="f1 sep1" x="392.2" y="270.8" width="7.2" height="6.5"><title>00007570 drv15_get_3fa_dispatch, 24 bytes, tested</title></rect>
+<rect class="f0 sep1" x="376.7" y="289.8" width="8.3" height="5.7"><title>000074D8 drv15_get_3fc_dispatch, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="385.0" y="270.8" width="7.2" height="6.5"><title>00007524 drv15_get_3fb_dispatch, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="392.2" y="270.8" width="7.2" height="6.5"><title>00007570 drv15_get_3fa_dispatch, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="399.4" y="270.8" width="6.0" height="6.5"><title>00006008 pmu_get_810_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="385.0" y="277.4" width="6.5" height="6.0"><title>0000627C pmu_set_804_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="385.0" y="283.4" width="6.5" height="6.0"><title>00006294 pmu_clear_804_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -780,7 +780,7 @@
 <rect class="f0 sep1" x="795.2" y="181.1" width="3.8" height="4.1"><title>0000DF6C stub_zero_df6c, 8 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="791.3" y="185.2" width="3.3" height="4.8"><title>0000DF74 boot_stage_banner, 8 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="791.3" y="190.1" width="3.3" height="2.4"><title>0000D364 nop_d364, 4 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="794.6" y="185.2" width="2.2" height="3.6"><title>0000D398 boot_kernel_error, 4 bytes, tested</title></rect>
+<rect class="f0 sep1" x="794.6" y="185.2" width="2.2" height="3.6"><title>0000D398 boot_kernel_error, 4 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="796.8" y="185.2" width="2.2" height="3.6"><title>0000D3C4 thunk_13138_a, 4 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="794.6" y="188.9" width="2.2" height="3.6"><title>0000D3C8 thunk_13138_b, 4 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="796.8" y="188.9" width="2.2" height="3.6"><title>0000DED8 nop_ded8, 4 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>

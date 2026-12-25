@@ -2445,13 +2445,12 @@ int sub_000056D8(unsigned int tag, unsigned int addr, unsigned int arg2)
 int sub_00005804(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3)
 {
     unsigned int blk = nand_geom_align_down_block(addr);
-    unsigned int i = 0u;
+    unsigned int i;
 
-    while (i < count) {
+    for (i = 0u; i < count; i++) {
         if (!sub_000056D8(tag, blk, arg3))
             return 0;
         blk += nand_geom_block_size();
-        i++;
     }
     return 1;
 }
@@ -2495,9 +2494,9 @@ void sub_00008708(const char *fmt, ...)
 }
 
 /* 0x0000D39C: print system error code and enter panic handler. */
-void boot_kernel_error(int code)
+void boot_kernel_error(void)
 {
-    sub_00008708("system error: %d\r\n", code);
+    sub_00008708("system error: %d\r\n");
     boot_f3a0("Kernel error.", "panic.ldf");
 }
 
@@ -2590,8 +2589,7 @@ void sub_0000E6A4(const char *hdr)
 {
     sub_00008708("\r\nBOOT: loading complete (%d", nu_elapsed_ticks());
     if (hdr) {
-        const char *fmt = " ticks), launching <%s> image.\r\n";
-        sub_00008708(fmt, hdr + 112);
+        sub_00008708(" ticks), launching <%s> image.\r\n", hdr + 112);
     } else {
         sub_00008708(" ticks), launching image.\r\n");
     }
@@ -2901,8 +2899,7 @@ unsigned int sub_00019E44(const void *obj, unsigned char *out)
     len = sub_00019CE8(obj, 0);
     total = (unsigned int)asn1_object_size(0u, len, 2u);
     if (out) {
-        unsigned int tag = 0u;
-        sub_000190CC(out, tag, len, 2u, 0u);
+        sub_000190CC(out, 0u, len, 2u, 0u);
         sub_00019CE8(obj, (unsigned char **)out);
     }
     return total;

@@ -343,7 +343,7 @@ unsigned int drv15_get_u32_3fc(void)
 /* 0x000074D8 */
 unsigned int drv15_get_3fc_dispatch(void)
 {
-    if (g_var_a70c)
+    if (g_var_a70c[0])
         return clk_get_3();
     return drv15_get_u32_3fc();
 }
@@ -360,7 +360,7 @@ unsigned int drv15_get_u32_3fb(void)
 /* 0x00007524 */
 unsigned int drv15_get_3fb_dispatch(void)
 {
-    if (g_var_a70c)
+    if (g_var_a70c[0])
         return clk_get_2();
     return drv15_get_u32_3fb();
 }
@@ -377,7 +377,7 @@ unsigned int drv15_get_u32_3fa(void)
 /* 0x00007570 */
 unsigned int drv15_get_3fa_dispatch(void)
 {
-    if (g_var_a70c)
+    if (g_var_a70c[0])
         return clk_get_1();
     return drv15_get_u32_3fa();
 }

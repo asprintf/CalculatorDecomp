@@ -1050,8 +1050,8 @@
   },
   "000074D8": {
    "name": "drv15_get_3fc_dispatch",
-   "status": "differs",
-   "score": 0.286
+   "status": "match",
+   "score": 1.0
   },
   "000074F4": {
    "name": "drv15_get_u32_3fb",
@@ -1060,8 +1060,8 @@
   },
   "00007524": {
    "name": "drv15_get_3fb_dispatch",
-   "status": "differs",
-   "score": 0.286
+   "status": "match",
+   "score": 1.0
   },
   "00007540": {
    "name": "drv15_get_u32_3fa",
@@ -1070,8 +1070,8 @@
   },
   "00007570": {
    "name": "drv15_get_3fa_dispatch",
-   "status": "differs",
-   "score": 0.286
+   "status": "match",
+   "score": 1.0
   },
   "000075B8": {
    "name": "TI_PMU_wakeupStatus",
@@ -1730,8 +1730,8 @@
   },
   "0000D39C": {
    "name": "boot_kernel_error",
-   "status": "differs",
-   "score": 0.933
+   "status": "match",
+   "score": 1.0
   },
   "0000D3C4": {
    "name": "thunk_13138_a",

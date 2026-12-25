@@ -5361,7 +5361,9 @@ def main():
         ("sub_00013B50", 0x00013B50), ("sub_000144D4", 0x000144D4), ("sub_000187C4", 0x000187C4),
         ("sub_0001C888", 0x0001C888), ("sub_0001CD88", 0x0001CD88), ("sub_0001E6B4", 0x0001E6B4),
         ("sub_00001B20", 0x00001B20), ("sub_000069BC", 0x000069BC),
-        ("wdog_disable", 0x00013138),
+        ("wdog_disable", 0x00013138), ("dma_ch_irq_handler", 0x00016864),
+        ("warn_121cc", 0x000126D0), ("nand_stats_accum_59f4", 0x000059F4),
+        ("uart_irq_disable", 0x00008A98), ("boot_d4d8", 0x0000D4D8),
     ]
     for _nm, _ra in _new_m_syms:
         if _nm in syms:
