@@ -6,18 +6,19 @@
 #   make match-s      byte-for-byte check of src/*.S against the ROM
 #   make match-lib    byte check of the ROM's libgcc objects against libgcc.a
 #   make progress     regenerate badges, charts, checklist and history
+#   make toolchain    download & trim GCC 4.5.2 into toolchain/ (gitignored)
 #   make clean
 #
 # Variables:
 #   ROM         path to your own btrom.img.tns dump (default rom/btrom.img.tns; first 256 KB used)
 #   PYTHON      python interpreter with unicorn (default .venv/bin/python)
-#   GCC452_BIN  directory containing arm-none-eabi-gcc 4.5.2 (default /tmp/cs452/arm-2011.03/bin)
+#   GCC452_BIN  directory containing arm-none-eabi-gcc 4.5.2 (default toolchain/arm-2011.03/bin)
 
 ROM    ?= rom/btrom.img.tns
 PYTHON ?= .venv/bin/python
 OUT    ?= out
 
-.PHONY: all build test match match-s match-lib progress clean check-rom
+.PHONY: all build test match match-s match-lib progress toolchain clean check-rom
 
 all: build
 
@@ -43,6 +44,9 @@ match-lib: check-rom
 progress:
 	python3 tools/progress.py --checklist CHECKLIST.md
 	python3 tools/progress_history.py
+
+toolchain:
+	python3 tools/setup_toolchain.py
 
 clean:
 	rm -rf $(OUT)

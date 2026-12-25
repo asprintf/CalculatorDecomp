@@ -5,8 +5,9 @@ usage: tools/build.py [OUT_DIR]
 
 Toolchain lookup order:
   1. $GCC452_BIN
-  2. /tmp/cs452/arm-2011.03/bin
-  3. PATH (only if arm-none-eabi-gcc reports version 4.5.2)
+  2. toolchain/arm-2011.03/bin (in-repo; `make toolchain` downloads it)
+  3. /tmp/cs452/arm-2011.03/bin
+  4. PATH (only if arm-none-eabi-gcc reports version 4.5.2)
 
 Per-file overrides: add a line `/* CFLAGS: -Os ... */` near the top of a .c file
 to replace the default optimization flags for that translation unit.
@@ -34,6 +35,7 @@ def find_gcc452():
     cands = []
     if os.environ.get("GCC452_BIN"):
         cands.append(Path(os.environ["GCC452_BIN"]))
+    cands.append(ROOT / "toolchain/arm-2011.03/bin")
     cands.append(Path("/tmp/cs452/arm-2011.03/bin"))
     which = shutil.which("arm-none-eabi-gcc")
     if which:
@@ -85,7 +87,7 @@ def main(argv=None):
     out_dir = Path(argv[1]) if argv and len(argv) > 1 else ROOT / "out"
     tc = find_gcc452()
     if not tc:
-        sys.exit("build: arm-none-eabi-gcc 4.5.2 not found (set GCC452_BIN or unpack to /tmp/cs452)")
+        sys.exit("build: arm-none-eabi-gcc 4.5.2 not found (run `make toolchain`, set GCC452_BIN, or unpack to /tmp/cs452)")
     objs = compile_c(tc, out_dir)
     print(f"build: compiled {len(objs)} C files with {tc / 'arm-none-eabi-gcc'} into {out_dir}")
     return 0
