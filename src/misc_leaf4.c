@@ -5600,115 +5600,111 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
     struct NcsBn *r = (struct NcsBn *)r_raw;
     const struct NcsBn *m = (const struct NcsBn *)m_raw;
     struct NcsBn *val = (struct NcsBn *)g_ncs_fe48;
-    int bits = (int)bn_num_bits((unsigned int **)p);
-    struct NcsBn *t;
-    int res = 0;
-    int w;
-    int ts = 0;
+    int i, j, bits, ret = 0, wstart, wend, window, wvalue;
+    int start = 1, ts = 0;
+    struct NcsBn *aa;
 
+    bits = (int)bn_num_bits((unsigned int **)p);
     if (bits == 0)
         return bn_set_word((unsigned int *)r, 1u);
     ncs_stream_push((struct NcsStream *)ctx);
-    t = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
-    if (t == 0)
+    if ((aa = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx)) == 0)
         goto err_unlock;
-    if (m->neg != 0) {
-        if (bn_copy((unsigned int *)t, (const unsigned int *)m) == 0)
+    if (m->neg) {
+        if (!bn_copy((unsigned int *)aa, (const unsigned int *)m))
             goto err_unlock;
-        t->neg = 0;
+        aa->neg = 0;
+        if (ncs_bn_recp_ctx_set_stub() <= 0)
+            goto err_unlock;
+    } else {
+        if (ncs_bn_recp_ctx_set_stub() <= 0)
+            goto err_unlock;
     }
-    if (ncs_bn_recp_ctx_set_stub() <= 0)
-        goto err_unlock;
     if (Sem_Obtain(&g_ncs_sem3_fdc8, -1) != 0) {
         g_ncs_fe44 = 2u;
         goto err_unlock;
     }
     zero_20_bytes(&val[0]);
-    if (bn_mod_norm((unsigned int *)&val[0], (unsigned int *)a, (unsigned int *)m, ctx) == 0) {
-        ts = 1;
-        goto err_release;
-    }
-    if (val[0].top == 0 || (val[0].top == 1 && val[0].d[0] == 0u)) {
-        res = bn_set_word((unsigned int *)r, 0u);
-        ts = 1;
-        goto err_release;
+    ts = 1;
+    if (!bn_mod_norm((unsigned int *)&val[0], (unsigned int *)a, (unsigned int *)m, ctx))
+        goto err;
+    if ((val[0].top == 1 && val[0].d[0] == 0u) || val[0].top == 0) {
+        ret = bn_set_word((unsigned int *)r, 0u);
+        goto err;
     }
     if (bits >= 672)
-        w = 6;
+        window = 6;
     else if (bits > 239)
-        w = 5;
+        window = 5;
     else if (bits > 79)
-        w = 4;
+        window = 4;
     else if (bits > 23)
-        w = 3;
+        window = 3;
     else
-        w = 1;
-    ts = 1;
-    if (w > 1) {
-        if (ncs_bn_mod_mul_recp_stub() == 0)
-            goto err_release;
-        while (ts < (1 << (w - 1))) {
-            zero_20_bytes(&val[ts]);
-            if (ncs_bn_mod_mul_recp_stub() == 0)
-                goto err_release;
-            ts++;
+        window = 1;
+    if (window > 1) {
+        if (!ncs_bn_mod_mul_recp_stub())
+            goto err;
+        j = 1 << (window - 1);
+        for (i = 1; i < j; i++) {
+            zero_20_bytes(&val[i]);
+            if (!ncs_bn_mod_mul_recp_stub())
+                goto err;
         }
+        ts = i;
     }
-    if (bn_set_word((unsigned int *)r, 1u) != 0) {
-        int i = bits - 1;
-        int start = 1;
-
-        for (;;) {
-            int j;
-            int wval;
-            int wend;
-
-            while (asn1_get_bit_1a128(p, i) == 0) {
-                if (!start && ncs_bn_mod_mul_recp_stub() == 0)
-                    goto err_release;
-                if (i == 0) {
-                    res = 1;
-                    goto err_release;
-                }
-                i--;
-            }
-            wval = 1;
-            wend = 0;
-            for (j = 1; j < w && i - j >= 0; j++) {
-                if (asn1_get_bit_1a128(p, i - j) != 0) {
-                    wval = (wval << (j - wend)) | 1;
-                    wend = j;
-                }
-            }
+    start = 1;
+    wvalue = 0;
+    wstart = bits - 1;
+    wend = 0;
+    if (!bn_set_word((unsigned int *)r, 1u))
+        goto err;
+    for (;;) {
+        if (asn1_get_bit_1a128(p, wstart) == 0) {
             if (!start) {
-                int k;
-
-                for (k = 0; k <= wend; k++) {
-                    if (ncs_bn_mod_mul_recp_stub() == 0)
-                        goto err_release;
-                }
+                if (!ncs_bn_mod_mul_recp_stub())
+                    goto err;
             }
-            start = 0;
-            if (ncs_bn_mod_mul_recp_stub() == 0)
-                goto err_release;
-            i -= (wend + 1);
-            if (i < 0) {
-                res = 1;
+            if (wstart == 0)
                 break;
+            wstart--;
+            continue;
+        }
+        j = wstart;
+        wvalue = 1;
+        wend = 0;
+        for (i = 1; i < window; i++) {
+            if (wstart - i < 0)
+                break;
+            if (asn1_get_bit_1a128(p, wstart - i)) {
+                wvalue <<= (i - wend);
+                wvalue |= 1;
+                wend = i;
             }
         }
+        j = wend + 1;
+        if (!start) {
+            for (i = 0; i < j; i++) {
+                if (!ncs_bn_mod_mul_recp_stub())
+                    goto err;
+            }
+        }
+        if (!ncs_bn_mod_mul_recp_stub())
+            goto err;
+        wstart -= wend + 1;
+        wvalue = 0;
+        start = 0;
+        if (wstart < 0)
+            break;
     }
-err_release:
+    ret = 1;
+err:
     ncs_bn_ctx_end((struct Stream8 *)ctx);
-    {
-        int k;
-
-        for (k = 0; k < ts; k++)
-            bn_clear_free((unsigned int *)&val[k]);
-    }
+    for (i = 0; i < ts; i++)
+        bn_clear_free((unsigned int *)&val[i]);
     if (Sem_Release(&g_ncs_sem3_fdc8) != 0)
         g_ncs_fe44 = 2u;
-    return res;
+    return ret;
 err_unlock:
     ncs_bn_ctx_end((struct Stream8 *)ctx);
     return 0;
@@ -5842,7 +5838,7 @@ int bn_div(void *dv_v, unsigned int *rem_raw, unsigned int *num_raw, unsigned in
     if (res->top == 0)
         res->neg = 0;
     resp--;
-    for (i = 0; i < loop - 1; i++, wnump--, resp--) {
+    for (i = 0; i < loop - 1; i++) {
         unsigned int q, l0;
         unsigned int n0 = wnump[0];
         unsigned int n1 = wnump[-1];
@@ -5892,7 +5888,8 @@ int bn_div(void *dv_v, unsigned int *rem_raw, unsigned int *num_raw, unsigned in
                 goto err;
             snum->top += wnum.top - j;
         }
-        *resp = q;
+        *(resp--) = q;
+        wnump--;
     }
     if (rm != 0) {
         int neg = num->neg;
@@ -5912,136 +5909,132 @@ err:
 /* 0x0001CD88: Montgomery sliding-window modular exponentiation (NCS bigint). */
 int bn_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int *p, unsigned int *m_raw, unsigned int *ctx, unsigned int *mont_in_raw)
 {
-    struct NcsBn *r = (struct NcsBn *)r_raw;
+    struct NcsBn *rr = (struct NcsBn *)r_raw;
     struct NcsBn *a = (struct NcsBn *)a_raw;
     struct NcsBn *m = (struct NcsBn *)m_raw;
-    struct NcsMont *mont_in = (struct NcsMont *)mont_in_raw;
+    struct NcsMont *in_mont = (struct NcsMont *)mont_in_raw;
     struct NcsBn *val = (struct NcsBn *)g_ncs_fe48;
-    int bits;
-    struct NcsBn *aa;
-    struct NcsBn *rr;
+    int i, j, bits, ret = 0, wstart, wend, window, wvalue;
+    int start = 1, ts = 0;
+    struct NcsBn *d, *r, *aa;
     struct NcsMont *mont = 0;
-    int res = 0;
-    int w;
-    int ts = 0;
 
     if ((m->d[0] & 1u) == 0u)
         return 0;
     bits = (int)bn_num_bits((unsigned int **)p);
-    if (bits == 0)
-        return bn_set_word((unsigned int *)r, 1u);
+    if (bits == 0) {
+        ret = bn_set_word((unsigned int *)rr, 1u);
+        return ret;
+    }
     ncs_stream_push((struct NcsStream *)ctx);
-    aa = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
-    rr = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
-    if (aa == 0 || rr == 0)
-        goto err_done;
-    if (mont_in != 0) {
-        mont = mont_in;
-    } else {
-        mont = (struct NcsMont *)Ncs_MontCtx_New();
-        if (mont == 0 || bn_mont_ctx_set((unsigned int *)mont, (unsigned int *)m, ctx) == 0)
-            goto err_done;
+    d = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
+    r = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
+    if (d == 0 || r == 0)
+        goto err;
+    if (in_mont != 0)
+        mont = in_mont;
+    else {
+        if ((mont = (struct NcsMont *)Ncs_MontCtx_New()) == 0)
+            goto err;
+        if (!bn_mont_ctx_set((unsigned int *)mont, (unsigned int *)m, ctx))
+            goto err;
     }
     if (Sem_Obtain(&g_ncs_sem3_fdc8, -1) != 0) {
         g_ncs_fe44 = 2u;
-        goto err_done;
+        goto err;
     }
     zero_20_bytes(&val[0]);
-    if (a->neg != 0 || bn_ucmp((const unsigned int *)a, (const unsigned int *)m) >= 0) {
-        if (bn_mod_norm((unsigned int *)&val[0], (unsigned int *)a, (unsigned int *)m, ctx) == 0) {
-            ts = 1;
-            goto err_done;
-        }
+    ts = 1;
+    if (a->neg || bn_ucmp((const unsigned int *)a, (const unsigned int *)m) >= 0) {
+        if (!bn_mod_norm((unsigned int *)&val[0], (unsigned int *)a, (unsigned int *)m, ctx))
+            goto err;
         aa = &val[0];
     } else {
         aa = a;
     }
-    if (aa->top == 0 || (aa->top == 1 && aa->d[0] == 0u)) {
-        res = bn_set_word((unsigned int *)r, 0u);
-        ts = 1;
-        goto err_done;
+    if ((aa->top == 1 && aa->d[0] == 0u) || aa->top == 0) {
+        ret = bn_set_word((unsigned int *)rr, 0u);
+        goto err;
     }
-    if (bn_mod_mul_montgomery((unsigned int *)&val[0], (int)aa, (int)&mont->rr, (unsigned int *)mont, ctx) == 0) {
-        ts = 1;
-        goto err_done;
-    }
+    if (!bn_mod_mul_montgomery((unsigned int *)&val[0], (int)aa, (int)&mont->rr, (unsigned int *)mont, ctx))
+        goto err;
     if (bits >= 672)
-        w = 6;
+        window = 6;
     else if (bits > 239)
-        w = 5;
+        window = 5;
     else if (bits > 79)
-        w = 4;
+        window = 4;
     else if (bits > 23)
-        w = 3;
+        window = 3;
     else
-        w = 1;
-    ts = 1;
-    if (w > 1) {
-        if (bn_mod_mul_montgomery((unsigned int *)aa, (int)&val[0], (int)&val[0], (unsigned int *)mont, ctx) == 0)
-            goto err_done;
-        while (ts < (1 << (w - 1))) {
-            zero_20_bytes(&val[ts]);
-            if (bn_mod_mul_montgomery((unsigned int *)&val[ts], (int)&val[ts - 1], (int)aa, (unsigned int *)mont, ctx) == 0)
-                goto err_done;
-            ts++;
+        window = 1;
+    if (window > 1) {
+        if (!bn_mod_mul_montgomery((unsigned int *)d, (int)&val[0], (int)&val[0], (unsigned int *)mont, ctx))
+            goto err;
+        j = 1 << (window - 1);
+        for (i = 1; i < j; i++) {
+            zero_20_bytes(&val[i]);
+            if (!bn_mod_mul_montgomery((unsigned int *)&val[i], (int)&val[i - 1], (int)d, (unsigned int *)mont, ctx))
+                goto err;
         }
+        ts = i;
     }
-    if (bn_mod_mul_montgomery((unsigned int *)rr, (int)get_var_89f4_addr(), (int)&mont->rr, (unsigned int *)mont, ctx) != 0) {
-        int i = bits - 1;
-        int start = 1;
-
-        for (;;) {
-            int j;
-            int wval;
-            int wend;
-
-            while (asn1_get_bit_1a128(p, i) == 0) {
-                if (!start && bn_mod_mul_montgomery((unsigned int *)rr, (int)rr, (int)rr, (unsigned int *)mont, ctx) == 0)
-                    goto err_done;
-                if (i == 0)
-                    goto finish;
-                i--;
-            }
-            wval = 1;
-            wend = 0;
-            for (j = 1; j < w && i - j >= 0; j++) {
-                if (asn1_get_bit_1a128(p, i - j) != 0) {
-                    wval = (wval << (j - wend)) | 1;
-                    wend = j;
-                }
-            }
+    start = 1;
+    wvalue = 0;
+    wstart = bits - 1;
+    wend = 0;
+    if (!bn_mod_mul_montgomery((unsigned int *)r, (int)get_var_89f4_addr(), (int)&mont->rr, (unsigned int *)mont, ctx))
+        goto err;
+    for (;;) {
+        if (asn1_get_bit_1a128(p, wstart) == 0) {
             if (!start) {
-                int k;
-
-                for (k = 0; k <= wend; k++) {
-                    if (bn_mod_mul_montgomery((unsigned int *)rr, (int)rr, (int)rr, (unsigned int *)mont, ctx) == 0)
-                        goto err_done;
-                }
+                if (!bn_mod_mul_montgomery((unsigned int *)r, (int)r, (int)r, (unsigned int *)mont, ctx))
+                    goto err;
             }
-            if (bn_mod_mul_montgomery((unsigned int *)rr, (int)rr, (int)&val[wval >> 1], (unsigned int *)mont, ctx) == 0)
-                goto err_done;
-            i -= (wend + 1);
-            if (i < 0)
+            if (wstart == 0)
                 break;
-            start = 0;
+            wstart--;
+            continue;
         }
-    finish:
-        if (bn_from_montgomery((unsigned int *)r, (int)rr, (unsigned int *)mont, ctx) != 0)
-            res = 1;
+        j = wstart;
+        wvalue = 1;
+        wend = 0;
+        for (i = 1; i < window; i++) {
+            if (wstart - i < 0)
+                break;
+            if (asn1_get_bit_1a128(p, wstart - i)) {
+                wvalue <<= (i - wend);
+                wvalue |= 1;
+                wend = i;
+            }
+        }
+        j = wend + 1;
+        if (!start) {
+            for (i = 0; i < j; i++) {
+                if (!bn_mod_mul_montgomery((unsigned int *)r, (int)r, (int)r, (unsigned int *)mont, ctx))
+                    goto err;
+            }
+        }
+        if (!bn_mod_mul_montgomery((unsigned int *)r, (int)r, (int)&val[wvalue >> 1], (unsigned int *)mont, ctx))
+            goto err;
+        wstart -= wend + 1;
+        wvalue = 0;
+        start = 0;
+        if (wstart < 0)
+            break;
     }
-err_done:
-    if (mont != 0 && mont_in == 0)
+    if (!bn_from_montgomery((unsigned int *)rr, (int)r, (unsigned int *)mont, ctx))
+        goto err;
+    ret = 1;
+err:
+    if (in_mont == 0 && mont != 0)
         bn_mont_ctx_free((unsigned int *)mont);
     ncs_bn_ctx_end((struct Stream8 *)ctx);
-    {
-        int k;
-
-        for (k = 0; k < ts; k++)
-            bn_clear_free((unsigned int *)&val[k]);
-    }
+    for (i = 0; i < ts; i++)
+        bn_clear_free((unsigned int *)&val[i]);
     if (Sem_Release(&g_ncs_sem3_fdc8) != 0)
         g_ncs_fe44 = 2u;
-    return res;
+    return ret;
 }
 
 /* 0x0001E6B4: compute modular inverse a^-1 mod n (NCS bigint). */

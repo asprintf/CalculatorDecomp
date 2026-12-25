@@ -3951,12 +3951,12 @@
   "0001CD88": {
    "name": "bn_mod_exp_mont",
    "status": "differs",
-   "score": 0.275
+   "score": 0.523
   },
   "0001D1DC": {
    "name": "bn_mod_exp_simple",
    "status": "differs",
-   "score": 0.319
+   "score": 0.4
   },
   "0001D5EC": {
    "name": "bn_mod_norm",
