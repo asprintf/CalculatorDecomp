@@ -154,5 +154,19 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 ### Remaining 11 Zero-Kill Functions (all `<= 56 B`)
 - Likely equivalent / structural: `sub_000097F8` (dead APCS `sub fp, ip, #4`), `pmu_get_table_6f48` (entry 17 matches default), `thunk_13138_b` (`NOP` falls through into `boot_d3d8` which also calls `wdog_disable`), `uart_reset_stats_save` (`memset` overwritten by `uart_save_regs`).
 - Still worth strengthening later: `uart_has_44`/`uart_has_60` (0/4), `TI_PMU_wakeupStatus` (0/3), `irq4_dispatch_ff2c` (0/3), `nand_print_info_eba8` (0/3), `boot_d990` (0/1), `thunk_fd64` (0/1).
-- Note on `sub_0001B33C` / `sub_0001B120` / `sub_00010D74` / `sub_0000E8BC` / `sub_0001AEF0` / `sub_0001D1DC` / `sub_000107A4`: all `0/25`–`2/25` giants are now cleared; next lowest cluster is `sub_0000AF94` (1/25), `sub_0000476C` (1/20), `sub_000055A4` (1/19), `sub_00019C50` (1/17), `sub_00004FC4` (1/16), `sub_00008404` (1/16), `sub_0001D66C` (1/15), `sub_0001DBE0` (1/15).
+
+### Uncapped Sweep (all 11,509 mutants, `--max-muts-per-func 0`)
+| Metric | Uncapped Before | Uncapped After Batch 3 |
+|---|---:|---:|
+| Mutants killed | 7,853 / 11,509 (68.2%) | **8,116 / 11,509 (70.5%)** |
+| `store_drop` killed | 1,113 / 1,428 (77.9%) | **1,188 / 1,428 (83.2%)** |
+| `branch_inv` killed | 303 / 369 (82.1%) | **316 / 369 (85.6%)** |
+| `branch_cond` killed | 1,321 / 1,833 (72.1%) | **1,371 / 1,833 (74.8%)** |
+| `bl_skip` killed | 1,330 / 2,334 (57.0%) | **1,363 / 2,334 (58.4%)** |
+
+Batch 3 highlights:
+- `sub_00009E48`: `17/114 (14.9%)` → **`110/114 (96.5%)`** (+93; all 4 coalesce modes, bad guard, waiter split & whole-block)
+- `sub_0000AF94`: `9/63 (14.3%)` → **`58/63 (92.1%)`** (+49; ready-queue empty/non-empty, preemption, `g_nu_fc50 == 0`)
+- `sub_000069BC`: `22/178 (12.4%)` → **`125/178 (70.2%)`** (+103; all 47 ioctl commands); **fixed bug**: case `1013` was overwriting `req[3]` with `pmu_set_rail_state`'s return value whereas ROM leaves `req[3]` untouched
+- `sub_00004C58`: `4/39 (10.3%)` → **`22/39 (56.4%)`** (+18; happy path, `sub_0000476C` failure, `sub_00012D90` failure restore)
 - Also verified in passing: `sub_00012C84/12CDC/12D38/12D90` reserve 16 bytes below `lr` (`sub sp,#16; push {lr}; sub sp,#44; add ip,sp,#48; stm ip,{r0-r3}`), so the `stm` stays inside each function's own frame.

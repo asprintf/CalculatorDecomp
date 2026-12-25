@@ -4199,8 +4199,32 @@ def main():
              BUF_BASE: b"\x00" * 100,
              **make_drv_env(drv_id=16, status=-1, arg0=0), 0x0000D034: STUB_RET0,
              0x0000476C: STUB_RET0, syms["sub_0000476C"]: STUB_RET0,
+          }),
+          # Happy path with stubbed SPI callees verifying sequence and saved/restored val
+          ((BUF_BASE,), {
+             BUF_BASE: b"\xAA" * 100,
+             0x0000476C: STUB_RET0, syms["sub_0000476C"]: STUB_RET0,
+             0x000044D4: stub_log_add(0, 1), syms["sub_000044D4"]: stub_log_add(0, 1),
+             0x00012C84: stub_log_add(0, 2), syms["sub_00012C84"]: stub_log_add(0, 2),
+             0x00012D38: stub_log_add(0, 4), syms["sub_00012D38"]: stub_log_add(0, 4),
+             0x00012D90: stub_log_add(0, 8), syms["sub_00012D90"]: stub_log_add(0, 8),
+             0x00012CDC: stub_log_add(0, 16), syms["sub_00012CDC"]: stub_log_add(0, 16),
+          }),
+          # sub_0000476C failure early return
+          ((BUF_BASE,), {
+             BUF_BASE: b"\xAA" * 100,
+             0x0000476C: STUB_RET_VAL(-7), syms["sub_0000476C"]: STUB_RET_VAL(-7),
+          }),
+          # sub_00012D90 failure still restores reg 0xB0 via sub_00012D38
+          ((BUF_BASE,), {
+             BUF_BASE: b"\xAA" * 100,
+             0x0000476C: STUB_RET0, syms["sub_0000476C"]: STUB_RET0,
+             0x000044D4: stub_log_add(0, 1), syms["sub_000044D4"]: stub_log_add(0, 1),
+             0x00012C84: stub_log_add(0, 2), syms["sub_00012C84"]: stub_log_add(0, 2),
+             0x00012D38: stub_log_add(0, 4), syms["sub_00012D38"]: stub_log_add(0, 4),
+             0x00012D90: stub_log_add(-3, 8), syms["sub_00012D90"]: stub_log_add(-3, 8),
           })],
-         []),
+         [(CALL_LOG + 16, 4)]),
         ("sub_00008FD0", ROM_BASE + 0x00008FD0,
          [((BUF_BASE, 1, 2, 3, 4, 5, BUF_BASE + 0x200, 0, 0), {
              BUF_BASE: struct.pack("<7I", BUF_BASE + 0x100, INIT_CB_ADDR, INIT_CB_ADDR + 0x40, INIT_CB_ADDR + 0x80, 0, 0, 0),
@@ -5415,8 +5439,61 @@ def main():
              BUF_BASE + 24: bytes([5]),
              BUF_BASE + 25: bytes([1]),
              0x0000C8E0: STUB_BX_LR,
+          }),
+          # reason != task[24], reason==1, task[89]==reason, task[90]!=0, task[116]!=0
+          ((BUF_BASE, 1), {
+             BUF_BASE: b"\x00" * 140,
+             BUF_BASE + 24: bytes([3, 1]),
+             BUF_BASE + 89: bytes([1, 2]),
+             BUF_BASE + 116: struct.pack("<I", 0x1234),
+             0x0000C8E0: STUB_BX_LR,
+             0x000172C4: STUB_BX_LR, syms["nu_call_17240_if_linked"]: STUB_BX_LR,
+          }),
+          # Ready queue empty, task[26] < g_nu_fc4c, g_nu_fc50 != 0, cur_thread == "TASK"
+          ((BUF_BASE, 5), {
+             BUF_BASE: b"\x00" * 140,
+             BUF_BASE + 24: bytes([5, 0, 10]),
+             BUF_BASE + 76: struct.pack("<I", 0x04),
+             BUF_BASE + 80: struct.pack("<I", BUF_BASE + 0x200),
+             BUF_BASE + 84: struct.pack("<I", BUF_BASE + 0x210),
+             BUF_BASE + 88: bytes([0x20]),
+             BUF_BASE + 104: struct.pack("<4I", 1, 2, 3, 4),
+             BUF_BASE + 0x200: struct.pack("<I", 0),
+             BUF_BASE + 0x210: struct.pack("<I", 0x01),
+             BUF_BASE + 0x300 + 27: bytes([1]),
+             BUF_BASE + 0x400 + 12: struct.pack("<I", 0x5441534B),
+             0xA402FC4C: struct.pack("<I", 50),
+             0xA402FC50: struct.pack("<I", BUF_BASE + 0x300),
+             0xA402FC5C: struct.pack("<I", 0x10),
+             0xA402FB98: struct.pack("<I", BUF_BASE + 0x400),
+             0x0000C8E0: STUB_BX_LR,
+             0x0000C748: STUB_BX_LR,
+             0x000172C4: STUB_BX_LR, syms["nu_call_17240_if_linked"]: STUB_BX_LR,
+          }),
+          # Ready queue non-empty (circular append)
+          ((BUF_BASE, 5), {
+             BUF_BASE: b"\x00" * 140,
+             BUF_BASE + 24: bytes([5, 0, 10]),
+             BUF_BASE + 80: struct.pack("<I", BUF_BASE + 0x200),
+             BUF_BASE + 0x200: struct.pack("<I", BUF_BASE + 0x300),
+             BUF_BASE + 0x300 + 68: struct.pack("<2I", BUF_BASE + 0x300, BUF_BASE + 0x300),
+             0x0000C8E0: STUB_BX_LR,
+          }),
+          # g_nu_fc50 == 0 path
+          ((BUF_BASE, 5), {
+             BUF_BASE: b"\x00" * 140,
+             BUF_BASE + 24: bytes([5, 0, 10]),
+             BUF_BASE + 76: struct.pack("<I", 0x08),
+             BUF_BASE + 80: struct.pack("<I", BUF_BASE + 0x200),
+             BUF_BASE + 84: struct.pack("<I", BUF_BASE + 0x210),
+             BUF_BASE + 88: bytes([0x40]),
+             BUF_BASE + 0x200: struct.pack("<I", 0),
+             0xA402FC4C: struct.pack("<I", 50),
+             0xA402FC50: struct.pack("<I", 0),
+             0x0000C8E0: STUB_BX_LR,
+             0x0000C748: STUB_BX_LR,
           })],
-         [(BUF_BASE + 24, 2)]),
+         [(BUF_BASE, 128), (BUF_BASE + 0x200, 20), (BUF_BASE + 0x300 + 68, 8)]),
         ("sub_0000B608", ROM_BASE + 0x0000B608,
          [((BUF_BASE, BUF_BASE + 0x100, 0x1234, 0, 0, BUF_BASE + 0x200, 1024, 20, 5, 10, 0), {
              BUF_BASE: b"\x00" * 160,
@@ -5801,8 +5878,57 @@ def main():
          [((BUF_BASE + 0x1110,), {
              **_mk_pool(BUF_BASE + 0x1000, 0x100, 4, 0x100, 0),
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
+          })] + [
+          # All 4 coalesce modes (prev_free, next_free) using 4-block ring: b0 -> b1 (target) -> b2 -> b3 -> b0
+          ((BUF_BASE + 0x1210,), {
+             BUF_BASE + 0x1000: (lambda: (
+                 lambda h: (struct.pack_into("<IIIII", h, 40, 4, 0x200, 0, BUF_BASE + 0x1400, 0),
+                            struct.pack_into("<B", h, 56, 1), bytes(h))[2]
+             )(bytearray(0x44)))(),
+             BUF_BASE + 0x1100: struct.pack("<6I", BUF_BASE + 0x1200, BUF_BASE + 0x1400, pf, BUF_BASE + 0x1000, BUF_BASE + 0x1400, BUF_BASE + 0x1400),
+             BUF_BASE + 0x1200: struct.pack("<6I", BUF_BASE + 0x1300, BUF_BASE + 0x1100, 0,  BUF_BASE + 0x1000, 0, 0),
+             BUF_BASE + 0x1300: struct.pack("<6I", BUF_BASE + 0x1400, BUF_BASE + 0x1200, nf, BUF_BASE + 0x1000, BUF_BASE + 0x1400, BUF_BASE + 0x1400),
+             BUF_BASE + 0x1400: struct.pack("<6I", BUF_BASE + 0x1100, BUF_BASE + 0x1300, 1,  BUF_BASE + 0x1000, BUF_BASE + 0x1300 if nf else (BUF_BASE + 0x1100 if pf else BUF_BASE + 0x1400), BUF_BASE + 0x1100 if pf else (BUF_BASE + 0x1300 if nf else BUF_BASE + 0x1400)),
+             0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
+          }) for pf, nf in ((0, 0), (1, 0), (0, 1), (1, 1))] + [
+          # Bad header guard -> returns -15
+          ((BUF_BASE + 0x1110,), {
+             **_mk_pool(BUF_BASE + 0x1000, 0x100, 4, 0x100, 0),
+             BUF_BASE + 0x1100: struct.pack("<6I", BUF_BASE + 0x1210, BUF_BASE + 0x1210, 0, BUF_BASE + 0x1000, 0, 0),
+             0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
+          }),
+          # Waiter wakeup (split block path)
+          ((BUF_BASE + 0x1210,), {
+             BUF_BASE + 0x1000: (lambda: (
+                 lambda h: (struct.pack_into("<IIIII", h, 40, 4, 0x200, 0, BUF_BASE + 0x1400, 0),
+                            struct.pack_into("<BI", h, 56, 1, 0),
+                            struct.pack_into("<II", h, 60, 1, BUF_BASE + 0x1600), bytes(h))[3]
+             )(bytearray(0x44)))(),
+             BUF_BASE + 0x1100: struct.pack("<6I", BUF_BASE + 0x1200, BUF_BASE + 0x1400, 0, BUF_BASE + 0x1000, 0, 0),
+             BUF_BASE + 0x1200: struct.pack("<6I", BUF_BASE + 0x1300, BUF_BASE + 0x1100, 0, BUF_BASE + 0x1000, 0, 0),
+             BUF_BASE + 0x1300: struct.pack("<6I", BUF_BASE + 0x1400, BUF_BASE + 0x1200, 0, BUF_BASE + 0x1000, 0, 0),
+             BUF_BASE + 0x1400: struct.pack("<6I", BUF_BASE + 0x1100, BUF_BASE + 0x1300, 1, BUF_BASE + 0x1000, BUF_BASE + 0x1400, BUF_BASE + 0x1400),
+             BUF_BASE + 0x1600: struct.pack("<8I", BUF_BASE + 0x1600, BUF_BASE + 0x1600, 0, 0, 0, BUF_BASE + 0x1700, 0, 0),
+             0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
+             0x0000AF94: STUB_RET1, syms["sub_0000AF94"]: STUB_RET1,
+             0x0000CA20: STUB_BX_LR,
+          }),
+          # Waiter wakeup (whole-block path: avail < min_alloc + 16 + bsize)
+          ((BUF_BASE + 0x1210,), {
+             BUF_BASE + 0x1000: (lambda: (
+                 lambda h: (struct.pack_into("<IIIII", h, 40, 0xF0, 0x200, 0, BUF_BASE + 0x1400, 0),
+                            struct.pack_into("<BI", h, 56, 1, 0),
+                            struct.pack_into("<II", h, 60, 1, BUF_BASE + 0x1600), bytes(h))[3]
+             )(bytearray(0x44)))(),
+             BUF_BASE + 0x1100: struct.pack("<6I", BUF_BASE + 0x1200, BUF_BASE + 0x1400, 0, BUF_BASE + 0x1000, 0, 0),
+             BUF_BASE + 0x1200: struct.pack("<6I", BUF_BASE + 0x1300, BUF_BASE + 0x1100, 0, BUF_BASE + 0x1000, 0, 0),
+             BUF_BASE + 0x1300: struct.pack("<6I", BUF_BASE + 0x1400, BUF_BASE + 0x1200, 0, BUF_BASE + 0x1000, 0, 0),
+             BUF_BASE + 0x1400: struct.pack("<6I", BUF_BASE + 0x1100, BUF_BASE + 0x1300, 1, BUF_BASE + 0x1000, BUF_BASE + 0x1400, BUF_BASE + 0x1400),
+             BUF_BASE + 0x1600: struct.pack("<8I", BUF_BASE + 0x1600, BUF_BASE + 0x1600, 0, 0, 0, BUF_BASE + 0x1700, 0, 0),
+             0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
+             0x0000AF94: STUB_RET0, syms["sub_0000AF94"]: STUB_RET0,
           })],
-         [(BUF_BASE + 0x1000 + 44, 4), (BUF_BASE + 0x1108, 4)]),
+         [(BUF_BASE + 0x1000, 0x44), (BUF_BASE + 0x1100, 24), (BUF_BASE + 0x1200, 24), (BUF_BASE + 0x1300, 24), (BUF_BASE + 0x1400, 24)]),
         ("sub_000176D8", ROM_BASE + 0x000176D8,
          [((BUF_BASE + 0x1000, BUF_BASE, 32, 16, 0), {
              **_mk_pool(BUF_BASE + 0x1000, 0x200, 4, 0x200, 1),
@@ -6236,26 +6362,47 @@ def main():
          [(BUF_BASE + 0x108, 8), (BUF_BASE + 0x500 + 64 + 16, 1)]),
         ("sub_000069BC", ROM_BASE + 0x000069BC,
          [((BUF_BASE, BUF_BASE + 0x100), {
+             **vic_map_mem(16, 5),
              BUF_BASE: struct.pack("<8I", 0, 0, 0, 0, 0, 0, 0, BUF_BASE + 0x200),
              BUF_BASE + 0x200 + 76: struct.pack("<I", BUF_BASE + 0x300),
-             BUF_BASE + 0x100: struct.pack("<10I", 1029, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-          }),
-          ((BUF_BASE, BUF_BASE + 0x100), {
-             BUF_BASE: struct.pack("<8I", 0, 0, 0, 0, 0, 0, 0, BUF_BASE + 0x200),
-             BUF_BASE + 0x200 + 76: struct.pack("<I", BUF_BASE + 0x300),
-             BUF_BASE + 0x100: struct.pack("<10I", 1030, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-          }),
-          ((BUF_BASE, BUF_BASE + 0x100), {
-             BUF_BASE: struct.pack("<8I", 0, 0, 0, 0, 0, 0, 0, BUF_BASE + 0x200),
-             BUF_BASE + 0x200 + 76: struct.pack("<I", BUF_BASE + 0x300),
-             BUF_BASE + 0x100: struct.pack("<10I", 1033, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-          }),
-          ((BUF_BASE, BUF_BASE + 0x100), {
-             BUF_BASE: struct.pack("<8I", 0, 0, 0, 0, 0, 0, 0, BUF_BASE + 0x200),
-             BUF_BASE + 0x200 + 76: struct.pack("<I", BUF_BASE + 0x300),
-             BUF_BASE + 0x100: struct.pack("<10I", 999, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-          })],
-         [(BUF_BASE + 0x108, 8), (0x90140020, 4)]),
+             BUF_BASE + 0x100: struct.pack("<10I", cmd, 0, 0xFF, 2, BUF_BASE + 0x400, 0, flag, 0, 0, 0),
+             BUF_BASE + 0x400: struct.pack("<I", 0x55),
+             0x90140030: struct.pack("<I", 0x10 if flag else 0),
+             0x90140810: struct.pack("<I", 0x111 if flag else 0),
+             0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
+             0x00006FC8: STUB_BX_LR, syms["sub_00006FC8"]: STUB_BX_LR,
+             0x00006954: STUB_RET0, syms["pmu_set_rail_state"]: STUB_RET0,
+             0x00006320: STUB_BX_LR, syms["pmu_prepare_sleep_6320"]: STUB_BX_LR,
+             0x0000654C: STUB_BX_LR, syms["pmu_mode_654c"]: STUB_BX_LR,
+             0x000066C4: STUB_RET_VAL(7), syms["sub_000066C4"]: STUB_RET_VAL(7),
+             0x0000687C: STUB_RET_VAL(9), syms["sub_0000687C"]: STUB_RET_VAL(9),
+             0x0000685C: STUB_BX_LR, syms["pmu_check_clk_685c"]: STUB_BX_LR,
+             0x00005E54: STUB_RET_VAL(1234), syms["sub_00005E54"]: STUB_RET_VAL(1234),
+             0x00006994: STUB_BX_LR, syms["pmu_pair_6954"]: STUB_BX_LR,
+             0x00006454: STUB_BX_LR, syms["sub_00006454"]: STUB_BX_LR,
+             0x000063C4: STUB_BX_LR, syms["sub_000063C4"]: STUB_BX_LR,
+             0x000062AC: STUB_BX_LR, syms["pmu_set_830_834_field"]: STUB_BX_LR,
+             0x0000638C: STUB_BX_LR, syms["pmu_periph_enable_bit"]: STUB_BX_LR,
+             0x0000641C: STUB_BX_LR, syms["pmu_periph_disable_bit"]: STUB_BX_LR,
+             0x000064BC: STUB_BX_LR, syms["pmu_set_wakeup_mask_bit"]: STUB_BX_LR,
+             0x000064D8: STUB_BX_LR, syms["pmu_set_818_bit4"]: STUB_BX_LR,
+             0x00005F10: STUB_RET1, syms["pmu_is_periph_disabled"]: STUB_RET1,
+             0x00005FB4: STUB_RET_VAL(3), syms["pmu_find_wakeup_bit"]: STUB_RET_VAL(3),
+             0x00005FA8: STUB_RET_VAL(4), syms["pmu_get_tbl_byte_56"]: STUB_RET_VAL(4),
+             0x00006358: STUB_RET_VAL(5), syms["pmu_check_flags_56_57"]: STUB_RET_VAL(5),
+             0x000061A4: STUB_BX_LR, syms["pmu_set_800_mode"]: STUB_BX_LR,
+             0x00006210: STUB_BX_LR, syms["pmu_clr_800_mode"]: STUB_BX_LR,
+          }) for cmd, flag in (
+              (1, 0), (1, 1), (7, 0), (100, 0), (101, 0), (102, 0), (103, 0),
+              (1001, 0), (1002, 0), (1003, 0), (1004, 0), (1005, 0), (1006, 0),
+              (1007, 0), (1008, 0), (1010, 0), (1011, 0), (1012, 0), (1013, 0),
+              (1014, 0), (1015, 0), (1016, 0), (1017, 0), (1018, 0), (1019, 0),
+              (1020, 0), (1021, 0), (1022, 1), (1023, 0), (1024, 0), (1025, 0),
+              (1026, 0), (1027, 0), (1028, 0), (1029, 0), (1030, 0), (1031, 1),
+              (1032, 1), (1032, 0), (1033, 0), (1034, 1), (1035, 0), (1035, 1),
+              (1036, 0), (1037, 0), (1038, 0), (999, 0),
+          )],
+         [(BUF_BASE + 0x108, 8), (BUF_BASE + 0x300 + 56, 32), (0x90140020, 4), (0x9014083C, 8), (0x90140804, 4)]),
     ]
     tests.extend(batch_m_tests)
 

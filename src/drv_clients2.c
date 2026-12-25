@@ -2042,7 +2042,7 @@ void sub_000069BC(unsigned int *drv, unsigned int *req)
         break;
     case 1013u:
         rtos_protect((void *)(wrap + 28u));
-        req[3] = (unsigned int)pmu_set_rail_state(ctx, (unsigned char)req[3], (unsigned char)req[4]);
+        pmu_set_rail_state(ctx, (unsigned char)req[3], (unsigned char)req[4]);
         rtos_unprotect();
         break;
     case 1014u:
