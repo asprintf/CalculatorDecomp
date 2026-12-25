@@ -27,16 +27,16 @@ unsigned char bit_length_u32(unsigned int x)
 
 extern unsigned int nand_geom_align_down_block(unsigned int addr);
 extern unsigned int nand_geom_block_size(void);
-extern int sub_000056D8(unsigned int tag, unsigned int blk, unsigned int arg3);
+extern int nand_erase_block(unsigned int tag, unsigned int blk, unsigned int arg3);
 
-/* 0x00005804: verify count consecutive NAND blocks via sub_000056D8. */
-int sub_00005804(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3)
+/* 0x00005804: verify count consecutive NAND blocks via nand_erase_block. */
+int nand_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3)
 {
     unsigned int blk = nand_geom_align_down_block(addr);
     unsigned int i;
 
     for (i = 0u; i < count; i++) {
-        if (!sub_000056D8(tag, blk, arg3))
+        if (!nand_erase_block(tag, blk, arg3))
             return 0;
         blk += nand_geom_block_size();
     }
@@ -191,15 +191,15 @@ void *memcpy_thunk(void *dst, const void *src, unsigned int n)
     return memcpy(dst, src, n);
 }
 
-extern char *sub_00015878(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6);
+extern char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6);
 
 /* 0x00015ACC: format floating-point scientific notation exponent suffix. */
-void sub_00015ACC(char *buf, int a1, int exp, int a3, int a4, int flags)
+void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags)
 {
     char *p = buf;
     char *end = buf + 78;
 
-    sub_00015878(buf, (const char *)a1, 0, a3, a4, flags);
+    fmt_decimal_digits(buf, (const char *)a1, 0, a3, a4, flags);
     while (*p != '\0')
         p++;
     if (p < end) {
@@ -233,7 +233,7 @@ done:
 /* 0x00015878: format digit string with decimal exponent and precision (max 78 chars). */
 extern unsigned int g_var_fcb0;
 
-char *sub_00015878(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6)
+char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6)
 {
     char *end = dst + 78;
     int i = 0;
@@ -270,7 +270,7 @@ char *sub_00015878(char *dst, const char *digits, int exp, int len, int prec, un
 }
 
 /* 0x00016544: extract fractional decimal digits from double in [0, 1) with rounding. */
-int sub_00016544(double x, int digits, char *out)
+int double_extract_frac_digits(double x, int digits, char *out)
 {
     int i;
     int carry;
@@ -312,9 +312,9 @@ int sub_00016544(double x, int digits, char *out)
 }
 
 /* 0x00015C2C: format double for printf specifiers 'e', 'f', 'g'. */
-extern double sub_00015F9C(double x, int *exp);
+extern double double_normalize_pow10(double x, int *exp);
 
-unsigned int sub_00015C2C(int spec, char *buf, const double *valp, int prec, int flags)
+unsigned int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags)
 {
     double v = *valp;
     union { double d; unsigned long long u; } bits;
@@ -332,7 +332,7 @@ unsigned int sub_00015C2C(int spec, char *buf, const double *valp, int prec, int
     }
     if ((flags & 8) == 0)
         prec = 6;
-    v = sub_00015F9C(v, &exp);
+    v = double_normalize_pow10(v, &exp);
     if (spec == 'f') {
         int p = (prec < 0) ? 0 : prec;
 
@@ -343,28 +343,28 @@ unsigned int sub_00015C2C(int spec, char *buf, const double *valp, int prec, int
         } else {
             if (ndig >= 16)
                 ndig = 16;
-            exp += sub_00016544(v, ndig, digits);
+            exp += double_extract_frac_digits(v, ndig, digits);
         }
-        sub_00015878(buf, digits, exp, ndig, p, (unsigned int)flags);
+        fmt_decimal_digits(buf, digits, exp, ndig, p, (unsigned int)flags);
     } else if (spec == 'g') {
         int p = prec;
 
         if (p <= 0) {
-            exp += sub_00016544(v, 1, digits);
+            exp += double_extract_frac_digits(v, 1, digits);
             p = 1;
             ndig = 1;
         } else {
             if (p > 16)
                 p = 16;
-            exp += sub_00016544(v, p, digits);
+            exp += double_extract_frac_digits(v, p, digits);
             ndig = p;
             while (ndig > 1 && digits[ndig - 1] == '0')
                 ndig--;
         }
         if (exp < p && exp >= -4)
-            sub_00015878(buf, digits, exp, ndig, ndig - exp - 1, (unsigned int)flags);
+            fmt_decimal_digits(buf, digits, exp, ndig, ndig - exp - 1, (unsigned int)flags);
         else
-            sub_00015ACC(buf, (int)digits, exp, ndig, ndig - 1, flags);
+            fmt_scientific_exp(buf, (int)digits, exp, ndig, ndig - 1, flags);
     } else if (spec == 'e') {
         if (prec >= 0) {
             ndig = prec + 1;
@@ -374,8 +374,8 @@ unsigned int sub_00015C2C(int spec, char *buf, const double *valp, int prec, int
             ndig = 1;
             prec = 0;
         }
-        exp += sub_00016544(v, ndig, digits);
-        sub_00015ACC(buf, (int)digits, exp, ndig, prec, flags);
+        exp += double_extract_frac_digits(v, ndig, digits);
+        fmt_scientific_exp(buf, (int)digits, exp, ndig, prec, flags);
     }
     return strlen(buf);
 }
@@ -384,7 +384,7 @@ unsigned int sub_00015C2C(int spec, char *buf, const double *valp, int prec, int
 extern const double *get_var_8830_addr(void);
 extern const double *get_var_8878_addr(void);
 
-double sub_00015F9C(double x, int *exp)
+double double_normalize_pow10(double x, int *exp)
 {
     const double *pos = get_var_8830_addr();
     const double *neg = get_var_8878_addr();
@@ -422,8 +422,8 @@ double sub_00015F9C(double x, int *exp)
 }
 
 /* Shared helper for 0x13B50 (vsprintf) and 0x144D4 (vsnprintf). */
-extern int sub_00015BD4(unsigned int **ap, double *out);
-extern unsigned int sub_00015F14(unsigned int key, char *dst);
+extern int va_arg_double_abs(unsigned int **ap, double *out);
+extern unsigned int err_tbl_lookup_str(unsigned int key, char *dst);
 
 static int fmt_uint(char *out, unsigned int v, unsigned int base, int upper)
 {
@@ -564,7 +564,7 @@ static int vsprintf_core(char *dst, const char *fmt, unsigned int *ap,
         case 'g': {
             int off = 0;
 
-            if (sub_00015BD4(&ap, &dval) != 0) {
+            if (va_arg_double_abs(&ap, &dval) != 0) {
                 if (pad == ' ') {
                     tmp[0] = '-';
                     off = 1;
@@ -578,7 +578,7 @@ static int vsprintf_core(char *dst, const char *fmt, unsigned int *ap,
                     width--;
                 }
             }
-            len = off + (int)sub_00015C2C(spec, tmp + off, &dval, prec, flags);
+            len = off + (int)fmt_double_efg(spec, tmp + off, &dval, prec, flags);
             break;
         }
         case 'n': {
@@ -594,7 +594,7 @@ static int vsprintf_core(char *dst, const char *fmt, unsigned int *ap,
         case 'r': {
             unsigned short key = (unsigned short)*ap++;
 
-            len = (int)sub_00015F14(key, tmp);
+            len = (int)err_tbl_lookup_str(key, tmp);
             if (len == 0) {
                 width = 4;
                 pad = '0';
@@ -686,13 +686,13 @@ done:
 }
 
 /* 0x00013B50: vsprintf-style formatter with optional custom specifier callback. */
-int sub_00013B50(char *dst, const char *fmt, unsigned int *ap, int (*ext_cb)(int, char *, unsigned int **))
+int vsprintf_ext(char *dst, const char *fmt, unsigned int *ap, int (*ext_cb)(int, char *, unsigned int **))
 {
     return vsprintf_core(dst, fmt, ap, ext_cb, 0, 0);
 }
 
 /* 0x000144D4: vsnprintf-style bounded formatter (max 256 bytes output when unbounded). */
-int sub_000144D4(char *dst, const char *fmt, unsigned int *ap, int max_len)
+int vsnprintf_bounded(char *dst, const char *fmt, unsigned int *ap, int max_len)
 {
     return vsprintf_core(dst, fmt, ap, 0, max_len, 1);
 }

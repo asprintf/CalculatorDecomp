@@ -9,11 +9,11 @@
 
 extern unsigned char g_flag_a402a72c;
 
-extern void *sub_00007FCC(unsigned int id);
-extern void sub_00008644(unsigned char flag, const char *fmt, va_list ap);
+extern void *drv7_get_handle(unsigned int id);
+extern void console_vprintf_ch(unsigned char flag, const char *fmt, va_list ap);
 extern void Sem_Release(void *p);
-extern void sub_00011344(unsigned int va, unsigned int val);
-extern void sub_0001D8F0(void *p);
+extern void mmu_set_l1_section(unsigned int va, unsigned int val);
+extern void bn_mont_ctx_free(void *p);
 extern unsigned char get_flag_a402a72c(void);
 extern unsigned char hex_char_to_nibble(int c);
 extern unsigned int mmu_get_l1_entry(unsigned int va);
@@ -46,7 +46,7 @@ int drv_7fcc_cmd_3eb(unsigned int id, unsigned char arg)
 
     if (arg == 0)
         return 0;
-    h = sub_00007FCC(id);
+    h = drv7_get_handle(id);
     if (!h)
         return -6;
     req.cmd = 0x3EBu;
@@ -79,7 +79,7 @@ void mmu_unmap_ap0_sections(void)
         unsigned int va = i << 20;
         unsigned int entry = mmu_get_l1_entry(va);
         if ((entry & 3u) == 2u && ((entry >> 10) & 3u) == 0u)
-            sub_00011344(va, 0u);
+            mmu_set_l1_section(va, 0u);
     }
 }
 
@@ -90,7 +90,7 @@ void log_if_enabled_11974(const unsigned char *obj, const char *fmt, ...)
 
     if (obj && *(const unsigned int *)(obj + 0x50)) {
         va_start(ap, fmt);
-        sub_00008644(get_flag_a402a72c(), fmt, ap);
+        console_vprintf_ch(get_flag_a402a72c(), fmt, ap);
         va_end(ap);
     }
 }
@@ -145,10 +145,10 @@ void dma_ch_irq_handler(unsigned int ch)
 int obj_free_fields_1a8f8(unsigned int *obj)
 {
     if (obj[0x34 / 4])
-        sub_0001D8F0((void *)obj[0x34 / 4]);
+        bn_mont_ctx_free((void *)obj[0x34 / 4]);
     if (obj[0x38 / 4])
-        sub_0001D8F0((void *)obj[0x38 / 4]);
+        bn_mont_ctx_free((void *)obj[0x38 / 4]);
     if (obj[0x3C / 4])
-        sub_0001D8F0((void *)obj[0x3C / 4]);
+        bn_mont_ctx_free((void *)obj[0x3C / 4]);
     return 1;
 }

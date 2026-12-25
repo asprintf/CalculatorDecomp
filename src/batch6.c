@@ -20,14 +20,14 @@ extern unsigned int pmu_wait_c00_68f4(void);
 extern unsigned int pmu_wait_3000_6924(void);
 extern void pmu_setup_8_c00(void);
 extern void pmu_setup_8_3000(void);
-extern void *sub_00007FCC(void);
-extern unsigned int sub_00012E24(void);
+extern void *drv7_get_handle(void);
+extern unsigned int cx2_mmu_remap_cached(void);
 extern void sub_00000384(unsigned int a, unsigned int b, unsigned int c);
-extern void sub_00011344(unsigned int addr, unsigned int val);
-extern void *sub_0001A274(void);
-extern void *sub_0001A5BC(void *dst, const void *src);
-extern void sub_0001A208(void *p);
-extern void sub_0001D8F0(void *p);
+extern void mmu_set_l1_section(unsigned int addr, unsigned int val);
+extern void *bn_new(void);
+extern void *bn_copy(void *dst, const void *src);
+extern void bn_free(void *p);
+extern void bn_mont_ctx_free(void *p);
 
 struct UartIrqCtx {
     volatile unsigned int * volatile regs;
@@ -191,7 +191,7 @@ int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c, unsigned
 int drv_7fcc_cmd_3ee(void)
 {
     struct DrvReq req;
-    void *h = sub_00007FCC();
+    void *h = drv7_get_handle();
     if (!h)
         return -6;
     req.cmd = 0x3EEu;
@@ -229,14 +229,14 @@ void mmu_remap_12ddc(unsigned int val)
     unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     unsigned int addr = *(unsigned int *)((unsigned char *)base + 0x38);
     if (is_model_cx2())
-        sub_00011344((addr >> 20) << 20, val);
+        mmu_set_l1_section((addr >> 20) << 20, val);
 }
 
 /* 0x0000D4D8: update region 8 mapping under IRQ lock. */
 void boot_d4d8(unsigned int arg)
 {
     unsigned int old = rtos_control_interrupts(~0u);
-    unsigned int prev = sub_00012E24();
+    unsigned int prev = cx2_mmu_remap_cached();
     sub_00000384(8u, arg, 0u);
     mmu_remap_12ddc(prev);
     rtos_control_interrupts(old);
@@ -348,11 +348,11 @@ void *obj_dup_1a630(const void *src)
     void *res = 0;
     if (!src)
         return 0;
-    dst = sub_0001A274();
+    dst = bn_new();
     if (dst) {
-        res = sub_0001A5BC(dst, src);
+        res = bn_copy(dst, src);
         if (!res)
-            sub_0001A208(dst);
+            bn_free(dst);
     }
     return res;
 }

@@ -7,25 +7,25 @@
 
 extern const unsigned int g_table_3a40[6];
 extern void sdram_total_size(void);
-extern void sub_00002B5C(void);
+extern void isrmgr_deinit(void);
 extern void Sem_Delete(void *p);
 extern void Sem_Release(void *p);
 extern void Sem_Obtain(void *p, int val);
-extern void sub_000089BC(void);
+extern void uart_tx_write_buf(void);
 extern void RingBuf_Pop(void *p);
 extern unsigned int timer2_read_inv16(void);
 extern void delay_ms(unsigned int ms);
 extern int wdog_disable(void);
-extern void sub_0000D438(void);
+extern void boot_wait_on_key_reset(void);
 extern void read_u16_d958(void);
 extern void boot_d4d8(void);
-extern int sub_0000FD64(void);
-extern void sub_00013B50(int a, int b, int c, int d);
+extern int boot_get_version_u32(void);
+extern void vsprintf_ext(int a, int b, int c, int d);
 extern void Timer_Insert(void);
-extern void sub_00009814(int code);
+extern void fatal_error_handler(int code);
 extern void sub_000121CC(unsigned int tag, unsigned int arg);
 extern void sub_00012248(unsigned int tag, unsigned int arg);
-extern void sub_0000291C(int pin, int val);
+extern void drv18_cmd_3ee(int pin, int val);
 extern void drv15_set_u32_3ea(int code);
 extern int stub_zero_df6c(void);
 extern int is_model_cx2(void);
@@ -34,17 +34,17 @@ extern int is_model_101(void);
 extern void call_8264_flag(void *arg);
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 extern unsigned int __aeabi_uidivmod(unsigned int n, unsigned int d);
-extern void sub_0000166C(int *a, int *b, unsigned char *c);
+extern void drv17_get_info_3e8(int *a, int *b, unsigned char *c);
 extern int thunk_8250(unsigned char code);
 extern int stub_zero_de80(int id);
 extern unsigned int call_8138_flag(void);
 extern void call_8194_flag(unsigned char *out);
-extern void sub_00008708(const char *fmt, ...);
-extern void sub_0000D9A0(int a, const char *s);
-extern void sub_0000DCCC(void);
-extern void sub_00013A30(void);
+extern void console_printf(const char *fmt, ...);
+extern void boot_xmodem_update_or_reboot(int a, const char *s);
+extern void boot_maybe_start_wdog(void);
+extern void pool_free_by_range(void);
 extern void Dyn_Deallocate(void *p);
-extern void sub_00019EE8(void *p);
+extern void bn_num_bits_word(void *p);
 extern unsigned int g_var_8360;
 extern const char g_build_date_str[];
 extern const char g_boot_mfg_msg[];
@@ -53,14 +53,14 @@ extern const char g_boot_pct_msg[];
 extern const char g_boot_100_msg[];
 extern const char g_boot_f3a0_msg[];
 extern unsigned int g_var_ec00;
-extern int sub_0000DEDC(void);
+extern int boot_seed_rand_chip_id(void);
 extern void misc_cache_chip_id(void);
 extern unsigned int g_misc_id;
 extern void sub_00007018(void);
 extern void sub_00007020(void);
 extern void sub_00007028(void);
 extern unsigned int g_var_a70c;
-extern void sub_00002A48(int pin, int val);
+extern void drv18_cmd_3ea(int pin, int val);
 extern unsigned char g_var_ec1c;
 extern void drv15_set_u32_401(int v);
 extern unsigned int nand_geom_page_size(void);
@@ -68,7 +68,7 @@ extern unsigned int nand_geom_block_size(void);
 extern unsigned int g_nand_map[];
 extern unsigned int g_nand_stats[];
 extern unsigned int nand_stats_get(int idx);
-extern void sub_00005994(int a, int b);
+extern void nand_skip_bad_blocks_stat(int a, int b);
 extern void nand_stats_accum_59f4(int b);
 extern void get_var_cc5c_addr(void);
 extern void sub_000098B4_2(void);
@@ -76,7 +76,7 @@ extern void sub_000099FC_2(void);
 extern void sub_00009AD0_2(void);
 
 /* 0x00001B1C */
-void thunk_2b5c(void) { sub_00002B5C(); }
+void thunk_2b5c(void) { isrmgr_deinit(); }
 
 /* 0x00003A40 */
 unsigned int get_table_3a40(unsigned int idx)
@@ -132,7 +132,7 @@ void nand_stats_update_13(void)
 void nand_stats_flush(int a, int b)
 {
     nand_stats_add_scaled(a, b);
-    sub_00005994(a, b);
+    nand_skip_bad_blocks_stat(a, b);
     nand_stats_accum_59f4(b);
 }
 
@@ -151,7 +151,7 @@ void thunk_add8_98b4(unsigned char *p) { Sem_Release(p + 8); }
 void thunk_add8_99fc_neg1(unsigned char *p) { Sem_Obtain(p + 8, -1); }
 
 /* 0x000087EC */
-void thunk_89bc(void) { sub_000089BC(); }
+void thunk_89bc(void) { uart_tx_write_buf(); }
 
 /* 0x00008834 */
 void thunk_add68_7e7c(unsigned char *p) { RingBuf_Pop(p + 0x44); }
@@ -189,17 +189,17 @@ void boot_d990(void)
 void boot_mfg_install_msg(void)
 {
     wdog_disable();
-    sub_00008708(g_boot_mfg_msg);
-    sub_0000D9A0(0, g_boot_mfg_arg);
+    console_printf(g_boot_mfg_msg);
+    boot_xmodem_update_or_reboot(0, g_boot_mfg_arg);
 }
 
 /* 0x0000DD1C */
 void boot_print_pct_dd1c(int pct)
 {
-    sub_00008708(g_boot_pct_msg, pct);
+    console_printf(g_boot_pct_msg, pct);
     if (pct == 100)
-        sub_00008708(g_boot_100_msg);
-    sub_0000DCCC();
+        console_printf(g_boot_100_msg);
+    boot_maybe_start_wdog();
 }
 
 /* 0x0000DED8 */
@@ -245,12 +245,12 @@ void wait_pmu_flag_7180(void)
 }
 
 /* 0x0000F39C */
-void thunk_d438(void) { sub_0000D438(); }
+void thunk_d438(void) { boot_wait_on_key_reset(); }
 
 /* 0x0000F3A0 */
 void boot_f3a0(unsigned int a, unsigned int b)
 {
-    sub_00008708(g_boot_f3a0_msg, a);
+    console_printf(g_boot_f3a0_msg, a);
     nop_d364(b);
     thunk_d438();
 }
@@ -294,7 +294,7 @@ unsigned char call_166c_u8(void)
 {
     int a, b;
     unsigned char c;
-    sub_0000166C(&a, &b, &c);
+    drv17_get_info_3e8(&a, &b, &c);
     return c;
 }
 
@@ -323,7 +323,7 @@ const char *get_build_date_str(void)
 }
 
 /* 0x0000FDCC */
-void thunk_fd64(void) { sub_0000FD64(); }
+void thunk_fd64(void) { boot_get_version_u32(); }
 
 /* 0x0000FDD0 */
 extern int call_fd64_if_5(void);
@@ -344,13 +344,13 @@ unsigned int div_ceil_64k(unsigned int n) { return div_ceil_u32(n, 0x10000u); }
 unsigned int div_ceil_4k(unsigned int n) { return div_ceil_u32(n, 0x1000u); }
 
 /* 0x000113A8 */
-void panic_code_16(void) { sub_00009814(16); }
+void panic_code_16(void) { fatal_error_handler(16); }
 
 /* 0x000113B0 */
 void init_ec00_once(void)
 {
     if (!g_var_ec00)
-        g_var_ec00 = (unsigned int)sub_0000DEDC();
+        g_var_ec00 = (unsigned int)boot_seed_rand_chip_id();
 }
 
 /* 0x00011708 */
@@ -404,22 +404,22 @@ void nop_12e7c(void) {}
 void call_7780_10(void) { drv15_set_u32_3ea(10); }
 
 /* 0x00012EFC */
-void gpio_pin28_clr(void) { sub_0000291C(28, 0); }
+void gpio_pin28_clr(void) { drv18_cmd_3ee(28, 0); }
 
 /* 0x00012F08 */
-void gpio_pin27_set(void) { sub_0000291C(27, 1); }
+void gpio_pin27_set(void) { drv18_cmd_3ee(27, 1); }
 
 /* 0x00012F14 */
-void gpio_pin27_clr(void) { sub_0000291C(27, 0); }
+void gpio_pin27_clr(void) { drv18_cmd_3ee(27, 0); }
 
 /* 0x00013030 */
-void gpio_pin28_set(void) { sub_0000291C(28, 1); }
+void gpio_pin28_set(void) { drv18_cmd_3ee(28, 1); }
 
 /* 0x0001303C */
 void gpio_pin28_pulse(void)
 {
-    sub_0000291C(28, 0);
-    sub_00002A48(28, 1);
+    drv18_cmd_3ee(28, 0);
+    drv18_cmd_3ea(28, 1);
 }
 
 /* 0x0001305C */
@@ -433,8 +433,8 @@ void gpio_pin28_enable_if_flag(void)
 /* 0x00012EB4 */
 void gpio_pins_28_27_off(void)
 {
-    sub_00002A48(28, 0);
-    sub_00002A48(27, 0);
+    drv18_cmd_3ea(28, 0);
+    drv18_cmd_3ea(27, 0);
 }
 
 /* 0x00012ED4 */
@@ -456,7 +456,7 @@ void gpio_pin28_reset_12(void)
 }
 
 /* 0x00013B48 */
-void thunk_13b50_0(int a, int b, int c) { sub_00013B50(a, b, c, 0); }
+void thunk_13b50_0(int a, int b, int c) { vsprintf_ext(a, b, c, 0); }
 
 /* 0x000175D0 */
 void thunk_172d4(void) { Timer_Insert(); }

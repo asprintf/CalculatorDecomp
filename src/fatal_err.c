@@ -5,31 +5,31 @@ extern unsigned int g_nu_caa8[];
 extern unsigned int g_nu_f70c;
 
 /* 0x000097A4: set fatal-error callback slot 0 (g_nu_caa8[0]). */
-void sub_000097A4(unsigned int val)
+void fatal_set_hook0(unsigned int val)
 {
     g_nu_caa8[0] = val;
 }
 
 /* 0x000097C0: set fatal-error callback slot 1 (g_nu_caa8[1]). */
-void sub_000097C0(unsigned int val)
+void fatal_set_hook1(unsigned int val)
 {
     g_nu_caa8[1] = val;
 }
 
 /* 0x000097DC: set fatal-error mode slot 2 (g_nu_caa8[2]). */
-void sub_000097DC(unsigned int val)
+void fatal_set_mode(unsigned int val)
 {
     g_nu_caa8[2] = val;
 }
 
 /* 0x000097F8: get fatal-error mode slot 2 (g_nu_caa8[2]). */
-unsigned int sub_000097F8(void)
+unsigned int fatal_get_mode(void)
 {
     return g_nu_caa8[2];
 }
 
 /* 0x00009814: record fatal error code, invoke hooks, spin or trigger reset. */
-void sub_00009814(int code)
+void fatal_error_handler(int code)
 {
     g_nu_f70c = (unsigned int)code;
     if ((int)g_nu_caa8[2] != 1 && code > 8)

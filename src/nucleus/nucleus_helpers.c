@@ -805,7 +805,7 @@ extern int Dyn_Allocate_Aligned(unsigned int *pool, unsigned int *out, unsigned 
 extern void Timer_Init(void);
 extern int Kern_App_Init(unsigned int arg);
 extern void Timer_Process_Expired(void);
-extern void sub_00009814(int code);
+extern void fatal_error_handler(int code);
 
 extern unsigned int g_nu_f77c;
 extern unsigned int g_nu_f784;
@@ -839,7 +839,7 @@ void Lisr_Dispatch(unsigned int irq)
     }
     g_nu_f784 = irq;
     if (irq != 0u)
-        sub_00009814(4);
+        fatal_error_handler(4);
 }
 
 /* 0x0000AEB0: clean up current thread callback and suspend with status 11. */
@@ -905,10 +905,10 @@ void Timer_Hisr_Entry(void)
     g_nu_fd54 = 0u;
 }
 
-extern unsigned int sub_000097A4(unsigned int val);
-extern unsigned int sub_000097DC(unsigned int val);
-extern void sub_0000977C(void);
-extern void sub_00009814(int code);
+extern unsigned int fatal_set_hook0(unsigned int val);
+extern unsigned int fatal_set_mode(unsigned int val);
+extern void boot_stage1_init(void);
+extern void fatal_error_handler(int code);
 extern int Task_Create(void *tcb, const char *name, void (*entry)(void),
                         unsigned int argc, void *argv, void *stack,
                         unsigned int stack_size, unsigned int prio,
@@ -928,12 +928,12 @@ int Kern_App_Init(unsigned int arg)
 
     *(unsigned int *)(base + 0x20ACu) = arg;
     *(unsigned int *)(base + 0u) = rtos_get_clock();
-    sub_000097A4(0x00009684u);
-    sub_000097DC(1u);
-    r = Task_Create(base + 4u, "Main", sub_0000977C, 0u, 0,
+    fatal_set_hook0(0x00009684u);
+    fatal_set_mode(1u);
+    r = Task_Create(base + 4u, "Main", boot_stage1_init, 0u, 0,
                      base + 0xACu, 0x2000u, 20u, 5u, 10u, 12u);
     if (r != 0)
-        sub_00009814(r);
+        fatal_error_handler(r);
     return r;
 }
 
@@ -1597,7 +1597,7 @@ extern unsigned int g_nu_fd60;
 extern unsigned int g_nu_fd64;
 extern unsigned int g_nu_fd6c;
 extern void Timer_Hisr_Entry(void);
-extern void sub_00009814(int code);
+extern void fatal_error_handler(int code);
 
 void Timer_Init(void)
 {
@@ -1614,7 +1614,7 @@ void Timer_Init(void)
     g_nu_fce4 = 0u;
     g_nu_fcf0[3] = 0u;
     if (Hisr_Create((unsigned char *)g_nu_fcf0, "SYSTEM H", (unsigned int)Timer_Hisr_Entry, g_nu_fd5c, g_nu_fd60, g_nu_fd6c) != 0)
-        sub_00009814(1);
+        fatal_error_handler(1);
 }
 
 /* 0x0000A360: allocate memory from Nucleus dynamic pool (DMCE_Allocate_Memory). */

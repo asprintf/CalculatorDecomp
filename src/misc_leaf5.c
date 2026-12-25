@@ -17,18 +17,18 @@ extern unsigned int div_ceil_4k(unsigned int n);
 extern unsigned int nand_geom_page_size(void);
 extern void keypad_wait_ready(void);
 extern unsigned char keypad_total_pressed(void);
-extern void sub_00004A6C(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e);
+extern void spi_nand_read_page_bytes(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e);
 extern unsigned int Dyn_Allocate(unsigned int a, unsigned int *out, unsigned int n, unsigned int z);
 extern void Lisr_Register(unsigned int bit, unsigned int flag, unsigned int *out);
-extern int sub_0000F43C(unsigned char *out, unsigned int flag);
-extern int sub_00010178(const void *a, const void *b, unsigned int tag);
-extern int sub_00010250(int r, unsigned int *out);
-extern int sub_000134BC(void);
+extern int serial_rx_read_byte_timeout(unsigned char *out, unsigned int flag);
+extern int tlv_find_tag(const void *a, const void *b, unsigned int tag);
+extern int tlv_read_uint(int r, unsigned int *out);
+extern int nand_find_erased_page(void);
 extern void sub_00016864(unsigned char ch);
 extern void *Ncs_Create_Ssl_Sem(unsigned int kind);
 extern void sub_0001FC40(void);
 extern void sub_0001FC68(void);
-extern void sub_000124D0(void);
+extern void drv8_init_info_3e8(void);
 extern int sub_0001A848(void *p, int val);
 extern int sub_0001A834(void *p);
 
@@ -50,7 +50,7 @@ void nand_call_4a6c_page_off(unsigned int a, unsigned int b, unsigned short c, u
 {
     unsigned int pg = nand_geom_page_size();
     unsigned short c2 = (unsigned short)(c + pg);
-    sub_00004A6C(a, b, c2, d, e);
+    spi_nand_read_page_bytes(a, b, c2, d, e);
 }
 
 /* 0x00005CF4: drv24 ioctl 0x3ED with arg0/arg3. */
@@ -102,7 +102,7 @@ unsigned int poll_f43c_5120(void)
     unsigned short i = 0;
 
     while (i < 5120u) {
-        if (sub_0000F43C(&b, 0) == 0)
+        if (serial_rx_read_byte_timeout(&b, 0) == 0)
             break;
         i++;
     }
@@ -112,12 +112,12 @@ unsigned int poll_f43c_5120(void)
 /* 0x00010300: match ASN.1 tag 0x80A0 and decode into obj+0x44. */
 int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj)
 {
-    int r = sub_00010178(a, b, 0x80A0u);
+    int r = tlv_find_tag(a, b, 0x80A0u);
     if (!r) {
         *(unsigned int *)(obj + 0x44) = 0xFFFFFFFFu;
         return 1;
     }
-    return sub_00010250(r, (unsigned int *)(obj + 0x44)) != 0;
+    return tlv_read_uint(r, (unsigned int *)(obj + 0x44)) != 0;
 }
 
 /* 0x00010F1C: convert ASCII hex char to nibble (0..15), returning 0 if invalid. */
@@ -160,7 +160,7 @@ int drv8_cmd_3ee(unsigned int a, unsigned int b, unsigned int c)
 unsigned int drv_span_units(unsigned int addr)
 {
     unsigned int base, end;
-    sub_000124D0();
+    drv8_init_info_3e8();
     base = drv_align_down_12540(addr);
     end = drv_align_down_12564(base + drv_get_total_size());
     return (end - base) / drv_get_shift_size();
@@ -169,7 +169,7 @@ unsigned int drv_span_units(unsigned int addr)
 /* 0x00013540: compute offset using 0x134BC or fallback total_size + arg. */
 unsigned int drv_calc_offset_13540(unsigned int arg)
 {
-    int r = sub_000134BC();
+    int r = nand_find_erased_page();
     if (r == -1)
         return (drv_get_total_size() + arg) - drv_get_shift_size();
     return (unsigned int)r - drv_get_shift_size();

@@ -7,7 +7,7 @@ extern unsigned int volatile g_var_a70c[];
 extern unsigned int volatile g_arr_9420[];
 
 extern void Drv_Broadcast_Request(struct DrvReq *req, int flag);
-extern void sub_000124D0(void);
+extern void drv8_init_info_3e8(void);
 extern unsigned int clk_get_3(void);
 extern unsigned int clk_get_2(void);
 extern unsigned int clk_get_1(void);
@@ -480,42 +480,42 @@ unsigned int drv8_get_u32_3f6(void)
 /* 0x00012540 */
 unsigned int drv_align_down_12540(unsigned int addr)
 {
-    sub_000124D0();
+    drv8_init_info_3e8();
     return addr & (~0u << g_drv_info_8364.shift);
 }
 
 /* 0x00012564 */
 unsigned int drv_align_down_12564(unsigned int addr)
 {
-    sub_000124D0();
+    drv8_init_info_3e8();
     return addr & -(g_drv_info_8364.mult << g_drv_info_8364.shift);
 }
 
 /* 0x000125C0 */
 unsigned int drv_get_info_28(void)
 {
-    sub_000124D0();
+    drv8_init_info_3e8();
     return g_drv_info_8364.field_28;
 }
 
 /* 0x000125D8 */
 unsigned int drv_get_info_18(void)
 {
-    sub_000124D0();
+    drv8_init_info_3e8();
     return g_drv_info_8364.count;
 }
 
 /* 0x000125F0 */
 unsigned int drv_get_info_14(void)
 {
-    sub_000124D0();
+    drv8_init_info_3e8();
     return g_drv_info_8364.mult;
 }
 
 /* 0x00012638 */
 unsigned int drv_get_shift_size(void)
 {
-    sub_000124D0();
+    drv8_init_info_3e8();
     return 1u << g_drv_info_8364.shift;
 }
 
@@ -641,7 +641,7 @@ extern unsigned int g_var_8390;
 extern unsigned int irq_table_get_handler(unsigned int irq, unsigned int is_fiq);
 
 /* 0x0001317C: initialize SP805 watchdog timer (0x90060000) and IRQ handlers. */
-int sub_0001317C(unsigned char flag)
+int wdog_sp805_init(unsigned char flag)
 {
     volatile unsigned int *wdog = (volatile unsigned int *)0x90060000u;
 

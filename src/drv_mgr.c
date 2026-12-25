@@ -136,12 +136,12 @@ void pmu_setup_8_3000(void)
 }
 
 extern int stub_zero_df6c(void);
-extern int sub_0000FD64(void);
+extern int boot_get_version_u32(void);
 
 /* 0x0000FDD0 */
 int call_fd64_if_5(void)
 {
     if (stub_zero_df6c() == 5)
-        return sub_0000FD64();
+        return boot_get_version_u32();
     return 0;
 }

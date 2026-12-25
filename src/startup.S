@@ -612,7 +612,7 @@ undef_entry:
     str     r0, [r1]
     msr     cpsr_fc, r2
     mov     r0, #9
-    b       sub_00009814
+    b       fatal_error_handler
 
 /* 0x0000BF4C: SWI handler. */
 swi_entry:
@@ -630,7 +630,7 @@ swi_entry:
     str     r0, [r1]
     msr     cpsr_fc, r2
     mov     r0, #10
-    b       sub_00009814
+    b       fatal_error_handler
 
 /* 0x0000BF88: Prefetch Abort handler. */
 pabt_entry:
@@ -648,7 +648,7 @@ pabt_entry:
     str     r0, [r1]
     msr     cpsr_fc, r2
     mov     r0, #11
-    b       sub_00009814
+    b       fatal_error_handler
 
 /* 0x0000BFC4: Data Abort handler (handles probe hook at 0x17FFFxxx). */
 dabt_entry:
@@ -701,7 +701,7 @@ dabt_entry:
 2:  ldmia   sp!, {r0-r3}
     stmdb   sp!, {r0-r12, lr}
     mov     r0, #13
-    b       sub_00009814
+    b       fatal_error_handler
     ldmia   sp!, {r0-r3}
     sub     lr, lr, #4
     push1   14  /* lr */
@@ -723,7 +723,7 @@ reserved_entry:
     str     r0, [r1]
     msr     cpsr_fc, r2
     mov     r0, #12
-    b       sub_00009814
+    b       fatal_error_handler
 
 .L_exc_pc:           .word 0xA402CAB4
 .L_exc_caller:       .word 0xA402CAB8

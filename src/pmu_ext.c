@@ -10,12 +10,12 @@ extern int sram_veneer_1fc48(unsigned int cfg, unsigned int code);
 extern int sram_veneer_1fc50(int a, int b);
 extern int sram_veneer_1fc58(void);
 extern int sram_veneer_1fc60(void);
-extern unsigned int sub_000065B4(unsigned int ctx, int up);
-extern void sub_00006750(unsigned int ctx);
-extern void sub_00006630(unsigned int ctx, int idx);
+extern unsigned int pmu_step_clk_div(unsigned int ctx, int up);
+extern void pmu_step_freq_down(unsigned int ctx);
+extern void pmu_transition_band(unsigned int ctx, int idx);
 extern void *drv_get_handle_15(void);
 extern int drv_ioctl(void *h, void *req);
-extern unsigned int sub_00006124(unsigned int cfg);
+extern unsigned int pmu_encode_clk_freq_code(unsigned int cfg);
 
 /* 0x00005F10: check if peripheral bit described by map[idx] is disabled (1=disabled/none). */
 int pmu_is_periph_disabled(const unsigned char *map, int idx)
@@ -204,7 +204,7 @@ extern void pmu_setup_8_c00(void);
 extern void pmu_setup_8_3000(void);
 
 /* 0x00006124: map clock frequency to a 2-bit code in bits 8-9 of cfg. */
-unsigned int sub_00006124(unsigned int cfg)
+unsigned int pmu_encode_clk_freq_code(unsigned int cfg)
 {
     unsigned int v = clock_calc_5e24(cfg);
     unsigned int code;
@@ -226,7 +226,7 @@ unsigned int sub_00006124(unsigned int cfg)
 
 /* 0x000063C4: write masked freq halfword to block+60 and PMU+0x04, then
  * clear PMU+0x08 bit 3 (mode 6) or bit 5 (mode 7) under IRQ lock. */
-void sub_000063C4(unsigned int base, int a2)
+void pmu_clear_wakeup_mask_bit(unsigned int base, int a2)
 {
     unsigned int b = *(const unsigned char *)(base + a2 + 29);
     unsigned int w = *(const unsigned short *)(base + 62);
@@ -241,7 +241,7 @@ void sub_000063C4(unsigned int base, int a2)
 }
 
 /* 0x00006584: store PLL index at block+84 and apply PLL via SRAM hook. */
-int sub_00006584(unsigned int ctx, int idx)
+int pmu_select_pll_idx(unsigned int ctx, int idx)
 {
     unsigned int cfg = pmu_pack_pll_cfg(idx);
     unsigned int code = pmu_pll_idx_to_code(idx);
@@ -251,7 +251,7 @@ int sub_00006584(unsigned int ctx, int idx)
 }
 
 /* 0x00005E54: query derived clock frequency by selector (1..4). */
-unsigned int sub_00005E54(unsigned int sel)
+unsigned int pmu_get_clock_freq(unsigned int sel)
 {
     unsigned int clk30 = g_pmu.clk_trig;
     unsigned int ctrl20 = g_pmu.ctrl;
@@ -279,7 +279,7 @@ unsigned int sub_00005E54(unsigned int sel)
 }
 
 /* 0x00006454: enable wakeup mask bit in base+60 and PMU+0x04, flag PMU+0x814, lock-orr PMU+0x08. */
-void sub_00006454(unsigned int base, int idx)
+void pmu_enable_wakeup_mask_bit(unsigned int base, int idx)
 {
     unsigned int bit = *(const unsigned char *)(base + idx + 29);
     unsigned int v = (*(unsigned int *)(base + 60) | (1u << bit)) & 0xFFFF0000u;
@@ -298,7 +298,7 @@ void sub_00006454(unsigned int base, int idx)
 }
 
 /* 0x000065B4: step PMU frequency divider up or down and apply via SRAM hook if active. */
-unsigned int sub_000065B4(unsigned int ctx, int up)
+unsigned int pmu_step_clk_div(unsigned int ctx, int up)
 {
     unsigned int cur = g_pmu.clk_trig;
     int saved_mode = (cur == 0x04030003u);
@@ -309,7 +309,7 @@ unsigned int sub_000065B4(unsigned int ctx, int up)
         cur = *(const unsigned int *)(ctx + 80);
     div = cur >> 24;
     div = up ? pmu_inc_clamp_32(div) : pmu_dec_floor_3(div);
-    next = sub_00006124((cur & 0x00FFFFFFu) | (div << 24));
+    next = pmu_encode_clk_freq_code((cur & 0x00FFFFFFu) | (div << 24));
     if (saved_mode) {
         *(unsigned int *)(ctx + 80) = next;
     } else {
@@ -319,7 +319,7 @@ unsigned int sub_000065B4(unsigned int ctx, int up)
 }
 
 /* 0x00006750: step PMU frequency down through g_pmu_freq_tbl to 0x04030003. */
-void sub_00006750(unsigned int ctx)
+void pmu_step_freq_down(unsigned int ctx)
 {
     unsigned int cur = g_pmu.clk_trig;
     int band = pmu_find_freq_band(clock_calc_5e24(cur));
@@ -336,7 +336,7 @@ void sub_00006750(unsigned int ctx)
 }
 
 /* 0x000067E8: step PMU frequency up through g_pmu_freq_tbl to saved ctx+80. */
-void sub_000067E8(unsigned int ctx)
+void pmu_step_freq_up(unsigned int ctx)
 {
     unsigned int target = *(const unsigned int *)(ctx + 80);
     unsigned int band = (unsigned int)pmu_find_freq_band(clock_calc_5e24(target));
@@ -361,7 +361,7 @@ unsigned char TI_PMU_wakeupStatus(void)
 }
 
 /* 0x00006630: step PMU band toward ctx+85 target, or select PLL idx if >= 6. */
-void sub_00006630(unsigned int ctx, int idx)
+void pmu_transition_band(unsigned int ctx, int idx)
 {
     unsigned char cur = *(const unsigned char *)(ctx + 84);
     unsigned char target;
@@ -372,14 +372,14 @@ void sub_00006630(unsigned int ctx, int idx)
             unsigned int prev = 0u;
             unsigned int next;
             do {
-                next = sub_000065B4(ctx, 1);
+                next = pmu_step_clk_div(ctx, 1);
                 if (next == prev)
                     break;
                 prev = next;
             } while (1);
             *(unsigned char *)(ctx + 84) = 0u;
         } else {
-            sub_00006584(ctx, idx);
+            pmu_select_pll_idx(ctx, idx);
             return;
         }
     }
@@ -387,7 +387,7 @@ void sub_00006630(unsigned int ctx, int idx)
     target = *(const unsigned char *)(ctx + 85);
     up = (cur > target) ? 1 : 0;
     while (*(unsigned char *)(ctx + 84) != *(unsigned char *)(ctx + 85)) {
-        sub_000065B4(ctx, up);
+        pmu_step_clk_div(ctx, up);
         if (up)
             (*(unsigned char *)(ctx + 84))--;
         else
@@ -396,7 +396,7 @@ void sub_00006630(unsigned int ctx, int idx)
 }
 
 /* 0x0000687C: execute PMU sleep/standby transition by mode (9, 10, 11). */
-unsigned int sub_0000687C(unsigned int ctx, unsigned int mode)
+unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode)
 {
     if (mode == 9u) {
         sram_veneer_1fc60();
@@ -404,13 +404,13 @@ unsigned int sub_0000687C(unsigned int ctx, unsigned int mode)
     }
     if (mode == 10u) {
         if (*(const unsigned char *)(ctx + 84) != 6u)
-            sub_00006750(ctx);
+            pmu_step_freq_down(ctx);
         sram_veneer_1fc60();
         return 10u;
     }
     if (mode == 11u) {
         if (*(const unsigned char *)(ctx + 84) != 6u)
-            sub_00006750(ctx);
+            pmu_step_freq_down(ctx);
         sram_veneer_1fc58();
         return 11u;
     }
@@ -418,20 +418,20 @@ unsigned int sub_0000687C(unsigned int ctx, unsigned int mode)
 }
 
 /* 0x000066C4: apply pending PMU frequency/PLL transition from ctx+85, clearing to 14. */
-int sub_000066C4(unsigned int ctx)
+int pmu_apply_pending_freq(unsigned int ctx)
 {
     unsigned char target = *(const unsigned char *)(ctx + 85);
 
     if (target == 14u)
         return 0;
     if (target <= 5u) {
-        sub_00006630(ctx, target);
+        pmu_transition_band(ctx, target);
     } else if (target == 6u) {
-        sub_00006584(ctx, 6);
+        pmu_select_pll_idx(ctx, 6);
     } else if (target == 7u) {
-        sub_000065B4(ctx, 1);
+        pmu_step_clk_div(ctx, 1);
     } else if (target == 8u) {
-        sub_000065B4(ctx, 0);
+        pmu_step_clk_div(ctx, 0);
     }
     *(unsigned char *)(ctx + 85) = 14u;
     return 1;

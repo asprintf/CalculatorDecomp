@@ -52,7 +52,7 @@ def iter_fuzz_cases(seed=20261225):
     pure_u32 = (
         ("popcount_u32", 0x0000E24C, 4000),
         ("bit_length_u32", 0x0000EC6C, 4000),
-        ("sub_00019EE8", 0x00019EE8, 4000),
+        ("bn_num_bits_word", 0x00019EE8, 4000),
         ("crc32_finish", 0x0000F890, 2000),
         ("is_valid_slot_32", 0x0000174C, 1500),
         ("pmu_inc_clamp_32", 0x00006178, 1500),
@@ -81,12 +81,12 @@ def iter_fuzz_cases(seed=20261225):
                 x = r.randint(0, 500_000_000)
             yield (name, ROM_BASE + off, (x,), {}, (), True)
 
-    # sub_00006124 (PLL cfg decode)
+    # pmu_encode_clk_freq_code (PLL cfg decode)
     for _ in range(1500):
         cfg = _u32(r)
         if r.random() < 0.5:
             cfg = (r.randint(0, 15) << 24) | (r.randint(0, 3) << 16) | (r.randint(0, 1))
-        yield ("sub_00006124", ROM_BASE + 0x00006124, (cfg,), {}, (), True)
+        yield ("pmu_encode_clk_freq_code", ROM_BASE + 0x00006124, (cfg,), {}, (), True)
 
     # clock_calc_5e24
     for _ in range(1500):
@@ -217,7 +217,7 @@ def iter_fuzz_cases(seed=20261225):
         src = _rand_bytes(r, 32)
         mem = {B: b"\xAA" * 32, B2: src}
         yield ("copy_if_len_eq", ROM_BASE + 0x0001B774, (B, dl, B2, sl), mem, ((B, 32),), True)
-        yield ("sub_0001B8B0", ROM_BASE + 0x0001B8B0, (B, dl, B2, sl, _u32(r)), mem, ((B, 32), (0xA402FE44, 4)), True)
+        yield ("rsa_pad_none_right_align", ROM_BASE + 0x0001B8B0, (B, dl, B2, sl, _u32(r)), mem, ((B, 32), (0xA402FE44, 4)), True)
 
     # --- ASN.1 / bignum / stream / double helpers ---
     for _ in range(2000):
@@ -229,14 +229,14 @@ def iter_fuzz_cases(seed=20261225):
         b0 = r.getrandbits(8) if r.random() < 0.5 else 0
         b1 = r.getrandbits(8) if r.random() < 0.5 else 0
         mem = {B: struct.pack("<I", B + 0x20), B + 0x20: bytes((b0, b1, 0xAA, 0xBB))}
-        yield ("sub_00019088", ROM_BASE + 0x00019088, (B, n), mem, ((B, 4),), True)
+        yield ("asn1_check_eoc", ROM_BASE + 0x00019088, (B, n), mem, ((B, 4),), True)
 
     for _ in range(2000):
         nwords = r.randint(0, 6)
         words = struct.pack(f"<{max(1, nwords)}I", *([_u32(r) for _ in range(max(1, nwords))]))
         mem = {B: struct.pack("<2I", B + 0x20, nwords), B + 0x20: words}
         yield ("bn_bitlen_19f3c", ROM_BASE + 0x00019F3C, (B,), mem, (), True)
-        yield ("sub_00019F68", ROM_BASE + 0x00019F68, (B,), mem, (), True)
+        yield ("bn_get_word_signed", ROM_BASE + 0x00019F68, (B,), mem, (), True)
         if nwords > 0:
             bit = r.randint(-2, nwords * 32 + 2)
             yield ("asn1_get_bit_1a128", ROM_BASE + 0x0001A128, (B, bit), mem, (), True)
@@ -256,7 +256,7 @@ def iter_fuzz_cases(seed=20261225):
             struct.pack("<d", float("nan")),
             _rand_bytes(r, 8),
         ))
-        yield ("sub_00015BD4", ROM_BASE + 0x00015BD4, (B, B + 0x60),
+        yield ("va_arg_double_abs", ROM_BASE + 0x00015BD4, (B, B + 0x60),
                {B: struct.pack("<I", cur), aligned: raw}, ((B, 4), (B + 0x60, 8)), True)
 
     for _ in range(1500):
@@ -265,19 +265,19 @@ def iter_fuzz_cases(seed=20261225):
         ov = r.randint(0, 2)
         hist = struct.pack("<12I", *[_u32(r) for _ in range(12)])
         mem = {B: struct.pack("<I", val), B + 0x288: struct.pack("<I", cnt) + hist + struct.pack("<I", ov)}
-        yield ("sub_0001C74C", ROM_BASE + 0x0001C74C, (B,), mem, ((B, 4), (B + 0x2BC, 4)), True)
+        yield ("ncs_bn_ctx_get", ROM_BASE + 0x0001C74C, (B,), mem, ((B, 4), (B + 0x2BC, 4)), True)
         if cnt > 0:
-            yield ("sub_0001C798", ROM_BASE + 0x0001C798, (B,), mem, ((B, 4), (B + 0x288, 4), (B + 0x2BC, 4)), False)
+            yield ("ncs_bn_ctx_end", ROM_BASE + 0x0001C798, (B,), mem, ((B, 4), (B + 0x288, 4), (B + 0x2BC, 4)), False)
         yield ("ncs_stream_push", ROM_BASE + 0x0001C728, (B,), mem, ((B + 0x288, 52),), False)
 
     # --- Batch 8 & 9 pure/struct/driver/list helpers ---
     for _ in range(1000):
-        yield ("sub_000011AC", ROM_BASE + 0x000011AC, (B,), {0xCC000060: _rand_bytes(r, 32)}, ((B, 32),), False)
-        yield ("sub_000017C8", ROM_BASE + 0x000017C8, (B,), {0xA4029420: _rand_bytes(r, 20), B: b"\xAA" * 0x160}, ((B, 0x160),), False)
+        yield ("sha256_hw_read_digest", ROM_BASE + 0x000011AC, (B,), {0xCC000060: _rand_bytes(r, 32)}, ((B, 32),), False)
+        yield ("gpio_restore_row_bytes", ROM_BASE + 0x000017C8, (B,), {0xA4029420: _rand_bytes(r, 20), B: b"\xAA" * 0x160}, ((B, 0x160),), False)
 
     for _ in range(1000):
         div = r.randint(1, 0x10000)
-        yield ("sub_0000888C", ROM_BASE + 0x0000888C, (B,),
+        yield ("uart_set_baud_divisor", ROM_BASE + 0x0000888C, (B,),
                {B: struct.pack("<I", B + 0x100), B + 0x8C: struct.pack("<I", div)}, ((B + 0x124, 8),), True)
 
     for _ in range(1000):
@@ -330,15 +330,15 @@ def iter_fuzz_cases(seed=20261225):
 
     # --- Invalid/boundary slot checks + valid ioctl paths for drv18 ---
     for name, off, two_args in (
-        ("sub_00002708", 0x00002708, False),
-        ("sub_00002830", 0x00002830, False),
-        ("sub_00002880", 0x00002880, False),
-        ("sub_000028CC", 0x000028CC, False),
-        ("sub_0000291C", 0x0000291C, True),
-        ("sub_00002968", 0x00002968, True),
-        ("sub_000029B4", 0x000029B4, True),
-        ("sub_000029FC", 0x000029FC, True),
-        ("sub_00002A48", 0x00002A48, True),
+        ("drv18_cmd_3f5", 0x00002708, False),
+        ("drv18_cmd_3f1", 0x00002830, False),
+        ("drv18_cmd_3f0", 0x00002880, False),
+        ("drv18_cmd_3ef", 0x000028CC, False),
+        ("drv18_cmd_3ee", 0x0000291C, True),
+        ("drv18_cmd_3ed", 0x00002968, True),
+        ("drv18_cmd_3ec", 0x000029B4, True),
+        ("drv18_cmd_3eb", 0x000029FC, True),
+        ("drv18_cmd_3ea", 0x00002A48, True),
     ):
         for _ in range(500):
             slot = r.randint(33, 0xFFFFFFFF)

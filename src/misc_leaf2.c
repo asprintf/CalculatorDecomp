@@ -96,10 +96,10 @@ void delay_ms(unsigned int ms)
 
 extern unsigned int g_fastboot_cache_loaded[];
 extern unsigned int *fastboot_cache_get(void);
-extern unsigned int sub_0000F8B0(const unsigned char *buf, unsigned int len, unsigned int stride);
+extern unsigned int crc32_buf_strided(const unsigned char *buf, unsigned int len, unsigned int stride);
 
 /* 0x0000D67C: validate fastboot header magic/version/CRC once and cache result. */
-unsigned int sub_0000D67C(void)
+unsigned int fastboot_header_valid(void)
 {
     unsigned int *hdr = fastboot_cache_get();
 
@@ -109,7 +109,7 @@ unsigned int sub_0000D67C(void)
             unsigned int seed = hdr[9];
             unsigned int got;
             hdr[10] = 0u;
-            got = sub_0000F8B0((const unsigned char *)hdr, 0x100u, seed);
+            got = crc32_buf_strided((const unsigned char *)hdr, 0x100u, seed);
             *(volatile unsigned int *)0x90030004u = 0u;
             if (got == expect)
                 g_fastboot_cache_loaded[0x108 / 4] = 1u;
@@ -129,7 +129,7 @@ struct NcsStream {
 extern void ncs_stream_push(struct NcsStream *s);
 
 /* 0x0001C798: pop the last pushed stream value back into val, clearing overflow. */
-void sub_0001C798(struct NcsStream *s)
+void ncs_bn_ctx_end(struct NcsStream *s)
 {
     if (s) {
         int nv;
