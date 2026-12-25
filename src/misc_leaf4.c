@@ -1657,15 +1657,15 @@ int sub_0001B660(unsigned char *to, int tlen, const unsigned char *from, int fle
 
     if (num != flen + 1 || from[0] != 2)
         return -1;
-    flen--;
     p = from + 1;
+    flen--;
     for (i = 0; i < flen; i++) {
-        unsigned char b = *p;
-        p++;
-        if (b == 0)
+        if (*p++ == 0)
             break;
     }
-    if (i == flen || i <= 7)
+    if (i == flen)
+        return -1;
+    if (i <= 7)
         return -1;
     r = flen - 1 - i;
     if (r > tlen)

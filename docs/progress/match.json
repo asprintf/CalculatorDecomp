@@ -2125,8 +2125,8 @@
   },
   "0000F3C8": {
    "name": "sum8_checksum",
-   "status": "differs",
-   "score": 0.783
+   "status": "match",
+   "score": 1.0
   },
   "0000F3FC": {
    "name": "call_8184_u8",
@@ -3826,7 +3826,7 @@
   "0001B660": {
    "name": "sub_0001B660",
    "status": "differs",
-   "score": 0.875
+   "score": 0.969
   },
   "0001B6E0": {
    "name": "sub_0001B6E0",

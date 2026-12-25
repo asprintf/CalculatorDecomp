@@ -49,7 +49,7 @@ unsigned char sum8_checksum(const unsigned char *buf, unsigned short len)
     unsigned char sum = 0;
     unsigned int i;
 
-    for (i = 0; i < len; i++)
+    for (i = 0; (unsigned short)i < len; i++)
         sum = (unsigned char)(sum + buf[i]);
     return sum;
 }

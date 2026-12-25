@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 529/938 functions byte-matched (56.4%), 23.0% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 530/938 functions byte-matched (56.5%), 23.1% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">529</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">409</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">530</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">408</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 sub_00013B50, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 sub_00012868, 328 bytes, tested</title></rect>
@@ -544,7 +544,7 @@
 <rect class="f0 sep1" x="544.5" y="245.0" width="9.1" height="11.1"><title>0000EBA8 nand_print_info_eba8, 52 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="503.9" y="256.1" width="8.9" height="10.5"><title>0000F0F0 bit_acc_push_f0f0, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="503.9" y="266.6" width="8.9" height="10.5"><title>0000F244 wait_pmu_flag_7180, 48 bytes, tested</title></rect>
-<rect class="f1 sep1" x="503.9" y="277.1" width="8.9" height="10.5"><title>0000F3C8 sum8_checksum, 48 bytes, tested</title></rect>
+<rect class="f0 sep1" x="503.9" y="277.1" width="8.9" height="10.5"><title>0000F3C8 sum8_checksum, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="503.9" y="287.6" width="8.9" height="8.7"><title>0000E24C popcount_u32, 40 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="512.9" y="256.1" width="9.3" height="8.4"><title>0000EB5C drv_call_12004, 40 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="512.9" y="264.5" width="9.3" height="8.4"><title>0000EC40 sdram_addr_pattern, 40 bytes, tested</title></rect>
