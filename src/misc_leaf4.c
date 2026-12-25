@@ -510,7 +510,7 @@ void call_9e48_if_ready(void *p)
 }
 
 /* 0x000183C8 */
-void nu_nop_183c8(void) {}
+void nu_nop_183c8(void *p) { (void)p; }
 /* 0x000183E4 */
 void nu_nop_183e4(void) {}
 /* 0x000183E8 */
@@ -1759,7 +1759,6 @@ int pkcs1_check_type1(unsigned char *to, int tlen, const unsigned char *from, in
 /* 0x0001B798: PKCS#1 v1.5 type-2 pad (random non-zero bytes via nu_stub_zero_183dc). */
 int pkcs1_add_type2(unsigned char *to, int tlen, const unsigned char *from, int flen)
 {
-    int (*rng_fn)(void *, int) = (int (*)(void *, int))(void *)nu_stub_zero_183dc;
     int pad_len;
     unsigned char *p;
     int i;
@@ -1770,12 +1769,12 @@ int pkcs1_add_type2(unsigned char *to, int tlen, const unsigned char *from, int 
     *p++ = 0;
     *p++ = 2;
     pad_len = tlen - 3 - flen;
-    if (rng_fn(p, pad_len) <= 0)
+    if (nu_stub_zero_183dc(p, pad_len) <= 0)
         return 0;
     for (i = 0; i < pad_len; i++) {
         if (*p == '\0')
             do {
-                if (rng_fn(p, 1) <= 0)
+                if (nu_stub_zero_183dc(p, 1) <= 0)
                     return 0;
             } while (*p == '\0');
         p++;
@@ -1807,10 +1806,6 @@ int pkcs1_add_type1(unsigned char *to, int tlen, const unsigned char *from, int 
 /* 0x0001B908: MGF1 mask generation using digest stubs (18368/18370/18378). */
 int oaep_mgf1(unsigned char *mask, int len, const unsigned char *seed, int seedlen)
 {
-    void (*init_fn)(void *) = (void (*)(void *))(void *)nu_stub_zero_18368;
-    void (*upd_fn)(void *, const void *, unsigned int) =
-        (void (*)(void *, const void *, unsigned int))(void *)nu_stub_zero_18370;
-    void (*fin_fn)(void *, void *) = (void (*)(void *, void *))(void *)nu_stub_zero_18378;
     unsigned char ctx[128];
     unsigned char md[20];
     unsigned char cnt[4];
@@ -1818,18 +1813,18 @@ int oaep_mgf1(unsigned char *mask, int len, const unsigned char *seed, int seedl
     int out = 0;
 
     for (i = 0; out < len; i++) {
-        cnt[0] = (unsigned char)(i >> 24);
-        cnt[1] = (unsigned char)(i >> 16);
-        cnt[2] = (unsigned char)(i >> 8);
-        cnt[3] = (unsigned char)i;
-        init_fn(ctx);
-        upd_fn(ctx, seed, (unsigned int)seedlen);
-        upd_fn(ctx, cnt, 4u);
+        cnt[0] = (unsigned char)((i >> 24) & 255);
+        cnt[1] = (unsigned char)((i >> 16) & 255);
+        cnt[2] = (unsigned char)((i >> 8) & 255);
+        cnt[3] = (unsigned char)(i & 255);
+        nu_stub_zero_18368(ctx);
+        nu_stub_zero_18370(ctx, seed, (unsigned int)seedlen);
+        nu_stub_zero_18370(ctx, cnt, 4u);
         if (out + 20 <= len) {
-            fin_fn(ctx, mask + out);
+            nu_stub_zero_18378(ctx, mask + out);
             out += 20;
         } else {
-            fin_fn(ctx, md);
+            nu_stub_zero_18378(ctx, md);
             memcpy_thunk(mask + out, md, (unsigned int)(len - out));
             out = len;
         }
@@ -3553,7 +3548,7 @@ void *asn1_d2i_int(void *out, const char **pp, unsigned int max)
         *pp = p;
     return res;
 err:
-    ncs_set_5th_arg(13, 128, i, (int)"src/ncs_a_int.c", 0u);
+    ncs_set_5th_arg(13, 128, i, (int)"src/ncs_a_int.c", 0xF4u);
     return 0;
 }
 
@@ -3699,7 +3694,7 @@ unsigned int *bn_bin2bn(const unsigned char *s, int len, unsigned int *ret)
     bn->top = (int)i;
     bn->neg = 0;
     while (n-- > 0u) {
-        l = (l << 8) | *s++;
+        l = (l << 8) | *(s++);
         if (m-- == 0u) {
             bn->d[--i] = l;
             l = 0u;
@@ -3898,8 +3893,8 @@ err:
 
 extern unsigned int asn1_hdr_len_1007c(const unsigned char *p);
 extern void nu_set_fe44_on_9e48(void *p);
-extern int nu_stub_zero_18380(void);
-extern int nu_stub_zero_183dc(void);
+extern int nu_stub_zero_18380(const unsigned char *d, unsigned int n, unsigned char *md);
+extern int nu_stub_zero_183dc(unsigned char *buf, int num);
 extern int bn_rshift(unsigned int *r, const unsigned int *a, int n);
 extern int bn_lshift(unsigned int *r, const unsigned int *a, int n);
 
@@ -4104,11 +4099,12 @@ unsigned int asn1_i2c_int(const unsigned int *obj, unsigned char **pp)
 }
 
 /* 0x0001BBA4: RSA-OAEP encode message into em[0..em_len-1]. */
-int oaep_pad(unsigned char *to, int tlen, const unsigned char *from, int flen)
+int oaep_pad(unsigned char *to, int tlen, const unsigned char *from, int flen,
+             const unsigned char *param, int plen)
 {
     int i, emlen = tlen - 1;
     unsigned char *db, *seed;
-    unsigned char *dbmask = 0, seedmask[20];
+    unsigned char *dbmask, seedmask[20];
 
     if (flen > emlen - 41)
         return 0;
@@ -4119,12 +4115,12 @@ int oaep_pad(unsigned char *to, int tlen, const unsigned char *from, int flen)
     to[0] = 0;
     seed = to + 1;
     db = to + 21;
-    if (nu_stub_zero_18380() == 0)
+    if (nu_stub_zero_18380(param, (unsigned int)plen, db) == 0)
         return 0;
     memset(db + 20, 0, (unsigned int)(emlen - flen - 41));
     db[emlen - flen - 21] = 1;
     memcpy_thunk(db + emlen - flen - 20, from, (unsigned int)flen);
-    if (nu_stub_zero_183dc() <= 0)
+    if (nu_stub_zero_183dc(seed, 20) <= 0)
         return 0;
     oaep_mgf1(dbmask, emlen - 20, seed, 20);
     for (i = 0; i < emlen - 20; i++)
@@ -4504,12 +4500,9 @@ int rsa_verify_pkcs1_digest(int nid, const unsigned char *digest, int digest_len
         int n = rsa_pub_decrypt_vt(sig_len, sig, (unsigned int)buf, (unsigned int *)key, 1u);
         if (n > 0) {
             unsigned char *p = buf;
-            void **(*volatile d4_fn)(int, unsigned char **, int) = (void *)(unsigned int)nu_stub_zero_183d4;
-            int (*volatile f4_fn)(void *) = (void *)(unsigned int)nu_stub_zero_18404;
-            void (*volatile nop_fn)(void *) = (void *)(unsigned int)nu_nop_183c8;
-            seq = d4_fn(0, &p, n);
+            seq = nu_stub_zero_183d4(0, &p, n);
             if (seq) {
-                int alg = f4_fn(*(void **)seq[0]);
+                int alg = nu_stub_zero_18404(*(void **)seq[0]);
                 if (alg == nid || (nid == 10 && alg == 8) || (nid == 1012 && alg == 1013)) {
                     const unsigned int *os = (const unsigned int *)seq[1];
                     if ((int)os[0] == digest_len && memcmp(digest, (const void *)os[2], (unsigned int)digest_len) == 0)
@@ -4517,7 +4510,7 @@ int rsa_verify_pkcs1_digest(int nid, const unsigned char *digest, int digest_len
                     else
                         rc = -5257;
                 }
-                nop_fn(seq);
+                nu_nop_183c8(seq);
             }
         }
     }
@@ -4542,9 +4535,7 @@ int rsa_sign_digest_info(int nid, const void *digest, int digest_len,
         unsigned int os[4];
         unsigned int param[2];
         unsigned int di[2];
-        unsigned int (*volatile fc_fn)(int) = (void *)(unsigned int)nu_stub_zero_183fc;
-        int (*volatile cc_fn)(void *, unsigned char **) = (void *)(unsigned int)nu_stub_zero_183cc;
-        alg_info[0] = fc_fn(nid);
+        alg_info[0] = nu_stub_zero_183fc(nid);
         if (alg_info[0] && *(unsigned int *)(alg_info[0] + 12u) != 0u) {
             int der_len, ksz;
             param[0] = 5u;
@@ -4554,7 +4545,7 @@ int rsa_sign_digest_info(int nid, const void *digest, int digest_len,
             di[1] = (unsigned int)os;
             os[0] = (unsigned int)digest_len;
             os[2] = (unsigned int)digest;
-            der_len = cc_fn(di, 0);
+            der_len = nu_stub_zero_183cc(di, 0);
             ksz = asn1_bitlen_bytes_18e50((unsigned int *)key);
             if (ksz - 10 > der_len) {
                 rc = Dyn_Allocate(
@@ -4562,7 +4553,7 @@ int rsa_sign_digest_info(int nid, const void *digest, int digest_len,
                 if (rc == 0) {
                     unsigned char *p = buf;
                     int n;
-                    cc_fn(di, &p);
+                    nu_stub_zero_183cc(di, &p);
                     n = rsa_priv_encrypt_vt((unsigned int)der_len, (unsigned int)buf, (unsigned int)buf, (unsigned int *)key, 1u);
                     if (n > 0) {
                         *out_buf = buf;
@@ -4629,7 +4620,8 @@ extern unsigned int g_ncs_sem1_fdf0;
 extern void *Ncs_MontCtx_New(void);
 extern int bn_mod_inverse(unsigned int *r, const unsigned int *a, const unsigned int *m, unsigned int *ctx);
 extern int bn_mont_ctx_set(unsigned int *mont, const unsigned int *mod, unsigned int *ctx);
-extern int oaep_unpad(unsigned char *to, int tlen, const unsigned char *from, int flen, int num);
+extern int oaep_unpad(unsigned char *to, int tlen, const unsigned char *from, int flen, int num,
+                      const unsigned char *param, int plen);
 
 /* 0x00018C1C: DER-decode RSA public key (n, e) SEQUENCE. */
 unsigned int *rsa_d2i_pub_key(unsigned int **out_pp, const unsigned char **pp, int max_len)
@@ -4783,7 +4775,7 @@ int rsa_priv_decrypt(int flen, const unsigned char *from, unsigned char *to, uns
         case 1: rc = pkcs1_check_type2(to, ksz, buf, n, ksz); break;
         case 2: rc = pkcs1_check_type2_sslv23(to, ksz, buf, n, ksz); break;
         case 3: rc = rsa_pad_none_right_align(to, ksz, buf, n, (unsigned int)ksz); break;
-        case 4: rc = oaep_unpad(to, ksz, buf, n, ksz); break;
+        case 4: rc = oaep_unpad(to, ksz, buf, n, ksz, 0, 0); break;
         default: break;
         }
     }
@@ -4798,7 +4790,8 @@ done:
 }
 
 /* 0x0001B9D0: RSA-OAEP unpad message from em[0..em_len-1] into out[0..out_len-1]. */
-int oaep_unpad(unsigned char *out, int out_len, const unsigned char *em, int em_len, int num)
+int oaep_unpad(unsigned char *out, int out_len, const unsigned char *em, int em_len, int num,
+               const unsigned char *param, int plen)
 {
     int i, dblen, mlen = -1;
     const unsigned char *maskeddb;
@@ -4823,7 +4816,7 @@ int oaep_unpad(unsigned char *out, int out_len, const unsigned char *em, int em_
     oaep_mgf1(db, dblen, seed, 20);
     for (i = 0; i < dblen; i++)
         db[i] ^= maskeddb[i];
-    if (nu_stub_zero_18380() == 0)
+    if (nu_stub_zero_18380(param, (unsigned int)plen, phash) == 0)
         return -1;
     if (memcmp(db, phash, 20u) != 0 || bad)
         goto decoding_err;
@@ -5283,7 +5276,7 @@ int rsa_pub_encrypt(int in_len, const unsigned char *in, unsigned char *out, uns
             plen = copy_if_len_eq(buf, mod_len, in, in_len);
             break;
         case 4:
-            plen = oaep_pad(buf, mod_len, in, in_len);
+            plen = oaep_pad(buf, mod_len, in, in_len, 0, 0);
             break;
         case 1:
             plen = pkcs1_add_type2(buf, mod_len, in, in_len);

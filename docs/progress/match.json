@@ -3421,7 +3421,7 @@
   "00017EF8": {
    "name": "rsa_verify_pkcs1_digest",
    "status": "differs",
-   "score": 0.492
+   "score": 0.693
   },
   "00018074": {
    "name": "rsa_priv_op_with_key",
@@ -3431,7 +3431,7 @@
   "00018160": {
    "name": "rsa_sign_digest_info",
    "status": "differs",
-   "score": 0.417
+   "score": 0.567
   },
   "00018368": {
    "name": "nu_stub_zero_18368",
@@ -3635,8 +3635,8 @@
   },
   "00019C50": {
    "name": "asn1_d2i_int",
-   "status": "differs",
-   "score": 0.919
+   "status": "match",
+   "score": 1.0
   },
   "00019CE8": {
    "name": "asn1_i2c_int",
@@ -3720,8 +3720,8 @@
   },
   "0001A444": {
    "name": "bn_bin2bn",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.775
   },
   "0001A560": {
    "name": "bn_set_word",
@@ -3806,7 +3806,7 @@
   "0001AEF0": {
    "name": "rsa_priv_decrypt",
    "status": "differs",
-   "score": 0.491
+   "score": 0.553
   },
   "0001B120": {
    "name": "rsa_priv_encrypt",
@@ -3816,7 +3816,7 @@
   "0001B33C": {
    "name": "rsa_pub_encrypt",
    "status": "differs",
-   "score": 0.605
+   "score": 0.62
   },
   "0001B5B8": {
    "name": "pkcs1_check_type2_sslv23",
@@ -3840,8 +3840,8 @@
   },
   "0001B798": {
    "name": "pkcs1_add_type2",
-   "status": "differs",
-   "score": 0.644
+   "status": "match",
+   "score": 1.0
   },
   "0001B844": {
    "name": "pkcs1_add_type1",
@@ -3855,18 +3855,18 @@
   },
   "0001B908": {
    "name": "oaep_mgf1",
-   "status": "differs",
-   "score": 0.442
+   "status": "match",
+   "score": 1.0
   },
   "0001B9D0": {
    "name": "oaep_unpad",
-   "status": "differs",
-   "score": 0.876
+   "status": "match",
+   "score": 1.0
   },
   "0001BBA4": {
    "name": "oaep_pad",
-   "status": "differs",
-   "score": 0.543
+   "status": "match",
+   "score": 1.0
   },
   "0001BD10": {
    "name": "bn_usub",

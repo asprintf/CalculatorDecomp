@@ -81,17 +81,17 @@ void nu_init_17a4c(void)
     g_nu_fdb0 = 0;
 }
 
-int nu_stub_zero_18368(void) { return 0; }
-int nu_stub_zero_18370(void) { return 0; }
-int nu_stub_zero_18378(void) { return 0; }
-int nu_stub_zero_18380(void) { return 0; }
-int nu_stub_zero_183cc(void) { return 0; }
-int nu_stub_zero_183d4(void) { return 0; }
-int nu_stub_zero_183dc(void) { return 0; }
+int nu_stub_zero_18368(void *ctx) { (void)ctx; return 0; }
+int nu_stub_zero_18370(void *ctx, const void *data, unsigned int len) { (void)ctx; (void)data; (void)len; return 0; }
+int nu_stub_zero_18378(void *ctx, void *md) { (void)ctx; (void)md; return 0; }
+int nu_stub_zero_18380(const unsigned char *d, unsigned int n, unsigned char *md) { (void)d; (void)n; (void)md; return 0; }
+int nu_stub_zero_183cc(void *di, unsigned char **pp) { (void)di; (void)pp; return 0; }
+void **nu_stub_zero_183d4(int a, unsigned char **pp, int len) { (void)a; (void)pp; (void)len; return 0; }
+int nu_stub_zero_183dc(unsigned char *buf, int num) { (void)buf; (void)num; return 0; }
 int nu_stub_zero_183ec(void) { return 0; }
 int nu_stub_zero_183f4(void) { return 0; }
-int nu_stub_zero_183fc(void) { return 0; }
-int nu_stub_zero_18404(void) { return 0; }
+unsigned int nu_stub_zero_183fc(int nid) { (void)nid; return 0; }
+int nu_stub_zero_18404(void *obj) { (void)obj; return 0; }
 
 void ncs_set_5th_arg(int a, int b, int c, int d, unsigned int val)
 {
