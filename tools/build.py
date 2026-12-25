@@ -57,7 +57,8 @@ def file_cflags(path):
     head = path.read_text(errors="replace")[:1024]
     m = CFLAGS_OVERRIDE.search(head)
     opt = m.group(1).split() if m else DEFAULT_OPT
-    return opt + BASE_CFLAGS
+    base = [f for f in BASE_CFLAGS if not (f == "-fomit-frame-pointer" and ("-fno-omit-frame-pointer" in opt or "-mapcs-frame" in opt))]
+    return opt + base
 
 
 def find_as(tc_bin):

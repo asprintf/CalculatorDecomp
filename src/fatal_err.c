@@ -1,0 +1,52 @@
+/* CFLAGS: -O2 -fno-omit-frame-pointer -mapcs-frame -fno-reorder-blocks */
+/* Fatal error hook registration and reset handler (0x000097A4..0x00009880). */
+
+extern unsigned int g_nu_caa8[];
+extern unsigned int g_nu_f70c;
+
+/* 0x000097A4: set fatal-error callback slot 0 (g_nu_caa8[0]). */
+void sub_000097A4(unsigned int val)
+{
+    g_nu_caa8[0] = val;
+}
+
+/* 0x000097C0: set fatal-error callback slot 1 (g_nu_caa8[1]). */
+void sub_000097C0(unsigned int val)
+{
+    g_nu_caa8[1] = val;
+}
+
+/* 0x000097DC: set fatal-error mode slot 2 (g_nu_caa8[2]). */
+void sub_000097DC(unsigned int val)
+{
+    g_nu_caa8[2] = val;
+}
+
+/* 0x000097F8: get fatal-error mode slot 2 (g_nu_caa8[2]). */
+unsigned int sub_000097F8(void)
+{
+    return g_nu_caa8[2];
+}
+
+/* 0x00009814: record fatal error code, invoke hooks, spin or trigger reset. */
+void sub_00009814(int code)
+{
+    g_nu_f70c = (unsigned int)code;
+    if ((int)g_nu_caa8[2] != 1 && code > 8)
+        goto hang1;
+    if (g_nu_caa8[0])
+        ((void (*)(void))g_nu_caa8[0])();
+    if (g_nu_caa8[1])
+        ((void (*)(void))g_nu_caa8[1])();
+    if ((int)g_nu_caa8[2] != 1)
+        goto hang2;
+    goto reset;
+hang2:
+    for (;;)
+        ;
+hang1:
+    for (;;)
+        ;
+reset:
+    *(volatile unsigned int *)0x900A0008u = 2u;
+}

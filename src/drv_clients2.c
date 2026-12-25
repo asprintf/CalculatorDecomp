@@ -1211,3 +1211,426 @@ int sub_00004C58(void *buf)
     val = saved;
     return sub_00012D38(desc[0], desc[1], desc[2], desc[3], desc[4], &val, 1u, 100u);
 }
+
+extern int memcmp(const void *a, const void *b, unsigned int n);
+extern unsigned int drv24_get_u32_3e9(unsigned int idx);
+extern unsigned int drv_align_down_12564(unsigned int addr);
+extern unsigned int drv_get_shift_size(void);
+extern unsigned int drv_get_total_size(void);
+extern int warn_121cc(unsigned int addr);
+extern int warn_12248(unsigned int addr);
+extern void zero_pair_struct(void *p);
+extern int sub_00009E48(void *p);
+extern int sub_0000A360(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
+extern unsigned int sub_0001379C(int size);
+extern void call_9e48_if_ready(void *p);
+extern int sub_0001273C(unsigned int addr, const void *buf, unsigned int len);
+extern int sub_00012868(unsigned int addr, void *buf, unsigned int len);
+extern void init_ec58_once(void);
+extern void dma_hisr_init(void);
+extern unsigned int irq_table_get_handler(unsigned int idx, unsigned int fallback);
+extern void drv_11cb0_cmd_82(unsigned int arg);
+extern void sub_0000FDF0(void);
+extern void call_82c4_if_8360(const char *s);
+extern unsigned int g_var_8360;
+
+/* 0x000134BC: scan block from addr for first erased page (*buf == ~0U). */
+int sub_000134BC(unsigned int addr)
+{
+    unsigned int start = drv_align_down_12564(addr);
+    unsigned int end = start + drv_get_total_size();
+    unsigned int *buf = (unsigned int *)sub_0001379C(2048);
+    int ret = -1;
+
+    if (!buf)
+        return -1;
+    while (addr < end) {
+        unsigned int step = drv_get_shift_size();
+        if (sub_00012868(addr, buf, step) == 0)
+            break;
+        if (*buf == 0xFFFFFFFFu) {
+            ret = (int)addr;
+            break;
+        }
+        addr += drv_get_shift_size();
+    }
+    call_9e48_if_ready(buf);
+    return ret;
+}
+
+/* 0x00007968: read last 8-byte entry from NAND log block or zero out. */
+void sub_00007968(void *out)
+{
+    unsigned int base = drv24_get_u32_3e9(2u);
+    int cur = sub_000134BC(base);
+    unsigned int pos;
+
+    if (cur == -1) {
+        pos = base + drv_get_total_size();
+    } else if ((unsigned int)cur != base) {
+        pos = (unsigned int)cur;
+    } else {
+        zero_pair_struct(out);
+        return;
+    }
+    if (sub_00012868(pos - drv_get_shift_size(), out, 8u) == 0)
+        zero_pair_struct(out);
+}
+
+/* 0x000079D0: append 8-byte entry to NAND log block if changed. */
+int sub_000079D0(void *cur_entry, const void *new_entry)
+{
+    unsigned int base;
+    int pos;
+
+    if (memcmp(cur_entry, new_entry, 8u) == 0)
+        return 1;
+    base = drv24_get_u32_3e9(2u);
+    pos = sub_000134BC(base);
+    if (pos == -1) {
+        if (warn_12248(base) != 0)
+            return 0;
+        pos = (int)base;
+    }
+    if (sub_0001273C((unsigned int)pos, new_entry, 8u) != 8)
+        return 0;
+    memcpy_thunk(cur_entry, new_entry, 8u);
+    return 1;
+}
+
+/* 0x00007A50: dispatch ioctl requests (1, 7, 100..101, 1001..1004) for log driver. */
+void sub_00007A50(const unsigned int *drv, unsigned int *req)
+{
+    unsigned int cmd = req[0];
+    unsigned short *state = *(unsigned short **)(drv[7] + 76u);
+    unsigned short *arg = (unsigned short *)req[4];
+
+    req[2] = 0u;
+    if ((int)cmd > 101) {
+        if (cmd == 1002u) {
+            req[3] = (unsigned int)sub_000079D0(state, arg);
+        } else if (cmd == 1001u) {
+            req[3] = 0u;
+            memcpy_thunk(arg, state, 8u);
+        } else if (cmd == 1003u) {
+            req[3] = 0u;
+            *arg = *state;
+        } else if (cmd == 1004u) {
+            sub_00007968(state);
+        } else {
+            req[2] = (unsigned int)-6;
+        }
+    } else if ((int)cmd < 100) {
+        if (cmd == 1u)
+            sub_00007968(state);
+        else if (cmd != 7u)
+            req[2] = (unsigned int)-6;
+    }
+}
+
+/* 0x00011DDC: probe and initialize all drivers in the registration table. */
+void sub_00011DDC(void)
+{
+    unsigned int *tbl = (unsigned int *)get_var_8ba8_addr();
+    int count = (int)get_init_table_count();
+    int i;
+
+    init_ec58_once();
+    dma_hisr_init();
+    for (i = 0; i < count; i++) {
+        unsigned char *drv = (unsigned char *)tbl[i];
+        if (*(unsigned int *)(drv + 16) == 0u
+            && (*(int (**)(void *))(drv + 8))(drv) != 0) {
+            unsigned int h0 = irq_table_get_handler(drv[96], 0u);
+            unsigned int h1 = irq_table_get_handler(drv[97], 1u);
+            (*(void (**)(void *, unsigned int, unsigned int))(drv + 0))(drv, h0, h1);
+            drv_11cb0_cmd_82(*(unsigned int *)(drv + 100));
+        }
+    }
+    if (g_var_8360 != 0u)
+        sub_0000FDF0();
+    call_82c4_if_8360("Driver initialization complete.\r\n");
+}
+
+/* 0x00012004: write buffer across NAND blocks skipping bad blocks. */
+int sub_00012004(const unsigned char *buf, unsigned int len, unsigned int addr)
+{
+    while (len != 0u && addr < drv24_get_u32_3e9(13u)) {
+        unsigned int blk = drv_align_down_12564(addr);
+        if (addr == blk && warn_121cc(blk) != 0) {
+            addr += drv_get_total_size();
+        } else {
+            int n = sub_0001273C(addr, buf, len);
+            if (n > 0) {
+                addr += (unsigned int)n;
+                buf += n;
+                len -= (unsigned int)n;
+                drv_get_total_size();
+            }
+        }
+    }
+    return len == 0u;
+}
+
+extern unsigned int g_var_ec00;
+extern void panic_code_16(void);
+extern void *memset(void *s, int c, unsigned int n);
+extern unsigned int nand_geom_page_align_down(unsigned int addr);
+extern int sub_00004DB8(unsigned int addr, const void *data, const void *spare, unsigned int flags, unsigned int arg4);
+extern void sub_0000517C(void *dst, const void *src, unsigned int len);
+extern void sub_00005310(const void *src, void *dst, unsigned int len);
+extern void *drv_get_handle_8(void);
+extern unsigned int drv_align_down_12540(unsigned int addr);
+extern unsigned int drv_get_info_18(void);
+extern unsigned int drv_span_units(unsigned int addr);
+extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
+
+/* 0x00004980: program spare data across consecutive NAND pages. */
+int sub_00004980(unsigned char *req, unsigned int flags)
+{
+    unsigned int guard = g_var_ec00;
+    unsigned char *spare = *(unsigned char **)(req + 8);
+    unsigned int addr = nand_geom_page_align_down(*(unsigned int *)(req + 4));
+    unsigned int count = *(unsigned short *)(req + 22);
+    unsigned int opt = *(unsigned int *)(req + 16);
+    unsigned char tmp[128];
+    int rc = -51;
+    unsigned int i;
+
+    if (!spare) {
+        spare = tmp;
+        memset(tmp, 0xFF, 128u);
+    }
+    if (opt == 0u)
+        req[20] = 0u;
+    for (i = 0u; i < count; i++, addr += nand_geom_page_size()) {
+        rc = sub_0000481C(addr, spare, (int)flags, *(unsigned int *)req);
+        if (rc != 0)
+            break;
+        if (spare == tmp)
+            memset(spare, 0xFF, 128u);
+        else
+            spare += nand_geom_get_10();
+    }
+    *(unsigned short *)(req + 22) = (unsigned short)i;
+    if (guard != g_var_ec00)
+        panic_code_16();
+    return rc;
+}
+
+/* 0x00005050: read pages and optional spare data with up to 5 retries per page. */
+int sub_00005050(unsigned int addr, unsigned char *data_out, unsigned char *spare_out,
+                 unsigned short *count_io, unsigned int arg4)
+{
+    unsigned int psz = nand_geom_page_size();
+    unsigned int ssz = nand_geom_get_10();
+    unsigned int cur = nand_geom_page_align_down(addr);
+    unsigned char *h = (unsigned char *)drv_get_handle_8();
+    unsigned char *buf = 0;
+    unsigned int i;
+    int rc = -1;
+
+    if (sub_0000A360(
+            *(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
+        return -1;
+    for (i = 0u; i < *count_io; i++) {
+        int tries, ok = 0;
+        for (tries = 0; tries < 5; tries++) {
+            if (sub_00004C10(cur, buf, (int)arg4)) {
+                ok = 1;
+                break;
+            }
+        }
+        if (!ok) {
+            rc = -1;
+            break;
+        }
+        if (data_out)
+            memcpy_thunk(data_out + i * nand_geom_page_size(), buf, nand_geom_page_size());
+        if (spare_out)
+            memcpy_thunk(spare_out + i * nand_geom_get_10(), buf + nand_geom_page_size(), nand_geom_get_10());
+        rc = 0;
+        cur += nand_geom_page_size();
+    }
+    *count_io = (unsigned short)i;
+    sub_00009E48((void *)(buf));
+    return rc;
+}
+
+/* 0x0000520C: write pages with optional spare data via sub_00004DB8. */
+int sub_0000520C(unsigned int flags, unsigned int addr, const unsigned char *data,
+                 const unsigned char *spare, unsigned int spare_stride,
+                 unsigned short *count_io, unsigned int arg6)
+{
+    unsigned int guard = g_var_ec00;
+    unsigned int cur = nand_geom_page_align_down(addr);
+    unsigned short i;
+    int rc = (int)0x80000001u;
+    unsigned char tmp[128];
+
+    if (!spare)
+        spare_stride = 0u;
+    for (i = 0u; i < *count_io; i++) {
+        memset(tmp, 0xFF, 128u);
+        sub_0000517C(tmp, spare, spare_stride);
+        rc = sub_00004DB8(cur, data, tmp, flags, arg6);
+        if (rc != 0) {
+            log_if_enabled_11974(drv_get_handle_8(),
+                                 "Write status error at location: 0x%x Error: %d\r\n", cur, rc);
+            break;
+        }
+        spare += spare_stride;
+        data += nand_geom_page_size();
+        cur += nand_geom_page_size();
+    }
+    *count_io = i;
+    if (guard != g_var_ec00)
+        panic_code_16();
+    return rc;
+}
+
+/* 0x00005480: read pages and extract spare data with up to 5 retries per page. */
+int sub_00005480(unsigned int flags, unsigned int addr, unsigned char *data_out,
+                 unsigned char *spare_out, unsigned int spare_stride,
+                 unsigned short *count_io, unsigned int arg6)
+{
+    unsigned int psz = nand_geom_page_size();
+    unsigned int ssz = nand_geom_get_10();
+    unsigned int cur = nand_geom_page_align_down(addr);
+    unsigned char *h = (unsigned char *)drv_get_handle_8();
+    unsigned char *buf = 0;
+    unsigned short i;
+    int ok = 0;
+
+    if (!spare_out)
+        spare_stride = 0u;
+    if (sub_0000A360(
+            *(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
+        return 0;
+    for (i = 0u; i < *count_io; i++) {
+        int tries;
+        ok = 0;
+        for (tries = 0; tries < 5; tries++) {
+            ok = sub_00004FC4(cur, buf, flags, (int)arg6);
+            if (ok)
+                break;
+        }
+        if (!ok)
+            break;
+        memcpy_thunk(data_out + i * nand_geom_page_size(), buf, nand_geom_page_size());
+        sub_00005310(buf + nand_geom_page_size(), spare_out + spare_stride * i, spare_stride);
+        cur += nand_geom_page_size();
+    }
+    sub_00009E48((void *)(buf));
+    *count_io = i;
+    return ok;
+}
+
+/* 0x00011EF0: read across NAND blocks skipping bad blocks with progress callback. */
+int sub_00011EF0(unsigned char *dst, int len, unsigned int addr,
+                 unsigned int pct_start, unsigned int pct_end,
+                 void (*progress_cb)(unsigned short))
+{
+    unsigned int end = drv_get_total_size() * drv_get_info_18() - 1u;
+    unsigned int acc = 0u;
+    int rem = len;
+
+    while (rem > 0 && addr < end) {
+        unsigned int blk = drv_align_down_12564(addr);
+        if (addr == blk && warn_121cc(blk) != 0) {
+            addr += drv_get_total_size();
+        } else {
+            int n = sub_00012868(addr, dst, (unsigned int)rem);
+            if (n <= 0)
+                return 0;
+            rem -= n;
+            dst += n;
+            addr += (unsigned int)n;
+            if (progress_cb) {
+                acc += (unsigned int)n;
+                if (acc >= 0x8000u) {
+                    unsigned short p = (unsigned short)__aeabi_uidiv(
+                        (unsigned int)(len - rem) * (pct_end - pct_start), (unsigned int)len);
+                    acc = 0u;
+                    progress_cb((unsigned short)(p + pct_start));
+                }
+            }
+        }
+    }
+    if (rem != 0)
+        return 0;
+    if (progress_cb)
+        progress_cb((unsigned short)pct_end);
+    return 1;
+}
+
+/* 0x0001273C: write NAND units, padding partial single-unit writes with 0xFF. */
+int sub_0001273C(unsigned int addr, const void *src, unsigned int len)
+{
+    unsigned int aligned = drv_align_down_12540(addr);
+    void *tmp = 0;
+    const void *wbuf;
+    unsigned short count;
+    int rc;
+
+    if (len >= drv_get_shift_size()) {
+        unsigned int unit = drv_get_shift_size();
+        unsigned int span = drv_span_units(aligned);
+        count = (unsigned short)__aeabi_uidiv(len, unit);
+        if (count > span)
+            count = (unsigned short)span;
+        wbuf = src;
+        len = drv_get_shift_size() * count;
+    } else {
+        unsigned char *h = (unsigned char *)drv_get_handle_8();
+        unsigned int unit = drv_get_shift_size();
+        if (sub_0000A360(
+                *(unsigned int *)(h + 20), &tmp, unit, 0u) != 0)
+            return -1;
+        memset(tmp, 0xFF, drv_get_shift_size());
+        memcpy_thunk(tmp, src, len);
+        wbuf = tmp;
+        count = 1u;
+    }
+    rc = sub_000123E0(0x20525757u, aligned, (unsigned int)wbuf, 0u, 0u, &count);
+    if (tmp)
+        sub_00009E48((void *)(tmp));
+    return rc != 0 ? -1 : (int)len;
+}
+
+extern int sub_00012440(unsigned int cmd, unsigned int arg1, unsigned int buf, unsigned int arg3, unsigned short arg4, unsigned short *count);
+
+/* 0x00012868: read NAND units, buffering unaligned or sub-unit reads. */
+int sub_00012868(unsigned int addr, void *dst, unsigned int len)
+{
+    unsigned int unit = drv_get_shift_size();
+    unsigned int off = addr - __aeabi_uidiv(addr, unit) * unit;
+    void *tmp = 0;
+    unsigned int rbuf;
+    unsigned short count;
+    int rc;
+
+    if (off != 0u || len < unit) {
+        unsigned char *h = (unsigned char *)drv_get_handle_8();
+        if (sub_0000A360(
+                *(unsigned int *)(h + 20), &tmp, unit, 0u) != 0)
+            return -1;
+        count = 1u;
+        rbuf = (unsigned int)tmp;
+        if (off + len >= unit)
+            len = unit - off;
+    } else {
+        unsigned int span = drv_span_units(addr);
+        count = (unsigned short)__aeabi_uidiv(len, unit);
+        if (count > span)
+            count = (unsigned short)span;
+        rbuf = (unsigned int)dst;
+        len = unit * count;
+    }
+    rc = sub_00012440(0x20525757u, addr, rbuf, 0u, 0u, &count);
+    if (tmp) {
+        memcpy_thunk(dst, (const unsigned char *)tmp + off, len);
+        sub_00009E48((void *)(tmp));
+    }
+    return rc != 0 ? -1 : (int)len;
+}

@@ -18,7 +18,7 @@ extern void sub_00008194(unsigned char flag, void *p);
 extern void sub_00008264(unsigned char flag, void *p);
 extern void thunk_89bc(void *ctx, const void *buf, unsigned int len);
 extern void sub_00008A98(void *ctx);
-extern void sub_00009AD0(void *p);
+extern int sub_00009AD0(void *p);
 extern unsigned int timer2_read_inv16(void);
 extern int sub_0000960C(int (*pred)(void *), void *arg, unsigned int timeout);
 extern int serial_status_bit1(void *ctx);
@@ -561,4 +561,735 @@ void sub_0000F800(void)
     sub_00008018(get_flag_a402a72c(), cfg);
     while (call_8184_u8())
         call_81e0_u8();
+}
+
+extern unsigned int g_irq_tbl_9438[];
+extern unsigned char g_nu_9544[];
+extern unsigned int sub_00002708(unsigned int idx);
+extern int sub_000099FC(void *sem, int timeout);
+extern int sub_000098B4(void *sem);
+extern int sub_00009E48(void *p);
+extern int sub_0000A360(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
+extern void sub_00013138(void);
+extern unsigned int drv24_get_u32_3e9(unsigned int idx);
+extern unsigned int drv24_get_u32_3eb(unsigned int idx);
+extern int sub_00011EF0(void *dst, unsigned int len, unsigned int src, unsigned int p0, unsigned int p1, void *cb);
+extern int sub_000032B0(void *buf, unsigned int *len);
+extern void sub_00003430(void *buf, unsigned int len, unsigned int arg);
+extern void wdog_disable(void);
+extern void nu_sleep_task(unsigned int ticks);
+extern int sub_0001317C(unsigned int mode);
+extern void thunk_d438(void);
+extern unsigned int drv23_get_u32_3fd(void);
+extern unsigned int drv23_get_u32_3ec(void);
+extern int drv23_cmd_3fe(void *p);
+extern int drv23_cmd_3ed(void *p);
+extern void drv22_set_pair_3e9(unsigned int a, void *b);
+extern void drv22_set_u32_3ec(unsigned int val);
+extern unsigned int drv22_get_u32_3ed(void);
+extern unsigned int irq_table_get_handler(unsigned int idx, unsigned int fallback);
+extern void irq_table_set_default(unsigned int idx, void *p);
+extern void irq_table_set_handler(unsigned int idx, void *p);
+extern void sub_000110A4(void);
+extern void *fastboot_cache_get(void);
+extern void fastboot_cache_clear(void);
+extern int sub_0000D67C(void);
+extern int sub_0000D6F8(unsigned int *out);
+extern void vic_clear_all_irqs(void);
+extern unsigned int rtos_get_clock(void);
+extern int sub_0000EE90(void);
+extern int boot_xmodem_download(unsigned int part, const char *name, int check_batt, int (*abort_cb)(void));
+extern void sub_0000F338(unsigned int a0, unsigned int a1, unsigned int a2);
+extern void sub_0000F800(void);
+extern int sub_0000A214(void *pool, const char *name, void *addr, unsigned int size, unsigned int min_alloc, unsigned int opt);
+extern void set_var_a70c(unsigned int val);
+extern unsigned char g_nu_fc68[];
+extern unsigned char g_nu_cc18[];
+extern int drv_call_e8bc(unsigned int part, void *out);
+extern int sub_0000E6A4(void *hdr);
+extern int sub_0000F99C(char *out, unsigned int max);
+extern unsigned char pack_nibbles_fad8(void);
+extern int sub_0000F91C(char *out, unsigned int max);
+extern unsigned int crc32_update_byte(unsigned int crc, unsigned char b);
+extern unsigned int crc32_finish(unsigned int crc);
+extern unsigned int g_var_ec00;
+extern void panic_code_16(void);
+extern void sub_00008708(const char *fmt, ...);
+
+/* 0x00002B5C: tear down IRQ slot manager, disable IRQ 8, delete semaphore. */
+int sub_00002B5C(void)
+{
+    int r = (int)g_irq_tbl_9438[0];
+    unsigned int prev = 0u;
+
+    if (!r)
+        return 0;
+    r = sub_0000A840((int)vic_get_irq_bit(8), 0u, &prev);
+    if (r == 0) {
+        nu_delete_obj_b478((unsigned int *)g_keypad_hisr);
+        vic_disable_irq(8);
+        r = sub_000099FC(g_nu_9544, -1);
+        if (r == 0) {
+            int i;
+            for (i = 0; i < 33; i++) {
+                g_irq_tbl_9438[2 * i + 2] = 0u;
+                g_irq_tbl_9438[2 * i + 1] = 255u;
+            }
+            r = sub_000098B4(g_nu_9544);
+            if (r == 0)
+                r = sub_00009AD0(g_nu_9544);
+            g_irq_tbl_9438[0] = 0u;
+        }
+    }
+    return r;
+}
+
+/* 0x00002C00: register handler in IRQ slot table under semaphore lock. */
+int sub_00002C00(unsigned int slot, unsigned int handler, unsigned int *old_out)
+{
+    int r;
+
+    if (g_irq_tbl_9438[0] == 0u)
+        return -110;
+    if (slot > 32u)
+        return -112;
+    r = sub_000099FC(g_nu_9544, -1);
+    if (r == 0) {
+        if (old_out)
+            *old_out = g_irq_tbl_9438[2 * slot + 2];
+        g_irq_tbl_9438[2 * slot + 2] = handler;
+        g_irq_tbl_9438[2 * slot + 1] = sub_00002708(slot);
+        return sub_000098B4(g_nu_9544);
+    }
+    return r;
+}
+
+/* 0x00003124: read image payload via 0x11EF0 with word-bswap or plain memcpy. */
+int sub_00003124(const unsigned int *desc, unsigned char *dst)
+{
+    const unsigned int *src_ent = (const unsigned int *)desc[0];
+    const unsigned int *dst_ent = (const unsigned int *)desc[1];
+
+    if (src_ent[8] == dst_ent[8] || ((const unsigned char *)desc)[8] != 3u) {
+        memcpy_thunk(dst, (const void *)dst_ent[8], dst_ent[7]);
+    } else {
+        unsigned int len = src_ent[7];
+        unsigned int base = drv24_get_u32_3e9(0u);
+        unsigned int aligned = len & 0x3FFFCu;
+        unsigned int i;
+        if ((unsigned char)sub_00011EF0(dst, len, base + src_ent[8], 0u, 0u, 0) == 0u) {
+            memcpy_thunk(dst, (const void *)dst_ent[8], dst_ent[7]);
+            return -104;
+        }
+        for (i = 0u; i < aligned; i += 4u) {
+            unsigned char b0 = dst[i + 0], b1 = dst[i + 1];
+            unsigned char b2 = dst[i + 2], b3 = dst[i + 3];
+            dst[i + 0] = b3;
+            dst[i + 1] = b2;
+            dst[i + 2] = b1;
+            dst[i + 3] = b0;
+        }
+    }
+    return 0;
+}
+
+/* 0x00003768: load, validate, and process mf-data partition. */
+void sub_00003768(unsigned int *ctx)
+{
+    unsigned int len = drv24_get_u32_3eb(0u);
+    void *buf = 0;
+
+    if (sub_0000A360(
+            ctx[5], &buf, len, 0u) == 0) {
+        unsigned int base = drv24_get_u32_3e9(0u);
+        if ((unsigned char)sub_00011EF0(buf, len, base, 0u, 0u, 0) != 0u
+            && sub_000032B0(buf, &len) != 0) {
+            ctx[27] = (unsigned int)"mf-data{validated}";
+            sub_00003430(buf, len, 0u);
+        } else {
+            memset(buf, 0, len);
+        }
+    }
+    if (buf)
+        sub_00009E48((void *)(buf));
+}
+
+/* 0x0000D5DC: print recovery banner, wait 60x100ms, enter recovery mode. */
+void boot_enter_recovery(void)
+{
+    int i = 60;
+
+    sub_00008708("Entering Recovery Mode.\r\n");
+    sub_00013138();
+    do {
+        sub_00008708("Waiting to connect...\r\n");
+        nu_sleep_task(100u);
+    } while (--i != 0);
+    sub_0001317C(2u);
+    thunk_d438();
+}
+
+/* 0x0000D624: allocate buffer from pool 3, run drv23 cmd 0x3FE, invoke handler. */
+void sub_0000D624(void)
+{
+    unsigned int sz = drv23_get_u32_3fd();
+    void *buf = 0;
+
+    if (sz != 0u) {
+        unsigned int pool = irq_table_get_handler(3u, 0u);
+        if (sub_0000A360(
+                pool, &buf, sz, 0u) == 0) {
+            if (drv23_cmd_3fe(buf) == 0)
+                call_fn_ptr((void (*)(void))buf);
+            sub_00009E48((void *)(buf));
+        }
+    }
+}
+
+/* 0x0000D760: load drv23 table into drv22, init SDRAM, print size in MB. */
+void sub_0000D760(void)
+{
+    unsigned int count = drv23_get_u32_3ec();
+    unsigned int bytes = count << 3;
+    unsigned int size_mb;
+    void *buf = 0;
+
+    if (bytes != 0u) {
+        unsigned int pool = irq_table_get_handler(3u, 0u);
+        if (sub_0000A360(
+                pool, &buf, bytes, 0u) == 0) {
+            if (drv23_cmd_3ed(buf) == 0)
+                drv22_set_pair_3e9(count, buf);
+            sub_00009E48((void *)(buf));
+        }
+    }
+    drv22_set_u32_3ec(sub_0000D67C() == 0 ? 1u : 0u);
+    size_mb = drv22_get_u32_3ed();
+    sub_000110A4();
+    sub_00008708("DRAM size: %d MB\r\n", size_mb);
+}
+
+/* 0x0000D7F4: verify fastboot cache CRC and jump to resume vector if valid. */
+void boot_fastboot_resume(void)
+{
+    void (**hdr)(void) = (void (**)(void))fastboot_cache_get();
+    unsigned int bad_blk = 0u;
+
+    if (!sub_0000D67C())
+        return;
+    if (sub_0000D6F8(&bad_blk) != 0) {
+        if (hdr[2]) {
+            sub_00008708("Fastboot resuming\r\n");
+            sub_00013138();
+            vic_clear_all_irqs();
+            *(volatile unsigned int *)0x900D000Cu = 1u;
+            hdr[2]();
+            return;
+        }
+        sub_00008708("No resume function, revert to normal boot\r\n");
+    } else {
+        sub_00008708("CRC mismatch for block: %d ...Going for normal boot\r\n", bad_blk);
+    }
+    fastboot_cache_clear();
+}
+
+/* 0x0000D888: run SDRAM memory test and print Pass/FAIL reason. */
+int boot_sdram_memtest(void)
+{
+    int rc;
+
+    sub_00008708("SDRAM memory test:   ");
+    rtos_get_clock();
+    rc = (int)(signed char)(unsigned char)sub_0000EE90();
+    rtos_get_clock();
+    if (rc != 0) {
+        sub_00008708("FAIL");
+        switch (rc) {
+        case -5: sub_00008708(" TI_B1_DATA_ARRAY"); break;
+        case -4: sub_00008708(" TI_B1_ADDRESS_1"); break;
+        case -3: sub_00008708(" TI_B1_ADDRESS_0"); break;
+        case -2: sub_00008708(" TI_B1_DATA_1"); break;
+        case -1: sub_00008708(" TI_B1_DATA_0"); break;
+        default: break;
+        }
+        sub_00008708("\r\n");
+        return 0;
+    }
+    sub_00008708("Pass");
+    sub_00008708("\n\r");
+    return 1;
+}
+
+/* 0x0000D9A0: flush UART and download via XMODEM, reboot or enter error handler. */
+void sub_0000D9A0(unsigned int a0, unsigned int a1)
+{
+    sub_0000F800();
+    if (boot_xmodem_download(a0, a1, 0u, 0u) != 0)
+        sub_0000F338(5u, 3u, 0u);
+    else
+        thunk_d438();
+}
+
+/* 0x0000DD50: create SYSMEM/DPRMEM pools, register in IRQ table, clear SDRAM tail. */
+int sub_0000DD50(void *sysmem_base)
+{
+    int r = sub_0000A214(g_nu_fc68, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
+
+    if (r == 0)
+        r = sub_0000A214(g_nu_cc18, "DPRMEM", (void *)0xA8000000u, 153600u, 50u, 6u);
+    irq_table_set_default(0u, g_nu_fc68);
+    irq_table_set_default(1u, g_nu_fc68);
+    irq_table_set_handler(3u, g_nu_cc18);
+    if (r == 0) {
+        set_var_a70c(1u);
+        r = sub_0001317C(2u);
+        set_var_a70c(0u);
+    }
+    sub_00011344(0xA4000000u, ((0xA4000000u >> 20) << 20) | 0xC1Au);
+    return r;
+}
+
+/* 0x0000E708: load partition header/image via e8bc, verify via e6a4, and jump. */
+void sub_0000E708(unsigned int part, const char *name)
+{
+    unsigned int guard = g_var_ec00;
+    unsigned int hdr[33];
+
+    if (drv_call_e8bc(part, hdr) != 0) {
+        unsigned short *led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+        led[7] = 2u;
+        sub_0000E6A4(hdr);
+        led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+        led[7] = 3u;
+        call_fn_ptr((void (*)(void))hdr[8]);
+    } else {
+        sub_00008708("Error reading/validating from %s partition\r\n", name);
+    }
+    if (guard != g_var_ec00)
+        panic_code_16();
+}
+
+/* 0x0000F144: format and print device ID string. */
+void sub_0000F144(void)
+{
+    unsigned int guard = g_var_ec00;
+    char buf[56];
+
+    sub_0000F99C(buf, 53u);
+    sub_00008708("Device ID: %s\n", buf);
+    if (guard != g_var_ec00)
+        panic_code_16();
+}
+
+/* 0x0000F99C: format device ID (3 hex nibbles + body + 8-hex CRC32). */
+int sub_0000F99C(char *out, unsigned int max)
+{
+    unsigned int i, crc, n;
+
+    if (max <= 52u)
+        return -1;
+    memset(out, 0, max);
+    u32_to_hex_str(pack_nibbles_fad8(), out, 3u);
+    n = (unsigned char)((unsigned char)sub_0000F91C(out + 3, (unsigned char)(max - 3u)) + 3u);
+    crc = 0x37A52D19u;
+    for (i = 0u; i < n; i++)
+        crc = crc32_update_byte(crc, (unsigned char)out[i]);
+    u32_to_hex_str(crc32_finish(crc), out + (signed char)(unsigned char)n, 8u);
+    return (signed char)(unsigned char)(n + 8u);
+}
+
+extern unsigned int g_sdram_init_a618[];
+extern unsigned int g_nand_geom[];
+extern unsigned int sdram_total_size(void);
+extern void sub_00003AAC(const unsigned int *ctx, unsigned int count, const void *src);
+extern void sub_00003B24(unsigned int arg);
+extern int sub_00004C58(void *out);
+extern void *memset(void *s, int c, unsigned int n);
+extern char *strncpy(char *dst, const char *src, unsigned int n);
+extern void vic_select_irq(int idx);
+extern unsigned int vic_get_irq_bit(int idx);
+extern void sub_000084E4(void);
+extern void sub_00013AF8(char *buf, unsigned int size, const char *fmt, ...);
+extern unsigned int call_f40c_21(void);
+extern void call_f40c_24(void);
+extern void poll_f43c_5120(void);
+extern int sub_0000F548(unsigned char *buf, unsigned int avail, unsigned char pkt, int (*cb)(void));
+
+/* 0x00003BC0: SDRAM init driver ioctl dispatch (1, 7, 100..101, 1001..1005). */
+void sub_00003BC0(const unsigned int *drv, unsigned int *req)
+{
+    unsigned int cmd = req[0];
+    const unsigned int *ctx = (const unsigned int *)drv[7];
+
+    req[2] = 0u;
+    if (cmd == 1001u) {
+        sub_00003AAC(ctx, req[3], (const void *)req[4]);
+    } else if ((int)cmd > 1001) {
+        if (cmd == 1003u) {
+            if (g_sdram_init_a618[0] && req[4])
+                memcpy_thunk((void *)req[4], (const void *)g_sdram_init_a618[0], g_sdram_init_a618[1] << 3);
+            else
+                req[2] = (unsigned int)-15;
+        } else if (cmd == 1002u) {
+            req[3] = g_sdram_init_a618[1];
+        } else if (cmd == 1004u) {
+            sub_00003B24(req[3]);
+        } else if (cmd == 1005u) {
+            req[3] = sdram_total_size();
+        } else {
+            req[2] = (unsigned int)-6;
+        }
+    } else if (cmd == 7u) {
+        if (g_sdram_init_a618[0]) {
+            sub_00009E48((void *)(g_sdram_init_a618[0]));
+            g_sdram_init_a618[0] = 0u;
+        }
+    } else if (cmd == 1u) {
+        g_sdram_init_a618[1] = 0u;
+        if (g_sdram_init_a618[0]) {
+            sub_00009E48((void *)(g_sdram_init_a618[0]));
+            g_sdram_init_a618[0] = 0u;
+        }
+    } else if (cmd != 100u && cmd != 101u) {
+        req[2] = (unsigned int)-6;
+    }
+}
+
+/* 0x00003F04: probe NAND OTP page 1 and populate g_nand_geom. */
+int sub_00003F04(void)
+{
+    unsigned int guard = g_var_ec00;
+    unsigned char otp[104];
+    int rc = sub_00004C58(otp);
+    char *name_buf = (char *)&g_nand_geom[11];
+
+    memset(g_nand_geom, 0, 44u);
+    if (rc != 0) {
+        g_nand_geom[3] = 11u;
+        g_nand_geom[6] = 1024u;
+        g_nand_geom[4] = 64u;
+        g_nand_geom[5] = 64u;
+        g_nand_geom[7] = 0u;
+        g_nand_geom[10] = (unsigned int)name_buf;
+        strncpy(name_buf, "Not Present", 64u);
+    } else {
+        unsigned int psz = *(unsigned int *)(otp + 80);
+        int shift = 0;
+        while (psz != 0u) {
+            psz >>= 1;
+            shift++;
+        }
+        memset(name_buf, 0, 64u);
+        g_nand_geom[4] = *(unsigned short *)(otp + 84);
+        g_nand_geom[5] = *(unsigned int *)(otp + 92);
+        g_nand_geom[3] = (unsigned int)(shift - 1);
+        g_nand_geom[6] = *(unsigned int *)(otp + 96);
+        g_nand_geom[7] = 0u;
+        g_nand_geom[10] = (unsigned int)name_buf;
+        memcpy_thunk(name_buf, otp + 32, 12u);
+    }
+    ((unsigned char *)g_nand_geom)[36] = 15u;
+    g_nand_geom[8] = 0u;
+    if (guard != g_var_ec00)
+        panic_code_16();
+    return rc;
+}
+
+/* 0x00008540: initialize UART channel slot HISR and register VIC IRQ handler. */
+int sub_00008540(unsigned int ch, unsigned int irq)
+{
+    unsigned int guard = g_var_ec00;
+    int rc;
+
+    if (ch <= 1u) {
+        unsigned char *slot = g_irq_slots_a738 + 352u * ch;
+        if (*(unsigned int *)(slot + 348) != 0u) {
+            rc = 0;
+        } else {
+            int old_int = rtos_control_interrupts(-1);
+            char name[8];
+            unsigned int prev;
+            *(unsigned int *)slot = irq;
+            sub_00013AF8(name, 8u, "uart_%d", ch + 1u);
+            sub_0000B518(slot + 4, name, (void (*)(void))sub_000084E4, 2u, slot + 92, 256u);
+            *(unsigned int *)(slot + 88) = ch;
+            vic_select_irq((unsigned char)irq);
+            rc = sub_0000A840((int)vic_get_irq_bit((unsigned char)irq), (unsigned int)sub_000083A0, &prev);
+            *(unsigned int *)(slot + 348) = 1u;
+            rtos_control_interrupts(old_int);
+        }
+    } else {
+        rc = -51;
+    }
+    if (guard != g_var_ec00)
+        panic_code_16();
+    return rc;
+}
+
+/* 0x0000F708: XMODEM receive loop reading 128/1024-byte packets. */
+signed char sub_0000F708(unsigned char *buf, int max_len, int *received, int (*abort_cb)(void))
+{
+    unsigned char *cur = buf;
+    unsigned char pkt = 1u;
+    int r;
+
+    *received = 0;
+    poll_f43c_5120();
+    call_f40c_21();
+    for (;;) {
+        do {
+            if (abort_cb && abort_cb())
+                return -5;
+            r = sub_0000F548(cur, max_len - *received, pkt, abort_cb);
+        } while (r == -2);
+        if (r == -4)
+            continue;
+        if (r == -3)
+            return -3;
+        if (r == 128) {
+            cur += 128;
+            *received += 128;
+        } else if (r == 1024) {
+            cur += 1024;
+            *received += 1024;
+        } else if (r == 1) {
+            return 0;
+        } else {
+            poll_f43c_5120();
+            call_f40c_24();
+            call_f40c_24();
+            return (signed char)r;
+        }
+        pkt = (unsigned char)(pkt + 1u);
+    }
+}
+
+extern unsigned char g_isrmgr_prio_956c;
+extern unsigned char g_isrmgr_stack_95c8[];
+extern unsigned char g_l2_e000[];
+extern unsigned char g_l2_e400[];
+extern unsigned char g_l2_e800[];
+extern int sub_0000992C(void *sem, const char *name, unsigned int init, unsigned char type);
+extern void sub_00002D98(void);
+extern void sub_00002D7C(void);
+extern void vic_enable_irq(int idx);
+extern unsigned char sum8_checksum(const unsigned char *buf, unsigned short len);
+extern void call_f40c_6(void);
+extern int sub_0000F43C(unsigned char *out, unsigned int timeout);
+extern unsigned int div_ceil_64k(unsigned int size);
+extern void fill_64k_pages(void *tbl, unsigned int idx, unsigned int val);
+extern unsigned int get_cached_clamp127(void);
+extern void mmu_unmap_ap0_sections(void);
+
+/* 0x00002C7C: initialize ISRMGR HISR, semaphore, IRQ 8 handler, and slot table. */
+int isrmgr_init(void)
+{
+    int rc;
+    unsigned int prev;
+
+    if (g_irq_tbl_9438[0] != 0u)
+        return -111;
+    rc = sub_0000B518(g_keypad_hisr, "ioHISR", sub_00002D98,
+                      g_isrmgr_prio_956c, g_isrmgr_stack_95c8, 4096u);
+    if (rc != 0)
+        return rc;
+    rc = sub_0000992C(g_nu_9544, "ISRMGR", 1u, 6u);
+    if (rc != 0) {
+        nu_delete_obj_b478((unsigned int *)g_keypad_hisr);
+        return rc;
+    }
+    rc = sub_0000A840((int)vic_get_irq_bit(8), (unsigned int)sub_00002D7C, &prev);
+    if (rc != 0) {
+        nu_delete_obj_b478((unsigned int *)g_keypad_hisr);
+        sub_00009AD0(g_nu_9544);
+        return rc;
+    }
+    {
+        int i;
+        for (i = 0; i < 33; i++) {
+            g_irq_tbl_9438[2 * i + 2] = 0u;
+            g_irq_tbl_9438[2 * i + 1] = 255u;
+        }
+    }
+    vic_select_irq(8);
+    vic_enable_irq(8);
+    g_irq_tbl_9438[0] = 1u;
+    return 0;
+}
+
+/* 0x0000F548: receive a single XMODEM 128B or 1024B packet with checksum verification. */
+int sub_0000F548(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void))
+{
+    unsigned char hdr[4];
+    unsigned short pkt_len, i;
+    signed short rc;
+
+    if (avail < 1024u) {
+        poll_f43c_5120();
+        return -3;
+    }
+    for (;;) {
+        int retries = 0;
+        for (;;) {
+            if (abort_cb && abort_cb())
+                return -5;
+            if (sub_0000F43C(&hdr[3], 10u) != 0)
+                break;
+            retries++;
+            poll_f43c_5120();
+            call_f40c_21();
+            if (retries == 5) {
+                rc = -1;
+                goto err_out;
+            }
+        }
+        if (hdr[3] == 4u) {
+            call_f40c_6();
+            return 1;
+        }
+        if (hdr[3] != 1u && hdr[3] != 2u) {
+            rc = -2;
+            goto err_out;
+        }
+        pkt_len = (hdr[3] == 2u) ? 1024u : 128u;
+        if (!sub_0000F43C(&hdr[2], 2u) || !sub_0000F43C(&hdr[1], 2u)) {
+            rc = -4;
+            goto err_out;
+        }
+        if (hdr[2] != (unsigned char)(~hdr[1])) {
+            rc = -2;
+            goto err_out;
+        }
+        for (i = 0u; i < pkt_len; i++) {
+            if (!sub_0000F43C(&dst[i], 2u)) {
+                rc = -4;
+                goto err_out;
+            }
+        }
+        if (!sub_0000F43C(&hdr[0], 2u)) {
+            rc = -4;
+            goto err_out;
+        }
+        if (hdr[0] != sum8_checksum(dst, pkt_len)) {
+            rc = -2;
+            goto err_out;
+        }
+        if (hdr[2] == exp_pkt) {
+            call_f40c_6();
+            return (signed short)pkt_len;
+        }
+        if (hdr[2] == (unsigned char)(exp_pkt - 1u)) {
+            call_f40c_6();
+            continue;
+        }
+        rc = -2;
+        goto err_out;
+    }
+err_out:
+    poll_f43c_5120();
+    if (rc != -3)
+        call_f40c_21();
+    return rc;
+}
+
+/* 0x000110A4: build L2 page tables and map SDRAM top/bottom sections in L1 MMU table. */
+void sub_000110A4(void)
+{
+    unsigned int sdram_end = (get_cached_clamp127() << 20) + 0x10000000u;
+    unsigned int pa = sdram_end - 0x10000u;
+    unsigned int count, i, rem, cur_idx;
+
+    zero_u32_array((unsigned int *)g_l2_e000, 256u);
+    zero_u32_array((unsigned int *)g_l2_e400, 256u);
+    zero_u32_array((unsigned int *)g_l2_e800, 256u);
+    count = div_ceil_64k(0x100000u);
+    for (i = count; i != 0u; i--) {
+        fill_64k_pages(g_l2_e400, i - 1u, (pa & 0xFFFF0000u) | 0xFF1u);
+        pa -= 0x10000u;
+    }
+    rem = div_ceil_64k(65024u);
+    cur_idx = count - 1u - rem;
+    {
+        unsigned int pa2 = pa - (rem << 16);
+        while (count != 0u) {
+            fill_64k_pages(g_l2_e000, cur_idx, (pa2 & 0xFFFF0000u) | 0xFFDu);
+            cur_idx--;
+            pa2 -= 0x10000u;
+            count--;
+        }
+    }
+    for (i = rem; i != 0u; i--) {
+        fill_64k_pages(g_l2_e800, i - 1u, (pa & 0xFFFF0000u) | 0xFFDu);
+        pa -= 0x10000u;
+    }
+    sub_00011344(0x18000000u, ((unsigned int)g_l2_e800 & 0xFFFFFC00u) | 0x11u);
+    sub_00011344(sdram_end - 0x100000u, ((unsigned int)g_l2_e400 & 0xFFFFFC00u) | 0x11u);
+    sub_00011344(sdram_end - 0x200000u, ((unsigned int)g_l2_e000 & 0xFFFFFC00u) | 0x11u);
+    {
+        unsigned int va = sdram_end - 0x300000u;
+        while (va >= 0x11E00000u) {
+            sub_00011344(va, (va & 0xFFF00000u) | 0xC1Eu);
+            va -= 0x100000u;
+        }
+    }
+    mmu_unmap_ap0_sections();
+    sub_00011344(0x17F00000u, 0x17F00032u);
+}
+
+extern int drv_call_12004(unsigned int part, void *buf, unsigned int len);
+extern int drv_call_11e90(unsigned int part);
+extern int batt_is_ok(void);
+
+/* 0x0000E09C: download partition image over XMODEM, erase partition, and flash. */
+int boot_xmodem_download(unsigned int part, const char *name, int check_batt, int (*abort_cb)(void))
+{
+    unsigned char *buf = (unsigned char *)0x10000000u;
+    int received = 0;
+    int ok;
+
+    if (part == 0u) {
+        unsigned int pool = irq_table_get_handler(3u, 0u);
+        unsigned int sz = drv24_get_u32_3eb(0u);
+        if (sub_0000A360(
+                pool, &buf, sz, 0u) != 0) {
+            sub_00008708("Could not allocate buffer for download. Abort transfer.\r\n");
+            return 0;
+        }
+    }
+    sub_00008708("\n\rReady to download %s software...\n\n\r", name);
+    sub_00008708("Begin XMODEM file transfer.\n\r");
+    {
+        unsigned int part_sz = drv24_get_u32_3eb(part);
+        int err = (int)(unsigned char)sub_0000F708(buf, (int)(part_sz + 1024u), &received, abort_cb);
+        if (err != 0) {
+            sub_00008708("Download error: %d", err);
+            sub_00008708("\n\rHalting due to download error.\n\r");
+            memset(buf, 0, drv24_get_u32_3eb(part));
+            ok = 0;
+        } else {
+            nu_sleep_task(20u);
+            if (check_batt == 0 || batt_is_ok() != 0) {
+                sub_00008708("Erasing %s partition.\n\r", name);
+                ok = drv_call_11e90(part);
+                if (ok != 0) {
+                    sub_00008708("Updating %s partition with %d bytes.\n\r", name, received);
+                    ok = drv_call_12004(part, buf, (unsigned int)received);
+                    if (ok != 0) {
+                        sub_00008708("%s partition has been updated.", name);
+                        ok = 1;
+                    } else {
+                        sub_00008708("Fatal error updating %s partition.", name);
+                    }
+                } else {
+                    sub_00008708("Fatal error erasing %s partition", name);
+                }
+            } else {
+                sub_00008708("batteries are low - NAND not programmed.");
+                ok = 0;
+            }
+        }
+    }
+    if (part == 0u)
+        sub_00009E48((void *)(buf));
+    return ok;
 }

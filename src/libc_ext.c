@@ -96,3 +96,107 @@ void strcpy_inline(char *dst, const char *src)
         i++;
     } while (c != 0);
 }
+
+/* 0x000156FC: aligned word/block copy. */
+void *memcpy(void *dst, const void *src, unsigned int n)
+{
+    unsigned char *d = (unsigned char *)dst;
+    const unsigned char *s = (const unsigned char *)src;
+    int rem = (int)n;
+
+    if ((((unsigned int)s ^ (unsigned int)d) & 3u) == 0u) {
+        unsigned int mis = (unsigned int)d & 3u;
+        if (mis != 0u) {
+            if (rem < 5)
+                goto tail;
+            unsigned int lead = 4u - mis;
+            rem -= (int)lead;
+            while (lead-- != 0u)
+                *d++ = *s++;
+        }
+        if (rem >= 4) {
+            while (rem >= 32) {
+                unsigned int *dw = (unsigned int *)d;
+                const unsigned int *sw = (const unsigned int *)s;
+                dw[0] = sw[0]; dw[1] = sw[1]; dw[2] = sw[2]; dw[3] = sw[3];
+                dw[4] = sw[4]; dw[5] = sw[5]; dw[6] = sw[6]; dw[7] = sw[7];
+                d += 32;
+                s += 32;
+                rem -= 32;
+            }
+            if (rem >= 16) {
+                unsigned int *dw = (unsigned int *)d;
+                const unsigned int *sw = (const unsigned int *)s;
+                dw[0] = sw[0]; dw[1] = sw[1]; dw[2] = sw[2]; dw[3] = sw[3];
+                d += 16;
+                s += 16;
+                rem -= 16;
+            }
+            if (rem >= 8) {
+                unsigned int *dw = (unsigned int *)d;
+                const unsigned int *sw = (const unsigned int *)s;
+                dw[0] = sw[0]; dw[1] = sw[1];
+                d += 8;
+                s += 8;
+                rem -= 8;
+            }
+            if (rem >= 4) {
+                *(unsigned int *)d = *(const unsigned int *)s;
+                d += 4;
+                s += 4;
+                rem -= 4;
+            }
+        }
+    }
+tail:
+    while (rem != 0) {
+        *d++ = *s++;
+        rem--;
+    }
+    return dst;
+}
+
+/* 0x00015494: trampoline to memcpy. */
+void *memcpy_thunk(void *dst, const void *src, unsigned int n)
+{
+    return memcpy(dst, src, n);
+}
+
+extern void sub_00015878(char *dst, int a1, int a2, int a3, int a4, int flags);
+
+/* 0x00015ACC: format floating-point scientific notation exponent suffix. */
+void sub_00015ACC(char *buf, int a1, int exp, int a3, int a4, int flags)
+{
+    char *p = buf;
+    char *end = buf + 78;
+
+    sub_00015878(buf, a1, 0, a3, a4, flags);
+    while (*p != '\0')
+        p++;
+    if (p < end) {
+        *p++ = (flags & 2) ? 'E' : 'e';
+        if (p < end) {
+            if (exp >= 0) {
+                *p = '+';
+            } else {
+                exp = -exp;
+                *p = '-';
+            }
+            p++;
+        }
+    }
+    if (exp > 99 || (flags & 4)) {
+        if (p >= end)
+            goto done;
+        *p++ = (char)(exp / 100 + '0');
+        exp %= 100;
+    }
+    if (p < end) {
+        int q = exp / 10;
+        *p++ = (char)(q + '0');
+        if (p < end)
+            *p++ = (char)(exp - q * 10 + '0');
+    }
+done:
+    *p = '\0';
+}

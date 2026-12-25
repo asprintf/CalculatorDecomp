@@ -799,3 +799,101 @@ addr	name	evidence
 0x0001A560	sub_0001A560	src/misc_leaf4.c: set single u32 word in NCS bigint
 0x0001A5BC	sub_0001A5BC	src/misc_leaf4.c: copy NCS bigint src to dst
 0x0001A67C	sub_0001A67C	src/misc_leaf4.c: zero-wipe and free NCS bigint
+0x000097A4	sub_000097A4	src/fatal_err.c: set fatal-error callback slot 0
+0x000097C0	sub_000097C0	src/fatal_err.c: set fatal-error callback slot 1
+0x000097DC	sub_000097DC	src/fatal_err.c: set fatal-error mode slot 2
+0x000097F8	sub_000097F8	src/fatal_err.c: get fatal-error mode slot 2
+0x00009814	sub_00009814	src/fatal_err.c: fatal error handler with hooks and reset
+0x0000977C	sub_0000977C	src/misc_leaf4.c: run init array, IRQ init, driver init, NAND check
+0x00003AAC	sub_00003AAC	src/misc_leaf4.c: reallocate SDRAM init table array
+0x0001033C	sub_0001033C	src/misc_leaf4.c: parse BE u32 pair from TLV tag 0x8080
+0x00010620	sub_00010620	src/misc_leaf4.c: parse TLV tags 0x8020, 0x10, 0x8220
+0x00010CBC	sub_00010CBC	src/misc_leaf4.c: populate 132B TLV descriptor struct
+0x000139B0	sub_000139B0	src/misc_leaf4.c: allocate from first matching range pool
+0x0001379C	sub_0001379C	src/misc_leaf4.c: allocate from range table or fallback pool
+0x00013A30	sub_00013A30	src/misc_leaf4.c: range table lookup calling 0x16DE0
+0x00018E70	sub_00018E70	src/misc_leaf4.c: release refcounted NCS object and 8 bigints
+0x00018F74	sub_00018F74	src/misc_leaf4.c: alloc and init 68B NCS object
+0x0001A348	sub_0001A348	src/misc_leaf4.c: grow NCS bigint word array
+0x0001C050	sub_0001C050	src/misc_leaf4.c: signed NCS bigint add
+0x0001C7DC	sub_0001C7DC	src/misc_leaf4.c: free 32 NCS bigints and struct
+0x0001D5EC	sub_0001D5EC	src/misc_leaf4.c: multiply mod and adjust sign
+0x0001D8F0	sub_0001D8F0	src/misc_leaf4.c: free 3 NCS bigints and struct
+0x0001E350	sub_0001E350	src/misc_leaf4.c: multiply NCS bigint by u32 word
+0x0001E610	sub_0001E610	src/misc_leaf4.c: NCS modular helper returning bitlen
+0x000096D0	sub_000096D0	src/nucleus/nucleus_helpers.c: init hooks and create Main task
+0x0000B158	sub_0000B158	src/nucleus/nucleus_helpers.c: expire task timer and resume
+0x00016AC8	sub_00016AC8	src/nucleus/nucleus_helpers.c: release protect and suspend task
+0x00016DE0	sub_00016DE0	src/nucleus/nucleus_helpers.c: deallocate dynamic memory block
+0x00007968	sub_00007968	src/drv_clients2.c: read last 8B log entry or zero
+0x000079D0	sub_000079D0	src/drv_clients2.c: append 8B log entry if changed
+0x00007A50	sub_00007A50	src/drv_clients2.c: log driver ioctl dispatch
+0x00011DDC	sub_00011DDC	src/drv_clients2.c: probe and init all drivers in table
+0x00012004	sub_00012004	src/drv_clients2.c: NAND write skipping bad blocks
+0x000134BC	sub_000134BC	src/drv_clients2.c: scan block for first erased page
+0x00002B5C	sub_00002B5C	src/hw_helpers.c: tear down IRQ slot manager
+0x00002C00	sub_00002C00	src/hw_helpers.c: register IRQ slot handler under lock
+0x00003124	sub_00003124	src/hw_helpers.c: read image with bswap or memcpy
+0x00003768	sub_00003768	src/hw_helpers.c: load and validate mf-data partition
+0x0000D624	sub_0000D624	src/hw_helpers.c: run drv23 cmd 0x3FE and jump
+0x0000D760	sub_0000D760	src/hw_helpers.c: load drv23 table and print DRAM size
+0x0000D9A0	sub_0000D9A0	src/hw_helpers.c: flush UART and run XMODEM download
+0x0000DD50	sub_0000DD50	src/hw_helpers.c: create SYSMEM/DPRMEM pools and init
+0x0000E708	sub_0000E708	src/hw_helpers.c: load and boot partition via e8bc
+0x0000F144	sub_0000F144	src/hw_helpers.c: format and print device ID
+0x0000F99C	sub_0000F99C	src/hw_helpers.c: format device ID with CRC32
+0x00010498	sub_00010498	src/misc_leaf4.c: extract ASCII field from TLV tag 0x8040
+0x00019C50	sub_00019C50	src/misc_leaf4.c: decode ASN.1 integer tag
+0x0001A3A4	sub_0001A3A4	src/misc_leaf4.c: set bit in NCS bigint word array
+0x0001D66C	sub_0001D66C	src/misc_leaf4.c: bigint stack op via sub_0001D5EC
+0x0001DBE0	sub_0001DBE0	src/misc_leaf4.c: bigint stack op via sub_0001D984
+0x00018074	sub_00018074	src/misc_leaf4.c: parse key, alloc buffer, run 0x18DFC
+0x0001A444	sub_0001A444	src/misc_leaf4.c: decode BE bytes into NCS bigint
+0x0001BE50	sub_0001BE50	src/misc_leaf4.c: unsigned NCS bigint addition
+0x0001BF58	sub_0001BF58	src/misc_leaf4.c: signed NCS bigint subtraction
+0x0001E3D4	sub_0001E3D4	src/misc_leaf4.c: add u32 word to NCS bigint
+0x0001E4A8	sub_0001E4A8	src/misc_leaf4.c: subtract u32 word from NCS bigint
+0x0001EE20	sub_0001EE20	src/misc_leaf4.c: compute GCD of two NCS bigints
+0x00016FB8	sub_00016FB8	src/nucleus/nucleus_helpers.c: allocate block from dynamic pool
+0x00017430	sub_00017430	src/nucleus/nucleus_helpers.c: process expired timers and reschedule
+0x00004980	sub_00004980	src/drv_clients2.c: program spare across NAND pages
+0x00005050	sub_00005050	src/drv_clients2.c: read NAND pages and spare with retries
+0x0000520C	sub_0000520C	src/drv_clients2.c: write NAND pages and spare
+0x00005480	sub_00005480	src/drv_clients2.c: read NAND pages and extract spare
+0x00011EF0	sub_00011EF0	src/drv_clients2.c: NAND read skipping bad blocks with progress
+0x0001273C	sub_0001273C	src/drv_clients2.c: write NAND units with 0xFF padding
+0x00003BC0	sub_00003BC0	src/hw_helpers.c: SDRAM init driver ioctl dispatch
+0x00003F04	sub_00003F04	src/hw_helpers.c: probe NAND OTP page 1 into g_nand_geom
+0x00008540	sub_00008540	src/hw_helpers.c: init UART slot HISR and IRQ handler
+0x0000F708	sub_0000F708	src/hw_helpers.c: XMODEM receive loop
+0x00015ACC	sub_00015ACC	src/libc_ext.c: format scientific notation exponent suffix
+0x00010D74	sub_00010D74	src/misc_leaf4.c: parse full TLV header descriptor
+0x00018654	sub_00018654	src/misc_leaf4.c: DER-encode 2-bigint SEQUENCE
+0x000198E8	sub_000198E8	src/misc_leaf4.c: decode DER INTEGER into ASN.1 struct
+0x00019CE8	sub_00019CE8	src/misc_leaf4.c: encode ASN.1 INTEGER value bytes
+0x0001BBA4	sub_0001BBA4	src/misc_leaf4.c: RSA-OAEP encode message
+0x0001BD10	sub_0001BD10	src/misc_leaf4.c: unsigned NCS bigint subtraction
+0x0001DD48	sub_0001DD48	src/misc_leaf4.c: signed NCS bigint multiplication
+0x0001DE7C	sub_0001DE7C	src/misc_leaf4.c: right-shift NCS bigint
+0x0001DFE0	sub_0001DFE0	src/misc_leaf4.c: left-shift NCS bigint
+0x0001E21C	sub_0001E21C	src/misc_leaf4.c: square NCS bigint
+0x0001ECDC	sub_0001ECDC	src/misc_leaf4.c: binary GCD of two NCS bigints
+0x0000A214	sub_0000A214	src/nucleus/nucleus_helpers.c: init dynamic memory pool
+0x0000B29C	sub_0000B29C	src/nucleus/nucleus_helpers.c: terminate task control block
+0x000172D4	sub_000172D4	src/nucleus/nucleus_helpers.c: insert timer node into delta list
+0x00012868	sub_00012868	src/drv_clients2.c: read NAND units with unaligned buffering
+0x0000F548	sub_0000F548	src/hw_helpers.c: receive single XMODEM packet
+0x000110A4	sub_000110A4	src/hw_helpers.c: build L2 page tables and map SDRAM
+0x000032B0	sub_000032B0	src/misc_leaf4.c: verify signed 0x5000 block header
+0x000107A4	sub_000107A4	src/misc_leaf4.c: verify signed TLV block with SHA-256 and RSA
+0x00017EF8	sub_00017EF8	src/misc_leaf4.c: verify RSA PKCS#1 v1.5 signature
+0x00018160	sub_00018160	src/misc_leaf4.c: sign DigestInfo with RSA private key
+0x00018488	sub_00018488	src/misc_leaf4.c: DER-encode 8-bigint RSA private key
+0x0000AC8C	sub_0000AC8C	src/nucleus/nucleus_helpers.c: suspend task control block
+0x0000AF94	sub_0000AF94	src/nucleus/nucleus_helpers.c: resume suspended task control block
+0x0000B608	sub_0000B608	src/nucleus/nucleus_helpers.c: create Nucleus task control block
+0x00018C1C	sub_00018C1C	src/misc_leaf4.c: DER-decode RSA public key
+0x0001ACC4	sub_0001ACC4	src/misc_leaf4.c: RSA public encrypt/pad
+0x0001AEF0	sub_0001AEF0	src/misc_leaf4.c: RSA private decrypt/unpad
+0x0001B9D0	sub_0001B9D0	src/misc_leaf4.c: RSA-OAEP unpad message
+0x0001D72C	sub_0001D72C	src/misc_leaf4.c: compute Montgomery context
