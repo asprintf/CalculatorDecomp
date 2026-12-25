@@ -3915,8 +3915,8 @@
   },
   "0001C728": {
    "name": "ncs_stream_push",
-   "status": "differs",
-   "score": 0.588
+   "status": "match",
+   "score": 1.0
   },
   "0001C74C": {
    "name": "sub_0001C74C",
@@ -4031,7 +4031,7 @@
   "0001E350": {
    "name": "sub_0001E350",
    "status": "differs",
-   "score": 0.696
+   "score": 0.836
   },
   "0001E3D4": {
    "name": "sub_0001E3D4",

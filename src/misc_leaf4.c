@@ -605,7 +605,7 @@ void ncs_stream_push(struct NcsStream *s)
     if (s->count <= 11) {
         s->hist[s->count] = s->val;
     }
-    s->count = s->count + 1;
+    s->count = ((volatile struct NcsStream *)s)->count + 1;
 }
 
 /* 0x0001C74C: reserve the next 20-byte stream slot (val <= 31, count <= 12). */
@@ -3281,17 +3281,21 @@ int sub_0001E350(unsigned int *bn, unsigned int w)
 {
     unsigned int carry;
 
-    if (bn[1] == 0u)
-        return 1;
-    if (w == 0u)
-        return sub_0001A560(bn, 0u) != 0;
-    carry = sub_0001C2A4((unsigned int *)bn[0], (const unsigned int *)bn[0], (int)bn[1], w);
-    if (carry == 0u)
-        return 1;
-    if ((int)bn[1] >= (int)bn[2] && !sub_0001A348(bn, bn[1] + 1u))
-        return 0;
-    ((unsigned int *)bn[0])[bn[1]] = carry;
-    bn[1]++;
+    if (bn[1] != 0u) {
+        if (w == 0u)
+            return sub_0001A560(bn, 0u) != 0;
+        carry = sub_0001C2A4((unsigned int *)bn[0], (const unsigned int *)bn[0], (int)bn[1], w);
+        if (carry != 0u) {
+            if ((int)bn[1] >= (int)bn[2] && !sub_0001A348(bn, bn[1] + 1u))
+                return 0;
+            {
+                unsigned int *d = (unsigned int *)bn[0];
+                int top = (int)bn[1];
+                d[top] = carry;
+                bn[1] = (unsigned int)(top + 1);
+            }
+        }
+    }
     return 1;
 }
 
