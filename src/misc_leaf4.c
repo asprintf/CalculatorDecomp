@@ -1218,6 +1218,8 @@ int sub_00018E34(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int
 /* 0x00019218: validate ASN.1 node buffer/length constraints, setting error code at node+8. */
 int sub_00019218(int *node)
 {
+    int ok = 1;
+
     if (node[3] == 33 && node[1] == 0) {
         if (!sub_00019088((unsigned char **)node, (unsigned int)node[6])) {
             node[2] = 9;
@@ -1227,10 +1229,10 @@ int sub_00019218(int *node)
     if (node[6] != 0) {
         if ((node[3] & 1) == 0 || node[6] < 0) {
             node[2] = 8;
-            return 0;
+            ok = 0;
         }
     }
-    return 1;
+    return ok;
 }
 
 /* 0x00019548: assign/resize dynamic byte string struct {len, pad, ptr}. */
@@ -2589,7 +2591,7 @@ void boot_power_off(void)
 /* 0x0000F338: count down seconds and invoke reboot sequence sub_0000F2C4. */
 unsigned int sub_0000F338(unsigned char secs, unsigned short mode, int check_batt)
 {
-    sub_00008708("\r\n");
+    sub_00008708(g_boot_100_msg);
     while (secs != 0u) {
         sub_00008708("\rRestarting in %d  ", secs);
         secs--;
@@ -3059,20 +3061,20 @@ int sub_00010620(unsigned int data, unsigned int len, unsigned int *out)
 /* 0x00010CBC: initialize and populate 132-byte TLV descriptor struct. */
 int sub_00010CBC(unsigned int data, unsigned int len, unsigned int *out)
 {
+    int rc = 0;
+
     memset(out, 0, 132u);
     out[10] = data;
     out[11] = len;
     sub_00010498(data, len, (unsigned char *)out);
-    if (!sub_0001033C(data, len, out))
-        return 0;
-    if (!asn1_decode_80a0(data, len, out))
-        return 0;
-    if (!sub_00010620(data, len, out))
-        return 0;
-    if (!sub_00010C30((const unsigned char *)data, len, (unsigned char *)out))
-        return 0;
-    sub_000103F0((const unsigned char *)data, len, (unsigned char *)out);
-    return 1;
+    if (sub_0001033C(data, len, out)
+        && asn1_decode_80a0(data, len, out)
+        && sub_00010620(data, len, out)
+        && sub_00010C30((const unsigned char *)data, len, (unsigned char *)out)) {
+        sub_000103F0((const unsigned char *)data, len, (unsigned char *)out);
+        rc = 1;
+    }
+    return rc;
 }
 
 /* 0x000139B0: allocate from first matching pool in g_range_tbl_ed80. */

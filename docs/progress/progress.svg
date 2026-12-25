@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 528/938 functions byte-matched (56.3%), 23.0% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 529/938 functions byte-matched (56.4%), 23.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">528</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">410</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">529</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">409</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 sub_00013B50, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 sub_00012868, 328 bytes, tested</title></rect>
@@ -193,7 +193,7 @@
 <rect class="f1 sep1" x="206.7" y="347.6" width="14.0" height="12.2"><title>00005F10 pmu_is_periph_disabled, 84 bytes, tested</title></rect>
 <rect class="f0 sep1" x="220.6" y="347.6" width="12.6" height="12.2"><title>0000406C sub_0000406C, 76 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="233.3" y="347.6" width="12.0" height="12.2"><title>00004C10 sub_00004C10, 72 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="192.0" y="359.8" width="11.9" height="11.6"><title>000040B8 drv_release_40b8, 68 bytes, tested</title></rect>
+<rect class="f0 sep1" x="192.0" y="359.8" width="11.9" height="11.6"><title>000040B8 drv_release_40b8, 68 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="192.0" y="371.5" width="11.9" height="11.0"><title>00004B3C nand_call_4a6c_page_off, 64 bytes, tested</title></rect>
 <rect class="f0 sep1" x="192.0" y="382.4" width="11.9" height="10.3"><title>00005CF4 drv24_cmd_3ed, 60 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="192.0" y="392.7" width="11.9" height="10.3"><title>00005D64 drv24_get_u32_3ea, 60 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>

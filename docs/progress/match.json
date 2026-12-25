@@ -450,8 +450,8 @@
   },
   "000040B8": {
    "name": "drv_release_40b8",
-   "status": "differs",
-   "score": 0.667
+   "status": "match",
+   "score": 1.0
   },
   "000040FC": {
    "name": "sub_000040FC",
@@ -2111,7 +2111,7 @@
   "0000F338": {
    "name": "sub_0000F338",
    "status": "differs",
-   "score": 0.884
+   "score": 0.93
   },
   "0000F39C": {
    "name": "thunk_d438",
