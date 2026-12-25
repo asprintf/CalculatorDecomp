@@ -25,6 +25,24 @@ unsigned char bit_length_u32(unsigned int x)
     return n;
 }
 
+extern unsigned int nand_geom_align_down_block(unsigned int addr);
+extern unsigned int nand_geom_block_size(void);
+extern int sub_000056D8(unsigned int tag, unsigned int blk, unsigned int arg3);
+
+/* 0x00005804: verify count consecutive NAND blocks via sub_000056D8. */
+int sub_00005804(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3)
+{
+    unsigned int blk = nand_geom_align_down_block(addr);
+    unsigned int i;
+
+    for (i = 0u; i < count; i++) {
+        if (!sub_000056D8(tag, blk, arg3))
+            return 0;
+        blk += nand_geom_block_size();
+    }
+    return 1;
+}
+
 /* 0x0000F3C8: 8-bit additive checksum over buf[0..len-1]. */
 unsigned char sum8_checksum(const unsigned char *buf, unsigned short len)
 {

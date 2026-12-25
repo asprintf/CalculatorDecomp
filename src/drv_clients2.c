@@ -863,9 +863,9 @@ void sub_000124D0(void)
 
     if (g_drv8_info_init_ec14)
         return;
+    req.status = (int)0x80000001u;
     req.cmd = 0x3E8u;
     req.arg1 = (unsigned int)buf;
-    req.status = (int)0x80000001u;
     drv_ioctl(drv_get_handle_8(), &req);
     if (req.status == 0) {
         memcpy_thunk(&g_drv_info_8364, buf, 44u);
@@ -1255,9 +1255,10 @@ int sub_000079D0(void *cur_entry, const void *new_entry)
 {
     unsigned int base;
     int pos;
+    int r = memcmp(cur_entry, new_entry, 8u);
 
-    if (memcmp(cur_entry, new_entry, 8u) == 0)
-        return 1;
+    if (r == 0)
+        return r + 1;
     base = drv24_get_u32_3e9(2u);
     pos = sub_000134BC(base);
     if (pos == -1) {
@@ -1265,10 +1266,11 @@ int sub_000079D0(void *cur_entry, const void *new_entry)
             return 0;
         pos = (int)base;
     }
-    if (sub_0001273C((unsigned int)pos, new_entry, 8u) != 8)
-        return 0;
-    memcpy_thunk(cur_entry, new_entry, 8u);
-    return 1;
+    if (sub_0001273C((unsigned int)pos, new_entry, 8u) == 8) {
+        memcpy_thunk(cur_entry, new_entry, 8u);
+        return 1;
+    }
+    return 0;
 }
 
 /* 0x00007A50: dispatch ioctl requests (1, 7, 100..101, 1001..1004) for log driver. */

@@ -326,12 +326,7 @@ const char *get_build_date_str(void)
 void thunk_fd64(void) { sub_0000FD64(); }
 
 /* 0x0000FDD0 */
-int call_fd64_if_5(void)
-{
-    if (stub_zero_df6c() == 5)
-        return sub_0000FD64();
-    return 0;
-}
+extern int call_fd64_if_5(void);
 
 /* 0x00010F58 */
 unsigned int div_ceil_u32(unsigned int n, unsigned int d)

@@ -1627,7 +1627,7 @@ int sub_0001B5B8(unsigned char *to, int tlen, const unsigned char *from, int fle
         if (*p++ == 0)
             break;
     }
-    if (i == flen || i < 8)
+    if (i == flen || i <= 7)
         return -1;
     if (p[-8] == 3 && p[-7] == 3 && p[-6] == 3 && p[-5] == 3 &&
         p[-4] == 3 && p[-3] == 3 && p[-2] == 3 && p[-1] == 3)
@@ -1653,7 +1653,7 @@ int sub_0001B660(unsigned char *to, int tlen, const unsigned char *from, int fle
         if (*p++ == 0)
             break;
     }
-    if (i == flen || i < 8)
+    if (i == flen || i <= 7)
         return -1;
     r = flen - 1 - i;
     if (r > tlen)
@@ -1682,7 +1682,7 @@ int sub_0001B6E0(unsigned char *to, int tlen, const unsigned char *from, int fle
         }
         p++;
     }
-    if (i == flen || i < 8)
+    if (i == flen || i <= 7)
         return -1;
     r = flen - 1 - i;
     if (r > tlen)
@@ -1937,21 +1937,25 @@ int sub_0000476C(unsigned int timeout)
 }
 
 /* 0x00005634: scan all NAND blocks and print addresses of bad blocks. */
+extern const char g_boot_100_msg[];
+
 unsigned int nand_print_bad_blocks(unsigned int arg)
 {
-    unsigned int count = 0u;
-    unsigned int i;
+    unsigned int count;
+    unsigned int i = 0u;
     unsigned int ch;
 
-    call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "\r\n");
+    call_82c4_if_enabled((unsigned int)drv_get_handle_8(), g_boot_100_msg);
     call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "-- Bad Block list --\r\n");
-    for (i = 0u; i < nand_geom_get_18(); i++) {
+    count = 0u;
+    while (i < nand_geom_get_18()) {
         if (sub_000055A4(0x20524157u, i * nand_geom_block_size(), arg) != 0) {
             ch = (unsigned int)drv_get_handle_8();
             count++;
             sub_000118D8(ch, i * nand_geom_block_size());
-            call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "\r\n");
+            call_82c4_if_enabled((unsigned int)drv_get_handle_8(), g_boot_100_msg);
         }
+        i++;
     }
     call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "-- Bad Block list end --\r\n");
     return count;
@@ -2224,7 +2228,7 @@ int sub_000194A0(int *ctx, int *rem)
         ctx[2] = 7;
         return 0;
     }
-    *rem = (*rem - ctx[0]) + start;
+    *rem -= ctx[0] - start;
     if (ctx[7] != 0 && *rem < 0) {
         ctx[2] = 8;
         return 0;
@@ -2399,18 +2403,7 @@ int sub_000056D8(unsigned int tag, unsigned int addr, unsigned int arg2)
 }
 
 /* 0x00005804: erase `count` consecutive NAND blocks via sub_000056D8. */
-int sub_00005804(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3)
-{
-    unsigned int blk = nand_geom_align_down_block(addr);
-    unsigned int i;
-
-    for (i = 0u; i < count; i++) {
-        if (!sub_000056D8(tag, blk, arg3))
-            return 0;
-        blk += nand_geom_block_size();
-    }
-    return 1;
-}
+extern int sub_00005804(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3);
 
 /* 0x0000585C: issue SPI NAND reset command (0xFF), sleep 2 ticks, wait ready. */
 int sub_0000585C(void)
@@ -2754,10 +2747,10 @@ int sub_00011B28(unsigned int *drv, unsigned int arg1, unsigned int arg2)
     drv[6] = arg2;
     drv[0x50 / 4] = g_var_8360;
     drv[0x58 / 4] = g_misc_id[2];
-    req[0] = 1u;
     req[1] = 0u;
-    req[4] = arg2;
     req[7] = arg1;
+    req[0] = 1u;
+    req[4] = arg2;
     nu_invoke_cb_16aa0(drv + 9, (unsigned int)req);
     rc = (int)req[2];
     if (rc == 0) {
@@ -2768,7 +2761,7 @@ int sub_00011B28(unsigned int *drv, unsigned int arg1, unsigned int arg2)
         call_82c4_if_8360("  FAIL       ");
     }
     call_82c4_if_8360((const char *)drv[0x6C / 4]);
-    call_82c4_if_8360("\r\n");
+    call_82c4_if_8360(g_boot_100_msg);
     return rc;
 }
 
@@ -3060,14 +3053,16 @@ int sub_00010CBC(unsigned int data, unsigned int len, unsigned int *out)
     out[10] = data;
     out[11] = len;
     sub_00010498(data, len, (unsigned char *)out);
-    if (sub_0001033C(data, len, out)
-        && asn1_decode_80a0(data, len, out)
-        && sub_00010620(data, len, out)
-        && sub_00010C30((const unsigned char *)data, len, (unsigned char *)out)) {
-        sub_000103F0((const unsigned char *)data, len, (unsigned char *)out);
-        return 1;
-    }
-    return 0;
+    if (!sub_0001033C(data, len, out))
+        return 0;
+    if (!asn1_decode_80a0(data, len, out))
+        return 0;
+    if (!sub_00010620(data, len, out))
+        return 0;
+    if (!sub_00010C30((const unsigned char *)data, len, (unsigned char *)out))
+        return 0;
+    sub_000103F0((const unsigned char *)data, len, (unsigned char *)out);
+    return 1;
 }
 
 /* 0x000139B0: allocate from first matching pool in g_range_tbl_ed80. */
@@ -3260,12 +3255,11 @@ int sub_0001D5EC(unsigned int *r, unsigned int *a, unsigned int *m, unsigned int
 {
     if (!sub_0001C888(0, r, a, m, ctx))
         return 0;
-    if (r[3] != 0u) {
-        if (m[3] != 0u)
-            return sub_0001BF58(r, r, m);
-        return sub_0001C050(r, r, m);
-    }
-    return 1;
+    if (r[3] == 0u)
+        return 1;
+    if (m[3] != 0u)
+        return sub_0001BF58(r, r, m);
+    return sub_0001C050(r, r, m);
 }
 
 /* 0x0001D8F0: free 3 NCS bigints inside ctx and optionally free ctx. */
@@ -3381,7 +3375,7 @@ int sub_0001A3A4(unsigned int *bn, int bit_idx)
         int i;
         if (word >= (int)bn[2] && !sub_0001A348(bn, (unsigned int)(word + 1)))
             return 0;
-        for (i = (int)bn[1]; i <= word; i++)
+        for (i = (int)bn[1]; word >= i; i++)
             ((unsigned int *)bn[0])[i] = 0u;
         bn[1] = (unsigned int)(word + 1);
     }

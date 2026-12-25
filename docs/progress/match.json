@@ -576,7 +576,7 @@
   "00005634": {
    "name": "nand_print_bad_blocks",
    "status": "differs",
-   "score": 0.892
+   "score": 0.946
   },
   "000056D8": {
    "name": "sub_000056D8",
@@ -585,8 +585,8 @@
   },
   "00005804": {
    "name": "sub_00005804",
-   "status": "differs",
-   "score": 0.955
+   "status": "match",
+   "score": 1.0
   },
   "0000585C": {
    "name": "sub_0000585C",
@@ -845,13 +845,13 @@
   },
   "000064FC": {
    "name": "pmu_setup_8_c00",
-   "status": "differs",
-   "score": 0.706
+   "status": "match",
+   "score": 1.0
   },
   "00006524": {
    "name": "pmu_setup_8_3000",
-   "status": "differs",
-   "score": 0.706
+   "status": "match",
+   "score": 1.0
   },
   "0000654C": {
    "name": "pmu_mode_654c",
@@ -2280,8 +2280,8 @@
   },
   "0000FDD0": {
    "name": "call_fd64_if_5",
-   "status": "differs",
-   "score": 0.625
+   "status": "match",
+   "score": 1.0
   },
   "0000FDF0": {
    "name": "sub_0000FDF0",
@@ -2621,7 +2621,7 @@
   "00011B28": {
    "name": "sub_00011B28",
    "status": "differs",
-   "score": 0.879
+   "score": 0.983
   },
   "00011C28": {
    "name": "sub_00011C28",
@@ -2726,7 +2726,7 @@
   "000124D0": {
    "name": "sub_000124D0",
    "status": "differs",
-   "score": 0.808
+   "score": 0.962
   },
   "00012540": {
    "name": "drv_align_down_12540",
@@ -3716,7 +3716,7 @@
   "0001A3A4": {
    "name": "sub_0001A3A4",
    "status": "differs",
-   "score": 0.925
+   "score": 0.975
   },
   "0001A444": {
    "name": "sub_0001A444",

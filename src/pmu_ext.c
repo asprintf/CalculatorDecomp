@@ -199,20 +199,8 @@ void pmu_set_818_bit4(int unused, int on)
 }
 
 /* 0x000064FC */
-void pmu_setup_8_c00(void)
-{
-    volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
-    mmio_bic_locked(reg, 0xC00u);
-    mmio_orr_locked(reg, 0x01000000u);
-}
-
-/* 0x00006524 */
-void pmu_setup_8_3000(void)
-{
-    volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
-    mmio_bic_locked(reg, 0x3000u);
-    mmio_orr_locked(reg, 0x01000000u);
-}
+extern void pmu_setup_8_c00(void);
+extern void pmu_setup_8_3000(void);
 
 /* 0x00006124: map clock frequency to a 2-bit code in bits 8-9 of cfg. */
 unsigned int sub_00006124(unsigned int cfg)

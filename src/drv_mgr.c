@@ -115,3 +115,33 @@ int drv_close(struct DrvObj *drv)
     drv->nu_drv = 0;
     return 0;
 }
+
+extern void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask);
+extern void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask);
+
+/* 0x000064FC */
+void pmu_setup_8_c00(void)
+{
+    volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
+    mmio_bic_locked(reg, 0xC00u);
+    mmio_orr_locked(reg, 0x01000000u);
+}
+
+/* 0x00006524 */
+void pmu_setup_8_3000(void)
+{
+    volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
+    mmio_bic_locked(reg, 0x3000u);
+    mmio_orr_locked(reg, 0x01000000u);
+}
+
+extern int stub_zero_df6c(void);
+extern int sub_0000FD64(void);
+
+/* 0x0000FDD0 */
+int call_fd64_if_5(void)
+{
+    if (stub_zero_df6c() == 5)
+        return sub_0000FD64();
+    return 0;
+}
