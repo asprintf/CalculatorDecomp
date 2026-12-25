@@ -1376,9 +1376,9 @@ int sub_000099FC(unsigned int *sem, unsigned int suspend)
         unsigned int node[6];
         unsigned char *task;
 
-        node[0] = 0u;
         node[1] = 0u;
         sem[8]++;
+        node[0] = 0u;
         node[3] = (unsigned int)sem;
         task = (unsigned char *)rtos_get_cur_thread();
         node[4] = (unsigned int)task;

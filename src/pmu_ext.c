@@ -67,8 +67,8 @@ unsigned int pmu_freq_to_code(unsigned int freq)
     if (freq > 0x13F7B1BFu) return 0x55u;
     if (freq > 0x0D1CEEFFu) return 0x44u;
     if (freq > 0x05F5E0FFu) return 0x33u;
-    if (freq <= 0x02FAF07Fu) return 0x11u;
-    return 0x22u;
+    if (freq > 0x02FAF07Fu) return 0x22u;
+    return 0x11u;
 }
 
 /* 0x000060EC: pack PLL table entry into control word. */
@@ -324,15 +324,15 @@ void sub_00006750(unsigned int ctx)
     unsigned int cur = g_pmu.clk_trig;
     int band = pmu_find_freq_band(clock_calc_5e24(cur));
 
-    if (cur != 0x04030003u) {
-        *(unsigned int *)(ctx + 80) = cur;
-        while (band != 0) {
-            unsigned int val = g_pmu_freq_tbl[band].pad1;
-            sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
-            band--;
-        }
-        sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
+    if (cur == 0x04030003u)
+        return;
+    *(unsigned int *)(ctx + 80) = cur;
+    while (band != 0) {
+        unsigned int val = g_pmu_freq_tbl[band].pad1;
+        sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
+        band--;
     }
+    sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
 }
 
 /* 0x000067E8: step PMU frequency up through g_pmu_freq_tbl to saved ctx+80. */

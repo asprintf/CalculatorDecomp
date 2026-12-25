@@ -80,8 +80,8 @@
   },
   "0000153C": {
    "name": "sha256_reset_153c",
-   "status": "differs",
-   "score": 0.929
+   "status": "match",
+   "score": 1.0
   },
   "00001574": {
    "name": "sub_00001574",
@@ -745,8 +745,8 @@
   },
   "00006054": {
    "name": "pmu_freq_to_code",
-   "status": "differs",
-   "score": 0.941
+   "status": "match",
+   "score": 1.0
   },
   "000060A8": {
    "name": "pmu_pll_idx_to_code",
@@ -810,8 +810,8 @@
   },
   "00006358": {
    "name": "pmu_check_flags_56_57",
-   "status": "differs",
-   "score": 0.923
+   "status": "match",
+   "score": 1.0
   },
   "0000638C": {
    "name": "pmu_periph_enable_bit",
@@ -1590,8 +1590,8 @@
   },
   "000099FC": {
    "name": "sub_000099FC",
-   "status": "differs",
-   "score": 0.961
+   "status": "match",
+   "score": 1.0
   },
   "00009AD0": {
    "name": "sub_00009AD0",

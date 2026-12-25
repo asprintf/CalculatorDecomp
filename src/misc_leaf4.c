@@ -228,8 +228,8 @@ int sha256_reset_153c(unsigned char *ctx)
     sha[0] = 16u;
     sha[0] = 0u;
     ctx[0x40] = 1u;
-    ctx[0x41] = 0u;
     *(unsigned int *)(ctx + 0x44) = 0u;
+    ctx[0x41] = 0u;
     return 0;
 }
 
@@ -284,7 +284,7 @@ int pmu_check_flags_56_57(const unsigned char *p)
 {
     if (p[0x56] && p[0x57])
         return 0;
-    return stub_zero_ded0() == 0 ? 1 : 2;
+    return stub_zero_ded0() != 0 ? 2 : 1;
 }
 
 /* 0x0000685C */
