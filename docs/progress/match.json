@@ -3621,17 +3621,17 @@
   "000197DC": {
    "name": "asn1_int_set_long",
    "status": "differs",
-   "score": 0.806
+   "score": 0.756
   },
   "000198E8": {
    "name": "asn1_d2i_int_str",
    "status": "differs",
-   "score": 0.579
+   "score": 0.851
   },
   "00019A48": {
    "name": "asn1_c2i_int",
    "status": "differs",
-   "score": 0.177
+   "score": 0.743
   },
   "00019C50": {
    "name": "asn1_d2i_int",
@@ -3946,7 +3946,7 @@
   "0001C888": {
    "name": "bn_div",
    "status": "differs",
-   "score": 0.224
+   "score": 0.445
   },
   "0001CD88": {
    "name": "bn_mod_exp_mont",
@@ -4056,7 +4056,7 @@
   "0001E6B4": {
    "name": "bn_mod_inverse",
    "status": "differs",
-   "score": 0.263
+   "score": 0.476
   },
   "0001ECDC": {
    "name": "bn_gcd_binary",
