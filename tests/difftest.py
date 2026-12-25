@@ -186,9 +186,90 @@ def run_once(rom, code_bin, addr, args=(), mem_init=None, max_insns=2000000, on_
 _FUZZ_SHARED = None
 
 
+def _is_ptr_like(v):
+    return (
+        0x20000000 <= v < 0x20200000
+        or 0x30000000 <= v < 0x30010000
+        or 0x40000000 <= v < 0x40010000
+        or 0x50000000 <= v < 0x50010000
+        or 0xA4000000 <= v < 0xA4040000
+        or 0x90000000 <= v < 0x90200000
+        or 0xBC000000 <= v < 0xBC001000
+        or 0xCC000000 <= v < 0xCC001000
+        or 0xDC000000 <= v < 0xDC010000
+    )
+
+
+_AUTO_EDGE_U32 = (
+    0, 1, 2, 3, 4, 7, 8, 15, 16, 31, 32, 63, 64, 127, 128, 255, 256,
+    0x7FFF, 0x8000, 0xFFFF, 0x10000, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFE, 0xFFFFFFFF,
+)
+_SAFE_SCALAR_PREFIXES = (
+    "drv14_cmd_", "drv15_set_", "drv15_xfer_", "drv22_set_", "drv24_cmd_",
+    "drv_11cb0_cmd_82", "drv_11cb0_cmd_6e_6f", "drv20_cmd_3fd", "drv20_cmd_407",
+    "set_var_", "set_flag_", "vic_set_intenable", "pmu_set_800", "pmu_clr_800",
+    "boot_set_delay_", "drv16_set_", "sub_00012344", "sub_00012390",
+)
+
+
+def _auto_rand_u32(r):
+    return r.choice(_AUTO_EDGE_U32) if r.random() < 0.35 else r.getrandbits(32)
+
+
+def _mutate_auto_case(r, name, args, mem_init):
+    # Safely mutate scalar args for known scalar-taking wrappers.
+    if args and name.startswith(_SAFE_SCALAR_PREFIXES):
+        new_args = []
+        for a in args:
+            if name.startswith("drv20_cmd_") and len(new_args) == 0:
+                new_args.append(a)  # keep drv20 sub_id
+            elif name == "set_flag_8360":
+                new_args.append(r.choice((0, 1, 2, 3, 255, _auto_rand_u32(r))))
+            elif _is_ptr_like(a):
+                new_args.append(a)
+            else:
+                new_args.append(_auto_rand_u32(r))
+        args = tuple(new_args)
+
+    if not mem_init:
+        return args, mem_init
+
+    lb2 = BUF_BASE + 0x9100
+    lb3 = BUF_BASE + 0x9200
+    mut = None
+    for a, data in mem_init.items():
+        if a == lb2 and len(data) == 52:
+            if mut is None:
+                mut = dict(mem_init)
+            words = list(struct.unpack("<13I", data))
+            words[10] = _auto_rand_u32(r)  # status
+            words[11] = _auto_rand_u32(r)  # arg0
+            mut[a] = struct.pack("<13I", *words)
+        elif a == lb3 and len(data) == 40:
+            if mut is None:
+                mut = dict(mem_init)
+            words = list(struct.unpack("<10I", data))
+            words[6] = _auto_rand_u32(r)   # status
+            words[7] = _auto_rand_u32(r)   # arg0
+            words[8] = _auto_rand_u32(r)   # out0
+            words[9] = r.getrandbits(16)   # write_u16
+            mut[a] = struct.pack("<10I", *words)
+        elif a in (0x90140800, 0x90140804, 0x90140810, 0x90140830, 0x90140834, 0x90140858,
+                   0x90120004, 0x90120010, 0x900A0000, 0xA402A70C, 0xA4028360,
+                   0xA402A72C, 0xA402DC00, 0xA402EC04, 0xDC000010, 0xDC000014,
+                   0xBC000000, 0xBC000004, 0xBC000008, 0xBC00000C, 0xBC000010):
+            if mut is None:
+                mut = dict(mem_init)
+            if len(data) == 1:
+                mut[a] = bytes((r.choice((0, 1, 2, 255)),))
+            elif len(data) == 4:
+                mut[a] = struct.pack("<I", _auto_rand_u32(r))
+    return args, (mut if mut is not None else mem_init)
+
+
 def _fuzz_worker(shard_args):
     shard_id, jobs = shard_args
-    rom, code_bin, syms = _FUZZ_SHARED
+    rom, code_bin, syms, auto_specs = _FUZZ_SHARED
     import fuzz_cases
     r_rom = UcRunner(rom, code_bin)
     r_elf = UcRunner(rom, code_bin)
@@ -196,13 +277,13 @@ def _fuzz_worker(shard_args):
     mismatches = 0
     first_err = None
     per = {}
-    for idx, (name, rom_addr, args, mem_init, check_mem, cmp_ret) in enumerate(fuzz_cases.iter_fuzz_cases()):
-        if idx % jobs != shard_id:
-            continue
+
+    def _run_case(idx, name, rom_addr, args, mem_init, check_mem, cmp_ret, on_read_fn):
+        nonlocal count, mismatches, first_err
         elf_addr = syms[name]
         try:
-            r0_rom, uc_rom = r_rom.run(rom_addr, args, mem_init)
-            r0_elf, uc_elf = r_elf.run(elf_addr, args, mem_init)
+            r0_rom, uc_rom = r_rom.run(rom_addr, args, mem_init, on_read=on_read_fn() if on_read_fn else None)
+            r0_elf, uc_elf = r_elf.run(elf_addr, args, mem_init, on_read=on_read_fn() if on_read_fn else None)
         except Exception as exc:
             c, b = per.get(name, (0, 0))
             per[name] = (c + 1, b + 1)
@@ -210,7 +291,7 @@ def _fuzz_worker(shard_args):
             mismatches += 1
             if first_err is None:
                 first_err = f"{name} fuzz#{idx} args={tuple(hex(a) for a in args)} EXC: {type(exc).__name__}: {exc}"
-            continue
+            return
         ok = True
         err = None
         if cmp_ret and r0_rom != r0_elf:
@@ -231,6 +312,27 @@ def _fuzz_worker(shard_args):
             mismatches += 1
             if first_err is None:
                 first_err = err
+
+    idx = 0
+    for name, rom_addr, args, mem_init, check_mem, cmp_ret in fuzz_cases.iter_fuzz_cases():
+        if idx % jobs == shard_id:
+            _run_case(idx, name, rom_addr, args, mem_init, check_mem, cmp_ret, None)
+        idx += 1
+
+    # Auto-fuzz every remaining tested function (deterministic per-function RNG).
+    for name, rom_addr, cases, check_mem, cmp_ret, on_read_fn, n_auto in auto_specs:
+        r = random.Random(20261225 ^ (rom_addr * 0x9E3779B1))
+        nc = len(cases)
+        for k in range(n_auto):
+            if idx % jobs == shard_id:
+                base_args, base_mem = cases[k % nc]
+                args, mem_init = _mutate_auto_case(r, name, base_args, base_mem)
+                _run_case(idx, name, rom_addr, args, mem_init, check_mem, cmp_ret, on_read_fn)
+            else:
+                # Advance RNG identically? No, each func has its own deterministic RNG;
+                # run only on our shard to avoid wasted RNG calls.
+                pass
+            idx += 1
     return count, mismatches, per, first_err
 
 
@@ -2397,9 +2499,28 @@ def main():
     tests.extend(batch9_tests)
 
     total_cases = 0
+    auto_specs = []
+    import fuzz_cases
+    core_fuzzed = {t[0] for t in fuzz_cases.iter_fuzz_cases()}
+    def _make_hw_clear():
+        reads = [0]
+        def _cb(uc, access, addr, size, value, user_data):
+            if addr == BUF_BASE + 0x210:
+                reads[0] += 1
+                if reads[0] == 2:
+                    uc.mem_write(CALL_LOG, bytes(uc.mem_read(addr, 4)))
+                    uc.mem_write(addr, struct.pack("<I", 0))
+        return _cb
+    def _make_timer2_tick():
+        t = [0]
+        def _cb(uc, access, addr, size, value, user_data):
+            if addr == 0x900D0024:
+                t[0] = (t[0] + 0x100) & 0xFFFF
+                uc.mem_write(0x900D0024, struct.pack("<I", (~t[0]) & 0xFFFF))
+        return _cb
     for name, rom_addr, cases, check_mem in tests:
         # Note: memset/auth_set_* return void in ROM (r0 clobbered), so check memory only for void functions.
-        if name in ("auth_set_prod_tables", "auth_set_dev_tables", "auth_toggle_dev_mode",
+        is_void = name in ("auth_set_prod_tables", "auth_set_dev_tables", "auth_toggle_dev_mode",
                     "auth_clear_dev_mode", "nand_map_set", "nand_stats_latch", "memset",
                     "pmu_clear_wakeup", "pmu_set_804_bit8", "pmu_clear_804_bit8",
                     "zero_pair_struct", "clear_stats_48_64", "vic_enable_irq", "vic_disable_irq",
@@ -2456,24 +2577,19 @@ def main():
                     "drv_release_40b8", "nu_sleep_task", "mmu_unmap_ap0_sections",
                     "log_if_enabled_11974", "dma_ch_irq_handler",
                     "sub_000011AC", "sub_000063C4", "sub_0001C798",
-                    "sub_000083A0", "sub_00011D90"):
+                    "sub_000083A0", "sub_00011D90")
+        on_read_fn = None
+        if name in ("uart_trigger_reg10_bit8", "sub_00008CAC"):
+            on_read_fn = _make_hw_clear
+        elif name in ("uart_wait_tx_ready", "uart_wait_rx_ready", "sub_0000960C", "sub_00008D9C",
+                      "pmu_wait_c00_68f4", "pmu_wait_3000_6924", "pmu_set_rail_state",
+                      "keypad_wait_ready"):
+            on_read_fn = _make_timer2_tick
+        if name not in core_fuzzed:
+            n_auto = 600
+            auto_specs.append((name, rom_addr, cases, check_mem, not is_void, on_read_fn, n_auto))
+        if is_void:
             elf_addr = syms[name]
-            def _make_hw_clear():
-                reads = [0]
-                def _cb(uc, access, addr, size, value, user_data):
-                    if addr == BUF_BASE + 0x210:
-                        reads[0] += 1
-                        if reads[0] == 2:
-                            uc.mem_write(CALL_LOG, bytes(uc.mem_read(addr, 4)))
-                            uc.mem_write(addr, struct.pack("<I", 0))
-                return _cb
-            def _make_timer_tick():
-                t = [0]
-                def _cb(uc, access, addr, size, value, user_data):
-                    if addr == 0x900D0004:
-                        t[0] = (t[0] + 0x100) & 0xFFFF
-                        uc.mem_write(0x900D0004, struct.pack("<I", (~t[0]) & 0xFFFF))
-                return _cb
             for idx, (args, mem_init) in enumerate(cases):
                 _, uc_rom = run_once(rom, code_bin, rom_addr, args, mem_init, on_read=_make_hw_clear() if name == "uart_trigger_reg10_bit8" else None)
                 _, uc_elf = run_once(rom, code_bin, elf_addr, args, mem_init, on_read=_make_hw_clear() if name == "uart_trigger_reg10_bit8" else None)
@@ -2487,17 +2603,6 @@ def main():
                         )
             n = len(cases)
         else:
-            on_read_fn = None
-            if name == "sub_00008CAC":
-                on_read_fn = _make_hw_clear
-            elif name in ("uart_wait_tx_ready", "uart_wait_rx_ready", "sub_0000960C", "sub_00008D9C"):
-                def on_read_fn():
-                    t = [0]
-                    def _cb(uc, access, addr, size, value, user_data):
-                        if addr == 0x900D0024:
-                            t[0] = (t[0] + 0x100) & 0xFFFF
-                            uc.mem_write(0x900D0024, struct.pack("<I", (~t[0]) & 0xFFFF))
-                    return _cb
             n = check_fn(rom, code_bin, syms, name, rom_addr, cases, check_mem, on_read_fn=on_read_fn)
         total_cases += n
         print(f"PASS  {rom_addr:08X} {name:<26s} ({n} cases)")
@@ -2508,7 +2613,7 @@ def main():
         return
 
     global _FUZZ_SHARED
-    _FUZZ_SHARED = (rom, code_bin, syms)
+    _FUZZ_SHARED = (rom, code_bin, syms, auto_specs)
     jobs = max(1, int(os.environ.get("JOBS", os.cpu_count() or 1)))
     t0 = time.perf_counter()
     if jobs == 1:
@@ -2528,7 +2633,7 @@ def main():
             per[k] = (oc + c, ob + b)
         if fe:
             first_errs.append(fe)
-    print(f"fuzz:  {len(per)} functions, {fuzz_total} cases, {fuzz_bad} mismatches ({jobs} jobs, {elapsed:.2f}s)")
+    print(f"fuzz:  {len(per)}/{len(tests)} functions, {fuzz_total} cases, {fuzz_bad} mismatches ({jobs} jobs, {elapsed:.2f}s)")
     if fuzz_bad:
         for k, (c, b) in sorted(per.items()):
             if b:
