@@ -4,6 +4,10 @@
 #include "nucleus/nucleus.h"
 #include "pmu.h"
 
+extern unsigned int clock_calc_5e24(unsigned int cfg);
+extern unsigned int pmu_pll_idx_to_code(int idx);
+extern int sram_veneer_1fc50(int a, int b);
+
 /* 0x00005F10: check if peripheral bit described by map[idx] is disabled (1=disabled/none). */
 int pmu_is_periph_disabled(const unsigned char *map, int idx)
 {
@@ -199,4 +203,51 @@ void pmu_setup_8_3000(void)
     volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
     mmio_bic_locked(reg, 0x3000u);
     mmio_orr_locked(reg, 0x01000000u);
+}
+
+/* 0x00006124: map clock frequency to a 2-bit code in bits 8-9 of cfg. */
+unsigned int sub_00006124(unsigned int cfg)
+{
+    unsigned int v = clock_calc_5e24(cfg);
+    unsigned int code;
+
+    if (v > 0x02FAF07Fu) {
+        if (v > 0x05F5E0FFu) {
+            if (v > 0x0BEBC1FFu)
+                code = 3;
+            else
+                code = 2;
+        } else {
+            code = 1;
+        }
+    } else {
+        code = 0;
+    }
+    return (cfg & ~0x300u) | (code << 8);
+}
+
+/* 0x000063C4: write masked freq halfword to block+60 and PMU+0x04, then
+ * clear PMU+0x08 bit 3 (mode 6) or bit 5 (mode 7) under IRQ lock. */
+void sub_000063C4(unsigned int base, int a2)
+{
+    unsigned int b = *(const unsigned char *)(base + a2 + 29);
+    unsigned int w = *(const unsigned short *)(base + 62);
+    unsigned int v = (~(1u << b)) & (w << 16);
+
+    *(unsigned int *)(base + 60) = v;
+    g_pmu.pad0[0] = v;
+    if (a2 == 6)
+        mmio_bic_locked((volatile unsigned int *)0x90140008u, 8u);
+    else if (a2 == 7)
+        mmio_bic_locked((volatile unsigned int *)0x90140008u, 0x20u);
+}
+
+/* 0x00006584: store PLL index at block+84 and apply PLL via SRAM hook. */
+int sub_00006584(unsigned int ctx, int idx)
+{
+    unsigned int cfg = pmu_pack_pll_cfg(idx);
+    unsigned int code = pmu_pll_idx_to_code(idx);
+
+    *(unsigned char *)(ctx + 84) = (unsigned char)idx;
+    return sram_veneer_1fc50((int)code, (int)cfg);
 }

@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 358/968 functions byte-matched (37.0%), 13.8% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 357/968 functions byte-matched (36.9%), 13.8% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">554/968 reconstructed, 538 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">358</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">195</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">357</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">196</tspan></text>
 <rect class="f2" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">written, untested <tspan class="m">1</tspan></text>
 <rect class="f3" x="494" y="55" width="11" height="11" rx="2"/><text font-size="12" x="510" y="65">named <tspan class="m">22</tspan></text>
 <rect class="f4" x="652" y="55" width="11" height="11" rx="2"/><text font-size="12" x="668" y="65">unidentified <tspan class="m">392</tspan></text>
@@ -310,7 +310,7 @@
 <rect class="f1 sep1" x="383.9" y="113.7" width="9.8" height="9.5"><title>00006020 pmu_find_freq_band, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="393.7" y="113.7" width="9.8" height="9.5"><title>0000638C pmu_periph_enable_bit, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="403.5" y="113.7" width="9.8" height="9.5"><title>0000641C pmu_periph_disable_bit, 48 bytes, tested</title></rect>
-<rect class="f0 sep1" x="413.3" y="113.7" width="9.8" height="9.5"><title>00006584 sub_00006584, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f1 sep1" x="413.3" y="113.7" width="9.8" height="9.5"><title>00006584 sub_00006584, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="423.0" y="113.7" width="9.8" height="9.5"><title>00007030 drv_get_handle_15, 48 bytes, tested</title></rect>
 <rect class="f4 sep1" x="432.8" y="113.7" width="9.8" height="9.5"><title>00007068 sub_00007068, 48 bytes, unidentified</title></rect>
 <rect class="f1 sep1" x="442.6" y="113.7" width="9.8" height="9.5"><title>000077EC drv_get_handle_25, 48 bytes, tested</title></rect>

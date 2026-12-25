@@ -19,6 +19,7 @@ extern void sub_00008264(unsigned char flag, void *p);
 extern void thunk_89bc(void *ctx, const void *buf, unsigned int len);
 extern void sub_00008A98(void *ctx);
 extern void sub_00009AD0(void *p);
+extern unsigned int timer2_read_inv16(void);
 extern int sub_0000960C(int (*pred)(void *), void *arg, unsigned int timeout);
 extern int serial_status_bit1(void *ctx);
 extern int serial_status_bit0(void *ctx);
@@ -238,4 +239,17 @@ unsigned int sdram_addr_pattern(int bit, int set_bit)
 int get_init_table_count(void)
 {
     return (int)(&g_init_tbl_end - &g_init_tbl_start);
+}
+
+/* 0x0000960C: poll pred(arg) until nonzero or timer2-based timeout expires. */
+int sub_0000960C(int (*pred)(void *), void *arg, unsigned int timeout)
+{
+    unsigned int t0 = timer2_read_inv16();
+
+    while (timeout > (unsigned short)(timer2_read_inv16() - t0)) {
+        int r = pred(arg);
+        if (r != 0)
+            return r;
+    }
+    return pred(arg);
 }

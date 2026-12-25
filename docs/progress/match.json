@@ -565,8 +565,8 @@
   },
   "00006584": {
    "name": "sub_00006584",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.5
   },
   "0000685C": {
    "name": "pmu_check_clk_685c",
