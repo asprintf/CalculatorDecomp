@@ -66,11 +66,7 @@ void run_init_array(void)
 /* 0x00009684 */
 void nu_nop_9684(void) {}
 
-/* 0x000096B4 */
-unsigned int nu_elapsed_ticks(void)
-{
-    return rtos_get_clock() - g_nu_tick_start;
-}
+/* 0x000096B4: moved to src/misc_leaf4.c (-Os). */
 
 /* 0x0000988C: remove suspended node from owner's wait list at +0x24. */
 void nu_cleanup_wait_988c(struct NuWaitNode *n)
@@ -645,24 +641,7 @@ void sub_0001EEF0(void)
     g_nu_f788 = 0u;
 }
 
-/* 0x0001695C: create DMA_HISR, register DMA LISR on IRQ 3, and unmask controller. */
-int dma_hisr_init(void)
-{
-    unsigned int old;
-    int rc;
-
-    rc = sub_0000B518((unsigned char *)g_dma_hisr_obj, "DMA_HISR", (unsigned int)dma_irq_dispatch,
-                      1u, (unsigned int)g_dma_hisr_stack_eedc, 2048u);
-    if (rc != 0)
-        return rc;
-    rc = sub_0000A840((int)vic_get_irq_bit(3), (unsigned int)dma_hisr_trigger, &old);
-    if (rc != 0)
-        return rc;
-    vic_select_irq(3);
-    vic_enable_irq(3);
-    *(volatile unsigned int *)0xBC000024u = 1u;
-    return 0;
-}
+/* 0x0001695C: moved to src/misc_leaf4.c (-Os). */
 
 /* 0x00017B80: initialize NCS allocator handle and create NCS_SEM1..3 once. */
 int sub_00017B80(unsigned int alloc_handle)
@@ -697,36 +676,13 @@ void *sub_0001A890(unsigned int init_count)
     return 0;
 }
 
-/* 0x0001C840: allocate and zero 704-byte NCS context with refcount=1 at +0x284. */
+/* 0x0001C840, 0x0001D93C: moved to src/misc_leaf4.c (-Os). */
 extern int sub_0000A360(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int suspend);
 extern int sub_000176D8(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
 extern void sub_000175D4(void);
 extern int sub_000096D0(unsigned int arg);
 extern void sub_00017430(void);
 extern void sub_00009814(int code);
-
-void *sub_0001C840(void)
-{
-    void *p = 0;
-
-    if (sub_0000A360((unsigned int *)g_ncs_fe40, (unsigned int *)&p, 704u, 0u) == 0) {
-        zero_704_bytes(p);
-        *(unsigned int *)((unsigned char *)p + 644) = 1u;
-    }
-    return p;
-}
-
-/* 0x0001D93C: allocate and zero 72-byte NCS context with refcount=1 at +0x40. */
-void *sub_0001D93C(void)
-{
-    void *p = 0;
-
-    if (sub_0000A360((unsigned int *)g_ncs_fe40, (unsigned int *)&p, 72u, 0u) == 0) {
-        zero_3x20_1d700(p);
-        *(unsigned int *)((unsigned char *)p + 64) = 1u;
-    }
-    return p;
-}
 
 extern unsigned int g_nu_f77c;
 extern unsigned int g_nu_f784;

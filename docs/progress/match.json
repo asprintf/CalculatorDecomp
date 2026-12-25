@@ -1535,8 +1535,8 @@
   },
   "000096B4": {
    "name": "nu_elapsed_ticks",
-   "status": "differs",
-   "score": 0.667
+   "status": "match",
+   "score": 1.0
   },
   "000096D0": {
    "name": "sub_000096D0",
@@ -3225,8 +3225,8 @@
   },
   "0001695C": {
    "name": "dma_hisr_init",
-   "status": "differs",
-   "score": 0.542
+   "status": "match",
+   "score": 1.0
   },
   "000169E4": {
    "name": "dma_irq_dispatch",
@@ -3940,8 +3940,8 @@
   },
   "0001C840": {
    "name": "sub_0001C840",
-   "status": "differs",
-   "score": 0.556
+   "status": "match",
+   "score": 1.0
   },
   "0001C888": {
    "name": "sub_0001C888",
@@ -3985,8 +3985,8 @@
   },
   "0001D93C": {
    "name": "sub_0001D93C",
-   "status": "differs",
-   "score": 0.556
+   "status": "match",
+   "score": 1.0
   },
   "0001D984": {
    "name": "sub_0001D984",

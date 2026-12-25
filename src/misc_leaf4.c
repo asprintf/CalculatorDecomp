@@ -5999,3 +5999,66 @@ err:
     sub_0001C798((struct Stream8 *)ctx);
     return (int)res;
 }
+
+/* --------------------------------------------------------------------------
+ * Non-Nucleus (-Os) helpers moved out of src/nucleus/nucleus_helpers.c
+ * -------------------------------------------------------------------------- */
+extern unsigned int g_dma_hisr_obj[];
+extern unsigned char g_dma_hisr_stack_eedc[];
+extern void dma_irq_dispatch(void);
+extern void dma_hisr_trigger(void);
+extern unsigned int vic_get_irq_bit(int irq);
+extern void vic_enable_irq(int irq);
+extern void zero_704_bytes(void *p);
+extern int sub_0000A840(int vec, unsigned int fn, unsigned int *old);
+extern int sub_0000B518(unsigned char *hisr, const char *name, unsigned int entry,
+                        unsigned char prio, unsigned int stack, unsigned int stack_size);
+
+/* 0x000096B4 */
+unsigned int nu_elapsed_ticks(void)
+{
+    return rtos_get_clock() - g_nu_tick_start;
+}
+
+/* 0x0001695C: create DMA_HISR, register DMA LISR on IRQ 3, and unmask controller. */
+int dma_hisr_init(void)
+{
+    unsigned int old;
+    int rc;
+
+    rc = sub_0000B518((unsigned char *)g_dma_hisr_obj, "DMA_HISR", (unsigned int)dma_irq_dispatch,
+                      1u, (unsigned int)g_dma_hisr_stack_eedc, 2048u);
+    if (rc != 0)
+        return rc;
+    rc = sub_0000A840((int)vic_get_irq_bit(3), (unsigned int)dma_hisr_trigger, &old);
+    if (rc != 0)
+        return rc;
+    vic_select_irq(3);
+    vic_enable_irq(3);
+    *(volatile unsigned int *)0xBC000024u = 1u;
+    return 0;
+}
+
+/* 0x0001C840: allocate and zero 704-byte NCS context with refcount=1 at +0x284. */
+unsigned int *sub_0001C840(void)
+{
+    unsigned int *p = 0;
+
+    if (sub_0000A360(g_ncs_fe40, &p, 704u, 0u) == 0) {
+        zero_704_bytes(p);
+        *(unsigned int *)((unsigned char *)p + 644) = 1u;
+    }
+    return p;
+}
+
+/* 0x0001D93C: allocate and zero 72-byte NCS context with refcount=1 at +0x40. */
+void *sub_0001D93C(void)
+{
+    void *p = 0;
+
+    if (sub_0000A360(g_ncs_fe40, &p, 72u, 0u) == 0) {
+        zero_3x20_1d700((unsigned char *)p);
+        *(unsigned int *)((unsigned char *)p + 64) = 1u;
+    }
+    return p;
+}
