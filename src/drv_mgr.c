@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -O2 */
 /* Device manager: lookup/open, ioctl dispatch, close, and small helpers. */
 
 #include "drv.h"

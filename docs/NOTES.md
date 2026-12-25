@@ -11,6 +11,7 @@
 Identified and verified byte-for-byte:
 
 - **Toolchain:** `arm-none-eabi-gcc (Sourcery G++ Lite 2011.03-42) 4.5.2` (Mentor Graphics / CodeSourcery)
+  - **Assembler note:** Sourcery `2011.03-42`'s bundled `gas 2.20.51` (and `2011.09-69`'s `2.21.53`) rewrite `ldmfd sp!, {pc}` to `ldr pc, [sp], #4` (`0xE49DF004`, **0×** in ROM). Binutils `>= 2.22` keeps `0xE8BD8000` (**56×** in ROM, **+11** byte-matches, 0 losses). `tools/build.py` automatically pipes `gcc -S` through a `binutils >= 2.22` `arm-none-eabi-as` (`$AS_BIN` or `PATH`) when available.
 - **Baseline flags:**
   ```text
   -O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin

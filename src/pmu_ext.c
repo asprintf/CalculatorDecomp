@@ -6,7 +6,16 @@
 
 extern unsigned int clock_calc_5e24(unsigned int cfg);
 extern unsigned int pmu_pll_idx_to_code(int idx);
+extern int sram_veneer_1fc48(unsigned int cfg, unsigned int code);
 extern int sram_veneer_1fc50(int a, int b);
+extern int sram_veneer_1fc58(void);
+extern int sram_veneer_1fc60(void);
+extern unsigned int sub_000065B4(unsigned int ctx, int up);
+extern void sub_00006750(unsigned int ctx);
+extern void sub_00006630(unsigned int ctx, int idx);
+extern void *drv_get_handle_15(void);
+extern int drv_ioctl(void *h, void *req);
+extern unsigned int sub_00006124(unsigned int cfg);
 
 /* 0x00005F10: check if peripheral bit described by map[idx] is disabled (1=disabled/none). */
 int pmu_is_periph_disabled(const unsigned char *map, int idx)
@@ -250,4 +259,187 @@ int sub_00006584(unsigned int ctx, int idx)
 
     *(unsigned char *)(ctx + 84) = (unsigned char)idx;
     return sram_veneer_1fc50((int)code, (int)cfg);
+}
+
+/* 0x00005E54: query derived clock frequency by selector (1..4). */
+unsigned int sub_00005E54(unsigned int sel)
+{
+    unsigned int clk30 = g_pmu.clk_trig;
+    unsigned int ctrl20 = g_pmu.ctrl;
+    unsigned int base_clk = 0;
+    unsigned int out;
+
+    if (clk30 & 1u)
+        base_clk = (0x016E3600u / ((clk30 >> 16) & 0x1Fu)) * (clk30 >> 24);
+
+    if (!(g_pmu.reg_810 & 0x10u)) {
+        out = 0x02DC6C00u;
+    } else if (clk30 & 0x10u) {
+        out = 0x016E3600u;
+    } else {
+        out = base_clk / (((ctrl20 >> 20) & 0xFu) + 1u);
+    }
+
+    switch (sel) {
+    case 1: return out;
+    case 2: return out >> 1;
+    case 3: return out >> 2;
+    case 4: return base_clk;
+    default: return 0u;
+    }
+}
+
+/* 0x00006454: enable wakeup mask bit in base+60 and PMU+0x04, flag PMU+0x814, lock-orr PMU+0x08. */
+void sub_00006454(unsigned int base, int idx)
+{
+    unsigned int bit = *(const unsigned char *)(base + idx + 29);
+    unsigned int v = (*(unsigned int *)(base + 60) | (1u << bit)) & 0xFFFF0000u;
+
+    *(unsigned int *)(base + 60) = v;
+    g_pmu.pad0[0] = v;
+    g_pmu.pad6[0] |= 1u;
+    if (idx == 6)
+        mmio_orr_locked((volatile unsigned int *)0x90140008u, 8u);
+    else if (idx == 7)
+        mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x20u);
+}
+
+/* 0x000065B4: step PMU frequency divider up or down and apply via SRAM hook if active. */
+unsigned int sub_000065B4(unsigned int ctx, int up)
+{
+    unsigned int cur = g_pmu.clk_trig;
+    int saved_mode = (cur == 0x04030003u);
+    unsigned int div;
+    unsigned int next;
+
+    if (saved_mode)
+        cur = *(const unsigned int *)(ctx + 80);
+    div = cur >> 24;
+    div = up ? pmu_inc_clamp_32(div) : pmu_dec_floor_3(div);
+    next = sub_00006124((cur & 0x00FFFFFFu) | (div << 24));
+    if (saved_mode) {
+        *(unsigned int *)(ctx + 80) = next;
+    } else {
+        sram_veneer_1fc48(next, pmu_freq_to_code(clock_calc_5e24(next)));
+    }
+    return next;
+}
+
+/* 0x00006750: step PMU frequency down through g_pmu_freq_tbl to 0x04030003. */
+void sub_00006750(unsigned int ctx)
+{
+    unsigned int cur = g_pmu.clk_trig;
+    int band = pmu_find_freq_band(clock_calc_5e24(cur));
+
+    if (cur == 0x04030003u)
+        return;
+    *(unsigned int *)(ctx + 80) = cur;
+    while (band != 0) {
+        unsigned int val = g_pmu_freq_tbl[band].pad1;
+        sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
+        band--;
+    }
+    sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
+}
+
+/* 0x000067E8: step PMU frequency up through g_pmu_freq_tbl to saved ctx+80. */
+void sub_000067E8(unsigned int ctx)
+{
+    unsigned int target = *(const unsigned int *)(ctx + 80);
+    unsigned int band = (unsigned int)pmu_find_freq_band(clock_calc_5e24(target));
+    unsigned int i;
+
+    for (i = 1u; i <= band; i++) {
+        unsigned int val = g_pmu_freq_tbl[i - 1u].pad1;
+        sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
+    }
+    sram_veneer_1fc48(target, pmu_freq_to_code(clock_calc_5e24(target)));
+}
+
+/* 0x000075B8: TI_PMU_wakeupStatus — query drv15 cmd 0x3EF and return wakeup byte. */
+unsigned char TI_PMU_wakeupStatus(void)
+{
+    unsigned int req[10];
+
+    req[0] = 0x3EFu;
+    drv_ioctl(drv_get_handle_15(), req);
+    pmu_get_table_6f48(((unsigned char *)req)[12]);
+    return ((unsigned char *)req)[12];
+}
+
+/* 0x00006630: step PMU band toward ctx+85 target, or select PLL idx if >= 6. */
+void sub_00006630(unsigned int ctx, int idx)
+{
+    unsigned char cur = *(const unsigned char *)(ctx + 84);
+    unsigned char target;
+    int up;
+
+    if (cur > 5u) {
+        if (cur == 14u) {
+            unsigned int prev = 0u;
+            unsigned int next;
+            do {
+                next = sub_000065B4(ctx, 1);
+                if (next == prev)
+                    break;
+                prev = next;
+            } while (1);
+            *(unsigned char *)(ctx + 84) = 0u;
+        } else {
+            sub_00006584(ctx, idx);
+            return;
+        }
+    }
+    cur = *(const unsigned char *)(ctx + 84);
+    target = *(const unsigned char *)(ctx + 85);
+    up = (cur > target) ? 1 : 0;
+    while (*(unsigned char *)(ctx + 84) != *(unsigned char *)(ctx + 85)) {
+        sub_000065B4(ctx, up);
+        if (up)
+            (*(unsigned char *)(ctx + 84))--;
+        else
+            (*(unsigned char *)(ctx + 84))++;
+    }
+}
+
+/* 0x0000687C: execute PMU sleep/standby transition by mode (9, 10, 11). */
+unsigned int sub_0000687C(unsigned int ctx, unsigned int mode)
+{
+    if (mode == 9u) {
+        sram_veneer_1fc60();
+        return mode;
+    }
+    if (mode == 10u) {
+        if (*(const unsigned char *)(ctx + 84) != 6u)
+            sub_00006750(ctx);
+        sram_veneer_1fc60();
+        return 10u;
+    }
+    if (mode == 11u) {
+        if (*(const unsigned char *)(ctx + 84) != 6u)
+            sub_00006750(ctx);
+        sram_veneer_1fc58();
+        return 11u;
+    }
+    return *(const unsigned char *)(ctx + 84);
+}
+
+/* 0x000066C4: apply pending PMU frequency/PLL transition from ctx+85, clearing to 14. */
+int sub_000066C4(unsigned int ctx)
+{
+    unsigned char target = *(const unsigned char *)(ctx + 85);
+
+    if (target == 14u)
+        return 0;
+    if (target <= 5u) {
+        sub_00006630(ctx, target);
+    } else if (target == 6u) {
+        sub_00006584(ctx, 6);
+    } else if (target == 7u) {
+        sub_000065B4(ctx, 1);
+    } else if (target == 8u) {
+        sub_000065B4(ctx, 0);
+    }
+    *(unsigned char *)(ctx + 85) = 14u;
+    return 1;
 }

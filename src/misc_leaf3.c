@@ -17,7 +17,7 @@ extern unsigned int timer2_read_inv16(void);
 extern void delay_ms(unsigned int ms);
 extern void sub_00013138(void);
 extern void sub_0000D438(void);
-extern void sub_0000D958(void);
+extern void read_u16_d958(void);
 extern void sub_0000D4D8(void);
 extern int sub_0000FD64(void);
 extern void sub_00013B50(int a, int b, int c, int d);
@@ -62,9 +62,9 @@ extern void sub_00007028(void);
 extern unsigned int g_var_a70c;
 extern void sub_00002A48(int pin, int val);
 extern unsigned char g_var_ec1c;
-extern void sub_000073C8(int v);
+extern void drv15_set_u32_401(int v);
 extern unsigned int nand_geom_page_size(void);
-extern unsigned int sub_00003EB8(void);
+extern unsigned int nand_geom_block_size(void);
 extern unsigned int g_nand_map[];
 extern unsigned int g_nand_stats[];
 extern unsigned int nand_stats_get(int idx);
@@ -105,7 +105,7 @@ unsigned int nand_div_page_size(unsigned int n)
 /* 0x00004748 */
 unsigned int nand_block_parity_4096(unsigned int n)
 {
-    return (__aeabi_uidiv(n, sub_00003EB8()) & 1u) ? 0x1000u : 0u;
+    return (__aeabi_uidiv(n, nand_geom_block_size()) & 1u) ? 0x1000u : 0u;
 }
 
 /* 0x0000591C */
@@ -181,7 +181,7 @@ void boot_d3d8(void)
 /* 0x0000D990 */
 void boot_d990(void)
 {
-    sub_0000D958();
+    read_u16_d958();
     sub_0000D4D8();
 }
 
@@ -456,7 +456,7 @@ void gpio_set_ec1c_mode(int on)
 void gpio_pin28_reset_12(void)
 {
     gpio_pin28_pulse();
-    sub_000073C8(12);
+    drv15_set_u32_401(12);
     gpio_pins_28_27_off();
 }
 

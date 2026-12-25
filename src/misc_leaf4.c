@@ -1,6 +1,7 @@
 /* CFLAGS: -Os */
 /* Additional small leaf helpers, thunks, and subsystem glue across the BootROM. */
 
+#include <stdarg.h>
 #include "drv.h"
 #include "libc.h"
 #include "pmu.h"
@@ -18,6 +19,144 @@ extern unsigned int g_nand_stats[];
 extern volatile unsigned int g_sdram_ctrl[];
 extern const unsigned int g_nand_geom[];
 extern unsigned int g_arr_9420[];
+extern unsigned int g_irq_tbl_9438[];
+extern unsigned int g_sdram_init_a618[];
+extern unsigned int g_nand_map[];
+extern void isrmgr_init(void);
+extern int sub_00002880(unsigned int idx);
+extern void drv18_cmd_3f4(unsigned int idx);
+extern void drv18_cmd_3f2(unsigned int idx);
+extern void vic_enable_irq(int idx);
+extern int sdram_get_reg4_bit8(void *unused);
+extern unsigned int nand_geom_page_align_down(unsigned int addr);
+extern unsigned int nand_geom_align_down_block(unsigned int addr);
+extern unsigned int nand_geom_block_size(void);
+extern unsigned int nand_geom_get_10(void);
+extern unsigned int nand_geom_get_flag24(void);
+extern int nand_call_4a6c_page_off(unsigned int addr, void *buf, unsigned int off, unsigned int len, unsigned int arg);
+extern void nand_stats_flush(int a, int b);
+extern unsigned int nand_stats_get(int idx);
+extern unsigned int drv_get_info_18(void);
+extern unsigned int drv_align_down_12564(unsigned int addr);
+extern int warn_12248(unsigned int addr);
+extern const unsigned int g_crc32_table[];
+extern char g_ver_buf_8320[];
+extern void call_82c4_if_enabled(unsigned int ch, const char *s);
+extern unsigned char hex_nibble(unsigned int n);
+extern void panic_code_16(void);
+extern unsigned int g_var_ec00;
+extern unsigned int g_wdog_state_ec48[];
+extern unsigned int g_var_8390;
+extern unsigned int drv15_get_3fb_dispatch(void);
+extern void drv15_set_u32_3ea(unsigned int val);
+extern int isspace(int c);
+extern int isdigit(int c);
+extern unsigned int g_err_tbl_8490[];
+extern unsigned int g_vtable_89c4[];
+extern void *sub_00017B34(void *ptr, unsigned int new_size);
+extern int sub_0000166C(unsigned int *hi, unsigned int *lo, unsigned char *flag);
+extern void thunk_13138_a(void);
+extern void nu_sleep_task(unsigned int ticks);
+extern int batt_is_low(void);
+extern int stub_zero_df6c(void);
+extern void boot_power_off(void);
+extern unsigned int drv15_cmd_40d_409(unsigned int a);
+extern unsigned char call_8184_u8(void);
+extern unsigned char call_81e0_u8(void);
+extern unsigned int g_rx_buf_d4e4[];
+extern unsigned int g_range_tbl_ed80[];
+extern int sub_00012C84(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
+                        unsigned int a5, unsigned char *a6, unsigned int a7);
+extern int sub_00012D38(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
+                        unsigned int a5, unsigned int a6, unsigned int a7, unsigned int a8);
+extern unsigned int nand_geom_get_18(void);
+extern int sub_000055A4(unsigned int unused, unsigned int addr, unsigned int arg2);
+extern void sub_000118D8(unsigned int ch, unsigned int val);
+extern unsigned int nand_map_scaled(int idx);
+extern void nand_stats_update_13(void);
+extern void nand_stats_latch(void);
+extern void zero_160_set_88(void *s, unsigned int val);
+extern void sub_0000F048(unsigned char *s, unsigned char byte);
+extern void bit_acc_push_f0f0(unsigned char *ctx, unsigned int byte);
+extern void nop_f120(void);
+extern unsigned int g_enc_cnt_d4dc[];
+extern int sub_000152C8(const char *s);
+extern char *sub_0000FC30(void);
+extern const char *boot_stage_banner(void);
+extern const char *boot_print_banner(void);
+extern const char *get_build_date_str(void);
+extern int auth_is_dev_mode(void);
+extern void call_8264_flag(const char *s);
+extern int sub_00017D44(unsigned char *d);
+extern void nand_map_set(int idx, unsigned int val);
+extern unsigned int asn1_hdr_len_1007c(const unsigned char *p);
+extern unsigned int read_be16_mask_100d8(const void *p);
+extern unsigned int sub_0000FFD4(const unsigned char *p);
+extern char *sub_000117E4(unsigned int val, char *dst);
+extern int drv15_is_zero_407(void);
+extern void drv16_cmd_3ed(void);
+extern unsigned int sub_00011344(unsigned int va, unsigned int entry);
+extern unsigned int sub_00011C28(void);
+extern unsigned int drv15_get_u32_402(void);
+extern void gpio_pin28_clr(void);
+extern void gpio_pin27_set(void);
+extern void gpio_pin27_clr(void);
+extern unsigned int timer2_read_inv16_thunk(void);
+extern unsigned int drv15_xfer_u8_403(unsigned char val);
+extern unsigned char g_var_ec1c;
+extern unsigned long long g_stat_ec30;
+extern unsigned long long g_stat_ec38;
+extern unsigned long long g_stat_ec40;
+extern int sub_00019368(unsigned char **pp, int *out_len, int *out_tag, int *out_class, int max_len);
+extern int sub_00019548(unsigned int *str, const char *src, int len);
+extern int sub_00019FAC(const unsigned int *bn, unsigned char *out);
+extern unsigned int sub_0001C108(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
+extern unsigned int sub_0001C2A4(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
+extern void sub_0001C414(unsigned int *rp, const unsigned int *ap, int num);
+extern unsigned int sub_0001C528(unsigned int *rp, const unsigned int *ap, const unsigned int *bp, int num);
+extern unsigned int sub_0001C618(unsigned int h, unsigned int l, unsigned int d);
+extern void sub_00008644(unsigned int ch, const char *fmt, va_list ap);
+extern unsigned int get_flag_a402a72c(void);
+extern int sub_00012D90(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
+                        unsigned int a5, unsigned int a6);
+extern void log_if_enabled_11974(void *h, const char *fmt, ...);
+extern void boot_f3a0(const char *msg, const char *file);
+extern void sub_00002A48(unsigned int pin, unsigned int val);
+extern void sub_0000291C(unsigned int pin, unsigned int val);
+extern unsigned int g_fastboot_cache_loaded[];
+extern unsigned int drv15_get_3fa_dispatch(void);
+extern unsigned int drv15_get_3fc_dispatch(void);
+extern void wdog_disable(void);
+extern int sub_0001317C(unsigned char flag);
+extern unsigned int keypad_get_56(void);
+extern unsigned int keypad_get_46(void);
+extern unsigned int keypad_get_4e(void);
+extern unsigned int nand_div_page_size(unsigned int addr);
+extern unsigned int sub_0000F8B0(const unsigned char *buf, unsigned int len, unsigned int stride);
+extern void vic_clear_all_irqs(void);
+extern unsigned int g_var_8360;
+extern unsigned int g_misc_id[];
+extern unsigned int *fastboot_cache_get(void);
+extern void record_elapsed_f858(void);
+extern void nop_f854(void);
+extern void thunk_13138_b(void);
+extern int batt_is_ok(void);
+extern void boot_d3d8(void);
+extern void wait_pmu_flag_7180(void);
+extern void drv15_set_u32_3ed(unsigned int val);
+extern void drv_11cb0_cmd_64(void);
+extern void vic_select_irq(int idx);
+extern void gpio_pin28_reset_12(void);
+extern unsigned int crc32_init(void);
+extern unsigned int crc32_finish(unsigned int crc);
+extern int sub_0000FF44(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
+                        unsigned int a4, unsigned short a5);
+extern unsigned short hex_str_to_u16(const unsigned char *s, unsigned int len);
+extern int sub_00016C0C(unsigned char *drv, const char *name, unsigned int assign_fn);
+extern void sub_000113E8(unsigned int *drv, unsigned int *req);
+extern int nu_invoke_cb_16aa0(unsigned int *obj, unsigned int arg);
+extern int nu_delete_driver_16bbc(unsigned int *drv);
+extern void call_82c4_if_8360(const char *s);
 extern unsigned int g_nu_tick_start;
 extern unsigned int g_var_cc5c;
 extern const char g_boot_d98c_msg[];
@@ -31,12 +170,12 @@ extern unsigned int nand_map_get(int idx);
 extern int is_model_101(void);
 extern int is_model_cx2(void);
 extern int stub_zero_ded0(void);
-extern void sub_000046B0(void);
-extern unsigned int sub_00005D64(void);
-extern unsigned int sub_00005DE4(unsigned int a);
-extern void sub_000067E8(void);
-extern void sub_00006954(unsigned int a, unsigned int b, unsigned int c);
-extern int sub_00007848(unsigned short *out);
+extern int sub_000046B0(void);
+extern unsigned int drv24_get_u32_3ea(void);
+extern unsigned int drv24_get_u32_3e9(unsigned int a);
+extern void sub_000067E8(unsigned int ctx);
+extern void pmu_set_rail_state(unsigned int a, unsigned int b, unsigned int c);
+extern int drv25_read_u16_3eb(unsigned short *out);
 extern void sub_00008708(const char *fmt, ...);
 extern unsigned int sub_0000960C(volatile unsigned int *reg, unsigned int val, unsigned int mask);
 extern void sub_00009814(int code);
@@ -44,7 +183,7 @@ extern int sub_0000992C(void *obj, const void *name, unsigned int a, unsigned in
 extern void sub_00009E48(void *p);
 extern int sub_0000DD50(void *p);
 extern void sub_0000E8BC(unsigned int a, unsigned int b, unsigned int c);
-extern void sub_0000EF94(void *obj, unsigned int val);
+extern void sub_0000EF94(unsigned char *s);
 extern unsigned int nu_alloc_17af0(unsigned int size);
 extern int sub_00019EE8(unsigned int x);
 
@@ -56,11 +195,10 @@ struct Stream8 {
     unsigned int hist[12];   /* +0x28C..0x2BB */
     unsigned int overflow;   /* +0x2BC */
 };
-extern unsigned int sub_0001007C(const void *p);
-extern void sub_00011E90(unsigned int a, unsigned int b);
+extern int sub_00011E90(unsigned int a, unsigned int b);
 extern void sub_00012004(unsigned int a, unsigned int b, unsigned int c);
 extern int sub_00013A30(void);
-extern void sub_00017B80(unsigned int h);
+extern int sub_00017B80(unsigned int h);
 extern int sub_00019F3C(void *p);
 extern void zero_20_bytes(void *p);
 extern unsigned short thunk_30ac(void);
@@ -138,10 +276,10 @@ int pmu_check_flags_56_57(const unsigned char *p)
 }
 
 /* 0x0000685C */
-void pmu_check_clk_685c(void)
+void pmu_check_clk_685c(unsigned int ctx)
 {
     if (g_pmu.clk_trig == 0x04030003u)
-        sub_000067E8();
+        sub_000067E8(ctx);
 }
 
 /* 0x000068F4 */
@@ -161,8 +299,8 @@ unsigned int pmu_wait_3000_6924(void)
 /* 0x00006994 */
 void pmu_pair_6954(unsigned int a)
 {
-    sub_00006954(a, 0, 2);
-    sub_00006954(a, 1, 2);
+    pmu_set_rail_state(a, 0, 2);
+    pmu_set_rail_state(a, 1, 2);
 }
 
 /* 0x00007018 */
@@ -219,7 +357,7 @@ void probe_table_968c(unsigned int unused0, unsigned int unused1, unsigned int u
 unsigned short read_u16_d958(void)
 {
     unsigned short v = 0;
-    if (sub_00007848(&v) != 0) {
+    if (drv25_read_u16_3eb(&v) != 0) {
         v = 0;
         sub_00008708((const char *)0x00020B62u);
     }
@@ -240,21 +378,21 @@ unsigned char keypad_total_pressed(void)
 /* 0x0000EB3C */
 void drv_call_e8bc(unsigned int a, unsigned int b, unsigned int c)
 {
-    sub_0000E8BC(sub_00005DE4(a), b, c);
+    sub_0000E8BC(drv24_get_u32_3e9(a), b, c);
 }
 
 /* 0x0000EB5C */
 void drv_call_12004(unsigned int a, unsigned int b, unsigned int c)
 {
-    unsigned int v = sub_00005DE4(a);
+    unsigned int v = drv24_get_u32_3e9(a);
     sub_00012004(b, c, v);
 }
 
 /* 0x0000EB84 */
 void drv_call_11e90(unsigned int a)
 {
-    unsigned int v = sub_00005D64();
-    sub_00011E90(sub_00005DE4(a), v);
+    unsigned int v = drv24_get_u32_3ea();
+    sub_00011E90(drv24_get_u32_3e9(a), v);
 }
 
 /* 0x0000EBA8: print NAND geometry info. */
@@ -273,7 +411,7 @@ void bit_acc_push_f0f0(unsigned char *ctx, unsigned int byte)
     *(unsigned int *)(ctx + 4) += 1u;
     *(unsigned short *)(ctx + 0x9A) = (unsigned short)(*(unsigned short *)(ctx + 0x9A) + 8u);
     *(unsigned int *)(ctx + 0x9C) = val;
-    sub_0000EF94(ctx, val);
+    sub_0000EF94(ctx);
 }
 
 /* 0x0000FAD8: pack two nibble readings from 0xFAD0 and 0xFAD4. */
@@ -293,7 +431,7 @@ void irq4_dispatch_ff2c(void)
 /* 0x000100C0: skip ASN.1 tag/length header. */
 unsigned char *asn1_skip_hdr_100c0(unsigned char *p)
 {
-    return p + sub_0001007C(p) + 2;
+    return p + asn1_hdr_len_1007c(p) + 2;
 }
 
 /* 0x000100D8: read big-endian u16 masked with 0xFFF0. */
@@ -578,4 +716,2268 @@ int sub_0001B8B0(unsigned char *dst, int dst_len, const void *src, int src_len, 
     memset(dst, 0, (unsigned int)(dst_len - src_len));
     memcpy_thunk(dst + (dst_len - src_len), src, (unsigned int)src_len);
     return dst_len;
+}
+
+/* 0x0000175C: snapshot 5 spaced bytes from base+8 into g_arr_9420[0..4]. */
+void sub_0000175C(const unsigned char *base)
+{
+    unsigned int i;
+
+    for (i = 0; i < 5u; i++) {
+        unsigned int off = (i == 4u) ? 320u : (i * 64u);
+        g_arr_9420[i] = base[8u + off];
+    }
+}
+
+/* 0x00001A58: call optional callback, mark 5 spaced entries at +4/+12 with 0xFF, init ISRMGR. */
+void sub_00001A58(unsigned int *obj)
+{
+    void (*cb)(void) = (void (*)(void))obj[2];
+    unsigned char *base = (unsigned char *)obj[1];
+    unsigned int i;
+
+    if (cb)
+        cb();
+    for (i = 0; i < 5u; i++) {
+        unsigned int off = (i == 4u) ? 320u : (i * 64u);
+        base[12u + off] = 0xFFu;
+        base[4u + off] = 0xFFu;
+    }
+    isrmgr_init();
+}
+
+/* 0x00002D98: run active IRQ slot handlers (0..32) and enable VIC IRQ 8. */
+void sub_00002D98(void)
+{
+    unsigned int i;
+
+    for (i = 0; i < 33u; i++) {
+        if (sub_00002880(i) == 1) {
+            void (*cb)(unsigned int) = (void (*)(unsigned int))g_irq_tbl_9438[2u * i + 2u];
+            if (cb) {
+                cb(i);
+            } else {
+                drv18_cmd_3f4(i);
+                drv18_cmd_3f2(i);
+            }
+        }
+    }
+    vic_enable_irq(8);
+}
+
+/* 0x00003B24: replay SDRAM init pairs from g_sdram_init_a618 and poll reg4 bit 8. */
+void sub_00003B24(int mode)
+{
+    unsigned int count = g_sdram_init_a618[1];
+    unsigned int i;
+
+    if (!count || !g_sdram_init_a618[0])
+        return;
+    if (sdram_get_reg4_bit8(0))
+        return;
+    for (i = 0; i < count; i++) {
+        unsigned int *pair = (unsigned int *)g_sdram_init_a618[0];
+        volatile unsigned int *reg = (volatile unsigned int *)pair[0];
+        unsigned int val = pair[1];
+        g_sdram_init_a618[0] = (unsigned int)(pair + 2);
+        *reg = val;
+    }
+    *(volatile unsigned int *)0x90120004u = mode ? 1u : 0x01000000u;
+    sub_0000960C((volatile unsigned int *)sdram_get_reg4_bit8, 0u, 0x147u);
+}
+
+/* 0x000044D4: populate 20-byte NAND/SPI command descriptor. */
+void sub_000044D4(unsigned char *desc, unsigned char op, unsigned int arg0, unsigned int arg2)
+{
+    memset(desc, 0, 20u);
+    desc[16] = 0;
+    desc[17] = 1;
+    desc[19] = op;
+    desc[6] = 1;
+    desc[12] = 0;
+    desc[15] = 0;
+    switch (op) {
+    case 0x02:
+    case 0x84:
+        desc[12] = 1;
+        *(unsigned int *)(desc + 8) = arg2;
+        desc[4] = 2;
+        *(unsigned int *)desc = arg0;
+        break;
+    case 0x04:
+    case 0x06:
+    case 0xFF:
+        desc[12] = 1;
+        break;
+    case 0x0B:
+        desc[5] = 8;
+        desc[4] = 2;
+        *(unsigned int *)(desc + 8) = arg2;
+        *(unsigned int *)desc = arg0;
+        break;
+    case 0x0F:
+        desc[14] = 1;
+        *(unsigned int *)desc = arg0;
+        desc[4] = 1;
+        desc[13] = 1;
+        break;
+    case 0x10:
+    case 0x13:
+    case 0xD8:
+        desc[4] = 3;
+        *(unsigned int *)desc = arg0;
+        desc[12] = 1;
+        break;
+    case 0x1F:
+        *(unsigned int *)(desc + 8) = arg2;
+        *(unsigned int *)desc = arg0;
+        desc[12] = 1;
+        desc[4] = 1;
+        break;
+    case 0x32:
+    case 0x34:
+        desc[16] = 2;
+        desc[12] = 1;
+        *(unsigned int *)(desc + 8) = arg2;
+        desc[4] = 2;
+        *(unsigned int *)desc = arg0;
+        break;
+    case 0x6B:
+        desc[16] = 2;
+        desc[5] = 8;
+        desc[4] = 2;
+        *(unsigned int *)(desc + 8) = arg2;
+        *(unsigned int *)desc = arg0;
+        break;
+    default:
+        break;
+    }
+}
+
+/* 0x00004B7C: inspect NAND OOB status byte at offset 55 and classify wear/state. */
+void sub_00004B7C(unsigned int unused, unsigned int addr, unsigned int *out, unsigned int arg3)
+{
+    unsigned char b;
+    unsigned int aligned = nand_geom_page_align_down(addr);
+    int rc;
+
+    (void)unused;
+    rc = nand_call_4a6c_page_off(aligned, &b, 55u, 1u, arg3);
+    if (rc != 0) {
+        *out = 0;
+        return;
+    }
+    {
+        unsigned int d = b ^ 0x0Fu;
+        if (b == 0x0Fu || (d & (0u - d)) == d) {
+            *out = 2;
+            return;
+        }
+    }
+    {
+        unsigned int d = (~b) & 0xFFu;
+        if (b == 0xFFu || (d & (0u - d)) == d) {
+            *out = 4;
+            return;
+        }
+    }
+    *out = 0;
+}
+
+/* 0x0000517C: scatter copy user bytes into NAND spare buffer layout. */
+void sub_0000517C(unsigned char *spare, const unsigned char *src, unsigned int len)
+{
+    if (!src)
+        return;
+    if (nand_geom_get_10() == 64u) {
+        unsigned int i;
+        spare += 4;
+        for (i = 0; i < 4u; i++) {
+            unsigned char n = (unsigned char)(len < 4u ? len : 4u);
+            memcpy_thunk(spare, src, n);
+            len -= n;
+            src += n;
+            spare += 16;
+        }
+    } else {
+        unsigned int max = nand_geom_get_flag24();
+        unsigned char n = (unsigned char)(len <= max ? len : max);
+        memcpy_thunk(spare + 32, src, n);
+    }
+}
+
+/* 0x00005310: gather copy NAND spare buffer layout into user buffer. */
+void sub_00005310(const unsigned char *spare, unsigned char *dst, unsigned int len)
+{
+    if (!dst)
+        return;
+    if (nand_geom_get_10() == 64u) {
+        unsigned int i;
+        spare += 4;
+        for (i = 0; i < 4u; i++) {
+            unsigned char n = (unsigned char)(len < 4u ? len : 4u);
+            memcpy_thunk(dst, spare, n);
+            len -= n;
+            dst += n;
+            spare += 16;
+        }
+    } else {
+        unsigned int max = nand_geom_get_flag24();
+        unsigned char n = (unsigned char)(len <= max ? len : max);
+        memcpy_thunk(dst, spare + 32, n);
+    }
+}
+
+/* 0x000055A4: check NAND bad-block marker byte at page 0, page 1, and last page. */
+int sub_000055A4(unsigned int unused, unsigned int addr, unsigned int arg2)
+{
+    unsigned int psz = (unsigned short)nand_geom_page_size();
+    unsigned int blk = nand_geom_align_down_block(addr);
+    unsigned int i;
+
+    (void)unused;
+    for (i = 0; i < 3u; i++) {
+        unsigned char b;
+        unsigned int paddr;
+        if (i == 0u)
+            paddr = blk;
+        else if (i == 1u)
+            paddr = blk + psz;
+        else
+            paddr = (blk - psz) + nand_geom_block_size();
+        if (nand_call_4a6c_page_off(paddr, &b, 0u, 1u, arg2) != 0 || b != 0xFFu)
+            return 1;
+    }
+    return 0;
+}
+
+/* 0x00005A54: flush NAND stats slots 0..12 and record remaining blocks in g_nand_map[13]. */
+void sub_00005A54(void)
+{
+    unsigned int i;
+    unsigned int info;
+    unsigned int used;
+
+    g_nand_stats[0] = 0;
+    for (i = 0; i < 13u; i++)
+        nand_stats_flush((int)i, (int)(i + 1u));
+    info = drv_get_info_18();
+    used = nand_stats_get(13) / drv_get_total_size();
+    g_nand_map[13] = info - used;
+}
+
+/* 0x00011E90: verify `count` consecutive blocks pass warn_121cc/warn_12248 checks. */
+int sub_00011E90(unsigned int addr, unsigned int count)
+{
+    while (count != 0u) {
+        if (addr == drv_align_down_12564(addr) && warn_121cc(addr) != 0) {
+            addr += drv_get_total_size();
+            continue;
+        }
+        if (warn_12248(addr) != 0)
+            return 0;
+        count--;
+        addr += drv_get_total_size();
+    }
+    return 1;
+}
+
+/* 0x0000DF74: return ROM string "Boot ROM Stage  ". */
+const char *boot_stage_banner(void)
+{
+    return (const char *)0x00020D24u;
+}
+
+/* 0x0000F91C: format 64-bit chip ID as 16 uppercase hex chars with model bit 31. */
+int sub_0000F91C(char *out, unsigned int max_len)
+{
+    unsigned int hi, lo;
+    unsigned char flag;
+
+    if (max_len <= 32u)
+        return -1;
+    sub_0000166C(&lo, &hi, &flag);
+    if (is_model_101())
+        hi |= 0x80000000u;
+    if (is_model_cx2())
+        hi &= ~0x80000000u;
+    u32_to_hex_str(hi, out, 8);
+    u32_to_hex_str(lo, out + 8, 8);
+    return 16;
+}
+
+/* 0x0000FB50: return ROM build timestamp banner string. */
+const char *boot_print_banner(void)
+{
+    return (const char *)0x00021774u;
+}
+
+/* 0x0000FC30: lazily format boot version string "5.0.0.42" into g_ver_buf_8320. */
+char *sub_0000FC30(void)
+{
+    static const char major[] = "5";
+    static const char minor[] = "00";
+    static const char build[] = "42";
+    char *dst = g_ver_buf_8320;
+    unsigned int pos = 0;
+    unsigned int i, mlen;
+
+    if (dst[0] != '\0')
+        return dst;
+    for (i = 0; i < strlen(major); i++)
+        dst[pos++] = major[i];
+    dst[pos++] = '.';
+    mlen = strlen(minor);
+    if (mlen <= 1u) {
+        dst[pos++] = '0';
+        i = 0;
+    } else {
+        for (i = 0; i < mlen - 1u; i++)
+            dst[pos++] = minor[i];
+    }
+    dst[pos++] = '.';
+    dst[pos++] = minor[i];
+    dst[pos++] = '.';
+    for (i = 0; i < strlen(build); i++)
+        dst[pos++] = build[i];
+    dst[pos] = '\0';
+    return dst;
+}
+
+/* 0x0000FFD4: decode big-endian tag/length integer (13=u8, 14=u16, 15=u32). */
+unsigned int sub_0000FFD4(const unsigned char *p)
+{
+    unsigned int hdr = ((unsigned int)p[0] << 8) | p[1];
+    unsigned int kind = hdr & 0xFu;
+
+    if (kind == 13u)
+        return p[2];
+    if (kind == 14u)
+        return ((unsigned int)p[2] << 8) | p[3];
+    if (kind == 15u)
+        return ((unsigned int)p[2] << 24) | ((unsigned int)p[3] << 16) |
+               ((unsigned int)p[4] << 8) | p[5];
+    return kind;
+}
+
+/* 0x000117E4: format unsigned 32-bit integer as decimal string into dst. */
+char *sub_000117E4(unsigned int val, char *dst)
+{
+    unsigned int div = 1000000000u;
+    unsigned int started = 0;
+    char *p = dst;
+    unsigned int i;
+
+    if (val == 0u) {
+        dst[0] = '0';
+        dst[1] = '\0';
+        return dst;
+    }
+    for (i = 0; i < 10u; i++) {
+        unsigned int d = val / div;
+        if (d != 0u || started) {
+            *p++ = (char)(d + '0');
+            val -= d * div;
+            started = 1u;
+        }
+        div /= 10u;
+    }
+    *p = '\0';
+    return dst;
+}
+
+/* 0x000118D8: log 32-bit value formatted as "0xXXXXXXXX" with stack canary check. */
+void sub_000118D8(unsigned int ch, unsigned int val)
+{
+    unsigned int canary = g_var_ec00;
+    char buf[9];
+    int i;
+
+    call_82c4_if_enabled(ch, "0x");
+    for (i = 7; i >= 0; i--) {
+        buf[i] = (char)hex_nibble(val & 0xFu);
+        val >>= 4;
+    }
+    buf[8] = '\0';
+    call_82c4_if_enabled(ch, buf);
+    if (canary != g_var_ec00)
+        panic_code_16();
+}
+
+/* 0x0001317C: initialize SP805 watchdog timer (0x90060000) and IRQ handlers. */
+int sub_0001317C(unsigned char flag)
+{
+    volatile unsigned int *wdog = (volatile unsigned int *)0x90060000u;
+
+    g_wdog_state_ec48[0] = irq_table_get_handler(7u, 0u);
+    g_wdog_state_ec48[1] = irq_table_get_handler(8u, 1u);
+    ((unsigned char *)g_wdog_state_ec48)[8] = flag;
+    if (g_wdog_state_ec48[3] != 0u) {
+        ((unsigned char *)g_wdog_state_ec48)[8] = 0u;
+        g_var_8390 = 0u;
+    }
+    if (!g_wdog_state_ec48[0])
+        return -11;
+    drv15_set_u32_3ea(13u);
+    wdog[0xC00 / 4] = 0x1ACCE551u;
+    wdog[0] = drv15_get_3fb_dispatch() << 2;
+    wdog[2] = g_var_8390;
+    wdog[0xC00 / 4] = 0u;
+    return 0;
+}
+
+/* 0x000152C8: standard atoi (skip whitespace, optional +/- sign, decimal digits). */
+int sub_000152C8(const char *s)
+{
+    int neg = 0;
+    int val = 0;
+
+    while (isspace((unsigned char)*s))
+        s++;
+    if (*s == '-') {
+        neg = 1;
+        s++;
+    } else if (*s == '+') {
+        s++;
+    }
+    while (isdigit((unsigned char)*s)) {
+        val = val * 10 + (*s - '0');
+        s++;
+    }
+    return neg ? -val : val;
+}
+
+/* 0x00015F14: look up key in g_err_tbl_8490 (12-byte entries) and copy string to dst. */
+unsigned int sub_00015F14(unsigned int key, char *dst)
+{
+    const unsigned int *ent = g_err_tbl_8490;
+    const char *src;
+    unsigned int i = 0;
+
+    while ((src = (const char *)ent[2]) != 0) {
+        if (ent[0] == key) {
+            while (src[i] != '\0') {
+                dst[i] = src[i];
+                i++;
+            }
+            return i;
+        }
+        ent += 3;
+    }
+    return 0u;
+}
+
+/* 0x00017CAC: validate descriptor and dispatch g_vtable_89c4[ch].fn1. */
+int sub_00017CAC(unsigned char *d)
+{
+    unsigned short out_len;
+    unsigned char ch;
+    int rc;
+
+    if (!d)
+        return -5251;
+    ch = d[20];
+    if (ch > 1u)
+        return -5251;
+    if (!*(unsigned int *)(d + 4) || !*(unsigned short *)(d + 14) ||
+        !*(unsigned int *)(d + 8) || !*(unsigned short *)(d + 16))
+        return -5251;
+    {
+        typedef int (*Fn1)(unsigned int, unsigned int, unsigned int, void *,
+                           void *, unsigned int, unsigned int);
+        Fn1 fn = (Fn1)g_vtable_89c4[ch * 3u + 1u];
+        rc = fn(*(unsigned short *)(d + 18), *(unsigned int *)(d + 8),
+                *(unsigned short *)(d + 16), d,
+                &out_len, *(unsigned int *)(d + 4), *(unsigned short *)(d + 14));
+    }
+    *(unsigned short *)(d + 12) = out_len;
+    return rc;
+}
+
+/* 0x00017D44: validate descriptor and dispatch g_vtable_89c4[ch].fn2. */
+int sub_00017D44(unsigned char *d)
+{
+    unsigned char ch;
+
+    if (!d)
+        return -5251;
+    ch = d[20];
+    if (ch > 1u)
+        return -5251;
+    if (!*(unsigned int *)(d + 4) || !*(unsigned short *)(d + 14) ||
+        !*(unsigned int *)(d + 8) || !*(unsigned short *)(d + 16) ||
+        !*(unsigned int *)d || !*(unsigned short *)(d + 12))
+        return -5251;
+    {
+        typedef int (*Fn2)(unsigned int, unsigned int, unsigned int, unsigned int,
+                           unsigned int, unsigned int, unsigned int);
+        Fn2 fn = (Fn2)g_vtable_89c4[ch * 3u + 2u];
+        return fn(*(unsigned short *)(d + 18), *(unsigned int *)(d + 8),
+                  *(unsigned short *)(d + 16), *(unsigned int *)d,
+                  *(unsigned short *)(d + 12), *(unsigned int *)(d + 4),
+                  *(unsigned short *)(d + 14));
+    }
+}
+
+/* 0x00018DE0..0x00018E34: indirect vtable dispatchers through arg3->vt[0,2,3,1]. */
+typedef int (*Vt5Fn)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
+
+int sub_00018DE0(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4)
+{
+    return ((Vt5Fn)((unsigned int *)a3[2])[0])(a0, a1, a2, (unsigned int)a3, a4);
+}
+
+int sub_00018DFC(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4)
+{
+    return ((Vt5Fn)((unsigned int *)a3[2])[2])(a0, a1, a2, (unsigned int)a3, a4);
+}
+
+int sub_00018E18(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4)
+{
+    return ((Vt5Fn)((unsigned int *)a3[2])[3])(a0, a1, a2, (unsigned int)a3, a4);
+}
+
+int sub_00018E34(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4)
+{
+    return ((Vt5Fn)((unsigned int *)a3[2])[1])(a0, a1, a2, (unsigned int)a3, a4);
+}
+
+/* 0x00019218: validate ASN.1 node buffer/length constraints, setting error code at node+8. */
+int sub_00019218(int *node)
+{
+    if (node[3] == 33 && node[1] == 0) {
+        if (!sub_00019088((unsigned char **)node, (unsigned int)node[6])) {
+            node[2] = 9;
+            return 0;
+        }
+    }
+    if (node[6] != 0) {
+        if ((node[3] & 1) == 0 || node[6] < 0) {
+            node[2] = 8;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* 0x00019548: assign/resize dynamic byte string struct {len, pad, ptr}. */
+int sub_00019548(unsigned int *str, const char *src, int len)
+{
+    void *old;
+    void *np;
+
+    if (len < 0) {
+        if (!src)
+            return 0;
+        len = (int)strlen(src);
+    }
+    if ((int)str[0] < len || str[2] == 0u) {
+        old = (void *)str[2];
+        np = old ? sub_00017B34(old, (unsigned int)(len + 1)) : (void *)nu_alloc_17af0((unsigned int)(len + 1));
+        str[2] = (unsigned int)np;
+        if (!np) {
+            str[2] = (unsigned int)old;
+            return 0;
+        }
+    }
+    str[0] = (unsigned int)len;
+    if (src) {
+        memcpy_thunk((void *)str[2], src, (unsigned int)len);
+        ((char *)str[2])[len] = '\0';
+    }
+    return 1;
+}
+
+/* 0x00019FAC: serialize little-endian limb bignum to big-endian byte array. */
+int sub_00019FAC(const unsigned int *bn, unsigned char *out)
+{
+    int bits = bn_bitlen_19f3c((unsigned int **)bn);
+    int nbytes = (bits + 7) / 8;
+    const unsigned int *limbs = (const unsigned int *)bn[0];
+    int i;
+
+    for (i = 0; i < nbytes; i++) {
+        int pos = nbytes - 1 - i;
+        out[i] = (unsigned char)(limbs[pos >> 2] >> ((pos & 3) * 8));
+    }
+    return nbytes;
+}
+
+/* 0x0001A008: compare two multi-precision unsigned integers (a vs b). */
+int sub_0001A008(const unsigned int *a, const unsigned int *b)
+{
+    int len_a = (int)a[1];
+    int len_b = (int)b[1];
+    const unsigned int *la;
+    const unsigned int *lb;
+    int i;
+
+    if (len_a != len_b)
+        return len_a - len_b;
+    la = (const unsigned int *)a[0];
+    lb = (const unsigned int *)b[0];
+    for (i = len_a - 1; i >= 0; i--) {
+        if (la[i] != lb[i])
+            return la[i] > lb[i] ? 1 : -1;
+    }
+    return 0;
+}
+
+/* 0x0000EF94: flush bit accumulator in state struct into u16 output stream. */
+void sub_0000EF94(unsigned char *s)
+{
+    for (;;) {
+        unsigned short bits = *(unsigned short *)(s + 154);
+        unsigned int acc = *(unsigned int *)(s + 156);
+        unsigned int top_zero = (((acc >> (bits - 1u)) ^ 1u) & 1u);
+
+        if (top_zero && bits > 6u) {
+            unsigned int nbits = (bits - 7u) & 0xFFu;
+            unsigned int idx = (acc >> nbits) & 0x3Fu;
+            unsigned short *out = *(unsigned short **)(s + 136);
+            *(unsigned short *)(s + 154) = (unsigned short)(bits - 7u);
+            *out++ = *(const unsigned short *)(s + 8u + idx * 2u);
+            *(unsigned short **)(s + 136) = out;
+            continue;
+        }
+        if (bits > 16u) {
+            unsigned int nbits = (bits - 17u) & 0xFFu;
+            unsigned int val = ((acc >> nbits) & 0xFFFFu);
+            unsigned short swapped = (unsigned short)((val >> 8) | (val << 8));
+            unsigned short *out = *(unsigned short **)(s + 136);
+            *(unsigned short *)(s + 154) = (unsigned short)(bits - 17u);
+            *out++ = swapped;
+            *(unsigned short **)(s + 136) = out;
+            continue;
+        }
+        break;
+    }
+}
+
+/* 0x0000F048: feed one byte into 4-byte header then 64-entry u16 block buffer. */
+void sub_0000F048(unsigned char *s, unsigned char byte)
+{
+    unsigned int phase = *(unsigned int *)(s + 144);
+    unsigned int bcnt = *(unsigned int *)(s + 148);
+
+    if (phase == 0u) {
+        *(unsigned int *)s = (*(unsigned int *)s << 8) + byte;
+        bcnt++;
+        *(unsigned int *)(s + 148) = bcnt;
+        if (bcnt == 4u) {
+            *(unsigned int *)(s + 148) = 0u;
+            *(unsigned int *)(s + 144) = 1u;
+        }
+    } else {
+        unsigned short idx = *(unsigned short *)(s + 152);
+        unsigned short *slot = (unsigned short *)(s + (idx + 4u) * 2u);
+        *slot = (unsigned short)((*slot << 8) + byte);
+        bcnt++;
+        *(unsigned int *)(s + 148) = bcnt;
+        if (bcnt == 2u) {
+            unsigned short v = *slot;
+            *slot = (unsigned short)((v >> 8) | (v << 8));
+            *(unsigned int *)(s + 148) = 0u;
+            idx = (unsigned short)(idx + 1u);
+            *(unsigned short *)(s + 152) = idx;
+            if (idx == 64u)
+                *(unsigned int *)(s + 140) = 1u;
+        }
+    }
+}
+
+/* 0x0000F2C4: record boot mode, check battery/off condition, disable IRQs, call drv15. */
+unsigned int sub_0000F2C4(unsigned short mode, int check_batt)
+{
+    unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
+
+    *(volatile unsigned short *)(base + 52u) = mode;
+    thunk_13138_a();
+    nu_sleep_task(10u);
+    if ((check_batt && batt_is_low()) || (mode == 1u && stub_zero_df6c()))
+        boot_power_off();
+    return drv15_cmd_40d_409(rtos_control_interrupts((unsigned int)-1));
+}
+
+/* 0x0000F43C: read one byte from buffered serial RX or poll with timeout. */
+int sub_0000F43C(unsigned char *out, unsigned int timeout_units)
+{
+    unsigned short *hdr = (unsigned short *)g_rx_buf_d4e4;
+    unsigned char *buf = (unsigned char *)g_rx_buf_d4e4 + 4;
+    unsigned int start;
+    unsigned int limit = timeout_units * 100u;
+
+    if (hdr[0] != hdr[1]) {
+        *out = buf[hdr[0]];
+        hdr[0] = (unsigned short)(hdr[0] + 1u);
+        return 1;
+    }
+    start = rtos_get_clock();
+    while ((rtos_get_clock() - start) < limit) {
+        if (!call_8184_u8()) {
+            nu_sleep_task(1u);
+            continue;
+        }
+        *out = call_81e0_u8();
+        hdr[0] = 0u;
+        hdr[1] = 0u;
+        while (call_8184_u8() && hdr[1] < 0x410u) {
+            unsigned short n = hdr[1];
+            buf[n] = call_81e0_u8();
+            hdr[1] = (unsigned short)(n + 1u);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+/* 0x0001389C: look up addr in g_range_tbl_ed80 and verify threshold min_val. */
+int sub_0001389C(unsigned int addr, unsigned int min_val)
+{
+    int count = (int)g_range_tbl_ed80[0];
+    int i;
+
+    if (count == 0)
+        return -9601;
+    for (i = 0; i < count; i++) {
+        const unsigned int *ent = &g_range_tbl_ed80[2 + i * 5];
+        if (addr >= ent[0] && addr < ent[1])
+            return ent[3] < min_val ? -9603 : 0;
+    }
+    return -9602;
+}
+
+/* 0x000190CC: encode ASN.1 DER tag and length into *pp. */
+void sub_000190CC(unsigned char **pp, int constructed, int len, int tag, int tag_class)
+{
+    unsigned char *p = *pp;
+    unsigned char hdr = (unsigned char)((constructed ? 0x20u : 0u) | (tag_class & 0xC0));
+
+    if (tag <= 30) {
+        *p++ = (unsigned char)(hdr | (tag & 0x1F));
+    } else {
+        int tmp = tag;
+        int n = 0;
+        int i;
+        *p++ = (unsigned char)(hdr | 0x1F);
+        do {
+            tmp >>= 7;
+            n++;
+        } while (tmp != 0);
+        for (i = n - 1; i >= 0; i--) {
+            unsigned char b = (unsigned char)(tag & 0x7F);
+            if (i != n - 1)
+                b |= 0x80u;
+            p[i] = b;
+            tag >>= 7;
+        }
+        p += n;
+    }
+    if (len == 0 && constructed == 2) {
+        *p++ = 0x80u;
+    } else if (len <= 127) {
+        *p++ = (unsigned char)len;
+    } else {
+        int tmp = len;
+        int n = 0;
+        int i;
+        do {
+            tmp >>= 8;
+            n++;
+        } while (tmp != 0);
+        *p++ = (unsigned char)(n | 0x80u);
+        for (i = n - 1; i >= 0; i--) {
+            p[i] = (unsigned char)len;
+            len >>= 8;
+        }
+        p += n;
+    }
+    *pp = p;
+}
+
+/* 0x00019368: decode ASN.1 DER tag and length from *pp (bounded by max_len). */
+int sub_00019368(unsigned char **pp, int *out_len, int *out_tag, int *out_class, int max_len)
+{
+    unsigned char *p = *pp;
+    unsigned char first;
+    int tag;
+    int len;
+    int indef = 0;
+
+    if (max_len == 0)
+        goto err;
+    first = *p;
+    max_len--;
+    tag = first & 0x1F;
+    if (tag == 31) {
+        if (max_len == 0)
+            goto err;
+        p++;
+        tag = 0;
+        for (;;) {
+            unsigned char b = *p;
+            tag = (tag << 7) | (b & 0x7F);
+            if ((b & 0x80u) == 0u)
+                break;
+            max_len--;
+            p++;
+            if (max_len == 0)
+                goto err;
+        }
+    } else if (max_len == 0) {
+        goto err;
+    }
+    *out_tag = tag;
+    *out_class = first & 0xC0;
+    p++;
+    if (max_len <= 0)
+        goto err;
+    {
+        unsigned char lbyte = *p++;
+        if (lbyte == 0x80u) {
+            len = 0;
+            indef = 1;
+        } else if (lbyte & 0x80u) {
+            int n = lbyte & 0x7F;
+            if (n > 4)
+                goto err;
+            max_len--;
+            if (max_len == 0)
+                goto err;
+            max_len--;
+            len = 0;
+            while (n > 0) {
+                if (max_len == 0)
+                    goto err;
+                len = (len << 8) | *p++;
+                n--;
+                max_len--;
+            }
+            if (len < 0)
+                goto err;
+        } else {
+            len = lbyte & 0x7F;
+        }
+    }
+    *out_len = len;
+    *pp = p;
+    return indef | (first & 0x20);
+err:
+    ncs_set_5th_arg(13, 107, 120, (int)"src/ncs_asn1_lib.c", 160u);
+    return 0x80;
+}
+
+/* 0x000197DC: assign signed 32-bit integer into ASN.1 INTEGER object. */
+int sub_000197DC(int *obj, int val)
+{
+    unsigned char buf[4];
+    int n = 0;
+    int i;
+    unsigned char *dst;
+
+    obj[1] = 2;
+    if (obj[0] <= 4) {
+        if (obj[2])
+            nu_set_fe44_on_9e48((void *)obj[2]);
+        obj[2] = (int)nu_alloc_17af0(5u);
+        if (obj[2])
+            memset((void *)obj[2], 0, 5u);
+    }
+    dst = (unsigned char *)obj[2];
+    if (!dst) {
+        ncs_set_5th_arg(13, 111, 33, (int)"src/ncs_a_int.c", 0x1A9u);
+        return 0;
+    }
+    if (val < 0) {
+        val = -val;
+        obj[1] = 0x102;
+    }
+    while (val != 0 && n < 4) {
+        buf[n++] = (unsigned char)val;
+        val >>= 8;
+    }
+    for (i = 0; i < n; i++)
+        dst[i] = buf[n - 1 - i];
+    obj[0] = n;
+    return 1;
+}
+
+/* 0x0001A068: compare two signed multi-precision bignums (null-safe). */
+int sub_0001A068(const unsigned int *a, const unsigned int *b)
+{
+    int neg_a, neg_b;
+    int la, lb;
+    int gt, lt;
+    const unsigned int *pa;
+    const unsigned int *pb;
+    int i;
+
+    if (!a || !b) {
+        if (a)
+            return -1;
+        return b ? 1 : 0;
+    }
+    neg_a = (int)a[3];
+    neg_b = (int)b[3];
+    if (neg_a != neg_b)
+        return neg_a ? -1 : 1;
+    gt = neg_a ? -1 : 1;
+    lt = neg_a ? 1 : -1;
+    la = (int)a[1];
+    lb = (int)b[1];
+    if (la > lb)
+        return gt;
+    if (la < lb)
+        return lt;
+    pa = (const unsigned int *)a[0];
+    pb = (const unsigned int *)b[0];
+    for (i = la - 1; i >= 0; i--) {
+        if (pa[i] > pb[i])
+            return gt;
+        if (pa[i] < pb[i])
+            return lt;
+    }
+    return 0;
+}
+
+/* 0x0001B5B8: PKCS#1 v1.5 type-2 unpad with SSL rollback check. */
+int sub_0001B5B8(unsigned char *to, int tlen, const unsigned char *from, int flen, int num)
+{
+    int i, r;
+    const unsigned char *p;
+
+    if (flen <= 9 || num != flen + 1 || from[0] != 2)
+        return -1;
+    flen--;
+    p = from + 1;
+    for (i = 0; i < flen; i++) {
+        if (*p++ == 0)
+            break;
+    }
+    if (i == flen || i < 8)
+        return -1;
+    if (p[-8] == 3 && p[-7] == 3 && p[-6] == 3 && p[-5] == 3 &&
+        p[-4] == 3 && p[-3] == 3 && p[-2] == 3 && p[-1] == 3)
+        return -1;
+    r = flen - 1 - i;
+    if (r > tlen)
+        return -1;
+    memcpy_thunk(to, p, (unsigned int)r);
+    return r;
+}
+
+/* 0x0001B660: PKCS#1 v1.5 type-2 unpad. */
+int sub_0001B660(unsigned char *to, int tlen, const unsigned char *from, int flen, int num)
+{
+    int i, r;
+    const unsigned char *p;
+
+    if (num != flen + 1 || from[0] != 2)
+        return -1;
+    flen--;
+    p = from + 1;
+    for (i = 0; i < flen; i++) {
+        if (*p++ == 0)
+            break;
+    }
+    if (i == flen || i < 8)
+        return -1;
+    r = flen - 1 - i;
+    if (r > tlen)
+        return -1;
+    memcpy_thunk(to, p, (unsigned int)r);
+    return r;
+}
+
+/* 0x0001B6E0: PKCS#1 v1.5 type-1 unpad (0xFF padding). */
+int sub_0001B6E0(unsigned char *to, int tlen, const unsigned char *from, int flen, int num)
+{
+    int i, r;
+    const unsigned char *p;
+
+    if (num != flen + 1 || from[0] != 1)
+        return -1;
+    flen--;
+    p = from + 1;
+    for (i = 0; i < flen; i++) {
+        unsigned char b = *p;
+        if (b != 0xFFu) {
+            if (b != 0u)
+                return -1;
+            p++;
+            break;
+        }
+        p++;
+    }
+    if (i == flen || i < 8)
+        return -1;
+    r = flen - 1 - i;
+    if (r > tlen)
+        return -1;
+    memcpy_thunk(to, p, (unsigned int)r);
+    return r;
+}
+
+/* 0x0001B798: PKCS#1 v1.5 type-2 pad (random non-zero bytes via nu_stub_zero_183dc). */
+int sub_0001B798(unsigned char *to, int tlen, const unsigned char *from, int flen)
+{
+    int (*rng_fn)(void *, int) = (int (*)(void *, int))(void *)nu_stub_zero_183dc;
+    int pad_len;
+    unsigned char *p;
+    int i;
+
+    if (flen >= tlen - 10)
+        return 0;
+    p = to;
+    *p++ = 0;
+    *p++ = 2;
+    pad_len = tlen - 3 - flen;
+    if (rng_fn(p, pad_len) <= 0)
+        return 0;
+    for (i = 0; i < pad_len; i++) {
+        while (*p == 0) {
+            if (rng_fn(p, 1) <= 0)
+                return 0;
+        }
+        p++;
+    }
+    *p++ = 0;
+    memcpy_thunk(p, from, (unsigned int)flen);
+    return 1;
+}
+
+/* 0x0001B844: PKCS#1 v1.5 type-1 pad (0xFF bytes). */
+int sub_0001B844(unsigned char *to, int tlen, const unsigned char *from, int flen)
+{
+    int pad_len;
+    unsigned char *p;
+
+    if (flen >= tlen - 10)
+        return 0;
+    p = to;
+    *p++ = 0;
+    *p++ = 1;
+    pad_len = tlen - 3 - flen;
+    memset(p, 0xFF, (unsigned int)pad_len);
+    p += pad_len;
+    *p++ = 0;
+    memcpy_thunk(p, from, (unsigned int)flen);
+    return 1;
+}
+
+/* 0x0001B908: MGF1 mask generation using digest stubs (18368/18370/18378). */
+int sub_0001B908(unsigned char *mask, int len, const unsigned char *seed, int seedlen)
+{
+    void (*init_fn)(void *) = (void (*)(void *))(void *)nu_stub_zero_18368;
+    void (*upd_fn)(void *, const void *, unsigned int) =
+        (void (*)(void *, const void *, unsigned int))(void *)nu_stub_zero_18370;
+    void (*fin_fn)(void *, void *) = (void (*)(void *, void *))(void *)nu_stub_zero_18378;
+    unsigned char ctx[128];
+    unsigned char md[20];
+    unsigned char cnt[4];
+    int i;
+    int out = 0;
+
+    for (i = 0; out < len; i++) {
+        cnt[0] = (unsigned char)(i >> 24);
+        cnt[1] = (unsigned char)(i >> 16);
+        cnt[2] = (unsigned char)(i >> 8);
+        cnt[3] = (unsigned char)i;
+        init_fn(ctx);
+        upd_fn(ctx, seed, (unsigned int)seedlen);
+        upd_fn(ctx, cnt, 4u);
+        if (out + 20 <= len) {
+            fin_fn(ctx, mask + out);
+            out += 20;
+        } else {
+            fin_fn(ctx, md);
+            memcpy_thunk(mask + out, md, (unsigned int)(len - out));
+            out = len;
+        }
+    }
+    return 0;
+}
+
+/* 0x0001C108: multi-precision multiply-add (rp[i] += ap[i] * w), returning carry. */
+unsigned int sub_0001C108(unsigned int *rp, const unsigned int *ap, int num, unsigned int w)
+{
+    unsigned int c = 0u;
+    int i;
+
+    for (i = 0; i < num; i++) {
+        unsigned long long prod = (unsigned long long)ap[i] * (unsigned long long)w;
+        unsigned long long sum = prod + (unsigned long long)rp[i] + (unsigned long long)c;
+        rp[i] = (unsigned int)sum;
+        c = (unsigned int)(sum >> 32);
+    }
+    return c;
+}
+
+/* 0x0001C2A4: multi-precision multiply (rp[i] = ap[i] * w), returning carry. */
+unsigned int sub_0001C2A4(unsigned int *rp, const unsigned int *ap, int num, unsigned int w)
+{
+    unsigned int c = 0u;
+    int i;
+
+    for (i = 0; i < num; i++) {
+        unsigned long long prod = (unsigned long long)ap[i] * (unsigned long long)w + (unsigned long long)c;
+        rp[i] = (unsigned int)prod;
+        c = (unsigned int)(prod >> 32);
+    }
+    return c;
+}
+
+/* 0x0001C414: multi-precision square words (rp[2*i..2*i+1] = ap[i]^2). */
+void sub_0001C414(unsigned int *rp, const unsigned int *ap, int num)
+{
+    int i;
+
+    for (i = 0; i < num; i++) {
+        unsigned long long sq = (unsigned long long)ap[i] * (unsigned long long)ap[i];
+        rp[2 * i] = (unsigned int)sq;
+        rp[2 * i + 1] = (unsigned int)(sq >> 32);
+    }
+}
+
+/* 0x0001C528: multi-precision add words (rp[i] = ap[i] + bp[i]), returning carry. */
+unsigned int sub_0001C528(unsigned int *rp, const unsigned int *ap, const unsigned int *bp, int num)
+{
+    unsigned int c = 0u;
+    int i;
+
+    for (i = 0; i < num; i++) {
+        unsigned long long sum = (unsigned long long)ap[i] + (unsigned long long)bp[i] + (unsigned long long)c;
+        rp[i] = (unsigned int)sum;
+        c = (unsigned int)(sum >> 32);
+    }
+    return c;
+}
+
+/* 0x0001C618: 64-by-32 unsigned division (Knuth normalized 16-bit limbs). */
+unsigned int sub_0001C618(unsigned int h, unsigned int l, unsigned int d)
+{
+    unsigned int d0, d1, s, q, m, rem, r1, r2, t1, t2;
+    unsigned int hi_q = 0u;
+    int i;
+
+    if (d == 0u)
+        return 0xFFFFFFFFu;
+    s = sub_00019EE8(d);
+    if (h >= d)
+        h -= d;
+    if (s != 0u) {
+        unsigned int sh = 32u - s;
+        h = (h << sh) | (l >> s);
+        l <<= sh;
+        d <<= sh;
+    }
+    d1 = d >> 16;
+    d0 = d & 0xFFFFu;
+    for (i = 0; i < 2; i++) {
+        if ((h >> 16) == d1)
+            q = 0xFFFFu;
+        else
+            q = h / d1;
+        m = q * d0;
+        t1 = q * d1;
+        r1 = h - t1;
+        r2 = l >> 16;
+        while ((r1 >> 16) == 0u && m > ((r1 << 16) | r2)) {
+            q--;
+            m -= d0;
+            t1 -= d1;
+            r1 += d1;
+        }
+        t2 = t1 + (m >> 16) + ((m << 16) > l ? 1u : 0u);
+        if (h < t2) {
+            h += d;
+            q--;
+        }
+        if (i == 0) {
+            l -= (m << 16);
+            h -= t2;
+            h = (h << 16) | (l >> 16);
+            l <<= 16;
+            hi_q = q << 16;
+        } else {
+            rem = q;
+            return hi_q | rem;
+        }
+    }
+    return 0u;
+}
+
+/* 0x0000463C: read SPI NAND feature reg 0xC0 and decode status bits [6:4]. */
+unsigned int sub_0000463C(void)
+{
+    static const unsigned int tbl[3] = { 0u, 0u, 0xFFFFFFFFu };
+    unsigned int desc[5];
+    unsigned char st;
+
+    sub_000044D4((unsigned char *)desc, 15u, 0xC0u, 0u);
+    if (sub_00012C84(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u) == 0) {
+        unsigned int bits = (st & 0x70u) >> 4;
+        if (bits <= 2u)
+            return tbl[bits];
+    }
+    return 0x80000001u;
+}
+
+/* 0x000046B0: check SPI NAND block-lock feature reg 0xA0 and clear if set. */
+int sub_000046B0(void)
+{
+    unsigned int desc[5];
+    unsigned char st = 0u;
+
+    sub_000044D4((unsigned char *)desc, 15u, 0xA0u, 0u);
+    sub_00012C84(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u);
+    if ((st & 0x7Cu) == 0u)
+        return (int)0x80000001u;
+    sub_000044D4((unsigned char *)desc, 31u, 0xA0u, 1u);
+    st = 0u;
+    return sub_00012D38(desc[0], desc[1], desc[2], desc[3], desc[4], (unsigned int)&st, 1u, 100u);
+}
+
+/* 0x0000476C: poll SPI NAND status register 0xC0 until OIP bit clears or timeout. */
+int sub_0000476C(unsigned int timeout)
+{
+    unsigned int start = rtos_get_clock();
+    unsigned int desc[5];
+    unsigned char st;
+    int err;
+
+    sub_000044D4((unsigned char *)desc, 15u, 0xC0u, 0u);
+    for (;;) {
+        if (sub_00012C84(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u) != 0) {
+            err = -5;
+            break;
+        }
+        if ((rtos_get_clock() - start) > timeout) {
+            err = -50;
+            break;
+        }
+        if ((st & 1u) == 0u)
+            break;
+    }
+    sub_00012C84(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u);
+    return (st & 1u) ? err : 0;
+}
+
+/* 0x00005634: scan all NAND blocks and print addresses of bad blocks. */
+unsigned int nand_print_bad_blocks(unsigned int arg)
+{
+    unsigned int count = 0u;
+    unsigned int i;
+    unsigned int ch;
+
+    call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "\r\n");
+    call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "-- Bad Block list --\r\n");
+    for (i = 0u; i < nand_geom_get_18(); i++) {
+        if (sub_000055A4(0x20524157u, i * nand_geom_block_size(), arg) != 0) {
+            ch = (unsigned int)drv_get_handle_8();
+            count++;
+            sub_000118D8(ch, i * nand_geom_block_size());
+            call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "\r\n");
+        }
+    }
+    call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "-- Bad Block list end --\r\n");
+    return count;
+}
+
+/* 0x00005B3C: NAND stats/map ioctl dispatcher. */
+void sub_00005B3C(void *unused, unsigned int *req)
+{
+    unsigned int cmd = req[0];
+
+    (void)unused;
+    req[2] = 0u;
+    switch (cmd) {
+    case 100u:
+    case 101u:
+    case 7u:
+        return;
+    case 1u:
+    case 0x3ECu:
+        sub_00005A54();
+        return;
+    case 0x3E9u:
+        req[3] = nand_stats_get(((const unsigned char *)req)[12]);
+        return;
+    case 0x3EAu:
+        req[3] = nand_map_get(((const unsigned char *)req)[12]);
+        return;
+    case 0x3EBu:
+        req[3] = nand_map_scaled(((const unsigned char *)req)[12]);
+        return;
+    case 0x3EDu:
+        nand_map_set(((const unsigned char *)req)[12], req[7]);
+        return;
+    case 0x3EEu:
+        nand_stats_update_13();
+        return;
+    case 0x3EFu:
+        nand_stats_latch();
+        return;
+    default:
+        req[2] = (unsigned int)-6;
+        return;
+    }
+}
+
+/* 0x0000E7C0: compress/encode stream using sub_0000F048 + bit_acc_push_f0f0 with progress cb. */
+void sub_0000E7C0(unsigned int *ctx, unsigned int pct_start, unsigned int pct_end,
+                  void (*progress_cb)(unsigned short))
+{
+    unsigned char state[160];
+    const unsigned char *p = (const unsigned char *)ctx[2];
+    const unsigned char *end = p + ctx[3];
+
+    zero_160_set_88(state, ctx[8]);
+    while (*(const unsigned int *)(state + 140) == 0u) {
+        sub_0000F048(state, *p++);
+        g_enc_cnt_d4dc[0]++;
+    }
+    while (p < end) {
+        bit_acc_push_f0f0(state, *p++);
+        if (progress_cb) {
+            g_enc_cnt_d4dc[1]++;
+            g_enc_cnt_d4dc[0]++;
+            if (g_enc_cnt_d4dc[1] > 16384u) {
+                unsigned int pct = pct_start + (g_enc_cnt_d4dc[0] * (pct_end - pct_start)) / ctx[3];
+                progress_cb((unsigned short)pct);
+                g_enc_cnt_d4dc[1] = 0u;
+            }
+        }
+    }
+    nop_f120();
+    ctx[4] = *(const unsigned int *)state;
+    if (progress_cb)
+        progress_cb((unsigned short)pct_end);
+}
+
+/* 0x0000FD64: parse ROM build number string at 0x000217CA into (5 << 24) | num. */
+unsigned int sub_0000FD64(void)
+{
+    char *s = (char *)0x000217CAu;
+    unsigned int i;
+    unsigned int val = 0u;
+
+    for (i = 0u; i < strlen((const char *)0x000217CAu); i++) {
+        if (!isdigit((unsigned char)s[i])) {
+            s[i] = '\0';
+            break;
+        }
+    }
+    if (strlen((const char *)0x000217CAu) != 0u)
+        val = (unsigned int)sub_000152C8((const char *)0x000217CAu);
+    return (val & 0xFFFFu) | 0x05000000u;
+}
+
+/* 0x0000FE58: print Boot ROM banner, version, build date, and key mode. */
+void sub_0000FE58(void)
+{
+    call_8264_flag("\n\n\n\r");
+    call_8264_flag(boot_stage_banner());
+    call_8264_flag("(");
+    call_8264_flag(sub_0000FC30());
+    call_8264_flag(")\r\n");
+    call_8264_flag(boot_print_banner());
+    call_8264_flag("\r\n");
+    call_8264_flag(get_build_date_str());
+    call_8264_flag("\r\n\r\n");
+    call_8264_flag(auth_is_dev_mode() ? "Using developer keys.\r\n" : "Using production keys.\r\n");
+    call_8264_flag("\r\n");
+}
+
+/* 0x0000FF44: build 21-byte descriptor on stack and dispatch sub_00017D44. */
+int sub_0000FF44(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
+                 unsigned int a4, unsigned short a5)
+{
+    unsigned char desc[24];
+
+    *(unsigned int *)(desc + 0) = a2;
+    *(unsigned int *)(desc + 4) = a4;
+    *(unsigned int *)(desc + 8) = a0;
+    *(unsigned short *)(desc + 12) = a3;
+    *(unsigned short *)(desc + 14) = a5;
+    *(unsigned short *)(desc + 16) = a1;
+    *(unsigned short *)(desc + 18) = 10u;
+    desc[20] = 1u;
+    return sub_00017D44(desc) == 0 ? 0 : -1;
+}
+
+/* 0x00010108: advance past current TLV entry if it stays within bound len. */
+const unsigned char *sub_00010108(const unsigned char *p, unsigned int bound)
+{
+    unsigned int tag = read_be16_mask_100d8(p);
+    unsigned int off;
+
+    if (tag == 0xFFF0u)
+        return 0;
+    if (tag == 0x8000u || tag == 0x5000u || tag == 0x6000u)
+        off = asn1_hdr_len_1007c(p);
+    else
+        off = asn1_hdr_len_1007c(p) + sub_0000FFD4(p);
+    off += 2u;
+    if (off < bound)
+        return p + off;
+    return 0;
+}
+
+/* 0x00010250: decode 1/2/4-byte integer field from TLV entry into *out. */
+int sub_00010250(const unsigned char *p, unsigned int *out)
+{
+    unsigned int len;
+
+    if (!p || !out)
+        return 0;
+    len = sub_0000FFD4(p) & 0xFFu;
+    if (len == 1u) {
+        unsigned char b;
+        memcpy_thunk(&b, asn1_skip_hdr_100c0((unsigned char *)p), 1u);
+        *out = b;
+        return 1;
+    }
+    if (len == 2u) {
+        unsigned short h;
+        memcpy_thunk(&h, asn1_skip_hdr_100c0((unsigned char *)p), 2u);
+        *out = h;
+        return 1;
+    }
+    if (len == 4u) {
+        unsigned int w;
+        memcpy_thunk(&w, asn1_skip_hdr_100c0((unsigned char *)p), 4u);
+        *out = w;
+        return 1;
+    }
+    return 0;
+}
+
+/* 0x0001072C: parse bounded ASCII decimal integer (len <= 99) with canary check. */
+int sub_0001072C(const char *s, unsigned int len)
+{
+    unsigned int canary = g_var_ec00;
+    char buf[100];
+    int val = 0;
+
+    if (len <= 99u) {
+        memset(buf, 0, 100u);
+        memcpy_thunk(buf, s, len);
+        val = sub_000152C8(buf);
+    }
+    if (canary != g_var_ec00)
+        panic_code_16();
+    return val;
+}
+
+/* 0x00011888: log unsigned decimal integer with stack canary check. */
+void sub_00011888(unsigned int ch, unsigned int val)
+{
+    unsigned int canary = g_var_ec00;
+    char buf[32];
+
+    call_82c4_if_enabled(ch, sub_000117E4(val, buf));
+    if (canary != g_var_ec00)
+        panic_code_16();
+}
+
+/* 0x00012E24: CX II remap saved section VA to cacheable/bufferable L1 entry. */
+void sub_00012E24(void)
+{
+    unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
+    unsigned int va = *(const unsigned int *)(base + 56u);
+
+    if (!is_model_cx2())
+        return;
+    if (drv15_is_zero_407())
+        drv16_cmd_3ed();
+    va &= ~0xFFFFFu;
+    sub_00011344(va, va | 0x812u);
+}
+
+/* 0x00012F20: measure GPIO/drv15 transition timing into 64-bit counters ec30/ec38/ec40. */
+void sub_00012F20(void)
+{
+    static const unsigned char lut[2] = { 11u, 10u };
+    unsigned int saved = rtos_control_interrupts((unsigned int)-1);
+    unsigned int d = sub_00011C28();
+    unsigned int idx = d;
+
+    if (d == 2u || drv15_get_u32_402() == 0u) {
+        unsigned char mode;
+        unsigned int code;
+        unsigned int t0, t1, res;
+
+        gpio_pin28_clr();
+        mode = g_var_ec1c;
+        if (mode != 0u) {
+            if (mode == 1u) {
+                code = 9u;
+            } else if (d == 0u && mode == 2u) {
+                code = lut[1];
+            } else if (d <= 1u) {
+                code = lut[idx];
+            } else {
+                code = 9u;
+            }
+            t0 = timer2_read_inv16_thunk();
+            gpio_pin27_set();
+            res = drv15_xfer_u8_403((unsigned char)code);
+            gpio_pin27_clr();
+            t1 = timer2_read_inv16_thunk();
+            if (res == 9u)
+                g_stat_ec30 += (t1 - t0) & 0xFFFFu;
+            else if (res == 10u)
+                g_stat_ec38 += (t1 - t0) & 0xFFFFu;
+            else if (res == 11u)
+                g_stat_ec40 += (t1 - t0) & 0xFFFFu;
+        }
+    }
+    rtos_control_interrupts(saved);
+}
+
+/* 0x000194A0: decode ASN.1 SEQUENCE header and track remaining buffer length. */
+int sub_000194A0(int *ctx, int *rem)
+{
+    int start = ctx[0];
+    int rc = sub_00019368((unsigned char **)ctx, ctx + 6, ctx + 4, ctx + 5, *rem);
+
+    ctx[3] = rc;
+    if (rc & 0x80) {
+        ctx[2] = 6;
+        return 0;
+    }
+    if (ctx[4] != 16) {
+        ctx[2] = 7;
+        return 0;
+    }
+    *rem = (*rem - ctx[0]) + start;
+    if (ctx[7] != 0 && *rem < 0) {
+        ctx[2] = 8;
+        return 0;
+    }
+    if (ctx[3] == 33)
+        ctx[6] = *rem;
+    ctx[1] = 0;
+    return 1;
+}
+
+/* 0x000195F8: duplicate ASN.1 octet/string object. */
+int *sub_000195F8(const int *src)
+{
+    int *dst;
+
+    if (!src)
+        return 0;
+    dst = (int *)sub_00019304(src[1]);
+    if (!dst)
+        return 0;
+    if (!sub_00019548((unsigned int *)dst, (const char *)src[2], src[0])) {
+        nu_free_pair_192d4((void **)dst);
+        return 0;
+    }
+    dst[3] = src[3];
+    return dst;
+}
+
+/* 0x00019738: convert multi-precision bignum to ASN.1 INTEGER object. */
+int *sub_00019738(const unsigned int *bn, int *dst)
+{
+    int bits;
+    int sz;
+
+    if (!dst) {
+        dst = (int *)sub_00019304(2);
+        if (!dst) {
+            ncs_set_5th_arg(13, 122, 4, (int)"src/ncs_a_int.c", 492u);
+            return 0;
+        }
+    }
+    dst[1] = bn[3] ? 0x102 : 2;
+    bits = bn_bitlen_19f3c((unsigned int **)bn);
+    if (bits == 0)
+        sz = 0;
+    else
+        sz = (bits + 7) / 8 + 1;
+    dst[2] = (int)nu_alloc_17af0((unsigned int)(sz + 4));
+    dst[0] = sub_00019FAC(bn, (unsigned char *)dst[2]);
+    return dst;
+}
+
+/* 0x0001DC74: schoolbook multi-precision multiply (r = a[0..na-1] * b[0..nb-1]). */
+void sub_0001DC74(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb)
+{
+    int i;
+
+    if (na < nb) {
+        int tn = na;
+        const unsigned int *tp = a;
+        na = nb;
+        a = b;
+        nb = tn;
+        b = tp;
+    }
+    r[na] = sub_0001C2A4(r, a, na, b[0]);
+    for (i = 1; i < nb; i++)
+        r[na + i] = sub_0001C108(r + i, a, na, b[i]);
+}
+
+/* 0x0001E144: schoolbook multi-precision square (r = a[0..n-1]^2, using scratch tmp). */
+void sub_0001E144(unsigned int *r, const unsigned int *a, int n, unsigned int *tmp)
+{
+    int max = n * 2;
+    int i;
+
+    r[max - 1] = 0u;
+    r[0] = 0u;
+    if (n > 1)
+        r[n] = sub_0001C2A4(r + 1, a + 1, n - 1, a[0]);
+    for (i = 1; i < n - 1; i++)
+        r[n + i] = sub_0001C108(r + 1 + 2 * i, a + 1 + i, n - 1 - i, a[i]);
+    sub_0001C528(r, r, r, max);
+    sub_0001C414(tmp, a, n);
+    sub_0001C528(r, r, tmp, max);
+}
+
+/* 0x0001E588: divide multi-precision unsigned bignum by 32-bit word, returning remainder. */
+unsigned int sub_0001E588(unsigned int *bn, unsigned int w)
+{
+    unsigned int rem = 0u;
+    int top = (int)bn[1];
+    unsigned int *limbs = (unsigned int *)bn[0];
+    int i;
+
+    if (top == 0)
+        return 0u;
+    for (i = top - 1; i >= 0; i--) {
+        unsigned int cur = limbs[i];
+        unsigned int q = sub_0001C618(rem, cur, w);
+        limbs[i] = q;
+        rem = cur - q * w;
+    }
+    if (top > 0 && limbs[top - 1] == 0u)
+        bn[1] = (unsigned int)(top - 1);
+    return rem;
+}
+
+/* 0x000053A0: read NAND spare bytes for `count` pages and gather via sub_00005310. */
+int sub_000053A0(unsigned int *req, unsigned int arg1)
+{
+    unsigned int canary = g_var_ec00;
+    unsigned char tmp[128];
+    unsigned char *spare = (unsigned char *)req[2];
+    unsigned int addr = nand_geom_page_align_down(req[1]);
+    unsigned char *dst = (unsigned char *)req[4];
+    unsigned short count = *(const unsigned short *)((const unsigned char *)req + 22);
+    unsigned short i;
+    int rc = -51;
+
+    if (!spare)
+        spare = tmp;
+    if (!dst)
+        ((unsigned char *)req)[20] = 0u;
+    for (i = 0u; i < count; i++) {
+        rc = nand_call_4a6c_page_off(addr, spare, 0u, (unsigned char)nand_geom_get_10(), arg1);
+        if (rc != 0)
+            break;
+        {
+            unsigned char n = ((const unsigned char *)req)[20];
+            sub_00005310(spare, dst + i * n, n);
+        }
+        if (spare != tmp)
+            spare += nand_geom_get_10();
+        addr += nand_geom_page_size();
+    }
+    *(unsigned short *)((unsigned char *)req + 22) = i;
+    if (canary != g_var_ec00)
+        panic_code_16();
+    return rc;
+}
+
+/* 0x000056D8: erase one NAND block (skipping bad-block check when tag == "XFF "). */
+int sub_000056D8(unsigned int tag, unsigned int addr, unsigned int arg2)
+{
+    unsigned int blk = nand_geom_align_down_block(addr);
+    unsigned int desc[5];
+    unsigned char st;
+    int rc;
+
+    if (tag != 0x20464658u && sub_000055A4(tag, blk, arg2) != 0)
+        return 1;
+    rc = sub_0000476C(100u);
+    if (rc != 0)
+        return rc == 0 ? 1 : 0;
+    sub_000044D4((unsigned char *)desc, 6u, 0u, 0u);
+    rc = sub_00012D90(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
+    if (rc != 0)
+        return rc == 0 ? 1 : 0;
+    sub_000044D4((unsigned char *)desc, 0xD8u, nand_div_page_size(blk), 0u);
+    rc = sub_00012D90(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
+    if (rc != 0)
+        return rc == 0 ? 1 : 0;
+    rc = sub_0000476C(100u);
+    if (rc != 0)
+        return rc == 0 ? 1 : 0;
+    sub_000044D4((unsigned char *)desc, 15u, 0xC0u, 0u);
+    rc = sub_00012C84(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u);
+    if (rc == 0 && (st & 4u))
+        rc = (int)0x80000003u;
+    return rc == 0 ? 1 : 0;
+}
+
+/* 0x00005804: erase `count` consecutive NAND blocks via sub_000056D8. */
+int sub_00005804(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3)
+{
+    unsigned int blk = nand_geom_align_down_block(addr);
+    unsigned int i;
+
+    for (i = 0u; i < count; i++) {
+        if (!sub_000056D8(tag, blk, arg3))
+            return 0;
+        blk += nand_geom_block_size();
+    }
+    return 1;
+}
+
+/* 0x0000585C: issue SPI NAND reset command (0xFF), sleep 2 ticks, wait ready. */
+int sub_0000585C(void)
+{
+    unsigned int desc[5];
+    int rc;
+
+    sub_000044D4((unsigned char *)desc, 0xFFu, 0u, 0u);
+    rc = sub_00012D90(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
+    nu_sleep_task(2u);
+    if (rc == 0) {
+        rc = sub_0000476C(100u);
+        if (rc == 0)
+            return 0;
+    }
+    log_if_enabled_11974(drv_get_handle_8(), "Reset Device failed! Status: 0x%x\r\n", rc);
+    return rc;
+}
+
+/* 0x000086E0: formatted print to explicit channel via sub_00008644. */
+void sub_000086E0(unsigned int ch, const char *fmt, ...)
+{
+    va_list ap;
+
+    va_start(ap, fmt);
+    sub_00008644(ch, fmt, ap);
+    va_end(ap);
+}
+
+/* 0x00008708: formatted print to default channel via sub_00008644. */
+void sub_00008708(const char *fmt, ...)
+{
+    va_list ap;
+
+    va_start(ap, fmt);
+    sub_00008644(get_flag_a402a72c(), fmt, ap);
+    va_end(ap);
+}
+
+/* 0x0000D39C: print system error code and enter panic handler. */
+void boot_kernel_error(int code)
+{
+    sub_00008708("system error: %d\r\n", code);
+    boot_f3a0("Kernel error.", "panic.ldf");
+}
+
+/* 0x0000D3E8: set ship-mode GPIO pin 12 and log state. */
+void boot_set_ship_mode(int on)
+{
+    sub_00002A48(12u, 0u);
+    if (on) {
+        sub_00008708("setShipMode:  TRUE\r\n");
+        sub_0000291C(12u, 0u);
+    } else {
+        sub_00008708("setShipMode:  FALSE\r\n");
+        sub_0000291C(12u, 1u);
+    }
+}
+
+/* 0x0000D550: print selected boot option based on keypad chords. */
+void boot_print_option(void)
+{
+    sub_00008708("Boot option: ");
+    if (keypad_get_56())
+        sub_00008708("Download Boot Loader");
+    else if (keypad_get_46())
+        sub_00008708("Download Manufacturing Data");
+    else if (keypad_get_4e())
+        sub_00008708("Recovery Mode");
+    else if (!keypad_total_pressed())
+        sub_00008708("Normal");
+    else
+        sub_00008708("Normal (%d keys pressed)", keypad_total_pressed());
+    sub_00008708("\r\n");
+}
+
+/* 0x0000D67C: validate fastboot header magic/version/CRC once and cache result. */
+unsigned int sub_0000D67C(void)
+{
+    unsigned int *hdr = fastboot_cache_get();
+
+    if (!g_fastboot_cache_loaded[0x104 / 4]) {
+        if (hdr[1] == 1u && hdr[0] == 0xB1A7E3B1u) {
+            unsigned int expect = hdr[10];
+            unsigned int got;
+            hdr[10] = 0u;
+            got = sub_0000F8B0((const unsigned char *)hdr, 0x100u, hdr[9]);
+            *(volatile unsigned int *)0x90030004u = 0u;
+            if (got == expect)
+                g_fastboot_cache_loaded[0x108 / 4] = 1u;
+        }
+        g_fastboot_cache_loaded[0x104 / 4] = 1u;
+    }
+    return g_fastboot_cache_loaded[0x108 / 4];
+}
+
+/* 0x0000D6F8: verify CRC-32 for each fastboot segment descriptor. */
+int sub_0000D6F8(unsigned int *bad_idx)
+{
+    const unsigned int *hdr = fastboot_cache_get();
+    unsigned int count = hdr[6];
+    unsigned int i;
+
+    for (i = 1u; i < count; i++) {
+        const unsigned int *seg = hdr + 11 + (i - 1u) * 4u;
+        unsigned int crc = sub_0000F8B0((const unsigned char *)seg[0], seg[1] - seg[0], seg[2]);
+        if (crc != seg[3]) {
+            if (bad_idx)
+                *bad_idx = i;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* 0x0000DCCC: optionally start watchdog after boot timeout if CPU clock <= 60 MHz. */
+void sub_0000DCCC(void)
+{
+    if (g_fastboot_cache_loaded[0x10C / 4])
+        return;
+    if (drv15_get_3fa_dispatch() <= 0x03938700u) {
+        if (rtos_get_clock() <= 600u)
+            return;
+        wdog_disable();
+        sub_0001317C(2u);
+    }
+    g_fastboot_cache_loaded[0x10C / 4] = 1u;
+}
+
+/* 0x0000E6A4: print boot timing summary, sleep, mask IRQs, and jump to image. */
+void sub_0000E6A4(const char *hdr)
+{
+    sub_00008708("\r\nBOOT: loading complete (%d", nu_elapsed_ticks());
+    if (hdr)
+        sub_00008708(" ticks), launching <%s> image.\r\n", hdr + 112);
+    else
+        sub_00008708(" ticks), launching image.\r\n");
+    record_elapsed_f858();
+    nop_f854();
+    nu_sleep_task(10u);
+    rtos_control_interrupts((unsigned int)-1);
+    thunk_13138_b();
+}
+
+/* 0x0000ED6C: clear SDRAM word range [start, end) with word stride, returning ticks. */
+unsigned int boot_clear_sdram(unsigned int *start, unsigned int *end, unsigned int word_stride)
+{
+    unsigned int t0;
+    unsigned int t1;
+
+    sub_00008708("Clearing SDRAM...");
+    t0 = rtos_get_clock();
+    while (start < end) {
+        *start = 0u;
+        start += word_stride;
+    }
+    t1 = rtos_get_clock();
+    sub_00008708("Done.\r\n");
+    return t1 - t0;
+}
+
+/* 0x0000F1E0: block until battery level is OK. */
+void boot_check_battery(void)
+{
+    sub_00008708("Checking battery level.\r\n");
+    if (!batt_is_ok()) {
+        sub_00008708("Battery is low - need to charge.\r\n");
+        while (!batt_is_ok())
+            nu_sleep_task(100u);
+    }
+    sub_00008708("Battery level is OK.\r\n");
+}
+
+/* 0x0000F274: shut down peripherals, configure wake IRQ 16, and trigger power-off. */
+void boot_power_off(void)
+{
+    sub_00008708("Turning device off\n\r");
+    boot_d3d8();
+    wait_pmu_flag_7180();
+    drv15_set_u32_3ed(15u);
+    drv15_set_u32_3ed(6u);
+    rtos_control_interrupts((unsigned int)-1);
+    drv_11cb0_cmd_64();
+    vic_clear_all_irqs();
+    vic_select_irq(16);
+    vic_enable_irq(16);
+    gpio_pin28_reset_12();
+}
+
+/* 0x0000F338: count down seconds and invoke reboot sequence sub_0000F2C4. */
+unsigned int sub_0000F338(unsigned char secs, unsigned short mode, int check_batt)
+{
+    sub_00008708("\r\n");
+    while (secs != 0u) {
+        sub_00008708("\rRestarting in %d  ", secs);
+        secs--;
+        nu_sleep_task(100u);
+    }
+    sub_00008708("\rRestarting now.                           \r\n");
+    return sub_0000F2C4(mode, check_batt);
+}
+
+/* 0x0000F8B0: compute CRC-32 over buffer with optional byte stride (0 treated as 1). */
+unsigned int sub_0000F8B0(const unsigned char *buf, unsigned int len, unsigned int stride)
+{
+    unsigned int crc = crc32_init();
+    unsigned int i;
+
+    if (stride == 0u)
+        stride = 1u;
+    for (i = 0u; i < len; i += stride)
+        crc = crc32_update_byte(crc, buf[i]);
+    return crc32_finish(crc);
+}
+
+/* 0x0000FDF0: print CPU/AHB/APB clock frequencies in MHz. */
+void sub_0000FDF0(void)
+{
+    unsigned int cpu = drv15_get_3fa_dispatch() / 1000000u;
+    unsigned int ahb = drv15_get_3fb_dispatch() / 1000000u;
+    unsigned int apb = drv15_get_3fc_dispatch() / 1000000u;
+
+    sub_00008708("Clocks:  CPU = %d MHz AHB = %d MHz APB = %d MHz\r\n\r\n", cpu, ahb, apb);
+}
+
+/* 0x0000FF90: validate expected buffer sizes (32, 256, 270) and dispatch sub_0000FF44. */
+int sub_0000FF90(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3,
+                 unsigned int a4, unsigned short a5)
+{
+    if (a5 != 0x10Eu || a3 != 256u || a1 != 32u)
+        return -1;
+    return sub_0000FF44(a0, 32u, a2, 256u, a4, 0x10Eu);
+}
+
+/* 0x00010178: scan TLV stream for target tag within bound length. */
+const unsigned char *sub_00010178(const unsigned char *buf, unsigned int bound, unsigned int target)
+{
+    const unsigned char *p = buf;
+
+    while (read_be16_mask_100d8(p) != target) {
+        if (read_be16_mask_100d8(p) == 0xFFF0u)
+            return 0;
+        p = sub_00010108(p, (unsigned int)(buf + bound - p));
+        if (!p)
+            return 0;
+    }
+    return p;
+}
+
+/* 0x000101DC: locate sub-TLV tag 0x2A0 inside bounded container and return payload pointer. */
+const unsigned char *sub_000101DC(const unsigned char *buf, unsigned int bound, unsigned short *out_len)
+{
+    const unsigned char *payload = asn1_skip_hdr_100c0((unsigned char *)buf);
+    unsigned int hlen = asn1_hdr_len_1007c(buf);
+    unsigned short vlen = (unsigned short)sub_0000FFD4(buf);
+    const unsigned char *found;
+
+    if (vlen > (unsigned short)(bound - hlen))
+        return 0;
+    found = sub_00010178(payload, bound, 0x2A0u);
+    if (!found)
+        return 0;
+    *out_len = (unsigned short)sub_0000FFD4(found);
+    return asn1_skip_hdr_100c0((unsigned char *)found);
+}
+
+/* 0x000103F0: find TLV tag 0x80E0 and copy up to 4 bytes into out+96 (len at out+92). */
+int sub_000103F0(const unsigned char *buf, unsigned int bound, unsigned char *out)
+{
+    const unsigned char *found = sub_00010178(buf, bound, 0x80E0u);
+
+    if (found) {
+        const unsigned char *payload = asn1_skip_hdr_100c0((unsigned char *)found);
+        unsigned int n = sub_0000FFD4(found);
+        if (n >= 4u)
+            n = 4u;
+        memcpy_thunk(out + 96, payload, n);
+        *(unsigned int *)(out + 92) = n;
+        return 1;
+    }
+    *(unsigned int *)(out + 92) = 0u;
+    return 0;
+}
+
+/* 0x00010538: parse dotted version string "a.b.c" into (a<<24)|(b<<16)|c. */
+unsigned int sub_00010538(const char *s, unsigned int len)
+{
+    unsigned int canary = g_var_ec00;
+    char buf[100];
+    char *dot1, *dot2;
+    unsigned int v = 0u;
+
+    if (len <= 99u) {
+        memset(buf, 0, 100u);
+        memcpy_thunk(buf, s, len);
+        dot1 = (char *)memchr_nz((const unsigned char *)buf, 100u, '.');
+        if (dot1) {
+            unsigned int a, b, c;
+            *dot1++ = '\0';
+            a = (unsigned int)sub_000152C8(buf);
+            dot2 = (char *)memchr_nz((const unsigned char *)dot1, (unsigned int)(buf + 100 - dot1), '.');
+            if (dot2) {
+                *dot2++ = '\0';
+                b = (unsigned int)sub_000152C8(dot1);
+                c = (unsigned int)sub_000152C8(dot2);
+                v = (a << 24) | ((b & 0xFFu) << 16) | (c & 0xFFFFu);
+            }
+        }
+    }
+    if (canary != g_var_ec00)
+        panic_code_16();
+    return v;
+}
+
+/* 0x00010C30: collect hex u16 entries for all TLV tags 0x8010 into out[104..]. */
+int sub_00010C30(const unsigned char *buf, unsigned int bound, unsigned char *out)
+{
+    const unsigned char *p = buf;
+    unsigned int rem = bound;
+
+    *(unsigned int *)(out + 100) = 0u;
+    for (;;) {
+        const unsigned char *found = sub_00010178(p, rem, 0x8010u);
+        unsigned int idx;
+        if (!found)
+            break;
+        rem = (unsigned int)(buf + bound - found);
+        idx = *(unsigned int *)(out + 100);
+        *(unsigned short *)(out + 104 + idx * 2u) =
+            hex_str_to_u16(asn1_skip_hdr_100c0((unsigned char *)found), sub_0000FFD4(found));
+        *(unsigned int *)(out + 100) = idx + 1u;
+        p = sub_00010108(found, rem);
+        if (!p)
+            break;
+    }
+    return 1;
+}
+
+/* 0x00011B28: register and initialize a driver descriptor, logging OK/FAIL. */
+int sub_00011B28(unsigned int *drv, unsigned int arg1, unsigned int arg2)
+{
+    unsigned int req[10];
+    int rc;
+
+    if (!drv)
+        return -4;
+    if (!drv[0x6C / 4] || !drv[0x70 / 4])
+        return -6;
+    if (drv[3] != 0u)
+        return 0;
+    rc = sub_00016C0C((unsigned char *)(drv + 9), (const char *)drv[0x6C / 4],
+                      (unsigned int)sub_000113E8);
+    if (rc != 0)
+        return rc;
+    drv[0x40 / 4] = (unsigned int)drv;
+    drv[5] = arg1;
+    drv[6] = arg2;
+    drv[0x50 / 4] = g_var_8360;
+    drv[0x58 / 4] = g_misc_id[2];
+    req[0] = 1u;
+    req[1] = 0u;
+    req[4] = arg2;
+    req[7] = arg1;
+    nu_invoke_cb_16aa0(drv + 9, (unsigned int)req);
+    rc = (int)req[2];
+    if (rc == 0) {
+        drv[3] = 1u;
+        call_82c4_if_8360("  OK         ");
+    } else {
+        nu_delete_driver_16bbc(drv + 9);
+        call_82c4_if_8360("  FAIL       ");
+    }
+    call_82c4_if_8360((const char *)drv[0x6C / 4]);
+    call_82c4_if_8360("\r\n");
+    return rc;
+}
+
+extern unsigned int g_ncs_fe40;
+extern unsigned int g_ncs_fe44;
+extern int asn1_object_size(unsigned int a0, unsigned int len, unsigned int tag);
+extern unsigned int sub_00019CE8(const void *obj, unsigned char *out);
+extern void *sub_0001A348(unsigned int *bn, unsigned int words);
+
+/* 0x0000FA40: format 53-byte output via 0x0000F99C and copy tail len-1 bytes into dst. */
+void *sub_0000FA40(void *dst, unsigned int len)
+{
+    unsigned int canary = g_var_ec00;
+    unsigned char tmp[56];
+    void *ret = dst;
+
+    if (len <= 1u) {
+        ret = 0;
+    } else {
+        int n = (int)(signed char)((unsigned int (*)(unsigned char *, unsigned int))0x0000F99Cu)(tmp, 53u);
+        memset(dst, 0, len);
+        memcpy_thunk(dst, tmp + (1 - (int)len + n), len - 1u);
+    }
+    if (canary != g_var_ec00)
+        panic_code_16();
+    return ret;
+}
+
+/* 0x00013AF8: wrapper forwarding buffer + length to 0x000144D4. */
+int sub_00013AF8(unsigned char *dst, unsigned int len, unsigned int arg2, unsigned int arg3)
+{
+    unsigned char tmp;
+    int (*fn)(unsigned char *, unsigned int, unsigned int *, unsigned int, unsigned int *) =
+        (int (*)(unsigned char *, unsigned int, unsigned int *, unsigned int, unsigned int *))0x000144D4u;
+
+    if (len == 0u)
+        return fn(&tmp, arg2, &arg3, 1u, &arg3);
+    if (!dst)
+        return -1;
+    return fn(dst, arg2, &arg3, len, &arg3);
+}
+
+/* 0x000196C8: look up NCS entry via 0x0001A444 and mark flag if type == 0x102. */
+unsigned int *sub_000196C8(unsigned int *ctx, unsigned int key)
+{
+    unsigned int *entry = ((unsigned int *(*)(unsigned int, unsigned int, unsigned int))0x0001A444u)(
+        ctx[2], ctx[0], key);
+
+    if (!entry) {
+        ncs_set_5th_arg(13u, 112u, 107u, (int)"src/ncs_a_int.c", 0x202u);
+    } else if (ctx[1] == 0x102u) {
+        entry[3] = 1u;
+    }
+    return entry;
+}
+
+/* 0x00019E44: compute ASN.1 encoded size and optionally encode obj into out. */
+unsigned int sub_00019E44(const void *obj, unsigned char *out)
+{
+    unsigned int len;
+    unsigned int total;
+
+    if (!obj)
+        return 0u;
+    len = sub_00019CE8(obj, 0);
+    total = (unsigned int)asn1_object_size(0u, len, 2u);
+    if (out) {
+        sub_000190CC(out, 0u, len, 2u, 0u);
+        sub_00019CE8(obj, out);
+    }
+    return total;
+}
+
+/* 0x0001A208: free NCS bigint buffer/struct according to ownership flags. */
+void sub_0001A208(unsigned int *bn)
+{
+    if (!bn)
+        return;
+    if (bn[0] != 0u && !(bn[4] & 2u)) {
+        if (((int (*)(unsigned int))0x00009E48u)(bn[0]) != 0)
+            g_ncs_fe44 = 2u;
+    }
+    bn[4] |= 0x8000u;
+    if (bn[4] & 1u) {
+        if (((int (*)(void *))0x00009E48u)(bn) != 0)
+            g_ncs_fe44 = 2u;
+    }
+}
+
+/* 0x0001A274: allocate and initialize a 20-byte NCS bigint header (flags = 1). */
+unsigned int *sub_0001A274(void)
+{
+    unsigned int *p = 0;
+
+    if (((int (*)(unsigned int, unsigned int **, unsigned int))0x0000A360u)(g_ncs_fe40, &p, 20u) == 0) {
+        p[4] = 1u;
+        p[1] = 0u;
+        p[3] = 0u;
+        p[2] = 0u;
+        p[0] = 0u;
+    }
+    return p;
+}
+
+/* 0x0001A2D4: allocate and clone an NCS bigint word array to (words + 1) words. */
+void *sub_0001A2D4(unsigned int *bn, int words)
+{
+    void *p = 0;
+    unsigned int bytes;
+
+    if (words >= 0x1000000 || (bn[4] & 2u))
+        return 0;
+    bytes = (unsigned int)(words + 1) << 2;
+    if (((int (*)(unsigned int, void **, unsigned int))0x0000A360u)(g_ncs_fe40, &p, bytes) != 0)
+        return 0;
+    memset(p, 0, bytes);
+    memcpy_thunk(p, (const void *)bn[0], bn[1] << 2);
+    return p;
+}
+
+/* 0x0001A560: assign a single 32-bit word value to an NCS bigint. */
+int sub_0001A560(unsigned int *bn, unsigned int val)
+{
+    if ((int)bn[2] <= 0 && !sub_0001A348(bn, 2u))
+        return 0;
+    bn[1] = 0u;
+    bn[3] = 0u;
+    *(unsigned int *)bn[0] = val;
+    if (*(unsigned int *)bn[0] != 0u)
+        bn[1] = 1u;
+    return 1;
+}
+
+/* 0x0001A5BC: copy NCS bigint src into dst, growing dst if needed. */
+unsigned int *sub_0001A5BC(unsigned int *dst, const unsigned int *src)
+{
+    if (dst == src)
+        return dst;
+    if ((int)src[1] > (int)dst[2] && !sub_0001A348(dst, src[1]))
+        return 0;
+    memcpy_thunk((void *)dst[0], (const void *)src[0], src[1] << 2);
+    dst[1] = src[1];
+    if (src[1] == 0u && dst[0] != 0u)
+        *(unsigned int *)dst[0] = 0u;
+    dst[3] = src[3];
+    return dst;
+}
+
+/* 0x0001A67C: zero-wipe and free an NCS bigint buffer and struct. */
+void sub_0001A67C(unsigned int *bn)
+{
+    unsigned int dyn;
+
+    if (!bn)
+        return;
+    if (bn[0] != 0u) {
+        memset((void *)bn[0], 0, bn[2] << 2);
+        if (!(bn[4] & 2u)) {
+            if (((int (*)(unsigned int))0x00009E48u)(bn[0]) != 0)
+                g_ncs_fe44 = 2u;
+        }
+    }
+    dyn = bn[4] & 1u;
+    memset(bn, 0, 20u);
+    if (dyn) {
+        if (((int (*)(void *))0x00009E48u)(bn) != 0)
+            g_ncs_fe44 = 2u;
+    }
 }

@@ -3,6 +3,18 @@
 
 extern void uart_set_loopback_en(void *ctx, int en);
 extern void uart_trigger_reg10_bit8(void *ctx);
+extern int rtos_control_interrupts(int mask);
+extern int sub_00008D9C(void *ctx, unsigned int flag);
+extern int sub_00007E7C(unsigned int *rb, unsigned char *out);
+extern int sub_00007EDC(unsigned int *rb, unsigned char byte);
+extern int sub_0000992C(unsigned char *sem, const char *name, unsigned int init_count, int suspend_type);
+extern void uart_irq_enable(void *ctx);
+extern void *nu_current_hisr(void);
+extern void *sub_00007FCC(unsigned int idx);
+extern void vic_enable_irq(int idx);
+extern int thunk_add8_99fc_neg1(void *ctx);
+extern void thunk_add8_98b4(void *ctx);
+extern void nu_sleep_task(unsigned int ticks);
 
 /* UART divisor context: regs pointer at +0x00, baud divisor at +0x8C. */
 struct UartDivCtx {
@@ -66,4 +78,239 @@ int sub_00008CAC(void *ctx)
     uart_set_ctrl_bit4((struct UartCtx *)ctx);
     uart_set_ctrl_bits01((struct UartCtx *)ctx);
     return 0;
+}
+
+/* 0x00008A1C: configure UART baud/line/FIFO registers and enable TX/RX under IRQ lock. */
+int sub_00008A1C(unsigned int *ctx)
+{
+    int saved = rtos_control_interrupts(-1);
+    volatile unsigned int *regs;
+
+    sub_0000888C((struct UartDivCtx *)ctx);
+    regs = (volatile unsigned int *)ctx[0];
+    regs[0x2C / 4] = ctx[0x84 / 4] | ctx[0x90 / 4] | ctx[0x94 / 4] | 0x10u;
+    regs[0x04 / 4] = 0u;
+    regs[0x34 / 4] = 18u;
+    regs[0x00 / 4] = 0u;
+    regs[0x30 / 4] = 0x301u;
+    rtos_control_interrupts(saved);
+    return 0;
+}
+
+/* 0x00008DFC: configure UART line/FIFO parameters, invoke ctx->fn_0c, optionally wait. */
+int sub_00008DFC(unsigned int *ctx, unsigned int a1, unsigned int a2, unsigned int a3,
+                 unsigned int a4, unsigned int a5, unsigned int wait_flag)
+{
+    typedef void (*UartCfgFn)(void *, unsigned int, unsigned int, unsigned int, unsigned int);
+    volatile unsigned int *regs;
+    unsigned int w1, w2;
+
+    uart_set_loopback_en(ctx, 0);
+    regs = (volatile unsigned int *)ctx[0];
+    regs[0x24 / 4] |= 1u;
+
+    w2 = (a2 & 7u) | (((a2 >> 8) & 0xFFu) << 16) |
+         (((a2 >> 16) & 3u) << 24) | (((a2 >> 24) & 1u) << 28);
+    w1 = (((a5 >> 24) & 0xFFu) << 24) | (((a5 >> 16) & 0xFFu) << 16) |
+         (((a5 >> 8) & 3u) << 8) | (((a5 & 0xFFu) << 5) & 0xFFu) |
+         (((a4 >> 24) & 1u) << 4) | (((a4 >> 16) & 1u) << 3) |
+         (((a4 >> 8) & 1u) << 2) | ((a4 & 1u) << 1);
+
+    ((UartCfgFn)ctx[3])(ctx, a1, w2, a3, w1);
+    regs = (volatile unsigned int *)ctx[0];
+    regs[0x20 / 4] |= 2u;
+    if (wait_flag)
+        return sub_00008D9C(ctx, wait_flag);
+    return 0;
+}
+
+/* 0x00008404: drain UART RX FIFO into ringbuf at ctx+0x44, tallying error counters. */
+void sub_00008404(unsigned int *ctx)
+{
+    unsigned int *rb = ctx + (0x44 / 4);
+    volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
+
+    while ((regs[0x18 / 4] & 0x10u) == 0u) {
+        unsigned int dr = regs[0];
+        if (dr & 0x300u) {
+            ctx[0x30 / 4] += (dr >> 9) & 1u;
+            ctx[0x34 / 4] += (dr >> 8) & 1u;
+        } else {
+            ctx[0x38 / 4] += (dr >> 11) & 1u;
+            if (sub_00007EDC(rb, (unsigned char)(dr & 0xFFu)) != 0)
+                ctx[0x3C / 4]++;
+        }
+        regs = (volatile unsigned int *)ctx[0];
+    }
+}
+
+/* 0x0000848C: pump UART TX ringbuf at ctx+0x60 into hardware FIFO under IRQ lock. */
+void sub_0000848C(unsigned int *ctx)
+{
+    int saved = rtos_control_interrupts(-1);
+    unsigned int *rb = ctx + (0x60 / 4);
+    volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
+
+    while ((regs[0x18 / 4] & 0x20u) == 0u) {
+        unsigned char ch;
+        if (sub_00007E7C(rb, &ch) != 0)
+            break;
+        regs = (volatile unsigned int *)ctx[0];
+        regs[0] = ch;
+    }
+    rtos_control_interrupts(saved);
+}
+
+/* 0x0000883C: initialize uart_tx semaphore, configure regs, and enable IRQ. */
+int uart_tx_task(unsigned char *ctx)
+{
+    if (sub_0000992C(ctx + 8, "uart_tx", 1u, 6) != 0)
+        return -1;
+    if (sub_00008A1C((unsigned int *)ctx) != 0)
+        return -4;
+    uart_irq_enable(ctx);
+    return 0;
+}
+
+/* 0x00008960: queue byte to TX ringbuf and immediately kick TX FIFO if ready. */
+int sub_00008960(unsigned int *ctx, unsigned char ch)
+{
+    unsigned int *rb = ctx + (0x60 / 4);
+    int rc = sub_00007EDC(rb, ch);
+    volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
+
+    if ((regs[0x18 / 4] & 0x20u) == 0u) {
+        unsigned char out;
+        int saved;
+        sub_00007E7C(rb, &out);
+        saved = rtos_control_interrupts(-1);
+        regs = (volatile unsigned int *)ctx[0];
+        regs[0] = out;
+        rtos_control_interrupts(saved);
+    }
+    return rc;
+}
+
+/* 0x00008F50: configure UART via sub_00008DFC and return hardware reg+0x28 byte on success. */
+int sub_00008F50(unsigned int *ctx, unsigned int a1, unsigned int a2, unsigned int a3,
+                 unsigned int a4, unsigned int a5, unsigned int wait_flag)
+{
+    int rc = sub_00008DFC(ctx, a1, a2, a3, a4, a5, wait_flag);
+
+    if (rc == 0) {
+        volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
+        return (int)(regs[0x28 / 4] & 0xFFu);
+    }
+    return rc;
+}
+
+/* 0x000084E4: UART HISR handler — service RX/TX FIFOs and re-enable VIC IRQ. */
+void sub_000084E4(void)
+{
+    unsigned char *hisr = (unsigned char *)nu_current_hisr();
+    unsigned int *h = (unsigned int *)sub_00007FCC(hisr[84]);
+    unsigned int *ctx;
+    volatile unsigned int *regs;
+    unsigned int mis;
+
+    if (!h)
+        return;
+    ctx = (unsigned int *)h[76 / 4];
+    regs = (volatile unsigned int *)ctx[0];
+    mis = regs[0x40 / 4];
+    if (mis != 0u) {
+        regs[0x44 / 4] = mis;
+        if (mis & 0x50u)
+            sub_00008404(ctx);
+        if (mis & 0x20u)
+            sub_0000848C(ctx);
+    }
+    vic_enable_irq(((const unsigned char *)ctx)[4]);
+}
+
+/* 0x000089BC: acquire UART mutex and transmit buffer byte-by-byte with sleep backoff. */
+int sub_000089BC(unsigned int *ctx, const unsigned char *buf, unsigned int len)
+{
+    int rc = thunk_add8_99fc_neg1(ctx);
+    unsigned int i;
+
+    if (rc != 0)
+        return rc;
+    for (i = 0u; i < len; i++) {
+        while (sub_00008960(ctx, buf[i]) != 0)
+            nu_sleep_task(1u);
+    }
+    thunk_add8_98b4(ctx);
+    return 0;
+}
+
+extern int uart_wait_tx_ready(unsigned int *ctx);
+extern int uart_wait_rx_ready(unsigned int *ctx);
+
+/* 0x00008FD0: configure controller and write count words via callback ctx[1]. */
+int sub_00008FD0(unsigned int *ctx, unsigned int a1, unsigned int a2, unsigned int a3,
+                 unsigned int a4, unsigned int a5, unsigned int *buf, unsigned int count,
+                 unsigned int flag)
+{
+    int rem = (int)count;
+    int rc;
+
+    sub_00008DFC(ctx, a1, a2, a3, a4, a5, 0u);
+    rc = -50;
+    while (rem > 0) {
+        unsigned int fifo;
+        unsigned int chunk;
+        unsigned int n;
+        volatile unsigned int *regs;
+
+        rc = uart_wait_tx_ready(ctx);
+        if (rc != 0)
+            break;
+        regs = (volatile unsigned int *)ctx[0];
+        fifo = (regs[0x54 / 4] >> 8) & 0xFFu;
+        chunk = ((unsigned int)rem >= fifo) ? fifo : (unsigned int)rem;
+        n = chunk;
+        while (n != 0u) {
+            n = ((unsigned int (*)(unsigned int *, unsigned int *))ctx[1])(ctx, buf);
+            buf++;
+        }
+        rem -= (int)chunk;
+    }
+    if (rc == 0 && sub_00008D9C(ctx, flag) != 0)
+        rem = (int)count;
+    return (int)count - rem;
+}
+
+/* 0x000090E0: configure controller and read count words via callback ctx[2]. */
+int sub_000090E0(unsigned int *ctx, unsigned int a1, unsigned int a2, unsigned int a3,
+                 unsigned int a4, unsigned int a5, unsigned int *buf, unsigned int count,
+                 unsigned int flag)
+{
+    int rem = (int)count;
+    int rc;
+
+    sub_00008DFC(ctx, a1, a2, a3, a4, a5, 0u);
+    rc = -50;
+    while (rem > 0) {
+        unsigned int fifo;
+        unsigned int chunk;
+        unsigned int n;
+        volatile unsigned int *regs;
+
+        rc = uart_wait_rx_ready(ctx);
+        if (rc != 0)
+            break;
+        regs = (volatile unsigned int *)ctx[0];
+        fifo = (regs[0x54 / 4] >> 8) & 0xFFu;
+        chunk = ((unsigned int)rem >= fifo) ? fifo : (unsigned int)rem;
+        n = chunk;
+        while (n != 0u) {
+            n = ((unsigned int (*)(unsigned int *, unsigned int *))ctx[2])(ctx, buf);
+            buf++;
+        }
+        rem -= (int)chunk;
+    }
+    if (rc == 0 && sub_00008D9C(ctx, flag) != 0)
+        rem = (int)count;
+    return (int)count - rem;
 }

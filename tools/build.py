@@ -60,8 +60,40 @@ def file_cflags(path):
     return opt + BASE_CFLAGS
 
 
+def find_as(tc_bin):
+    """Return an arm-none-eabi-as that keeps single-reg `ldmfd sp!, {pc}` as 0xE8BD8000.
+
+    Sourcery 2011.03-42's bundled gas 2.20.51 (and 2011.09-69's 2.21.53) rewrite
+    `ldmfd sp!, {pc}` to `ldr pc, [sp], #4` (0xE49DF004), which never appears in
+    btrom.img.tns (0xE8BD8000 appears 56x). Binutils >= 2.22 keeps 0xE8BD8000.
+    """
+    cands = []
+    if os.environ.get("AS_BIN"):
+        cands.append(Path(os.environ["AS_BIN"]))
+    which = shutil.which("arm-none-eabi-as")
+    if which:
+        cands.append(Path(which))
+    cands.append(tc_bin / "arm-none-eabi-as")
+    ver_re = re.compile(r"(\d+)\.(\d+)")
+    for p in cands:
+        if not p.is_file():
+            continue
+        if p.parent == tc_bin:
+            return p
+        try:
+            out = subprocess.check_output([str(p), "--version"], text=True, stderr=subprocess.DEVNULL)
+        except Exception:
+            continue
+        m = ver_re.search(out.splitlines()[0])
+        if m and (int(m.group(1)), int(m.group(2))) >= (2, 22):
+            return p
+    return tc_bin / "arm-none-eabi-as"
+
+
 def compile_c(tc_bin, out_dir, c_files=None):
     gcc = tc_bin / "arm-none-eabi-gcc"
+    as_bin = find_as(tc_bin)
+    use_ext_as = as_bin.parent != tc_bin
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     if c_files is None:
@@ -70,10 +102,22 @@ def compile_c(tc_bin, out_dir, c_files=None):
     for rel in c_files:
         src = ROOT / rel
         obj = out_dir / (Path(rel).stem + ".o")
-        cmd = [str(gcc)] + file_cflags(src) + ["-c", str(src), "-o", str(obj)]
-        res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode != 0:
-            raise RuntimeError(f"failed compiling {rel}:\n{res.stderr}")
+        cflags = file_cflags(src)
+        if use_ext_as:
+            asm = out_dir / (Path(rel).stem + ".s")
+            res = subprocess.run([str(gcc)] + cflags + ["-S", str(src), "-o", str(asm)],
+                                 capture_output=True, text=True)
+            if res.returncode != 0:
+                raise RuntimeError(f"failed compiling {rel}:\n{res.stderr}")
+            res = subprocess.run([str(as_bin), "-mcpu=arm926ej-s", "-mfloat-abi=soft", "-meabi=5",
+                                  str(asm), "-o", str(obj)], capture_output=True, text=True)
+            if res.returncode != 0:
+                raise RuntimeError(f"failed assembling {rel}:\n{res.stderr}")
+        else:
+            cmd = [str(gcc)] + cflags + ["-c", str(src), "-o", str(obj)]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            if res.returncode != 0:
+                raise RuntimeError(f"failed compiling {rel}:\n{res.stderr}")
         objs[rel] = obj
     return objs
 
