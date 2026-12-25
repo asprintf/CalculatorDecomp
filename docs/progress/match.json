@@ -15,8 +15,8 @@
   },
   "00001050": {
    "name": "auth_get_root_table",
-   "status": "differs",
-   "score": 0.947
+   "status": "match",
+   "score": 1.0
   },
   "0000107C": {
    "name": "auth_get_entry",
@@ -76,7 +76,7 @@
   "00001420": {
    "name": "sub_00001420",
    "status": "differs",
-   "score": 0.638
+   "score": 0.561
   },
   "0000153C": {
    "name": "sha256_reset_153c",
@@ -460,8 +460,8 @@
   },
   "00004474": {
    "name": "sub_00004474",
-   "status": "differs",
-   "score": 0.809
+   "status": "match",
+   "score": 1.0
   },
   "000044D4": {
    "name": "sub_000044D4",
@@ -501,7 +501,7 @@
   "00004980": {
    "name": "sub_00004980",
    "status": "differs",
-   "score": 0.46
+   "score": 0.345
   },
   "00004A6C": {
    "name": "sub_00004A6C",
@@ -921,7 +921,7 @@
   "000069BC": {
    "name": "sub_000069BC",
    "status": "differs",
-   "score": 0.467
+   "score": 0.45
   },
   "00006F48": {
    "name": "pmu_get_table_6f48",
@@ -1500,8 +1500,8 @@
   },
   "00009498": {
    "name": "delay_ms",
-   "status": "differs",
-   "score": 0.625
+   "status": "match",
+   "score": 1.0
   },
   "000094D8": {
    "name": "delay_ms_thunk",
@@ -1790,8 +1790,8 @@
   },
   "0000D67C": {
    "name": "sub_0000D67C",
-   "status": "differs",
-   "score": 0.964
+   "status": "match",
+   "score": 1.0
   },
   "0000D6F8": {
    "name": "sub_0000D6F8",
@@ -2296,7 +2296,7 @@
   "0000FEE0": {
    "name": "memchr_nz",
    "status": "differs",
-   "score": 0.5
+   "score": 0.812
   },
   "0000FF2C": {
    "name": "irq4_dispatch_ff2c",
@@ -2405,8 +2405,8 @@
   },
   "00010BEC": {
    "name": "hex_str_to_u16",
-   "status": "differs",
-   "score": 0.941
+   "status": "match",
+   "score": 1.0
   },
   "00010C30": {
    "name": "sub_00010C30",
@@ -2455,8 +2455,8 @@
   },
   "00010FD4": {
    "name": "get_cached_clamp127",
-   "status": "differs",
-   "score": 0.88
+   "status": "match",
+   "score": 1.0
   },
   "00011060": {
    "name": "mmu_unmap_ap0_sections",
@@ -2960,8 +2960,8 @@
   },
   "0001317C": {
    "name": "sub_0001317C",
-   "status": "differs",
-   "score": 0.805
+   "status": "match",
+   "score": 1.0
   },
   "0001324C": {
    "name": "vic_save_state",
@@ -3016,7 +3016,7 @@
   "000134BC": {
    "name": "sub_000134BC",
    "status": "differs",
-   "score": 0.8
+   "score": 0.545
   },
   "00013540": {
    "name": "drv_calc_offset_13540",
@@ -3925,8 +3925,8 @@
   },
   "0001C798": {
    "name": "sub_0001C798",
-   "status": "differs",
-   "score": 0.941
+   "status": "match",
+   "score": 1.0
   },
   "0001C7DC": {
    "name": "sub_0001C7DC",

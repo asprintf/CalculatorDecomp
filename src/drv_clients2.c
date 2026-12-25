@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os -fschedule-insns -fno-gcse -fno-strict-aliasing */
 /* Additional driver client ioctl wrappers (drv8, drv14, drv15, drv18, drv20, drv22, drv23, 0x11CB0). */
 
 #include "drv.h"

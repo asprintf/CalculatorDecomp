@@ -620,3 +620,63 @@ int drv_11cb0_cmd_64(void)
     sub_00011CB0(&req, 1);
     return req.status;
 }
+
+extern unsigned int g_var_dc00;
+extern unsigned int model_init_3e34(void);
+
+/* 0x00010FD4: cache model_init_3e34() clamped to 127 in g_var_dc00. */
+unsigned int get_cached_clamp127(void)
+{
+    if (!g_var_dc00) {
+        unsigned int v = model_init_3e34();
+        g_var_dc00 = v;
+        if (v > 127u)
+            g_var_dc00 = 127u;
+    }
+    return g_var_dc00;
+}
+
+extern unsigned int g_wdog_state_ec48[];
+extern unsigned int g_var_8390;
+extern unsigned int irq_table_get_handler(unsigned int irq, unsigned int is_fiq);
+
+/* 0x0001317C: initialize SP805 watchdog timer (0x90060000) and IRQ handlers. */
+int sub_0001317C(unsigned char flag)
+{
+    volatile unsigned int *wdog = (volatile unsigned int *)0x90060000u;
+
+    g_wdog_state_ec48[0] = irq_table_get_handler(7u, 0u);
+    g_wdog_state_ec48[1] = irq_table_get_handler(8u, 1u);
+    ((unsigned char *)g_wdog_state_ec48)[8] = flag;
+    if (g_wdog_state_ec48[3] != 0u) {
+        ((unsigned char *)g_wdog_state_ec48)[8] = 0u;
+        g_var_8390 = 0u;
+    }
+    if (!g_wdog_state_ec48[0])
+        return -11;
+    drv15_set_u32_3ea(13u);
+    wdog[0xC00 / 4] = 0x1ACCE551u;
+    wdog[0] = drv15_get_3fb_dispatch() << 2;
+    wdog[2] = g_var_8390;
+    wdog[0xC00 / 4] = 0u;
+    return 0;
+}
+
+struct AuthTables {
+    int use_dev;
+    int mode;
+    void *prod_root;
+    void *dev_root;
+    unsigned char *prod_entries;
+    unsigned char *dev_entries;
+};
+extern struct AuthTables g_auth;
+
+void *auth_get_root_table(void)
+{
+    if (g_auth.use_dev) {
+        if (g_auth.dev_root)
+            return g_auth.dev_root;
+    }
+    return g_auth.prod_root;
+}

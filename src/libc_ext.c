@@ -47,14 +47,12 @@ unsigned int crc32_update_byte(unsigned int crc, unsigned char b)
 /* 0x0000FEE0: search up to max bytes before NUL for target byte. */
 const unsigned char *memchr_nz(const unsigned char *s, unsigned int max, unsigned char target)
 {
-    unsigned int i;
+    unsigned int i = 0;
 
-    for (i = 0; i < max; i++) {
-        unsigned char c = s[i];
-        if (c == 0)
-            break;
-        if (c == target)
-            return &s[i];
+    while (i < max && s[i] != 0) {
+        if (s[i] == target)
+            return s + i;
+        i++;
     }
     return 0;
 }
@@ -73,6 +71,22 @@ int u32_to_hex_str(unsigned int val, char *out, unsigned int width)
         i++;
     }
     return val == 0;
+}
+
+extern unsigned int hex_char_to_nibble(unsigned char c);
+
+/* 0x00010BEC: parse len hex characters into a 16-bit unsigned integer. */
+unsigned short hex_str_to_u16(const char *s, unsigned int len)
+{
+    unsigned int acc = 0;
+    unsigned int i = 0;
+
+    while (i < len) {
+        acc = ((acc << 4) & 0xFFFFu) + hex_char_to_nibble((unsigned char)s[i]);
+        i++;
+        acc &= 0xFFFFu;
+    }
+    return (unsigned short)acc;
 }
 
 /* 0x000112B8: zero n 32-bit words. */

@@ -221,16 +221,7 @@ void uart_irq_enable(struct UartIrqCtx *u)
     rtos_control_interrupts(old);
 }
 
-/* 0x00009498: busy-wait delay using 32.768 kHz SP804 timer2. */
-void delay_ms(unsigned int ms)
-{
-    unsigned int start = timer2_read_inv16();
-    unsigned short ticks = (unsigned short)__aeabi_uidiv(ms << 15, 1000u);
-    if (ticks == 0)
-        return;
-    while ((unsigned short)(timer2_read_inv16() - start) < ticks)
-        ;
-}
+extern void delay_ms(unsigned int ms);
 
 /* 0x00012DDC: remap CX II MMU region from model-specific SRAM+0x38. */
 void mmu_remap_12ddc(unsigned int val)

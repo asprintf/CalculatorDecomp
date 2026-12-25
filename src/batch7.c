@@ -68,19 +68,7 @@ int thunk_8250(unsigned char arg)
     return call_81f4_flag(arg);
 }
 
-/* 0x00010BEC: parse len hex characters into a 16-bit unsigned integer. */
-unsigned short hex_str_to_u16(const char *s, unsigned int len)
-{
-    unsigned int acc = 0;
-    unsigned int i = 0;
-
-    while (i < len) {
-        acc = ((acc << 4) & 0xFFFFu) + hex_char_to_nibble((unsigned char)s[i]);
-        i++;
-        acc &= 0xFFFFu;
-    }
-    return (unsigned short)acc;
-}
+extern unsigned short hex_str_to_u16(const char *s, unsigned int len);
 
 /* 0x00011060: unmap all L1 MMU section entries with AP == 0. */
 void mmu_unmap_ap0_sections(void)

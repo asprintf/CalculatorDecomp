@@ -30,14 +30,7 @@ void auth_set_dev_tables(void *root, void *entries)
         g_auth.dev_entries = entries;
 }
 
-void *auth_get_root_table(void)
-{
-    if (g_auth.use_dev) {
-        if (g_auth.dev_root)
-            return g_auth.dev_root;
-    }
-    return g_auth.prod_root;
-}
+extern void *auth_get_root_table(void);
 
 unsigned char *auth_get_entry(unsigned int idx)
 {

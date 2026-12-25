@@ -445,17 +445,7 @@ unsigned int read_be16_mask_100d8(const void *p)
     return (unsigned int)(((v >> 8) | (v << 8)) & 0xFFF0u);
 }
 
-/* 0x00010FD4: cache model_init_3e34() clamped to 127 in g_var_dc00. */
-unsigned int get_cached_clamp127(void)
-{
-    if (!g_var_dc00) {
-        unsigned int v = model_init_3e34();
-        g_var_dc00 = v;
-        if (v > 127u)
-            g_var_dc00 = 127u;
-    }
-    return g_var_dc00;
-}
+extern unsigned int get_cached_clamp127(void);
 
 /* 0x00013480: one-time CX II pointer setup in g_var_ec58. */
 void init_ec58_once(void)
@@ -633,20 +623,7 @@ int *sub_0001C74C(struct Stream8 *s)
     }
 }
 
-/* 0x0001C798: pop the last pushed stream value back into val, clearing overflow. */
-void sub_0001C798(struct Stream8 *s)
-{
-    if (s) {
-        int nv;
-        if (s->count == 0)
-            ncs_stream_push((struct NcsStream *)s);
-        nv = (int)s->count - 1;
-        s->overflow = 0;
-        s->count = (unsigned int)nv;
-        if (nv <= 11)
-            s->val = s->hist[nv];
-    }
-}
+extern void sub_0001C798(struct Stream8 *s);
 
 /* 0x000017C8: copy 5 low bytes from g_arr_9420 into dst[8 + {0,64,128,192,320}]. */
 unsigned char *sub_000017C8(unsigned char *dst)
@@ -1120,27 +1097,7 @@ void sub_000118D8(unsigned int ch, unsigned int val)
         panic_code_16();
 }
 
-/* 0x0001317C: initialize SP805 watchdog timer (0x90060000) and IRQ handlers. */
-int sub_0001317C(unsigned char flag)
-{
-    volatile unsigned int *wdog = (volatile unsigned int *)0x90060000u;
-
-    g_wdog_state_ec48[0] = irq_table_get_handler(7u, 0u);
-    g_wdog_state_ec48[1] = irq_table_get_handler(8u, 1u);
-    ((unsigned char *)g_wdog_state_ec48)[8] = flag;
-    if (g_wdog_state_ec48[3] != 0u) {
-        ((unsigned char *)g_wdog_state_ec48)[8] = 0u;
-        g_var_8390 = 0u;
-    }
-    if (!g_wdog_state_ec48[0])
-        return -11;
-    drv15_set_u32_3ea(13u);
-    wdog[0xC00 / 4] = 0x1ACCE551u;
-    wdog[0] = drv15_get_3fb_dispatch() << 2;
-    wdog[2] = g_var_8390;
-    wdog[0xC00 / 4] = 0u;
-    return 0;
-}
+extern int sub_0001317C(unsigned char flag);
 
 /* 0x000152C8: standard atoi (skip whitespace, optional +/- sign, decimal digits). */
 int sub_000152C8(const char *s)
@@ -2530,26 +2487,7 @@ void boot_print_option(void)
     sub_00008708("\r\n");
 }
 
-/* 0x0000D67C: validate fastboot header magic/version/CRC once and cache result. */
-unsigned int sub_0000D67C(void)
-{
-    unsigned int *hdr = fastboot_cache_get();
-
-    if (!g_fastboot_cache_loaded[0x104 / 4]) {
-        if (hdr[1] == 1u && hdr[0] == 0xB1A7E3B1u) {
-            unsigned int expect = hdr[10];
-            unsigned int seed = hdr[9];
-            unsigned int got;
-            hdr[10] = 0u;
-            got = sub_0000F8B0((const unsigned char *)hdr, 0x100u, seed);
-            *(volatile unsigned int *)0x90030004u = 0u;
-            if (got == expect)
-                g_fastboot_cache_loaded[0x108 / 4] = 1u;
-        }
-        g_fastboot_cache_loaded[0x104 / 4] = 1u;
-    }
-    return g_fastboot_cache_loaded[0x108 / 4];
-}
+extern unsigned int sub_0000D67C(void);
 
 /* 0x0000D6F8: verify CRC-32 for each fastboot segment descriptor. */
 int sub_0000D6F8(unsigned int *bad_idx)
