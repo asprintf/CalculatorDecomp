@@ -48,7 +48,8 @@ int drv18_cmd_3e9(unsigned int a, void *ptr)
 /* 0x00004B3C: call 0x4A6C with c offset by page_size. */
 void nand_call_4a6c_page_off(unsigned int a, unsigned int b, unsigned int c, unsigned int d, unsigned int e)
 {
-    unsigned short c2 = (unsigned short)(c + nand_geom_page_size());
+    unsigned int pg = nand_geom_page_size();
+    unsigned short c2 = (unsigned short)(c + pg);
     sub_00004A6C(a, b, c2, d, e);
 }
 

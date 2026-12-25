@@ -1035,7 +1035,7 @@ int sub_000082D8(unsigned int idx, const unsigned char *buf, unsigned int len)
     req.cmd = 0x3E9u;
     req.flags = 0;
     req.arg3 = len;
-    req.arg1 = (unsigned int)buf;
+    req.in1 = (unsigned int)buf;
     drv_ioctl(h, &req);
     return req.status;
 }

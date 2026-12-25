@@ -1,3 +1,4 @@
+/* CFLAGS: -O2 -fno-tree-ter */
 /* Clean-room Nucleus PLUS C helpers reconstructed from disassembly. */
 
 #include "nucleus.h"

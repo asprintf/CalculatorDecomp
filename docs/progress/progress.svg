@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 455/938 functions byte-matched (48.5%), 19.1% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 457/938 functions byte-matched (48.7%), 19.2% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">455</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">483</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">457</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">481</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="114.2" height="43.5"><title>00013B50 sub_00013B50, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.5" width="22.4" height="30.1"><title>00012868 sub_00012868, 328 bytes, tested</title></rect>
@@ -609,7 +609,7 @@
 <rect class="f1 sep1" x="458.8" y="375.6" width="16.9" height="13.9"><title>00008A1C sub_00008A1C, 120 bytes, tested</title></rect>
 <rect class="f1 sep1" x="458.8" y="389.5" width="16.9" height="13.5"><title>000098B4 sub_000098B4, 116 bytes, tested</title></rect>
 <rect class="f1 sep1" x="475.8" y="327.4" width="15.2" height="14.0"><title>00009814 sub_00009814, 108 bytes, tested</title></rect>
-<rect class="f1 sep1" x="475.8" y="341.4" width="15.2" height="13.5"><title>000082D8 sub_000082D8, 104 bytes, tested</title></rect>
+<rect class="f0 sep1" x="475.8" y="341.4" width="15.2" height="13.5"><title>000082D8 sub_000082D8, 104 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="475.8" y="354.8" width="15.2" height="12.4"><title>000089BC sub_000089BC, 96 bytes, tested</title></rect>
 <rect class="f0 sep1" x="475.8" y="367.3" width="15.2" height="11.9"><title>00008264 sub_00008264, 92 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="475.8" y="379.2" width="15.2" height="11.9"><title>000083A0 sub_000083A0, 92 bytes, tested</title></rect>
@@ -962,7 +962,7 @@
 <rect class="f1 sep1" x="772.1" y="347.6" width="11.7" height="16.1"><title>00016A3C sub_00016A3C, 96 bytes, tested</title></rect>
 <rect class="f1 sep1" x="729.9" y="363.7" width="12.3" height="14.0"><title>00016CCC sub_00016CCC, 88 bytes, tested</title></rect>
 <rect class="f1 sep1" x="729.9" y="377.6" width="12.3" height="13.3"><title>00017570 sub_00017570, 84 bytes, tested</title></rect>
-<rect class="f1 sep1" x="729.9" y="390.9" width="12.3" height="12.1"><title>00017B34 sub_00017B34, 76 bytes, tested</title></rect>
+<rect class="f0 sep1" x="729.9" y="390.9" width="12.3" height="12.1"><title>00017B34 sub_00017B34, 76 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="742.2" y="363.7" width="11.9" height="11.1"><title>00016BBC nu_delete_driver_16bbc, 68 bytes, tested</title></rect>
 <rect class="f1 sep1" x="742.2" y="374.8" width="11.9" height="9.8"><title>000169E4 dma_irq_dispatch, 60 bytes, tested</title></rect>
 <rect class="f0 sep1" x="742.2" y="384.6" width="11.9" height="9.8"><title>00017AF0 nu_alloc_17af0, 60 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>

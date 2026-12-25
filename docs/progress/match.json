@@ -1191,7 +1191,7 @@
   "00007F70": {
    "name": "sub_00007F70",
    "status": "differs",
-   "score": 0.256
+   "score": 0.103
   },
   "00007FBC": {
    "name": "get_flag_a402a72c",
@@ -1255,8 +1255,8 @@
   },
   "000082D8": {
    "name": "sub_000082D8",
-   "status": "differs",
-   "score": 0.962
+   "status": "match",
+   "score": 1.0
   },
   "00008360": {
    "name": "set_flag_8360",
@@ -1596,7 +1596,7 @@
   "00009AD0": {
    "name": "sub_00009AD0",
    "status": "differs",
-   "score": 0.66
+   "score": 0.68
   },
   "00009E18": {
    "name": "nu_cleanup_wait_9e18",
@@ -1606,7 +1606,7 @@
   "00009E48": {
    "name": "sub_00009E48",
    "status": "differs",
-   "score": 0.085
+   "score": 0.106
   },
   "0000A214": {
    "name": "sub_0000A214",
@@ -3366,7 +3366,7 @@
   "000176D8": {
    "name": "sub_000176D8",
    "status": "differs",
-   "score": 0.296
+   "score": 0.416
   },
   "000179E0": {
    "name": "nu_init_179e0",
@@ -3400,8 +3400,8 @@
   },
   "00017B34": {
    "name": "sub_00017B34",
-   "status": "differs",
-   "score": 0.895
+   "status": "match",
+   "score": 1.0
   },
   "00017B80": {
    "name": "sub_00017B80",
