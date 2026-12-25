@@ -746,7 +746,7 @@
   "00006054": {
    "name": "pmu_freq_to_code",
    "status": "differs",
-   "score": 0.8
+   "score": 0.857
   },
   "000060A8": {
    "name": "pmu_pll_idx_to_code",
@@ -3821,7 +3821,7 @@
   "0001B5B8": {
    "name": "sub_0001B5B8",
    "status": "differs",
-   "score": 0.49
+   "score": 0.634
   },
   "0001B660": {
    "name": "sub_0001B660",
@@ -3976,7 +3976,7 @@
   "0001D72C": {
    "name": "sub_0001D72C",
    "status": "differs",
-   "score": 0.64
+   "score": 0.723
   },
   "0001D8F0": {
    "name": "sub_0001D8F0",

@@ -1624,14 +1624,22 @@ int sub_0001B5B8(unsigned char *to, int tlen, const unsigned char *from, int fle
     flen--;
     p = from + 1;
     for (i = 0; i < flen; i++) {
-        if (*p++ == 0)
+        unsigned char b = *p;
+        p++;
+        if (b == 0)
             break;
     }
     if (i == flen || i <= 7)
         return -1;
-    if (p[-8] == 3 && p[-7] == 3 && p[-6] == 3 && p[-5] == 3 &&
-        p[-4] == 3 && p[-3] == 3 && p[-2] == 3 && p[-1] == 3)
-        return -1;
+    {
+        int j;
+        for (j = -8; j < 0; j++) {
+            if (p[j] != 3)
+                break;
+        }
+        if (j == 0)
+            return -1;
+    }
     r = flen - 1 - i;
     if (r > tlen)
         return -1;
@@ -1650,7 +1658,9 @@ int sub_0001B660(unsigned char *to, int tlen, const unsigned char *from, int fle
     flen--;
     p = from + 1;
     for (i = 0; i < flen; i++) {
-        if (*p++ == 0)
+        unsigned char b = *p;
+        p++;
+        if (b == 0)
             break;
     }
     if (i == flen || i <= 7)
@@ -4620,17 +4630,17 @@ int sub_0001B9D0(unsigned char *out, int out_len, const unsigned char *em, int e
 /* 0x0001D72C: compute Montgomery context (R^2 mod n, n0 = -n^-1 mod 2^32). */
 int sub_0001D72C(unsigned int *mont, const unsigned int *mod, unsigned int *ctx)
 {
-    unsigned int tmp[5];
     unsigned int tmod_words[2];
     unsigned int tmod[4];
+    unsigned int tmp[5];
     int bits;
 
     zero_20_bytes(tmp);
     if (!sub_0001A5BC(&mont[5], mod))
         return 0;
     mont[8] = 0u;
-    bits = sub_00019F3C((void *)mod);
-    mont[17] = (unsigned int)((bits + 31) & ~31);
+    bits = (int)bn_bitlen_19f3c((unsigned int **)mod);
+    mont[17] = (unsigned int)((bits + 31) / 32 * 32);
     if (!sub_0001A560(&mont[0], 0u) || !sub_0001A3A4(&mont[0], 32))
         return 0;
     tmod_words[0] = ((const unsigned int *)mod[0])[0];
@@ -4641,17 +4651,22 @@ int sub_0001D72C(unsigned int *mont, const unsigned int *mod, unsigned int *ctx)
     tmod[3] = 0u;
     if (!sub_0001E6B4(tmp, &mont[0], tmod, ctx) || !sub_0001DFE0(tmp, tmp, 32))
         return 0;
-    {
-        int is_zero = (tmp[1] == 0u) || (tmp[1] == 1u && ((unsigned int *)tmp[0])[0] == 0u);
-        int ok = is_zero ? (sub_0001A560(tmp, (unsigned int)-1) != 0) : sub_0001E4A8(tmp, 1u);
-        if (!ok || !sub_0001C888(tmp, 0, tmp, tmod, ctx))
+    if (tmp[1] != 0u && !(tmp[1] == 1u && ((unsigned int *)tmp[0])[0] == 0u)) {
+        if (!sub_0001E4A8(tmp, 1u))
+            return 0;
+    } else {
+        if (!sub_0001A560(tmp, (unsigned int)-1))
             return 0;
     }
+    if (!sub_0001C888(tmp, 0, tmp, tmod, ctx))
+        return 0;
     mont[15] = ((int)tmp[1] > 0) ? ((unsigned int *)tmp[0])[0] : 0u;
     sub_0001A208(tmp);
     if (!sub_0001A560(&mont[0], 0u) || !sub_0001A3A4(&mont[0], (int)(2u * mont[17])))
         return 0;
-    return sub_0001C888(0, &mont[0], &mont[0], &mont[5], ctx);
+    if (!sub_0001C888(0, &mont[0], &mont[0], &mont[5], ctx))
+        return 0;
+    return 1;
 }
 
 /* 0x0000DEDC: seed PRNG from 64-bit hardware ID CRC32 + timer2 and return 32-bit random word. */

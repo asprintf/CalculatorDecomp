@@ -67,7 +67,8 @@ unsigned int pmu_freq_to_code(unsigned int freq)
     if (freq > 0x13F7B1BFu) return 0x55u;
     if (freq > 0x0D1CEEFFu) return 0x44u;
     if (freq > 0x05F5E0FFu) return 0x33u;
-    return freq > 0x02FAF07Fu ? 0x22u : 0x11u;
+    if (freq <= 0x02FAF07Fu) return 0x11u;
+    return 0x22u;
 }
 
 /* 0x000060EC: pack PLL table entry into control word. */
