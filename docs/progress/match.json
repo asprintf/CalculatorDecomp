@@ -701,7 +701,7 @@
   "00005E54": {
    "name": "sub_00005E54",
    "status": "differs",
-   "score": 0.786
+   "score": 0.857
   },
   "00005F10": {
    "name": "pmu_is_periph_disabled",

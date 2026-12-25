@@ -259,14 +259,14 @@ unsigned int sub_00005E54(unsigned int sel)
     unsigned int out;
 
     if (clk30 & 1u)
-        base_clk = (0x016E3600u / ((clk30 >> 16) & 0x1Fu)) * (clk30 >> 24);
+        base_clk = (0x016E3600u / ((clk30 & 0x001F0000u) >> 16)) * (clk30 >> 24);
 
     if (!(g_pmu.reg_810 & 0x10u)) {
         out = 0x02DC6C00u;
     } else if (clk30 & 0x10u) {
         out = 0x016E3600u;
     } else {
-        out = base_clk / (((ctrl20 >> 20) & 0xFu) + 1u);
+        out = base_clk / (((ctrl20 & 0x00F00000u) >> 20) + 1u);
     }
 
     switch (sel) {
