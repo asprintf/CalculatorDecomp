@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 505/938 functions byte-matched (53.8%), 22.0% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 506/938 functions byte-matched (53.9%), 22.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">505</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">433</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">506</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">432</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="114.2" height="43.5"><title>00013B50 sub_00013B50, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.5" width="22.4" height="30.1"><title>00012868 sub_00012868, 328 bytes, tested</title></rect>
@@ -913,7 +913,7 @@
 <rect class="f1 sep1" x="742.6" y="254.1" width="14.6" height="13.8"><title>0000175C sub_0000175C, 104 bytes, tested</title></rect>
 <rect class="f1 sep1" x="742.6" y="267.9" width="14.6" height="12.7"><title>00001388 sub_00001388, 96 bytes, tested</title></rect>
 <rect class="f1 sep1" x="742.6" y="280.6" width="14.6" height="12.2"><title>000017C8 sub_000017C8, 92 bytes, tested</title></rect>
-<rect class="f1 sep1" x="757.1" y="254.1" width="11.6" height="14.7"><title>0000166C sub_0000166C, 88 bytes, tested</title></rect>
+<rect class="f0 sep1" x="757.1" y="254.1" width="11.6" height="14.7"><title>0000166C sub_0000166C, 88 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="757.1" y="268.8" width="11.6" height="14.0"><title>000011AC sub_000011AC, 84 bytes, tested</title></rect>
 <rect class="f1 sep1" x="757.1" y="282.8" width="11.6" height="10.0"><title>0000107C auth_get_entry, 60 bytes, tested</title></rect>
 <rect class="f1 sep1" x="768.7" y="254.1" width="10.6" height="10.2"><title>0000153C sha256_reset_153c, 56 bytes, tested</title></rect>

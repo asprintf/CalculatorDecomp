@@ -95,8 +95,8 @@
   },
   "0000166C": {
    "name": "sub_0000166C",
-   "status": "differs",
-   "score": 0.889
+   "status": "match",
+   "score": 1.0
   },
   "0000174C": {
    "name": "is_valid_slot_32",

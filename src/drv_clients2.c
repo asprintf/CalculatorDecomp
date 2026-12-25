@@ -379,7 +379,7 @@ int drv20_cmd_407(unsigned int idx, unsigned int arg)
 }
 
 /* 0x0000166C */
-int sub_0000166C(unsigned int *a1, unsigned int *a2, unsigned char *a3)
+void sub_0000166C(unsigned int *a1, unsigned int *a2, unsigned char *a3)
 {
     void *h = drv_get_handle_17();
     struct DrvReq req;
@@ -388,17 +388,15 @@ int sub_0000166C(unsigned int *a1, unsigned int *a2, unsigned char *a3)
         unsigned int w1;
         unsigned char b;
     } out;
-    int r;
 
     if (!h)
-        return 0;
+        return;
     req.cmd = 1000u;
     req.arg1 = (unsigned int)&out;
-    r = drv_ioctl(h, &req);
+    drv_ioctl(h, &req);
     *a1 = out.w1;
     *a2 = out.w0;
     *a3 = out.b;
-    return r;
 }
 
 /* 0x00002708 */
