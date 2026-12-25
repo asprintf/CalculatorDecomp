@@ -16,5 +16,41 @@
    "matched": 15328
   },
   "matched": 352
+ },
+ {
+  "day": "2026-12-24",
+  "sha": "92070beea9",
+  "tested": 520,
+  "reconstructed": 16,
+  "named": 22,
+  "unidentified": 410,
+  "total": 968,
+  "bytes": {
+   "tested": 22356,
+   "reconstructed": 2684,
+   "named": 2952,
+   "unidentified": 85740,
+   "total": 113732,
+   "matched": 15328
+  },
+  "matched": 352
+ },
+ {
+  "day": "2026-12-25",
+  "sha": "b3f3407cb6",
+  "tested": 520,
+  "reconstructed": 16,
+  "named": 22,
+  "unidentified": 410,
+  "total": 968,
+  "bytes": {
+   "tested": 22356,
+   "reconstructed": 2684,
+   "named": 2952,
+   "unidentified": 85740,
+   "total": 113732,
+   "matched": 15328
+  },
+  "matched": 352
  }
 ]

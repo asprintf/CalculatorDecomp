@@ -17,19 +17,25 @@ addr	name	evidence
 0x000010D0	auth_toggle_dev_mode	toggles g_auth.use_dev
 0x000010EC	auth_clear_dev_mode	clears g_auth.use_dev
 0x00001130	auth_entry_size	returns 0x10e (270)
+0x000011AC	sub_000011AC	src/batch8_c.c: neutral reconstruction target
 0x0000131C	drv_get_handle_14	src/drv_clients.c
 0x00001350	drv14_cmd_3ee	src/drv_clients2.c
 0x000013E8	drv14_cmd_3ef	src/drv_clients2.c
 0x0000153C	sha256_reset_153c	src/misc_leaf4.c
 0x00001638	drv_get_handle_17	src/drv_clients.c
+0x0000166C	sub_0000166C	src/batch8_c.c: neutral reconstruction target
 0x0000174C	is_valid_slot_32	returns slot <= 32
 0x00001B1C	thunk_2b5c	src/misc_leaf3.c
 0x0000266C	drv_get_handle_18	src/drv_clients.c
 0x000026A0	drv_ioctl_18	src/drv_clients.c
 0x000026C8	drv18_cmd_3f6	src/drv_clients2.c
+0x00002708	sub_00002708	src/batch8_c.c: neutral reconstruction target
 0x0000275C	drv18_cmd_3f4	src/batch6.c
 0x000027A0	drv18_cmd_3f3	src/batch6.c
 0x000027E8	drv18_cmd_3f2	src/batch6.c
+0x00002830	sub_00002830	src/batch8_c.c: neutral reconstruction target
+0x00002880	sub_00002880	src/batch8_c.c: neutral reconstruction target
+0x000028CC	sub_000028CC	src/batch8_c.c: neutral reconstruction target
 0x00002A94	drv18_cmd_3e9	src/misc_leaf5.c
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
 0x00002D7C	hisr_2d7c_trigger	src/misc_leaf4.c
@@ -104,6 +110,7 @@ addr	name	evidence
 0x00006054	pmu_freq_to_code	src/pmu_ext.c
 0x000060A8	pmu_pll_idx_to_code	src/batch6.c
 0x000060EC	pmu_pack_pll_cfg	src/pmu_ext.c
+0x00006124	sub_00006124	src/batch8_b.c: neutral reconstruction target
 0x00006178	pmu_inc_clamp_32	if (v <= 32) v++
 0x00006184	pmu_dec_floor_3	if (v > 3) v--
 0x00006190	pmu_get_810_bit0	Aladdin PMU: returns 0x90140810 & 1
@@ -115,12 +122,14 @@ addr	name	evidence
 0x00006320	pmu_prepare_sleep_6320	Aladdin PMU: clears 0x850/0x854, sets ctrl bit 10
 0x00006358	pmu_check_flags_56_57	src/misc_leaf4.c
 0x0000638C	pmu_periph_enable_bit	src/pmu_ext.c
+0x000063C4	sub_000063C4	src/batch8_b.c: neutral reconstruction target
 0x0000641C	pmu_periph_disable_bit	src/pmu_ext.c
 0x000064BC	pmu_set_wakeup_mask_bit	src/pmu_ext.c
 0x000064D8	pmu_set_818_bit4	src/pmu_ext.c
 0x000064FC	pmu_setup_8_c00	src/pmu_ext.c
 0x00006524	pmu_setup_8_3000	src/pmu_ext.c
 0x0000654C	pmu_mode_654c	src/misc_leaf5.c
+0x00006584	sub_00006584	src/batch8_b.c: neutral reconstruction target
 0x0000685C	pmu_check_clk_685c	src/misc_leaf4.c
 0x000068F4	pmu_wait_c00_68f4	src/misc_leaf4.c
 0x00006924	pmu_wait_3000_6924	src/misc_leaf4.c
@@ -204,6 +213,7 @@ addr	name	evidence
 0x0000880C	uart_write_str	src/hw_helpers.c
 0x00008834	thunk_add68_7e7c	src/misc_leaf3.c
 0x0000883C	uart_tx_task	xref 'uart_tx' @ 0x2090d
+0x0000888C	sub_0000888C	src/batch8_b.c: neutral reconstruction target
 0x000088E8	uart_save_regs	saves UART regs[9..12] into ctx
 0x00008A98	uart_irq_disable	src/batch6.c
 0x00008ADC	uart_irq_enable	src/batch6.c
@@ -215,12 +225,14 @@ addr	name	evidence
 0x00008C2C	uart_trigger_reg10_bit8	src/hw_helpers.c
 0x00008C54	uart_set_ctrl_bit4	updates UART reg[4] bit 4 from ctx
 0x00008C80	uart_set_ctrl_bits01	updates UART reg[4] bits 1:0 from ctx
+0x00008CAC	sub_00008CAC	src/batch8_b.c: neutral reconstruction target
 0x00008FA8	uart_wait_tx_ready	src/hw_helpers.c
 0x000090B8	uart_wait_rx_ready	src/hw_helpers.c
 0x00009478	timer2_read_inv16	SP804 timer2: (~0x900D0024) & 0xffff
 0x00009494	timer2_read_inv16_thunk	src/misc_leaf3.c
 0x00009498	delay_ms	src/batch6.c
 0x000094D8	delay_ms_thunk	src/misc_leaf3.c
+0x0000960C	sub_0000960C	src/batch8_b.c: neutral reconstruction target
 0x00009658	run_init_array	src/nucleus/nucleus_helpers.c
 0x00009684	nu_nop_9684	src/nucleus/nucleus_helpers.c
 0x0000968C	probe_table_968c	src/misc_leaf4.c
@@ -537,11 +549,15 @@ addr	name	evidence
 0x000183FC	nu_stub_zero_183fc	returns 0
 0x00018404	nu_stub_zero_18404	returns 0
 0x00018E50	asn1_bitlen_bytes_18e50	src/misc_leaf4.c
+0x00019088	sub_00019088	src/batch8_a.c: neutral reconstruction target
 0x000191D8	asn1_object_size	src/batch6.c
 0x000192D4	nu_free_pair_192d4	src/misc_leaf4.c
+0x00019304	sub_00019304	src/batch8_a.c: neutral reconstruction target
 0x00019EB4	get_var_89f4_addr	src/misc_leaf4.c
 0x00019EC0	highest_bit_u8_19ec0	src/misc_leaf4.c
+0x00019EE8	sub_00019EE8	src/batch8_a.c: neutral reconstruction target
 0x00019F3C	bn_bitlen_19f3c	src/misc_leaf4.c
+0x00019F68	sub_00019F68	src/batch8_a.c: neutral reconstruction target
 0x0001A128	asn1_get_bit_1a128	src/misc_leaf5.c
 0x0001A630	obj_dup_1a630	src/batch6.c
 0x0001A670	zero_20_bytes	src/misc_leaf3.c
@@ -555,6 +571,8 @@ addr	name	evidence
 0x0001A8F8	obj_free_fields_1a8f8	src/batch7.c
 0x0001B774	copy_if_len_eq	src/misc_leaf3.c
 0x0001C728	ncs_stream_push	pushes s->val to s->hist[s->count] if <= 11
+0x0001C74C	sub_0001C74C	src/batch8_a.c: neutral reconstruction target
+0x0001C798	sub_0001C798	src/batch8_a.c: neutral reconstruction target
 0x0001C834	zero_704_bytes	src/misc_leaf3.c
 0x0001D700	zero_3x20_1d700	src/misc_leaf4.c
 0x0001F0A0	__aeabi_idiv	byte-matched Sourcery 2011.03 _divsi3.o
