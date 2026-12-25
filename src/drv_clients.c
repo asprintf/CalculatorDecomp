@@ -3,7 +3,8 @@
 
 #include "drv.h"
 
-extern unsigned int g_var_a70c;
+extern unsigned int volatile g_var_a70c[];
+extern unsigned int volatile g_arr_9420[];
 
 extern void sub_00011CB0(struct DrvReq *req, int flag);
 extern void sub_000124D0(void);
@@ -30,9 +31,9 @@ void *drv_get_handle_17(void)
 /* 0x0000266C */
 void *drv_get_handle_18(void)
 {
-    if (!g_drv_h_18)
-        g_drv_h_18 = drv_open(18, -1);
-    return g_drv_h_18;
+    if (!g_arr_9420[5])
+        g_arr_9420[5] = (unsigned int)drv_open(18, -1);
+    return (void *)g_arr_9420[5];
 }
 
 /* 0x000026A0 */
@@ -197,9 +198,9 @@ void drv24_cmd_3ec(void)
 /* 0x00007030 */
 void *drv_get_handle_15(void)
 {
-    if (!g_drv_h_15)
-        g_drv_h_15 = drv_open(15, -1);
-    return g_drv_h_15;
+    if (!g_var_a70c[1])
+        g_var_a70c[1] = (unsigned int)drv_open(15, -1);
+    return (void *)g_var_a70c[1];
 }
 
 /* 0x0000709C */

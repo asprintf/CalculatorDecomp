@@ -155,12 +155,16 @@ void pmu_set_rail_state(unsigned char *obj, unsigned int rail, unsigned int stat
 int drv25_read_u16_3eb(unsigned short *out)
 {
     struct DrvReq req;
-    unsigned short tmp;
+    struct {
+        unsigned short a;
+        unsigned short b;
+        unsigned int c;
+    } tmp;
     req.cmd = 0x3EBu;
     req.flags = 0;
     req.arg1 = (unsigned int)&tmp;
     drv_ioctl_25(&req);
-    *out = tmp;
+    *out = tmp.a;
     return req.arg0;
 }
 

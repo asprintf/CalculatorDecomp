@@ -631,83 +631,59 @@ int sub_00012390(unsigned int a1, unsigned int a2, unsigned int a3, unsigned sho
     return req.status;
 }
 
+struct SpiDesc {
+    unsigned int w[5];
+};
+
 /* 0x00012C84 */
-int sub_00012C84(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
-                 unsigned int a5, unsigned char *a6, unsigned int a7)
+int sub_00012C84(struct SpiDesc desc, unsigned char *a6, unsigned int a7)
 {
     struct DrvReq req;
-    unsigned int args[5];
 
-    args[0] = a1;
-    args[1] = a2;
-    args[2] = a3;
-    args[3] = a4;
-    args[4] = a5;
+    req.arg1 = (unsigned int)&desc;
     req.cmd = 0x3EBu;
     req.flags = a7;
-    req.arg1 = (unsigned int)args;
     drv_ioctl(drv_get_handle_16(), &req);
     *a6 = (unsigned char)req.arg0;
     return req.status;
 }
 
 /* 0x00012CDC */
-int sub_00012CDC(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
-                 unsigned int a5, unsigned int a6, unsigned int a7, unsigned int a8)
+int sub_00012CDC(struct SpiDesc desc, unsigned int a6, unsigned int a7, unsigned int a8)
 {
     struct DrvReq req;
-    unsigned int args[5];
 
-    args[0] = a1;
-    args[1] = a2;
-    args[2] = a3;
-    args[3] = a4;
-    args[4] = a5;
+    req.arg1 = (unsigned int)&desc;
     req.cmd = 0x3EAu;
     req.flags = a8;
-    req.arg1 = (unsigned int)args;
-    req.arg3 = a7;
     req.in1 = a6;
+    req.arg3 = a7;
     drv_ioctl(drv_get_handle_16(), &req);
     return req.status;
 }
 
 /* 0x00012D38 */
-int sub_00012D38(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
-                 unsigned int a5, unsigned int a6, unsigned int a7, unsigned int a8)
+int sub_00012D38(struct SpiDesc desc, unsigned int a6, unsigned int a7, unsigned int a8)
 {
     struct DrvReq req;
-    unsigned int args[5];
 
-    args[0] = a1;
-    args[1] = a2;
-    args[2] = a3;
-    args[3] = a4;
-    args[4] = a5;
     req.cmd = 0x3ECu;
+    req.arg1 = (unsigned int)&desc;
     req.flags = a8;
-    req.arg1 = (unsigned int)args;
-    req.arg3 = a7;
     req.in1 = a6;
+    req.arg3 = a7;
     drv_ioctl(drv_get_handle_16(), &req);
     return req.status;
 }
 
 /* 0x00012D90 */
-int sub_00012D90(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
-                 unsigned int a5, unsigned int a6)
+int sub_00012D90(struct SpiDesc desc, unsigned int a6)
 {
     struct DrvReq req;
-    unsigned int args[5];
 
-    args[0] = a1;
-    args[1] = a2;
-    args[2] = a3;
-    args[3] = a4;
-    args[4] = a5;
+    req.arg1 = (unsigned int)&desc;
     req.cmd = 0x3E9u;
     req.flags = a6;
-    req.arg1 = (unsigned int)args;
     drv_ioctl(drv_get_handle_16(), &req);
     return req.status;
 }
@@ -811,14 +787,14 @@ int sub_00012284(unsigned int a0, unsigned int a1, unsigned int a2, unsigned cha
     struct DrvReq req;
     unsigned int args[6];
 
-    args[0] = a0;
-    args[1] = a1;
-    args[2] = 0;
-    args[4] = a2;
-    ((unsigned char *)args)[20] = a3;
-    ((unsigned short *)args)[11] = *p;
     req.cmd = 0x3F2u;
     req.arg1 = (unsigned int)args;
+    args[4] = a2;
+    args[1] = a1;
+    args[2] = 0;
+    args[0] = a0;
+    ((unsigned char *)args)[20] = a3;
+    ((unsigned short *)args)[11] = *p;
     drv_ioctl(drv_get_handle_8(), &req);
     *p = ((unsigned short *)args)[11];
     return req.status;
@@ -830,14 +806,14 @@ int sub_000122E4(unsigned int a0, unsigned int a1, unsigned int a2, unsigned cha
     struct DrvReq req;
     unsigned int args[6];
 
-    args[0] = a0;
-    args[1] = a1;
-    args[2] = 0;
-    args[4] = a2;
-    ((unsigned char *)args)[20] = a3;
-    ((unsigned short *)args)[11] = *p;
     req.cmd = 0x3F1u;
     req.arg1 = (unsigned int)args;
+    args[4] = a2;
+    args[1] = a1;
+    args[2] = 0;
+    args[0] = a0;
+    ((unsigned char *)args)[20] = a3;
+    ((unsigned short *)args)[11] = *p;
     drv_ioctl(drv_get_handle_8(), &req);
     *p = ((unsigned short *)args)[11];
     return req.status;
@@ -1043,21 +1019,21 @@ int sub_000082D8(unsigned int idx, const unsigned char *buf, unsigned int len)
 /* 0x00004A6C: SPI NAND page read (load page into cache, wait, read bytes). */
 int sub_00004A6C(unsigned int addr, void *buf, unsigned int col, unsigned int len, int quad)
 {
-    unsigned int desc[5];
+    struct SpiDesc desc;
     int rc;
 
     rc = sub_0000476C(100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, 19u, nand_div_page_size(addr), 0u);
-    rc = sub_00012D90(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
+    sub_000044D4((unsigned char *)&desc, 19u, nand_div_page_size(addr), 0u);
+    rc = sub_00012D90(desc, 100u);
     if (rc != 0)
         return rc;
     rc = sub_0000476C(100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, quad ? 107u : 11u, nand_block_parity_4096(addr) | col, len);
-    return sub_00012CDC(desc[0], desc[1], desc[2], desc[3], desc[4], (unsigned int)buf, len, 100u);
+    sub_000044D4((unsigned char *)&desc, quad ? 107u : 11u, nand_block_parity_4096(addr) | col, len);
+    return sub_00012CDC(desc, (unsigned int)buf, len, 100u);
 }
 
 /* 0x00004C10: read full NAND page + spare area via sub_00004A6C. */
@@ -1087,8 +1063,6 @@ int sub_00004FC4(unsigned int addr, void *buf, unsigned int unused, int quad)
     return rc == 0 ? 1 : 0;
 }
 
-extern int sub_00012C84(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
-                        unsigned int a5, unsigned char *out, unsigned int timeout);
 extern unsigned int drv24_get_u32_3e9(unsigned int idx);
 extern void rtos_protect(void *p);
 extern void rtos_unprotect(void);
@@ -1148,7 +1122,7 @@ int sub_0000481C(unsigned int addr, unsigned char *buf, int quad, unsigned int t
 {
     unsigned int col = nand_geom_page_size();
     unsigned int op = quad ? 0x32u : 0x02u;
-    unsigned int desc[5];
+    struct SpiDesc desc;
     unsigned char st;
     int rc;
 
@@ -1157,23 +1131,23 @@ int sub_0000481C(unsigned int addr, unsigned char *buf, int quad, unsigned int t
     rc = sub_0000476C(100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, 6u, 0u, 0u);
-    rc = sub_00012D90(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
+    sub_000044D4((unsigned char *)&desc, 6u, 0u, 0u);
+    rc = sub_00012D90(desc, 100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, (unsigned char)op, nand_block_parity_4096(addr) | col, 128u);
-    rc = sub_00012D38(desc[0], desc[1], desc[2], desc[3], desc[4], buf, 128u, 100u);
+    sub_000044D4((unsigned char *)&desc, (unsigned char)op, nand_block_parity_4096(addr) | col, 128u);
+    rc = sub_00012D38(desc, (unsigned int)buf, 128u, 100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, 16u, nand_div_page_size(addr), 0u);
-    rc = sub_00012D90(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
+    sub_000044D4((unsigned char *)&desc, 16u, nand_div_page_size(addr), 0u);
+    rc = sub_00012D90(desc, 100u);
     if (rc != 0)
         return rc;
     rc = sub_0000476C(100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, 15u, 0xC0u, 0u);
-    rc = sub_00012C84(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u);
+    sub_000044D4((unsigned char *)&desc, 15u, 0xC0u, 0u);
+    rc = sub_00012C84(desc, &st, 100u);
     if (rc == 0 && (st & 8u))
         return (int)0x80000002u;
     return rc;
@@ -1182,7 +1156,7 @@ int sub_0000481C(unsigned int addr, unsigned char *buf, int quad, unsigned int t
 /* 0x00004C58: read 100 bytes from SPI NAND OTP page 1 with reg 0xB0 save/restore. */
 int sub_00004C58(void *buf)
 {
-    unsigned int desc[5];
+    struct SpiDesc desc;
     unsigned char saved;
     unsigned char val;
     int rc;
@@ -1190,27 +1164,27 @@ int sub_00004C58(void *buf)
     rc = sub_0000476C(100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, 15u, 0xB0u, 0u);
-    rc = sub_00012C84(desc[0], desc[1], desc[2], desc[3], desc[4], &saved, 100u);
+    sub_000044D4((unsigned char *)&desc, 15u, 0xB0u, 0u);
+    rc = sub_00012C84(desc, &saved, 100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, 0x1Fu, 0xB0u, 1u);
+    sub_000044D4((unsigned char *)&desc, 0x1Fu, 0xB0u, 1u);
     val = 0x40u;
-    rc = sub_00012D38(desc[0], desc[1], desc[2], desc[3], desc[4], &val, 1u, 100u);
+    rc = sub_00012D38(desc, (unsigned int)&val, 1u, 100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, 19u, 1u, 0u);
-    rc = sub_00012D90(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
+    sub_000044D4((unsigned char *)&desc, 19u, 1u, 0u);
+    rc = sub_00012D90(desc, 100u);
     if (rc == 0) {
         rc = sub_0000476C(100u);
         if (rc == 0) {
-            sub_000044D4((unsigned char *)desc, 11u, 0u, 100u);
-            sub_00012CDC(desc[0], desc[1], desc[2], desc[3], desc[4], (unsigned int)buf, 100u, 100u);
+            sub_000044D4((unsigned char *)&desc, 11u, 0u, 100u);
+            sub_00012CDC(desc, (unsigned int)buf, 100u, 100u);
         }
     }
-    sub_000044D4((unsigned char *)desc, 0x1Fu, 0xB0u, 1u);
+    sub_000044D4((unsigned char *)&desc, 0x1Fu, 0xB0u, 1u);
     val = saved;
-    return sub_00012D38(desc[0], desc[1], desc[2], desc[3], desc[4], &val, 1u, 100u);
+    return sub_00012D38(desc, (unsigned int)&val, 1u, 100u);
 }
 
 extern int memcmp(const void *a, const void *b, unsigned int n);
@@ -1637,12 +1611,11 @@ int sub_00012868(unsigned int addr, void *dst, unsigned int len)
 }
 
 /* 0x00004DB8: write NAND page and OOB area with retries and status check. */
-extern int sub_00012D90(unsigned int d0, unsigned int d1, unsigned int d2, unsigned int d3, unsigned int d4, unsigned int timeout);
 extern void log_if_enabled_11974(void *drv, const char *fmt, ...);
 
 int sub_00004DB8(unsigned int addr, unsigned int data, unsigned char *oob, unsigned int magic, int mode)
 {
-    unsigned int desc[5];
+    struct SpiDesc desc;
     unsigned char st;
     unsigned int page_size = nand_geom_page_size();
     unsigned char cmd_main = (mode != 0) ? 50u : 2u;
@@ -1655,8 +1628,8 @@ int sub_00004DB8(unsigned int addr, unsigned int data, unsigned char *oob, unsig
     rc = sub_0000476C(100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, 6u, 0u, 0u);
-    rc = sub_00012D90(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
+    sub_000044D4((unsigned char *)&desc, 6u, 0u, 0u);
+    rc = sub_00012D90(desc, 100u);
     if (rc != 0)
         return rc;
     retries = 5;
@@ -1664,8 +1637,8 @@ int sub_00004DB8(unsigned int addr, unsigned int data, unsigned char *oob, unsig
         unsigned int col = nand_block_parity_4096(addr);
 
         retries--;
-        sub_000044D4((unsigned char *)desc, cmd_main, col, page_size);
-        rc = sub_00012D38(desc[0], desc[1], desc[2], desc[3], desc[4], data, page_size, 100u);
+        sub_000044D4((unsigned char *)&desc, cmd_main, col, page_size);
+        rc = sub_00012D38(desc, data, page_size, 100u);
         if (rc == 0)
             break;
         log_if_enabled_11974(drv_get_handle_8(), "Write Load: 0x%x Error: %d\r\n", addr, rc);
@@ -1674,19 +1647,19 @@ int sub_00004DB8(unsigned int addr, unsigned int data, unsigned char *oob, unsig
     }
     if (retries != 4)
         log_if_enabled_11974(drv_get_handle_8(), "Write Load: 0x%x Success!\r\n", addr);
-    sub_000044D4((unsigned char *)desc, cmd_oob, nand_block_parity_4096(addr) | page_size, 128u);
-    rc = sub_00012D38(desc[0], desc[1], desc[2], desc[3], desc[4], (unsigned int)oob, 128u, 100u);
+    sub_000044D4((unsigned char *)&desc, cmd_oob, nand_block_parity_4096(addr) | page_size, 128u);
+    rc = sub_00012D38(desc, (unsigned int)oob, 128u, 100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, 16u, nand_div_page_size(addr), 0u);
-    rc = sub_00012D90(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
+    sub_000044D4((unsigned char *)&desc, 16u, nand_div_page_size(addr), 0u);
+    rc = sub_00012D90(desc, 100u);
     if (rc != 0)
         return rc;
     rc = sub_0000476C(100u);
     if (rc != 0)
         return rc;
-    sub_000044D4((unsigned char *)desc, 15u, 192u, 0u);
-    if (sub_00012C84(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u) == 0) {
+    sub_000044D4((unsigned char *)&desc, 15u, 192u, 0u);
+    if (sub_00012C84(desc, &st, 100u) == 0) {
         rc = st & 8u;
         if (rc != 0)
             return -2147483646;
