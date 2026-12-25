@@ -324,15 +324,15 @@ void sub_00006750(unsigned int ctx)
     unsigned int cur = g_pmu.clk_trig;
     int band = pmu_find_freq_band(clock_calc_5e24(cur));
 
-    if (cur == 0x04030003u)
-        return;
-    *(unsigned int *)(ctx + 80) = cur;
-    while (band != 0) {
-        unsigned int val = g_pmu_freq_tbl[band].pad1;
-        sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
-        band--;
+    if (cur != 0x04030003u) {
+        *(unsigned int *)(ctx + 80) = cur;
+        while (band != 0) {
+            unsigned int val = g_pmu_freq_tbl[band].pad1;
+            sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
+            band--;
+        }
+        sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
     }
-    sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
 }
 
 /* 0x000067E8: step PMU frequency up through g_pmu_freq_tbl to saved ctx+80. */

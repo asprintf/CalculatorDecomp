@@ -723,11 +723,8 @@ int sub_00001388(unsigned char *ctx, const unsigned char *data, unsigned int len
 
     *(unsigned int *)(ctx + 0x44) += len;
     for (i = 0; i < len; i++) {
-        unsigned char idx = ctx[0x41];
-        ctx[idx] = data[i];
-        idx = (unsigned char)(idx + 1u);
-        ctx[0x41] = idx;
-        if (idx == 64u)
+        ctx[ctx[0x41]++] = data[i];
+        if (ctx[0x41] == 64u)
             drv14_cmd_3ee((unsigned int)ctx);
     }
     return 0;

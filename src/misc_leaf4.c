@@ -2125,13 +2125,12 @@ const unsigned char *sub_00010108(const unsigned char *p, unsigned int bound)
     if (tag == 0xFFF0u)
         return 0;
     if (tag == 0x8000u || tag == 0x5000u || tag == 0x6000u)
-        off = asn1_hdr_len_1007c(p);
+        off = asn1_hdr_len_1007c(p) + 2u;
     else
-        off = asn1_hdr_len_1007c(p) + sub_0000FFD4(p);
-    off += 2u;
-    if (off < bound)
-        return p + off;
-    return 0;
+        off = asn1_hdr_len_1007c(p) + sub_0000FFD4(p) + 2u;
+    if (off >= bound)
+        return 0;
+    return p + off;
 }
 
 /* 0x00010250: decode 1/2/4-byte integer field from TLV entry into *out. */

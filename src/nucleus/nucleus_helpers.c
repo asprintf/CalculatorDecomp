@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 -fno-tree-ter */
+/* CFLAGS: -O2 -fno-tree-ter -fno-strict-aliasing */
 /* Clean-room Nucleus PLUS C helpers reconstructed from disassembly. */
 
 #include "nucleus.h"
@@ -51,6 +51,119 @@ extern int nu_alloc_cb_a360(unsigned int handle, void **out, unsigned int size);
 extern void zero_704_bytes(void *p);
 extern void zero_3x20_1d700(void *p);
 
+/* Clean-room Nucleus PLUS v1.15 internal structs (offsets verified from ROM). */
+struct NuSem {
+    struct NuNode created;       /* +0x00 (12 B w/ trailing pad) */
+    unsigned int id;             /* +0x0C ("SEMA") */
+    char name[8];                /* +0x10 */
+    unsigned int instances;      /* +0x18 */
+    unsigned char fifo_suspend;  /* +0x1C */
+    unsigned char pad_1d[3];     /* +0x1D */
+    unsigned int tasks_waiting;  /* +0x20 */
+    struct NuNode *susp_list;    /* +0x24 */
+};
+
+struct NuSemSusp {
+    struct NuNode link;          /* +0x00 (priority at +0x08) */
+    struct NuSem *sem;           /* +0x0C */
+    void *task;                  /* +0x10 */
+    int status;                  /* +0x14 */
+};
+
+struct NuDynBlk {
+    struct NuDynBlk *next;       /* +0x00 */
+    struct NuDynBlk *prev;       /* +0x04 */
+    unsigned int free;           /* +0x08 */
+    struct NuDynPool *pool;      /* +0x0C */
+    struct NuDynBlk *next_free;  /* +0x10 */
+    struct NuDynBlk *prev_free;  /* +0x14 */
+};
+
+struct NuDynPool {
+    struct NuNode created;       /* +0x00 (12 B w/ trailing pad) */
+    unsigned int protect[2];     /* +0x0C */
+    unsigned int id;             /* +0x14 ("DYNA") */
+    char name[8];                /* +0x18 */
+    void *start_addr;            /* +0x20 */
+    unsigned int pool_size;      /* +0x24 */
+    unsigned int min_alloc;      /* +0x28 */
+    unsigned int available;      /* +0x2C */
+    struct NuDynBlk *mem_list;   /* +0x30 */
+    struct NuDynBlk *search_ptr; /* +0x34 */
+    unsigned char fifo_suspend;  /* +0x38 */
+    unsigned char pad_39[3];     /* +0x39 */
+    unsigned int tasks_waiting;  /* +0x3C */
+    struct NuNode *susp_list;    /* +0x40 */
+};
+
+struct NuDynSusp {
+    struct NuNode link;          /* +0x00 (priority at +0x08) */
+    struct NuDynPool *pool;      /* +0x0C */
+    unsigned int req_size;       /* +0x10 */
+    void *task;                  /* +0x14 */
+    void *ret_ptr;               /* +0x18 */
+    int status;                  /* +0x1C */
+};
+
+struct NuPartPool {
+    struct NuNode created;       /* +0x00 (12 B w/ trailing pad) */
+    unsigned int id;             /* +0x0C */
+    char name[8];                /* +0x10 */
+    unsigned int pad_18[3];      /* +0x18 */
+    unsigned int available;      /* +0x24 */
+    unsigned int allocated;      /* +0x28 */
+    void *available_list;        /* +0x2C */
+    unsigned char fifo_suspend;  /* +0x30 */
+    unsigned char pad_31[3];     /* +0x31 */
+    unsigned int tasks_waiting;  /* +0x34 */
+    struct NuNode *susp_list;    /* +0x38 */
+};
+
+struct NuPartSusp {
+    struct NuNode link;          /* +0x00 (priority at +0x08) */
+    struct NuPartPool *pool;     /* +0x0C */
+    void *task;                  /* +0x10 */
+    void *ret_ptr;               /* +0x14 */
+    int status;                  /* +0x18 */
+};
+
+struct NuTask {
+    struct NuNode created;       /* +0x00 (12 B w/ trailing pad) */
+    unsigned int id;             /* +0x0C ("TASK") */
+    char name[8];                /* +0x10 */
+    unsigned char status;        /* +0x18 */
+    unsigned char delayed_susp;  /* +0x19 */
+    unsigned char priority;      /* +0x1A */
+    unsigned char preempt;       /* +0x1B */
+    unsigned int scheduled;      /* +0x1C */
+    unsigned int cur_slice;      /* +0x20 */
+    void *stack_start;           /* +0x24 */
+    void *stack_end;             /* +0x28 */
+    void *stack_ptr;             /* +0x2C */
+    unsigned int stack_size;     /* +0x30 */
+    unsigned int stack_min;      /* +0x34 */
+    unsigned int protect[2];     /* +0x38 */
+    unsigned int time_slice;     /* +0x40 */
+    struct NuTask *ready_prev;   /* +0x44 */
+    struct NuTask *ready_next;   /* +0x48 */
+    unsigned int prio_group;     /* +0x4C */
+    struct NuTask **prio_head;   /* +0x50 */
+    unsigned char *prio_grp_b;   /* +0x54 */
+    unsigned char prio_bit;      /* +0x58 */
+    unsigned char saved_status;  /* +0x59 */
+    unsigned char signal_active; /* +0x5A */
+    unsigned char pad_5b;        /* +0x5B */
+    void (*entry)(void);         /* +0x5C */
+    unsigned int argc;           /* +0x60 */
+    void *argv;                  /* +0x64 */
+    void (*cleanup)(unsigned int);/* +0x68 */
+    unsigned int cleanup_info;   /* +0x6C */
+    void *susp_protect;          /* +0x70 */
+    unsigned int timer_active;   /* +0x74 */
+    unsigned int timer_link[5];  /* +0x78 */
+    unsigned int sig_8c[3];      /* +0x8C */
+};
+
 /* 0x00009658: invoke function pointers in [0xA4028B9C..0xA4028BA8). */
 void run_init_array(void)
 {
@@ -71,20 +184,22 @@ void nu_nop_9684(void) {}
 /* 0x0000988C: remove suspended node from owner's wait list at +0x24. */
 void nu_cleanup_wait_988c(struct NuWaitNode *n)
 {
-    unsigned char *owner = n->owner;
-    n->status_14 = -50;
-    (*(unsigned int *)(owner + 0x20))--;
-    CSC_Remove_From_List((struct NuNode **)(owner + 0x24), (struct NuNode *)n);
+    struct NuSemSusp *s = (struct NuSemSusp *)n;
+    struct NuSem *sem = s->sem;
+    s->status = -50;
+    sem->tasks_waiting--;
+    CSC_Remove_From_List(&s->sem->susp_list, &s->link);
 }
 
 /* 0x00009E18: remove suspended node from owner's wait list at +0x40. */
 void nu_cleanup_wait_9e18(struct NuWaitNode *n)
 {
-    unsigned char *owner = n->owner;
-    n->status_1c = -50;
-    n->field_18 = 0;
-    (*(unsigned int *)(owner + 0x3C))--;
-    CSC_Remove_From_List((struct NuNode **)(owner + 0x40), (struct NuNode *)n);
+    struct NuDynSusp *s = (struct NuDynSusp *)n;
+    struct NuDynPool *pool = s->pool;
+    s->status = -50;
+    s->ret_ptr = 0;
+    pool->tasks_waiting--;
+    CSC_Remove_From_List(&s->pool->susp_list, &s->link);
 }
 
 /* 0x0000A64C */
@@ -152,11 +267,12 @@ unsigned int nu_check_stack_get_fcc0(void)
 /* 0x00016DB0: remove suspended node from owner's wait list at +0x38. */
 void nu_cleanup_wait_16db0(struct NuWaitNode *n)
 {
-    unsigned char *owner = n->owner;
-    n->field_18 = (unsigned int)-50;
-    n->status_14 = 0;
-    (*(unsigned int *)(owner + 0x34))--;
-    CSC_Remove_From_List((struct NuNode **)(owner + 0x38), (struct NuNode *)n);
+    struct NuPartSusp *s = (struct NuPartSusp *)n;
+    struct NuPartPool *pool = s->pool;
+    s->status = -50;
+    s->ret_ptr = 0;
+    pool->tasks_waiting--;
+    CSC_Remove_From_List(&s->pool->susp_list, &s->link);
 }
 
 /* 0x000172C4 */
@@ -379,23 +495,24 @@ int sub_00007EDC(unsigned int *rb, unsigned char byte)
 }
 
 /* 0x0000992C: clean-room semaphore control block init and list registration. */
-int sub_0000992C(unsigned char *sem, const char *name, unsigned int init_count, int suspend_type)
+int sub_0000992C(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type)
 {
+    struct NuSem *sem = (struct NuSem *)sem_p;
     unsigned int i;
 
     rtos_check_stack();
-    *(unsigned int *)(sem + 12) = 0u;
+    sem->id = 0u;
     for (i = 0; i < 8u; i++)
-        sem[16u + i] = (unsigned char)name[i];
-    sem[28] = (suspend_type == 6) ? 1u : 0u;
-    *(unsigned int *)(sem + 24) = init_count;
-    *(unsigned int *)(sem + 36) = 0u;
-    *(unsigned int *)(sem + 32) = 0u;
-    *(unsigned int *)(sem + 0) = 0u;
-    *(unsigned int *)(sem + 4) = 0u;
+        sem->name[i] = name[i];
+    sem->fifo_suspend = (suspend_type == 6) ? 1u : 0u;
+    sem->instances = init_count;
+    sem->susp_list = 0;
+    sem->tasks_waiting = 0u;
+    sem->created.prev = 0;
+    sem->created.next = 0;
     rtos_protect(&g_nu_f714);
-    *(unsigned int *)(sem + 12) = 0x53454D41u;
-    CSC_Place_On_List((struct NuNode **)&g_nu_f710, (struct NuNode *)sem);
+    sem->id = 0x53454D41u;
+    CSC_Place_On_List((struct NuNode **)&g_nu_f710, &sem->created);
     g_nu_f71c++;
     rtos_unprotect();
     return 0;
@@ -668,11 +785,11 @@ void *sub_0001A890(unsigned int init_count)
 {
     unsigned char *sem = (unsigned char *)nu_alloc_17af0(40u);
 
-    if (!sem)
-        return 0;
-    memset(sem, 0, 40u);
-    if (sub_0000992C(sem, "SSL", init_count, 6) == 0)
-        return sem;
+    if (sem) {
+        memset(sem, 0, 40u);
+        if (sub_0000992C(sem, "SSL", init_count, 6) == 0)
+            return sem;
+    }
     return 0;
 }
 
@@ -767,9 +884,12 @@ void sub_00017570(void)
 {
     unsigned int hisr;
 
-    if (g_nu_fd68 == 2u)
+    if (g_nu_fd68 == 2u) {
         sub_00017430();
-    hisr = rtos_get_active_timer();
+        hisr = rtos_get_active_timer();
+    } else {
+        hisr = rtos_get_active_timer();
+    }
     if (hisr != 0u) {
         g_nu_fcd8 = 1u;
         sub_0000A9C0((unsigned char *)hisr);
@@ -811,26 +931,30 @@ int sub_000096D0(unsigned int arg)
 }
 
 /* 0x0000B158: expire task/timer notification and resume waiting task. */
-void sub_0000B158(unsigned char *task)
+void sub_0000B158(unsigned char *task_p)
 {
+    struct NuTask *task = (struct NuTask *)task_p;
     void *prot;
     unsigned int state;
 
     rtos_check_stack();
     rtos_protect(&g_nu_f77c);
-    prot = *(void **)(task + 112);
-    state = task[90] ? task[89] : task[24];
+    prot = task->susp_protect;
+    if (task->signal_active)
+        state = task->saved_status;
+    else
+        state = task->status;
     rtos_unprotect();
     if (prot)
         rtos_protect(prot);
     rtos_protect(&g_nu_f77c);
-    if ((task[24] == state || (task[90] && task[89] == state))
-        && *(unsigned int *)(task + 116) != 0u
-        && *(unsigned int *)(task + 124) == 0u) {
-        void (*cb)(unsigned int) = *(void (**)(unsigned int))(task + 104);
-        *(unsigned int *)(task + 116) = 0u;
+    if ((task->status == state || (task->signal_active && task->saved_status == state))
+        && task->timer_active != 0u
+        && task->timer_link[1] == 0u) {
+        void (*cb)(unsigned int) = task->cleanup;
+        task->timer_active = 0u;
         if (cb)
-            cb(*(unsigned int *)(task + 108));
+            cb(task->cleanup_info);
         sub_0000AF94(task, state);
     }
     if (prot) {
@@ -847,39 +971,43 @@ int sub_00016AC8(unsigned int a0, unsigned int a1, unsigned int a2)
     void *cur;
 
     rtos_check_stack();
-    prot = *(void **)((unsigned char *)g_nu_cur_thread + 56u);
+    prot = (void *)((struct NuTask *)g_nu_cur_thread)->protect[0];
     rtos_protect(&g_nu_f77c);
     if (prot) {
         rtos_release_protect(prot);
-        *(void **)((unsigned char *)g_nu_cur_thread + 112u) = prot;
+        ((struct NuTask *)g_nu_cur_thread)->susp_protect = prot;
     }
     cur = rtos_get_cur_thread();
     sub_0000AC8C(cur, 10u, a0, a1, a2);
     return 0;
 }
 
-/* 0x00016DE0: deallocate block to dynamic memory pool and wake first waiter. */
+/* 0x00016DE0: deallocate block to fixed-size partition pool and wake first waiter. */
 int sub_00016DE0(void *ptr)
 {
     unsigned int *hdr = (unsigned int *)((unsigned char *)ptr - 8u);
-    unsigned int *pool;
+    struct NuPartPool *pool;
 
     rtos_check_stack();
-    pool = (unsigned int *)hdr[1];
+    pool = (struct NuPartPool *)hdr[1];
     rtos_protect(&g_nu_f77c);
-    if (pool[13] != 0u) {
-        unsigned int *wait = (unsigned int *)pool[14];
-        pool[13]--;
-        CSC_Remove_From_List((struct NuNode **)&pool[14], (struct NuNode *)wait);
-        wait[6] = 0u;
-        wait[5] = (unsigned int)ptr;
-        if (sub_0000AF94((void *)wait[4], 8u) != 0)
+    if (pool->tasks_waiting != 0u) {
+        struct NuNode **head = &pool->susp_list;
+        struct NuPartSusp *wait = (struct NuPartSusp *)*head;
+        pool->tasks_waiting--;
+        CSC_Remove_From_List(head, &wait->link);
+        wait->status = 0;
+        wait->ret_ptr = ptr;
+        if (sub_0000AF94(wait->task, 8u) != 0)
             rtos_relinquish();
     } else {
-        pool[9]++;
-        pool[10]--;
-        hdr[0] = pool[11];
-        pool[11] = (unsigned int)hdr;
+        unsigned int av = pool->available;
+        unsigned int al = pool->allocated;
+        void *lst = pool->available_list;
+        pool->available = av + 1u;
+        pool->allocated = al - 1u;
+        hdr[0] = (unsigned int)lst;
+        pool->available_list = hdr;
     }
     rtos_unprotect();
     return 0;
@@ -891,41 +1019,42 @@ extern unsigned int g_nu_fcec;
 extern void rtos_start_timer(unsigned int ticks);
 extern int sub_000172D4(unsigned int *tmr, unsigned int time);
 
-/* 0x00016FB8: allocate block from dynamic memory pool, optionally suspending. */
-int sub_00016FB8(unsigned char *pool, void **out, int suspend)
+/* 0x00016FB8: allocate block from fixed-size partition pool, optionally suspending. */
+int sub_00016FB8(unsigned char *pool_p, void **out, int suspend)
 {
+    struct NuPartPool *pool = (struct NuPartPool *)pool_p;
     unsigned int avail;
     int status;
 
     rtos_check_stack();
     rtos_protect(&g_nu_f77c);
-    avail = *(unsigned int *)(pool + 36);
+    avail = pool->available;
     if (avail != 0u) {
-        unsigned int *blk = *(unsigned int **)(pool + 44);
-        *(unsigned int *)(pool + 36) = avail - 1u;
-        *(unsigned int *)(pool + 40) = *(unsigned int *)(pool + 40) + 1u;
-        *(unsigned int *)(pool + 44) = blk[0];
+        unsigned int *blk = (unsigned int *)pool->available_list;
+        pool->available = avail - 1u;
+        pool->allocated = pool->allocated + 1u;
+        pool->available_list = (void *)blk[0];
         blk[0] = 0u;
         *out = blk + 2;
         status = 0;
     } else if (suspend != 0) {
-        unsigned int wait_rec[7];
-        void *cur;
-        *(unsigned int *)(pool + 52) = *(unsigned int *)(pool + 52) + 1u;
-        wait_rec[0] = 0u;
-        wait_rec[1] = 0u;
-        wait_rec[3] = (unsigned int)pool;
-        cur = rtos_get_cur_thread();
-        wait_rec[4] = (unsigned int)cur;
-        if (pool[48] != 0u) {
-            CSC_Place_On_List((struct NuNode **)(pool + 56), (struct NuNode *)wait_rec);
+        struct NuPartSusp wait_rec;
+        struct NuTask *cur;
+        pool->tasks_waiting++;
+        wait_rec.link.prev = 0;
+        wait_rec.link.next = 0;
+        wait_rec.pool = pool;
+        cur = (struct NuTask *)rtos_get_cur_thread();
+        wait_rec.task = cur;
+        if (pool->fifo_suspend != 0u) {
+            CSC_Place_On_List(&pool->susp_list, &wait_rec.link);
         } else {
-            ((unsigned char *)wait_rec)[8] = ((unsigned char *)cur)[26];
-            CSC_Priority_Place_On_List((struct NuNode **)(pool + 56), (struct NuNode *)wait_rec);
+            wait_rec.link.priority = cur->priority;
+            CSC_Priority_Place_On_List(&pool->susp_list, &wait_rec.link);
         }
-        sub_0000AC8C(cur, 8u, 0x00016DB0u, (unsigned int)wait_rec, (unsigned int)suspend);
-        status = (int)wait_rec[6];
-        *out = (void *)wait_rec[5];
+        sub_0000AC8C(cur, 8u, 0x00016DB0u, (unsigned int)&wait_rec, (unsigned int)suspend);
+        status = wait_rec.status;
+        *out = wait_rec.ret_ptr;
     } else {
         status = -34;
     }
@@ -993,89 +1122,93 @@ extern unsigned int rtos_get_timer_val(void);
 extern void rtos_update_timer_min(unsigned int val);
 
 /* 0x0000A214: initialize dynamic memory pool control block and first free block. */
-int sub_0000A214(unsigned char *pool, const unsigned char *name, unsigned int *mem,
+int sub_0000A214(unsigned char *pool_p, const unsigned char *name, unsigned int *mem_p,
                  unsigned int size, unsigned int min_alloc, unsigned char suspend_type)
 {
+    struct NuDynPool *pool = (struct NuDynPool *)pool_p;
+    struct NuDynBlk *mem = (struct NuDynBlk *)mem_p;
     unsigned int aligned_min = min_alloc > 27u ? ((min_alloc + 3u) & ~3u) : 28u;
     unsigned int aligned_size = size & ~3u;
     unsigned int avail = aligned_size - 40u;
-    unsigned int *tail;
+    struct NuDynBlk *tail;
     int i;
 
     rtos_check_stack();
-    *(unsigned int *)(pool + 20) = 0u;
+    pool->id = 0u;
     for (i = 0; i < 8; i++)
-        pool[24 + i] = name[i];
-    *(unsigned int *)(pool + 36) = aligned_size;
-    pool[56] = (suspend_type == 6u) ? 1u : 0u;
-    *(unsigned int *)(pool + 44) = avail;
-    *(unsigned int *)(pool + 40) = aligned_min;
-    *(unsigned int *)(pool + 32) = (unsigned int)mem;
-    *(unsigned int *)(pool + 64) = 0u;
-    *(unsigned int *)(pool + 60) = 0u;
-    *(unsigned int *)(pool + 0) = 0u;
-    *(unsigned int *)(pool + 4) = 0u;
-    *(unsigned int *)(pool + 48) = (unsigned int)mem;
-    *(unsigned int *)(pool + 52) = (unsigned int)mem;
-    mem[2] = 1u;
-    mem[3] = (unsigned int)pool;
-    tail = (unsigned int *)((unsigned char *)mem + avail + 16u);
-    mem[0] = (unsigned int)tail;
-    mem[1] = (unsigned int)tail;
-    mem[4] = (unsigned int)tail;
-    mem[5] = (unsigned int)tail;
-    tail[0] = (unsigned int)mem;
-    tail[1] = (unsigned int)mem;
-    tail[2] = 0u;
-    tail[3] = (unsigned int)pool;
-    tail[4] = (unsigned int)mem;
-    tail[5] = (unsigned int)mem;
-    *(unsigned int *)(pool + 12) = 0u;
+        pool->name[i] = (char)name[i];
+    pool->pool_size = aligned_size;
+    pool->fifo_suspend = (suspend_type == 6u) ? 1u : 0u;
+    pool->available = avail;
+    pool->min_alloc = aligned_min;
+    pool->start_addr = mem;
+    pool->susp_list = 0;
+    pool->tasks_waiting = 0u;
+    pool->created.prev = 0;
+    pool->created.next = 0;
+    pool->mem_list = mem;
+    pool->search_ptr = mem;
+    mem->free = 1u;
+    mem->pool = pool;
+    tail = (struct NuDynBlk *)((unsigned char *)mem + avail + 16u);
+    mem->next = tail;
+    mem->prev = tail;
+    mem->next_free = tail;
+    mem->prev_free = tail;
+    tail->next = mem;
+    tail->prev = mem;
+    tail->free = 0u;
+    tail->pool = pool;
+    tail->next_free = mem;
+    tail->prev_free = mem;
+    pool->protect[0] = 0u;
     rtos_protect(&g_nu_f728);
-    *(unsigned int *)(pool + 20) = 0x44594E41u;
-    CSC_Place_On_List((struct NuNode **)&g_nu_f724, (struct NuNode *)pool);
+    pool->id = 0x44594E41u;
+    CSC_Place_On_List((struct NuNode **)&g_nu_f724, &pool->created);
     g_nu_f720++;
     rtos_unprotect();
     return 0;
 }
 
 /* 0x0000B29C: terminate a task control block and remove any active timer. */
-int sub_0000B29C(unsigned char *task)
+int sub_0000B29C(unsigned char *task_p)
 {
+    struct NuTask *task = (struct NuTask *)task_p;
+
     rtos_check_stack();
-    if (task == (unsigned char *)g_nu_cur_thread) {
+    if (task == (struct NuTask *)g_nu_cur_thread) {
         rtos_protect(&g_nu_f77c);
         sub_0000AC8C(task, 12u, 0u, 0u, (unsigned int)-1);
         return 0;
     }
     rtos_protect(&g_nu_f77c);
-    while ((unsigned int)(task[24] - 11u) > 1u) {
+    while ((unsigned int)(task->status - 11u) > 1u) {
         void *prot;
-        unsigned int st = task[24];
+        unsigned int st = task->status;
         if (st == 0u) {
             sub_0000AC8C(task, 12u, 0u, 0u, (unsigned int)-1);
             rtos_unprotect();
             rtos_protect(&g_nu_f77c);
             continue;
         }
-        prot = *(void **)(task + 112);
+        prot = task->susp_protect;
         rtos_unprotect();
         if (prot)
             rtos_protect(prot);
         rtos_protect(&g_nu_f77c);
-        if (task[24] == st && *(void **)(task + 112) == prot) {
-            void (*cb)(unsigned int) = *(void (**)(unsigned int))(task + 104);
+        if (task->status == st && task->susp_protect == prot) {
+            void (*cb)(unsigned int) = task->cleanup;
             if (cb)
-                cb(*(unsigned int *)(task + 108));
-            task[24] = 12u;
-            if (*(unsigned int *)(task + 116) != 0u) {
-                nu_call_17240_if_linked(task + 120);
-                *(unsigned int *)(task + 116) = 0u;
+                cb(task->cleanup_info);
+            task->status = 12u;
+            if (task->timer_active != 0u) {
+                nu_call_17240_if_linked(task->timer_link);
+                task->timer_active = 0u;
             }
         }
         if (prot) {
             rtos_release_protect(prot);
-            *(void **)(task + 112) = 0;
+            task->susp_protect = 0;
         }
         rtos_unprotect();
         rtos_protect(&g_nu_f77c);
@@ -1149,37 +1282,37 @@ extern void thunk_172d4(void *tmr, int timeout);
 /* 0x0000AC8C: suspend task control block with reason, cleanup callback, and optional timeout. */
 void sub_0000AC8C(void *task_p, unsigned int reason, unsigned int cleanup, unsigned int info, unsigned int ticks)
 {
-    unsigned char *task = (unsigned char *)task_p;
+    struct NuTask *task = (struct NuTask *)task_p;
 
     rtos_check_stack();
     if (ticks != (unsigned int)-1) {
-        *(unsigned int *)(task + 116) = 1u;
-        thunk_172d4(task + 120, (int)ticks);
+        task->timer_active = 1u;
+        thunk_172d4(task->timer_link, (int)ticks);
     }
-    while (task != (unsigned char *)g_nu_cur_thread && *(unsigned int *)(task + 56) != 0u) {
+    while (task != (struct NuTask *)g_nu_cur_thread && task->protect[0] != 0u) {
         rtos_unprotect();
         rtos_force_protect(task);
         rtos_protect(&g_nu_f77c);
     }
-    if (task[24] != 0u) {
+    if (task->status != 0u) {
         if (reason == 1u)
-            task[25] = 1u;
+            task->delayed_susp = 1u;
         return;
     }
-    task[24] = (unsigned char)reason;
-    *(unsigned int *)(task + 104) = cleanup;
-    *(unsigned int *)(task + 108) = info;
+    task->status = (unsigned char)reason;
+    task->cleanup = (void (*)(unsigned int))cleanup;
+    task->cleanup_info = info;
     {
-        unsigned char **head_pp = *(unsigned char ***)(task + 80);
-        unsigned char *next = *(unsigned char **)(task + 72);
+        struct NuTask **head_pp = task->prio_head;
+        struct NuTask *next = task->ready_next;
         if (task == next) {
-            *(unsigned char **)(task + 68) = 0;
-            *(unsigned char **)(task + 72) = 0;
+            task->ready_prev = 0;
+            task->ready_next = 0;
             *head_pp = 0;
-            **(unsigned char **)(task + 84) &= (unsigned char)(~task[88]);
-            if (**(unsigned char **)(task + 84) == 0u)
-                g_nu_fc5c &= ~(*(unsigned int *)(task + 76));
-            if (task[26] == (unsigned char)g_nu_fc4c) {
+            *task->prio_grp_b &= (unsigned char)(~task->prio_bit);
+            if (*task->prio_grp_b == 0u)
+                g_nu_fc5c &= ~task->prio_group;
+            if (task->priority == (unsigned char)g_nu_fc4c) {
                 if (g_nu_fc5c != 0u) {
                     int shift;
                     unsigned int idx;
@@ -1194,84 +1327,84 @@ void sub_0000AC8C(void *task_p, unsigned int reason, unsigned int cleanup, unsig
                 }
             }
         } else {
-            unsigned char *prev = *(unsigned char **)(task + 68);
-            *(unsigned char **)(prev + 72) = next;
-            *(unsigned char **)(next + 68) = prev;
+            struct NuTask *prev = task->ready_prev;
+            prev->ready_next = next;
+            next->ready_prev = prev;
             if (task == *head_pp)
                 *head_pp = next;
-            *(unsigned char **)(task + 68) = 0;
-            *(unsigned char **)(task + 72) = 0;
+            task->ready_prev = 0;
+            task->ready_next = 0;
         }
     }
-    if (task == (unsigned char *)g_nu_fc50) {
+    if (task == (struct NuTask *)g_nu_fc50) {
         if (g_nu_fc4c > 255u)
             rtos_set_cur_hisr(0);
         else
             rtos_set_cur_hisr((void *)g_nu_f794[g_nu_fc4c]);
     }
-    if (task == (unsigned char *)g_nu_cur_thread)
+    if (task == (struct NuTask *)g_nu_cur_thread)
         rtos_relinquish();
 }
 
 /* 0x0000AF94: resume a suspended task control block and return whether preemption is needed. */
 int sub_0000AF94(void *task_p, unsigned int reason)
 {
-    unsigned char *task = (unsigned char *)task_p;
+    struct NuTask *task = (struct NuTask *)task_p;
 
     rtos_check_stack();
-    if (task[24] != (unsigned char)reason) {
+    if (task->status != (unsigned char)reason) {
         if (reason == 1u)
-            task[25] = 0u;
-        if (task[89] == (unsigned char)reason && task[90] != 0u) {
-            task[89] = 0u;
-            if (*(unsigned int *)(task + 116) != 0u) {
-                nu_call_17240_if_linked(task + 120);
-                *(unsigned int *)(task + 116) = 0u;
+            task->delayed_susp = 0u;
+        if (task->saved_status == (unsigned char)reason && task->signal_active != 0u) {
+            task->saved_status = 0u;
+            if (task->timer_active != 0u) {
+                nu_call_17240_if_linked(task->timer_link);
+                task->timer_active = 0u;
             }
         }
         return 0;
     }
-    if (task[90] == 0u) {
-        *(unsigned int *)(task + 112) = 0u;
-        *(unsigned int *)(task + 104) = 0u;
-        *(unsigned int *)(task + 108) = 0u;
+    if (task->signal_active == 0u) {
+        task->susp_protect = 0;
+        task->cleanup = 0;
+        task->cleanup_info = 0u;
     }
-    if (*(unsigned int *)(task + 116) != 0u && task[90] == 0u) {
-        nu_call_17240_if_linked(task + 120);
-        *(unsigned int *)(task + 116) = 0u;
+    if (task->timer_active != 0u && task->signal_active == 0u) {
+        nu_call_17240_if_linked(task->timer_link);
+        task->timer_active = 0u;
     }
-    if (task[25] != 0u) {
-        task[24] = 1u;
-        task[25] = 0u;
+    if (task->delayed_susp != 0u) {
+        task->status = 1u;
+        task->delayed_susp = 0u;
         return 0;
     }
     {
-        unsigned char **head_pp = *(unsigned char ***)(task + 80);
-        unsigned char *head = *head_pp;
-        task[24] = 0u;
+        struct NuTask **head_pp = task->prio_head;
+        struct NuTask *head = *head_pp;
+        task->status = 0u;
         if (head) {
-            unsigned char *tail = *(unsigned char **)(head + 68);
-            *(unsigned char **)(tail + 72) = task;
-            *(unsigned char **)(task + 68) = tail;
-            *(unsigned char **)(task + 72) = head;
-            *(unsigned char **)(head + 68) = task;
+            struct NuTask *tail = head->ready_prev;
+            tail->ready_next = task;
+            task->ready_prev = tail;
+            task->ready_next = head;
+            head->ready_prev = task;
             return 0;
         }
-        *(unsigned char **)(task + 68) = task;
-        *(unsigned char **)(task + 72) = task;
+        task->ready_prev = task;
+        task->ready_next = task;
         *head_pp = task;
-        g_nu_fc5c |= *(unsigned int *)(task + 76);
-        **(unsigned char **)(task + 84) |= task[88];
-        if (task[26] >= g_nu_fc4c)
+        g_nu_fc5c |= task->prio_group;
+        *task->prio_grp_b |= task->prio_bit;
+        if (task->priority >= g_nu_fc4c)
             return 0;
-        g_nu_fc4c = task[26];
+        g_nu_fc4c = task->priority;
         if (g_nu_fc50 != 0u) {
-            if (*(unsigned char *)(g_nu_fc50 + 27u) == 0u && g_nu_fcb4 != 1u)
+            if (((struct NuTask *)g_nu_fc50)->preempt == 0u && g_nu_fcb4 != 1u)
                 return 0;
             rtos_set_cur_hisr(task);
             if (g_nu_cur_thread == 0)
                 return 0;
-            return *(unsigned int *)((unsigned char *)g_nu_cur_thread + 12u) == 0x5441534Bu;
+            return ((struct NuTask *)g_nu_cur_thread)->id == 0x5441534Bu;
         }
         rtos_set_cur_hisr(task);
         return 0;
@@ -1284,50 +1417,50 @@ int sub_0000B608(void *tcb_p, const char *name, void (*entry)(void),
                  unsigned int stack_size, unsigned int prio,
                  unsigned int slice, unsigned int preempt, unsigned int auto_start)
 {
-    unsigned char *tcb = (unsigned char *)tcb_p;
+    struct NuTask *tcb = (struct NuTask *)tcb_p;
     unsigned char p = (unsigned char)prio;
     int i;
 
     rtos_check_stack();
-    *(unsigned int *)(tcb + 12) = 0u;
+    tcb->id = 0u;
     for (i = 0; i < 8; i++)
-        tcb[16 + i] = (unsigned char)name[i];
-    *(void (**)(void))(tcb + 92) = entry;
-    *(unsigned int *)(tcb + 96) = argc;
-    *(void **)(tcb + 100) = argv;
-    tcb[24] = 1u;
-    *(unsigned int *)(tcb + 32) = slice;
-    tcb[25] = 0u;
-    *(unsigned int *)(tcb + 28) = 0u;
-    *(unsigned int *)(tcb + 64) = slice;
-    *(unsigned int *)(tcb + 56) = 0u;
-    *(unsigned int *)(tcb + 112) = 0u;
-    *(unsigned int *)(tcb + 104) = 0u;
-    *(unsigned int *)(tcb + 108) = 0u;
-    tcb[27] = ((unsigned char)preempt == 10u) ? 1u : 0u;
-    *(void **)(tcb + 36) = stack;
-    *(unsigned int *)(tcb + 76) = 1u << (p >> 3);
-    *(unsigned char **)(tcb + 84) = &g_nu_f74c[p >> 3];
-    *(unsigned int **)(tcb + 80) = &g_nu_f794[p];
-    tcb[88] = (unsigned char)(1u << (p & 7u));
-    *(unsigned int *)(tcb + 52) = stack_size;
-    *(unsigned int *)(tcb + 40) = 0u;
-    *(unsigned int *)(tcb + 48) = stack_size;
-    tcb[26] = p;
-    *(unsigned int *)(tcb + 0) = 0u;
-    *(unsigned int *)(tcb + 4) = 0u;
-    *(unsigned int *)(tcb + 68) = 0u;
-    *(unsigned int *)(tcb + 72) = 0u;
+        tcb->name[i] = name[i];
+    tcb->entry = entry;
+    tcb->argc = argc;
+    tcb->argv = argv;
+    tcb->status = 1u;
+    tcb->cur_slice = slice;
+    tcb->delayed_susp = 0u;
+    tcb->scheduled = 0u;
+    tcb->time_slice = slice;
+    tcb->protect[0] = 0u;
+    tcb->susp_protect = 0;
+    tcb->cleanup = 0;
+    tcb->cleanup_info = 0u;
+    tcb->preempt = ((unsigned char)preempt == 10u) ? 1u : 0u;
+    tcb->stack_start = stack;
+    tcb->prio_group = 1u << (p >> 3);
+    tcb->prio_grp_b = &g_nu_f74c[p >> 3];
+    tcb->prio_head = (struct NuTask **)&g_nu_f794[p];
+    tcb->prio_bit = (unsigned char)(1u << (p & 7u));
+    tcb->stack_min = stack_size;
+    tcb->stack_end = 0;
+    tcb->stack_size = stack_size;
+    tcb->priority = p;
+    tcb->created.prev = 0;
+    tcb->created.next = 0;
+    tcb->ready_prev = 0;
+    tcb->ready_next = 0;
     rtos_build_task_frame(tcb);
-    *(unsigned int *)(tcb + 116) = 0u;
-    *(unsigned int *)(tcb + 140) = 0u;
-    *(unsigned int *)(tcb + 144) = 0u;
-    *(unsigned int *)(tcb + 148) = 0u;
-    tcb[90] = 0u;
-    nu_list_node_init(tcb + 120, tcb);
+    tcb->timer_active = 0u;
+    tcb->sig_8c[0] = 0u;
+    tcb->sig_8c[1] = 0u;
+    tcb->sig_8c[2] = 0u;
+    tcb->signal_active = 0u;
+    nu_list_node_init(tcb->timer_link, (unsigned int)tcb);
     rtos_protect(&g_nu_f770);
-    *(unsigned int *)(tcb + 12) = 0x5441534Bu;
-    CSC_Place_On_List((struct NuNode **)&g_nu_f790, (struct NuNode *)tcb);
+    tcb->id = 0x5441534Bu;
+    CSC_Place_On_List((struct NuNode **)&g_nu_f790, &tcb->created);
     g_nu_fc60++;
     rtos_unprotect();
     if ((unsigned char)auto_start == 12u) {
@@ -1343,53 +1476,57 @@ int sub_0000B608(void *tcb_p, const char *name, void (*entry)(void),
 
 
 /* 0x000098B4: release Nucleus semaphore (SMCE_Release_Semaphore). */
-int sub_000098B4(unsigned int *sem)
+int sub_000098B4(unsigned int *sem_p)
 {
+    struct NuSem *sem = (struct NuSem *)sem_p;
+
     rtos_check_stack();
     rtos_protect(&g_nu_f77c);
-    if (sem[8] != 0u) {
-        unsigned int *node = (unsigned int *)sem[9];
+    if (sem->tasks_waiting != 0u) {
+        struct NuNode **head = &sem->susp_list;
+        struct NuSemSusp *node = (struct NuSemSusp *)*head;
 
-        sem[8]--;
-        CSC_Remove_From_List((struct NuNode **)(sem + 9), (struct NuNode *)node);
-        node[5] = 0u;
-        if (sub_0000AF94((void *)node[4], 6u) != 0)
+        sem->tasks_waiting--;
+        CSC_Remove_From_List(head, &node->link);
+        node->status = 0;
+        if (sub_0000AF94(node->task, 6u) != 0)
             rtos_relinquish();
     } else {
-        sem[6]++;
+        sem->instances++;
     }
     rtos_unprotect();
     return 0;
 }
 
 /* 0x000099FC: obtain Nucleus semaphore (SMCE_Obtain_Semaphore). */
-int sub_000099FC(unsigned int *sem, unsigned int suspend)
+int sub_000099FC(unsigned int *sem_p, unsigned int suspend)
 {
+    struct NuSem *sem = (struct NuSem *)sem_p;
     int status;
 
     rtos_check_stack();
     rtos_protect(&g_nu_f77c);
-    if (sem[6] != 0u) {
-        sem[6]--;
+    if (sem->instances != 0u) {
+        sem->instances--;
         status = 0;
     } else if (suspend != 0u) {
-        unsigned int node[6];
-        unsigned char *task;
+        struct NuSemSusp node;
+        struct NuTask *task;
 
-        node[1] = 0u;
-        sem[8]++;
-        node[0] = 0u;
-        node[3] = (unsigned int)sem;
-        task = (unsigned char *)rtos_get_cur_thread();
-        node[4] = (unsigned int)task;
-        if (((unsigned char *)sem)[28] != 0u) {
-            CSC_Place_On_List((struct NuNode **)(sem + 9), (struct NuNode *)node);
+        node.link.next = 0;
+        sem->tasks_waiting++;
+        node.link.prev = 0;
+        node.sem = sem;
+        task = (struct NuTask *)rtos_get_cur_thread();
+        node.task = task;
+        if (sem->fifo_suspend != 0u) {
+            CSC_Place_On_List(&sem->susp_list, &node.link);
         } else {
-            ((unsigned char *)node)[8] = task[26];
-            CSC_Priority_Place_On_List((struct NuNode **)(sem + 9), (struct NuNode *)node);
+            node.link.priority = task->priority;
+            CSC_Priority_Place_On_List(&sem->susp_list, &node.link);
         }
-        sub_0000AC8C(task, 6u, (unsigned int)nu_cleanup_wait_988c, (unsigned int)node, suspend);
-        status = (int)node[5];
+        sub_0000AC8C(task, 6u, (unsigned int)nu_cleanup_wait_988c, (unsigned int)&node, suspend);
+        status = node.status;
     } else {
         status = -51;
     }
@@ -1398,34 +1535,34 @@ int sub_000099FC(unsigned int *sem, unsigned int suspend)
 }
 
 /* 0x00009AD0: delete Nucleus semaphore (SMCE_Delete_Semaphore). */
-int sub_00009AD0(unsigned int *sem)
+int sub_00009AD0(unsigned int *sem_p)
 {
+    struct NuSem *sem = (struct NuSem *)sem_p;
     int preempt = 0;
-    unsigned int *node;
+    struct NuSemSusp *node;
 
     rtos_check_stack();
     rtos_protect(&g_nu_f77c);
-    sem[3] = 0u;
+    sem->id = 0u;
     rtos_unprotect();
     rtos_protect(&g_nu_f714);
-    CSC_Remove_From_List((struct NuNode **)&g_nu_f710, (struct NuNode *)sem);
+    CSC_Remove_From_List((struct NuNode **)&g_nu_f710, &sem->created);
     g_nu_f71c--;
-    node = (unsigned int *)sem[9];
+    node = (struct NuSemSusp *)sem->susp_list;
     if (node != 0) {
-        while (node != 0) {
+        do {
+            struct NuSemSusp *next;
             rtos_protect(&g_nu_f77c);
-            node[5] = (unsigned int)-48;
-            preempt |= sub_0000AF94((void *)node[4], 6u);
-            node = (unsigned int *)node[1];
-            if ((unsigned int *)sem[9] == node)
-                break;
+            node->status = -48;
+            next = (struct NuSemSusp *)node->link.next;
+            preempt |= sub_0000AF94(node->task, 6u);
+            if ((struct NuSemSusp *)sem->susp_list == next)
+                node = 0;
+            else
+                node = next;
             rtos_set_protect_ptr(&g_nu_f714);
             rtos_release_protect(&g_nu_f77c);
-        }
-        if ((unsigned int *)sem[9] == node) {
-            rtos_set_protect_ptr(&g_nu_f714);
-            rtos_release_protect(&g_nu_f77c);
-        }
+        } while (node != 0);
         if (preempt != 0)
             rtos_relinquish();
     }
@@ -1466,81 +1603,82 @@ void sub_000175D4(void)
 }
 
 /* 0x0000A360: allocate memory from Nucleus dynamic pool (DMCE_Allocate_Memory). */
-int sub_0000A360(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int suspend)
+int sub_0000A360(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int suspend)
 {
+    struct NuDynPool *pool = (struct NuDynPool *)pool_p;
     unsigned int req;
-    unsigned int *start;
-    unsigned int *cur;
+    struct NuDynBlk *start;
+    struct NuDynBlk *cur;
     unsigned int avail = 0u;
     int status;
 
     rtos_check_stack();
-    req = pool[10];
+    req = pool->min_alloc;
     if (req <= size)
         req = (size + 3u) & ~3u;
-    rtos_protect(pool + 3);
-    start = (unsigned int *)pool[13];
+    rtos_protect(pool->protect);
+    start = pool->search_ptr;
     cur = start;
     do {
-        avail = cur[0] - (unsigned int)cur - 16u;
+        avail = (unsigned int)cur->next - (unsigned int)cur - 16u;
         if (req <= avail) {
-            if (cur[2] != 0u)
+            if (cur->free != 0u)
                 break;
             avail = 0u;
         }
-        cur = (unsigned int *)cur[4];
+        cur = cur->next_free;
     } while (cur != start);
 
     if (req <= avail) {
-        unsigned int *next;
+        struct NuDynBlk *next;
 
-        if (pool[10] + 16u + req > avail) {
-            next = (unsigned int *)cur[4];
-            next[5] = cur[5];
-            ((unsigned int *)cur[5])[4] = (unsigned int)next;
-            pool[11] -= avail;
+        if (pool->min_alloc + 16u + req > avail) {
+            next = cur->next_free;
+            next->prev_free = cur->prev_free;
+            cur->prev_free->next_free = next;
+            pool->available -= avail;
         } else {
-            next = (unsigned int *)((unsigned char *)cur + req + 16u);
-            next[4] = cur[4];
-            next[5] = cur[5];
-            ((unsigned int *)cur[4])[5] = (unsigned int)next;
-            ((unsigned int *)cur[5])[4] = (unsigned int)next;
-            next[0] = cur[0];
-            next[1] = (unsigned int)cur;
-            next[2] = 1u;
-            ((unsigned int *)cur[0])[1] = (unsigned int)next;
-            next[3] = (unsigned int)pool;
-            cur[0] = (unsigned int)next;
-            pool[11] -= (req + 16u);
+            next = (struct NuDynBlk *)((unsigned char *)cur + req + 16u);
+            next->next_free = cur->next_free;
+            next->prev_free = cur->prev_free;
+            cur->next_free->prev_free = next;
+            cur->prev_free->next_free = next;
+            next->next = cur->next;
+            next->prev = cur;
+            next->free = 1u;
+            cur->next->prev = next;
+            next->pool = pool;
+            cur->next = next;
+            pool->available -= (req + 16u);
         }
         if (cur == start)
-            pool[13] = (unsigned int)next;
-        cur[2] = 0u;
-        *out = (unsigned int)(cur + 4);
+            pool->search_ptr = next;
+        cur->free = 0u;
+        *out = (unsigned int)((unsigned char *)cur + 16u);
         status = 0;
     } else if (suspend != 0u) {
-        unsigned int node[8];
-        unsigned char *task;
+        struct NuDynSusp node;
+        struct NuTask *task;
 
-        pool[15]++;
-        node[0] = 0u;
-        node[1] = 0u;
-        node[3] = (unsigned int)pool;
-        node[4] = req;
-        task = (unsigned char *)rtos_get_cur_thread();
-        node[5] = (unsigned int)task;
-        if (((unsigned char *)pool)[56] != 0u) {
-            CSC_Place_On_List((struct NuNode **)(pool + 16), (struct NuNode *)node);
+        pool->tasks_waiting++;
+        node.link.prev = 0;
+        node.link.next = 0;
+        node.pool = pool;
+        node.req_size = req;
+        task = (struct NuTask *)rtos_get_cur_thread();
+        node.task = task;
+        if (pool->fifo_suspend != 0u) {
+            CSC_Place_On_List(&pool->susp_list, &node.link);
         } else {
-            ((unsigned char *)node)[8] = task[26];
-            CSC_Priority_Place_On_List((struct NuNode **)(pool + 16), (struct NuNode *)node);
+            node.link.priority = task->priority;
+            CSC_Priority_Place_On_List(&pool->susp_list, &node.link);
         }
         rtos_protect(&g_nu_f77c);
-        *((unsigned int *)((unsigned char *)g_nu_cur_thread + 112)) = (unsigned int)(pool + 3);
-        rtos_release_protect(pool + 3);
-        sub_0000AC8C(task, 9u, (unsigned int)nu_cleanup_wait_9e18, (unsigned int)node, suspend);
-        status = (int)node[7];
-        *out = node[6];
+        ((struct NuTask *)g_nu_cur_thread)->susp_protect = pool->protect;
+        rtos_release_protect(pool->protect);
+        sub_0000AC8C(task, 9u, (unsigned int)nu_cleanup_wait_9e18, (unsigned int)&node, suspend);
+        status = node.status;
+        *out = (unsigned int)node.ret_ptr;
     } else {
         *out = 0u;
         status = -32;
@@ -1552,132 +1690,133 @@ int sub_0000A360(unsigned int *pool, unsigned int *out, unsigned int size, unsig
 /* 0x00009E48: free block back to Nucleus dynamic memory pool (DMCE_Deallocate_Memory). */
 int sub_00009E48(void *mem)
 {
-    unsigned int *hdr = (unsigned int *)((unsigned char *)mem - 16);
-    unsigned int *pool;
-    unsigned int *next;
-    unsigned int *prev;
-    unsigned int *prev_prev;
+    struct NuDynBlk *hdr = (struct NuDynBlk *)((unsigned char *)mem - 16);
+    struct NuDynPool *pool;
+    struct NuDynBlk *next;
+    struct NuDynBlk *prev;
+    struct NuDynBlk *prev_prev;
     unsigned int bsize;
     int coalesce;
     int preempt;
-    unsigned int *waiter;
+    struct NuDynSusp *waiter;
 
     rtos_check_stack();
-    pool = (unsigned int *)hdr[3];
-    rtos_protect(pool + 3);
-    next = (unsigned int *)hdr[0];
-    prev = (unsigned int *)next[1];
-    if (prev != hdr || prev != *(unsigned int **)(prev[1])) {
+    pool = hdr->pool;
+    rtos_protect(pool->protect);
+    next = hdr->next;
+    prev = next->prev;
+    if (prev != hdr || prev != prev->prev->next) {
         rtos_unprotect();
         return -15;
     }
-    prev[2] = 1u;
-    prev_prev = (unsigned int *)prev[1];
-    coalesce = (next[2] != 0u) ? 2 : 0;
-    if (prev_prev[2] != 0u)
+    prev->free = 1u;
+    prev_prev = prev->prev;
+    coalesce = (next->free != 0u) ? 2 : 0;
+    if (prev_prev->free != 0u)
         coalesce++;
     bsize = (unsigned int)next - (unsigned int)prev;
     if (coalesce == 1) {
-        pool[11] += bsize;
-        prev_prev[0] = prev[0];
-        ((unsigned int *)prev[0])[1] = (unsigned int)prev_prev;
-        pool[13] = (unsigned int)prev_prev;
+        pool->available += bsize;
+        prev_prev->next = prev->next;
+        prev->next->prev = prev_prev;
+        pool->search_ptr = prev_prev;
     } else if (coalesce == 0) {
-        unsigned int *head = (unsigned int *)pool[13];
-        unsigned int *head_next = (unsigned int *)head[4];
+        struct NuDynBlk *head = pool->search_ptr;
+        struct NuDynBlk *head_next = head->next_free;
 
-        pool[11] = pool[11] - 16u + bsize;
-        prev[5] = (unsigned int)head;
-        prev[4] = (unsigned int)head_next;
-        head_next[5] = (unsigned int)prev;
-        head[4] = (unsigned int)prev;
+        pool->available = pool->available - 16u + bsize;
+        prev->prev_free = head;
+        prev->next_free = head_next;
+        head_next->prev_free = prev;
+        head->next_free = prev;
     } else if (coalesce == 2) {
-        unsigned int *n = (unsigned int *)prev[0];
-        unsigned int *n_next = (unsigned int *)n[4];
-        unsigned int *n_prev = (unsigned int *)n[5];
-        unsigned int *nn = (unsigned int *)n[0];
+        struct NuDynBlk *n = prev->next;
+        struct NuDynBlk *n_next = n->next_free;
+        struct NuDynBlk *n_prev = n->prev_free;
+        struct NuDynBlk *nn = n->next;
 
-        pool[11] += bsize;
-        prev[4] = (unsigned int)n_next;
-        prev[5] = (unsigned int)n_prev;
-        prev[0] = (unsigned int)nn;
-        n_prev[4] = (unsigned int)prev;
-        n_next[5] = (unsigned int)prev;
-        nn[1] = (unsigned int)prev;
-        pool[13] = (unsigned int)prev;
+        pool->available += bsize;
+        prev->next_free = n_next;
+        prev->prev_free = n_prev;
+        prev->next = nn;
+        n_prev->next_free = prev;
+        n_next->prev_free = prev;
+        nn->prev = prev;
+        pool->search_ptr = prev;
     } else {
-        unsigned int *n = (unsigned int *)prev[0];
-        unsigned int *nn = (unsigned int *)n[0];
-        unsigned int *n_next = (unsigned int *)n[4];
-        unsigned int *n_prev = (unsigned int *)n[5];
+        struct NuDynBlk *n = prev->next;
+        struct NuDynBlk *nn = n->next;
+        struct NuDynBlk *n_next = n->next_free;
+        struct NuDynBlk *n_prev = n->prev_free;
 
-        pool[11] += 16u + bsize;
-        prev_prev[0] = (unsigned int)nn;
-        nn[1] = (unsigned int)prev_prev;
-        n_next[5] = (unsigned int)n_prev;
-        n_prev[4] = (unsigned int)n_next;
-        pool[13] = (unsigned int)prev_prev;
+        pool->available += 16u + bsize;
+        prev_prev->next = nn;
+        nn->prev = prev_prev;
+        n_next->prev_free = n_prev;
+        n_prev->next_free = n_next;
+        pool->search_ptr = prev_prev;
     }
 
     preempt = 0;
-    waiter = (unsigned int *)pool[16];
+    waiter = (struct NuDynSusp *)pool->susp_list;
     while (waiter != 0) {
-        unsigned int *start = (unsigned int *)pool[13];
-        unsigned int *cur = start;
+        struct NuDynBlk *start = pool->search_ptr;
+        struct NuDynBlk *cur = start;
         unsigned int avail = 0u;
 
+        /* Note: ROM compares freed block total size (bsize) instead of waiter->req_size. */
         do {
-            avail = cur[0] - (unsigned int)cur - 16u;
+            avail = (unsigned int)cur->next - (unsigned int)cur - 16u;
             if (bsize <= avail) {
-                if (cur[2] != 0u) {
+                if (cur->free != 0u) {
                     start = cur;
                     break;
                 }
                 avail = 0u;
             } else {
-                cur = (unsigned int *)cur[4];
+                cur = cur->next_free;
             }
         } while (cur != start);
         if (avail < bsize)
             break;
-        if (pool[10] + 16u + bsize > avail) {
-            unsigned int *nxt = (unsigned int *)cur[4];
+        if (pool->min_alloc + 16u + bsize > avail) {
+            struct NuDynBlk *nxt = cur->next_free;
 
-            nxt[5] = cur[5];
-            ((unsigned int *)cur[5])[4] = (unsigned int)nxt;
-            if (start == (unsigned int *)pool[13])
-                pool[13] = (unsigned int)nxt;
-            pool[11] -= avail;
+            nxt->prev_free = cur->prev_free;
+            cur->prev_free->next_free = nxt;
+            if (start == pool->search_ptr)
+                pool->search_ptr = nxt;
+            pool->available -= avail;
         } else {
-            unsigned int *split = (unsigned int *)((unsigned char *)cur + bsize + 16u);
-            unsigned int *nxt = (unsigned int *)cur[4];
-            unsigned int *prv = (unsigned int *)cur[5];
-            unsigned int *cnxt = (unsigned int *)cur[0];
+            struct NuDynBlk *split = (struct NuDynBlk *)((unsigned char *)cur + bsize + 16u);
+            struct NuDynBlk *nxt = cur->next_free;
+            struct NuDynBlk *prv = cur->prev_free;
+            struct NuDynBlk *cnxt = cur->next;
 
-            split[4] = (unsigned int)nxt;
-            split[5] = (unsigned int)prv;
-            split[1] = (unsigned int)cur;
-            split[0] = (unsigned int)cnxt;
-            split[2] = 1u;
-            split[3] = (unsigned int)pool;
-            nxt[5] = (unsigned int)split;
-            prv[4] = (unsigned int)split;
-            cnxt[1] = (unsigned int)split;
-            cur[0] = (unsigned int)split;
-            if (start == (unsigned int *)pool[13])
-                pool[13] = (unsigned int)split;
-            pool[11] -= (16u + bsize);
+            split->next_free = nxt;
+            split->prev_free = prv;
+            split->prev = cur;
+            split->next = cnxt;
+            split->free = 1u;
+            split->pool = pool;
+            nxt->prev_free = split;
+            prv->next_free = split;
+            cnxt->prev = split;
+            cur->next = split;
+            if (start == pool->search_ptr)
+                pool->search_ptr = split;
+            pool->available -= (16u + bsize);
         }
-        cur[2] = 0u;
-        pool[15]--;
-        CSC_Remove_From_List((struct NuNode **)(pool + 16), (struct NuNode *)waiter);
-        waiter[6] = (unsigned int)(cur + 4);
-        waiter[7] = 0u;
+        cur->free = 0u;
+        pool->tasks_waiting--;
+        CSC_Remove_From_List(&pool->susp_list, &waiter->link);
+        waiter->ret_ptr = (unsigned char *)cur + 16u;
+        waiter->status = 0;
         rtos_protect(&g_nu_f77c);
-        preempt |= sub_0000AF94((void *)waiter[5], 9u);
-        rtos_set_protect_ptr(pool + 3);
+        preempt |= sub_0000AF94(waiter->task, 9u);
+        rtos_set_protect_ptr(pool->protect);
         rtos_release_protect(&g_nu_f77c);
-        waiter = (unsigned int *)pool[16];
+        waiter = (struct NuDynSusp *)pool->susp_list;
     }
     if (preempt != 0)
         rtos_relinquish();
@@ -1686,36 +1825,37 @@ int sub_00009E48(void *mem)
 }
 
 /* 0x000176D8: allocate aligned block from Nucleus dynamic pool (DMCE_Allocate_Aligned_Memory). */
-int sub_000176D8(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend)
+int sub_000176D8(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend)
 {
+    struct NuDynPool *pool = (struct NuDynPool *)pool_p;
     unsigned int req;
     unsigned int al;
-    unsigned int *start;
-    unsigned int *cur;
+    struct NuDynBlk *start;
+    struct NuDynBlk *cur;
     unsigned int avail = 0u;
     unsigned int pad = 0u;
     int status;
 
     rtos_check_stack();
-    req = pool[10];
+    req = pool->min_alloc;
     if (req <= size)
         req = (size + 3u) & ~3u;
-    rtos_protect(pool + 3);
-    start = (unsigned int *)pool[13];
+    rtos_protect(pool->protect);
+    start = pool->search_ptr;
     al = (align + 3u) & ~3u;
     cur = start;
     do {
-        avail = cur[0] - (unsigned int)cur - 16u;
+        avail = (unsigned int)cur->next - (unsigned int)cur - 16u;
         if (req <= avail) {
-            if (cur[2] != 0u) {
-                unsigned int data = (unsigned int)(cur + 4);
+            if (cur->free != 0u) {
+                unsigned int data = (unsigned int)((unsigned char *)cur + 16u);
 
                 if (data % al == 0u) {
                     pad = 0u;
                 } else {
                     pad = ((data + al - 1u) / al) * al - data;
-                    if (pad < pool[10] + 32u)
-                        pad = ((data + pool[10] + al + 31u) / al) * al - data;
+                    if (pad < pool->min_alloc + 32u)
+                        pad = ((data + pool->min_alloc + al + 31u) / al) * al - data;
                     avail = (pad < avail) ? (avail - pad) : 0u;
                 }
             } else {
@@ -1727,92 +1867,92 @@ int sub_000176D8(unsigned int *pool, unsigned int *out, unsigned int size, unsig
         } else {
             pad = 0u;
         }
-        cur = (unsigned int *)cur[4];
+        cur = cur->next_free;
     } while (cur != start);
 
     if (req <= avail) {
-        unsigned int *blk;
+        struct NuDynBlk *blk;
 
         if (pad != 0u) {
-            unsigned int *nxt = (unsigned int *)cur[0];
+            struct NuDynBlk *nxt = cur->next;
 
-            blk = (unsigned int *)((unsigned char *)cur + pad);
-            blk[0] = (unsigned int)nxt;
-            blk[1] = (unsigned int)cur;
-            blk[3] = (unsigned int)pool;
-            nxt[1] = (unsigned int)blk;
-            cur[0] = (unsigned int)blk;
-            pool[11] -= 16u;
+            blk = (struct NuDynBlk *)((unsigned char *)cur + pad);
+            blk->next = nxt;
+            blk->prev = cur;
+            blk->pool = pool;
+            nxt->prev = blk;
+            cur->next = blk;
+            pool->available -= 16u;
         } else {
             blk = cur;
         }
-        if (pool[10] + 16u + req > avail) {
-            pool[11] -= avail;
+        if (pool->min_alloc + 16u + req > avail) {
+            pool->available -= avail;
             if (cur == blk) {
-                unsigned int *prv = (unsigned int *)blk[5];
-                unsigned int *nxt = (unsigned int *)blk[4];
+                struct NuDynBlk *prv = blk->prev_free;
+                struct NuDynBlk *nxt = blk->next_free;
 
-                prv[4] = (unsigned int)nxt;
-                nxt[5] = (unsigned int)prv;
+                prv->next_free = nxt;
+                nxt->prev_free = prv;
                 if (start == blk)
-                    pool[13] = (unsigned int)nxt;
+                    pool->search_ptr = nxt;
             }
         } else {
-            unsigned int *cnxt = (unsigned int *)blk[0];
-            unsigned int *split = (unsigned int *)((unsigned char *)blk + req + 16u);
+            struct NuDynBlk *cnxt = blk->next;
+            struct NuDynBlk *split = (struct NuDynBlk *)((unsigned char *)blk + req + 16u);
 
-            split[0] = (unsigned int)cnxt;
-            split[1] = (unsigned int)blk;
-            split[2] = 1u;
-            split[3] = (unsigned int)pool;
-            cnxt[1] = (unsigned int)split;
-            blk[0] = (unsigned int)split;
-            pool[11] -= (16u + req);
+            split->next = cnxt;
+            split->prev = blk;
+            split->free = 1u;
+            split->pool = pool;
+            cnxt->prev = split;
+            blk->next = split;
+            pool->available -= (16u + req);
             if (cur == blk) {
-                unsigned int *nxt = (unsigned int *)blk[4];
-                unsigned int *prv = (unsigned int *)blk[5];
+                struct NuDynBlk *nxt = blk->next_free;
+                struct NuDynBlk *prv = blk->prev_free;
 
-                split[4] = (unsigned int)nxt;
-                split[5] = (unsigned int)prv;
-                prv[4] = (unsigned int)split;
-                nxt[5] = (unsigned int)split;
+                split->next_free = nxt;
+                split->prev_free = prv;
+                prv->next_free = split;
+                nxt->prev_free = split;
                 if (start == blk)
-                    pool[13] = (unsigned int)split;
+                    pool->search_ptr = split;
             } else {
-                unsigned int *nxt = (unsigned int *)cur[4];
+                struct NuDynBlk *nxt = cur->next_free;
 
-                split[5] = (unsigned int)cur;
-                split[4] = (unsigned int)nxt;
-                nxt[5] = (unsigned int)split;
-                cur[4] = (unsigned int)split;
+                split->prev_free = cur;
+                split->next_free = nxt;
+                nxt->prev_free = split;
+                cur->next_free = split;
             }
         }
-        blk[2] = 0u;
-        *out = (unsigned int)(blk + 4);
+        blk->free = 0u;
+        *out = (unsigned int)((unsigned char *)blk + 16u);
         status = 0;
     } else if (suspend != 0u) {
-        unsigned int node[8];
-        unsigned char *task;
+        struct NuDynSusp node;
+        struct NuTask *task;
 
-        pool[15]++;
-        node[0] = 0u;
-        node[1] = 0u;
-        node[3] = (unsigned int)pool;
-        node[4] = req;
-        task = (unsigned char *)rtos_get_cur_thread();
-        node[5] = (unsigned int)task;
-        if (((unsigned char *)pool)[56] != 0u) {
-            CSC_Place_On_List((struct NuNode **)(pool + 16), (struct NuNode *)node);
+        pool->tasks_waiting++;
+        node.link.prev = 0;
+        node.link.next = 0;
+        node.pool = pool;
+        node.req_size = req;
+        task = (struct NuTask *)rtos_get_cur_thread();
+        node.task = task;
+        if (pool->fifo_suspend != 0u) {
+            CSC_Place_On_List(&pool->susp_list, &node.link);
         } else {
-            ((unsigned char *)node)[8] = task[26];
-            CSC_Priority_Place_On_List((struct NuNode **)(pool + 16), (struct NuNode *)node);
+            node.link.priority = task->priority;
+            CSC_Priority_Place_On_List(&pool->susp_list, &node.link);
         }
         rtos_protect(&g_nu_f77c);
-        *((unsigned int *)((unsigned char *)g_nu_cur_thread + 112)) = (unsigned int)(pool + 3);
-        rtos_release_protect(pool + 3);
-        sub_0000AC8C(task, 9u, (unsigned int)nu_cleanup_wait_9e18, (unsigned int)node, suspend);
-        status = (int)node[7];
-        *out = node[6];
+        ((struct NuTask *)g_nu_cur_thread)->susp_protect = pool->protect;
+        rtos_release_protect(pool->protect);
+        sub_0000AC8C(task, 9u, (unsigned int)nu_cleanup_wait_9e18, (unsigned int)&node, suspend);
+        status = node.status;
+        *out = (unsigned int)node.ret_ptr;
     } else {
         *out = 0u;
         status = -32;

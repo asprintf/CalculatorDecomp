@@ -481,33 +481,33 @@ unsigned int sub_00011344(unsigned int va, unsigned int entry)
 void boot_keypad_init(void)
 {
     volatile unsigned int *kp = (volatile unsigned int *)0x900E0000u;
-    unsigned short *buf = (unsigned short *)g_keypad_state;
+    unsigned char *st = g_keypad_state;
     unsigned int i;
     unsigned int old;
 
     kp[0] &= ~3u;
     kp[1] = 0xFFFF0B09u;
     for (i = 0u; i < 9u; i++)
-        buf[i] = 0u;
+        *(unsigned short *)(st + i * 2u) = 0u;
     g_keypad_ptr = 0x00020F7Cu;
     kp[0x30 / 4] = 0x000FFFFFu;
     kp[0x34 / 4] = 0u;
     kp[0x3C / 4] = 0x000FFFFFu;
     kp[0x40 / 4] = 0u;
-    if (sub_0000B518(g_keypad_state + 32, "keypadH", (unsigned int)sub_0000E5CC,
-                     g_keypad_state[20], (unsigned int)(g_keypad_state + 124), 2048u) == 0) {
+    if (sub_0000B518(st + 32, "keypadH", (unsigned int)sub_0000E5CC,
+                     st[20], (unsigned int)(st + 124), 2048u) == 0) {
         if (sub_0000A840((int)vic_get_irq_bit(17), (unsigned int)keypad_irq_activate, &old) == 0) {
             kp[3] = 1u;
             kp[0] = ~0xC000u;
-            memset(g_keypad_state + 24, 0, 8u);
+            memset(st + 24, 0, 8u);
             kp[2] = 7u;
             vic_select_irq(17);
             vic_enable_irq(17);
         } else {
-            nu_delete_obj_b478(g_keypad_state + 32);
+            nu_delete_obj_b478(st + 32);
         }
     }
-    *(unsigned int *)(g_keypad_state + 120) = 0u;
+    *(unsigned int *)(st + 120) = 0u;
 }
 
 /* 0x0000EE90: run SDRAM bus, address-line, and pattern tests across 16 MB with temp MMU remap. */

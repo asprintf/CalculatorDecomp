@@ -1575,8 +1575,8 @@
   },
   "0000988C": {
    "name": "nu_cleanup_wait_988c",
-   "status": "differs",
-   "score": 0.526
+   "status": "match",
+   "score": 1.0
   },
   "000098B4": {
    "name": "sub_000098B4",
@@ -1595,18 +1595,18 @@
   },
   "00009AD0": {
    "name": "sub_00009AD0",
-   "status": "differs",
-   "score": 0.68
+   "status": "match",
+   "score": 1.0
   },
   "00009E18": {
    "name": "nu_cleanup_wait_9e18",
-   "status": "differs",
-   "score": 0.609
+   "status": "match",
+   "score": 1.0
   },
   "00009E48": {
    "name": "sub_00009E48",
    "status": "differs",
-   "score": 0.096
+   "score": 0.174
   },
   "0000A214": {
    "name": "sub_0000A214",
@@ -1616,7 +1616,7 @@
   "0000A360": {
    "name": "sub_0000A360",
    "status": "differs",
-   "score": 0.533
+   "score": 0.619
   },
   "0000A570": {
    "name": "CSC_Place_On_List",
@@ -1666,7 +1666,7 @@
   "0000AC8C": {
    "name": "sub_0000AC8C",
    "status": "differs",
-   "score": 0.381
+   "score": 0.468
   },
   "0000AEB0": {
    "name": "sub_0000AEB0",
@@ -1686,17 +1686,17 @@
   "0000AF94": {
    "name": "sub_0000AF94",
    "status": "differs",
-   "score": 0.417
+   "score": 0.53
   },
   "0000B158": {
    "name": "sub_0000B158",
-   "status": "differs",
-   "score": 0.706
+   "status": "match",
+   "score": 1.0
   },
   "0000B29C": {
    "name": "sub_0000B29C",
    "status": "differs",
-   "score": 0.333
+   "score": 0.624
   },
   "0000B478": {
    "name": "nu_delete_obj_b478",
@@ -2335,8 +2335,8 @@
   },
   "00010108": {
    "name": "sub_00010108",
-   "status": "differs",
-   "score": 0.963
+   "status": "match",
+   "score": 1.0
   },
   "00010178": {
    "name": "sub_00010178",
@@ -3271,7 +3271,7 @@
   "00016CCC": {
    "name": "sub_00016CCC",
    "status": "differs",
-   "score": 0.591
+   "score": 0.773
   },
   "00016D2C": {
    "name": "nu_init_16d2c",
@@ -3290,8 +3290,8 @@
   },
   "00016DB0": {
    "name": "nu_cleanup_wait_16db0",
-   "status": "differs",
-   "score": 0.609
+   "status": "match",
+   "score": 1.0
   },
   "00016DE0": {
    "name": "sub_00016DE0",
@@ -3366,7 +3366,7 @@
   "000176D8": {
    "name": "sub_000176D8",
    "status": "differs",
-   "score": 0.483
+   "score": 0.61
   },
   "000179E0": {
    "name": "nu_init_179e0",
@@ -4001,7 +4001,7 @@
   "0001DC74": {
    "name": "sub_0001DC74",
    "status": "differs",
-   "score": 0.182
+   "score": 0.178
   },
   "0001DD48": {
    "name": "sub_0001DD48",
