@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 625/938 functions byte-matched (66.6%), 31.6% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 626/938 functions byte-matched (66.7%), 32.5% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">625</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">313</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">626</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">312</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 sub_00013B50, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 sub_00012868, 328 bytes, tested</title></rect>
@@ -225,7 +225,7 @@
 <text class="m" font-size="10" x="139.4" y="252.0">04000  60/60</text>
 </g>
 <g><title>0x01A000: 41 of 41 functions reconstructed</title>
-<rect class="f1 sep1" x="247.3" y="88.0" width="41.6" height="42.5"><title>0001A938 sub_0001A938, 904 bytes, tested</title></rect>
+<rect class="f0 sep1" x="247.3" y="88.0" width="41.6" height="42.5"><title>0001A938 sub_0001A938, 904 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="247.3" y="130.5" width="41.6" height="29.4"><title>0001B33C sub_0001B33C, 624 bytes, tested</title></rect>
 <rect class="f1 sep1" x="247.3" y="159.9" width="41.6" height="26.0"><title>0001AEF0 sub_0001AEF0, 552 bytes, tested</title></rect>
 <rect class="f1 sep1" x="288.8" y="88.0" width="30.7" height="34.7"><title>0001ACC4 sub_0001ACC4, 544 bytes, tested</title></rect>
@@ -1007,10 +1007,10 @@
 <text class="m" font-size="11" x="20" y="508">0001E6B4</text><text font-size="11" x="86" y="508">sub_0001E6B4</text><rect class="f1" x="250" y="499" width="186.6" height="9" rx="2"/><text font-size="11" x="442.6" y="508">1576, 26%</text>
 <text class="m" font-size="11" x="20" y="525">00015F9C</text><text font-size="11" x="86" y="525">sub_00015F9C</text><rect class="f1" x="250" y="516" width="167.6" height="9" rx="2"/><text font-size="11" x="423.6" y="525">1416, 75%</text>
 <text class="m" font-size="11" x="20" y="542">000069BC</text><text font-size="11" x="86" y="542">sub_000069BC</text><rect class="f1" x="250" y="533" width="160.5" height="9" rx="2"/><text font-size="11" x="416.5" y="542">1356, 60%</text>
-<text class="m" font-size="11" x="20" y="559">0001C888</text><text font-size="11" x="86" y="559">sub_0001C888</text><rect class="f1" x="250" y="550" width="151.5" height="9" rx="2"/><text font-size="11" x="407.5" y="559">1280, 25%</text>
+<text class="m" font-size="11" x="20" y="559">0001C888</text><text font-size="11" x="86" y="559">sub_0001C888</text><rect class="f1" x="250" y="550" width="151.5" height="9" rx="2"/><text font-size="11" x="407.5" y="559">1280, 22%</text>
 <text class="m" font-size="11" x="20" y="576">000187C4</text><text font-size="11" x="86" y="576">sub_000187C4</text><rect class="f1" x="250" y="567" width="130.7" height="9" rx="2"/><text font-size="11" x="386.7" y="576">1104, 17%</text>
 <text class="m" font-size="11" x="20" y="593">0001CD88</text><text font-size="11" x="86" y="593">sub_0001CD88</text><rect class="f1" x="250" y="584" width="129.7" height="9" rx="2"/><text font-size="11" x="385.7" y="593">1096, 28%</text>
 <text class="m" font-size="11" x="20" y="610">0001D1DC</text><text font-size="11" x="86" y="610">sub_0001D1DC</text><rect class="f1" x="250" y="601" width="109.4" height="9" rx="2"/><text font-size="11" x="365.4" y="610">924, 32%</text>
-<text class="m" font-size="11" x="20" y="627">0001A938</text><text font-size="11" x="86" y="627">sub_0001A938</text><rect class="f1" x="250" y="618" width="107.0" height="9" rx="2"/><text font-size="11" x="363.0" y="627">904, 100%</text>
-<text class="m" font-size="11" x="20" y="644">000040FC</text><text font-size="11" x="86" y="644">sub_000040FC</text><rect class="f1" x="250" y="635" width="102.3" height="9" rx="2"/><text font-size="11" x="358.3" y="644">864, 62%</text>
+<text class="m" font-size="11" x="20" y="627">000040FC</text><text font-size="11" x="86" y="627">sub_000040FC</text><rect class="f1" x="250" y="618" width="102.3" height="9" rx="2"/><text font-size="11" x="358.3" y="627">864, 62%</text>
+<text class="m" font-size="11" x="20" y="644">00007B1C</text><text font-size="11" x="86" y="644">sub_00007B1C</text><rect class="f1" x="250" y="635" width="99.0" height="9" rx="2"/><text font-size="11" x="355.0" y="644">836, 36%</text>
 </svg>

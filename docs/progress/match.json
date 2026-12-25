@@ -3586,7 +3586,7 @@
   "00019304": {
    "name": "sub_00019304",
    "status": "differs",
-   "score": 0.905
+   "score": 0.952
   },
   "00019368": {
    "name": "sub_00019368",
@@ -3601,7 +3601,7 @@
   "00019548": {
    "name": "sub_00019548",
    "status": "differs",
-   "score": 0.828
+   "score": 0.92
   },
   "000195F8": {
    "name": "sub_000195F8",
@@ -3795,8 +3795,8 @@
   },
   "0001A938": {
    "name": "sub_0001A938",
-   "status": "differs",
-   "score": 0.996
+   "status": "match",
+   "score": 1.0
   },
   "0001ACC4": {
    "name": "sub_0001ACC4",
@@ -3946,7 +3946,7 @@
   "0001C888": {
    "name": "sub_0001C888",
    "status": "differs",
-   "score": 0.248
+   "score": 0.224
   },
   "0001CD88": {
    "name": "sub_0001CD88",
@@ -3991,7 +3991,7 @@
   "0001D984": {
    "name": "sub_0001D984",
    "status": "differs",
-   "score": 0.386
+   "score": 0.455
   },
   "0001DBE0": {
    "name": "sub_0001DBE0",
@@ -4001,7 +4001,7 @@
   "0001DC74": {
    "name": "sub_0001DC74",
    "status": "differs",
-   "score": 0.178
+   "score": 0.184
   },
   "0001DD48": {
    "name": "sub_0001DD48",

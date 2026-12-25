@@ -198,6 +198,42 @@ struct NcsBn {
     int flags;
 };
 
+struct NcsMont {
+    struct NcsBn rr;             /* +0x00 (mont[0..4]) */
+    struct NcsBn n;              /* +0x14 (mont[5..9]) */
+    struct NcsBn ni;             /* +0x28 (mont[10..14]) */
+    unsigned int n0;             /* +0x3C (mont[15]) */
+    unsigned int flags;          /* +0x40 (mont[16]) */
+    int ri;                      /* +0x44 (mont[17]) */
+};
+
+struct NcsRsaMeth {
+    unsigned int pad[4];         /* +0x00..0x0F */
+    int (*crt_exp)(struct NcsBn *out, struct NcsBn *in, void *rsa); /* +0x10 */
+    int (*bn_mod_exp)(struct NcsBn *r, const struct NcsBn *a,
+                      const struct NcsBn *p, const struct NcsBn *m,
+                      unsigned int *ctx, struct NcsMont *m_ctx);    /* +0x14 */
+};
+
+struct NcsRsa {
+    unsigned int pad_00;         /* +0x00 */
+    unsigned int version;        /* +0x04 */
+    struct NcsRsaMeth *meth;     /* +0x08 (rsa[2]) */
+    struct NcsBn *n;             /* +0x0C (rsa[3]) */
+    struct NcsBn *e;             /* +0x10 (rsa[4]) */
+    struct NcsBn *d;             /* +0x14 (rsa[5]) */
+    struct NcsBn *p;             /* +0x18 (rsa[6]) */
+    struct NcsBn *q;             /* +0x1C (rsa[7]) */
+    struct NcsBn *dmp1;          /* +0x20 (rsa[8]) */
+    struct NcsBn *dmq1;          /* +0x24 (rsa[9]) */
+    struct NcsBn *iqmp;          /* +0x28 (rsa[10]) */
+    unsigned int pad_2c;         /* +0x2C */
+    unsigned int flags;          /* +0x30 (rsa[12]) */
+    struct NcsMont *mont_n;      /* +0x34 (rsa[13]) */
+    struct NcsMont *mont_p;      /* +0x38 (rsa[14]) */
+    struct NcsMont *mont_q;      /* +0x3C (rsa[15]) */
+};
+
 /* Stream slot struct: +0x2BC holds an overflow flag past hist[12]. */
 struct Stream8 {
     int val;                 /* +0x000 */
@@ -571,9 +607,9 @@ void *sub_00019304(int a1)
         ncs_set_5th_arg(13, 116, 33, (int)"src/ncs_asn1_lib.c", 0x1a2);
     } else {
         p[1] = (unsigned int)a1;
+        p[2] = 0;
         p[0] = 0;
         p[3] = 0;
-        p[2] = 0;
     }
     return p;
 }
@@ -1261,9 +1297,12 @@ int sub_00019548(unsigned int *str, const char *src, int len)
     }
     if ((int)str[0] < len || str[2] == 0u) {
         old = (void *)str[2];
-        np = old ? Dyn_Reallocate(old, (unsigned int)(len + 1)) : (void *)nu_alloc_17af0((unsigned int)(len + 1));
+        if (!old)
+            np = (void *)nu_alloc_17af0((unsigned int)(len + 1));
+        else
+            np = Dyn_Reallocate(old, (unsigned int)(len + 1));
         str[2] = (unsigned int)np;
-        if (!np) {
+        if (str[2] == 0u) {
             str[2] = (unsigned int)old;
             return 0;
         }
@@ -1271,7 +1310,7 @@ int sub_00019548(unsigned int *str, const char *src, int len)
     str[0] = (unsigned int)len;
     if (src) {
         memcpy_thunk((void *)str[2], src, (unsigned int)len);
-        ((char *)str[2])[len] = '\0';
+        *(char *)(str[2] + (unsigned int)len) = '\0';
     }
     return 1;
 }
@@ -2260,7 +2299,7 @@ int sub_000194A0(int *ctx, int *rem)
         ctx[2] = 7;
         return 0;
     }
-    *rem -= ctx[0] - start;
+    *rem += start - ctx[0];
     if (ctx[7] != 0 && *rem < 0) {
         ctx[2] = 8;
         return 0;
@@ -5176,10 +5215,12 @@ extern unsigned int sub_0001C108(unsigned int *rp, const unsigned int *ap, int n
 extern int sub_0001DE7C(unsigned int *dst, const unsigned int *src, int bits);
 extern int sub_0001BD10(unsigned int *dst, const unsigned int *a, const unsigned int *b);
 
-int sub_0001D984(unsigned int *dst, int src_addr, unsigned int *mont, unsigned int *ctx)
+int sub_0001D984(unsigned int *dst_raw, int src_addr, unsigned int *mont_raw, unsigned int *ctx)
 {
-    const unsigned int *src = (const unsigned int *)src_addr;
-    unsigned int *t;
+    struct NcsBn *dst = (struct NcsBn *)dst_raw;
+    const struct NcsBn *src = (const struct NcsBn *)src_addr;
+    struct NcsMont *mont = (struct NcsMont *)mont_raw;
+    struct NcsBn *t;
     int nl;
     int ri_words;
     int total;
@@ -5191,26 +5232,26 @@ int sub_0001D984(unsigned int *dst, int src_addr, unsigned int *mont, unsigned i
     int ok = 0;
 
     ncs_stream_push((struct NcsStream *)ctx);
-    t = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
-    if (t == 0 || sub_0001A5BC(t, src) == 0)
+    t = (struct NcsBn *)sub_0001C74C((struct Stream8 *)ctx);
+    if (t == 0 || sub_0001A5BC((unsigned int *)t, (const unsigned int *)src) == 0)
         goto err;
-    nl = (int)mont[6];
-    ri_words = (int)mont[17] / 32;
+    nl = mont->n.top;
+    ri_words = mont->ri / 32;
     if (nl == 0 || ri_words == 0) {
-        t[1] = 0u;
+        t->top = 0;
         return 1;
     }
     total = nl + 1 + ri_words;
-    if ((total > (int)t[2] && sub_0001A348(t, (unsigned int)total) == 0) ||
-        (total > (int)dst[2] && sub_0001A348(dst, (unsigned int)total) == 0))
+    if ((total > t->dmax && sub_0001A348((unsigned int *)t, (unsigned int)total) == 0) ||
+        (total > dst->dmax && sub_0001A348((unsigned int *)dst, (unsigned int)total) == 0))
         goto err;
-    t[3] = mont[8] ^ src[3];
-    rp = (unsigned int *)t[0];
-    for (i = (int)t[1]; i < total; i++)
+    t->neg = mont->n.neg ^ src->neg;
+    rp = t->d;
+    for (i = t->top; i < total; i++)
         rp[i] = 0u;
-    t[1] = (unsigned int)total;
-    n0 = mont[15];
-    np = (const unsigned int *)mont[5];
+    t->top = total;
+    n0 = mont->n0;
+    np = mont->n.d;
     mp = rp + nl;
     for (i = 0; i < nl; i++) {
         unsigned int c = sub_0001C108(rp, np, nl, rp[0] * n0);
@@ -5226,10 +5267,11 @@ int sub_0001D984(unsigned int *dst, int src_addr, unsigned int *mont, unsigned i
         rp++;
         mp++;
     }
-    while ((int)t[1] > 0 && ((unsigned int *)t[0])[t[1] - 1] == 0u)
-        t[1]--;
-    if (sub_0001DE7C(dst, t, (int)mont[17]) != 0) {
-        if (sub_0001A008(dst, mont + 5) < 0 || sub_0001BD10(dst, dst, mont + 5) != 0)
+    while (t->top > 0 && t->d[t->top - 1] == 0u)
+        t->top--;
+    if (sub_0001DE7C((unsigned int *)dst, (unsigned int *)t, mont->ri) != 0) {
+        if (sub_0001A008((const unsigned int *)dst, (const unsigned int *)&mont->n) < 0 ||
+            sub_0001BD10((unsigned int *)dst, (const unsigned int *)dst, (const unsigned int *)&mont->n) != 0)
             ok = 1;
     }
 err:
@@ -5320,8 +5362,11 @@ out:
 /* 0x0001A938: RSA CRT modular exponentiation using p, q, dmp1, dmq1, iqmp. */
 extern int sub_0001A068(const unsigned int *a, const unsigned int *b);
 
-int sub_0001A938(unsigned int *out, unsigned int *in, unsigned int *rsa)
+int sub_0001A938(unsigned int *out_raw, unsigned int *in_raw, unsigned int *rsa_raw)
 {
+    struct NcsBn *out = (struct NcsBn *)out_raw;
+    struct NcsBn *in = (struct NcsBn *)in_raw;
+    struct NcsRsa *rsa = (struct NcsRsa *)rsa_raw;
     unsigned int r1[5];
     unsigned int m1[5];
     unsigned int prf[5];
@@ -5333,73 +5378,69 @@ int sub_0001A938(unsigned int *out, unsigned int *in, unsigned int *rsa)
     zero_20_bytes(prf);
     ctx = Ncs_BnCtx_New();
     if (ctx == 0)
-        return 0;
-    if ((rsa[12] & 4u) != 0u) {
-        if (rsa[14] == 0u) {
-            unsigned int *mont = Ncs_MontCtx_New();
+        goto out;
+    if ((rsa->flags & 4u) != 0u) {
+        if (rsa->mont_p == 0) {
+            struct NcsMont *mont = (struct NcsMont *)Ncs_MontCtx_New();
 
             if (mont == 0)
                 goto out;
-            if (sub_0001D72C(mont, (unsigned int *)rsa[6], ctx) == 0) {
-                sub_0001D8F0(mont);
+            if (sub_0001D72C((unsigned int *)mont, (unsigned int *)rsa->p, ctx) == 0) {
+                sub_0001D8F0((unsigned int *)mont);
                 goto out;
             }
-            if (rsa[14] == 0u) {
+            if (rsa->mont_p == 0) {
                 if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
                     return 0;
-                if (rsa[14] == 0u) {
-                    rsa[14] = (unsigned int)mont;
+                if (rsa->mont_p == 0) {
+                    rsa->mont_p = mont;
                     mont = 0;
                 }
                 if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
                     return 0;
             }
             if (mont != 0)
-                sub_0001D8F0(mont);
+                sub_0001D8F0((unsigned int *)mont);
         }
-        if (rsa[15] == 0u) {
-            unsigned int *mont = Ncs_MontCtx_New();
+        if (rsa->mont_q == 0) {
+            struct NcsMont *mont = (struct NcsMont *)Ncs_MontCtx_New();
 
             if (mont == 0)
                 goto out;
-            if (sub_0001D72C(mont, (unsigned int *)rsa[7], ctx) == 0) {
-                sub_0001D8F0(mont);
+            if (sub_0001D72C((unsigned int *)mont, (unsigned int *)rsa->q, ctx) == 0) {
+                sub_0001D8F0((unsigned int *)mont);
                 goto out;
             }
-            if (rsa[15] == 0u) {
+            if (rsa->mont_q == 0) {
                 if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
                     return 0;
-                if (rsa[15] == 0u) {
-                    rsa[15] = (unsigned int)mont;
+                if (rsa->mont_q == 0) {
+                    rsa->mont_q = mont;
                     mont = 0;
                 }
                 if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
                     return 0;
             }
             if (mont != 0)
-                sub_0001D8F0(mont);
+                sub_0001D8F0((unsigned int *)mont);
         }
     }
-    if (sub_0001C888(0, r1, in, (unsigned int *)rsa[7], ctx) != 0 &&
-        ((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
-            m1, r1, rsa[9], rsa[7], ctx, rsa[15]) != 0 &&
-        sub_0001C888(0, r1, in, (unsigned int *)rsa[6], ctx) != 0 &&
-        ((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
-            out, r1, rsa[8], rsa[6], ctx, rsa[14]) != 0 &&
-        sub_0001BF58(out, out, m1) != 0 &&
-        (out[3] == 0u || sub_0001C050(out, out, (const unsigned int *)rsa[6]) != 0) &&
-        sub_0001DD48(r1, out, (const unsigned int *)rsa[10], (struct Stream8 *)ctx) != 0 &&
-        sub_0001C888(0, out, r1, (unsigned int *)rsa[6], ctx) != 0 &&
-        (out[3] == 0u || sub_0001C050(out, out, (const unsigned int *)rsa[6]) != 0) &&
-        sub_0001DD48(r1, out, (const unsigned int *)rsa[7], (struct Stream8 *)ctx) != 0 &&
-        sub_0001C050(out, r1, m1) != 0) {
-        if (rsa[4] == 0u || rsa[3] == 0u) {
+    if (sub_0001C888(0, r1, (unsigned int *)in, (unsigned int *)rsa->q, ctx) != 0 &&
+        rsa->meth->bn_mod_exp((struct NcsBn *)m1, (struct NcsBn *)r1, rsa->dmq1, rsa->q, ctx, rsa->mont_q) != 0 &&
+        sub_0001C888(0, r1, (unsigned int *)in, (unsigned int *)rsa->p, ctx) != 0 &&
+        rsa->meth->bn_mod_exp(out, (struct NcsBn *)r1, rsa->dmp1, rsa->p, ctx, rsa->mont_p) != 0 &&
+        sub_0001BF58((unsigned int *)out, (unsigned int *)out, m1) != 0 &&
+        (out->neg == 0 || sub_0001C050((unsigned int *)out, (const unsigned int *)out, (const unsigned int *)rsa->p) != 0) &&
+        sub_0001DD48(r1, (const unsigned int *)out, (const unsigned int *)rsa->iqmp, (struct Stream8 *)ctx) != 0 &&
+        sub_0001C888(0, (unsigned int *)out, r1, (unsigned int *)rsa->p, ctx) != 0 &&
+        (out->neg == 0 || sub_0001C050((unsigned int *)out, (const unsigned int *)out, (const unsigned int *)rsa->p) != 0) &&
+        sub_0001DD48(r1, (const unsigned int *)out, (const unsigned int *)rsa->q, (struct Stream8 *)ctx) != 0 &&
+        sub_0001C050((unsigned int *)out, r1, m1) != 0) {
+        if (rsa->e == 0 || rsa->n == 0) {
             ok = 1;
-        } else if (((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
-                       prf, out, rsa[4], rsa[3], ctx, 0u) != 0) {
-            if (sub_0001A068(in, prf) == 0 ||
-                ((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
-                    out, in, rsa[5], rsa[3], ctx, 0u) != 0)
+        } else if (rsa->meth->bn_mod_exp((struct NcsBn *)prf, out, rsa->e, rsa->n, ctx, 0) != 0) {
+            if (sub_0001A068((const unsigned int *)in, prf) == 0 ||
+                rsa->meth->bn_mod_exp(out, in, rsa->d, rsa->n, ctx, 0) != 0)
                 ok = 1;
         }
     }
@@ -5418,24 +5459,27 @@ extern int nu_stub_zero_183ec(void);
 extern int nu_stub_zero_183f4(void);
 extern int asn1_get_bit_1a128(const unsigned int *bn, int bit);
 
-int sub_0001D1DC(unsigned int *r, unsigned int a, const unsigned int *p, const unsigned int *m, unsigned int *ctx)
+int sub_0001D1DC(unsigned int *r_raw, unsigned int a, const unsigned int *p, const unsigned int *m_raw, unsigned int *ctx)
 {
+    struct NcsBn *r = (struct NcsBn *)r_raw;
+    const struct NcsBn *m = (const struct NcsBn *)m_raw;
+    struct NcsBn *val = (struct NcsBn *)g_ncs_fe48;
     int bits = (int)bn_bitlen_19f3c((unsigned int **)p);
-    unsigned int *t;
+    struct NcsBn *t;
     int res = 0;
     int w;
     int ts = 0;
 
     if (bits == 0)
-        return sub_0001A560(r, 1u);
+        return sub_0001A560((unsigned int *)r, 1u);
     ncs_stream_push((struct NcsStream *)ctx);
-    t = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    t = (struct NcsBn *)sub_0001C74C((struct Stream8 *)ctx);
     if (t == 0)
         goto err_unlock;
-    if (m[3] != 0u) {
-        if (sub_0001A5BC(t, m) == 0)
+    if (m->neg != 0) {
+        if (sub_0001A5BC((unsigned int *)t, (const unsigned int *)m) == 0)
             goto err_unlock;
-        t[3] = 0u;
+        t->neg = 0;
     }
     if (nu_stub_zero_183ec() <= 0)
         goto err_unlock;
@@ -5443,13 +5487,13 @@ int sub_0001D1DC(unsigned int *r, unsigned int a, const unsigned int *p, const u
         g_ncs_fe44 = 2u;
         goto err_unlock;
     }
-    zero_20_bytes(&g_ncs_fe48[0]);
-    if (sub_0001D5EC(&g_ncs_fe48[0], (const unsigned int *)a, m, ctx) == 0) {
+    zero_20_bytes(&val[0]);
+    if (sub_0001D5EC((unsigned int *)&val[0], (unsigned int *)a, (unsigned int *)m, ctx) == 0) {
         ts = 1;
         goto err_release;
     }
-    if (g_ncs_fe48[1] == 0u || (g_ncs_fe48[1] == 1u && ((unsigned int *)g_ncs_fe48[0])[0] == 0u)) {
-        res = sub_0001A560(r, 0u);
+    if (val[0].top == 0 || (val[0].top == 1 && val[0].d[0] == 0u)) {
+        res = sub_0001A560((unsigned int *)r, 0u);
         ts = 1;
         goto err_release;
     }
@@ -5468,13 +5512,13 @@ int sub_0001D1DC(unsigned int *r, unsigned int a, const unsigned int *p, const u
         if (nu_stub_zero_183f4() == 0)
             goto err_release;
         while (ts < (1 << (w - 1))) {
-            zero_20_bytes(&g_ncs_fe48[ts * 5]);
+            zero_20_bytes(&val[ts]);
             if (nu_stub_zero_183f4() == 0)
                 goto err_release;
             ts++;
         }
     }
-    if (sub_0001A560(r, 1u) != 0) {
+    if (sub_0001A560((unsigned int *)r, 1u) != 0) {
         int i = bits - 1;
         int start = 1;
 
@@ -5524,7 +5568,7 @@ err_release:
         int k;
 
         for (k = 0; k < ts; k++)
-            sub_0001A67C(&g_ncs_fe48[k * 5]);
+            sub_0001A67C((unsigned int *)&val[k]);
     }
     if (Sem_Release(&g_ncs_sem3_fdc8) != 0)
         g_ncs_fe44 = 2u;
@@ -5592,12 +5636,15 @@ err:
 extern unsigned int sub_0001C2A4(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
 extern unsigned int sub_0001C618(unsigned int h, unsigned int l, unsigned int d);
 
-int sub_0001C888(void *dv_v, unsigned int *rem, unsigned int *num, unsigned int *div, unsigned int *ctx)
+int sub_0001C888(void *dv_v, unsigned int *rem_raw, unsigned int *num_raw, unsigned int *div_raw, unsigned int *ctx)
 {
-    unsigned int *dv = (unsigned int *)dv_v;
-    unsigned int *tmp;
-    unsigned int *snum;
-    unsigned int *sdiv;
+    struct NcsBn *dv = (struct NcsBn *)dv_v;
+    struct NcsBn *rem = (struct NcsBn *)rem_raw;
+    struct NcsBn *num = (struct NcsBn *)num_raw;
+    struct NcsBn *div = (struct NcsBn *)div_raw;
+    struct NcsBn *tmp;
+    struct NcsBn *snum;
+    struct NcsBn *sdiv;
     int norm_shift;
     int num_n;
     int div_n;
@@ -5609,60 +5656,60 @@ int sub_0001C888(void *dv_v, unsigned int *rem, unsigned int *num, unsigned int 
     unsigned int d1_hi;
     unsigned int *np;
     unsigned int *dp;
-    unsigned int wnum[5];
+    struct NcsBn wnum;
 
-    if (div[1] == 0u || (div[1] == 1u && ((unsigned int *)div[0])[0] == 0u))
+    if (div->top == 0 || (div->top == 1 && div->d[0] == 0u))
         return 0;
-    if (sub_0001A008(num, div) < 0) {
-        if (rem != 0 && sub_0001A5BC(rem, num) == 0)
+    if (sub_0001A008((const unsigned int *)num, (const unsigned int *)div) < 0) {
+        if (rem != 0 && sub_0001A5BC((unsigned int *)rem, (const unsigned int *)num) == 0)
             return 0;
-        if (dv != 0 && sub_0001A560(dv, 0u) == 0)
+        if (dv != 0 && sub_0001A560((unsigned int *)dv, 0u) == 0)
             return 0;
         return 1;
     }
     ncs_stream_push((struct NcsStream *)ctx);
-    tmp = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
-    snum = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
-    sdiv = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    tmp = (struct NcsBn *)sub_0001C74C((struct Stream8 *)ctx);
+    snum = (struct NcsBn *)sub_0001C74C((struct Stream8 *)ctx);
+    sdiv = (struct NcsBn *)sub_0001C74C((struct Stream8 *)ctx);
     if (dv == 0)
-        dv = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+        dv = (struct NcsBn *)sub_0001C74C((struct Stream8 *)ctx);
     if (tmp == 0 || snum == 0 || sdiv == 0 || dv == 0)
         goto out;
-    tmp[3] = 0u;
+    tmp->neg = 0;
     norm_shift = 32 - ((int)bn_bitlen_19f3c((unsigned int **)div) % 32);
-    if (sub_0001DFE0(sdiv, div, norm_shift) == 0)
+    if (sub_0001DFE0((unsigned int *)sdiv, (unsigned int *)div, norm_shift) == 0)
         goto out;
-    sdiv[3] = 0u;
-    if (sub_0001DFE0(snum, num, norm_shift + 32) == 0)
+    sdiv->neg = 0;
+    if (sub_0001DFE0((unsigned int *)snum, (unsigned int *)num, norm_shift + 32) == 0)
         goto out;
-    snum[3] = 0u;
-    div_n = (int)sdiv[1];
-    num_n = (int)snum[1];
+    snum->neg = 0;
+    div_n = sdiv->top;
+    num_n = snum->top;
     loop = num_n - div_n;
-    wnum[3] = 0u;
-    wnum[2] = 0u;
-    wnum[0] = (unsigned int)(((unsigned int *)snum[0]) + loop);
-    wnum[1] = (unsigned int)div_n;
-    wnum[4] = 0u;
-    dp = (unsigned int *)sdiv[0];
+    wnum.neg = 0;
+    wnum.dmax = 0;
+    wnum.d = snum->d + loop;
+    wnum.top = div_n;
+    wnum.flags = 0;
+    dp = sdiv->d;
     d0 = dp[div_n - 1];
     d1 = (div_n == 1) ? 0u : dp[div_n - 2];
-    dv[3] = num[3] ^ div[3];
-    if (loop >= (int)dv[2] && sub_0001A348(dv, (unsigned int)(loop + 1)) == 0)
+    dv->neg = num->neg ^ div->neg;
+    if (loop >= dv->dmax && sub_0001A348((unsigned int *)dv, (unsigned int)(loop + 1)) == 0)
         goto out;
-    dv[1] = (unsigned int)loop;
-    if (div_n >= (int)tmp[2] && sub_0001A348(tmp, (unsigned int)(div_n + 1)) == 0)
+    dv->top = loop;
+    if (div_n >= tmp->dmax && sub_0001A348((unsigned int *)tmp, (unsigned int)(div_n + 1)) == 0)
         goto out;
-    if (sub_0001A008(wnum, sdiv) >= 0) {
-        if (sub_0001BD10(wnum, wnum, sdiv) == 0)
+    if (sub_0001A008((const unsigned int *)&wnum, (const unsigned int *)sdiv) >= 0) {
+        if (sub_0001BD10((unsigned int *)&wnum, (const unsigned int *)&wnum, (const unsigned int *)sdiv) == 0)
             goto out;
-        ((unsigned int *)dv[0])[loop - 1] = 1u;
+        dv->d[loop - 1] = 1u;
     } else {
-        dv[1]--;
+        dv->top--;
     }
-    if ((int)dv[1] == 0)
-        dv[3] = 0u;
-    np = ((unsigned int *)snum[0]) + num_n - 1;
+    if (dv->top == 0)
+        dv->neg = 0;
+    np = snum->d + num_n - 1;
     d1_hi = d1 >> 16;
     for (i = 0; i < loop - 1; i++) {
         unsigned int q;
@@ -5711,33 +5758,33 @@ int sub_0001C888(void *dv_v, unsigned int *rem, unsigned int *num, unsigned int 
                 prod_lo -= d1;
             }
         }
-        carry = sub_0001C2A4((unsigned int *)tmp[0], dp, div_n, q);
-        ((unsigned int *)tmp[0])[div_n] = carry;
-        wnum[0] -= 4u;
-        wnum[1]++;
+        carry = sub_0001C2A4(tmp->d, dp, div_n, q);
+        tmp->d[div_n] = carry;
+        wnum.d--;
+        wnum.top++;
         j = div_n + 1;
-        while (j > 0 && ((unsigned int *)tmp[0])[j - 1] == 0u)
+        while (j > 0 && tmp->d[j - 1] == 0u)
             j--;
-        tmp[1] = (unsigned int)j;
-        if (sub_0001BF58(wnum, wnum, tmp) == 0)
+        tmp->top = j;
+        if (sub_0001BF58((unsigned int *)&wnum, (unsigned int *)&wnum, (unsigned int *)tmp) == 0)
             goto out;
-        if (wnum[3] != 0u) {
-            if (sub_0001C050(wnum, wnum, sdiv) == 0)
+        if (wnum.neg != 0) {
+            if (sub_0001C050((unsigned int *)&wnum, (const unsigned int *)&wnum, (const unsigned int *)sdiv) == 0)
                 goto out;
             q--;
         }
-        ((unsigned int *)dv[0])[loop - 2 - i] = q;
+        dv->d[loop - 2 - i] = q;
         np--;
     }
     if (rem != 0) {
-        unsigned int neg = num[3];
+        int neg = num->neg;
 
-        if (sub_0001DE7C(rem, snum, norm_shift + 32) == 0) {
+        if (sub_0001DE7C((unsigned int *)rem, (unsigned int *)snum, norm_shift + 32) == 0) {
             sub_0001C798((struct Stream8 *)ctx);
             return 0;
         }
-        if (!(rem[1] == 0u || (rem[1] == 1u && ((unsigned int *)rem[0])[0] == 0u)))
-            rem[3] = neg;
+        if (!(rem->top == 0 || (rem->top == 1 && rem->d[0] == 0u)))
+            rem->neg = neg;
     }
     ok = 1;
 out:
@@ -5746,53 +5793,58 @@ out:
 }
 
 /* 0x0001CD88: Montgomery sliding-window modular exponentiation (NCS bigint). */
-int sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int *p, unsigned int *m, unsigned int *ctx, unsigned int *mont_in)
+int sub_0001CD88(unsigned int *r_raw, unsigned int *a_raw, const unsigned int *p, unsigned int *m_raw, unsigned int *ctx, unsigned int *mont_in_raw)
 {
+    struct NcsBn *r = (struct NcsBn *)r_raw;
+    struct NcsBn *a = (struct NcsBn *)a_raw;
+    struct NcsBn *m = (struct NcsBn *)m_raw;
+    struct NcsMont *mont_in = (struct NcsMont *)mont_in_raw;
+    struct NcsBn *val = (struct NcsBn *)g_ncs_fe48;
     int bits;
-    unsigned int *aa;
-    unsigned int *rr;
-    unsigned int *mont = 0;
+    struct NcsBn *aa;
+    struct NcsBn *rr;
+    struct NcsMont *mont = 0;
     int res = 0;
     int w;
     int ts = 0;
 
-    if ((((unsigned int *)m[0])[0] & 1u) == 0u)
+    if ((m->d[0] & 1u) == 0u)
         return 0;
     bits = (int)bn_bitlen_19f3c((unsigned int **)p);
     if (bits == 0)
-        return sub_0001A560(r, 1u);
+        return sub_0001A560((unsigned int *)r, 1u);
     ncs_stream_push((struct NcsStream *)ctx);
-    aa = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
-    rr = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    aa = (struct NcsBn *)sub_0001C74C((struct Stream8 *)ctx);
+    rr = (struct NcsBn *)sub_0001C74C((struct Stream8 *)ctx);
     if (aa == 0 || rr == 0)
         goto err_done;
     if (mont_in != 0) {
         mont = mont_in;
     } else {
-        mont = Ncs_MontCtx_New();
-        if (mont == 0 || sub_0001D72C(mont, m, ctx) == 0)
+        mont = (struct NcsMont *)Ncs_MontCtx_New();
+        if (mont == 0 || sub_0001D72C((unsigned int *)mont, (unsigned int *)m, ctx) == 0)
             goto err_done;
     }
     if (Sem_Obtain(&g_ncs_sem3_fdc8, -1) != 0) {
         g_ncs_fe44 = 2u;
         goto err_done;
     }
-    zero_20_bytes(&g_ncs_fe48[0]);
-    if (a[3] != 0u || sub_0001A008(a, m) >= 0) {
-        if (sub_0001D5EC(&g_ncs_fe48[0], a, m, ctx) == 0) {
+    zero_20_bytes(&val[0]);
+    if (a->neg != 0 || sub_0001A008((const unsigned int *)a, (const unsigned int *)m) >= 0) {
+        if (sub_0001D5EC((unsigned int *)&val[0], (unsigned int *)a, (unsigned int *)m, ctx) == 0) {
             ts = 1;
             goto err_done;
         }
-        aa = &g_ncs_fe48[0];
+        aa = &val[0];
     } else {
         aa = a;
     }
-    if (aa[1] == 0u || (aa[1] == 1u && ((unsigned int *)aa[0])[0] == 0u)) {
-        res = sub_0001A560(r, 0u);
+    if (aa->top == 0 || (aa->top == 1 && aa->d[0] == 0u)) {
+        res = sub_0001A560((unsigned int *)r, 0u);
         ts = 1;
         goto err_done;
     }
-    if (sub_0001DBE0(&g_ncs_fe48[0], aa, mont, mont, ctx) == 0) {
+    if (sub_0001DBE0((unsigned int *)&val[0], (int)aa, (int)&mont->rr, (unsigned int *)mont, ctx) == 0) {
         ts = 1;
         goto err_done;
     }
@@ -5808,16 +5860,16 @@ int sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int *p, unsign
         w = 1;
     ts = 1;
     if (w > 1) {
-        if (sub_0001DBE0(aa, &g_ncs_fe48[0], &g_ncs_fe48[0], mont, ctx) == 0)
+        if (sub_0001DBE0((unsigned int *)aa, (int)&val[0], (int)&val[0], (unsigned int *)mont, ctx) == 0)
             goto err_done;
         while (ts < (1 << (w - 1))) {
-            zero_20_bytes(&g_ncs_fe48[ts * 5]);
-            if (sub_0001DBE0(&g_ncs_fe48[ts * 5], &g_ncs_fe48[(ts - 1) * 5], aa, mont, ctx) == 0)
+            zero_20_bytes(&val[ts]);
+            if (sub_0001DBE0((unsigned int *)&val[ts], (int)&val[ts - 1], (int)aa, (unsigned int *)mont, ctx) == 0)
                 goto err_done;
             ts++;
         }
     }
-    if (sub_0001DBE0(rr, get_var_89f4_addr(), mont, mont, ctx) != 0) {
+    if (sub_0001DBE0((unsigned int *)rr, (int)get_var_89f4_addr(), (int)&mont->rr, (unsigned int *)mont, ctx) != 0) {
         int i = bits - 1;
         int start = 1;
 
@@ -5827,7 +5879,7 @@ int sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int *p, unsign
             int wend;
 
             while (asn1_get_bit_1a128(p, i) == 0) {
-                if (!start && sub_0001DBE0(rr, rr, rr, mont, ctx) == 0)
+                if (!start && sub_0001DBE0((unsigned int *)rr, (int)rr, (int)rr, (unsigned int *)mont, ctx) == 0)
                     goto err_done;
                 if (i == 0)
                     goto finish;
@@ -5845,11 +5897,11 @@ int sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int *p, unsign
                 int k;
 
                 for (k = 0; k <= wend; k++) {
-                    if (sub_0001DBE0(rr, rr, rr, mont, ctx) == 0)
+                    if (sub_0001DBE0((unsigned int *)rr, (int)rr, (int)rr, (unsigned int *)mont, ctx) == 0)
                         goto err_done;
                 }
             }
-            if (sub_0001DBE0(rr, rr, &g_ncs_fe48[(wval >> 1) * 5], mont, ctx) == 0)
+            if (sub_0001DBE0((unsigned int *)rr, (int)rr, (int)&val[wval >> 1], (unsigned int *)mont, ctx) == 0)
                 goto err_done;
             i -= (wend + 1);
             if (i < 0)
@@ -5857,18 +5909,18 @@ int sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int *p, unsign
             start = 0;
         }
     finish:
-        if (sub_0001D984(r, (int)rr, mont, ctx) != 0)
+        if (sub_0001D984((unsigned int *)r, (int)rr, (unsigned int *)mont, ctx) != 0)
             res = 1;
     }
 err_done:
     if (mont != 0 && mont_in == 0)
-        sub_0001D8F0(mont);
+        sub_0001D8F0((unsigned int *)mont);
     sub_0001C798((struct Stream8 *)ctx);
     {
         int k;
 
         for (k = 0; k < ts; k++)
-            sub_0001A67C(&g_ncs_fe48[k * 5]);
+            sub_0001A67C((unsigned int *)&val[k]);
     }
     if (Sem_Release(&g_ncs_sem3_fdc8) != 0)
         g_ncs_fe44 = 2u;
