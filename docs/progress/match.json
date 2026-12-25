@@ -345,8 +345,8 @@
   },
   "00003B24": {
    "name": "sub_00003B24",
-   "status": "differs",
-   "score": 0.806
+   "status": "match",
+   "score": 1.0
   },
   "00003BC0": {
    "name": "sub_00003BC0",
@@ -571,7 +571,7 @@
   "000055A4": {
    "name": "sub_000055A4",
    "status": "differs",
-   "score": 0.827
+   "score": 0.901
   },
   "00005634": {
    "name": "nand_print_bad_blocks",
@@ -651,7 +651,7 @@
   "00005B3C": {
    "name": "sub_00005B3C",
    "status": "differs",
-   "score": 0.774
+   "score": 0.984
   },
   "00005C58": {
    "name": "drv_get_handle_24",
@@ -1755,8 +1755,8 @@
   },
   "0000D438": {
    "name": "sub_0000D438",
-   "status": "differs",
-   "score": 0.731
+   "status": "match",
+   "score": 1.0
   },
   "0000D4A8": {
    "name": "boot_set_delay_d4a8",
@@ -1780,8 +1780,8 @@
   },
   "0000D5DC": {
    "name": "boot_enter_recovery",
-   "status": "differs",
-   "score": 0.774
+   "status": "match",
+   "score": 1.0
   },
   "0000D624": {
    "name": "sub_0000D624",
@@ -3360,8 +3360,8 @@
   },
   "000175D4": {
    "name": "sub_000175D4",
-   "status": "differs",
-   "score": 0.708
+   "status": "match",
+   "score": 1.0
   },
   "000176D8": {
    "name": "sub_000176D8",

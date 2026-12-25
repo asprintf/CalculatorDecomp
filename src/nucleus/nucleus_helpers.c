@@ -1459,8 +1459,8 @@ void sub_000175D4(void)
     g_nu_fd64 = 0u;
     g_nu_fd54 = 0u;
     g_nu_fcd8 = 1u;
-    g_nu_fcf0[3] = 0u;
     g_nu_fce4 = 0u;
+    g_nu_fcf0[3] = 0u;
     if (sub_0000B518(g_nu_fcf0, "SYSTEM H", (unsigned int)sub_00017570, g_nu_fd5c, g_nu_fd60, g_nu_fd6c) != 0)
         sub_00009814(1);
 }

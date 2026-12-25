@@ -766,12 +766,15 @@ void sub_00003B24(int mode)
         return;
     for (i = 0; i < count; i++) {
         unsigned int *pair = (unsigned int *)g_sdram_init_a618[0];
-        volatile unsigned int *reg = (volatile unsigned int *)pair[0];
-        unsigned int val = pair[1];
-        g_sdram_init_a618[0] = (unsigned int)(pair + 2);
-        *reg = val;
+        volatile unsigned int *reg = (volatile unsigned int *)*pair;
+        g_sdram_init_a618[0] += 4u;
+        {
+            unsigned int val = *(unsigned int *)g_sdram_init_a618[0];
+            g_sdram_init_a618[0] += 4u;
+            *reg = val;
+        }
     }
-    *(volatile unsigned int *)0x90120004u = mode ? 1u : 0x01000000u;
+    *(volatile unsigned int *)0x90120004u = (mode == 0) ? 0x01000000u : 1u;
     sub_0000960C((volatile unsigned int *)sdram_get_reg4_bit8, 0u, 0x147u);
 }
 
@@ -922,20 +925,21 @@ int sub_000055A4(unsigned int unused, unsigned int addr, unsigned int arg2)
 {
     unsigned int psz = (unsigned short)nand_geom_page_size();
     unsigned int blk = nand_geom_align_down_block(addr);
-    unsigned char i;
+    int i;
 
     (void)unused;
-    for (i = 0; i < 3u; i++) {
+    for (i = 0; i < 3; i++) {
         unsigned char b;
-        unsigned int paddr = blk;
+        unsigned int paddr;
         switch (i) {
         case 0:
+            paddr = blk;
             break;
         case 1:
             paddr = blk + psz;
             break;
         default:
-            paddr = (blk - psz) + nand_geom_block_size();
+            paddr = blk + nand_geom_block_size() - psz;
             break;
         }
         if (nand_call_4a6c_page_off(paddr, &b, 0u, 1u, arg2) != 0 || b != 0xFFu)
@@ -1987,40 +1991,40 @@ unsigned int nand_print_bad_blocks(unsigned int arg)
 /* 0x00005B3C: NAND stats/map ioctl dispatcher. */
 void sub_00005B3C(void *unused, unsigned int *req)
 {
-    unsigned int cmd = req[0];
+    int cmd = (int)req[0];
 
     (void)unused;
     req[2] = 0u;
     switch (cmd) {
-    case 100u:
-    case 101u:
-    case 7u:
-        return;
-    case 1u:
-    case 0x3ECu:
-        sub_00005A54();
-        return;
-    case 0x3E9u:
+    case 100:
+    case 101:
+    case 7:
+        break;
+    case 0x3E9:
         req[3] = nand_stats_get(((const unsigned char *)req)[12]);
-        return;
-    case 0x3EAu:
+        break;
+    case 0x3EA:
         req[3] = nand_map_get(((const unsigned char *)req)[12]);
-        return;
-    case 0x3EBu:
+        break;
+    case 0x3EB:
         req[3] = nand_map_scaled(((const unsigned char *)req)[12]);
-        return;
-    case 0x3EDu:
+        break;
+    case 0x3EC:
+    case 1:
+        sub_00005A54();
+        break;
+    case 0x3ED:
         nand_map_set(((const unsigned char *)req)[12], req[7]);
-        return;
-    case 0x3EEu:
+        break;
+    case 0x3EE:
         nand_stats_update_13();
-        return;
-    case 0x3EFu:
+        break;
+    case 0x3EF:
         nand_stats_latch();
-        return;
+        break;
     default:
         req[2] = (unsigned int)-6;
-        return;
+        break;
     }
 }
 

@@ -733,14 +733,14 @@ void sub_00003768(unsigned int *ctx)
 /* 0x0000D5DC: print recovery banner, wait 60x100ms, enter recovery mode. */
 void boot_enter_recovery(void)
 {
-    int i = 60;
+    unsigned int i = 60u;
 
     sub_00008708("Entering Recovery Mode.\r\n");
     wdog_disable();
-    do {
+    while (i-- != 0u) {
         sub_00008708("Waiting to connect...\r\n");
         nu_sleep_task(100u);
-    } while (--i != 0);
+    }
     sub_0001317C(2u);
     thunk_d438();
 }
@@ -1375,10 +1375,10 @@ extern int sub_0000F2C4(int a, int b);
 
 int sub_0000D438(void)
 {
-    unsigned short i;
+    unsigned short i = 10u;
 
     wdog_disable();
-    for (i = 10u; (unsigned short)(i - 1u) != 0xFFFFu; i--)
+    while (i-- != 0u)
         nu_sleep_task(100u);
     boot_set_ship_mode(1);
     while (pmu_flag_7180_is_zero() == 0)
