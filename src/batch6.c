@@ -173,12 +173,12 @@ int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c, unsigned
         unsigned short b;
         unsigned int c;
     } pkt;
-    pkt.a = a;
-    pkt.b = b;
-    pkt.c = c;
     req.cmd = cmd;
     req.flags = 0;
     req.arg1 = (unsigned int)&pkt;
+    pkt.a = a;
+    pkt.b = b;
+    pkt.c = c;
     drv_ioctl_25(&req);
     return req.arg0;
 }
@@ -231,7 +231,7 @@ void delay_ms(unsigned int ms)
 /* 0x00012DDC: remap CX II MMU region from model-specific SRAM+0x38. */
 void mmu_remap_12ddc(unsigned int val)
 {
-    unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    unsigned int *base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
     unsigned int addr = *(unsigned int *)((unsigned char *)base + 0x38);
     if (is_model_cx2())
         sub_00011344((addr >> 20) << 20, val);

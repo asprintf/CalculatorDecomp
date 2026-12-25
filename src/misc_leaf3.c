@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing -fno-peephole2 */
 /* Small thunks, lookup stubs, and empty hooks across the BootROM. */
 
 #include "drv.h"
@@ -69,7 +69,7 @@ extern unsigned int g_nand_map[];
 extern unsigned int g_nand_stats[];
 extern unsigned int nand_stats_get(int idx);
 extern void sub_00005994(int a, int b);
-extern void sub_000059F4(int b);
+extern void nand_stats_accum_59f4(int b);
 extern void get_var_cc5c_addr(void);
 extern void sub_000098B4_2(void);
 extern void sub_000099FC_2(void);
@@ -133,7 +133,7 @@ void nand_stats_flush(int a, int b)
 {
     nand_stats_add_scaled(a, b);
     sub_00005994(a, b);
-    sub_000059F4(b);
+    nand_stats_accum_59f4(b);
 }
 
 /* 0x00005E24 */
@@ -285,7 +285,7 @@ void nop_f854(void) {}
 void record_elapsed_f858(void)
 {
     unsigned int t = nu_elapsed_ticks();
-    unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    unsigned int *base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
     *(volatile unsigned int *)((unsigned char *)base + 0x64) = t;
 }
 

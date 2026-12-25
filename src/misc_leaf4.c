@@ -340,7 +340,7 @@ void set_flag_8360(unsigned int val)
     if (val > 1u)
         return;
     g_flag_a402a72c = (unsigned char)val;
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
     *(unsigned int *)((unsigned char *)base + 0x68) = val;
 }
 
@@ -1392,7 +1392,7 @@ void sub_0000F048(unsigned char *s, unsigned char byte)
 /* 0x0000F2C4: record boot mode, check battery/off condition, disable IRQs, call drv15. */
 unsigned int sub_0000F2C4(unsigned short mode, int check_batt)
 {
-    unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
+    unsigned int base = !is_model_101() ? 0xA403F600u : 0xA4012EB0u;
 
     *(volatile unsigned short *)(base + 52u) = mode;
     thunk_13138_a();
@@ -2187,7 +2187,7 @@ void sub_00011888(unsigned int ch, unsigned int val)
 /* 0x00012E24: CX II remap saved section VA to cacheable/bufferable L1 entry. */
 void sub_00012E24(void)
 {
-    unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
+    unsigned int base = !is_model_101() ? 0xA403F600u : 0xA4012EB0u;
     unsigned int va = *(const unsigned int *)(base + 56u);
 
     if (!is_model_cx2())
@@ -2835,7 +2835,7 @@ void *sub_0000FA40(void *dst, unsigned int len)
     if (len <= 1u) {
         ret = 0;
     } else {
-        int n = (int)(signed char)((unsigned int (*)(unsigned char *, unsigned int))0x0000F99Cu)(tmp, 53u);
+        int n = (int)(signed char)sub_0000F99C((char *)tmp, 53u);
         memset(dst, 0, len);
         memcpy_thunk(dst, tmp + (1 - (int)len + n), len - 1u);
     }
@@ -2845,24 +2845,25 @@ void *sub_0000FA40(void *dst, unsigned int len)
 }
 
 /* 0x00013AF8: wrapper forwarding buffer + length to 0x000144D4. */
+extern int sub_000144D4(unsigned char *dst, unsigned int len, unsigned int *p0, unsigned int max, unsigned int *p1);
+
 int sub_00013AF8(unsigned char *dst, unsigned int len, unsigned int arg2, unsigned int arg3)
 {
     unsigned char tmp;
-    int (*fn)(unsigned char *, unsigned int, unsigned int *, unsigned int, unsigned int *) =
-        (int (*)(unsigned char *, unsigned int, unsigned int *, unsigned int, unsigned int *))0x000144D4u;
 
     if (len == 0u)
-        return fn(&tmp, arg2, &arg3, 1u, &arg3);
+        return sub_000144D4(&tmp, arg2, &arg3, 1u, &arg3);
     if (!dst)
         return -1;
-    return fn(dst, arg2, &arg3, len, &arg3);
+    return sub_000144D4(dst, arg2, &arg3, len, &arg3);
 }
 
 /* 0x000196C8: look up NCS entry via 0x0001A444 and mark flag if type == 0x102. */
+unsigned int *sub_0001A444(const unsigned char *s, int len, unsigned int *ret);
+
 unsigned int *sub_000196C8(unsigned int *ctx, unsigned int key)
 {
-    unsigned int *entry = ((unsigned int *(*)(unsigned int, unsigned int, unsigned int))0x0001A444u)(
-        ctx[2], ctx[0], key);
+    unsigned int *entry = sub_0001A444((const unsigned char *)ctx[2], (int)ctx[0], (unsigned int *)key);
 
     if (!entry) {
         ncs_set_5th_arg(13u, 112u, 107u, (int)"src/ncs_a_int.c", 0x202u);
@@ -2895,12 +2896,12 @@ void sub_0001A208(unsigned int *bn)
     if (!bn)
         return;
     if (bn[0] != 0u && !(bn[4] & 2u)) {
-        if (((int (*)(unsigned int))0x00009E48u)(bn[0]) != 0)
+        if (sub_00009E48((void *)bn[0]) != 0)
             g_ncs_fe44 = 2u;
     }
     bn[4] |= 0x8000u;
     if (bn[4] & 1u) {
-        if (((int (*)(void *))0x00009E48u)(bn) != 0)
+        if (sub_00009E48(bn) != 0)
             g_ncs_fe44 = 2u;
     }
 }
@@ -2910,7 +2911,7 @@ unsigned int *sub_0001A274(void)
 {
     unsigned int *p = 0;
 
-    if (((int (*)(unsigned int, unsigned int **, unsigned int))0x0000A360u)(g_ncs_fe40, &p, 20u) == 0) {
+    if (sub_0000A360(g_ncs_fe40, &p, 20u, 0u) == 0) {
         p[4] = 1u;
         p[1] = 0u;
         p[3] = 0u;
@@ -2929,7 +2930,7 @@ void *sub_0001A2D4(unsigned int *bn, int words)
     if (words >= 0x1000000 || (bn[4] & 2u))
         return 0;
     bytes = (unsigned int)(words + 1) << 2;
-    if (((int (*)(unsigned int, void **, unsigned int))0x0000A360u)(g_ncs_fe40, &p, bytes) != 0)
+    if (sub_0000A360(g_ncs_fe40, &p, bytes, 0u) != 0)
         return 0;
     memset(p, 0, bytes);
     memcpy_thunk(p, (const void *)bn[0], bn[1] << 2);
@@ -2974,14 +2975,14 @@ void sub_0001A67C(unsigned int *bn)
     if (bn[0] != 0u) {
         memset((void *)bn[0], 0, bn[2] << 2);
         if (!(bn[4] & 2u)) {
-            if (((int (*)(unsigned int))0x00009E48u)(bn[0]) != 0)
+            if (sub_00009E48((void *)bn[0]) != 0)
                 g_ncs_fe44 = 2u;
         }
     }
     dyn = bn[4] & 1u;
     memset(bn, 0, 20u);
     if (dyn) {
-        if (((int (*)(void *))0x00009E48u)(bn) != 0)
+        if (sub_00009E48(bn) != 0)
             g_ncs_fe44 = 2u;
     }
 }
@@ -3104,14 +3105,16 @@ int sub_00010CBC(unsigned int data, unsigned int len, unsigned int *out)
     out[10] = data;
     out[11] = len;
     sub_00010498(data, len, (unsigned char *)out);
-    if (sub_0001033C(data, len, out) != 0
-        && asn1_decode_80a0(data, len, out) != 0
-        && sub_00010620(data, len, out) != 0
-        && sub_00010C30((const unsigned char *)data, len, (unsigned char *)out) != 0) {
-        sub_000103F0((const unsigned char *)data, len, (unsigned char *)out);
-        return 1;
-    }
-    return 0;
+    if (!sub_0001033C(data, len, out))
+        return 0;
+    if (!asn1_decode_80a0(data, len, out))
+        return 0;
+    if (!sub_00010620(data, len, out))
+        return 0;
+    if (!sub_00010C30((const unsigned char *)data, len, (unsigned char *)out))
+        return 0;
+    sub_000103F0((const unsigned char *)data, len, (unsigned char *)out);
+    return 1;
 }
 
 /* 0x000139B0: allocate from first matching pool in g_range_tbl_ed80. */
@@ -4764,17 +4767,17 @@ void boot_check_nand(void)
     int old_irq;
     unsigned int wake;
 
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
     sub_00008708("Last boot progress: %d\r\n", ((unsigned short *)base)[7]);
     boot_set_delay_d4a8(5);
     boot_keypad_init();
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
     base[0] = thunk_fd64();
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
     base[16] = drv15_get_u32_40a();
     boot_set_delay_d4a8(10);
     sub_00008708("\r\nAvailable system memory: %d\r\n", 29692);
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
     base[14] = 0x100u;
     boot_set_delay_d4a8(15);
     old_irq = rtos_control_interrupts(-1);
@@ -4797,7 +4800,7 @@ void boot_check_nand(void)
     if (keypad_get_46() != 0 || drv23_get_u8_3fa() == 2)
         boot_mfg_install_msg();
     boot_set_delay_d4a8(35);
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
     keypad_copy_state((unsigned char *)base + 28);
     sub_0000D624();
     wake = TI_PMU_wakeupStatus();
@@ -4822,7 +4825,7 @@ void boot_check_nand(void)
     boot_d990();
     if (keypad_get_56() == 0) {
         sub_00008708("\n\rLoading from Boot Loader partition...\n\n\r");
-        base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+        base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
         ((unsigned short *)base)[7] = 1u;
         sub_0000E708(1, "Boot Loader", boot_print_pct_dd1c);
         sub_00008708("\n\rError loading from Boot Loader partition, install new version.\n\r");

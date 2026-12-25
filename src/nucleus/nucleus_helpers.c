@@ -473,10 +473,7 @@ int sub_00016C0C(unsigned char *drv, const char *name, unsigned int assign_fn)
 }
 
 /* 0x000171F0: return pointer to Nucleus PLUS v1.15 copyright banner in ROM. */
-const char *nucleus_banner_ref(void)
-{
-    return (const char *)0x00022248u;
-}
+extern const char *nucleus_banner_ref(void);
 
 /* 0x00017240: unlink timer node from active delta list g_nu_fd50. */
 void sub_00017240(unsigned int *tmr)
@@ -701,11 +698,18 @@ void *sub_0001A890(unsigned int init_count)
 }
 
 /* 0x0001C840: allocate and zero 704-byte NCS context with refcount=1 at +0x284. */
+extern int sub_0000A360(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int suspend);
+extern int sub_000176D8(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
+extern void sub_000175D4(void);
+extern int sub_000096D0(unsigned int arg);
+extern void sub_00017430(void);
+extern void sub_00009814(int code);
+
 void *sub_0001C840(void)
 {
     void *p = 0;
 
-    if (((int (*)(unsigned int, void **, unsigned int))0x0000A360u)(g_ncs_fe40, &p, 704u) == 0) {
+    if (sub_0000A360((unsigned int *)g_ncs_fe40, (unsigned int *)&p, 704u, 0u) == 0) {
         zero_704_bytes(p);
         *(unsigned int *)((unsigned char *)p + 644) = 1u;
     }
@@ -717,7 +721,7 @@ void *sub_0001D93C(void)
 {
     void *p = 0;
 
-    if (((int (*)(unsigned int, void **, unsigned int))0x0000A360u)(g_ncs_fe40, &p, 72u) == 0) {
+    if (sub_0000A360((unsigned int *)g_ncs_fe40, (unsigned int *)&p, 72u, 0u) == 0) {
         zero_3x20_1d700(p);
         *(unsigned int *)((unsigned char *)p + 64) = 1u;
     }
@@ -756,7 +760,7 @@ void sub_0000A970(unsigned int irq)
     }
     g_nu_f784 = irq;
     if (irq != 0u)
-        ((void (*)(unsigned int))0x00009814u)(4u);
+        sub_00009814(4);
 }
 
 /* 0x0000AEB0: clean up current thread callback and suspend with status 11. */
@@ -766,8 +770,7 @@ void sub_0000AEB0(void)
 
     ((void (*)(unsigned int, unsigned int))cur[92 / 4])(cur[96 / 4], cur[100 / 4]);
     rtos_protect(&g_nu_f77c);
-    ((void (*)(unsigned int, unsigned int, unsigned int, unsigned int, int))0x0000AC8Cu)(
-        g_nu_fc50, 11u, 0u, 0u, -1);
+    sub_0000AC8C((void *)g_nu_fc50, 11u, 0u, 0u, (unsigned int)-1);
 }
 
 /* 0x000112DC: allocate count u32 words from pool g_nu_fc68 and zero them. */
@@ -775,8 +778,7 @@ void *sub_000112DC(unsigned int count, unsigned int timeout)
 {
     void *p = 0;
 
-    if (((int (*)(void *, void **, unsigned int, unsigned int))0x000176D8u)(
-            &g_nu_fc68, &p, count << 2, timeout) != 0)
+    if (sub_000176D8(&g_nu_fc68, (unsigned int *)&p, count << 2, 0u, timeout) != 0)
         return 0;
     zero_u32_array(p, count);
     return p;
@@ -797,9 +799,9 @@ void sub_00016A3C(unsigned int arg)
     nu_init_17a20();
     nu_init_17198();
     nu_init_179e0();
-    ((void (*)(void))0x000175D4u)();
+    sub_000175D4();
     nu_init_16d2c();
-    ((void (*)(unsigned int))0x000096D0u)(arg);
+    sub_000096D0(arg);
     g_nu_fcb4 = 2u;
     rtos_schedule();
 }
@@ -810,13 +812,13 @@ void sub_00017570(void)
     unsigned int hisr;
 
     if (g_nu_fd68 == 2u)
-        ((void (*)(void))0x00017430u)();
+        sub_00017430();
     hisr = rtos_get_active_timer();
-    if (hisr != 0u) {
-        g_nu_fcd8 = 1u;
-        sub_0000A9C0((unsigned char *)hisr);
-        g_nu_fd54 = 0u;
-    }
+    if (hisr == 0u)
+        return;
+    g_nu_fcd8 = 1u;
+    sub_0000A9C0((unsigned char *)hisr);
+    g_nu_fd54 = 0u;
 }
 
 extern unsigned int sub_000097A4(unsigned int val);

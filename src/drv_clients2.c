@@ -1104,8 +1104,7 @@ int sub_000031F4(unsigned int *ctx, unsigned int arg)
     unsigned int *sub = (unsigned int *)ctx[0];
     unsigned int base = sub[5];
     unsigned int off = drv24_get_u32_3e9(0u) + sub[6];
-    int ok = ((int (*)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int))0x00011EF0u)(
-        arg, base, off, 0u, 0u, 0u);
+    int ok = sub_00011EF0((unsigned char *)arg, (int)base, off, 0u, 0u, 0);
 
     return (ok & 0xFF) ? 0 : -104;
 }
@@ -1127,6 +1126,8 @@ void sub_0000406C(unsigned char *drv)
 }
 
 /* 0x00004474: one-time CX2 hardware probe via GPIO slot 29 and 0x00003F04. */
+extern int sub_00003F04(void);
+
 unsigned int sub_00004474(unsigned char *drv)
 {
     unsigned int *ctx = *(unsigned int **)(drv + 76);
@@ -1135,9 +1136,9 @@ unsigned int sub_00004474(unsigned char *drv)
         sub_00002A48(29u, 0u);
         sub_0000291C(29u, 0u);
         delay_ms_thunk(2u);
-        if (((int (*)(void))0x00003F04u)() == 0)
-            ctx[1] = 1u;
-        ctx[0] = 1u;
+        if (sub_00003F04() == 0)
+        ctx[1] = 1u;
+    ctx[0] = 1u;
     }
     return ctx[1];
 }

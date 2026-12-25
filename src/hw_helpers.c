@@ -85,7 +85,7 @@ void uart_reset_stats_save(unsigned char *ctx)
 void uart_unlock_8778(unsigned char *ctx)
 {
     sub_00009AD0(ctx + 8);
-    sub_00008A98(ctx);
+    uart_irq_disable(ctx);
 }
 
 /* 0x00008794 */
@@ -190,7 +190,7 @@ void call_8264_flag(void *p)
 /* 0x0000D4A8 */
 void boot_set_delay_d4a8(int val)
 {
-    unsigned short *base = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    unsigned short *base = (unsigned short *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
     base[7] = (unsigned short)(val + 1000);
 }
 
@@ -855,10 +855,10 @@ void sub_0000E708(unsigned int part, const char *name, unsigned int cb)
     unsigned int hdr[33];
 
     if (drv_call_e8bc(part, hdr, cb) != 0) {
-        unsigned short *led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+        unsigned short *led = (unsigned short *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
         led[7] = 2u;
         sub_0000E6A4(hdr);
-        led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+        led = (unsigned short *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
         led[7] = 3u;
         call_fn_ptr((void (*)(void))hdr[8]);
     } else {
@@ -1591,7 +1591,7 @@ void sub_00007B1C(unsigned int *drv, unsigned int *req)
                         g_uart_err_a720 = 1u;
                     if (uart_tx_task(ctx) != 0)
                         g_uart_err_a720 = 4u;
-                    base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
+                    base = !is_model_101() ? 0xA403F600u : 0xA4012EB0u;
                     flag = *(unsigned int *)(base + 104u);
                     if (flag == 1u) {
                         set_flag_8360(1);

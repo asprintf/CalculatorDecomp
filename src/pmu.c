@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fno-peephole2 */
 /* Aladdin PMU (Power Management Unit) helpers @ 0x90140000 (0x00005F68..0x000062A8). */
 
 #include "pmu.h"

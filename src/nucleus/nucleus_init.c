@@ -107,3 +107,9 @@ void ncs_stream_push(struct NcsStream *s)
         s->hist[s->count] = s->val;
     s->count++;
 }
+
+/* 0x000171F0: return pointer to Nucleus PLUS banner string. */
+const char *nucleus_banner_ref(void)
+{
+    return (const char *)0x00022248u;
+}
