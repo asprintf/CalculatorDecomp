@@ -2432,12 +2432,13 @@ int sub_000056D8(unsigned int tag, unsigned int addr, unsigned int arg2)
 int sub_00005804(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3)
 {
     unsigned int blk = nand_geom_align_down_block(addr);
-    unsigned int i;
+    unsigned int i = 0u;
 
-    for (i = 0u; i < count; i++) {
+    while (i < count) {
         if (!sub_000056D8(tag, blk, arg3))
             return 0;
         blk += nand_geom_block_size();
+        i++;
     }
     return 1;
 }
@@ -2525,9 +2526,10 @@ unsigned int sub_0000D67C(void)
     if (!g_fastboot_cache_loaded[0x104 / 4]) {
         if (hdr[1] == 1u && hdr[0] == 0xB1A7E3B1u) {
             unsigned int expect = hdr[10];
+            unsigned int seed = hdr[9];
             unsigned int got;
             hdr[10] = 0u;
-            got = sub_0000F8B0((const unsigned char *)hdr, 0x100u, hdr[9]);
+            got = sub_0000F8B0((const unsigned char *)hdr, 0x100u, seed);
             *(volatile unsigned int *)0x90030004u = 0u;
             if (got == expect)
                 g_fastboot_cache_loaded[0x108 / 4] = 1u;
@@ -2574,10 +2576,12 @@ void sub_0000DCCC(void)
 void sub_0000E6A4(const char *hdr)
 {
     sub_00008708("\r\nBOOT: loading complete (%d", nu_elapsed_ticks());
-    if (hdr)
-        sub_00008708(" ticks), launching <%s> image.\r\n", hdr + 112);
-    else
+    if (hdr) {
+        const char *fmt = " ticks), launching <%s> image.\r\n";
+        sub_00008708(fmt, hdr + 112);
+    } else {
         sub_00008708(" ticks), launching image.\r\n");
+    }
     record_elapsed_f858();
     nop_f854();
     nu_sleep_task(10u);
@@ -2884,7 +2888,8 @@ unsigned int sub_00019E44(const void *obj, unsigned char *out)
     len = sub_00019CE8(obj, 0);
     total = (unsigned int)asn1_object_size(0u, len, 2u);
     if (out) {
-        sub_000190CC(out, 0u, len, 2u, 0u);
+        unsigned int tag = 0u;
+        sub_000190CC(out, tag, len, 2u, 0u);
         sub_00019CE8(obj, (unsigned char **)out);
     }
     return total;
@@ -2945,8 +2950,10 @@ int sub_0001A560(unsigned int *bn, unsigned int val)
     bn[1] = 0u;
     bn[3] = 0u;
     *(unsigned int *)bn[0] = val;
-    if (*(unsigned int *)bn[0] != 0u)
+    if (*(unsigned int *)bn[0] != 0u) {
         bn[1] = 1u;
+        return 1;
+    }
     return 1;
 }
 
@@ -3105,16 +3112,14 @@ int sub_00010CBC(unsigned int data, unsigned int len, unsigned int *out)
     out[10] = data;
     out[11] = len;
     sub_00010498(data, len, (unsigned char *)out);
-    if (!sub_0001033C(data, len, out))
-        return 0;
-    if (!asn1_decode_80a0(data, len, out))
-        return 0;
-    if (!sub_00010620(data, len, out))
-        return 0;
-    if (!sub_00010C30((const unsigned char *)data, len, (unsigned char *)out))
-        return 0;
-    sub_000103F0((const unsigned char *)data, len, (unsigned char *)out);
-    return 1;
+    if (sub_0001033C(data, len, out)
+        && asn1_decode_80a0(data, len, out)
+        && sub_00010620(data, len, out)
+        && sub_00010C30((const unsigned char *)data, len, (unsigned char *)out)) {
+        sub_000103F0((const unsigned char *)data, len, (unsigned char *)out);
+        return 1;
+    }
+    return 0;
 }
 
 /* 0x000139B0: allocate from first matching pool in g_range_tbl_ed80. */

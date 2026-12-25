@@ -41,9 +41,9 @@ int drv18_cmd_3f4(unsigned int slot)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3F4u;
-    req.flags = 0;
     req.arg0 = slot;
     req.arg1 = 0;
+    req.flags = 0;
     return drv_ioctl_18(&req);
 }
 
@@ -54,9 +54,9 @@ int drv18_cmd_3f3(unsigned int slot)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3F3u;
-    req.flags = 0;
     req.arg0 = slot;
     req.arg1 = 0;
+    req.flags = 0;
     return drv_ioctl_18(&req);
 }
 
@@ -67,9 +67,9 @@ int drv18_cmd_3f2(unsigned int slot)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3F2u;
-    req.flags = 0;
     req.arg0 = slot;
     req.arg1 = 0;
+    req.flags = 0;
     return drv_ioctl_18(&req);
 }
 
@@ -191,8 +191,8 @@ int drv_7fcc_cmd_3ee(void)
     if (!h)
         return -6;
     req.cmd = 0x3EEu;
-    req.flags = 0;
     req.in1 = 0;
+    req.flags = 0;
     drv_ioctl(h, &req);
     return req.status;
 }
@@ -264,9 +264,9 @@ int drv8_cmd_3f3(unsigned int a, unsigned int b, unsigned int *out)
 {
     struct DrvReq req;
     unsigned int buf[3];
+    req.cmd = 0x3F3u;
     buf[0] = a;
     buf[1] = b;
-    req.cmd = 0x3F3u;
     req.arg1 = (unsigned int)buf;
     drv_ioctl(drv_get_handle_8(), &req);
     *out = buf[2];
@@ -350,14 +350,14 @@ int asn1_object_size(int constructed, int length, int tag)
 void *obj_dup_1a630(const void *src)
 {
     void *dst;
-    void *res;
+    void *res = 0;
     if (!src)
         return 0;
     dst = sub_0001A274();
-    if (!dst)
-        return 0;
-    res = sub_0001A5BC(dst, src);
-    if (!res)
-        sub_0001A208(dst);
+    if (dst) {
+        res = sub_0001A5BC(dst, src);
+        if (!res)
+            sub_0001A208(dst);
+    }
     return res;
 }

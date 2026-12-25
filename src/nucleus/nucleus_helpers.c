@@ -770,11 +770,11 @@ void sub_00017570(void)
     if (g_nu_fd68 == 2u)
         sub_00017430();
     hisr = rtos_get_active_timer();
-    if (hisr == 0u)
-        return;
-    g_nu_fcd8 = 1u;
-    sub_0000A9C0((unsigned char *)hisr);
-    g_nu_fd54 = 0u;
+    if (hisr != 0u) {
+        g_nu_fcd8 = 1u;
+        sub_0000A9C0((unsigned char *)hisr);
+        g_nu_fd54 = 0u;
+    }
 }
 
 extern unsigned int sub_000097A4(unsigned int val);

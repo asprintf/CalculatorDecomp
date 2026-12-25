@@ -49,7 +49,7 @@ int drv18_cmd_3e9(unsigned int a, void *ptr)
 void nand_call_4a6c_page_off(unsigned int a, unsigned int b, unsigned int c, unsigned int d, unsigned int e)
 {
     unsigned int pg = nand_geom_page_size();
-    unsigned short c2 = (unsigned short)(c + pg);
+    unsigned short c2 = (unsigned short)(pg + c);
     sub_00004A6C(a, b, c2, d, e);
 }
 
@@ -190,11 +190,11 @@ void dma_irq_dispatch(void)
 {
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
     unsigned int status = dma[0];
-    unsigned int ch;
+    unsigned char ch;
 
     for (ch = 0; ch < 6u; ch++) {
-        if (status & (1u << ch))
-            sub_00016864((unsigned char)ch);
+        if ((status & (1u << ch)) != 0)
+            dma_ch_irq_handler(ch);
     }
     vic_enable_irq(3u);
 }

@@ -388,16 +388,16 @@ int sub_0000166C(unsigned int *a1, unsigned int *a2, unsigned char *a3)
         unsigned int w1;
         unsigned char b;
     } out;
-    int r = 0;
+    int r;
 
-    if (h) {
-        req.cmd = 1000u;
-        req.arg1 = (unsigned int)&out;
-        r = drv_ioctl(h, &req);
-        *a1 = out.w1;
-        *a2 = out.w0;
-        *a3 = out.b;
-    }
+    if (!h)
+        return 0;
+    req.cmd = 1000u;
+    req.arg1 = (unsigned int)&out;
+    r = drv_ioctl(h, &req);
+    *a1 = out.w1;
+    *a2 = out.w0;
+    *a3 = out.b;
     return r;
 }
 
@@ -425,8 +425,8 @@ int sub_00002830(unsigned int arg)
     if (!is_valid_slot_32(arg))
         return 143;
     req.cmd = 0x3F1u;
-    req.flags = 0;
     req.arg0 = arg;
+    req.flags = 0;
     if (drv_ioctl_18(&req) != 0)
         return 0;
     return (unsigned char)req.arg0;
@@ -440,8 +440,8 @@ int sub_00002880(unsigned int arg)
     if (!is_valid_slot_32(arg))
         return 143;
     req.cmd = 0x3F0u;
-    req.flags = 0;
     req.arg0 = arg;
+    req.flags = 0;
     if (drv_ioctl_18(&req) != 0)
         return 0;
     return (unsigned char)req.arg0;
@@ -455,8 +455,8 @@ int sub_000028CC(unsigned int arg)
     if (!is_valid_slot_32(arg))
         return 143;
     req.cmd = 0x3EFu;
-    req.flags = 0;
     req.arg0 = arg;
+    req.flags = 0;
     if (drv_ioctl_18(&req) != 0)
         return 0;
     return (unsigned char)req.arg0;
@@ -470,9 +470,9 @@ int sub_0000291C(unsigned int slot, unsigned int arg)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3EEu;
+    req.arg1 = arg;
     req.flags = 0;
     req.arg0 = slot;
-    req.arg1 = arg;
     return drv_ioctl_18(&req);
 }
 
@@ -484,9 +484,9 @@ int sub_00002968(unsigned int slot, unsigned int arg)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3EDu;
+    req.arg1 = arg;
     req.flags = 0;
     req.arg0 = slot;
-    req.arg1 = arg;
     return drv_ioctl_18(&req);
 }
 
@@ -498,9 +498,9 @@ int sub_000029B4(unsigned int slot, unsigned int arg)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3ECu;
+    req.arg1 = arg;
     req.flags = 0;
     req.arg0 = slot;
-    req.arg1 = arg;
     return drv_ioctl_18(&req);
 }
 
@@ -512,9 +512,9 @@ int sub_000029FC(unsigned int slot, unsigned int arg)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3EBu;
+    req.arg1 = arg;
     req.flags = 0;
     req.arg0 = slot;
-    req.arg1 = arg;
     return drv_ioctl_18(&req);
 }
 
@@ -526,9 +526,9 @@ int sub_00002A48(unsigned int slot, unsigned int arg)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3EAu;
+    req.arg1 = arg;
     req.flags = 0;
     req.arg0 = slot;
-    req.arg1 = arg;
     return drv_ioctl_18(&req);
 }
 
@@ -594,12 +594,12 @@ int sub_00012344(unsigned int a1, unsigned int a2, unsigned int a3, unsigned sho
 
     req.cmd = 0x3ECu;
     p.f00 = a1;
-    p.f04 = a2;
     p.f08 = a3;
-    p.f10 = 0;
-    p.f14 = 0;
-    p.f16 = a4;
+    p.f04 = a2;
     req.arg1 = (unsigned int)&p;
+    p.f14 = 0;
+    p.f10 = 0;
+    p.f16 = a4;
     drv_ioctl(drv_get_handle_8(), &req);
     return req.status;
 }
@@ -621,12 +621,12 @@ int sub_00012390(unsigned int a1, unsigned int a2, unsigned int a3, unsigned sho
 
     req.cmd = 0x3EBu;
     p.f00 = a1;
-    p.f04 = a2;
     p.f08 = a3;
-    p.f10 = 0;
-    p.f14 = 0;
-    p.f16 = a4;
+    p.f04 = a2;
     req.arg1 = (unsigned int)&p;
+    p.f14 = 0;
+    p.f10 = 0;
+    p.f16 = a4;
     drv_ioctl(drv_get_handle_8(), &req);
     return req.status;
 }
@@ -849,14 +849,14 @@ int sub_000123E0(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int
     struct DrvReq req;
     unsigned int args[7];
 
+    req.cmd = 0x3EAu;
+    req.arg1 = (unsigned int)args;
     args[0] = a0;
     args[1] = a2;
     args[2] = a3;
     args[4] = a1;
     args[5] = a4;
     ((unsigned short *)args)[12] = *p;
-    req.cmd = 0x3EAu;
-    req.arg1 = (unsigned int)args;
     drv_ioctl(drv_get_handle_8(), &req);
     *p = ((unsigned short *)args)[12];
     return req.status;
@@ -868,14 +868,14 @@ int sub_00012440(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int
     struct DrvReq req;
     unsigned int args[7];
 
+    req.cmd = 0x3E9u;
+    req.arg1 = (unsigned int)args;
     args[0] = a0;
     args[1] = a2;
     args[2] = a3;
     args[4] = a1;
     args[5] = a4;
     ((unsigned short *)args)[12] = *p;
-    req.cmd = 0x3E9u;
-    req.arg1 = (unsigned int)args;
     drv_ioctl(drv_get_handle_8(), &req);
     *p = ((unsigned short *)args)[12];
     return req.status;
@@ -890,8 +890,8 @@ void sub_000124D0(void)
     if (g_drv8_info_init_ec14)
         return;
     req.cmd = 0x3E8u;
-    req.status = (int)0x80000001u;
     req.arg1 = (unsigned int)buf;
+    req.status = (int)0x80000001u;
     drv_ioctl(drv_get_handle_8(), &req);
     if (req.status == 0) {
         memcpy_thunk(&g_drv_info_8364, buf, 44u);
@@ -975,8 +975,8 @@ int sub_00008138(unsigned int idx)
     if (!h)
         return -6;
     req.cmd = 0x3EDu;
+    req.in1 = 0;
     req.flags = 0;
-    req.arg1 = 0;
     drv_ioctl(h, &req);
     return req.status == 0 ? 1 : 0;
 }

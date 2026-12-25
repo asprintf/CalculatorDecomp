@@ -328,11 +328,12 @@ int sub_00008D9C(struct UartCtx *ctx, unsigned int ms)
 {
     unsigned short timeout = (unsigned short)((ms << 15) / 1000u);
 
-    if (!sub_0000960C(serial_reg9_bit0, ctx, timeout))
-        return -50;
-    ctx->regs[9] |= 1u;
-    ctx->regs[8] &= ~2u;
-    return 0;
+    if (sub_0000960C(serial_reg9_bit0, ctx, timeout)) {
+        ctx->regs[9] |= 1u;
+        ctx->regs[8] &= ~2u;
+        return 0;
+    }
+    return -50;
 }
 
 /* 0x0000EDC4: copy 514-byte SDRAM pattern across [0x10000000..0x11000000) with stride. */
