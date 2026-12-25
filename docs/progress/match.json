@@ -245,8 +245,8 @@
   },
   "00002E64": {
    "name": "drv23_cmd_3fe",
-   "status": "differs",
-   "score": 0.133
+   "status": "match",
+   "score": 1.0
   },
   "00002EA0": {
    "name": "drv23_get_u32_3fd",
@@ -270,8 +270,8 @@
   },
   "0000300C": {
    "name": "drv23_cmd_3ed",
-   "status": "differs",
-   "score": 0.133
+   "status": "match",
+   "score": 1.0
   },
   "00003048": {
    "name": "drv23_get_u32_3ec",
@@ -366,7 +366,7 @@
   "00003D44": {
    "name": "drv22_get_u32_3ed",
    "status": "differs",
-   "score": 0.154
+   "score": 0.917
   },
   "00003D78": {
    "name": "drv22_get_3ed_shl20",
@@ -380,8 +380,8 @@
   },
   "00003E08": {
    "name": "drv22_set_pair_3e9",
-   "status": "differs",
-   "score": 0.182
+   "status": "match",
+   "score": 1.0
   },
   "00003E34": {
    "name": "model_init_3e34",
@@ -1005,8 +1005,8 @@
   },
   "00007308": {
    "name": "drv15_xfer_u8_403",
-   "status": "differs",
-   "score": 0.167
+   "status": "match",
+   "score": 1.0
   },
   "00007338": {
    "name": "drv15_get_u32_402",
@@ -1025,8 +1025,8 @@
   },
   "000073C8": {
    "name": "drv15_set_u32_401",
-   "status": "differs",
-   "score": 0.182
+   "status": "match",
+   "score": 1.0
   },
   "000073F4": {
    "name": "drv15_get_u8_400",
@@ -1090,8 +1090,8 @@
   },
   "000076A8": {
    "name": "drv15_set_u32_3ed",
-   "status": "differs",
-   "score": 0.182
+   "status": "match",
+   "score": 1.0
   },
   "000076D4": {
    "name": "drv15_cmd_3ec",
@@ -1110,13 +1110,13 @@
   },
   "00007780": {
    "name": "drv15_set_u32_3ea",
-   "status": "differs",
-   "score": 0.182
+   "status": "match",
+   "score": 1.0
   },
   "000077AC": {
    "name": "drv15_set_u32_3e9",
-   "status": "differs",
-   "score": 0.182
+   "status": "match",
+   "score": 1.0
   },
   "000077EC": {
    "name": "drv_get_handle_25",
@@ -2401,7 +2401,7 @@
   "00010958": {
    "name": "sub_00010958",
    "status": "differs",
-   "score": 0.0
+   "score": 0.251
   },
   "00010BEC": {
    "name": "hex_str_to_u16",
@@ -2955,8 +2955,8 @@
   },
   "00013138": {
    "name": "wdog_disable",
-   "status": "differs",
-   "score": 0.125
+   "status": "match",
+   "score": 1.0
   },
   "0001317C": {
    "name": "sub_0001317C",

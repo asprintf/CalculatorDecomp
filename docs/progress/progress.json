@@ -7,17 +7,17 @@
   "total": 938,
   "omitted": 15,
   "bytes": {
-   "tested": 108664,
+   "tested": 109740,
    "reconstructed": 2932,
    "named": 0,
    "unidentified": 0,
-   "total": 111596,
+   "total": 112672,
    "omitted": 968,
-   "matched": 25476
+   "matched": 25892
   },
-  "matched": 519
+  "matched": 528
  },
  "percent_reconstructed": 100.0,
  "percent_bytes": 100.0,
- "percent_matched": 55.33
+ "percent_matched": 56.29
 }
