@@ -6,7 +6,7 @@
 #include "nucleus/nucleus.h"
 
 extern const unsigned int g_table_3a40[6];
-extern void sub_00003A58(void);
+extern void sdram_total_size(void);
 extern void sub_00002B5C(void);
 extern void sub_00009AD0(void *p);
 extern void sub_000098B4(void *p);
@@ -18,7 +18,7 @@ extern void delay_ms(unsigned int ms);
 extern int wdog_disable(void);
 extern void sub_0000D438(void);
 extern void read_u16_d958(void);
-extern void sub_0000D4D8(void);
+extern void boot_d4d8(void);
 extern int sub_0000FD64(void);
 extern void sub_00013B50(int a, int b, int c, int d);
 extern void sub_000172D4(void);
@@ -26,7 +26,7 @@ extern void sub_00009814(int code);
 extern void sub_000121CC(unsigned int tag, unsigned int arg);
 extern void sub_00012248(unsigned int tag, unsigned int arg);
 extern void sub_0000291C(int pin, int val);
-extern void sub_00007780(int code);
+extern void drv15_set_u32_3ea(int code);
 extern int stub_zero_df6c(void);
 extern int is_model_cx2(void);
 extern void thunk_d438(void);
@@ -90,7 +90,7 @@ unsigned int get_table_3a40(unsigned int idx)
 void model_init_3e34(void)
 {
     if (is_model_cx2())
-        sub_00003A58();
+        sdram_total_size();
 }
 
 /* 0x00004064 */
@@ -182,7 +182,7 @@ void boot_d3d8(void)
 void boot_d990(void)
 {
     read_u16_d958();
-    sub_0000D4D8();
+    boot_d4d8();
 }
 
 /* 0x0000D9E8 */
@@ -406,7 +406,7 @@ struct DrvObj *call_11578_20(unsigned int arg) { return drv_open(20, arg); }
 void nop_12e7c(void) {}
 
 /* 0x00012E90 */
-void call_7780_10(void) { sub_00007780(10); }
+void call_7780_10(void) { drv15_set_u32_3ea(10); }
 
 /* 0x00012EFC */
 void gpio_pin28_clr(void) { sub_0000291C(28, 0); }

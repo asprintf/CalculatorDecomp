@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 477/938 functions byte-matched (50.9%), 20.3% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 481/938 functions byte-matched (51.3%), 20.4% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">477</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">461</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">481</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">457</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="114.2" height="43.5"><title>00013B50 sub_00013B50, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.5" width="22.4" height="30.1"><title>00012868 sub_00012868, 328 bytes, tested</title></rect>
@@ -103,7 +103,7 @@
 <rect class="f0 sep1" x="121.3" y="229.5" width="5.5" height="4.5"><title>00013030 gpio_pin28_set, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="121.3" y="234.0" width="5.5" height="4.5"><title>000133FC vic_get_intenable, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="126.9" y="229.5" width="5.0" height="5.0"><title>00013408 vic_set_intenable, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="131.8" y="229.5" width="3.3" height="5.0"><title>00012E90 call_7780_10, 8 bytes, tested</title></rect>
+<rect class="f0 sep1" x="131.8" y="229.5" width="3.3" height="5.0"><title>00012E90 call_7780_10, 8 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="126.9" y="234.5" width="4.1" height="4.0"><title>00013B48 thunk_13b50_0, 8 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="131.0" y="234.5" width="2.1" height="4.0"><title>00012E7C nop_12e7c, 4 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="133.1" y="234.5" width="2.1" height="4.0"><title>00013138 wdog_disable, 4 bytes, tested</title></rect>
@@ -577,7 +577,7 @@
 <rect class="f0 sep1" x="532.7" y="272.7" width="6.9" height="7.9"><title>000116B4 obj_get_name, 28 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="539.6" y="272.7" width="6.9" height="7.9"><title>0001186C call_82c4_if_enabled, 28 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="546.5" y="272.7" width="5.9" height="7.9"><title>000100C0 asn1_skip_hdr_100c0, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="532.7" y="280.6" width="5.8" height="6.8"><title>00011550 get_init_table_count, 20 bytes, tested</title></rect>
+<rect class="f0 sep1" x="532.7" y="280.6" width="5.8" height="6.8"><title>00011550 get_init_table_count, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="532.7" y="287.4" width="5.8" height="6.8"><title>000117D0 hex_nibble, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="538.5" y="280.6" width="5.2" height="7.5"><title>0001195C call_82c4_if_8360, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="538.5" y="288.1" width="5.2" height="6.0"><title>000112A4 mmu_get_l1_entry, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -768,7 +768,7 @@
 <rect class="f0 sep1" x="775.3" y="182.0" width="6.0" height="5.3"><title>0000C62C soc_init_timer_v2, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="775.3" y="187.2" width="6.0" height="5.3"><title>0000D088 rtos_expire_timer, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="781.4" y="175.4" width="5.1" height="6.2"><title>0000D3D8 boot_d3d8, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="781.4" y="181.6" width="5.1" height="6.2"><title>0000D990 boot_d990, 16 bytes, tested</title></rect>
+<rect class="f0 sep1" x="781.4" y="181.6" width="5.1" height="6.2"><title>0000D990 boot_d990, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="781.4" y="187.8" width="5.1" height="4.7"><title>0000CB00 rtos_get_cur_thread, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="786.5" y="175.4" width="4.2" height="5.7"><title>0000CB0C rtos_set_cur_hisr, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="790.6" y="175.4" width="4.2" height="5.7"><title>0000D034 rtos_get_clock, 12 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -886,7 +886,7 @@
 <rect class="f1 sep1" x="649.0" y="395.0" width="7.8" height="8.0"><title>00003DB0 drv22_set_arg1_3eb, 32 bytes, tested</title></rect>
 <rect class="f1 sep1" x="656.7" y="377.1" width="7.0" height="7.7"><title>00003E98 nand_geom_align_down_block, 28 bytes, tested</title></rect>
 <rect class="f0 sep1" x="663.8" y="377.1" width="6.0" height="7.7"><title>00002D7C hisr_2d7c_trigger, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="669.8" y="377.1" width="6.0" height="7.7"><title>00003E34 model_init_3e34, 24 bytes, tested</title></rect>
+<rect class="f0 sep1" x="669.8" y="377.1" width="6.0" height="7.7"><title>00003E34 model_init_3e34, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="656.7" y="384.8" width="6.8" height="6.8"><title>00003EB8 nand_geom_block_size, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="656.7" y="391.6" width="6.8" height="5.7"><title>00003A40 get_table_3a40, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="656.7" y="397.3" width="6.8" height="5.7"><title>00003A94 sdram_get_reg4_bit8, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>

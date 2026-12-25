@@ -385,8 +385,8 @@
   },
   "00003E34": {
    "name": "model_init_3e34",
-   "status": "differs",
-   "score": 0.833
+   "status": "match",
+   "score": 1.0
   },
   "00003E4C": {
    "name": "nand_geom_get",
@@ -1820,8 +1820,8 @@
   },
   "0000D990": {
    "name": "boot_d990",
-   "status": "differs",
-   "score": 0.75
+   "status": "match",
+   "score": 1.0
   },
   "0000D9A0": {
    "name": "sub_0000D9A0",
@@ -2505,8 +2505,8 @@
   },
   "00011550": {
    "name": "get_init_table_count",
-   "status": "differs",
-   "score": 0.8
+   "status": "match",
+   "score": 1.0
   },
   "0001156C": {
    "name": "get_var_8ba8_addr",
@@ -2885,8 +2885,8 @@
   },
   "00012E90": {
    "name": "call_7780_10",
-   "status": "differs",
-   "score": 0.5
+   "status": "match",
+   "score": 1.0
   },
   "00012EB4": {
    "name": "gpio_pins_28_27_off",

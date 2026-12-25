@@ -4,7 +4,7 @@
 #include "libc.h"
 #include "nucleus/nucleus.h"
 
-extern unsigned int g_init_tbl_start;
+extern unsigned int g_var_8ba8;
 extern unsigned int g_init_tbl_end;
 extern unsigned char g_keypad_state[];
 extern unsigned int g_keypad_ptr;
@@ -265,7 +265,7 @@ unsigned int sdram_addr_pattern(int bit, int set_bit)
 /* 0x00011550: count 4-byte entries in init table [0xA4028BA8..0xA4028BDC). */
 int get_init_table_count(void)
 {
-    return (int)(&g_init_tbl_end - &g_init_tbl_start);
+    return (int)(&g_init_tbl_end - &g_var_8ba8);
 }
 
 /* 0x0000960C: poll pred(arg) until nonzero or timer2-based timeout expires. */
