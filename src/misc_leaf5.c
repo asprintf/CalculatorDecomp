@@ -46,10 +46,10 @@ int drv18_cmd_3e9(unsigned int a, void *ptr)
 }
 
 /* 0x00004B3C: call 0x4A6C with c offset by page_size. */
-void nand_call_4a6c_page_off(unsigned int a, unsigned int b, unsigned int c, unsigned int d, unsigned int e)
+void nand_call_4a6c_page_off(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e)
 {
     unsigned int pg = nand_geom_page_size();
-    unsigned short c2 = (unsigned short)(pg + c);
+    unsigned short c2 = (unsigned short)(c + pg);
     sub_00004A6C(a, b, c2, d, e);
 }
 
@@ -163,7 +163,7 @@ unsigned int drv_span_units(unsigned int addr)
     sub_000124D0();
     base = drv_align_down_12540(addr);
     end = drv_align_down_12564(base + drv_get_total_size());
-    return __aeabi_uidiv(end - base, drv_get_shift_size());
+    return (end - base) / drv_get_shift_size();
 }
 
 /* 0x00013540: compute offset using 0x134BC or fallback total_size + arg. */
@@ -190,11 +190,11 @@ void dma_irq_dispatch(void)
 {
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
     unsigned int status = dma[0];
-    unsigned char ch;
+    int ch;
 
-    for (ch = 0; ch < 6u; ch++) {
-        if ((status & (1u << ch)) != 0)
-            dma_ch_irq_handler(ch);
+    for (ch = 0; ch < 6; ch++) {
+        if ((status >> ch) & 1u)
+            dma_ch_irq_handler((unsigned char)ch);
     }
     vic_enable_irq(3u);
 }

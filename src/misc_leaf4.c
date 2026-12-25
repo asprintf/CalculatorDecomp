@@ -1278,22 +1278,33 @@ int sub_00019FAC(const unsigned int *bn, unsigned char *out)
     return nbytes;
 }
 
-/* 0x0001A008: compare two multi-precision unsigned integers (a vs b). */
-int sub_0001A008(const unsigned int *a, const unsigned int *b)
-{
-    int len_a = (int)a[1];
-    int len_b = (int)b[1];
-    const unsigned int *la;
-    const unsigned int *lb;
-    int i;
+struct NcsBn {
+    unsigned int *d;
+    int top;
+    int dmax;
+    int neg;
+    int flags;
+};
 
-    if (len_a != len_b)
-        return len_a - len_b;
-    la = (const unsigned int *)a[0];
-    lb = (const unsigned int *)b[0];
-    for (i = len_a - 1; i >= 0; i--) {
-        if (la[i] != lb[i])
-            return la[i] > lb[i] ? 1 : -1;
+/* 0x0001A008: compare two multi-precision unsigned integers (a vs b). */
+int sub_0001A008(const unsigned int *a_raw, const unsigned int *b_raw)
+{
+    const struct NcsBn *a = (const struct NcsBn *)a_raw;
+    const struct NcsBn *b = (const struct NcsBn *)b_raw;
+    int i = a->top;
+    int d = i - b->top;
+    const unsigned int *ap;
+    const unsigned int *bp;
+
+    if (d != 0)
+        return d;
+    ap = &a->d[i - 1];
+    bp = &b->d[i - 1];
+    for (i--; i >= 0; i--) {
+        unsigned int t1 = *ap--;
+        unsigned int t2 = *bp--;
+        if (t1 != t2)
+            return t1 > t2 ? 1 : -1;
     }
     return 0;
 }
@@ -1578,39 +1589,39 @@ int sub_000197DC(int *obj, int val)
 }
 
 /* 0x0001A068: compare two signed multi-precision bignums (null-safe). */
-int sub_0001A068(const unsigned int *a, const unsigned int *b)
+int sub_0001A068(const unsigned int *a_raw, const unsigned int *b_raw)
 {
-    int neg_a, neg_b;
-    int la, lb;
-    int gt, lt;
-    const unsigned int *pa;
-    const unsigned int *pb;
-    int i;
+    const struct NcsBn *a = (const struct NcsBn *)a_raw;
+    const struct NcsBn *b = (const struct NcsBn *)b_raw;
+    int i, gt, lt;
+    unsigned int t1, t2;
 
     if (!a || !b) {
         if (a)
             return -1;
         return b ? 1 : 0;
     }
-    neg_a = (int)a[3];
-    neg_b = (int)b[3];
-    if (neg_a != neg_b)
-        return neg_a ? -1 : 1;
-    gt = neg_a ? -1 : 1;
-    lt = neg_a ? 1 : -1;
-    la = (int)a[1];
-    lb = (int)b[1];
-    if (la > lb)
+    if (a->neg != b->neg) {
+        if (a->neg == 0)
+            return 1;
+        return -1;
+    }
+    if (a->neg) {
+        gt = -1;
+        lt = 1;
+    } else {
+        gt = 1;
+        lt = -1;
+    }
+    if (a->top > b->top)
         return gt;
-    if (la < lb)
+    if (a->top < b->top)
         return lt;
-    pa = (const unsigned int *)a[0];
-    pb = (const unsigned int *)b[0];
-    for (i = la - 1; i >= 0; i--) {
-        if (pa[i] > pb[i])
-            return gt;
-        if (pa[i] < pb[i])
-            return lt;
+    for (i = a->top - 1; i >= 0; i--) {
+        t1 = a->d[i];
+        t2 = b->d[i];
+        if (t1 != t2)
+            return t1 > t2 ? gt : lt;
     }
     return 0;
 }
@@ -2911,18 +2922,21 @@ int sub_0001A560(unsigned int *bn, unsigned int val)
 }
 
 /* 0x0001A5BC: copy NCS bigint src into dst, growing dst if needed. */
-unsigned int *sub_0001A5BC(unsigned int *dst, const unsigned int *src)
+unsigned int *sub_0001A5BC(unsigned int *dst_raw, const unsigned int *src_raw)
 {
+    struct NcsBn *dst = (struct NcsBn *)dst_raw;
+    const struct NcsBn *src = (const struct NcsBn *)src_raw;
+
     if (dst == src)
-        return dst;
-    if ((int)src[1] > (int)dst[2] && !sub_0001A348(dst, src[1]))
+        return (unsigned int *)dst;
+    if (src->top > dst->dmax && !sub_0001A348((unsigned int *)dst, (unsigned int)src->top))
         return 0;
-    memcpy_thunk((void *)dst[0], (const void *)src[0], src[1] << 2);
-    dst[1] = src[1];
-    if (src[1] == 0u && dst[0] != 0u)
-        *(unsigned int *)dst[0] = 0u;
-    dst[3] = src[3];
-    return dst;
+    memcpy_thunk(dst->d, src->d, (unsigned int)(src->top * 4));
+    dst->top = src->top;
+    if (dst->top == 0 && dst->d != 0)
+        dst->d[0] = 0u;
+    dst->neg = src->neg;
+    return (unsigned int *)dst;
 }
 
 /* 0x0001A67C: zero-wipe and free an NCS bigint buffer and struct. */
@@ -3382,21 +3396,20 @@ void *sub_00019C50(void *out, const char **pp, unsigned int max)
 }
 
 /* 0x0001A3A4: set bit index bit_idx in NCS bigint word array, growing as needed. */
-int sub_0001A3A4(unsigned int *bn, int bit_idx)
+int sub_0001A3A4(unsigned int *bn_raw, int bit_idx)
 {
+    struct NcsBn *bn = (struct NcsBn *)bn_raw;
     int word = bit_idx / 32;
-    int rem;
 
-    if ((int)bn[1] <= word) {
+    if (bn->top <= word) {
         int i;
-        if (word >= (int)bn[2] && !sub_0001A348(bn, (unsigned int)(word + 1)))
+        if (word >= bn->dmax && !sub_0001A348((unsigned int *)bn, (unsigned int)(word + 1)))
             return 0;
-        for (i = (int)bn[1]; word >= i; i++)
-            ((unsigned int *)bn[0])[i] = 0u;
-        bn[1] = (unsigned int)(word + 1);
+        for (i = bn->top; i < word + 1; i++)
+            bn->d[i] = 0u;
+        bn->top = word + 1;
     }
-    rem = bit_idx % 32;
-    ((unsigned int *)bn[0])[word] |= (1u << rem);
+    bn->d[word] |= (1u << (bit_idx % 32));
     return 1;
 }
 

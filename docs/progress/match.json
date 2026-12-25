@@ -470,8 +470,8 @@
   },
   "00004620": {
    "name": "nand_div_page_size",
-   "status": "differs",
-   "score": 0.714
+   "status": "match",
+   "score": 1.0
   },
   "0000463C": {
    "name": "sub_0000463C",
@@ -510,8 +510,8 @@
   },
   "00004B3C": {
    "name": "nand_call_4a6c_page_off",
-   "status": "differs",
-   "score": 0.938
+   "status": "match",
+   "score": 1.0
   },
   "00004B7C": {
    "name": "sub_00004B7C",
@@ -750,8 +750,8 @@
   },
   "000060A8": {
    "name": "pmu_pll_idx_to_code",
-   "status": "differs",
-   "score": 0.533
+   "status": "match",
+   "score": 1.0
   },
   "000060EC": {
    "name": "pmu_pack_pll_cfg",
@@ -2765,8 +2765,8 @@
   },
   "00012670": {
    "name": "drv_span_units",
-   "status": "differs",
-   "score": 0.8
+   "status": "match",
+   "score": 1.0
   },
   "000126D0": {
    "name": "warn_121cc",
@@ -3121,7 +3121,7 @@
   "000153FC": {
    "name": "memcmp",
    "status": "differs",
-   "score": 0.232
+   "score": 0.667
   },
   "00015494": {
    "name": "memcpy_thunk",
@@ -3131,7 +3131,7 @@
   "00015498": {
    "name": "memset",
    "status": "differs",
-   "score": 0.14
+   "score": 0.438
   },
   "000155FC": {
    "name": "strlen",
@@ -3141,7 +3141,7 @@
   "00015624": {
    "name": "strncpy",
    "status": "differs",
-   "score": 0.336
+   "score": 0.667
   },
   "000156FC": {
    "name": "memcpy",
@@ -3156,7 +3156,7 @@
   "000157E8": {
    "name": "reverse_bytes",
    "status": "differs",
-   "score": 0.192
+   "score": 0.187
   },
   "00015878": {
    "name": "sub_00015878",
@@ -3681,12 +3681,12 @@
   "0001A008": {
    "name": "sub_0001A008",
    "status": "differs",
-   "score": 0.16
+   "score": 0.64
   },
   "0001A068": {
    "name": "sub_0001A068",
    "status": "differs",
-   "score": 0.375
+   "score": 0.708
   },
   "0001A128": {
    "name": "asn1_get_bit_1a128",
@@ -3715,8 +3715,8 @@
   },
   "0001A3A4": {
    "name": "sub_0001A3A4",
-   "status": "differs",
-   "score": 0.975
+   "status": "match",
+   "score": 1.0
   },
   "0001A444": {
    "name": "sub_0001A444",
@@ -3731,7 +3731,7 @@
   "0001A5BC": {
    "name": "sub_0001A5BC",
    "status": "differs",
-   "score": 0.746
+   "score": 0.931
   },
   "0001A630": {
    "name": "obj_dup_1a630",

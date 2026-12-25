@@ -1,3 +1,4 @@
+/* CFLAGS: -O2 -funroll-loops --param max-unroll-times=2 -fno-ivopts -fno-tree-fre */
 /* Minimal C string/memory helpers (0x00015498..0x000156F8). */
 
 #include "libc.h"
@@ -34,7 +35,7 @@ unsigned int strlen(const char *s)
 {
     unsigned int n = 0;
 
-    while (*s++)
+    while (s[n])
         n++;
     return n;
 }

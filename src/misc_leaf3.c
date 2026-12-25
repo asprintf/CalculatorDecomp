@@ -99,7 +99,7 @@ void thunk_add16_9ad0(unsigned char *p) { sub_00009AD0(p + 16); }
 /* 0x00004620 */
 unsigned int nand_div_page_size(unsigned int n)
 {
-    return __aeabi_uidiv(n, nand_geom_page_size());
+    return n / nand_geom_page_size();
 }
 
 /* 0x00004748 */

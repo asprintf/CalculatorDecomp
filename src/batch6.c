@@ -128,7 +128,7 @@ unsigned int pmu_pll_idx_to_code(int idx)
     {
         unsigned int div = *(const unsigned int *)(e + 0x50);
         unsigned int mul = *(const unsigned int *)(e + 0x4C);
-        return pmu_freq_to_code(mul * __aeabi_uidiv(0x016E3600u, div));
+        return pmu_freq_to_code(mul * (0x016E3600u / div));
     }
 }
 
