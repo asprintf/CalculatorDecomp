@@ -1176,12 +1176,12 @@
   "00007E7C": {
    "name": "RingBuf_Pop",
    "status": "differs",
-   "score": 0.596
+   "score": 0.625
   },
   "00007EDC": {
    "name": "RingBuf_Push",
    "status": "differs",
-   "score": 0.468
+   "score": 0.667
   },
   "00007F3C": {
    "name": "nu_cmp_counts_7f3c",
@@ -1541,7 +1541,7 @@
   "000096D0": {
    "name": "Kern_App_Init",
    "status": "differs",
-   "score": 0.378
+   "score": 0.493
   },
   "0000977C": {
    "name": "sub_0000977C",
@@ -1580,13 +1580,13 @@
   },
   "000098B4": {
    "name": "Sem_Release",
-   "status": "differs",
-   "score": 0.793
+   "status": "match",
+   "score": 1.0
   },
   "0000992C": {
    "name": "Sem_Create",
-   "status": "differs",
-   "score": 0.379
+   "status": "match",
+   "score": 1.0
   },
   "000099FC": {
    "name": "Sem_Obtain",
@@ -1611,7 +1611,7 @@
   "0000A214": {
    "name": "Dyn_Create_Pool",
    "status": "differs",
-   "score": 0.196
+   "score": 0.497
   },
   "0000A360": {
    "name": "Dyn_Allocate",
@@ -1626,7 +1626,7 @@
   "0000A5A0": {
    "name": "CSC_Priority_Place_On_List",
    "status": "differs",
-   "score": 0.154
+   "score": 0.867
   },
   "0000A618": {
    "name": "CSC_Remove_From_List",
@@ -1651,7 +1651,7 @@
   "0000A840": {
    "name": "Lisr_Register",
    "status": "differs",
-   "score": 0.514
+   "score": 0.528
   },
   "0000A970": {
    "name": "Lisr_Dispatch",
@@ -1685,8 +1685,8 @@
   },
   "0000AF94": {
    "name": "Task_Resume",
-   "status": "differs",
-   "score": 0.53
+   "status": "match",
+   "score": 1.0
   },
   "0000B158": {
    "name": "Task_Timeout",
@@ -1696,7 +1696,7 @@
   "0000B29C": {
    "name": "Task_Terminate",
    "status": "differs",
-   "score": 0.624
+   "score": 0.977
   },
   "0000B478": {
    "name": "nu_delete_obj_b478",
@@ -2481,7 +2481,7 @@
   "000112DC": {
    "name": "Dyn_Alloc_Zero_Words",
    "status": "differs",
-   "score": 0.5
+   "score": 0.632
   },
   "00011344": {
    "name": "sub_00011344",
@@ -3296,12 +3296,12 @@
   "00016DE0": {
    "name": "Part_Deallocate",
    "status": "differs",
-   "score": 0.533
+   "score": 0.64
   },
   "00016FB8": {
    "name": "Part_Allocate",
    "status": "differs",
-   "score": 0.952
+   "score": 0.968
   },
   "00017198": {
    "name": "nu_init_17198",
@@ -3350,8 +3350,8 @@
   },
   "00017570": {
    "name": "Timer_Hisr_Entry",
-   "status": "differs",
-   "score": 0.905
+   "status": "match",
+   "score": 1.0
   },
   "000175D0": {
    "name": "thunk_172d4",
@@ -4070,8 +4070,8 @@
   },
   "0001EEF0": {
    "name": "Kern_Init_Globals",
-   "status": "differs",
-   "score": 0.352
+   "status": "match",
+   "score": 1.0
   },
   "000135EC": {
    "name": "__aeabi_uidiv",

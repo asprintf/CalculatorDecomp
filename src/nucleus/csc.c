@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 -fno-schedule-insns */
+/* CFLAGS: -O2 -fno-tree-ter -fno-strict-aliasing */
 /* Clean-room reconstruction of Nucleus PLUS circular doubly-linked list helpers
  * (csc.c equivalent, 0x0000A570..0x0000A64C). */
 
@@ -10,15 +10,15 @@ void CSC_Place_On_List(struct NuNode **head, struct NuNode *node)
 
     if (t) {
         t = t->prev;
-        t->next = node;
         node->prev = t;
+        t->next = node;
         t = *head;
-        t->prev = node;
         node->next = t;
+        t->prev = node;
     } else {
         *head = node;
-        node->next = node;
         node->prev = node;
+        node->next = node;
     }
 }
 
@@ -29,27 +29,28 @@ void CSC_Priority_Place_On_List(struct NuNode **head, struct NuNode *node)
 
     if (!h) {
         *head = node;
-        node->next = node;
         node->prev = node;
+        node->next = node;
         return;
     }
 
-    if (node->priority < h->priority) {
+    if (h->priority > node->priority) {
         *head = node;
         cur = h;
     } else {
         cur = h->next;
         while (cur->priority <= node->priority) {
-            if (cur == h)
+            if (cur != h) {
+                cur = cur->next;
+            } else {
+                cur = h;
                 break;
-            cur = cur->next;
+            }
         }
-        if (cur == h)
-            cur = h;
     }
 
-    cur->prev->next = node;
     node->prev = cur->prev;
+    node->prev->next = node;
     node->next = cur;
     cur->prev = node;
 }

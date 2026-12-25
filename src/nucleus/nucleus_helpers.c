@@ -14,8 +14,10 @@ extern int nu_invoke_cb_16aa0(unsigned int *obj, unsigned int arg);
 extern void rtos_build_hisr_frame(void *hisr);
 extern void rtos_set_cur_hisr(void *hisr);
 extern void rtos_expire_timer(void *timer);
+extern int Sem_Release();
+extern int Sem_Delete();
 extern unsigned int g_nu_f794[];
-extern unsigned int g_nu_fc4c;
+extern int g_nu_fc4c;
 extern unsigned int g_nu_fd50;
 extern unsigned int g_nu_fc54;
 extern unsigned char g_nu_fc20[];
@@ -461,16 +463,16 @@ void Drv_Broadcast_Request(const void *req_in, int reverse)
 /* 0x00007E7C: pop one byte from ring buffer under rtos_protect. */
 int RingBuf_Pop(unsigned int *rb, unsigned char *out)
 {
-    int rc = -51;
+    int rc;
 
     rtos_protect(rb);
     if ((int)rb[6] > 0) {
-        const unsigned char *buf = (const unsigned char *)rb[2];
-        unsigned int head = rb[4];
-        *out = buf[head];
-        rb[4] = (head + 1u) % rb[3];
-        rb[6]--;
         rc = 0;
+        *out = ((const unsigned char *)rb[2])[rb[4]];
+        rb[4] = (rb[4] + 1u) % rb[3];
+        rb[6]--;
+    } else {
+        rc = -51;
     }
     rtos_unprotect();
     return rc;
@@ -479,16 +481,16 @@ int RingBuf_Pop(unsigned int *rb, unsigned char *out)
 /* 0x00007EDC: push one byte into ring buffer under rtos_protect. */
 int RingBuf_Push(unsigned int *rb, unsigned char byte)
 {
-    int rc = -51;
+    int rc;
 
     rtos_protect(rb);
     if (rb[6] < rb[3]) {
-        unsigned char *buf = (unsigned char *)rb[2];
-        unsigned int tail = rb[5];
-        buf[tail] = byte;
-        rb[5] = (tail + 1u) % rb[3];
-        rb[6]++;
         rc = 0;
+        ((unsigned char *)rb[2])[rb[5]] = byte;
+        rb[5] = (rb[5] + 1u) % rb[3];
+        rb[6]++;
+    } else {
+        rc = -51;
     }
     rtos_unprotect();
     return rc;
@@ -498,14 +500,17 @@ int RingBuf_Push(unsigned int *rb, unsigned char byte)
 int Sem_Create(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
-    unsigned int i;
+    int i;
 
     rtos_check_stack();
     sem->id = 0u;
-    for (i = 0; i < 8u; i++)
+    for (i = 0; i < 8; i++)
         sem->name[i] = name[i];
-    sem->fifo_suspend = (suspend_type == 6) ? 1u : 0u;
     sem->instances = init_count;
+    if (suspend_type == 6)
+        sem->fifo_suspend = 1u;
+    else
+        sem->fifo_suspend = 0u;
     sem->susp_list = 0;
     sem->tasks_waiting = 0u;
     sem->created.prev = 0;
@@ -622,9 +627,18 @@ int Lisr_Register(int vec, unsigned int handler, unsigned int *old_out)
     if (vec > 32)
         return -27;
     rtos_protect(&g_nu_fc54);
-    if (handler != 0u) {
+    if (!handler) {
         unsigned char slot = g_nu_fc20[vec];
-        if (slot != 0u) {
+        if (slot) {
+            *old_out = g_nu_fb9c[slot];
+            g_nu_fc20[vec] = 0u;
+            g_nu_fb9c[slot] = 0u;
+        } else {
+            rc = -37;
+        }
+    } else {
+        unsigned char slot = g_nu_fc20[vec];
+        if (slot) {
             *old_out = g_nu_fb9c[slot];
             g_nu_fc20[vec] = slot;
             g_nu_fb9c[slot] = handler;
@@ -643,15 +657,6 @@ int Lisr_Register(int vec, unsigned int handler, unsigned int *old_out)
                 if (!startup_get_boot_flag())
                     vic_set_handler(vec, vic_get_handler(vec));
             }
-        }
-    } else {
-        unsigned char slot = g_nu_fc20[vec];
-        if (slot != 0u) {
-            g_nu_fc20[vec] = 0u;
-            *old_out = g_nu_fb9c[slot];
-            g_nu_fb9c[slot] = 0u;
-        } else {
-            rc = -37;
         }
     }
     rtos_unprotect();
@@ -727,36 +732,36 @@ void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req)
 /* 0x0001EEF0: zero-initialize Nucleus task/HISR/LISR scheduler globals. */
 void Kern_Init_Globals(void)
 {
-    unsigned int i;
+    int i;
 
     g_nu_f790 = 0u;
     g_nu_fc60 = 0u;
-    for (i = 0; i < 256u; i++)
+    for (i = 0; i < 256; i++)
         g_nu_f794[i] = 0u;
     g_nu_fc5c = 0u;
-    for (i = 0; i < 32u; i++)
+    for (i = 0; i < 32; i++)
         g_nu_f74c[i] = 0u;
-    g_nu_fc4c = 256u;
+    g_nu_fc4c = 256;
     g_nu_fc50 = 0u;
     g_nu_f748 = 0u;
     g_nu_cur_thread = 0u;
     g_nu_fb94 = 0u;
     g_nu_f778 = 0u;
-    for (i = 0; i < 3u; i++) {
+    for (i = 0; i < 3; i++) {
         g_nu_f730[i] = 0u;
         g_nu_f73c[i] = 0u;
     }
-    for (i = 0; i < 33u; i++) {
+    for (i = 0; i < 33; i++)
         g_nu_fc20[i] = 0u;
+    for (i = 0; i < 33; i++)
         g_nu_fb9c[i] = 0u;
-    }
     g_nu_fc64 = 0u;
-    g_nu_fc48 = 0u;
     g_nu_f76c = 0u;
     g_nu_f770 = 0u;
     g_nu_f77c = 0u;
     g_nu_fc54 = 0u;
     g_nu_f788 = 0u;
+    g_nu_fc48 = 0u;
 }
 
 /* 0x0001695C: moved to src/misc_leaf4.c (-Os). */
@@ -850,7 +855,7 @@ void Task_Shell_Exit(void)
 /* 0x000112DC: allocate aligned count u32 words (no suspend) from pool g_nu_fc68 and zero them. */
 void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
 {
-    void *p = 0;
+    void *p;
 
     if (Dyn_Allocate_Aligned(&g_nu_fc68, (unsigned int *)&p, count << 2, align, 0u) != 0)
         return 0;
@@ -885,17 +890,19 @@ void Timer_Hisr_Entry(void)
 {
     unsigned int task;
 
-    if (g_nu_fd68 == 2u) {
+    if (g_nu_fd68 != 2u) {
+        task = rtos_get_active_timer();
+        if (task == 0u)
+            return;
+    } else {
         Timer_Process_Expired();
         task = rtos_get_active_timer();
-    } else {
-        task = rtos_get_active_timer();
+        if (task == 0u)
+            return;
     }
-    if (task != 0u) {
-        g_nu_fcd8 = 1u;
-        Task_Time_Slice((unsigned char *)task);
-        g_nu_fd54 = 0u;
-    }
+    g_nu_fcd8 = 1u;
+    Task_Time_Slice((unsigned char *)task);
+    g_nu_fd54 = 0u;
 }
 
 extern unsigned int sub_000097A4(unsigned int val);
@@ -906,7 +913,7 @@ extern int Task_Create(void *tcb, const char *name, void (*entry)(void),
                         unsigned int argc, void *argv, void *stack,
                         unsigned int stack_size, unsigned int prio,
                         unsigned int slice, unsigned int preempt, unsigned int auto_start);
-extern int Task_Resume(void *task, unsigned int reason);
+extern int Task_Resume(void *task, unsigned char reason);
 extern void rtos_relinquish(void);
 extern void rtos_release_protect(void *p);
 extern void rtos_set_protect_ptr(void *p);
@@ -916,12 +923,11 @@ extern void *rtos_get_cur_thread(void);
 /* 0x000096D0: record start tick and arg, configure fatal hooks, create Main task. */
 int Kern_App_Init(unsigned int arg)
 {
-    unsigned int tick = rtos_get_clock();
     unsigned char *base = (unsigned char *)&g_nu_tick_start;
     int r;
 
     *(unsigned int *)(base + 0x20ACu) = arg;
-    *(unsigned int *)(base + 0u) = tick;
+    *(unsigned int *)(base + 0u) = rtos_get_clock();
     sub_000097A4(0x00009684u);
     sub_000097DC(1u);
     r = Task_Create(base + 4u, "Main", sub_0000977C, 0u, 0,
@@ -993,10 +999,10 @@ int Part_Deallocate(void *ptr)
     pool = (struct NuPartPool *)hdr[1];
     rtos_protect(&g_nu_f77c);
     if (pool->tasks_waiting != 0u) {
-        struct NuNode **head = &pool->susp_list;
-        struct NuPartSusp *wait = (struct NuPartSusp *)*head;
+        struct NuPartSusp *wait;
         pool->tasks_waiting--;
-        CSC_Remove_From_List(head, &wait->link);
+        wait = (struct NuPartSusp *)pool->susp_list;
+        CSC_Remove_From_List(&pool->susp_list, &wait->link);
         wait->status = 0;
         wait->ret_ptr = ptr;
         if (Task_Resume(wait->task, 8u) != 0)
@@ -1041,10 +1047,10 @@ int Part_Allocate(unsigned char *pool_p, void **out, int suspend)
     } else if (suspend != 0) {
         struct NuPartSusp wait_rec;
         struct NuTask *cur;
-        pool->tasks_waiting++;
-        wait_rec.link.prev = 0;
         wait_rec.link.next = 0;
+        wait_rec.link.prev = 0;
         wait_rec.pool = pool;
+        pool->tasks_waiting++;
         cur = (struct NuTask *)rtos_get_cur_thread();
         wait_rec.task = cur;
         if (pool->fifo_suspend != 0u) {
@@ -1129,9 +1135,9 @@ int Dyn_Create_Pool(unsigned char *pool_p, const unsigned char *name, unsigned i
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;
     struct NuDynBlk *mem = (struct NuDynBlk *)mem_p;
-    unsigned int aligned_min = min_alloc > 27u ? ((min_alloc + 3u) & ~3u) : 28u;
-    unsigned int aligned_size = size & ~3u;
-    unsigned int avail = aligned_size - 40u;
+    unsigned int aligned_min;
+    unsigned int aligned_size;
+    unsigned int avail;
     struct NuDynBlk *tail;
     int i;
 
@@ -1139,8 +1145,17 @@ int Dyn_Create_Pool(unsigned char *pool_p, const unsigned char *name, unsigned i
     pool->id = 0u;
     for (i = 0; i < 8; i++)
         pool->name[i] = (char)name[i];
+    aligned_size = size & ~3u;
     pool->pool_size = aligned_size;
-    pool->fifo_suspend = (suspend_type == 6u) ? 1u : 0u;
+    if (min_alloc > 27u)
+        aligned_min = (min_alloc + 3u) & ~3u;
+    else
+        aligned_min = 28u;
+    if (suspend_type == 6u)
+        pool->fifo_suspend = 1u;
+    else
+        pool->fifo_suspend = 0u;
+    avail = aligned_size - 40u;
     pool->available = avail;
     pool->min_alloc = aligned_min;
     pool->start_addr = mem;
@@ -1176,47 +1191,45 @@ int Dyn_Create_Pool(unsigned char *pool_p, const unsigned char *name, unsigned i
 int Task_Terminate(unsigned char *task_p)
 {
     struct NuTask *task = (struct NuTask *)task_p;
+    int status = 0;
 
     rtos_check_stack();
     if (task == (struct NuTask *)g_nu_cur_thread) {
         rtos_protect(&g_nu_f77c);
         Task_Suspend(task, 12u, 0u, 0u, (unsigned int)-1);
-        return 0;
-    }
-    rtos_protect(&g_nu_f77c);
-    while ((unsigned int)(task->status - 11u) > 1u) {
-        void *prot;
-        unsigned int st = task->status;
-        if (st == 0u) {
-            Task_Suspend(task, 12u, 0u, 0u, (unsigned int)-1);
+    } else {
+        rtos_protect(&g_nu_f77c);
+        while (task->status != 11u && task->status != 12u) {
+            void *prot;
+            unsigned int st = task->status;
+            if (st == 0u) {
+                Task_Suspend(task, 12u, 0u, 0u, (unsigned int)-1);
+            } else {
+                prot = task->susp_protect;
+                rtos_unprotect();
+                if (prot)
+                    rtos_protect(prot);
+                rtos_protect(&g_nu_f77c);
+                if (task->status == st && task->susp_protect == prot) {
+                    if (task->cleanup)
+                        task->cleanup(task->cleanup_info);
+                    task->status = 12u;
+                    if (task->timer_active) {
+                        nu_call_17240_if_linked(task->timer_link);
+                        task->timer_active = 0u;
+                    }
+                }
+                if (prot) {
+                    rtos_release_protect(prot);
+                    task->susp_protect = 0;
+                }
+            }
             rtos_unprotect();
             rtos_protect(&g_nu_f77c);
-            continue;
-        }
-        prot = task->susp_protect;
-        rtos_unprotect();
-        if (prot)
-            rtos_protect(prot);
-        rtos_protect(&g_nu_f77c);
-        if (task->status == st && task->susp_protect == prot) {
-            void (*cb)(unsigned int) = task->cleanup;
-            if (cb)
-                cb(task->cleanup_info);
-            task->status = 12u;
-            if (task->timer_active != 0u) {
-                nu_call_17240_if_linked(task->timer_link);
-                task->timer_active = 0u;
-            }
-        }
-        if (prot) {
-            rtos_release_protect(prot);
-            task->susp_protect = 0;
         }
         rtos_unprotect();
-        rtos_protect(&g_nu_f77c);
     }
-    rtos_unprotect();
-    return 0;
+    return status;
 }
 
 /* 0x000172D4: insert software timer node into delta list and arm hardware timer. */
@@ -1349,68 +1362,68 @@ void Task_Suspend(void *task_p, unsigned int reason, unsigned int cleanup, unsig
 }
 
 /* 0x0000AF94: resume a suspended task control block and return whether preemption is needed. */
-int Task_Resume(void *task_p, unsigned int reason)
+int Task_Resume(void *task_p, unsigned char reason)
 {
     struct NuTask *task = (struct NuTask *)task_p;
+    int status = 0;
 
     rtos_check_stack();
-    if (task->status != (unsigned char)reason) {
+    if (task->status == reason) {
+        if (!task->signal_active) {
+            task->susp_protect = 0;
+            task->cleanup = 0;
+            task->cleanup_info = 0u;
+        }
+        if (task->timer_active && !task->signal_active) {
+            nu_call_17240_if_linked(task->timer_link);
+            task->timer_active = 0u;
+        }
+        if (task->delayed_susp) {
+            task->status = 1u;
+            task->delayed_susp = 0u;
+        } else {
+            struct NuTask **head_pp = task->prio_head;
+            struct NuTask *head;
+            task->status = 0u;
+            head = *head_pp;
+            if (head) {
+                struct NuTask *tail = head->ready_prev;
+                task->ready_prev = tail;
+                tail->ready_next = task;
+                task->ready_next = head;
+                head->ready_prev = task;
+            } else {
+                task->ready_prev = task;
+                task->ready_next = task;
+                *head_pp = task;
+                g_nu_fc5c |= task->prio_group;
+                *task->prio_grp_b |= task->prio_bit;
+                if ((int)task->priority < g_nu_fc4c) {
+                    g_nu_fc4c = (int)task->priority;
+                    if (g_nu_fc50) {
+                        if (((struct NuTask *)g_nu_fc50)->preempt || g_nu_fcb4 == 1u) {
+                            rtos_set_cur_hisr(task);
+                            if (g_nu_cur_thread && ((struct NuTask *)g_nu_cur_thread)->id == 0x5441534Bu)
+                                status = 1;
+                        }
+                    } else {
+                        rtos_set_cur_hisr(task);
+                    }
+                }
+            }
+        }
+    } else {
         if (reason == 1u)
             task->delayed_susp = 0u;
-        if (task->saved_status == (unsigned char)reason && task->signal_active != 0u) {
+        if (task->saved_status == reason && task->signal_active) {
             task->saved_status = 0u;
-            if (task->timer_active != 0u) {
+            if (task->timer_active) {
                 nu_call_17240_if_linked(task->timer_link);
                 task->timer_active = 0u;
             }
         }
-        return 0;
     }
-    if (task->signal_active == 0u) {
-        task->susp_protect = 0;
-        task->cleanup = 0;
-        task->cleanup_info = 0u;
-    }
-    if (task->timer_active != 0u && task->signal_active == 0u) {
-        nu_call_17240_if_linked(task->timer_link);
-        task->timer_active = 0u;
-    }
-    if (task->delayed_susp != 0u) {
-        task->status = 1u;
-        task->delayed_susp = 0u;
-        return 0;
-    }
-    {
-        struct NuTask **head_pp = task->prio_head;
-        struct NuTask *head = *head_pp;
-        task->status = 0u;
-        if (head) {
-            struct NuTask *tail = head->ready_prev;
-            tail->ready_next = task;
-            task->ready_prev = tail;
-            task->ready_next = head;
-            head->ready_prev = task;
-            return 0;
-        }
-        task->ready_prev = task;
-        task->ready_next = task;
-        *head_pp = task;
-        g_nu_fc5c |= task->prio_group;
-        *task->prio_grp_b |= task->prio_bit;
-        if (task->priority >= g_nu_fc4c)
-            return 0;
-        g_nu_fc4c = task->priority;
-        if (g_nu_fc50 != 0u) {
-            if (((struct NuTask *)g_nu_fc50)->preempt == 0u && g_nu_fcb4 != 1u)
-                return 0;
-            rtos_set_cur_hisr(task);
-            if (g_nu_cur_thread == 0)
-                return 0;
-            return ((struct NuTask *)g_nu_cur_thread)->id == 0x5441534Bu;
-        }
-        rtos_set_cur_hisr(task);
-        return 0;
-    }
+    return status;
 }
 
 /* 0x0000B608: create and optionally start a Nucleus task control block. */
@@ -1484,14 +1497,14 @@ int Sem_Release(unsigned int *sem_p)
 
     rtos_check_stack();
     rtos_protect(&g_nu_f77c);
-    if (sem->tasks_waiting != 0u) {
-        struct NuNode **head = &sem->susp_list;
-        struct NuSemSusp *node = (struct NuSemSusp *)*head;
+    if (sem->tasks_waiting) {
+        struct NuSemSusp *node;
 
         sem->tasks_waiting--;
-        CSC_Remove_From_List(head, &node->link);
+        node = (struct NuSemSusp *)sem->susp_list;
+        CSC_Remove_From_List(&sem->susp_list, &node->link);
         node->status = 0;
-        if (Task_Resume(node->task, 6u) != 0)
+        if (Task_Resume(node->task, 6u))
             rtos_relinquish();
     } else {
         sem->instances++;
@@ -1600,7 +1613,7 @@ void Timer_Init(void)
     g_nu_fcd8 = 1u;
     g_nu_fce4 = 0u;
     g_nu_fcf0[3] = 0u;
-    if (Hisr_Create(g_nu_fcf0, "SYSTEM H", (unsigned int)Timer_Hisr_Entry, g_nu_fd5c, g_nu_fd60, g_nu_fd6c) != 0)
+    if (Hisr_Create((unsigned char *)g_nu_fcf0, "SYSTEM H", (unsigned int)Timer_Hisr_Entry, g_nu_fd5c, g_nu_fd60, g_nu_fd6c) != 0)
         sub_00009814(1);
 }
 
