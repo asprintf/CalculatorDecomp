@@ -18,14 +18,14 @@ extern unsigned int nand_geom_page_size(void);
 extern void keypad_wait_ready(void);
 extern unsigned char keypad_total_pressed(void);
 extern void sub_00004A6C(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e);
-extern unsigned int sub_0000A360(unsigned int a, unsigned int *out, unsigned int n, unsigned int z);
-extern void sub_0000A840(unsigned int bit, unsigned int flag, unsigned int *out);
+extern unsigned int Dyn_Allocate(unsigned int a, unsigned int *out, unsigned int n, unsigned int z);
+extern void Lisr_Register(unsigned int bit, unsigned int flag, unsigned int *out);
 extern int sub_0000F43C(unsigned char *out, unsigned int flag);
 extern int sub_00010178(const void *a, const void *b, unsigned int tag);
 extern int sub_00010250(int r, unsigned int *out);
 extern int sub_000134BC(void);
 extern void sub_00016864(unsigned char ch);
-extern void *sub_0001A890(unsigned int kind);
+extern void *Ncs_Create_Ssl_Sem(unsigned int kind);
 extern void sub_0001FC40(void);
 extern void sub_0001FC68(void);
 extern void sub_000124D0(void);
@@ -182,7 +182,7 @@ void dma_hisr_create(void)
     unsigned int dummy;
     dma[0x24 / 4] &= ~1u;
     nu_delete_obj_b478(g_dma_hisr_obj);
-    sub_0000A840(vic_get_irq_bit(3u), 0, &dummy);
+    Lisr_Register(vic_get_irq_bit(3u), 0, &dummy);
 }
 
 /* 0x000169E4: DMA IRQ dispatch — handle active channels 0..5, re-enable IRQ 3. */
@@ -203,7 +203,7 @@ void dma_irq_dispatch(void)
 unsigned int nu_alloc_17af0(unsigned int size)
 {
     unsigned int out;
-    if (sub_0000A360(g_ncs_fe40, &out, size, 0) != 0) {
+    if (Dyn_Allocate(g_ncs_fe40, &out, size, 0) != 0) {
         g_ncs_fe44 = 1u;
         out = 0;
     }
@@ -228,7 +228,7 @@ void ncs_init_locks(void)
     int i;
     for (i = 0; i < 10; i++) {
         if (!g_ncs_locks[i])
-            g_ncs_locks[i] = sub_0001A890(1u);
+            g_ncs_locks[i] = Ncs_Create_Ssl_Sem(1u);
     }
 }
 

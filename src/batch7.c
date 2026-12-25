@@ -11,7 +11,7 @@ extern unsigned char g_flag_a402a72c;
 
 extern void *sub_00007FCC(unsigned int id);
 extern void sub_00008644(unsigned char flag, const char *fmt, va_list ap);
-extern void sub_000098B4(void *p);
+extern void Sem_Release(void *p);
 extern void sub_00011344(unsigned int va, unsigned int val);
 extern void sub_0001D8F0(void *p);
 extern unsigned char get_flag_a402a72c(void);
@@ -35,7 +35,7 @@ void drv_release_40b8(unsigned char *drv)
     }
     rtos_unprotect();
     if (count)
-        sub_000098B4(ctx + 0x10);
+        Sem_Release(ctx + 0x10);
 }
 
 /* 0x000081F4: send ioctl 0x3EB with byte argument to handle from 0x7FCC(id). */

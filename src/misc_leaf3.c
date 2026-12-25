@@ -8,11 +8,11 @@
 extern const unsigned int g_table_3a40[6];
 extern void sdram_total_size(void);
 extern void sub_00002B5C(void);
-extern void sub_00009AD0(void *p);
-extern void sub_000098B4(void *p);
-extern void sub_000099FC(void *p, int val);
+extern void Sem_Delete(void *p);
+extern void Sem_Release(void *p);
+extern void Sem_Obtain(void *p, int val);
 extern void sub_000089BC(void);
-extern void sub_00007E7C(void *p);
+extern void RingBuf_Pop(void *p);
 extern unsigned int timer2_read_inv16(void);
 extern void delay_ms(unsigned int ms);
 extern int wdog_disable(void);
@@ -21,7 +21,7 @@ extern void read_u16_d958(void);
 extern void boot_d4d8(void);
 extern int sub_0000FD64(void);
 extern void sub_00013B50(int a, int b, int c, int d);
-extern void sub_000172D4(void);
+extern void Timer_Insert(void);
 extern void sub_00009814(int code);
 extern void sub_000121CC(unsigned int tag, unsigned int arg);
 extern void sub_00012248(unsigned int tag, unsigned int arg);
@@ -43,7 +43,7 @@ extern void sub_00008708(const char *fmt, ...);
 extern void sub_0000D9A0(int a, const char *s);
 extern void sub_0000DCCC(void);
 extern void sub_00013A30(void);
-extern void sub_00009E48(void *p);
+extern void Dyn_Deallocate(void *p);
 extern void sub_00019EE8(void *p);
 extern unsigned int g_var_8360;
 extern const char g_build_date_str[];
@@ -94,7 +94,7 @@ void model_init_3e34(void)
 }
 
 /* 0x00004064 */
-void thunk_add16_9ad0(unsigned char *p) { sub_00009AD0(p + 16); }
+void thunk_add16_9ad0(unsigned char *p) { Sem_Delete(p + 16); }
 
 /* 0x00004620 */
 unsigned int nand_div_page_size(unsigned int n)
@@ -145,16 +145,16 @@ unsigned int clock_calc_5e24(unsigned int cfg)
 }
 
 /* 0x000087D8 */
-void thunk_add8_98b4(unsigned char *p) { sub_000098B4(p + 8); }
+void thunk_add8_98b4(unsigned char *p) { Sem_Release(p + 8); }
 
 /* 0x000087E0 */
-void thunk_add8_99fc_neg1(unsigned char *p) { sub_000099FC(p + 8, -1); }
+void thunk_add8_99fc_neg1(unsigned char *p) { Sem_Obtain(p + 8, -1); }
 
 /* 0x000087EC */
 void thunk_89bc(void) { sub_000089BC(); }
 
 /* 0x00008834 */
-void thunk_add68_7e7c(unsigned char *p) { sub_00007E7C(p + 0x44); }
+void thunk_add68_7e7c(unsigned char *p) { RingBuf_Pop(p + 0x44); }
 
 /* 0x00009494 */
 unsigned int timer2_read_inv16_thunk(void) { return timer2_read_inv16(); }
@@ -459,7 +459,7 @@ void gpio_pin28_reset_12(void)
 void thunk_13b50_0(int a, int b, int c) { sub_00013B50(a, b, c, 0); }
 
 /* 0x000175D0 */
-void thunk_172d4(void) { sub_000172D4(); }
+void thunk_172d4(void) { Timer_Insert(); }
 
 /* 0x0001A670 */
 void zero_20_bytes(void *p) { memset(p, 0, 20); }

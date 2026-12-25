@@ -18,7 +18,7 @@ extern void sub_00008194(unsigned char flag, void *p);
 extern void sub_00008264(unsigned char flag, void *p);
 extern int thunk_89bc(void *ctx, const void *buf, unsigned int len);
 extern void sub_00008A98(void *ctx);
-extern int sub_00009AD0(void *p);
+extern int Sem_Delete(void *p);
 extern unsigned int timer2_read_inv16(void);
 extern int sub_0000960C(int (*pred)(void *), void *arg, unsigned int timeout);
 extern int serial_status_bit1(void *ctx);
@@ -41,9 +41,9 @@ extern int memcmp(const void *a, const void *b, unsigned int n);
 extern unsigned int g_mmu_l1_table[];
 extern void cache_clean_inv_drain_b(void);
 extern void mmu_tlb_inv_mva(unsigned int va);
-extern int sub_0000B518(unsigned char *hisr, const char *name, unsigned int entry,
+extern int Hisr_Create(unsigned char *hisr, const char *name, unsigned int entry,
                         unsigned int prio, unsigned int stack_addr, unsigned int stack_size);
-extern int sub_0000A840(int vec, unsigned int handler, unsigned int *old_out);
+extern int Lisr_Register(int vec, unsigned int handler, unsigned int *old_out);
 extern void vic_select_irq(int idx);
 extern void sub_0000E5CC(void);
 extern void keypad_irq_activate(void);
@@ -84,7 +84,7 @@ void uart_reset_stats_save(unsigned char *ctx)
 /* 0x00008778 */
 void uart_unlock_8778(unsigned char *ctx)
 {
-    sub_00009AD0(ctx + 8);
+    Sem_Delete(ctx + 8);
     uart_irq_disable(ctx);
 }
 
@@ -494,9 +494,9 @@ void boot_keypad_init(void)
     kp[0x34 / 4] = 0u;
     kp[0x3C / 4] = 0x000FFFFFu;
     kp[0x40 / 4] = 0u;
-    if (sub_0000B518(st + 32, "keypadH", (unsigned int)sub_0000E5CC,
+    if (Hisr_Create(st + 32, "keypadH", (unsigned int)sub_0000E5CC,
                      st[20], (unsigned int)(st + 124), 2048u) == 0) {
-        if (sub_0000A840((int)vic_get_irq_bit(17), (unsigned int)keypad_irq_activate, &old) == 0) {
+        if (Lisr_Register((int)vic_get_irq_bit(17), (unsigned int)keypad_irq_activate, &old) == 0) {
             kp[3] = 1u;
             kp[0] = ~0xC000u;
             memset(st + 24, 0, 8u);
@@ -567,10 +567,10 @@ void sub_0000F800(void)
 extern unsigned int g_irq_tbl_9438[];
 extern unsigned char g_nu_9544[];
 extern unsigned int sub_00002708(unsigned int idx);
-extern int sub_000099FC(void *sem, int timeout);
-extern int sub_000098B4(void *sem);
-extern int sub_00009E48(void *p);
-extern int sub_0000A360(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
+extern int Sem_Obtain(void *sem, int timeout);
+extern int Sem_Release(void *sem);
+extern int Dyn_Deallocate(void *p);
+extern int Dyn_Allocate(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
 extern int wdog_disable(void);
 extern unsigned int drv24_get_u32_3e9(unsigned int idx);
 extern unsigned int drv24_get_u32_3eb(unsigned int idx);
@@ -601,7 +601,7 @@ extern int sub_0000EE90(void);
 extern int boot_xmodem_download(unsigned int part, const char *name, int check_batt, int (*abort_cb)(void));
 extern void sub_0000F338(unsigned int a0, unsigned int a1, unsigned int a2);
 extern void sub_0000F800(void);
-extern int sub_0000A214(void *pool, const char *name, void *addr, unsigned int size, unsigned int min_alloc, unsigned int opt);
+extern int Dyn_Create_Pool(void *pool, const char *name, void *addr, unsigned int size, unsigned int min_alloc, unsigned int opt);
 extern void set_var_a70c(unsigned int val);
 extern unsigned char g_nu_fc68[];
 extern unsigned char g_nu_cc18[];
@@ -640,20 +640,20 @@ int sub_00002B5C(void)
 
     if (!r)
         return 0;
-    r = sub_0000A840((int)vic_get_irq_bit(8), 0u, &prev);
+    r = Lisr_Register((int)vic_get_irq_bit(8), 0u, &prev);
     if (r == 0) {
         nu_delete_obj_b478(g_isrmgr.hisr);
         vic_disable_irq(8);
-        r = sub_000099FC(g_isrmgr.sema, -1);
+        r = Sem_Obtain(g_isrmgr.sema, -1);
         if (r == 0) {
             int i;
             for (i = 0; i < 33; i++) {
                 g_isrmgr.slots[i].cb = 0u;
                 g_isrmgr.slots[i].id = 255u;
             }
-            r = sub_000098B4(g_isrmgr.sema);
+            r = Sem_Release(g_isrmgr.sema);
             if (r == 0)
-                r = sub_00009AD0(g_isrmgr.sema);
+                r = Sem_Delete(g_isrmgr.sema);
             g_isrmgr.init = 0u;
         }
     }
@@ -669,13 +669,13 @@ int sub_00002C00(unsigned int slot, unsigned int handler, unsigned int *old_out)
         return -110;
     if (slot > 32u)
         return -112;
-    r = sub_000099FC(g_isrmgr.sema, -1);
+    r = Sem_Obtain(g_isrmgr.sema, -1);
     if (r == 0) {
         if (old_out)
             *old_out = g_isrmgr.slots[slot].cb;
         g_isrmgr.slots[slot].cb = handler;
         g_isrmgr.slots[slot].id = sub_00002708(slot);
-        return sub_000098B4(g_isrmgr.sema);
+        return Sem_Release(g_isrmgr.sema);
     }
     return r;
 }
@@ -715,7 +715,7 @@ void sub_00003768(unsigned int *ctx)
     unsigned int len = drv24_get_u32_3eb(0u);
     void *buf = 0;
 
-    if (sub_0000A360(
+    if (Dyn_Allocate(
             ctx[5], &buf, len, 0u) == 0) {
         unsigned int base = drv24_get_u32_3e9(0u);
         if ((unsigned char)sub_00011EF0(buf, len, base, 0u, 0u, 0) != 0u
@@ -727,7 +727,7 @@ void sub_00003768(unsigned int *ctx)
         }
     }
     if (buf)
-        sub_00009E48((void *)(buf));
+        Dyn_Deallocate((void *)(buf));
 }
 
 /* 0x0000D5DC: print recovery banner, wait 60x100ms, enter recovery mode. */
@@ -753,11 +753,11 @@ void sub_0000D624(void)
 
     if (sz != 0u) {
         unsigned int pool = irq_table_get_handler(3u, 0u);
-        if (sub_0000A360(
+        if (Dyn_Allocate(
                 pool, &buf, sz, 0u) == 0) {
             if (drv23_cmd_3fe(buf) == 0)
                 call_fn_ptr((void (*)(void))buf);
-            sub_00009E48((void *)(buf));
+            Dyn_Deallocate((void *)(buf));
         }
     }
 }
@@ -772,11 +772,11 @@ void sub_0000D760(void)
 
     if (bytes != 0u) {
         unsigned int pool = irq_table_get_handler(3u, 0u);
-        if (sub_0000A360(
+        if (Dyn_Allocate(
                 pool, &buf, bytes, 0u) == 0) {
             if (drv23_cmd_3ed(buf) == 0)
                 drv22_set_pair_3e9(count, buf);
-            sub_00009E48((void *)(buf));
+            Dyn_Deallocate((void *)(buf));
         }
     }
     drv22_set_u32_3ec(sub_0000D67C() == 0 ? 1u : 0u);
@@ -849,10 +849,10 @@ void sub_0000D9A0(unsigned int a0, unsigned int a1)
 /* 0x0000DD50: create SYSMEM/DPRMEM pools, register in IRQ table, clear SDRAM tail. */
 int sub_0000DD50(void *sysmem_base)
 {
-    int r = sub_0000A214(g_nu_fc68, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
+    int r = Dyn_Create_Pool(g_nu_fc68, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
 
     if (r == 0)
-        r = sub_0000A214(g_nu_cc18, "DPRMEM", (void *)0xA8000000u, 153600u, 50u, 6u);
+        r = Dyn_Create_Pool(g_nu_cc18, "DPRMEM", (void *)0xA8000000u, 153600u, 50u, 6u);
     irq_table_set_default(0u, g_nu_fc68);
     irq_table_set_default(1u, g_nu_fc68);
     irq_table_set_handler(3u, g_nu_cc18);
@@ -957,13 +957,13 @@ void sub_00003BC0(const unsigned int *drv, unsigned int *req)
         }
     } else if (cmd == 7u) {
         if (g_sdram_init_a618[0]) {
-            sub_00009E48((void *)(g_sdram_init_a618[0]));
+            Dyn_Deallocate((void *)(g_sdram_init_a618[0]));
             g_sdram_init_a618[0] = 0u;
         }
     } else if (cmd == 1u) {
         g_sdram_init_a618[1] = 0u;
         if (g_sdram_init_a618[0]) {
-            sub_00009E48((void *)(g_sdram_init_a618[0]));
+            Dyn_Deallocate((void *)(g_sdram_init_a618[0]));
             g_sdram_init_a618[0] = 0u;
         }
     } else if (cmd != 100u && cmd != 101u) {
@@ -1027,10 +1027,10 @@ int sub_00008540(unsigned int ch, unsigned int irq)
             unsigned int prev;
             *(unsigned int *)slot = irq;
             sub_00013AF8(name, 8u, "uart_%d", ch + 1u);
-            sub_0000B518(slot + 4, name, (void (*)(void))sub_000084E4, 2u, slot + 92, 256u);
+            Hisr_Create(slot + 4, name, (void (*)(void))sub_000084E4, 2u, slot + 92, 256u);
             *(unsigned int *)(slot + 88) = ch;
             vic_select_irq((unsigned char)irq);
-            rc = sub_0000A840((int)vic_get_irq_bit((unsigned char)irq), (unsigned int)sub_000083A0, &prev);
+            rc = Lisr_Register((int)vic_get_irq_bit((unsigned char)irq), (unsigned int)sub_000083A0, &prev);
             *(unsigned int *)(slot + 348) = 1u;
             rtos_control_interrupts(old_int);
         }
@@ -1085,7 +1085,7 @@ extern unsigned char g_isrmgr_stack_95c8[];
 extern unsigned char g_l2_e000[];
 extern unsigned char g_l2_e400[];
 extern unsigned char g_l2_e800[];
-extern int sub_0000992C(void *sem, const char *name, unsigned int init, unsigned char type);
+extern int Sem_Create(void *sem, const char *name, unsigned int init, unsigned char type);
 extern void sub_00002D98(void);
 extern void sub_00002D7C(void);
 extern void vic_enable_irq(int idx);
@@ -1105,19 +1105,19 @@ int isrmgr_init(void)
 
     if (g_isrmgr.init != 0u)
         return -111;
-    rc = sub_0000B518(g_isrmgr.hisr, "ioHISR", sub_00002D98,
+    rc = Hisr_Create(g_isrmgr.hisr, "ioHISR", sub_00002D98,
                       g_isrmgr.prio, g_isrmgr.stack, 4096u);
     if (rc != 0)
         return rc;
-    rc = sub_0000992C(g_isrmgr.sema, "ISRMGR", 1u, 6u);
+    rc = Sem_Create(g_isrmgr.sema, "ISRMGR", 1u, 6u);
     if (rc != 0) {
         nu_delete_obj_b478(g_isrmgr.hisr);
         return rc;
     }
-    rc = sub_0000A840((int)vic_get_irq_bit(8), (unsigned int)hisr_2d7c_trigger, &prev);
+    rc = Lisr_Register((int)vic_get_irq_bit(8), (unsigned int)hisr_2d7c_trigger, &prev);
     if (rc != 0) {
         nu_delete_obj_b478(g_isrmgr.hisr);
-        sub_00009AD0(g_isrmgr.sema);
+        Sem_Delete(g_isrmgr.sema);
         return rc;
     }
     {
@@ -1266,7 +1266,7 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
     if (part == 0u) {
         unsigned int pool = irq_table_get_handler(3u, 0u);
         unsigned int sz = drv24_get_u32_3eb(0u);
-        if (sub_0000A360(
+        if (Dyn_Allocate(
                 pool, &buf, sz, 0u) != 0) {
             sub_00008708("Could not allocate buffer for download. Abort transfer.\r\n");
             return 0;
@@ -1306,7 +1306,7 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
         }
     }
     if (part == 0u)
-        sub_00009E48((void *)(buf));
+        Dyn_Deallocate((void *)(buf));
     return ok;
 }
 
@@ -1324,7 +1324,7 @@ int sub_00008644(unsigned int ch, const char *fmt, unsigned int ap)
         return -6;
     req[0] = 1002u;
     req[1] = 0u;
-    if (sub_0000A360(*(unsigned int *)((unsigned char *)dev + 20), &buf, 1024u, 0u) != 0)
+    if (Dyn_Allocate(*(unsigned int *)((unsigned char *)dev + 20), &buf, 1024u, 0u) != 0)
         buf = 0;
     if (buf != 0) {
         thunk_13b50_0(buf, fmt, ap);
@@ -1334,7 +1334,7 @@ int sub_00008644(unsigned int ch, const char *fmt, unsigned int ap)
     }
     drv_ioctl(dev, req);
     if (buf != 0)
-        sub_00009E48(buf);
+        Dyn_Deallocate(buf);
     return (int)req[2];
 }
 
@@ -1537,7 +1537,7 @@ extern unsigned int g_uart_rx_buf_a724;
 extern unsigned int g_uart_tx_buf_a728;
 extern int thunk_add68_7e7c(void *ctx, unsigned int buf);
 extern void clear_stats_48_64(void *ctx);
-extern int sub_00007F70(void *q, unsigned int buf, unsigned int len);
+extern int RingBuf_Init(void *q, unsigned int buf, unsigned int len);
 extern int uart_tx_task(void *ctx);
 extern void set_flag_8360(int val);
 extern void sub_0000FE58(void);
@@ -1588,20 +1588,20 @@ void sub_00007B1C(unsigned int *drv, unsigned int *req)
         if (*(unsigned int *)(wrap + 12) == 0u) {
             unsigned int pool = req[7];
 
-            sub_0000A360(pool, &g_uart_rx_buf_a724, ctx[31], 0u);
+            Dyn_Allocate(pool, &g_uart_rx_buf_a724, ctx[31], 0u);
             if (g_uart_rx_buf_a724 == 0u) {
                 g_uart_err_a720 = 3u;
             } else {
-                sub_0000A360(pool, &g_uart_tx_buf_a728, ctx[32], 0u);
+                Dyn_Allocate(pool, &g_uart_tx_buf_a728, ctx[32], 0u);
                 if (g_uart_tx_buf_a728 == 0u) {
                     g_uart_err_a720 = 3u;
                 } else {
                     unsigned int base;
                     unsigned int flag;
 
-                    if (sub_00007F70(ctx + 24, g_uart_rx_buf_a724, ctx[31]) != 0)
+                    if (RingBuf_Init(ctx + 24, g_uart_rx_buf_a724, ctx[31]) != 0)
                         g_uart_err_a720 = 3u;
-                    if (sub_00007F70(ctx + 17, g_uart_tx_buf_a728, ctx[32]) != 0)
+                    if (RingBuf_Init(ctx + 17, g_uart_tx_buf_a728, ctx[32]) != 0)
                         g_uart_err_a720 = 3u;
                     clear_stats_48_64(ctx);
                     if (sub_00008540(*(unsigned char *)(wrap + 104), ctx[1]) != 0)
@@ -1630,11 +1630,11 @@ void sub_00007B1C(unsigned int *drv, unsigned int *req)
             while (uart_has_60((unsigned char *)ctx) == 0)
                 ;
             if (g_uart_rx_buf_a724 != 0u) {
-                sub_00009E48((void *)g_uart_rx_buf_a724);
+                Dyn_Deallocate((void *)g_uart_rx_buf_a724);
                 g_uart_rx_buf_a724 = 0u;
             }
             if (g_uart_tx_buf_a728 != 0u) {
-                sub_00009E48((void *)g_uart_tx_buf_a728);
+                Dyn_Deallocate((void *)g_uart_tx_buf_a728);
                 g_uart_tx_buf_a728 = 0u;
             }
             uart_unlock_8778((unsigned char *)ctx);

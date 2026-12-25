@@ -63,7 +63,7 @@ _CALL_LOG_PAGE = BUF_BASE + 0xB000
 _SP_INIT = STACK_TOP - 0x100
 # Explicit benign words where ROM vs ELF legitimately differ (e.g. adjacent .rodata overread).
 _DIRTY_IGNORE_WORDS = {
-    "sub_0001A890": {0x50000214},  # sub_0000992C copies 8B from "SSL\0" (4B adjacent .rodata)
+    "Ncs_Create_Ssl_Sem": {0x50000214},  # Sem_Create copies 8B from "SSL\0" (4B adjacent .rodata)
     "sub_0000F800": {0x5000900C},  # mock drv_ioctl records scratch r3 into req.arg0
 }
 
@@ -1536,14 +1536,14 @@ def main():
          [((0xAA, 0xBB), make_drv2_env(0xA402A708)), ((0xAA, 0xBB), {0xA402A708: struct.pack("<I", 0), LOG_BUF2: bytes(52)})],
          [(LOG_BUF2, 4), (LOG_BUF2 + 8, 4), (LOG_BUF2 + 20, 4)]),
         ("pmu_mode_654c", ROM_BASE + 0x0000654C,
-         [((BUF_BASE, 5), {0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0, 0x0000AC8C: stub_log(0, 10), syms["sub_0000AC8C"]: stub_log(0, 10)}),
-          ((BUF_BASE, 10), {0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0, 0x0000AC8C: stub_log(0, 10), syms["sub_0000AC8C"]: stub_log(0, 10)}),
+         [((BUF_BASE, 5), {0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0, 0x0000AC8C: stub_log(0, 10), syms["Task_Suspend"]: stub_log(0, 10)}),
+          ((BUF_BASE, 10), {0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0, 0x0000AC8C: stub_log(0, 10), syms["Task_Suspend"]: stub_log(0, 10)}),
           ((BUF_BASE, 12), {0x0001FC40: stub_log(0, 12)}),
           ((BUF_BASE, 13), {0x0001FC68: stub_log(0, 13)})],
          [(BUF_BASE + 0x55, 1), (CALL_LOG, 20)]),
         ("keypad_wait_release", ROM_BASE + 0x0000D518,
-         [((), {0xA402CCD8: struct.pack("<I", 1), 0xA402CC60: struct.pack("<9H", 1, 0, 0, 0, 0, 0, 0, 0, 0), 0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0, 0x0000AC8C: stub_log_add(0, 1), syms["sub_0000AC8C"]: stub_log_add(0, 1)}),
-          ((), {0xA402CCD8: struct.pack("<I", 1), 0xA402CC60: struct.pack("<9H", 0xFF, 0, 0, 0, 0, 0, 0, 0, 0), 0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0, 0x0000AC8C: stub_log_add(0, 1), syms["sub_0000AC8C"]: stub_log_add(0, 1)})],
+         [((), {0xA402CCD8: struct.pack("<I", 1), 0xA402CC60: struct.pack("<9H", 1, 0, 0, 0, 0, 0, 0, 0, 0), 0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0, 0x0000AC8C: stub_log_add(0, 1), syms["Task_Suspend"]: stub_log_add(0, 1)}),
+          ((), {0xA402CCD8: struct.pack("<I", 1), 0xA402CC60: struct.pack("<9H", 0xFF, 0, 0, 0, 0, 0, 0, 0, 0), 0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0, 0x0000AC8C: stub_log_add(0, 1), syms["Task_Suspend"]: stub_log_add(0, 1)})],
          [(CALL_LOG, 20)]),
         ("poll_f43c_5120", ROM_BASE + 0x0000F510,
          [((), {0xA402D4E4: struct.pack("<HHB", 0, 1, 0x55)})], [(0xA402D4E4, 4)]),
@@ -1881,7 +1881,7 @@ def main():
               BUF_BASE + 0x100 + 16: struct.pack("<I", BUF_BASE),
           })],
          [(BUF_BASE, 20), (BUF_BASE + 0x100, 20), (0xA402FD50, 4)]),
-        ("thunk_172d4", ROM_BASE + 0x000175D0, [((), {0x000172D4: stub_log(0, 3), syms["sub_000172D4"]: stub_log(0, 3)})], [(CALL_LOG, 20)]),
+        ("thunk_172d4", ROM_BASE + 0x000175D0, [((), {0x000172D4: stub_log(0, 3), syms["Timer_Insert"]: stub_log(0, 3)})], [(CALL_LOG, 20)]),
         ("nu_set_fe44_on_9e48", ROM_BASE + 0x00017A90,
          [((BUF_BASE,), {0xA402FE44: struct.pack("<I", 0), 0x00009E48: STUB_RET0}),
           ((BUF_BASE,), {0xA402FE44: struct.pack("<I", 0), 0x00009E48: STUB_RET1})],
@@ -2244,7 +2244,7 @@ def main():
              0x0000C8E0: STUB_RET0,
              0x0000CB18: STUB_RET0,
              0x0000CB80: STUB_RET0,
-             0x0000AC8C: STUB_LOG_5, syms["sub_0000AC8C"]: STUB_LOG_5,
+             0x0000AC8C: STUB_LOG_5, syms["Task_Suspend"]: STUB_LOG_5,
          })],
          [(CALL_LOG, 20)]),
         ("nu_terminate_task", ROM_BASE + 0x0000AF4C,
@@ -2252,7 +2252,7 @@ def main():
              0x0000C8E0: STUB_RET0,
              0x0000CB18: STUB_RET0,
              0x0000CB80: STUB_RET0,
-             0x0000AC8C: STUB_LOG_5, syms["sub_0000AC8C"]: STUB_LOG_5,
+             0x0000AC8C: STUB_LOG_5, syms["Task_Suspend"]: STUB_LOG_5,
          })],
          [(CALL_LOG, 20)]),
         ("nu_delete_obj_b478", ROM_BASE + 0x0000B478,
@@ -2504,7 +2504,7 @@ def main():
         0x0000CB18: STUB_BX_LR,
         0x0000CB80: STUB_BX_LR,
     }
-    # Alloc stub for sub_00017B34: writes BUF_BASE+0x200 to *r1 and returns 0.
+    # Alloc stub for Dyn_Reallocate: writes BUF_BASE+0x200 to *r1 and returns 0.
     ALLOC_OK_200 = struct.pack(
         "<5I",
         0xE59F3008,  # ldr r3, [pc, #8] -> BUF_BASE + 0x200
@@ -2574,7 +2574,7 @@ def main():
              ) + struct.pack("<3I", LOG_BUF3, 0x22221111, 0xAABBCCDD),
          })],
          [(BUF_BASE, 8), (LOG_BUF3, 4)]),
-        ("sub_00007F70", ROM_BASE + 0x00007F70,
+        ("RingBuf_Init", ROM_BASE + 0x00007F70,
          [((BUF_BASE, 0, 10), {0xA402FB98: struct.pack("<I", 0)}),
           ((BUF_BASE, 10, 0), {0xA402FB98: struct.pack("<I", 0)}),
           ((BUF_BASE, 0x1111, 0x2222), {BUF_BASE: b"\xFF" * 28, 0xA402FB98: struct.pack("<I", 0)})],
@@ -2611,7 +2611,7 @@ def main():
              0x900D0024: struct.pack("<I", 0xFFFF),
          })],
          [(BUF_BASE + 0x120, 8)]),
-        ("sub_0000A770", ROM_BASE + 0x0000A770,
+        ("Dyn_List_Pointers", ROM_BASE + 0x0000A770,
          [((BUF_BASE, 5), {**circ_list_mem, 0xA402F724: struct.pack("<I", 0)}),
           ((BUF_BASE, 0), {**circ_list_mem, 0xA402F724: struct.pack("<I", cnode0)}),
           ((BUF_BASE, 2), {**circ_list_mem, 0xA402F724: struct.pack("<I", cnode0)}),
@@ -2672,13 +2672,13 @@ def main():
              BUF_BASE + 0x10: d2u64(0.0),
          })],
          [(BUF_BASE, 4), (BUF_BASE + 0x40, 8)]),
-        ("sub_00016CCC", ROM_BASE + 0x00016CCC,
+        ("Drv_List_Pointers", ROM_BASE + 0x00016CCC,
          [((BUF_BASE, 5), {**circ_list_mem, 0xA402FCC4: struct.pack("<I", 0)}),
           ((BUF_BASE, 0), {**circ_list_mem, 0xA402FCC4: struct.pack("<I", cnode0)}),
           ((BUF_BASE, 2), {**circ_list_mem, 0xA402FCC4: struct.pack("<I", cnode0)}),
           ((BUF_BASE, 5), {**circ_list_mem, 0xA402FCC4: struct.pack("<I", cnode0)})],
          [(BUF_BASE, 20)]),
-        ("sub_00017B34", ROM_BASE + 0x00017B34,
+        ("Dyn_Reallocate", ROM_BASE + 0x00017B34,
          [((0, 16), {0xA402FE40: struct.pack("<I", 0x1111), 0x0000A360: ALLOC_OK_200, 0x00009E48: STUB_RET0}),
           ((BUF_BASE + 0x20, 8), {0xA402FE40: struct.pack("<I", 0x1111), 0x0000A360: STUB_RET1, 0x00009E48: STUB_RET0}),
           ((BUF_BASE + 0x20, 8), {
@@ -2896,7 +2896,7 @@ def main():
          [((), make_drv_env(drv_id=15, arg0=5)),
           ((), make_drv_env(drv_id=15, arg0=0))],
          [(LOG_BUF, 4)]),
-        ("sub_00011C28", ROM_BASE + 0x00011C28,
+        ("Drv_Query_Max_Cmd67", ROM_BASE + 0x00011C28,
          [((), {
              0xA402FCC0: struct.pack("<I", 0),
           }),
@@ -2910,7 +2910,7 @@ def main():
              INIT_CB_ADDR: struct.pack("<4I", 0xE3A0302A, 0xE581300C, 0xE3A00000, 0xE12FFF1E),
           })],
          []),
-        ("sub_00011CB0", ROM_BASE + 0x00011CB0,
+        ("Drv_Broadcast_Request", ROM_BASE + 0x00011CB0,
          [((BUF_BASE, 0), {
              BUF_BASE: bytes(range(40)),
              0xA402FCC0: struct.pack("<I", 1),
@@ -2982,7 +2982,7 @@ def main():
         INIT_CB_ADDR + 0xC0: vt5_fn(0x44),
     }
     batch_b_tests = [
-        ("sub_00007E7C", ROM_BASE + 0x00007E7C,
+        ("RingBuf_Pop", ROM_BASE + 0x00007E7C,
          [((BUF_BASE, BUF_BASE + 0x100), {
              BUF_BASE: struct.pack("<7I", 0, 0, BUF_BASE + 0x200, 8, 2, 2, 0),
              BUF_BASE + 0x100: b"\xAA",
@@ -2995,7 +2995,7 @@ def main():
              0x0000CB18: STUB_BX_LR, 0x0000CB80: STUB_BX_LR,
           })],
          [(BUF_BASE, 28), (BUF_BASE + 0x100, 1)]),
-        ("sub_00007EDC", ROM_BASE + 0x00007EDC,
+        ("RingBuf_Push", ROM_BASE + 0x00007EDC,
          [((BUF_BASE, 0x5A), {
              BUF_BASE: struct.pack("<7I", 0, 0, BUF_BASE + 0x200, 4, 0, 0, 4),
              BUF_BASE + 0x200: b"\x00" * 4,
@@ -3020,7 +3020,7 @@ def main():
              0x0000C700: STUB_RET0,
           })],
          [(BUF_BASE + 0x200, 0x38)]),
-        ("sub_0000992C", ROM_BASE + 0x0000992C,
+        ("Sem_Create", ROM_BASE + 0x0000992C,
          [((BUF_BASE, BUF_BASE + 0x100, 3, 6), {
              BUF_BASE + 0x100: b"TESTSEM\x00",
              0xA402F710: struct.pack("<I", 0),
@@ -3034,7 +3034,7 @@ def main():
              0x0000C8E0: STUB_BX_LR, 0x0000CB18: STUB_BX_LR, 0x0000CB80: STUB_BX_LR,
           })],
          [(BUF_BASE, 40), (0xA402F71C, 4)]),
-        ("sub_0000A9C0", ROM_BASE + 0x0000A9C0,
+        ("Task_Time_Slice", ROM_BASE + 0x0000A9C0,
          [((BUF_BASE,), {
              BUF_BASE + 24: bytes([1, 0, 1, 1]),
              BUF_BASE + 32: struct.pack("<I", 0),
@@ -3053,7 +3053,7 @@ def main():
              0x0000CB0C: stub_log(0, 1),
           })],
          [(BUF_BASE + 32, 4), (BUF_BASE + 0x140, 4)]),
-        ("sub_0000B518", ROM_BASE + 0x0000B518,
+        ("Hisr_Create", ROM_BASE + 0x0000B518,
          [((BUF_BASE, BUF_BASE + 0x100, 0x1234, 5, BUF_BASE + 0x200, 512), {
              BUF_BASE + 0x100: b"MY_HISR\x00",
              0xA402FB94: struct.pack("<I", 0),
@@ -3158,7 +3158,7 @@ def main():
              BUF_BASE: b"\xAA" * 16,
           })],
          [(BUF_BASE, 16)]),
-        ("sub_00016C0C", ROM_BASE + 0x00016C0C,
+        ("Drv_Create", ROM_BASE + 0x00016C0C,
          [((BUF_BASE, BUF_BASE + 0x100, 0xABCD), {
              BUF_BASE + 0x100: b"MYDRV01\x00",
              0xA402FCC4: struct.pack("<I", 0),
@@ -3167,7 +3167,7 @@ def main():
           })],
          [(BUF_BASE, 40), (0xA402FCC0, 4)]),
         ("nucleus_banner_ref", ROM_BASE + 0x000171F0, [((), {})], []),
-        ("sub_00017240", ROM_BASE + 0x00017240,
+        ("Timer_Unlink", ROM_BASE + 0x00017240,
          [((BUF_BASE,), {
              0xA402FD50: struct.pack("<I", BUF_BASE + 0x100),
              BUF_BASE + 4: struct.pack("<I", 10),
@@ -3272,7 +3272,7 @@ def main():
              INIT_CB_ADDR: stub_log(0, 7),
           })],
          [(BUF_BASE + 0x200, 0x30), (CALL_LOG, 20)]),
-        ("sub_0000A840", ROM_BASE + 0x0000A840,
+        ("Lisr_Register", ROM_BASE + 0x0000A840,
          [((33, 0x1234, BUF_BASE), {0x0000C8E0: STUB_BX_LR}),
           ((5, 0x1234, BUF_BASE), {
               0xA402FC20: b"\x00" * 33, 0xA402FB9C: b"\x00" * 136,
@@ -3329,7 +3329,7 @@ def main():
          [((BUF_BASE, 1), {0xA402D4E4: struct.pack("<HHB", 0, 1, 0x5A), BUF_BASE: b"\x00"}),
           ((BUF_BASE, 0), {0xA402D4E4: struct.pack("<HH", 2, 2), 0x0000D034: STUB_RET0})],
          [(BUF_BASE, 1), (0xA402D4E4, 4)]),
-        ("sub_000113E8", ROM_BASE + 0x000113E8,
+        ("Drv_Common_Ioctl", ROM_BASE + 0x000113E8,
          [((0, BUF_BASE), {BUF_BASE: struct.pack("<4I", 2, 0, 0, 0)})] +
          [((BUF_BASE + 0x100, BUF_BASE), {
               BUF_BASE: struct.pack("<4I", cmd, 0, 0, 0),
@@ -3468,7 +3468,7 @@ def main():
              (0x7FFFFFFF, 0xFFFFFFFF, 0x80000000), (0x12345678, 0x9ABCDEF0, 0x10001),
          )],
          []),
-        ("sub_0001EEF0", ROM_BASE + 0x0001EEF0,
+        ("Kern_Init_Globals", ROM_BASE + 0x0001EEF0,
          [((), {
              0xA402F794: b"\xFF" * 0x400,
              0xA402FC4C: struct.pack("<I", 0x11),
@@ -3683,7 +3683,7 @@ def main():
              0x0000B8D4: STUB_RET1, **vic_map_mem(3, 5),
           })],
          [(0xBC000024, 4), (0xA402FC20, 33)]),
-        ("sub_00017B80", ROM_BASE + 0x00017B80,
+        ("Ncs_Init_Sems", ROM_BASE + 0x00017B80,
          [((0,), {0xA402F6E0: bytes([0])}),
           ((0x1234,), {
              0xA402F6E0: bytes([0]), 0xA402F710: struct.pack("<I", 0), 0xA402F71C: struct.pack("<I", 0),
@@ -3723,7 +3723,7 @@ def main():
              0x0000A360: ALLOC_OK_200,
           })],
          [(BUF_BASE + 0x100, 12)]),
-        ("sub_0001A890", ROM_BASE + 0x0001A890,
+        ("Ncs_Create_Ssl_Sem", ROM_BASE + 0x0001A890,
          [((1,), {
              0xA402FE40: struct.pack("<I", 0x1111), 0x0000A360: ALLOC_OK_200,
              0xA402F710: struct.pack("<I", 0), 0xA402F71C: struct.pack("<I", 0),
@@ -3864,7 +3864,7 @@ def main():
               0x90140030: struct.pack("<I", 0x04030003),
               0x0001FC48: STUB_BX_LR, 0x0001FC50: STUB_RET0,
               0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
-              0x0000AC8C: STUB_BX_LR, syms["sub_0000AC8C"]: STUB_BX_LR,
+              0x0000AC8C: STUB_BX_LR, syms["Task_Suspend"]: STUB_BX_LR,
           }),
           ((BUF_BASE,), {
               BUF_BASE + 85: bytes([6]), BUF_BASE + 84: bytes([0]),
@@ -3872,7 +3872,7 @@ def main():
               0x90140030: struct.pack("<I", 0x04030003),
               0x0001FC48: STUB_BX_LR, 0x0001FC50: STUB_RET0,
               0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
-              0x0000AC8C: STUB_BX_LR, syms["sub_0000AC8C"]: STUB_BX_LR,
+              0x0000AC8C: STUB_BX_LR, syms["Task_Suspend"]: STUB_BX_LR,
           }),
           ((BUF_BASE,), {
               BUF_BASE + 85: bytes([7]), BUF_BASE + 84: bytes([0]),
@@ -3880,7 +3880,7 @@ def main():
               0x90140030: struct.pack("<I", 0x04030003),
               0x0001FC48: STUB_BX_LR, 0x0001FC50: STUB_RET0,
               0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
-              0x0000AC8C: STUB_BX_LR, syms["sub_0000AC8C"]: STUB_BX_LR,
+              0x0000AC8C: STUB_BX_LR, syms["Task_Suspend"]: STUB_BX_LR,
           }),
           ((BUF_BASE,), {
               BUF_BASE + 85: bytes([8]), BUF_BASE + 84: bytes([0]),
@@ -3888,7 +3888,7 @@ def main():
               0x90140030: struct.pack("<I", 0x04030003),
               0x0001FC48: STUB_BX_LR, 0x0001FC50: STUB_RET0,
               0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
-              0x0000AC8C: STUB_BX_LR, syms["sub_0000AC8C"]: STUB_BX_LR,
+              0x0000AC8C: STUB_BX_LR, syms["Task_Suspend"]: STUB_BX_LR,
           })],
          [(BUF_BASE + 84, 2)]),
         ("sub_000084E4", ROM_BASE + 0x000084E4,
@@ -4113,11 +4113,11 @@ def main():
           ((BUF_BASE, 1, 2), {BUF_BASE + 0x6C: struct.pack("<2I", 0, 0)}),
           ((BUF_BASE, 1, 2), {BUF_BASE + 0x6C: struct.pack("<2I", BUF_BASE + 0x100, BUF_BASE + 0x110), BUF_BASE + 12: struct.pack("<I", 1)})],
          []),
-        ("sub_0001C840", ROM_BASE + 0x0001C840,
+        ("Ncs_BnCtx_New", ROM_BASE + 0x0001C840,
          [((), {0xA402FE40: struct.pack("<I", 0x1111), 0x0000A360: ALLOC_OK_200, BUF_BASE + 0x200: b"\xAA" * 704}),
           ((), {0xA402FE40: struct.pack("<I", 0x1111), 0x0000A360: STUB_RET_VAL(1)})],
          [(BUF_BASE + 0x200, 64), (BUF_BASE + 0x200 + 640, 16)]),
-        ("sub_0001D93C", ROM_BASE + 0x0001D93C,
+        ("Ncs_MontCtx_New", ROM_BASE + 0x0001D93C,
          [((), {0xA402FE40: struct.pack("<I", 0x1111), 0x0000A360: ALLOC_OK_200, BUF_BASE + 0x200: b"\xAA" * 72}),
           ((), {0xA402FE40: struct.pack("<I", 0x1111), 0x0000A360: STUB_RET_VAL(1)})],
          [(BUF_BASE + 0x200, 72)]),
@@ -4257,18 +4257,18 @@ def main():
              INIT_CB_ADDR + 0x40: STUB_RET0, INIT_CB_ADDR + 0x80: STUB_BX_LR,
           })],
          []),
-        ("sub_0000A970", ROM_BASE + 0x0000A970,
+        ("Lisr_Dispatch", ROM_BASE + 0x0000A970,
          [((0,), {0xA402FC20: bytes([0]), 0xA402F784: struct.pack("<I", 99)}),
           ((5,), {0xA402FC20: b"\x00" * 5 + bytes([0]), 0xA402F784: struct.pack("<I", 99), 0x00009814: stub_log(0, 4), syms["sub_00009814"]: stub_log(0, 4)}),
           ((5,), {0xA402FC20: b"\x00" * 5 + bytes([1]), 0xA402FB9C + 4: struct.pack("<I", INIT_CB_ADDR), INIT_CB_ADDR: stub_log(0, 5)})],
          [(0xA402F784, 4), (CALL_LOG + 16, 4)]),
-        ("sub_0000AEB0", ROM_BASE + 0x0000AEB0,
+        ("Task_Shell_Exit", ROM_BASE + 0x0000AEB0,
          [((), {
              0xA402FC50: struct.pack("<I", BUF_BASE),
              BUF_BASE + 92: struct.pack("<3I", INIT_CB_ADDR, 0x11, 0x22),
              INIT_CB_ADDR: stub_log_add(0, 1),
              0x0000CB18: STUB_BX_LR,
-             0x0000AC8C: stub_log_add(0, 2), syms["sub_0000AC8C"]: stub_log_add(0, 2),
+             0x0000AC8C: stub_log_add(0, 2), syms["Task_Suspend"]: stub_log_add(0, 2),
           })],
          [(CALL_LOG + 16, 4)]),
         ("sub_0000FA40", ROM_BASE + 0x0000FA40,
@@ -4281,7 +4281,7 @@ def main():
              syms["sub_0000F99C"]: struct.pack("<5I", 0xE3A02041, 0xE5C02000, 0xE3A00008, 0xE12FFF1E, 0),
           })],
          [(BUF_BASE, 8)]),
-        ("sub_000112DC", ROM_BASE + 0x000112DC,
+        ("Dyn_Alloc_Zero_Words", ROM_BASE + 0x000112DC,
          [((4, 16), {0x000176D8: STUB_RET_VAL(1)}),
           ((4, 16), {
               0x000176D8: struct.pack(
@@ -4307,21 +4307,21 @@ def main():
           ((BUF_BASE, 4, 1, 2), {0x000144D4: STUB_RET_VAL(9)}),
           ((BUF_BASE, 0, 1, 2), {0x000144D4: STUB_RET_VAL(7)})],
          []),
-        ("sub_00016A3C", ROM_BASE + 0x00016A3C,
+        ("Kern_System_Init", ROM_BASE + 0x00016A3C,
          [((), {
              0xA402FCB4: struct.pack("<I", 0),
              0x000175D4: stub_log_add(0, 1),
-             0x000096D0: stub_log_add(0, 2), syms["sub_000096D0"]: stub_log_add(0, 2),
+             0x000096D0: stub_log_add(0, 2), syms["Kern_App_Init"]: stub_log_add(0, 2),
              0x0000C93C: stub_log_add(0, 4),
              0x0000C8E0: STUB_BX_LR,
              0xA4028B9C: struct.pack("<I", 0),
           })],
          [(0xA402FCB4, 4), (CALL_LOG + 16, 4)]),
-        ("sub_00017570", ROM_BASE + 0x00017570,
+        ("Timer_Hisr_Entry", ROM_BASE + 0x00017570,
          [((), {0xA402FD68: struct.pack("<I", 0), 0x0000D098: STUB_RET0, 0xA402FCD8: struct.pack("<I", 0), 0xA402FD54: struct.pack("<I", 9)}),
           ((), {
               0xA402FD68: struct.pack("<I", 2),
-              0x00017430: stub_log_add(0, 1), syms["sub_00017430"]: stub_log_add(0, 1),
+              0x00017430: stub_log_add(0, 1), syms["Timer_Process_Expired"]: stub_log_add(0, 1),
               0x0000D098: STUB_RET_VAL(BUF_BASE),
               BUF_BASE + 24: bytes([1, 0, 0, 0]),
               BUF_BASE + 64: struct.pack("<I", 0x77),
@@ -4504,9 +4504,9 @@ def main():
           ((64,), {
               0xA402ED80: struct.pack("<6I", 1, 0x1111, 0, 0, 0, 128),
               0x00016FB8: struct.pack("<5I", 0xE59F3008, 0xE5813000, 0xE3A00000, 0xE12FFF1E, 0xAABBCCDD),
-              syms["sub_00016FB8"]: struct.pack("<5I", 0xE59F3008, 0xE5813000, 0xE3A00000, 0xE12FFF1E, 0xAABBCCDD),
+              syms["Part_Allocate"]: struct.pack("<5I", 0xE59F3008, 0xE5813000, 0xE3A00000, 0xE12FFF1E, 0xAABBCCDD),
           }),
-          ((200,), {0xA402ED80: struct.pack("<6I", 1, 0x1111, 0, 0, 0, 128), 0x00016FB8: STUB_RET1, syms["sub_00016FB8"]: STUB_RET1})],
+          ((200,), {0xA402ED80: struct.pack("<6I", 1, 0x1111, 0, 0, 0, 128), 0x00016FB8: STUB_RET1, syms["Part_Allocate"]: STUB_RET1})],
          []),
         ("sub_0001379C", ROM_BASE + 0x0001379C,
          [((0,), {}),
@@ -4518,8 +4518,8 @@ def main():
          [(0xA402CC5C, 4), (CALL_LOG, 20)]),
         ("sub_00013A30", ROM_BASE + 0x00013A30,
          [((0x500,), {0xA402ED80: struct.pack("<I", 0)}),
-          ((0x500,), {0xA402ED80: struct.pack("<6I", 1, 0, 0x100, 0x600, 0, 0), 0x00016DE0: stub_log_add(0, 1), syms["sub_00016DE0"]: stub_log_add(0, 1)}),
-          ((0x900,), {0xA402ED80: struct.pack("<11I", 2, 0, 0x100, 0x200, 0, 0, 0, 0x800, 0xA00, 0, 0), 0x00016DE0: stub_log_add(0, 2), syms["sub_00016DE0"]: stub_log_add(0, 2)}),
+          ((0x500,), {0xA402ED80: struct.pack("<6I", 1, 0, 0x100, 0x600, 0, 0), 0x00016DE0: stub_log_add(0, 1), syms["Part_Deallocate"]: stub_log_add(0, 1)}),
+          ((0x900,), {0xA402ED80: struct.pack("<11I", 2, 0, 0x100, 0x200, 0, 0, 0, 0x800, 0xA00, 0, 0), 0x00016DE0: stub_log_add(0, 2), syms["Part_Deallocate"]: stub_log_add(0, 2)}),
           ((0x700,), {0xA402ED80: struct.pack("<11I", 2, 0, 0x100, 0x200, 0, 0, 0, 0x800, 0xA00, 0, 0)})],
          [(CALL_LOG + 16, 4)]),
         ("sub_00018E70", ROM_BASE + 0x00018E70,
@@ -4602,27 +4602,27 @@ def main():
           ((BUF_BASE, 3), {BUF_BASE: struct.pack("<4I", BUF_BASE + 0x100, 1, 2, 0), BUF_BASE + 0x100: struct.pack("<2I", 7, 0), 0x0001C2A4: STUB_RET_VAL(9), syms["sub_0001C2A4"]: STUB_RET_VAL(9)})],
          [(BUF_BASE, 16), (BUF_BASE + 0x100, 8)]),
         ("sub_0001E610", ROM_BASE + 0x0001E610,
-         [((BUF_BASE, 3), {0x0001C840: STUB_RET0, syms["sub_0001C840"]: STUB_RET0}),
-          ((BUF_BASE, 3), {0x0001C840: STUB_RET_VAL(BUF_BASE + 0x100), syms["sub_0001C840"]: STUB_RET_VAL(BUF_BASE + 0x100), BUF_BASE + 0x100: b"\x00" * 660, 0x0001A560: STUB_RET1, syms["sub_0001A560"]: STUB_RET1, 0x0001C888: STUB_RET1, 0x00019F68: STUB_RET_VAL(11), syms["sub_00019F68"]: STUB_RET_VAL(11)})],
+         [((BUF_BASE, 3), {0x0001C840: STUB_RET0, syms["Ncs_BnCtx_New"]: STUB_RET0}),
+          ((BUF_BASE, 3), {0x0001C840: STUB_RET_VAL(BUF_BASE + 0x100), syms["Ncs_BnCtx_New"]: STUB_RET_VAL(BUF_BASE + 0x100), BUF_BASE + 0x100: b"\x00" * 660, 0x0001A560: STUB_RET1, syms["sub_0001A560"]: STUB_RET1, 0x0001C888: STUB_RET1, 0x00019F68: STUB_RET_VAL(11), syms["sub_00019F68"]: STUB_RET_VAL(11)})],
          []),
     ]
     tests.extend(batch_g_tests)
 
     batch_h_tests = [
-        ("sub_000096D0", ROM_BASE + 0x000096D0,
+        ("Kern_App_Init", ROM_BASE + 0x000096D0,
          [((0x1234,), {
              0x0000D034: STUB_RET_VAL(77),
-             0x0000B608: STUB_RET0, syms["sub_0000B608"]: STUB_RET0,
+             0x0000B608: STUB_RET0, syms["Task_Create"]: STUB_RET0,
              0xA402CAA8: struct.pack("<3I", 0, 0, 0),
           }),
           ((0x5678,), {
              0x0000D034: STUB_RET_VAL(88),
-             0x0000B608: STUB_RET_VAL(3), syms["sub_0000B608"]: STUB_RET_VAL(3),
+             0x0000B608: STUB_RET_VAL(3), syms["Task_Create"]: STUB_RET_VAL(3),
              0x00009814: stub_log_add(0, 9), syms["sub_00009814"]: stub_log_add(0, 9),
              0xA402CAA8: struct.pack("<3I", 0, 0, 0),
           })],
          [(0xA402A9F8, 4), (0xA402CAA4, 4), (0xA402CAA8, 12), (CALL_LOG + 16, 4)]),
-        ("sub_0000B158", ROM_BASE + 0x0000B158,
+        ("Task_Timeout", ROM_BASE + 0x0000B158,
          [((BUF_BASE,), {
              BUF_BASE: b"\x00" * 128,
              BUF_BASE + 24: bytes([5]),
@@ -4631,7 +4631,7 @@ def main():
              BUF_BASE + 116: struct.pack("<I", 1),
              INIT_CB_ADDR: stub_log_add(0, 1),
              0x0000C8E0: STUB_BX_LR, 0x0000CB18: STUB_BX_LR, 0x0000CB80: STUB_BX_LR,
-             0x0000AF94: stub_log_add(0, 2), syms["sub_0000AF94"]: stub_log_add(0, 2),
+             0x0000AF94: stub_log_add(0, 2), syms["Task_Resume"]: stub_log_add(0, 2),
           }),
           ((BUF_BASE,), {
              BUF_BASE: b"\x00" * 128,
@@ -4640,7 +4640,7 @@ def main():
              0x0000C8E0: STUB_BX_LR, 0x0000CB18: STUB_BX_LR, 0x0000CB80: STUB_BX_LR,
           })],
          [(BUF_BASE + 116, 4), (CALL_LOG + 16, 4)]),
-        ("sub_00016AC8", ROM_BASE + 0x00016AC8,
+        ("Task_Wait_Protect", ROM_BASE + 0x00016AC8,
          [((1, 2, 3), {
              0xA402FB98: struct.pack("<I", BUF_BASE),
              BUF_BASE: b"\x00" * 128,
@@ -4648,10 +4648,10 @@ def main():
              0x0000C8E0: STUB_BX_LR, 0x0000CB18: STUB_BX_LR,
              0x0000CBE0: stub_log_add(0, 1),
              0x0000CB00: STUB_RET_VAL(0x4444),
-             0x0000AC8C: stub_log_add(0, 2), syms["sub_0000AC8C"]: stub_log_add(0, 2),
+             0x0000AC8C: stub_log_add(0, 2), syms["Task_Suspend"]: stub_log_add(0, 2),
           })],
          [(BUF_BASE + 112, 4), (CALL_LOG + 16, 4)]),
-        ("sub_00016DE0", ROM_BASE + 0x00016DE0,
+        ("Part_Deallocate", ROM_BASE + 0x00016DE0,
          [((BUF_BASE + 8,), {
              BUF_BASE: struct.pack("<2I", 0, BUF_BASE + 0x100),
              BUF_BASE + 0x100: b"\x00" * 64,
@@ -4665,7 +4665,7 @@ def main():
              BUF_BASE + 0x200: struct.pack("<7I", 0, 0, 0, 0, 0x7777, 0, 1),
              0x0000C8E0: STUB_BX_LR, 0x0000CB18: STUB_BX_LR, 0x0000CB80: STUB_BX_LR,
              0x0000A618: STUB_BX_LR, syms["CSC_Remove_From_List"]: STUB_BX_LR,
-             0x0000AF94: STUB_RET1, syms["sub_0000AF94"]: STUB_RET1, 0x0000CA20: stub_log_add(0, 4),
+             0x0000AF94: STUB_RET1, syms["Task_Resume"]: STUB_RET1, 0x0000CA20: stub_log_add(0, 4),
           })],
          [(BUF_BASE, 4), (BUF_BASE + 0x100 + 36, 12), (BUF_BASE + 0x200 + 20, 8), (CALL_LOG + 16, 4)]),
         ("sub_000134BC", ROM_BASE + 0x000134BC,
@@ -4732,7 +4732,7 @@ def main():
           ((), {
              0xA4029438: struct.pack("<I", 1),
              0x000133E8: STUB_RET_VAL(8), syms["vic_get_irq_bit"]: STUB_RET_VAL(8),
-             0x0000A840: STUB_RET0, syms["sub_0000A840"]: STUB_RET0,
+             0x0000A840: STUB_RET0, syms["Lisr_Register"]: STUB_RET0,
              0x0000B478: STUB_BX_LR, syms["nu_delete_obj_b478"]: STUB_BX_LR,
              0x0001337C: STUB_BX_LR, syms["vic_disable_irq"]: STUB_BX_LR,
              0x000099FC: STUB_RET0, 0x000098B4: STUB_RET0,
@@ -4836,7 +4836,7 @@ def main():
          [(CALL_LOG + 16, 4)]),
         ("sub_0000DD50", ROM_BASE + 0x0000DD50,
          [((BUF_BASE,), {
-             0x0000A214: STUB_RET0, syms["sub_0000A214"]: STUB_RET0,
+             0x0000A214: STUB_RET0, syms["Dyn_Create_Pool"]: STUB_RET0,
              0x0001357C: STUB_BX_LR, syms["irq_table_set_default"]: STUB_BX_LR,
              0x000135A8: STUB_BX_LR, syms["irq_table_set_handler"]: STUB_BX_LR,
              0x00006F64: STUB_BX_LR, syms["set_var_a70c"]: STUB_BX_LR,
@@ -4964,7 +4964,7 @@ def main():
              0x0001C798: STUB_BX_LR, syms["sub_0001C798"]: STUB_BX_LR,
           })],
          []),
-        ("sub_00016FB8", ROM_BASE + 0x00016FB8,
+        ("Part_Allocate", ROM_BASE + 0x00016FB8,
          [((BUF_BASE, BUF_BASE + 0x80, 0), {
              BUF_BASE: b"\x00" * 64,
              BUF_BASE + 36: struct.pack("<3I", 2, 1, BUF_BASE + 0x100),
@@ -4976,7 +4976,7 @@ def main():
              0x0000C8E0: STUB_BX_LR, 0x0000CB18: STUB_BX_LR, 0x0000CB80: STUB_BX_LR,
           })],
          [(BUF_BASE + 36, 12), (BUF_BASE + 0x80, 4), (BUF_BASE + 0x100, 4)]),
-        ("sub_00017430", ROM_BASE + 0x00017430,
+        ("Timer_Process_Expired", ROM_BASE + 0x00017430,
          [((), {
              0xA402FD50: struct.pack("<I", 0),
              0xA402FD48: struct.pack("<I", 9),
@@ -5272,7 +5272,7 @@ def main():
              BUF_BASE + 0x120: struct.pack("<I", 8),
           })],
          [(BUF_BASE, 16), (BUF_BASE + 0x20, 16), (BUF_BASE + 0x100, 8), (BUF_BASE + 0x120, 8)]),
-        ("sub_0000A214", ROM_BASE + 0x0000A214,
+        ("Dyn_Create_Pool", ROM_BASE + 0x0000A214,
          [((BUF_BASE, BUF_BASE + 0x80, BUF_BASE + 0x100, 128, 30, 6), {
              BUF_BASE: b"\x00" * 68,
              BUF_BASE + 0x80: b"TESTPOOL",
@@ -5282,7 +5282,7 @@ def main():
              0xA402F720: struct.pack("<I", 5),
           })],
          [(BUF_BASE, 68), (BUF_BASE + 0x100, 128), (0xA402F720, 4)]),
-        ("sub_0000B29C", ROM_BASE + 0x0000B29C,
+        ("Task_Terminate", ROM_BASE + 0x0000B29C,
          [((BUF_BASE,), {
              BUF_BASE: b"\x00" * 128,
              BUF_BASE + 24: bytes([12]),
@@ -5301,7 +5301,7 @@ def main():
              0x000172C4: STUB_BX_LR, syms["nu_call_17240_if_linked"]: STUB_BX_LR,
           })],
          [(BUF_BASE + 24, 1), (BUF_BASE + 116, 4), (CALL_LOG + 16, 4)]),
-        ("sub_000172D4", ROM_BASE + 0x000172D4,
+        ("Timer_Insert", ROM_BASE + 0x000172D4,
          [((BUF_BASE, 50), {
              BUF_BASE: b"\x00" * 24,
              0xA402FD50: struct.pack("<I", 0),
@@ -5337,10 +5337,10 @@ def main():
           ((), {
              0xA4029438: struct.pack("<I", 0),
              0xA402956C: bytes([2]),
-             0x0000B518: STUB_RET0, syms["sub_0000B518"]: STUB_RET0,
-             0x0000992C: STUB_RET0, syms["sub_0000992C"]: STUB_RET0,
+             0x0000B518: STUB_RET0, syms["Hisr_Create"]: STUB_RET0,
+             0x0000992C: STUB_RET0, syms["Sem_Create"]: STUB_RET0,
              0x000133E8: STUB_RET_VAL(8), syms["vic_get_irq_bit"]: STUB_RET_VAL(8),
-             0x0000A840: STUB_RET0, syms["sub_0000A840"]: STUB_RET0,
+             0x0000A840: STUB_RET0, syms["Lisr_Register"]: STUB_RET0,
              0x00013354: STUB_BX_LR, syms["vic_select_irq"]: STUB_BX_LR,
              0x00013308: STUB_BX_LR, syms["vic_enable_irq"]: STUB_BX_LR,
           })],
@@ -5445,7 +5445,7 @@ def main():
              0x000191D8: STUB_RET_VAL(5), syms["asn1_object_size"]: STUB_RET_VAL(5),
           })],
          []),
-        ("sub_0000AF94", ROM_BASE + 0x0000AF94,
+        ("Task_Resume", ROM_BASE + 0x0000AF94,
          [((BUF_BASE, 5), {
              BUF_BASE: b"\x00" * 128,
              BUF_BASE + 24: bytes([3]),
@@ -5511,7 +5511,7 @@ def main():
              0x0000C748: STUB_BX_LR,
           })],
          [(BUF_BASE, 128), (BUF_BASE + 0x200, 20), (BUF_BASE + 0x300 + 68, 8)]),
-        ("sub_0000B608", ROM_BASE + 0x0000B608,
+        ("Task_Create", ROM_BASE + 0x0000B608,
          [((BUF_BASE, BUF_BASE + 0x100, 0x1234, 0, 0, BUF_BASE + 0x200, 1024, 20, 5, 10, 0), {
              BUF_BASE: b"\x00" * 160,
              BUF_BASE + 0x100: b"TASKNAME",
@@ -5522,7 +5522,7 @@ def main():
              0xA402FC60: struct.pack("<I", 2),
           })],
          [(BUF_BASE, 152), (0xA402FC60, 4)]),
-        ("sub_0000AC8C", ROM_BASE + 0x0000AC8C,
+        ("Task_Suspend", ROM_BASE + 0x0000AC8C,
          [((BUF_BASE, 1, 0, 0, -1), {
              BUF_BASE: b"\x00" * 128,
              BUF_BASE + 24: bytes([5]),
@@ -5581,12 +5581,12 @@ def main():
          []),
         ("sub_0001ACC4", ROM_BASE + 0x0001ACC4,
          [((16, BUF_BASE, BUF_BASE + 0x40, BUF_BASE + 0x80, 1), {
-             0x0001C840: STUB_RET0, syms["sub_0001C840"]: STUB_RET0,
+             0x0001C840: STUB_RET0, syms["Ncs_BnCtx_New"]: STUB_RET0,
           })],
          []),
         ("sub_0001AEF0", ROM_BASE + 0x0001AEF0,
          [((16, BUF_BASE, BUF_BASE + 0x40, BUF_BASE + 0x80, 1), {
-             0x0001C840: STUB_RET0, syms["sub_0001C840"]: STUB_RET0,
+             0x0001C840: STUB_RET0, syms["Ncs_BnCtx_New"]: STUB_RET0,
           })] + [
           ((16, BUF_BASE, BUF_BASE + 0x40, BUF_BASE + 0x80, pad_mode), {
              BUF_BASE + 0x80: struct.pack("<13I", 0, 0, BUF_BASE + 0x300, BUF_BASE + 0x340, 0, BUF_BASE + 0x360,
@@ -5594,7 +5594,7 @@ def main():
              BUF_BASE + 0x300 + 16: struct.pack("<2I", BUF_BASE + 0x600, BUF_BASE + 0x600),
              BUF_BASE + 0x600: STUB_RET1,
              0xA402FE40: struct.pack("<I", 0x1111),
-             0x0001C840: STUB_RET_VAL(BUF_BASE + 0x100), syms["sub_0001C840"]: STUB_RET_VAL(BUF_BASE + 0x100),
+             0x0001C840: STUB_RET_VAL(BUF_BASE + 0x100), syms["Ncs_BnCtx_New"]: STUB_RET_VAL(BUF_BASE + 0x100),
              0x00019F3C: STUB_RET_VAL(128), syms["bn_bitlen_19f3c"]: STUB_RET_VAL(128),
              0x0000A360: ALLOC_OK_200,
              0x0001A444: STUB_RET1, syms["sub_0001A444"]: STUB_RET1,
@@ -5661,14 +5661,14 @@ def main():
     # Mirror ROM stubs onto newly reconstructed ELF symbols for existing caller tests.
     _new_m_syms = [
         ("boot_check_nand", 0x0000DA10), ("sub_00008644", 0x00008644), ("sub_000094DC", 0x000094DC),
-        ("sub_0000D438", 0x0000D438), ("sub_0000DEDC", 0x0000DEDC), ("sub_000098B4", 0x000098B4),
-        ("sub_000099FC", 0x000099FC), ("sub_00009AD0", 0x00009AD0), ("sub_000175D4", 0x000175D4),
+        ("sub_0000D438", 0x0000D438), ("sub_0000DEDC", 0x0000DEDC), ("Sem_Release", 0x000098B4),
+        ("Sem_Obtain", 0x000099FC), ("Sem_Delete", 0x00009AD0), ("Timer_Init", 0x000175D4),
         ("sub_000091C8", 0x000091C8), ("sub_00004DB8", 0x00004DB8), ("sub_00015878", 0x00015878),
-        ("sub_00016544", 0x00016544), ("sub_0000A360", 0x0000A360), ("sub_00001828", 0x00001828),
+        ("sub_00016544", 0x00016544), ("Dyn_Allocate", 0x0000A360), ("sub_00001828", 0x00001828),
         ("sub_0000E8BC", 0x0000E8BC), ("sub_00019A48", 0x00019A48), ("sub_0001B120", 0x0001B120),
         ("sub_0001B33C", 0x0001B33C), ("sub_0001D984", 0x0001D984), ("sub_00003430", 0x00003430),
         ("sub_00007B1C", 0x00007B1C), ("sub_000040FC", 0x000040FC), ("sub_00015C2C", 0x00015C2C),
-        ("sub_00009E48", 0x00009E48), ("sub_000176D8", 0x000176D8), ("sub_00010958", 0x00010958),
+        ("Dyn_Deallocate", 0x00009E48), ("Dyn_Allocate_Aligned", 0x000176D8), ("sub_00010958", 0x00010958),
         ("sub_0001A938", 0x0001A938), ("sub_0001D1DC", 0x0001D1DC), ("sub_00015F9C", 0x00015F9C),
         ("sub_00013B50", 0x00013B50), ("sub_000144D4", 0x000144D4), ("sub_000187C4", 0x000187C4),
         ("sub_0001C888", 0x0001C888), ("sub_0001CD88", 0x0001CD88), ("sub_0001E6B4", 0x0001E6B4),
@@ -5731,7 +5731,7 @@ def main():
           ((1, BUF_BASE, BUF_BASE + 0x80), {
               0x00007FCC: STUB_RET_VAL(BUF_BASE + 0x100), syms["sub_00007FCC"]: STUB_RET_VAL(BUF_BASE + 0x100),
               BUF_BASE + 0x100: struct.pack("<6I", 0, 0, 0, 0, 0, 0x5555),
-              0x0000A360: STUB_RET1, syms["sub_0000A360"]: STUB_RET1,
+              0x0000A360: STUB_RET1, syms["Dyn_Allocate"]: STUB_RET1,
               0x000119B4: stub_log(0, 1), syms["drv_ioctl"]: stub_log(0, 1),
           })],
          [(CALL_LOG, 16)]),
@@ -5751,7 +5751,7 @@ def main():
              0x00009494: STUB_RET_VAL(0x1234), syms["timer2_read_inv16_thunk"]: STUB_RET_VAL(0x1234),
           })],
          []),
-        ("sub_000098B4", ROM_BASE + 0x000098B4,
+        ("Sem_Release", ROM_BASE + 0x000098B4,
          [((BUF_BASE,), {
              BUF_BASE: struct.pack("<10I", 0, 0, 0, 0, 0, 0, 3, 0, 0, 0),
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
@@ -5760,10 +5760,10 @@ def main():
              BUF_BASE: struct.pack("<10I", 0, 0, 0, 0, 0, 0, 0, 0, 1, BUF_BASE + 0x100),
              BUF_BASE + 0x100: struct.pack("<6I", BUF_BASE + 0x100, BUF_BASE + 0x100, 0, BUF_BASE, 0x4444, 0x99),
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
-             0x0000AF94: STUB_RET0, syms["sub_0000AF94"]: STUB_RET0,
+             0x0000AF94: STUB_RET0, syms["Task_Resume"]: STUB_RET0,
           })],
          [(BUF_BASE + 24, 16), (BUF_BASE + 0x114, 4)]),
-        ("sub_000099FC", ROM_BASE + 0x000099FC,
+        ("Sem_Obtain", ROM_BASE + 0x000099FC,
          [((BUF_BASE, 0), {
              BUF_BASE: struct.pack("<10I", 0, 0, 0, 0, 0, 0, 2, 0, 0, 0),
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
@@ -5773,7 +5773,7 @@ def main():
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
           })],
          [(BUF_BASE + 24, 4)]),
-        ("sub_00009AD0", ROM_BASE + 0x00009AD0,
+        ("Sem_Delete", ROM_BASE + 0x00009AD0,
          [((BUF_BASE,), {
              BUF_BASE: struct.pack("<10I", BUF_BASE, BUF_BASE, 0, 0x1234, 0, 0, 0, 0, 0, 0),
              0xA402F710: struct.pack("<I", BUF_BASE),
@@ -5781,13 +5781,13 @@ def main():
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
           })],
          [(BUF_BASE + 12, 4), (0xA402F71C, 4)]),
-        ("sub_000175D4", ROM_BASE + 0x000175D4,
+        ("Timer_Init", ROM_BASE + 0x000175D4,
          [((), {
              0xA402FCD8: b"\xAA" * 0x98,
              0xA402FD5C: struct.pack("<B", 2),
              0xA402FD60: struct.pack("<I", 0xA4030000),
              0xA402FD6C: struct.pack("<I", 0x200),
-             0x0000B518: STUB_RET0, syms["sub_0000B518"]: STUB_RET0,
+             0x0000B518: STUB_RET0, syms["Hisr_Create"]: STUB_RET0,
           })],
          [(0xA402FCD8, 0x98)]),
         ("boot_check_nand", ROM_BASE + 0x0000DA10,
@@ -5881,7 +5881,7 @@ def main():
           ((*struct.unpack("<II", _d_frac), 4, BUF_BASE), {}),
           ((*struct.unpack("<II", _d_round), 2, BUF_BASE), {})],
          [(BUF_BASE, 8)]),
-        ("sub_0000A360", ROM_BASE + 0x0000A360,
+        ("Dyn_Allocate", ROM_BASE + 0x0000A360,
          [((BUF_BASE + 0x1000, BUF_BASE, 32, 0), {
              **_mk_pool(BUF_BASE + 0x1000, 0x100, 4, 0x100, 1),
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
@@ -5891,7 +5891,7 @@ def main():
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
           })],
          [(BUF_BASE, 4), (BUF_BASE + 0x1000 + 44, 4)]),
-        ("sub_00009E48", ROM_BASE + 0x00009E48,
+        ("Dyn_Deallocate", ROM_BASE + 0x00009E48,
          [((BUF_BASE + 0x1110,), {
              **_mk_pool(BUF_BASE + 0x1000, 0x100, 4, 0x100, 0),
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
@@ -5927,7 +5927,7 @@ def main():
              BUF_BASE + 0x1400: struct.pack("<6I", BUF_BASE + 0x1100, BUF_BASE + 0x1300, 1, BUF_BASE + 0x1000, BUF_BASE + 0x1400, BUF_BASE + 0x1400),
              BUF_BASE + 0x1600: struct.pack("<8I", BUF_BASE + 0x1600, BUF_BASE + 0x1600, 0, 0, 0, BUF_BASE + 0x1700, 0, 0),
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
-             0x0000AF94: STUB_RET1, syms["sub_0000AF94"]: STUB_RET1,
+             0x0000AF94: STUB_RET1, syms["Task_Resume"]: STUB_RET1,
              0x0000CA20: STUB_BX_LR,
           }),
           # Waiter wakeup (whole-block path: avail < min_alloc + 16 + bsize)
@@ -5943,10 +5943,10 @@ def main():
              BUF_BASE + 0x1400: struct.pack("<6I", BUF_BASE + 0x1100, BUF_BASE + 0x1300, 1, BUF_BASE + 0x1000, BUF_BASE + 0x1400, BUF_BASE + 0x1400),
              BUF_BASE + 0x1600: struct.pack("<8I", BUF_BASE + 0x1600, BUF_BASE + 0x1600, 0, 0, 0, BUF_BASE + 0x1700, 0, 0),
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
-             0x0000AF94: STUB_RET0, syms["sub_0000AF94"]: STUB_RET0,
+             0x0000AF94: STUB_RET0, syms["Task_Resume"]: STUB_RET0,
           })],
          [(BUF_BASE + 0x1000, 0x44), (BUF_BASE + 0x1100, 24), (BUF_BASE + 0x1200, 24), (BUF_BASE + 0x1300, 24), (BUF_BASE + 0x1400, 24)]),
-        ("sub_000176D8", ROM_BASE + 0x000176D8,
+        ("Dyn_Allocate_Aligned", ROM_BASE + 0x000176D8,
          [((BUF_BASE + 0x1000, BUF_BASE, 32, 16, 0), {
              **_mk_pool(BUF_BASE + 0x1000, 0x200, 4, 0x200, 1),
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
@@ -6007,7 +6007,7 @@ def main():
          [(BUF_BASE + 0x40, 12), (BUF_BASE + 0x100, 8), (BUF_BASE + 0x20, 4)]),
         ("sub_0001B120", ROM_BASE + 0x0001B120,
          [((4, BUF_BASE, BUF_BASE + 0x40, BUF_BASE + 0x80, 99), {
-             0x0001C840: STUB_RET0, syms["sub_0001C840"]: STUB_RET0,
+             0x0001C840: STUB_RET0, syms["Ncs_BnCtx_New"]: STUB_RET0,
              0x0001A67C: STUB_RET0, syms["sub_0001A67C"]: STUB_RET0,
           })] + [
           ((4, BUF_BASE, BUF_BASE + 0x40, BUF_BASE + 0x80, pad_mode), {
@@ -6017,7 +6017,7 @@ def main():
              BUF_BASE + 0x300 + 16: struct.pack("<2I", BUF_BASE + 0x600, BUF_BASE + 0x600),
              BUF_BASE + 0x600: STUB_RET1,
              0xA402FE40: struct.pack("<I", 0x1111),
-             0x0001C840: STUB_RET_VAL(BUF_BASE + 0x100), syms["sub_0001C840"]: STUB_RET_VAL(BUF_BASE + 0x100),
+             0x0001C840: STUB_RET_VAL(BUF_BASE + 0x100), syms["Ncs_BnCtx_New"]: STUB_RET_VAL(BUF_BASE + 0x100),
              0x00019F3C: STUB_RET_VAL(128), syms["bn_bitlen_19f3c"]: STUB_RET_VAL(128),
              0x0000A360: ALLOC_OK_200,
              0x0001B844: STUB_RET_VAL(16), syms["sub_0001B844"]: STUB_RET_VAL(16),
@@ -6032,7 +6032,7 @@ def main():
          [(BUF_BASE + 0x40, 16)]),
         ("sub_0001B33C", ROM_BASE + 0x0001B33C,
          [((4, BUF_BASE, BUF_BASE + 0x40, BUF_BASE + 0x80, 99), {
-             0x0001C840: STUB_RET0, syms["sub_0001C840"]: STUB_RET0,
+             0x0001C840: STUB_RET0, syms["Ncs_BnCtx_New"]: STUB_RET0,
              0x0001A67C: STUB_RET0, syms["sub_0001A67C"]: STUB_RET0,
           })] + [
           ((4, BUF_BASE, BUF_BASE + 0x40, BUF_BASE + 0x80, pad_mode), {
@@ -6042,7 +6042,7 @@ def main():
              BUF_BASE + 0x300 + 20: struct.pack("<I", BUF_BASE + 0x600),
              BUF_BASE + 0x600: STUB_RET1,
              0xA402FE40: struct.pack("<I", 0x1111),
-             0x0001C840: STUB_RET_VAL(BUF_BASE + 0x100), syms["sub_0001C840"]: STUB_RET_VAL(BUF_BASE + 0x100),
+             0x0001C840: STUB_RET_VAL(BUF_BASE + 0x100), syms["Ncs_BnCtx_New"]: STUB_RET_VAL(BUF_BASE + 0x100),
              0x00019F3C: STUB_RET_VAL(128), syms["bn_bitlen_19f3c"]: STUB_RET_VAL(128),
              0x0000A360: ALLOC_OK_200,
              0x0001B774: STUB_RET_VAL(16), syms["copy_if_len_eq"]: STUB_RET_VAL(16),
@@ -6050,7 +6050,7 @@ def main():
              0x0001B798: STUB_RET_VAL(16), syms["sub_0001B798"]: STUB_RET_VAL(16),
              0x0001A444: STUB_RET1, syms["sub_0001A444"]: STUB_RET1,
              0x0001A008: STUB_RET_VAL(-1), syms["sub_0001A008"]: STUB_RET_VAL(-1),
-             0x0001D93C: STUB_RET_VAL(BUF_BASE + 0x400), syms["sub_0001D93C"]: STUB_RET_VAL(BUF_BASE + 0x400),
+             0x0001D93C: STUB_RET_VAL(BUF_BASE + 0x400), syms["Ncs_MontCtx_New"]: STUB_RET_VAL(BUF_BASE + 0x400),
              0x0001D72C: STUB_RET1, syms["sub_0001D72C"]: STUB_RET1,
              0x000099FC: STUB_RET0,
              0x000098B4: STUB_RET0,
@@ -6190,15 +6190,15 @@ def main():
          [(CALL_LOG + 16, 4)]),
         ("sub_0001A938", ROM_BASE + 0x0001A938,
          [((BUF_BASE, BUF_BASE + 0x20, BUF_BASE + 0x40), {
-             0x0001C840: STUB_RET0, syms["sub_0001C840"]: STUB_RET0,
+             0x0001C840: STUB_RET0, syms["Ncs_BnCtx_New"]: STUB_RET0,
           }),
           ((BUF_BASE, BUF_BASE + 0x20, BUF_BASE + 0x40), {
              BUF_BASE + 0x40: struct.pack("<16I", 0, 0, BUF_BASE + 0x200, BUF_BASE + 0x300, 1, BUF_BASE + 0x320,
                                           BUF_BASE + 0x340, BUF_BASE + 0x360, 0, 0, BUF_BASE + 0x380, 0, 4, 0, 0, 0),
              BUF_BASE + 0x200 + 20: struct.pack("<I", BUF_BASE + 0x600),
              BUF_BASE + 0x600: STUB_RET1,
-             0x0001C840: STUB_RET_VAL(BUF_BASE + 0x100), syms["sub_0001C840"]: STUB_RET_VAL(BUF_BASE + 0x100),
-             0x0001D93C: STUB_RET_VAL(BUF_BASE + 0x400), syms["sub_0001D93C"]: STUB_RET_VAL(BUF_BASE + 0x400),
+             0x0001C840: STUB_RET_VAL(BUF_BASE + 0x100), syms["Ncs_BnCtx_New"]: STUB_RET_VAL(BUF_BASE + 0x100),
+             0x0001D93C: STUB_RET_VAL(BUF_BASE + 0x400), syms["Ncs_MontCtx_New"]: STUB_RET_VAL(BUF_BASE + 0x400),
              0x0001D72C: STUB_RET1, syms["sub_0001D72C"]: STUB_RET1,
              0x000099FC: STUB_RET0,
              0x000098B4: STUB_RET0,
@@ -6332,7 +6332,7 @@ def main():
              BUF_BASE + 0x240: struct.pack("<I", 0x15),
              0x0001C728: STUB_BX_LR, syms["ncs_stream_push"]: STUB_BX_LR,
              0x0001C74C: STUB_RET_VAL(BUF_BASE + 0x400), syms["sub_0001C74C"]: STUB_RET_VAL(BUF_BASE + 0x400),
-             0x0001D93C: STUB_RET_VAL(BUF_BASE + 0x300), syms["sub_0001D93C"]: STUB_RET_VAL(BUF_BASE + 0x300),
+             0x0001D93C: STUB_RET_VAL(BUF_BASE + 0x300), syms["Ncs_MontCtx_New"]: STUB_RET_VAL(BUF_BASE + 0x300),
              0x0001D72C: STUB_RET1, syms["sub_0001D72C"]: STUB_RET1,
              0x000099FC: STUB_RET0,
              0x000098B4: STUB_RET0,
@@ -6506,10 +6506,10 @@ def main():
                     "sub_0000175C", "sub_00001A58", "sub_00002D98", "sub_00003B24",
                     "sub_000044D4", "sub_00004B7C", "sub_0000517C", "sub_00005310",
                     "sub_00005A54", "sub_00006454", "sub_00006750", "sub_000067E8",
-                    "sub_00011CB0", "sub_000124D0",
-                    "sub_0000A9C0", "sub_0000E5CC", "sub_000118D8", "sub_00017240",
-                    "sub_0000EF94", "sub_0000F048", "sub_000113E8", "sub_000190CC",
-                    "sub_0001C414", "sub_0001EEF0",
+                    "Drv_Broadcast_Request", "sub_000124D0",
+                    "Task_Time_Slice", "sub_0000E5CC", "sub_000118D8", "Timer_Unlink",
+                    "sub_0000EF94", "sub_0000F048", "Drv_Common_Ioctl", "sub_000190CC",
+                    "sub_0001C414", "Kern_Init_Globals",
                     "sub_00003240", "sub_00005B3C", "sub_00006630", "sub_00008404",
                     "sub_0000848C", "sub_0000E7C0", "sub_0000FE58", "sub_00011888",
                     "sub_00012E24", "sub_00012F20", "sub_0001DC74", "sub_0001E144",
@@ -6517,17 +6517,17 @@ def main():
                     "boot_set_ship_mode", "boot_print_option", "sub_0000DCCC", "boot_keypad_init",
                     "sub_0000E6A4", "boot_check_battery", "boot_power_off", "sub_0000F800",
                     "sub_0000FDF0",
-                    "sub_0000406C", "sub_0000A970", "sub_0000AEB0", "sub_00016A3C",
-                    "sub_00017570", "sub_0001A208", "sub_0001A67C",
+                    "sub_0000406C", "Lisr_Dispatch", "Task_Shell_Exit", "Kern_System_Init",
+                    "Timer_Hisr_Entry", "sub_0001A208", "sub_0001A67C",
                     "sub_000097A4", "sub_000097C0", "sub_000097DC", "sub_00009814", "sub_0000977C", "sub_00003AAC", "sub_0001C7DC",
-                    "sub_0001D8F0", "sub_000096D0",
-                    "sub_0000B158", "sub_00007968", "sub_00007A50", "sub_00011DDC",
+                    "sub_0001D8F0", "Kern_App_Init",
+                    "Task_Timeout", "sub_00007968", "sub_00007A50", "sub_00011DDC",
                     "sub_00003768", "boot_enter_recovery", "sub_0000D624", "sub_0000D760",
                     "boot_fastboot_resume", "sub_0000D9A0", "sub_0000E708", "sub_0000F144",
                     "sub_00010498",
                     "sub_00003BC0", "sub_00015ACC",
-                    "sub_000172D4", "sub_000110A4", "sub_0000AC8C",
-                    "sub_000094DC", "sub_000175D4", "boot_check_nand", "sub_000091C8",
+                    "Timer_Insert", "sub_000110A4", "Task_Suspend",
+                    "sub_000094DC", "Timer_Init", "boot_check_nand", "sub_000091C8",
                     "sub_00001828", "sub_00003430", "sub_00007B1C", "sub_000040FC",
                     "sub_00001B20", "sub_000069BC", "sub_0000D438")
         on_read_fn = None

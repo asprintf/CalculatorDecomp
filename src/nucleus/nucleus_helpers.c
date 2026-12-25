@@ -4,9 +4,9 @@
 #include "nucleus.h"
 
 extern void vic_disable_irq(int idx);
-extern void sub_0000AC8C(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
-extern int sub_00009E48(void *p);
-extern void sub_00017240(unsigned int *tmr);
+extern void Task_Suspend(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
+extern int Dyn_Deallocate(void *p);
+extern void Timer_Unlink(unsigned int *tmr);
 extern void *nu_alloc_17af0(unsigned int size);
 extern void memcpy_thunk(void *dst, const void *src, unsigned int len);
 extern unsigned int nu_check_stack_get_fcc0(void);
@@ -279,26 +279,26 @@ void nu_cleanup_wait_16db0(struct NuWaitNode *n)
 void nu_call_17240_if_linked(unsigned int *obj)
 {
     if (obj[3])
-        sub_00017240(obj);
+        Timer_Unlink(obj);
 }
 
 /* 0x00017A90 */
 void nu_set_fe44_on_9e48(void *p)
 {
-    if (sub_00009E48(p))
+    if (Dyn_Deallocate(p))
         g_ncs_fe44 = 3;
 }
 
 /* 0x0001A834 */
 int nu_wrap_98b4(void *p)
 {
-    return sub_000098B4(p) ? -1 : 0;
+    return Sem_Release(p) ? -1 : 0;
 }
 
 /* 0x0001A848 */
 int nu_wrap_99fc(void *p)
 {
-    int r = sub_000099FC(p);
+    int r = Sem_Obtain(p);
     if (r == 0) return 0;
     if (r == -50) return 1;
     return -1;
@@ -307,7 +307,7 @@ int nu_wrap_99fc(void *p)
 /* 0x0001A868 */
 int nu_wrap_9ad0_free(void *p)
 {
-    int r = sub_00009AD0(p);
+    int r = Sem_Delete(p);
     if (r != 0)
         return -1;
     nu_set_fe44_on_9e48(p);
@@ -319,7 +319,7 @@ void nu_sleep_task(unsigned int ticks)
 {
     rtos_check_stack();
     rtos_protect(&g_nu_f77c);
-    sub_0000AC8C(g_nu_cur_thread, 2u, 0u, 0u, ticks);
+    Task_Suspend(g_nu_cur_thread, 2u, 0u, 0u, ticks);
     rtos_unprotect();
 }
 
@@ -328,7 +328,7 @@ int nu_terminate_task(void *task)
 {
     rtos_check_stack();
     rtos_protect(&g_nu_f77c);
-    sub_0000AC8C(task, 1u, 0u, 0u, 0xFFFFFFFFu);
+    Task_Suspend(task, 1u, 0u, 0u, 0xFFFFFFFFu);
     rtos_unprotect();
     return 0;
 }
@@ -346,7 +346,7 @@ int nu_delete_obj_b478(unsigned int *obj)
 }
 
 /* 0x00007F70: configure object buffer/size under Nucleus protection lock. */
-int sub_00007F70(unsigned int *obj, unsigned int a2, unsigned int a3)
+int RingBuf_Init(unsigned int *obj, unsigned int a2, unsigned int a3)
 {
     if (!a2 || !a3)
         return -11;
@@ -361,7 +361,7 @@ int sub_00007F70(unsigned int *obj, unsigned int a2, unsigned int a3)
 }
 
 /* 0x0000A770: collect up to max pointers from circular list at g_nu_f724. */
-unsigned int sub_0000A770(unsigned int *out, unsigned int max)
+unsigned int Dyn_List_Pointers(unsigned int *out, unsigned int max)
 {
     unsigned int n = 0;
     unsigned int cur;
@@ -380,7 +380,7 @@ unsigned int sub_0000A770(unsigned int *out, unsigned int max)
 }
 
 /* 0x00016CCC: collect up to max pointers from circular list at g_nu_fcc4. */
-unsigned int sub_00016CCC(unsigned int *out, unsigned int max)
+unsigned int Drv_List_Pointers(unsigned int *out, unsigned int max)
 {
     unsigned int n = 0;
     unsigned int cur;
@@ -399,7 +399,7 @@ unsigned int sub_00016CCC(unsigned int *out, unsigned int max)
 }
 
 /* 0x00017B34: reallocate block via nu_alloc_17af0, copying up to old size. */
-void *sub_00017B34(void *ptr, unsigned int new_size)
+void *Dyn_Reallocate(void *ptr, unsigned int new_size)
 {
     void *np = nu_alloc_17af0(new_size);
 
@@ -414,7 +414,7 @@ void *sub_00017B34(void *ptr, unsigned int new_size)
 }
 
 /* 0x00011C28: query up to 50 drivers with command 0x67, returning max byte value. */
-unsigned int sub_00011C28(void)
+unsigned int Drv_Query_Max_Cmd67(void)
 {
     unsigned int *ptrs[50];
     unsigned int n = nu_check_stack_get_fcc0();
@@ -423,7 +423,7 @@ unsigned int sub_00011C28(void)
 
     if (n > 50u)
         n = 50u;
-    n = sub_00016CCC((unsigned int *)ptrs, n);
+    n = Drv_List_Pointers((unsigned int *)ptrs, n);
     for (i = 0; i < n; i++) {
         unsigned int *drv = ptrs[i];
         unsigned int *vt = (unsigned int *)drv[7];
@@ -439,7 +439,7 @@ unsigned int sub_00011C28(void)
 }
 
 /* 0x00011CB0: broadcast 40-byte request to up to 50 drivers (reverse if flag != 0). */
-void sub_00011CB0(const void *req_in, int reverse)
+void Drv_Broadcast_Request(const void *req_in, int reverse)
 {
     unsigned int *ptrs[50];
     unsigned int req[10];
@@ -449,7 +449,7 @@ void sub_00011CB0(const void *req_in, int reverse)
 
     if (n > 50u)
         n = 50u;
-    n = sub_00016CCC((unsigned int *)ptrs, n);
+    n = Drv_List_Pointers((unsigned int *)ptrs, n);
     idx = reverse ? (int)(n - 1u) : 0;
     for (i = 0; i < n; i++) {
         memcpy_thunk(req, req_in, 40u);
@@ -459,7 +459,7 @@ void sub_00011CB0(const void *req_in, int reverse)
 }
 
 /* 0x00007E7C: pop one byte from ring buffer under rtos_protect. */
-int sub_00007E7C(unsigned int *rb, unsigned char *out)
+int RingBuf_Pop(unsigned int *rb, unsigned char *out)
 {
     int rc = -51;
 
@@ -477,7 +477,7 @@ int sub_00007E7C(unsigned int *rb, unsigned char *out)
 }
 
 /* 0x00007EDC: push one byte into ring buffer under rtos_protect. */
-int sub_00007EDC(unsigned int *rb, unsigned char byte)
+int RingBuf_Push(unsigned int *rb, unsigned char byte)
 {
     int rc = -51;
 
@@ -495,7 +495,7 @@ int sub_00007EDC(unsigned int *rb, unsigned char byte)
 }
 
 /* 0x0000992C: clean-room semaphore control block init and list registration. */
-int sub_0000992C(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type)
+int Sem_Create(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
     unsigned int i;
@@ -519,7 +519,7 @@ int sub_0000992C(unsigned char *sem_p, const char *name, unsigned int init_count
 }
 
 /* 0x0000A9C0: rotate task ready list on time-slice expiration and reset slice. */
-void sub_0000A9C0(unsigned char *task_p)
+void Task_Time_Slice(unsigned char *task_p)
 {
     struct NuTask *task = (struct NuTask *)task_p;
 
@@ -537,7 +537,7 @@ void sub_0000A9C0(unsigned char *task_p)
 }
 
 /* 0x0000B518: clean-room HISR control block init and list registration. */
-int sub_0000B518(unsigned char *hisr, const char *name, unsigned int entry,
+int Hisr_Create(unsigned char *hisr, const char *name, unsigned int entry,
                  unsigned int prio, unsigned int stack_addr, unsigned int stack_size)
 {
     unsigned int i;
@@ -569,7 +569,7 @@ int sub_0000B518(unsigned char *hisr, const char *name, unsigned int entry,
 }
 
 /* 0x00016C0C: clean-room I/O driver control block init and list registration. */
-int sub_00016C0C(unsigned char *drv, const char *name, unsigned int assign_fn)
+int Drv_Create(unsigned char *drv, const char *name, unsigned int assign_fn)
 {
     unsigned int i;
 
@@ -590,7 +590,7 @@ int sub_00016C0C(unsigned char *drv, const char *name, unsigned int assign_fn)
 extern const char *nucleus_banner_ref(void);
 
 /* 0x00017240: unlink timer node from active delta list g_nu_fd50. */
-void sub_00017240(unsigned int *tmr)
+void Timer_Unlink(unsigned int *tmr)
 {
     unsigned int *next = (unsigned int *)tmr[3];
     unsigned int *head = (unsigned int *)g_nu_fd50;
@@ -614,7 +614,7 @@ void sub_00017240(unsigned int *tmr)
 }
 
 /* 0x0000A840: clean-room LISR registration / unregistration. */
-int sub_0000A840(int vec, unsigned int handler, unsigned int *old_out)
+int Lisr_Register(int vec, unsigned int handler, unsigned int *old_out)
 {
     int rc = 0;
 
@@ -659,7 +659,7 @@ int sub_0000A840(int vec, unsigned int handler, unsigned int *old_out)
 }
 
 /* 0x000113E8: handle driver-level ioctl commands (1, 2, 3, 110, 111, 120, 121). */
-void sub_000113E8(unsigned int *drv, unsigned int *req)
+void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req)
 {
     unsigned int *ctx;
     unsigned int cmd;
@@ -725,7 +725,7 @@ void sub_000113E8(unsigned int *drv, unsigned int *req)
 }
 
 /* 0x0001EEF0: zero-initialize Nucleus task/HISR/LISR scheduler globals. */
-void sub_0001EEF0(void)
+void Kern_Init_Globals(void)
 {
     unsigned int i;
 
@@ -762,7 +762,7 @@ void sub_0001EEF0(void)
 /* 0x0001695C: moved to src/misc_leaf4.c (-Os). */
 
 /* 0x00017B80: initialize NCS allocator handle and create NCS_SEM1..3 once. */
-int sub_00017B80(unsigned int alloc_handle)
+int Ncs_Init_Sems(unsigned int alloc_handle)
 {
     int rc;
 
@@ -771,35 +771,35 @@ int sub_00017B80(unsigned int alloc_handle)
     if (alloc_handle == 0u)
         return -5251;
     g_ncs_fe40 = alloc_handle;
-    rc = sub_0000992C(g_ncs_sem1_fdf0, "NCS_SEM1", 1u, 6);
+    rc = Sem_Create(g_ncs_sem1_fdf0, "NCS_SEM1", 1u, 6);
     if (rc == 0) {
-        rc = sub_0000992C(g_ncs_sem2_fe18, "NCS_SEM2", 1u, 6);
+        rc = Sem_Create(g_ncs_sem2_fe18, "NCS_SEM2", 1u, 6);
         if (rc == 0)
-            rc = sub_0000992C(g_ncs_sem3_fdc8, "NCS_SEM3", 1u, 6);
+            rc = Sem_Create(g_ncs_sem3_fdc8, "NCS_SEM3", 1u, 6);
     }
     g_ncs_init_f6e0 = 1u;
     return rc;
 }
 
 /* 0x0001A890: allocate and create an "SSL" semaphore with initial count. */
-void *sub_0001A890(unsigned int init_count)
+void *Ncs_Create_Ssl_Sem(unsigned int init_count)
 {
     unsigned char *sem = (unsigned char *)nu_alloc_17af0(40u);
 
     if (sem) {
         memset(sem, 0, 40u);
-        if (sub_0000992C(sem, "SSL", init_count, 6) == 0)
+        if (Sem_Create(sem, "SSL", init_count, 6) == 0)
             return sem;
     }
     return 0;
 }
 
 /* 0x0001C840, 0x0001D93C: moved to src/misc_leaf4.c (-Os). */
-extern int sub_0000A360(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int suspend);
-extern int sub_000176D8(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
-extern void sub_000175D4(void);
-extern int sub_000096D0(unsigned int arg);
-extern void sub_00017430(void);
+extern int Dyn_Allocate(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int suspend);
+extern int Dyn_Allocate_Aligned(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
+extern void Timer_Init(void);
+extern int Kern_App_Init(unsigned int arg);
+extern void Timer_Process_Expired(void);
 extern void sub_00009814(int code);
 
 extern unsigned int g_nu_f77c;
@@ -824,7 +824,7 @@ extern unsigned int rtos_get_active_timer(void);
 extern void rtos_schedule(void);
 
 /* 0x0000A970: dispatch IRQ vector handler or call default handler 0x00009814. */
-void sub_0000A970(unsigned int irq)
+void Lisr_Dispatch(unsigned int irq)
 {
     unsigned char idx = g_nu_fc20[irq];
 
@@ -838,34 +838,34 @@ void sub_0000A970(unsigned int irq)
 }
 
 /* 0x0000AEB0: clean up current thread callback and suspend with status 11. */
-void sub_0000AEB0(void)
+void Task_Shell_Exit(void)
 {
     unsigned int *cur = (unsigned int *)g_nu_fc50;
 
     ((void (*)(unsigned int, unsigned int))cur[92 / 4])(cur[96 / 4], cur[100 / 4]);
     rtos_protect(&g_nu_f77c);
-    sub_0000AC8C((void *)g_nu_fc50, 11u, 0u, 0u, (unsigned int)-1);
+    Task_Suspend((void *)g_nu_fc50, 11u, 0u, 0u, (unsigned int)-1);
 }
 
 /* 0x000112DC: allocate aligned count u32 words (no suspend) from pool g_nu_fc68 and zero them. */
-void *sub_000112DC(unsigned int count, unsigned int align)
+void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
 {
     void *p = 0;
 
-    if (sub_000176D8(&g_nu_fc68, (unsigned int *)&p, count << 2, align, 0u) != 0)
+    if (Dyn_Allocate_Aligned(&g_nu_fc68, (unsigned int *)&p, count << 2, align, 0u) != 0)
         return 0;
     zero_u32_array(p, count);
     return p;
 }
 
 /* 0x00016A3C: run Nucleus subsystem initialization sequence and enter scheduler. */
-void sub_00016A3C(unsigned int arg)
+void Kern_System_Init(unsigned int arg)
 {
     g_nu_fcb4 = 1u;
     nucleus_banner_ref();
     nu_init_17a0c();
     nu_init_17a4c();
-    sub_0001EEF0();
+    Kern_Init_Globals();
     nu_init_16d58();
     nu_init_171c4();
     nu_init_16d84();
@@ -873,27 +873,27 @@ void sub_00016A3C(unsigned int arg)
     nu_init_17a20();
     nu_init_17198();
     nu_init_179e0();
-    sub_000175D4();
+    Timer_Init();
     nu_init_16d2c();
-    sub_000096D0(arg);
+    Kern_App_Init(arg);
     g_nu_fcb4 = 2u;
     rtos_schedule();
 }
 
 /* 0x00017570: SYSTEM H timer HISR entry — expire delta timers and run task time-slice rotation. */
-void sub_00017570(void)
+void Timer_Hisr_Entry(void)
 {
     unsigned int task;
 
     if (g_nu_fd68 == 2u) {
-        sub_00017430();
+        Timer_Process_Expired();
         task = rtos_get_active_timer();
     } else {
         task = rtos_get_active_timer();
     }
     if (task != 0u) {
         g_nu_fcd8 = 1u;
-        sub_0000A9C0((unsigned char *)task);
+        Task_Time_Slice((unsigned char *)task);
         g_nu_fd54 = 0u;
     }
 }
@@ -902,11 +902,11 @@ extern unsigned int sub_000097A4(unsigned int val);
 extern unsigned int sub_000097DC(unsigned int val);
 extern void sub_0000977C(void);
 extern void sub_00009814(int code);
-extern int sub_0000B608(void *tcb, const char *name, void (*entry)(void),
+extern int Task_Create(void *tcb, const char *name, void (*entry)(void),
                         unsigned int argc, void *argv, void *stack,
                         unsigned int stack_size, unsigned int prio,
                         unsigned int slice, unsigned int preempt, unsigned int auto_start);
-extern int sub_0000AF94(void *task, unsigned int reason);
+extern int Task_Resume(void *task, unsigned int reason);
 extern void rtos_relinquish(void);
 extern void rtos_release_protect(void *p);
 extern void rtos_set_protect_ptr(void *p);
@@ -914,7 +914,7 @@ extern unsigned int g_nu_f77c;
 extern void *rtos_get_cur_thread(void);
 
 /* 0x000096D0: record start tick and arg, configure fatal hooks, create Main task. */
-int sub_000096D0(unsigned int arg)
+int Kern_App_Init(unsigned int arg)
 {
     unsigned int tick = rtos_get_clock();
     unsigned char *base = (unsigned char *)&g_nu_tick_start;
@@ -924,7 +924,7 @@ int sub_000096D0(unsigned int arg)
     *(unsigned int *)(base + 0u) = tick;
     sub_000097A4(0x00009684u);
     sub_000097DC(1u);
-    r = sub_0000B608(base + 4u, "Main", sub_0000977C, 0u, 0,
+    r = Task_Create(base + 4u, "Main", sub_0000977C, 0u, 0,
                      base + 0xACu, 0x2000u, 20u, 5u, 10u, 12u);
     if (r != 0)
         sub_00009814(r);
@@ -932,7 +932,7 @@ int sub_000096D0(unsigned int arg)
 }
 
 /* 0x0000B158: expire task/timer notification and resume waiting task. */
-void sub_0000B158(unsigned char *task_p)
+void Task_Timeout(unsigned char *task_p)
 {
     struct NuTask *task = (struct NuTask *)task_p;
     void *prot;
@@ -956,7 +956,7 @@ void sub_0000B158(unsigned char *task_p)
         task->timer_active = 0u;
         if (cb)
             cb(task->cleanup_info);
-        sub_0000AF94(task, state);
+        Task_Resume(task, state);
     }
     if (prot) {
         rtos_set_protect_ptr(prot);
@@ -966,7 +966,7 @@ void sub_0000B158(unsigned char *task_p)
 }
 
 /* 0x00016AC8: release active protection and suspend current task with reason 10. */
-int sub_00016AC8(unsigned int a0, unsigned int a1, unsigned int a2)
+int Task_Wait_Protect(unsigned int a0, unsigned int a1, unsigned int a2)
 {
     void *prot;
     void *cur;
@@ -979,12 +979,12 @@ int sub_00016AC8(unsigned int a0, unsigned int a1, unsigned int a2)
         ((struct NuTask *)g_nu_cur_thread)->susp_protect = prot;
     }
     cur = rtos_get_cur_thread();
-    sub_0000AC8C(cur, 10u, a0, a1, a2);
+    Task_Suspend(cur, 10u, a0, a1, a2);
     return 0;
 }
 
 /* 0x00016DE0: deallocate block to fixed-size partition pool and wake first waiter. */
-int sub_00016DE0(void *ptr)
+int Part_Deallocate(void *ptr)
 {
     unsigned int *hdr = (unsigned int *)((unsigned char *)ptr - 8u);
     struct NuPartPool *pool;
@@ -999,7 +999,7 @@ int sub_00016DE0(void *ptr)
         CSC_Remove_From_List(head, &wait->link);
         wait->status = 0;
         wait->ret_ptr = ptr;
-        if (sub_0000AF94(wait->task, 8u) != 0)
+        if (Task_Resume(wait->task, 8u) != 0)
             rtos_relinquish();
     } else {
         unsigned int av = pool->available;
@@ -1018,10 +1018,10 @@ extern unsigned int g_nu_fd48;
 extern unsigned int g_nu_fd50;
 extern unsigned int g_nu_fcec;
 extern void rtos_start_timer(unsigned int ticks);
-extern int sub_000172D4(unsigned int *tmr, unsigned int time);
+extern int Timer_Insert(unsigned int *tmr, unsigned int time);
 
 /* 0x00016FB8: allocate block from fixed-size partition pool, optionally suspending. */
-int sub_00016FB8(unsigned char *pool_p, void **out, int suspend)
+int Part_Allocate(unsigned char *pool_p, void **out, int suspend)
 {
     struct NuPartPool *pool = (struct NuPartPool *)pool_p;
     unsigned int avail;
@@ -1053,7 +1053,7 @@ int sub_00016FB8(unsigned char *pool_p, void **out, int suspend)
             wait_rec.link.priority = cur->priority;
             CSC_Priority_Place_On_List(&pool->susp_list, &wait_rec.link);
         }
-        sub_0000AC8C(cur, 8u, 0x00016DB0u, (unsigned int)&wait_rec, (unsigned int)suspend);
+        Task_Suspend(cur, 8u, 0x00016DB0u, (unsigned int)&wait_rec, (unsigned int)suspend);
         status = wait_rec.status;
         *out = wait_rec.ret_ptr;
     } else {
@@ -1064,7 +1064,7 @@ int sub_00016FB8(unsigned char *pool_p, void **out, int suspend)
 }
 
 /* 0x00017430: process expired software timers and reschedule next tick. */
-void sub_00017430(void)
+void Timer_Process_Expired(void)
 {
     unsigned int *head;
 
@@ -1091,19 +1091,19 @@ void sub_00017430(void)
             unsigned int resched;
             tmr[32] = 0u;
             *(unsigned int *)(tmr + 36) = *(unsigned int *)(tmr + 36) + 1u;
-            sub_00017240(head);
+            Timer_Unlink(head);
             resched = *(unsigned int *)(tmr + 44);
             if (resched != 0u) {
                 tmr[32] = 1u;
-                sub_000172D4(head, resched);
+                Timer_Insert(head, resched);
             }
             rtos_unprotect();
             cb(arg);
         } else {
             void *task = (void *)head[2];
-            sub_00017240(head);
+            Timer_Unlink(head);
             rtos_unprotect();
-            sub_0000B158((unsigned char *)task);
+            Task_Timeout((unsigned char *)task);
         }
     }
     rtos_unprotect();
@@ -1124,7 +1124,7 @@ extern unsigned int rtos_get_timer_val(void);
 extern void rtos_update_timer_min(unsigned int val);
 
 /* 0x0000A214: initialize dynamic memory pool control block and first free block. */
-int sub_0000A214(unsigned char *pool_p, const unsigned char *name, unsigned int *mem_p,
+int Dyn_Create_Pool(unsigned char *pool_p, const unsigned char *name, unsigned int *mem_p,
                  unsigned int size, unsigned int min_alloc, unsigned char suspend_type)
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;
@@ -1173,14 +1173,14 @@ int sub_0000A214(unsigned char *pool_p, const unsigned char *name, unsigned int 
 }
 
 /* 0x0000B29C: terminate a task control block and remove any active timer. */
-int sub_0000B29C(unsigned char *task_p)
+int Task_Terminate(unsigned char *task_p)
 {
     struct NuTask *task = (struct NuTask *)task_p;
 
     rtos_check_stack();
     if (task == (struct NuTask *)g_nu_cur_thread) {
         rtos_protect(&g_nu_f77c);
-        sub_0000AC8C(task, 12u, 0u, 0u, (unsigned int)-1);
+        Task_Suspend(task, 12u, 0u, 0u, (unsigned int)-1);
         return 0;
     }
     rtos_protect(&g_nu_f77c);
@@ -1188,7 +1188,7 @@ int sub_0000B29C(unsigned char *task_p)
         void *prot;
         unsigned int st = task->status;
         if (st == 0u) {
-            sub_0000AC8C(task, 12u, 0u, 0u, (unsigned int)-1);
+            Task_Suspend(task, 12u, 0u, 0u, (unsigned int)-1);
             rtos_unprotect();
             rtos_protect(&g_nu_f77c);
             continue;
@@ -1220,7 +1220,7 @@ int sub_0000B29C(unsigned char *task_p)
 }
 
 /* 0x000172D4: insert software timer node into delta list and arm hardware timer. */
-int sub_000172D4(unsigned int *node, unsigned int time)
+int Timer_Insert(unsigned int *node, unsigned int time)
 {
     unsigned int *cur = (unsigned int *)g_nu_fd50;
     unsigned int rem;
@@ -1282,7 +1282,7 @@ extern void rtos_force_protect(void *task);
 extern void thunk_172d4(void *tmr, int timeout);
 
 /* 0x0000AC8C: suspend task control block with reason, cleanup callback, and optional timeout. */
-void sub_0000AC8C(void *task_p, unsigned int reason, unsigned int cleanup, unsigned int info, unsigned int ticks)
+void Task_Suspend(void *task_p, unsigned int reason, unsigned int cleanup, unsigned int info, unsigned int ticks)
 {
     struct NuTask *task = (struct NuTask *)task_p;
 
@@ -1349,7 +1349,7 @@ void sub_0000AC8C(void *task_p, unsigned int reason, unsigned int cleanup, unsig
 }
 
 /* 0x0000AF94: resume a suspended task control block and return whether preemption is needed. */
-int sub_0000AF94(void *task_p, unsigned int reason)
+int Task_Resume(void *task_p, unsigned int reason)
 {
     struct NuTask *task = (struct NuTask *)task_p;
 
@@ -1414,7 +1414,7 @@ int sub_0000AF94(void *task_p, unsigned int reason)
 }
 
 /* 0x0000B608: create and optionally start a Nucleus task control block. */
-int sub_0000B608(void *tcb_p, const char *name, void (*entry)(void),
+int Task_Create(void *tcb_p, const char *name, void (*entry)(void),
                  unsigned int argc, void *argv, void *stack,
                  unsigned int stack_size, unsigned int prio,
                  unsigned int slice, unsigned int preempt, unsigned int auto_start)
@@ -1467,7 +1467,7 @@ int sub_0000B608(void *tcb_p, const char *name, void (*entry)(void),
     rtos_unprotect();
     if ((unsigned char)auto_start == 12u) {
         rtos_protect(&g_nu_f77c);
-        if (sub_0000AF94(tcb, 1u) != 0)
+        if (Task_Resume(tcb, 1u) != 0)
             rtos_relinquish();
         else
             rtos_unprotect();
@@ -1478,7 +1478,7 @@ int sub_0000B608(void *tcb_p, const char *name, void (*entry)(void),
 
 
 /* 0x000098B4: release Nucleus semaphore (SMCE_Release_Semaphore). */
-int sub_000098B4(unsigned int *sem_p)
+int Sem_Release(unsigned int *sem_p)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
 
@@ -1491,7 +1491,7 @@ int sub_000098B4(unsigned int *sem_p)
         sem->tasks_waiting--;
         CSC_Remove_From_List(head, &node->link);
         node->status = 0;
-        if (sub_0000AF94(node->task, 6u) != 0)
+        if (Task_Resume(node->task, 6u) != 0)
             rtos_relinquish();
     } else {
         sem->instances++;
@@ -1501,7 +1501,7 @@ int sub_000098B4(unsigned int *sem_p)
 }
 
 /* 0x000099FC: obtain Nucleus semaphore (SMCE_Obtain_Semaphore). */
-int sub_000099FC(unsigned int *sem_p, unsigned int suspend)
+int Sem_Obtain(unsigned int *sem_p, unsigned int suspend)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
     int status;
@@ -1527,7 +1527,7 @@ int sub_000099FC(unsigned int *sem_p, unsigned int suspend)
             node.link.priority = task->priority;
             CSC_Priority_Place_On_List(&sem->susp_list, &node.link);
         }
-        sub_0000AC8C(task, 6u, (unsigned int)nu_cleanup_wait_988c, (unsigned int)&node, suspend);
+        Task_Suspend(task, 6u, (unsigned int)nu_cleanup_wait_988c, (unsigned int)&node, suspend);
         status = node.status;
     } else {
         status = -51;
@@ -1537,7 +1537,7 @@ int sub_000099FC(unsigned int *sem_p, unsigned int suspend)
 }
 
 /* 0x00009AD0: delete Nucleus semaphore (SMCE_Delete_Semaphore). */
-int sub_00009AD0(unsigned int *sem_p)
+int Sem_Delete(unsigned int *sem_p)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
     int preempt = 0;
@@ -1557,7 +1557,7 @@ int sub_00009AD0(unsigned int *sem_p)
             rtos_protect(&g_nu_f77c);
             node->status = -48;
             next = (struct NuSemSusp *)node->link.next;
-            preempt |= sub_0000AF94(node->task, 6u);
+            preempt |= Task_Resume(node->task, 6u);
             if ((struct NuSemSusp *)sem->susp_list == next)
                 node = 0;
             else
@@ -1583,10 +1583,10 @@ extern unsigned char g_nu_fd5c;
 extern unsigned int g_nu_fd60;
 extern unsigned int g_nu_fd64;
 extern unsigned int g_nu_fd6c;
-extern void sub_00017570(void);
+extern void Timer_Hisr_Entry(void);
 extern void sub_00009814(int code);
 
-void sub_000175D4(void)
+void Timer_Init(void)
 {
     g_nu_fce0 = 0u;
     g_nu_fd4c = 0u;
@@ -1600,12 +1600,12 @@ void sub_000175D4(void)
     g_nu_fcd8 = 1u;
     g_nu_fce4 = 0u;
     g_nu_fcf0[3] = 0u;
-    if (sub_0000B518(g_nu_fcf0, "SYSTEM H", (unsigned int)sub_00017570, g_nu_fd5c, g_nu_fd60, g_nu_fd6c) != 0)
+    if (Hisr_Create(g_nu_fcf0, "SYSTEM H", (unsigned int)Timer_Hisr_Entry, g_nu_fd5c, g_nu_fd60, g_nu_fd6c) != 0)
         sub_00009814(1);
 }
 
 /* 0x0000A360: allocate memory from Nucleus dynamic pool (DMCE_Allocate_Memory). */
-int sub_0000A360(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int suspend)
+int Dyn_Allocate(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int suspend)
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;
     unsigned int req;
@@ -1678,7 +1678,7 @@ int sub_0000A360(unsigned int *pool_p, unsigned int *out, unsigned int size, uns
         rtos_protect(&g_nu_f77c);
         ((struct NuTask *)g_nu_cur_thread)->susp_protect = pool->protect;
         rtos_release_protect(pool->protect);
-        sub_0000AC8C(task, 9u, (unsigned int)nu_cleanup_wait_9e18, (unsigned int)&node, suspend);
+        Task_Suspend(task, 9u, (unsigned int)nu_cleanup_wait_9e18, (unsigned int)&node, suspend);
         status = node.status;
         *out = (unsigned int)node.ret_ptr;
     } else {
@@ -1690,7 +1690,7 @@ int sub_0000A360(unsigned int *pool_p, unsigned int *out, unsigned int size, uns
 }
 
 /* 0x00009E48: free block back to Nucleus dynamic memory pool (DMCE_Deallocate_Memory). */
-int sub_00009E48(void *mem)
+int Dyn_Deallocate(void *mem)
 {
     struct NuDynBlk *hdr = (struct NuDynBlk *)((unsigned char *)mem - 16);
     struct NuDynPool *pool;
@@ -1815,7 +1815,7 @@ int sub_00009E48(void *mem)
         waiter->ret_ptr = (unsigned char *)cur + 16u;
         waiter->status = 0;
         rtos_protect(&g_nu_f77c);
-        preempt |= sub_0000AF94(waiter->task, 9u);
+        preempt |= Task_Resume(waiter->task, 9u);
         rtos_set_protect_ptr(pool->protect);
         rtos_release_protect(&g_nu_f77c);
         waiter = (struct NuDynSusp *)pool->susp_list;
@@ -1827,7 +1827,7 @@ int sub_00009E48(void *mem)
 }
 
 /* 0x000176D8: allocate aligned block from Nucleus dynamic pool (DMCE_Allocate_Aligned_Memory). */
-int sub_000176D8(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend)
+int Dyn_Allocate_Aligned(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend)
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;
     unsigned int req;
@@ -1952,7 +1952,7 @@ int sub_000176D8(unsigned int *pool_p, unsigned int *out, unsigned int size, uns
         rtos_protect(&g_nu_f77c);
         ((struct NuTask *)g_nu_cur_thread)->susp_protect = pool->protect;
         rtos_release_protect(pool->protect);
-        sub_0000AC8C(task, 9u, (unsigned int)nu_cleanup_wait_9e18, (unsigned int)&node, suspend);
+        Task_Suspend(task, 9u, (unsigned int)nu_cleanup_wait_9e18, (unsigned int)&node, suspend);
         status = node.status;
         *out = (unsigned int)node.ret_ptr;
     } else {

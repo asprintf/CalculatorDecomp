@@ -314,7 +314,7 @@ def iter_fuzz_cases(seed=20261225):
         yield ("CSC_Priority_Place_On_List", ROM_BASE + 0x0000A5A0, (B, new_node), mem, ((B, 0x80),), False)
 
     for _ in range(1000):
-        yield ("sub_00007F70", ROM_BASE + 0x00007F70, (B, _u32(r), _u32(r)),
+        yield ("RingBuf_Init", ROM_BASE + 0x00007F70, (B, _u32(r), _u32(r)),
                {B: b"\xFF" * 28, 0xA402FB98: struct.pack("<I", 0)}, ((B, 28),), True)
 
     for _ in range(1000):
@@ -325,8 +325,8 @@ def iter_fuzz_cases(seed=20261225):
         for i in range(cnt):
             mem[nodes[i]] = struct.pack("<2I", nodes[(i - 1) % cnt], nodes[(i + 1) % cnt])
         head = nodes[0] if cnt else 0
-        yield ("sub_0000A770", ROM_BASE + 0x0000A770, (B, mx), {**mem, 0xA402F724: struct.pack("<I", head)}, ((B, 24),), True)
-        yield ("sub_00016CCC", ROM_BASE + 0x00016CCC, (B, mx), {**mem, 0xA402FCC4: struct.pack("<I", head)}, ((B, 24),), True)
+        yield ("Dyn_List_Pointers", ROM_BASE + 0x0000A770, (B, mx), {**mem, 0xA402F724: struct.pack("<I", head)}, ((B, 24),), True)
+        yield ("Drv_List_Pointers", ROM_BASE + 0x00016CCC, (B, mx), {**mem, 0xA402FCC4: struct.pack("<I", head)}, ((B, 24),), True)
 
     # --- Invalid/boundary slot checks + valid ioctl paths for drv18 ---
     for name, off, two_args in (

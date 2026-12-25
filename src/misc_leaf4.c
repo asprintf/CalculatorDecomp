@@ -53,7 +53,7 @@ extern int isspace(int c);
 extern int isdigit(int c);
 extern unsigned int g_err_tbl_8490[];
 extern unsigned int g_vtable_89c4[];
-extern void *sub_00017B34(void *ptr, unsigned int new_size);
+extern void *Dyn_Reallocate(void *ptr, unsigned int new_size);
 extern int sub_0000166C(unsigned int *hi, unsigned int *lo, unsigned char *flag);
 extern void thunk_13138_a(void);
 extern void nu_sleep_task(unsigned int ticks);
@@ -96,7 +96,7 @@ extern char *sub_000117E4(unsigned int val, char *dst);
 extern int drv15_is_zero_407(void);
 extern void drv16_cmd_3ed(void);
 extern unsigned int sub_00011344(unsigned int va, unsigned int entry);
-extern unsigned int sub_00011C28(void);
+extern unsigned int Drv_Query_Max_Cmd67(void);
 extern unsigned int drv15_get_u32_402(void);
 extern void gpio_pin28_clr(void);
 extern void gpio_pin27_set(void);
@@ -152,8 +152,8 @@ extern unsigned int crc32_finish(unsigned int crc);
 extern int sub_0000FF44(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
                         unsigned int a4, unsigned short a5);
 extern unsigned short hex_str_to_u16(const unsigned char *s, unsigned int len);
-extern int sub_00016C0C(unsigned char *drv, const char *name, unsigned int assign_fn);
-extern void sub_000113E8(unsigned int *drv, unsigned int *req);
+extern int Drv_Create(unsigned char *drv, const char *name, unsigned int assign_fn);
+extern void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req);
 extern int nu_invoke_cb_16aa0(unsigned int *obj, unsigned int arg);
 extern int nu_delete_driver_16bbc(unsigned int *drv);
 extern void call_82c4_if_8360(const char *s);
@@ -179,11 +179,11 @@ extern int drv25_read_u16_3eb(unsigned short *out);
 extern void sub_00008708(const char *fmt, ...);
 extern unsigned int sub_0000960C(volatile unsigned int *reg, unsigned int val, unsigned int mask);
 extern void sub_00009814(int code);
-extern int sub_0000992C(void *obj, const void *name, unsigned int a, unsigned int b);
-extern int sub_00009E48(void *p);
-extern int sub_0000A360(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
-extern int sub_000099FC(void *sem, int timeout);
-extern int sub_000098B4(void *sem);
+extern int Sem_Create(void *obj, const void *name, unsigned int a, unsigned int b);
+extern int Dyn_Deallocate(void *p);
+extern int Dyn_Allocate(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
+extern int Sem_Obtain(void *sem, int timeout);
+extern int Sem_Release(void *sem);
 extern int sub_0000DD50(void *p);
 extern int sub_0000E8BC(unsigned int a, unsigned int *b, unsigned int c);
 extern void sub_0000EF94(unsigned char *s);
@@ -210,7 +210,7 @@ struct Stream8 {
 extern int sub_00011E90(unsigned int a, unsigned int b);
 extern void sub_00012004(unsigned int a, unsigned int b, unsigned int c);
 extern int sub_00013A30(unsigned int addr);
-extern int sub_00017B80(unsigned int h);
+extern int Ncs_Init_Sems(unsigned int h);
 extern int sub_00019F3C(void *p);
 extern void zero_20_bytes(void *p);
 extern unsigned short thunk_30ac(void);
@@ -266,7 +266,7 @@ unsigned int nand_geom_block_size(void)
 /* 0x0000402C: init object at +0x10 and clear +0x38. */
 int obj_init_402c(unsigned char *obj)
 {
-    int r = sub_0000992C(obj + 0x10, (const void *)0x0002045Bu, 0, 11);
+    int r = Sem_Create(obj + 0x10, (const void *)0x0002045Bu, 0, 11);
     *(unsigned int *)(obj + 0x38) = 0;
     sub_000046B0();
     return r;
@@ -437,7 +437,7 @@ unsigned short pack_nibbles_fad8(void)
 /* 0x0000FF2C: pass IRQ 4 handler to 0x17B80. */
 int irq4_dispatch_ff2c(void)
 {
-    return sub_00017B80(irq_table_get_handler(4u, 0u));
+    return Ncs_Init_Sems(irq_table_get_handler(4u, 0u));
 }
 
 /* 0x000100C0: skip ASN.1 tag/length header. */
@@ -470,7 +470,7 @@ void init_ec58_once(void)
 void call_9e48_if_ready(void *p)
 {
     if (p && sub_00013A30((unsigned int)p))
-        sub_00009E48(p);
+        Dyn_Deallocate(p);
 }
 
 /* 0x000183C8 */
@@ -1261,7 +1261,7 @@ int sub_00019548(unsigned int *str, const char *src, int len)
     }
     if ((int)str[0] < len || str[2] == 0u) {
         old = (void *)str[2];
-        np = old ? sub_00017B34(old, (unsigned int)(len + 1)) : (void *)nu_alloc_17af0((unsigned int)(len + 1));
+        np = old ? Dyn_Reallocate(old, (unsigned int)(len + 1)) : (void *)nu_alloc_17af0((unsigned int)(len + 1));
         str[2] = (unsigned int)np;
         if (!np) {
             str[2] = (unsigned int)old;
@@ -2209,7 +2209,7 @@ void sub_00012F20(void)
 {
     static const unsigned char lut[2] = { 11u, 10u };
     unsigned int saved = rtos_control_interrupts((unsigned int)-1);
-    unsigned int d = sub_00011C28();
+    unsigned int d = Drv_Query_Max_Cmd67();
     unsigned int idx = d;
 
     if (d == 2u || drv15_get_u32_402() == 0u) {
@@ -2771,8 +2771,8 @@ int sub_00011B28(unsigned int *drv, unsigned int arg1, unsigned int arg2)
         return -6;
     if (drv[3] != 0u)
         return 0;
-    rc = sub_00016C0C((unsigned char *)(drv + 9), (const char *)drv[0x6C / 4],
-                      (unsigned int)sub_000113E8);
+    rc = Drv_Create((unsigned char *)(drv + 9), (const char *)drv[0x6C / 4],
+                      (unsigned int)Drv_Common_Ioctl);
     if (rc != 0)
         return rc;
     drv[0x40 / 4] = (unsigned int)drv;
@@ -2875,12 +2875,12 @@ void sub_0001A208(unsigned int *bn)
     if (!bn)
         return;
     if (bn[0] != 0u && !(bn[4] & 2u)) {
-        if (sub_00009E48((void *)bn[0]) != 0)
+        if (Dyn_Deallocate((void *)bn[0]) != 0)
             g_ncs_fe44 = 2u;
     }
     bn[4] |= 0x8000u;
     if (bn[4] & 1u) {
-        if (sub_00009E48(bn) != 0)
+        if (Dyn_Deallocate(bn) != 0)
             g_ncs_fe44 = 2u;
     }
 }
@@ -2890,7 +2890,7 @@ unsigned int *sub_0001A274(void)
 {
     unsigned int *p = 0;
 
-    if (sub_0000A360(g_ncs_fe40, &p, 20u, 0u) == 0) {
+    if (Dyn_Allocate(g_ncs_fe40, &p, 20u, 0u) == 0) {
         p[4] = 1u;
         p[1] = 0u;
         p[3] = 0u;
@@ -2910,7 +2910,7 @@ void *sub_0001A2D4(unsigned int *bn_raw, int words)
 
     if (words < 0x1000000 && !(bn->flags & 2)) {
         bytes = (unsigned int)(words + 1) << 2;
-        if (sub_0000A360(g_ncs_fe40, &p, bytes, 0u) == 0) {
+        if (Dyn_Allocate(g_ncs_fe40, &p, bytes, 0u) == 0) {
             res = p;
             memset(res, 0, bytes);
             memcpy_thunk(p, bn->d, (unsigned int)bn->top << 2);
@@ -2962,14 +2962,14 @@ void sub_0001A67C(unsigned int *bn)
     if (bn[0] != 0u) {
         memset((void *)bn[0], 0, bn[2] << 2);
         if (!(bn[4] & 2u)) {
-            if (sub_00009E48((void *)bn[0]) != 0)
+            if (Dyn_Deallocate((void *)bn[0]) != 0)
                 g_ncs_fe44 = 2u;
         }
     }
     dyn = bn[4] & 1u;
     memset(bn, 0, 20u);
     if (dyn) {
-        if (sub_00009E48(bn) != 0)
+        if (Dyn_Deallocate(bn) != 0)
             g_ncs_fe44 = 2u;
     }
 }
@@ -2982,7 +2982,7 @@ extern void sub_00011DDC(void);
 extern void init_ec00_once(void);
 extern void boot_check_nand(void);
 extern void sub_0001A208(unsigned int *bn);
-extern unsigned int *sub_0001C840(void);
+extern unsigned int *Ncs_BnCtx_New(void);
 extern int sub_0001C888(void *unused, unsigned int *r, unsigned int *a, unsigned int *b, unsigned int *ctx);
 extern int sub_0001BF58(unsigned int *r, unsigned int *a, unsigned int *b);
 extern int sub_0001BE50(unsigned int *r, const unsigned int *a, const unsigned int *b);
@@ -2991,8 +2991,8 @@ extern int sub_0001A008(const unsigned int *a, const unsigned int *b);
 extern int ncs_add_lock(int *cnt, int delta, int mode);
 extern int asn1_decode_80a0(unsigned int data, unsigned int len, void *out);
 extern void sub_00010498(unsigned int data, unsigned int len, unsigned char *out);
-extern int sub_00016FB8(unsigned int pool, unsigned int *out, unsigned int flags);
-extern int sub_00016DE0(void *ptr);
+extern int Part_Allocate(unsigned int pool, unsigned int *out, unsigned int flags);
+extern int Part_Deallocate(void *ptr);
 extern volatile unsigned int *get_var_cc5c_addr(void);
 extern void *sub_0001A348(unsigned int *bn, unsigned int words);
 
@@ -3012,13 +3012,13 @@ void sub_0000977C(void)
 void sub_00003AAC(const unsigned int *ctx, unsigned int count, const void *src)
 {
     if (g_sdram_init_a618[0] != 0u) {
-        sub_00009E48((void *)(g_sdram_init_a618[0]));
+        Dyn_Deallocate((void *)(g_sdram_init_a618[0]));
         g_sdram_init_a618[0] = 0u;
     }
     g_sdram_init_a618[1] = 0u;
     if (count != 0u) {
         unsigned int bytes = count << 3;
-        sub_0000A360(
+        Dyn_Allocate(
             ctx[5], &g_sdram_init_a618[0], bytes, 0u);
         if (g_sdram_init_a618[0] != 0u) {
             g_sdram_init_a618[1] = count;
@@ -3115,7 +3115,7 @@ unsigned int sub_000139B0(unsigned int size)
         return 0u;
     for (i = 0; i < count; i++) {
         const unsigned int *ent = &g_range_tbl_ed80[1 + i * 5];
-        if (size <= ent[4] && sub_00016FB8(ent[0], &out, 0u) == 0)
+        if (size <= ent[4] && Part_Allocate(ent[0], &out, 0u) == 0)
             return out;
     }
     return 0u;
@@ -3132,7 +3132,7 @@ unsigned int sub_0001379C(int size)
     p = sub_000139B0((unsigned int)size);
     if (p != 0u)
         return p;
-    r = sub_0000A360(
+    r = Dyn_Allocate(
         g_pool_8488, &p, (unsigned int)size, 0u);
     if (r == 0)
         return p;
@@ -3143,7 +3143,7 @@ unsigned int sub_0001379C(int size)
     return 0u;
 }
 
-/* 0x00013A30: look up addr in g_range_tbl_ed80 and invoke sub_00016DE0. */
+/* 0x00013A30: look up addr in g_range_tbl_ed80 and invoke Part_Deallocate. */
 int sub_00013A30(unsigned int addr)
 {
     int count = (int)g_range_tbl_ed80[0];
@@ -3154,7 +3154,7 @@ int sub_00013A30(unsigned int addr)
     for (i = 0; i < count; i++) {
         const unsigned int *ent = &g_range_tbl_ed80[2 + i * 5];
         if (ent[0] <= addr && addr < ent[1]) {
-            sub_00016DE0((void *)addr);
+            Part_Deallocate((void *)addr);
             return 0;
         }
     }
@@ -3184,10 +3184,10 @@ int sub_00018E70(unsigned int *obj)
             sub_0001A67C((unsigned int *)obj[i]);
     }
     if (obj[16]) {
-        if (sub_00009E48((void *)(obj[16])) != 0)
+        if (Dyn_Deallocate((void *)(obj[16])) != 0)
             g_ncs_fe44 = 2u;
     }
-    r = sub_00009E48((void *)(obj));
+    r = Dyn_Deallocate((void *)(obj));
     if (r != 0)
         g_ncs_fe44 = 2u;
     return r;
@@ -3199,7 +3199,7 @@ unsigned int *sub_00018F74(void)
     unsigned int *obj = 0;
     int (*init)(unsigned int *);
 
-    if (sub_0000A360(
+    if (Dyn_Allocate(
             g_ncs_fe40, &obj, 68u, 0u) == 0) {
         obj[2] = 0x00022310u;
         obj[0] = 0u;
@@ -3220,7 +3220,7 @@ unsigned int *sub_00018F74(void)
         obj[12] = *(const unsigned int *)(obj[2] + 32u);
         init = *(int (**)(unsigned int *))(obj[2] + 24u);
         if (init && init(obj) == 0) {
-            if (sub_00009E48((void *)(obj)) != 0)
+            if (Dyn_Deallocate((void *)(obj)) != 0)
                 g_ncs_fe44 = 2u;
             obj = 0;
         }
@@ -3237,7 +3237,7 @@ void *sub_0001A348(unsigned int *bn_raw, unsigned int words)
     if ((int)words > bn->dmax) {
         void *np = sub_0001A2D4(bn_raw, (int)words);
         if (np) {
-            if (bn->d != 0 && sub_00009E48(bn->d) != 0)
+            if (bn->d != 0 && Dyn_Deallocate(bn->d) != 0)
                 g_ncs_fe44 = 2u;
             bn->d = (unsigned int *)np;
             bn->dmax = (int)words;
@@ -3293,7 +3293,7 @@ void sub_0001C7DC(unsigned int *ctx)
     for (i = 0; i < 32; i++)
         sub_0001A67C((unsigned int *)&s->bns[i]);
     if (ctx[161] & 1u) {
-        if (sub_00009E48(ctx) != 0)
+        if (Dyn_Deallocate(ctx) != 0)
             g_ncs_fe44 = 2u;
     }
 }
@@ -3319,7 +3319,7 @@ void sub_0001D8F0(unsigned int *ctx)
     sub_0001A208(&ctx[5]);
     sub_0001A208(&ctx[10]);
     if (ctx[16] & 1u) {
-        if (sub_00009E48((void *)(ctx)) != 0)
+        if (Dyn_Deallocate((void *)(ctx)) != 0)
             g_ncs_fe44 = 2u;
     }
 }
@@ -3356,7 +3356,7 @@ int sub_0001E610(unsigned int *a, unsigned int w)
 
     zero_20_bytes(tmp1);
     zero_20_bytes(tmp2);
-    ctx = sub_0001C840();
+    ctx = Ncs_BnCtx_New();
     if (ctx) {
         if (sub_0001A560(tmp1, w) && sub_0001C888(0, tmp2, a, tmp1, ctx))
             res = sub_00019F68((unsigned int **)tmp2);
@@ -3502,7 +3502,7 @@ int sub_00018074(unsigned int err, unsigned int a1, unsigned int a2,
     sub_000187C4(&key, key_data, key_len);
     if (key) {
         unsigned int sz = (unsigned int)asn1_bitlen_bytes_18e50((unsigned int *)key) + 1u;
-        rc = sub_0000A360(
+        rc = Dyn_Allocate(
             g_ncs_fe40, &buf, sz, 0u);
         if (rc == 0) {
             int n = sub_00018DFC(a2, a1, (unsigned int)buf, (unsigned int *)key, 1u);
@@ -3518,7 +3518,7 @@ int sub_00018074(unsigned int err, unsigned int a1, unsigned int a2,
         rc = -5255;
     }
 cleanup:
-    if (buf && sub_00009E48((void *)(buf)) != 0)
+    if (buf && Dyn_Deallocate((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
     if (key)
         sub_00018E70((unsigned int *)key);
@@ -3814,14 +3814,14 @@ int sub_00018654(const unsigned int *obj, unsigned char **pp)
         unsigned int item[2];
         sub_000190CC(&cur, 1, body_len, 16, 0);
         item[1] = 2u;
-        if (sub_0000A360(
+        if (Dyn_Allocate(
                 g_ncs_fe40, &tmp, (unsigned int)(max_len + 4), 0u) != 0)
             return -1;
         item[0] = (unsigned int)sub_00019FAC(pair[0], tmp);
         sub_00019E44(item, 0);
         item[0] = (unsigned int)sub_00019FAC(pair[1], tmp);
         sub_00019E44(item, 0);
-        if (sub_00009E48((void *)(tmp)) != 0)
+        if (Dyn_Deallocate((void *)(tmp)) != 0)
             g_ncs_fe44 = 2u;
         *pp = cur;
     }
@@ -3957,7 +3957,7 @@ int sub_0001BBA4(unsigned char *em, int em_len, const unsigned char *msg, int ms
     if (em_len - 41 <= msg_len || em_len - 1 <= 40)
         return 0;
     db_len = em_len - 21;
-    if (sub_0000A360(
+    if (Dyn_Allocate(
             g_ncs_fe40, &mask, (unsigned int)db_len, 0u) != 0)
         return 0;
     em[0] = 0u;
@@ -3975,7 +3975,7 @@ int sub_0001BBA4(unsigned char *em, int em_len, const unsigned char *msg, int ms
     sub_0001B908(seed_mask, 20, em + 21, db_len);
     for (i = 0; i < 20; i++)
         em[1 + i] ^= seed_mask[i];
-    if (sub_00009E48((void *)(mask)) != 0)
+    if (Dyn_Deallocate((void *)(mask)) != 0)
         g_ncs_fe44 = 2u;
     return 1;
 }
@@ -4338,7 +4338,7 @@ int sub_00017EF8(int nid, const unsigned char *digest, int digest_len,
 
     sub_00018C1C((unsigned int **)&key, (const unsigned char **)&key_data, (int)key_len);
     if (key && sig_len == (unsigned int)asn1_bitlen_bytes_18e50((unsigned int *)key)
-        && sub_0000A360(
+        && Dyn_Allocate(
                g_ncs_fe40, &buf, sig_len, 0u) == 0) {
         int n = sub_00018E34(sig_len, sig, (unsigned int)buf, (unsigned int *)key, 1u);
         if (n > 0) {
@@ -4360,7 +4360,7 @@ int sub_00017EF8(int nid, const unsigned char *digest, int digest_len,
             }
         }
     }
-    if (buf && sub_00009E48((void *)(buf)) != 0)
+    if (buf && Dyn_Deallocate((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
     if (key)
         sub_00018E70((unsigned int *)key);
@@ -4396,7 +4396,7 @@ int sub_00018160(int nid, const void *digest, int digest_len,
             der_len = cc_fn(di, 0);
             ksz = asn1_bitlen_bytes_18e50((unsigned int *)key);
             if (ksz - 10 > der_len) {
-                rc = sub_0000A360(
+                rc = Dyn_Allocate(
                     g_ncs_fe40, &buf, (unsigned int)(ksz + 1), 0u);
                 if (rc == 0) {
                     unsigned char *p = buf;
@@ -4413,7 +4413,7 @@ int sub_00018160(int nid, const void *digest, int digest_len,
             }
         }
     }
-    if (buf && sub_00009E48((void *)(buf)) != 0)
+    if (buf && Dyn_Deallocate((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
     if (key)
         sub_00018E70((unsigned int *)key);
@@ -4450,14 +4450,14 @@ int sub_00018488(const unsigned int *obj, unsigned char **pp)
         unsigned char *tmp = (unsigned char *)&ver;
         sub_000190CC(&cur, 1, body_len, 16, 0);
         sub_00019E44(item, 0);
-        if (sub_0000A360(
+        if (Dyn_Allocate(
                 g_ncs_fe40, &tmp, (unsigned int)(max_len + 4), 0u) != 0)
             return -1;
         for (i = 0; i < 8; i++) {
             item[0] = (unsigned int)sub_00019FAC(fields[i], tmp);
             sub_00019E44(item, 0);
         }
-        if (sub_00009E48((void *)(tmp)) != 0)
+        if (Dyn_Deallocate((void *)(tmp)) != 0)
             g_ncs_fe44 = 2u;
         *pp = cur;
     }
@@ -4465,7 +4465,7 @@ int sub_00018488(const unsigned int *obj, unsigned char **pp)
 }
 
 extern unsigned int g_ncs_sem1_fdf0;
-extern void *sub_0001D93C(void);
+extern void *Ncs_MontCtx_New(void);
 extern int sub_0001E6B4(unsigned int *r, const unsigned int *a, const unsigned int *m, unsigned int *ctx);
 extern int sub_0001D72C(unsigned int *mont, const unsigned int *mod, unsigned int *ctx);
 extern int sub_0001B9D0(unsigned char *to, int tlen, const unsigned char *from, int flen, int num);
@@ -4530,11 +4530,11 @@ int sub_0001ACC4(int flen, const unsigned char *from, unsigned char *to, unsigne
 
     zero_20_bytes(bn_in);
     zero_20_bytes(bn_out);
-    ctx = sub_0001C840();
+    ctx = Ncs_BnCtx_New();
     if (!ctx)
         goto done;
     ksz = (sub_00019F3C((void *)rsa[3]) + 7) >> 3;
-    if (sub_0000A360(
+    if (Dyn_Allocate(
             g_ncs_fe40, &buf, (unsigned int)ksz, 0u) != 0)
         goto cleanup;
     if (flen > ksz || !sub_0001A444(from, flen, bn_in))
@@ -4542,7 +4542,7 @@ int sub_0001ACC4(int flen, const unsigned char *from, unsigned char *to, unsigne
     if (sub_0001A008(bn_in, (const unsigned int *)rsa[3]) >= 0)
         goto cleanup;
     if (rsa[13] == 0u && (rsa[12] & 2u)) {
-        unsigned int *mont = (unsigned int *)sub_0001D93C();
+        unsigned int *mont = (unsigned int *)Ncs_MontCtx_New();
         if (!mont)
             goto cleanup;
         if (!sub_0001D72C(mont, (unsigned int *)rsa[3], ctx)) {
@@ -4550,13 +4550,13 @@ int sub_0001ACC4(int flen, const unsigned char *from, unsigned char *to, unsigne
             goto cleanup;
         }
         if (rsa[13] == 0u) {
-            if (sub_000099FC(&g_ncs_sem1_fdf0, -1) != 0)
+            if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
                 return -1;
             if (rsa[13] == 0u) {
                 rsa[13] = (unsigned int)mont;
                 mont = 0;
             }
-            if (sub_000098B4(&g_ncs_sem1_fdf0) != 0)
+            if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
                 return -1;
         }
         if (mont)
@@ -4580,7 +4580,7 @@ cleanup:
 done:
     sub_0001A67C(bn_in);
     sub_0001A67C(bn_out);
-    if (buf && sub_00009E48((void *)(buf)) != 0)
+    if (buf && Dyn_Deallocate((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
     return rc;
 }
@@ -4595,11 +4595,11 @@ int sub_0001AEF0(int flen, const unsigned char *from, unsigned char *to, unsigne
 
     zero_20_bytes(bn_in);
     zero_20_bytes(bn_out);
-    ctx = sub_0001C840();
+    ctx = Ncs_BnCtx_New();
     if (!ctx)
         goto done;
     ksz = (sub_00019F3C((void *)rsa[3]) + 7) >> 3;
-    if (sub_0000A360(
+    if (Dyn_Allocate(
             g_ncs_fe40, &buf, (unsigned int)ksz, 0u) != 0)
         goto cleanup;
     if (flen > ksz || !sub_0001A444(from, flen, bn_in))
@@ -4631,7 +4631,7 @@ cleanup:
 done:
     sub_0001A67C(bn_in);
     sub_0001A67C(bn_out);
-    if (buf && sub_00009E48((void *)(buf)) != 0)
+    if (buf && Dyn_Deallocate((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
     return rc;
 }
@@ -4652,7 +4652,7 @@ int sub_0001B9D0(unsigned char *out, int out_len, const unsigned char *em, int e
         bad = 1;
     }
     db_len = num - 21;
-    if (sub_0000A360(
+    if (Dyn_Allocate(
             g_ncs_fe40, &db, (unsigned int)db_len, 0u) != 0)
         return -1;
     sub_0001B908(seed, 20, em + 20 - pad_off, db_len);
@@ -4672,12 +4672,12 @@ int sub_0001B9D0(unsigned char *out, int out_len, const unsigned char *em, int e
                 memcpy_thunk(out, db + i + 1, (unsigned int)msg_len);
             else
                 msg_len = -1;
-            if (sub_00009E48((void *)(db)) != 0)
+            if (Dyn_Deallocate((void *)(db)) != 0)
                 g_ncs_fe44 = 2u;
             return msg_len;
         }
     }
-    if (db && sub_00009E48((void *)(db)) != 0)
+    if (db && Dyn_Deallocate((void *)(db)) != 0)
         g_ncs_fe44 = 2u;
     return -1;
 }
@@ -5048,13 +5048,13 @@ int sub_0001B120(int in_len, const unsigned char *in, unsigned char *out, unsign
 
     zero_20_bytes(f);
     zero_20_bytes(r);
-    ctx = sub_0001C840();
+    ctx = Ncs_BnCtx_New();
     if (ctx != 0) {
         int plen;
         int ok;
 
         mod_len = ((int)bn_bitlen_19f3c((unsigned int **)rsa[3]) + 7) / 8;
-        if (sub_0000A360(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
+        if (Dyn_Allocate(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
             goto err;
         if (pad == 1)
             plen = sub_0001B844(buf, mod_len, in, in_len);
@@ -5087,7 +5087,7 @@ int sub_0001B120(int in_len, const unsigned char *in, unsigned char *out, unsign
     }
     sub_0001A67C(r);
     sub_0001A67C(f);
-    if (buf != 0 && sub_00009E48(buf) != 0)
+    if (buf != 0 && Dyn_Deallocate(buf) != 0)
         g_ncs_fe44 = 2u;
     return mod_len;
 }
@@ -5105,12 +5105,12 @@ int sub_0001B33C(int in_len, const unsigned char *in, unsigned char *out, unsign
 
     zero_20_bytes(f);
     zero_20_bytes(r);
-    ctx = sub_0001C840();
+    ctx = Ncs_BnCtx_New();
     if (ctx != 0) {
         int plen;
 
         mod_len = ((int)bn_bitlen_19f3c((unsigned int **)rsa[3]) + 7) / 8;
-        if (sub_0000A360(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
+        if (Dyn_Allocate(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
             goto err;
         switch (pad) {
         case 3:
@@ -5128,7 +5128,7 @@ int sub_0001B33C(int in_len, const unsigned char *in, unsigned char *out, unsign
         if (plen <= 0 || sub_0001A444(buf, (unsigned int)mod_len, f) == 0 || sub_0001A008(f, (const unsigned int *)rsa[3]) >= 0)
             goto err;
         if (rsa[13] == 0u && (rsa[12] & 2u) != 0u) {
-            unsigned int *mont = sub_0001D93C();
+            unsigned int *mont = Ncs_MontCtx_New();
 
             if (mont == 0)
                 goto err;
@@ -5137,13 +5137,13 @@ int sub_0001B33C(int in_len, const unsigned char *in, unsigned char *out, unsign
                 goto err;
             }
             if (rsa[13] == 0u) {
-                if (sub_000099FC(&g_ncs_sem1_fdf0, -1) != 0)
+                if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
                     return -1;
                 if (rsa[13] == 0u) {
                     rsa[13] = (unsigned int)mont;
                     mont = 0;
                 }
-                if (sub_000098B4(&g_ncs_sem1_fdf0) != 0)
+                if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
                     return -1;
             }
             if (mont != 0)
@@ -5166,7 +5166,7 @@ int sub_0001B33C(int in_len, const unsigned char *in, unsigned char *out, unsign
     }
     sub_0001A67C(r);
     sub_0001A67C(f);
-    if (buf != 0 && sub_00009E48(buf) != 0)
+    if (buf != 0 && Dyn_Deallocate(buf) != 0)
         g_ncs_fe44 = 2u;
     return mod_len;
 }
@@ -5331,12 +5331,12 @@ int sub_0001A938(unsigned int *out, unsigned int *in, unsigned int *rsa)
     zero_20_bytes(m1);
     zero_20_bytes(r1);
     zero_20_bytes(prf);
-    ctx = sub_0001C840();
+    ctx = Ncs_BnCtx_New();
     if (ctx == 0)
         return 0;
     if ((rsa[12] & 4u) != 0u) {
         if (rsa[14] == 0u) {
-            unsigned int *mont = sub_0001D93C();
+            unsigned int *mont = Ncs_MontCtx_New();
 
             if (mont == 0)
                 goto out;
@@ -5345,20 +5345,20 @@ int sub_0001A938(unsigned int *out, unsigned int *in, unsigned int *rsa)
                 goto out;
             }
             if (rsa[14] == 0u) {
-                if (sub_000099FC(&g_ncs_sem1_fdf0, -1) != 0)
+                if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
                     return 0;
                 if (rsa[14] == 0u) {
                     rsa[14] = (unsigned int)mont;
                     mont = 0;
                 }
-                if (sub_000098B4(&g_ncs_sem1_fdf0) != 0)
+                if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
                     return 0;
             }
             if (mont != 0)
                 sub_0001D8F0(mont);
         }
         if (rsa[15] == 0u) {
-            unsigned int *mont = sub_0001D93C();
+            unsigned int *mont = Ncs_MontCtx_New();
 
             if (mont == 0)
                 goto out;
@@ -5367,13 +5367,13 @@ int sub_0001A938(unsigned int *out, unsigned int *in, unsigned int *rsa)
                 goto out;
             }
             if (rsa[15] == 0u) {
-                if (sub_000099FC(&g_ncs_sem1_fdf0, -1) != 0)
+                if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
                     return 0;
                 if (rsa[15] == 0u) {
                     rsa[15] = (unsigned int)mont;
                     mont = 0;
                 }
-                if (sub_000098B4(&g_ncs_sem1_fdf0) != 0)
+                if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
                     return 0;
             }
             if (mont != 0)
@@ -5439,7 +5439,7 @@ int sub_0001D1DC(unsigned int *r, unsigned int a, const unsigned int *p, const u
     }
     if (nu_stub_zero_183ec() <= 0)
         goto err_unlock;
-    if (sub_000099FC(&g_ncs_sem3_fdc8, -1) != 0) {
+    if (Sem_Obtain(&g_ncs_sem3_fdc8, -1) != 0) {
         g_ncs_fe44 = 2u;
         goto err_unlock;
     }
@@ -5526,7 +5526,7 @@ err_release:
         for (k = 0; k < ts; k++)
             sub_0001A67C(&g_ncs_fe48[k * 5]);
     }
-    if (sub_000098B4(&g_ncs_sem3_fdc8) != 0)
+    if (Sem_Release(&g_ncs_sem3_fdc8) != 0)
         g_ncs_fe44 = 2u;
     return res;
 err_unlock:
@@ -5769,11 +5769,11 @@ int sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int *p, unsign
     if (mont_in != 0) {
         mont = mont_in;
     } else {
-        mont = sub_0001D93C();
+        mont = Ncs_MontCtx_New();
         if (mont == 0 || sub_0001D72C(mont, m, ctx) == 0)
             goto err_done;
     }
-    if (sub_000099FC(&g_ncs_sem3_fdc8, -1) != 0) {
+    if (Sem_Obtain(&g_ncs_sem3_fdc8, -1) != 0) {
         g_ncs_fe44 = 2u;
         goto err_done;
     }
@@ -5870,7 +5870,7 @@ err_done:
         for (k = 0; k < ts; k++)
             sub_0001A67C(&g_ncs_fe48[k * 5]);
     }
-    if (sub_000098B4(&g_ncs_sem3_fdc8) != 0)
+    if (Sem_Release(&g_ncs_sem3_fdc8) != 0)
         g_ncs_fe44 = 2u;
     return res;
 }
@@ -6032,8 +6032,8 @@ extern void dma_hisr_trigger(void);
 extern unsigned int vic_get_irq_bit(int irq);
 extern void vic_enable_irq(int irq);
 extern void zero_704_bytes(void *p);
-extern int sub_0000A840(int vec, unsigned int fn, unsigned int *old);
-extern int sub_0000B518(unsigned char *hisr, const char *name, unsigned int entry,
+extern int Lisr_Register(int vec, unsigned int fn, unsigned int *old);
+extern int Hisr_Create(unsigned char *hisr, const char *name, unsigned int entry,
                         unsigned char prio, unsigned int stack, unsigned int stack_size);
 
 /* 0x000096B4 */
@@ -6048,11 +6048,11 @@ int dma_hisr_init(void)
     unsigned int old;
     int rc;
 
-    rc = sub_0000B518((unsigned char *)g_dma_hisr_obj, "DMA_HISR", (unsigned int)dma_irq_dispatch,
+    rc = Hisr_Create((unsigned char *)g_dma_hisr_obj, "DMA_HISR", (unsigned int)dma_irq_dispatch,
                       1u, (unsigned int)g_dma_hisr_stack_eedc, 2048u);
     if (rc != 0)
         return rc;
-    rc = sub_0000A840((int)vic_get_irq_bit(3), (unsigned int)dma_hisr_trigger, &old);
+    rc = Lisr_Register((int)vic_get_irq_bit(3), (unsigned int)dma_hisr_trigger, &old);
     if (rc != 0)
         return rc;
     vic_select_irq(3);
@@ -6062,11 +6062,11 @@ int dma_hisr_init(void)
 }
 
 /* 0x0001C840: allocate and zero 704-byte NCS context with refcount=1 at +0x284. */
-unsigned int *sub_0001C840(void)
+unsigned int *Ncs_BnCtx_New(void)
 {
     unsigned int *p = 0;
 
-    if (sub_0000A360(g_ncs_fe40, &p, 704u, 0u) == 0) {
+    if (Dyn_Allocate(g_ncs_fe40, &p, 704u, 0u) == 0) {
         zero_704_bytes(p);
         *(unsigned int *)((unsigned char *)p + 644) = 1u;
     }
@@ -6074,11 +6074,11 @@ unsigned int *sub_0001C840(void)
 }
 
 /* 0x0001D93C: allocate and zero 72-byte NCS context with refcount=1 at +0x40. */
-void *sub_0001D93C(void)
+void *Ncs_MontCtx_New(void)
 {
     void *p = 0;
 
-    if (sub_0000A360(g_ncs_fe40, &p, 72u, 0u) == 0) {
+    if (Dyn_Allocate(g_ncs_fe40, &p, 72u, 0u) == 0) {
         zero_3x20_1d700((unsigned char *)p);
         *(unsigned int *)((unsigned char *)p + 64) = 1u;
     }

@@ -201,7 +201,7 @@ addr	name	evidence
 0x0000792C	drv25_cmd_3ec	src/drv_clients.c
 0x00007954	zero_pair_struct	zeros u32+4 and two u16s at +0,+2
 0x00007F3C	nu_cmp_counts_7f3c	src/misc_leaf4.c
-0x00007F70	sub_00007F70	src/nucleus/nucleus_helpers.c: neutral reconstruction target
+0x00007F70	RingBuf_Init	src/nucleus/nucleus_helpers.c: neutral reconstruction target
 0x00007FBC	get_flag_a402a72c	returns *(u8*)0xA402A72C
 0x000080E4	drv_7fcc_cmd_3ee	src/batch6.c
 0x00008184	call_8138_flag	src/hw_helpers.c
@@ -255,7 +255,7 @@ addr	name	evidence
 0x0000A5A0	CSC_Priority_Place_On_List	src/nucleus/csc.c: circular doubly-linked list priority insert (inferred name)
 0x0000A618	CSC_Remove_From_List	src/nucleus/csc.c: circular doubly-linked list remove
 0x0000A64C	nu_check_stack_get_f720	src/nucleus/nucleus_helpers.c
-0x0000A770	sub_0000A770	src/nucleus/nucleus_helpers.c: neutral reconstruction target
+0x0000A770	Dyn_List_Pointers	src/nucleus/nucleus_helpers.c: neutral reconstruction target
 0x0000A808	nu_current_hisr	src/nucleus/nucleus_helpers.c
 0x0000AF04	nu_sleep_task	src/nucleus/nucleus_helpers.c
 0x0000AF4C	nu_terminate_task	src/nucleus/nucleus_helpers.c
@@ -541,7 +541,7 @@ addr	name	evidence
 0x00016AA0	nu_invoke_cb_16aa0	src/nucleus/nucleus_helpers.c
 0x00016BBC	nu_delete_driver_16bbc	src/nucleus/nucleus_helpers.c
 0x00016CB4	nu_check_stack_get_fcc0	src/nucleus/nucleus_helpers.c
-0x00016CCC	sub_00016CCC	src/nucleus/nucleus_helpers.c: neutral reconstruction target
+0x00016CCC	Drv_List_Pointers	src/nucleus/nucleus_helpers.c: neutral reconstruction target
 0x00016D2C	nu_init_16d2c	Nucleus PLUS zero-init triple (fcb8,fcc4,fcc0)
 0x00016D58	nu_init_16d58	Nucleus PLUS zero-init triple (fd78,fd70,fd74)
 0x00016D84	nu_init_16d84	Nucleus PLUS zero-init triple (fd84,fd80,fd8c)
@@ -559,7 +559,7 @@ addr	name	evidence
 0x00017A4C	nu_init_17a4c	Nucleus PLUS zero-init 5 globals (fdb0..fdc4)
 0x00017A90	nu_set_fe44_on_9e48	src/nucleus/nucleus_helpers.c
 0x00017AF0	nu_alloc_17af0	src/misc_leaf5.c
-0x00017B34	sub_00017B34	src/nucleus/nucleus_helpers.c: neutral reconstruction target
+0x00017B34	Dyn_Reallocate	src/nucleus/nucleus_helpers.c: neutral reconstruction target
 0x00018368	nu_stub_zero_18368	returns 0
 0x00018370	nu_stub_zero_18370	returns 0
 0x00018378	nu_stub_zero_18378	returns 0
@@ -647,21 +647,21 @@ addr	name	evidence
 0x000065B4	sub_000065B4	src/pmu_ext.c: step PMU frequency divider up or down
 0x00006750	sub_00006750	src/pmu_ext.c: step PMU frequency down to idle band
 0x000067E8	sub_000067E8	src/pmu_ext.c: step PMU frequency up to saved band
-0x00011C28	sub_00011C28	src/nucleus/nucleus_helpers.c: query drivers with cmd 0x67
-0x00011CB0	sub_00011CB0	src/nucleus/nucleus_helpers.c: broadcast request to drivers
+0x00011C28	Drv_Query_Max_Cmd67	src/nucleus/nucleus_helpers.c: query drivers with cmd 0x67
+0x00011CB0	Drv_Broadcast_Request	src/nucleus/nucleus_helpers.c: broadcast request to drivers
 0x00011E90	sub_00011E90	src/misc_leaf4.c: verify consecutive blocks
 0x00012284	sub_00012284	src/drv_clients2.c: drv8 cmd 0x3F2
 0x000122E4	sub_000122E4	src/drv_clients2.c: drv8 cmd 0x3F1
 0x000123E0	sub_000123E0	src/drv_clients2.c: drv8 cmd 0x3EA
 0x00012440	sub_00012440	src/drv_clients2.c: drv8 cmd 0x3E9
 0x000124D0	sub_000124D0	src/drv_clients2.c: lazily fetch drv8 info into g_drv_info_8364
-0x00007E7C	sub_00007E7C	src/nucleus/nucleus_helpers.c: ring buffer pop under rtos_protect
-0x00007EDC	sub_00007EDC	src/nucleus/nucleus_helpers.c: ring buffer push under rtos_protect
+0x00007E7C	RingBuf_Pop	src/nucleus/nucleus_helpers.c: ring buffer pop under rtos_protect
+0x00007EDC	RingBuf_Push	src/nucleus/nucleus_helpers.c: ring buffer push under rtos_protect
 0x00007FCC	sub_00007FCC	src/hw_helpers.c: lazy drv_open(7, idx) handle cache
 0x00008A1C	sub_00008A1C	src/uart_regs.c: configure UART regs and enable TX/RX
-0x0000992C	sub_0000992C	src/nucleus/nucleus_helpers.c: clean-room NU_Create_Semaphore
-0x0000A9C0	sub_0000A9C0	src/nucleus/nucleus_helpers.c: reset HISR count and schedule next
-0x0000B518	sub_0000B518	src/nucleus/nucleus_helpers.c: clean-room NU_Create_HISR
+0x0000992C	Sem_Create	src/nucleus/nucleus_helpers.c: clean-room NU_Create_Semaphore
+0x0000A9C0	Task_Time_Slice	src/nucleus/nucleus_helpers.c: rotate task ready list on time-slice expiration
+0x0000B518	Hisr_Create	src/nucleus/nucleus_helpers.c: clean-room NU_Create_HISR
 0x0000E2C8	sub_0000E2C8	src/hw_helpers.c: match keypad chord pairs
 0x0000E5CC	sub_0000E5CC	src/hw_helpers.c: keypad IRQ handler
 0x0000EC8C	sub_0000EC8C	src/hw_helpers.c: SDRAM address-line walking test
@@ -675,8 +675,8 @@ addr	name	evidence
 0x0001317C	sub_0001317C	src/misc_leaf4.c: initialize SP805 watchdog timer
 0x000152C8	sub_000152C8	src/misc_leaf4.c: atoi
 0x00015F14	sub_00015F14	src/misc_leaf4.c: lookup key in g_err_tbl_8490
-0x00016C0C	sub_00016C0C	src/nucleus/nucleus_helpers.c: clean-room NU_Create_Driver
-0x00017240	sub_00017240	src/nucleus/nucleus_helpers.c: unlink timer from delta list
+0x00016C0C	Drv_Create	src/nucleus/nucleus_helpers.c: clean-room NU_Create_Driver
+0x00017240	Timer_Unlink	src/nucleus/nucleus_helpers.c: unlink timer from delta list
 0x00017CAC	sub_00017CAC	src/misc_leaf4.c: validate descriptor and dispatch fn1
 0x00017D44	sub_00017D44	src/misc_leaf4.c: validate descriptor and dispatch fn2
 0x00018DE0	sub_00018DE0	src/misc_leaf4.c: vtable dispatch slot 0
@@ -688,12 +688,12 @@ addr	name	evidence
 0x00019FAC	sub_00019FAC	src/misc_leaf4.c: serialize bignum to BE bytes
 0x0001A008	sub_0001A008	src/misc_leaf4.c: compare multi-precision unsigned ints
 0x00008DFC	sub_00008DFC	src/uart_regs.c: full UART line/FIFO/baud configuration
-0x0000A840	sub_0000A840	src/nucleus/nucleus_helpers.c: clean-room NU_Register_LISR
+0x0000A840	Lisr_Register	src/nucleus/nucleus_helpers.c: clean-room NU_Register_LISR
 0x0000EF94	sub_0000EF94	src/misc_leaf4.c: flush bit accumulator to u16 stream
 0x0000F048	sub_0000F048	src/misc_leaf4.c: feed byte into header and u16 block buffer
 0x0000F2C4	sub_0000F2C4	src/misc_leaf4.c: boot mode shutdown/reset sequence
 0x0000F43C	sub_0000F43C	src/misc_leaf4.c: buffered serial RX poll with timeout
-0x000113E8	sub_000113E8	src/nucleus/nucleus_helpers.c: driver ioctl handler
+0x000113E8	Drv_Common_Ioctl	src/nucleus/nucleus_helpers.c: driver ioctl handler
 0x0001389C	sub_0001389C	src/misc_leaf4.c: range table threshold lookup
 0x000190CC	sub_000190CC	src/misc_leaf4.c: ASN.1 DER tag and length encoder
 0x00019368	sub_00019368	src/misc_leaf4.c: ASN.1 DER tag and length decoder
@@ -710,7 +710,7 @@ addr	name	evidence
 0x0001C414	sub_0001C414	src/misc_leaf4.c: bignum sqr_words
 0x0001C528	sub_0001C528	src/misc_leaf4.c: bignum add_words
 0x0001C618	sub_0001C618	src/misc_leaf4.c: 64-by-32 Knuth division
-0x0001EEF0	sub_0001EEF0	src/nucleus/nucleus_helpers.c: zero Nucleus scheduler globals
+0x0001EEF0	Kern_Init_Globals	src/nucleus/nucleus_helpers.c: zero Nucleus scheduler globals
 0x00001574	sub_00001574	src/drv_clients2.c: one-shot SHA-256 hash in 32 KiB chunks
 0x00003240	sub_00003240	src/drv_clients2.c: simple one-shot SHA-256 hash
 0x0000463C	sub_0000463C	src/misc_leaf4.c: read SPI NAND feature reg 0xC0 status
@@ -739,11 +739,11 @@ addr	name	evidence
 0x00011888	sub_00011888	src/misc_leaf4.c: log unsigned decimal with canary
 0x00012E24	sub_00012E24	src/misc_leaf4.c: CX II remap section VA cacheable
 0x00012F20	sub_00012F20	src/misc_leaf4.c: measure GPIO/drv15 timing stats
-0x00017B80	sub_00017B80	src/nucleus/nucleus_helpers.c: init NCS allocator and semaphores
+0x00017B80	Ncs_Init_Sems	src/nucleus/nucleus_helpers.c: init NCS allocator and semaphores
 0x000194A0	sub_000194A0	src/misc_leaf4.c: decode ASN.1 SEQUENCE header
 0x000195F8	sub_000195F8	src/misc_leaf4.c: duplicate ASN.1 string object
 0x00019738	sub_00019738	src/misc_leaf4.c: bignum to ASN.1 INTEGER
-0x0001A890	sub_0001A890	src/nucleus/nucleus_helpers.c: allocate SSL semaphore
+0x0001A890	Ncs_Create_Ssl_Sem	src/nucleus/nucleus_helpers.c: allocate SSL semaphore
 0x0001DC74	sub_0001DC74	src/misc_leaf4.c: schoolbook bignum multiply
 0x0001E144	sub_0001E144	src/misc_leaf4.c: schoolbook bignum square
 0x0001E588	sub_0001E588	src/misc_leaf4.c: divide bignum by 32-bit word
@@ -775,8 +775,8 @@ addr	name	evidence
 0x00010538	sub_00010538	src/misc_leaf4.c: parse dotted version string
 0x00010C30	sub_00010C30	src/misc_leaf4.c: collect hex u16 entries for tag 0x8010
 0x00011B28	sub_00011B28	src/misc_leaf4.c: register and init driver descriptor
-0x0001C840	sub_0001C840	src/nucleus/nucleus_helpers.c: alloc and zero 704B NCS context
-0x0001D93C	sub_0001D93C	src/nucleus/nucleus_helpers.c: alloc and zero 72B NCS context
+0x0001C840	Ncs_BnCtx_New	src/misc_leaf4.c: alloc and zero 704B NCS bignum context
+0x0001D93C	Ncs_MontCtx_New	src/misc_leaf4.c: alloc and zero 72B NCS Montgomery context
 0x000031F4	sub_000031F4	src/drv_clients2.c: wrapper calling 0x11EF0 with drv24 offset
 0x0000406C	sub_0000406C	src/drv_clients2.c: acquire driver refcount under protect
 0x00004474	sub_00004474	src/drv_clients2.c: one-time CX2 GPIO29 probe
@@ -784,11 +784,11 @@ addr	name	evidence
 0x00004C58	sub_00004C58	src/drv_clients2.c: read 100B from NAND OTP page 1
 0x00008FD0	sub_00008FD0	src/uart_regs.c: configure and write count words via cb1
 0x000090E0	sub_000090E0	src/uart_regs.c: configure and read count words via cb2
-0x0000A970	sub_0000A970	src/nucleus/nucleus_helpers.c: dispatch IRQ vector or default handler
-0x0000AEB0	sub_0000AEB0	src/nucleus/nucleus_helpers.c: cleanup current thread and suspend
-0x000112DC	sub_000112DC	src/nucleus/nucleus_helpers.c: alloc and zero u32 array from pool
-0x00016A3C	sub_00016A3C	src/nucleus/nucleus_helpers.c: Nucleus subsystem init and schedule
-0x00017570	sub_00017570	src/nucleus/nucleus_helpers.c: check timer expiry and trigger HISR
+0x0000A970	Lisr_Dispatch	src/nucleus/nucleus_helpers.c: dispatch IRQ vector or default handler
+0x0000AEB0	Task_Shell_Exit	src/nucleus/nucleus_helpers.c: cleanup current thread and suspend
+0x000112DC	Dyn_Alloc_Zero_Words	src/nucleus/nucleus_helpers.c: alloc and zero u32 array from pool
+0x00016A3C	Kern_System_Init	src/nucleus/nucleus_helpers.c: Nucleus subsystem init and schedule
+0x00017570	Timer_Hisr_Entry	src/nucleus/nucleus_helpers.c: check timer expiry and trigger HISR
 0x0000FA40	sub_0000FA40	src/misc_leaf4.c: format 53B output and copy tail bytes
 0x00013AF8	sub_00013AF8	src/misc_leaf4.c: wrapper forwarding buffer to 0x144D4
 0x000196C8	sub_000196C8	src/misc_leaf4.c: NCS entry lookup wrapper
@@ -821,10 +821,10 @@ addr	name	evidence
 0x0001D8F0	sub_0001D8F0	src/misc_leaf4.c: free 3 NCS bigints and struct
 0x0001E350	sub_0001E350	src/misc_leaf4.c: multiply NCS bigint by u32 word
 0x0001E610	sub_0001E610	src/misc_leaf4.c: NCS modular helper returning bitlen
-0x000096D0	sub_000096D0	src/nucleus/nucleus_helpers.c: init hooks and create Main task
-0x0000B158	sub_0000B158	src/nucleus/nucleus_helpers.c: expire task timer and resume
-0x00016AC8	sub_00016AC8	src/nucleus/nucleus_helpers.c: release protect and suspend task
-0x00016DE0	sub_00016DE0	src/nucleus/nucleus_helpers.c: deallocate dynamic memory block
+0x000096D0	Kern_App_Init	src/nucleus/nucleus_helpers.c: init hooks and create Main task
+0x0000B158	Task_Timeout	src/nucleus/nucleus_helpers.c: expire task timer and resume
+0x00016AC8	Task_Wait_Protect	src/nucleus/nucleus_helpers.c: release protect and suspend task
+0x00016DE0	Part_Deallocate	src/nucleus/nucleus_helpers.c: deallocate fixed-size partition block
 0x00007968	sub_00007968	src/drv_clients2.c: read last 8B log entry or zero
 0x000079D0	sub_000079D0	src/drv_clients2.c: append 8B log entry if changed
 0x00007A50	sub_00007A50	src/drv_clients2.c: log driver ioctl dispatch
@@ -854,8 +854,8 @@ addr	name	evidence
 0x0001E3D4	sub_0001E3D4	src/misc_leaf4.c: add u32 word to NCS bigint
 0x0001E4A8	sub_0001E4A8	src/misc_leaf4.c: subtract u32 word from NCS bigint
 0x0001EE20	sub_0001EE20	src/misc_leaf4.c: compute GCD of two NCS bigints
-0x00016FB8	sub_00016FB8	src/nucleus/nucleus_helpers.c: allocate block from dynamic pool
-0x00017430	sub_00017430	src/nucleus/nucleus_helpers.c: process expired timers and reschedule
+0x00016FB8	Part_Allocate	src/nucleus/nucleus_helpers.c: allocate fixed-size partition block
+0x00017430	Timer_Process_Expired	src/nucleus/nucleus_helpers.c: process expired timers and reschedule
 0x00004980	sub_00004980	src/drv_clients2.c: program spare across NAND pages
 0x00005050	sub_00005050	src/drv_clients2.c: read NAND pages and spare with retries
 0x0000520C	sub_0000520C	src/drv_clients2.c: write NAND pages and spare
@@ -878,9 +878,9 @@ addr	name	evidence
 0x0001DFE0	sub_0001DFE0	src/misc_leaf4.c: left-shift NCS bigint
 0x0001E21C	sub_0001E21C	src/misc_leaf4.c: square NCS bigint
 0x0001ECDC	sub_0001ECDC	src/misc_leaf4.c: binary GCD of two NCS bigints
-0x0000A214	sub_0000A214	src/nucleus/nucleus_helpers.c: init dynamic memory pool
-0x0000B29C	sub_0000B29C	src/nucleus/nucleus_helpers.c: terminate task control block
-0x000172D4	sub_000172D4	src/nucleus/nucleus_helpers.c: insert timer node into delta list
+0x0000A214	Dyn_Create_Pool	src/nucleus/nucleus_helpers.c: init dynamic memory pool
+0x0000B29C	Task_Terminate	src/nucleus/nucleus_helpers.c: terminate task control block
+0x000172D4	Timer_Insert	src/nucleus/nucleus_helpers.c: insert timer node into delta list
 0x00012868	sub_00012868	src/drv_clients2.c: read NAND units with unaligned buffering
 0x0000F548	sub_0000F548	src/hw_helpers.c: receive single XMODEM packet
 0x000110A4	sub_000110A4	src/hw_helpers.c: build L2 page tables and map SDRAM
@@ -889,9 +889,9 @@ addr	name	evidence
 0x00017EF8	sub_00017EF8	src/misc_leaf4.c: verify RSA PKCS#1 v1.5 signature
 0x00018160	sub_00018160	src/misc_leaf4.c: sign DigestInfo with RSA private key
 0x00018488	sub_00018488	src/misc_leaf4.c: DER-encode 8-bigint RSA private key
-0x0000AC8C	sub_0000AC8C	src/nucleus/nucleus_helpers.c: suspend task control block
-0x0000AF94	sub_0000AF94	src/nucleus/nucleus_helpers.c: resume suspended task control block
-0x0000B608	sub_0000B608	src/nucleus/nucleus_helpers.c: create Nucleus task control block
+0x0000AC8C	Task_Suspend	src/nucleus/nucleus_helpers.c: suspend task control block
+0x0000AF94	Task_Resume	src/nucleus/nucleus_helpers.c: resume suspended task control block
+0x0000B608	Task_Create	src/nucleus/nucleus_helpers.c: create Nucleus task control block
 0x00018C1C	sub_00018C1C	src/misc_leaf4.c: DER-decode RSA public key
 0x0001ACC4	sub_0001ACC4	src/misc_leaf4.c: RSA public encrypt/pad
 0x0001AEF0	sub_0001AEF0	src/misc_leaf4.c: RSA private decrypt/unpad
@@ -902,15 +902,15 @@ addr	name	evidence
 0x000094DC	sub_000094DC	src/hw_helpers.c: snapshot SP804 timers and clear enable
 0x0000D438	sub_0000D438	src/hw_helpers.c: wait for ON key and exit ship mode
 0x0000DEDC	sub_0000DEDC	src/misc_leaf4.c: seed PRNG from hardware ID CRC32 and timer2
-0x000098B4	sub_000098B4	src/nucleus/nucleus_helpers.c: release Nucleus semaphore
-0x000099FC	sub_000099FC	src/nucleus/nucleus_helpers.c: obtain Nucleus semaphore
-0x00009AD0	sub_00009AD0	src/nucleus/nucleus_helpers.c: delete Nucleus semaphore
-0x000175D4	sub_000175D4	src/nucleus/nucleus_helpers.c: initialize Nucleus timer subsystem
+0x000098B4	Sem_Release	src/nucleus/nucleus_helpers.c: release Nucleus semaphore
+0x000099FC	Sem_Obtain	src/nucleus/nucleus_helpers.c: obtain Nucleus semaphore
+0x00009AD0	Sem_Delete	src/nucleus/nucleus_helpers.c: delete Nucleus semaphore
+0x000175D4	Timer_Init	src/nucleus/nucleus_helpers.c: initialize Nucleus timer subsystem
 0x000091C8	sub_000091C8	src/hw_helpers.c: UART driver ioctl dispatcher
 0x00004DB8	sub_00004DB8	src/drv_clients2.c: write NAND page and OOB with status check
 0x00015878	sub_00015878	src/libc_ext.c: format decimal digit string with exponent
 0x00016544	sub_00016544	src/libc_ext.c: extract rounded fractional decimal digits from double
-0x0000A360	sub_0000A360	src/nucleus/nucleus_helpers.c: allocate Nucleus dynamic memory pool block
+0x0000A360	Dyn_Allocate	src/nucleus/nucleus_helpers.c: allocate Nucleus dynamic memory pool block
 0x00001828	sub_00001828	src/misc_leaf4.c: snapshot 5x9 bytes from strided register rows
 0x0000E8BC	sub_0000E8BC	src/misc_leaf4.c: verify and load signed firmware image into SDRAM
 0x00019A48	sub_00019A48	src/misc_leaf4.c: DER-decode ASN.1 INTEGER into NCS object
@@ -921,8 +921,8 @@ addr	name	evidence
 0x00007B1C	sub_00007B1C	src/hw_helpers.c: UART/serial driver ioctl dispatcher
 0x000040FC	sub_000040FC	src/drv_clients2.c: NAND driver ioctl dispatcher
 0x00015C2C	sub_00015C2C	src/libc_ext.c: format double for printf e/f/g
-0x00009E48	sub_00009E48	src/nucleus/nucleus_helpers.c: free block to Nucleus dynamic memory pool
-0x000176D8	sub_000176D8	src/nucleus/nucleus_helpers.c: allocate aligned Nucleus dynamic memory block
+0x00009E48	Dyn_Deallocate	src/nucleus/nucleus_helpers.c: free block to Nucleus dynamic memory pool
+0x000176D8	Dyn_Allocate_Aligned	src/nucleus/nucleus_helpers.c: allocate aligned Nucleus dynamic memory block
 0x00010958	sub_00010958	src/misc_leaf4.c: verify signed firmware image hash and RSA signature
 0x0001A938	sub_0001A938	src/misc_leaf4.c: RSA CRT modular exponentiation
 0x0001D1DC	sub_0001D1DC	src/misc_leaf4.c: sliding-window modular exponentiation

@@ -3,7 +3,7 @@
 
 #include "drv.h"
 
-extern void sub_00011CB0(struct DrvReq *req, int flag);
+extern void Drv_Broadcast_Request(struct DrvReq *req, int flag);
 extern int is_valid_slot_32(unsigned int slot);
 extern int rtos_control_interrupts(int mask);
 extern void drv14_cmd_3ee(unsigned int arg);
@@ -310,7 +310,7 @@ void drv_11cb0_cmd_82(unsigned int arg)
     struct DrvReq req;
     req.cmd = 0x82u;
     req.arg0 = arg;
-    sub_00011CB0(&req, 0);
+    Drv_Broadcast_Request(&req, 0);
 }
 
 /* 0x00011D60 */
@@ -318,7 +318,7 @@ void drv_11cb0_cmd_6e_6f(int flag)
 {
     struct DrvReq req;
     req.cmd = flag ? 0x6Fu : 0x6Eu;
-    sub_00011CB0(&req, 0);
+    Drv_Broadcast_Request(&req, 0);
 }
 
 /* 0x000120D4 */
@@ -1061,7 +1061,7 @@ int sub_00004FC4(unsigned int addr, void *buf, unsigned int unused, int quad)
 extern unsigned int drv24_get_u32_3e9(unsigned int idx);
 extern void rtos_protect(void *p);
 extern void rtos_unprotect(void);
-extern int sub_000099FC(void *p, int timeout);
+extern int Sem_Obtain(void *p, int timeout);
 extern int is_model_cx2(void);
 extern int sub_00002A48(unsigned int slot, unsigned int arg);
 extern int sub_0000291C(unsigned int slot, unsigned int arg);
@@ -1091,7 +1091,7 @@ void sub_0000406C(unsigned char *drv)
     ctx[3] = 1u;
     rtos_unprotect();
     if (wait != 0u)
-        sub_000099FC(ctx + 4, -1);
+        Sem_Obtain(ctx + 4, -1);
 }
 
 /* 0x00004474: one-time CX2 hardware probe via GPIO slot 29 and 0x00003F04. */
@@ -1190,8 +1190,8 @@ extern unsigned int drv_get_total_size(void);
 extern int warn_121cc(unsigned int addr);
 extern int warn_12248(unsigned int addr);
 extern void zero_pair_struct(void *p);
-extern int sub_00009E48(void *p);
-extern int sub_0000A360(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
+extern int Dyn_Deallocate(void *p);
+extern int Dyn_Allocate(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
 extern unsigned int sub_0001379C(int size);
 extern void call_9e48_if_ready(void *p);
 extern int sub_0001273C(unsigned int addr, const void *buf, unsigned int len);
@@ -1402,7 +1402,7 @@ int sub_00005050(unsigned int addr, unsigned char *data_out, unsigned char *spar
     unsigned int i;
     int rc = -1;
 
-    if (sub_0000A360(
+    if (Dyn_Allocate(
             *(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
         return -1;
     for (i = 0u; i < *count_io; i++) {
@@ -1425,7 +1425,7 @@ int sub_00005050(unsigned int addr, unsigned char *data_out, unsigned char *spar
         cur += nand_geom_page_size();
     }
     *count_io = (unsigned short)i;
-    sub_00009E48((void *)(buf));
+    Dyn_Deallocate((void *)(buf));
     return rc;
 }
 
@@ -1476,7 +1476,7 @@ int sub_00005480(unsigned int flags, unsigned int addr, unsigned char *data_out,
 
     if (!spare_out)
         spare_stride = 0u;
-    if (sub_0000A360(
+    if (Dyn_Allocate(
             *(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
         return 0;
     for (i = 0u; i < *count_io; i++) {
@@ -1493,7 +1493,7 @@ int sub_00005480(unsigned int flags, unsigned int addr, unsigned char *data_out,
         sub_00005310(buf + nand_geom_page_size(), spare_out + spare_stride * i, spare_stride);
         cur += nand_geom_page_size();
     }
-    sub_00009E48((void *)(buf));
+    Dyn_Deallocate((void *)(buf));
     *count_io = i;
     return ok;
 }
@@ -1556,7 +1556,7 @@ int sub_0001273C(unsigned int addr, const void *src, unsigned int len)
     } else {
         unsigned char *h = (unsigned char *)drv_get_handle_8();
         unsigned int unit = drv_get_shift_size();
-        if (sub_0000A360(
+        if (Dyn_Allocate(
                 *(unsigned int *)(h + 20), &tmp, unit, 0u) != 0)
             return -1;
         memset(tmp, 0xFF, drv_get_shift_size());
@@ -1566,7 +1566,7 @@ int sub_0001273C(unsigned int addr, const void *src, unsigned int len)
     }
     rc = sub_000123E0(0x20525757u, aligned, (unsigned int)wbuf, 0u, 0u, &count);
     if (tmp)
-        sub_00009E48((void *)(tmp));
+        Dyn_Deallocate((void *)(tmp));
     return rc != 0 ? -1 : (int)len;
 }
 
@@ -1584,7 +1584,7 @@ int sub_00012868(unsigned int addr, void *dst, unsigned int len)
 
     if (off != 0u || len < unit) {
         unsigned char *h = (unsigned char *)drv_get_handle_8();
-        if (sub_0000A360(
+        if (Dyn_Allocate(
                 *(unsigned int *)(h + 20), &tmp, unit, 0u) != 0)
             return -1;
         count = 1u;
@@ -1602,7 +1602,7 @@ int sub_00012868(unsigned int addr, void *dst, unsigned int len)
     rc = sub_00012440(0x20525757u, addr, rbuf, 0u, 0u, &count);
     if (tmp) {
         memcpy_thunk(dst, (const unsigned char *)tmp + off, len);
-        sub_00009E48((void *)(tmp));
+        Dyn_Deallocate((void *)(tmp));
     }
     return rc != 0 ? -1 : (int)len;
 }

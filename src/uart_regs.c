@@ -5,9 +5,9 @@ extern void uart_set_loopback_en(void *ctx, int en);
 extern void uart_trigger_reg10_bit8(void *ctx);
 extern int rtos_control_interrupts(int mask);
 extern int sub_00008D9C(void *ctx, unsigned int flag);
-extern int sub_00007E7C(unsigned int *rb, unsigned char *out);
-extern int sub_00007EDC(unsigned int *rb, unsigned char byte);
-extern int sub_0000992C(unsigned char *sem, const char *name, unsigned int init_count, int suspend_type);
+extern int RingBuf_Pop(unsigned int *rb, unsigned char *out);
+extern int RingBuf_Push(unsigned int *rb, unsigned char byte);
+extern int Sem_Create(unsigned char *sem, const char *name, unsigned int init_count, int suspend_type);
 extern void uart_irq_enable(void *ctx);
 extern void *nu_current_hisr(void);
 extern void *sub_00007FCC(unsigned int idx);
@@ -137,7 +137,7 @@ void sub_00008404(unsigned int *ctx)
             ctx[0x34 / 4] += (dr >> 8) & 1u;
         } else {
             ctx[0x38 / 4] += (dr >> 11) & 1u;
-            if (sub_00007EDC(rb, (unsigned char)(dr & 0xFFu)) != 0)
+            if (RingBuf_Push(rb, (unsigned char)(dr & 0xFFu)) != 0)
                 ctx[0x3C / 4]++;
         }
         regs = (volatile unsigned int *)ctx[0];
@@ -153,7 +153,7 @@ void sub_0000848C(unsigned int *ctx)
 
     while ((regs[0x18 / 4] & 0x20u) == 0u) {
         unsigned char ch;
-        if (sub_00007E7C(rb, &ch) != 0)
+        if (RingBuf_Pop(rb, &ch) != 0)
             break;
         regs = (volatile unsigned int *)ctx[0];
         regs[0] = ch;
@@ -164,7 +164,7 @@ void sub_0000848C(unsigned int *ctx)
 /* 0x0000883C: initialize uart_tx semaphore, configure regs, and enable IRQ. */
 int uart_tx_task(unsigned char *ctx)
 {
-    if (sub_0000992C(ctx + 8, "uart_tx", 1u, 6) != 0)
+    if (Sem_Create(ctx + 8, "uart_tx", 1u, 6) != 0)
         return -1;
     if (sub_00008A1C((unsigned int *)ctx) != 0)
         return -4;
@@ -176,13 +176,13 @@ int uart_tx_task(unsigned char *ctx)
 int sub_00008960(unsigned int *ctx, unsigned char ch)
 {
     unsigned int *rb = ctx + (0x60 / 4);
-    int rc = sub_00007EDC(rb, ch);
+    int rc = RingBuf_Push(rb, ch);
     volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
 
     if ((regs[0x18 / 4] & 0x20u) == 0u) {
         unsigned char out;
         int saved;
-        sub_00007E7C(rb, &out);
+        RingBuf_Pop(rb, &out);
         saved = rtos_control_interrupts(-1);
         regs = (volatile unsigned int *)ctx[0];
         regs[0] = out;

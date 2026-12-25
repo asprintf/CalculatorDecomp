@@ -1174,12 +1174,12 @@
    "score": 0.365
   },
   "00007E7C": {
-   "name": "sub_00007E7C",
+   "name": "RingBuf_Pop",
    "status": "differs",
    "score": 0.596
   },
   "00007EDC": {
-   "name": "sub_00007EDC",
+   "name": "RingBuf_Push",
    "status": "differs",
    "score": 0.468
   },
@@ -1189,7 +1189,7 @@
    "score": 1.0
   },
   "00007F70": {
-   "name": "sub_00007F70",
+   "name": "RingBuf_Init",
    "status": "differs",
    "score": 0.316
   },
@@ -1539,7 +1539,7 @@
    "score": 1.0
   },
   "000096D0": {
-   "name": "sub_000096D0",
+   "name": "Kern_App_Init",
    "status": "differs",
    "score": 0.378
   },
@@ -1579,22 +1579,22 @@
    "score": 1.0
   },
   "000098B4": {
-   "name": "sub_000098B4",
+   "name": "Sem_Release",
    "status": "differs",
    "score": 0.793
   },
   "0000992C": {
-   "name": "sub_0000992C",
+   "name": "Sem_Create",
    "status": "differs",
    "score": 0.379
   },
   "000099FC": {
-   "name": "sub_000099FC",
+   "name": "Sem_Obtain",
    "status": "match",
    "score": 1.0
   },
   "00009AD0": {
-   "name": "sub_00009AD0",
+   "name": "Sem_Delete",
    "status": "match",
    "score": 1.0
   },
@@ -1604,17 +1604,17 @@
    "score": 1.0
   },
   "00009E48": {
-   "name": "sub_00009E48",
+   "name": "Dyn_Deallocate",
    "status": "differs",
    "score": 0.174
   },
   "0000A214": {
-   "name": "sub_0000A214",
+   "name": "Dyn_Create_Pool",
    "status": "differs",
    "score": 0.196
   },
   "0000A360": {
-   "name": "sub_0000A360",
+   "name": "Dyn_Allocate",
    "status": "differs",
    "score": 0.619
   },
@@ -1639,7 +1639,7 @@
    "score": 1.0
   },
   "0000A770": {
-   "name": "sub_0000A770",
+   "name": "Dyn_List_Pointers",
    "status": "differs",
    "score": 0.818
   },
@@ -1649,27 +1649,27 @@
    "score": 1.0
   },
   "0000A840": {
-   "name": "sub_0000A840",
+   "name": "Lisr_Register",
    "status": "differs",
    "score": 0.514
   },
   "0000A970": {
-   "name": "sub_0000A970",
+   "name": "Lisr_Dispatch",
    "status": "differs",
    "score": 0.485
   },
   "0000A9C0": {
-   "name": "sub_0000A9C0",
+   "name": "Task_Time_Slice",
    "status": "match",
    "score": 1.0
   },
   "0000AC8C": {
-   "name": "sub_0000AC8C",
+   "name": "Task_Suspend",
    "status": "differs",
    "score": 0.468
   },
   "0000AEB0": {
-   "name": "sub_0000AEB0",
+   "name": "Task_Shell_Exit",
    "status": "match",
    "score": 1.0
   },
@@ -1684,17 +1684,17 @@
    "score": 1.0
   },
   "0000AF94": {
-   "name": "sub_0000AF94",
+   "name": "Task_Resume",
    "status": "differs",
    "score": 0.53
   },
   "0000B158": {
-   "name": "sub_0000B158",
+   "name": "Task_Timeout",
    "status": "match",
    "score": 1.0
   },
   "0000B29C": {
-   "name": "sub_0000B29C",
+   "name": "Task_Terminate",
    "status": "differs",
    "score": 0.624
   },
@@ -1704,12 +1704,12 @@
    "score": 1.0
   },
   "0000B518": {
-   "name": "sub_0000B518",
+   "name": "Hisr_Create",
    "status": "differs",
    "score": 0.643
   },
   "0000B608": {
-   "name": "sub_0000B608",
+   "name": "Task_Create",
    "status": "differs",
    "score": 0.253
   },
@@ -2479,7 +2479,7 @@
    "score": 1.0
   },
   "000112DC": {
-   "name": "sub_000112DC",
+   "name": "Dyn_Alloc_Zero_Words",
    "status": "differs",
    "score": 0.5
   },
@@ -2499,7 +2499,7 @@
    "score": 1.0
   },
   "000113E8": {
-   "name": "sub_000113E8",
+   "name": "Drv_Common_Ioctl",
    "status": "differs",
    "score": 0.127
   },
@@ -2624,12 +2624,12 @@
    "score": 1.0
   },
   "00011C28": {
-   "name": "sub_00011C28",
+   "name": "Drv_Query_Max_Cmd67",
    "status": "differs",
    "score": 0.149
   },
   "00011CB0": {
-   "name": "sub_00011CB0",
+   "name": "Drv_Broadcast_Request",
    "status": "differs",
    "score": 0.337
   },
@@ -3239,7 +3239,7 @@
    "score": 1.0
   },
   "00016A3C": {
-   "name": "sub_00016A3C",
+   "name": "Kern_System_Init",
    "status": "match",
    "score": 1.0
   },
@@ -3249,7 +3249,7 @@
    "score": 1.0
   },
   "00016AC8": {
-   "name": "sub_00016AC8",
+   "name": "Task_Wait_Protect",
    "status": "differs",
    "score": 0.692
   },
@@ -3259,7 +3259,7 @@
    "score": 1.0
   },
   "00016C0C": {
-   "name": "sub_00016C0C",
+   "name": "Drv_Create",
    "status": "match",
    "score": 1.0
   },
@@ -3269,7 +3269,7 @@
    "score": 1.0
   },
   "00016CCC": {
-   "name": "sub_00016CCC",
+   "name": "Drv_List_Pointers",
    "status": "differs",
    "score": 0.773
   },
@@ -3294,12 +3294,12 @@
    "score": 1.0
   },
   "00016DE0": {
-   "name": "sub_00016DE0",
+   "name": "Part_Deallocate",
    "status": "differs",
    "score": 0.533
   },
   "00016FB8": {
-   "name": "sub_00016FB8",
+   "name": "Part_Allocate",
    "status": "differs",
    "score": 0.952
   },
@@ -3329,7 +3329,7 @@
    "score": 1.0
   },
   "00017240": {
-   "name": "sub_00017240",
+   "name": "Timer_Unlink",
    "status": "differs",
    "score": 0.258
   },
@@ -3339,17 +3339,17 @@
    "score": 1.0
   },
   "000172D4": {
-   "name": "sub_000172D4",
+   "name": "Timer_Insert",
    "status": "differs",
    "score": 0.4
   },
   "00017430": {
-   "name": "sub_00017430",
+   "name": "Timer_Process_Expired",
    "status": "differs",
    "score": 0.605
   },
   "00017570": {
-   "name": "sub_00017570",
+   "name": "Timer_Hisr_Entry",
    "status": "differs",
    "score": 0.905
   },
@@ -3359,12 +3359,12 @@
    "score": 1.0
   },
   "000175D4": {
-   "name": "sub_000175D4",
+   "name": "Timer_Init",
    "status": "match",
    "score": 1.0
   },
   "000176D8": {
-   "name": "sub_000176D8",
+   "name": "Dyn_Allocate_Aligned",
    "status": "differs",
    "score": 0.62
   },
@@ -3399,12 +3399,12 @@
    "score": 1.0
   },
   "00017B34": {
-   "name": "sub_00017B34",
+   "name": "Dyn_Reallocate",
    "status": "match",
    "score": 1.0
   },
   "00017B80": {
-   "name": "sub_00017B80",
+   "name": "Ncs_Init_Sems",
    "status": "differs",
    "score": 0.657
   },
@@ -3784,7 +3784,7 @@
    "score": 1.0
   },
   "0001A890": {
-   "name": "sub_0001A890",
+   "name": "Ncs_Create_Ssl_Sem",
    "status": "differs",
    "score": 0.821
   },
@@ -3939,7 +3939,7 @@
    "score": 1.0
   },
   "0001C840": {
-   "name": "sub_0001C840",
+   "name": "Ncs_BnCtx_New",
    "status": "match",
    "score": 1.0
   },
@@ -3984,7 +3984,7 @@
    "score": 1.0
   },
   "0001D93C": {
-   "name": "sub_0001D93C",
+   "name": "Ncs_MontCtx_New",
    "status": "match",
    "score": 1.0
   },
@@ -4069,7 +4069,7 @@
    "score": 0.757
   },
   "0001EEF0": {
-   "name": "sub_0001EEF0",
+   "name": "Kern_Init_Globals",
    "status": "differs",
    "score": 0.352
   },

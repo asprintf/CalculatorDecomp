@@ -163,7 +163,7 @@ irq_dispatch_nested:
     mrs     r2, cpsr
     bic     r2, r2, #0x40
     msr     cpsr_fsxc, r2
-    bl      sub_0000A970
+    bl      Lisr_Dispatch
     push1   0  /* r0 */
     mov     r0, #0xDC000000
     str     r0, [r0, #0x30]
@@ -173,7 +173,7 @@ irq_dispatch_nested:
 /* 0x0000B968 */
 irq_dispatch_tail:
     stmdb   sp!, {ip, lr}
-    bl      sub_0000A970
+    bl      Lisr_Dispatch
     ldmia   sp!, {ip, lr}
     ldr     r0, .L_sched_ptr_1
     ldr     r0, [r0]

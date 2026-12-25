@@ -6,7 +6,7 @@
 extern unsigned int volatile g_var_a70c[];
 extern unsigned int volatile g_arr_9420[];
 
-extern void sub_00011CB0(struct DrvReq *req, int flag);
+extern void Drv_Broadcast_Request(struct DrvReq *req, int flag);
 extern void sub_000124D0(void);
 extern unsigned int clk_get_3(void);
 extern unsigned int clk_get_2(void);
@@ -597,7 +597,7 @@ int drv_11cb0_cmd_66(void)
     struct DrvReq req;
     req.cmd = 0x66u;
     req.flags = 0;
-    sub_00011CB0(&req, 1);
+    Drv_Broadcast_Request(&req, 1);
     return req.status;
 }
 
@@ -607,7 +607,7 @@ int drv_11cb0_cmd_65(void)
     struct DrvReq req;
     req.cmd = 0x65u;
     req.flags = 0;
-    sub_00011CB0(&req, 0);
+    Drv_Broadcast_Request(&req, 0);
     return req.status;
 }
 
@@ -617,7 +617,7 @@ int drv_11cb0_cmd_64(void)
     struct DrvReq req;
     req.cmd = 0x64u;
     req.flags = 0;
-    sub_00011CB0(&req, 1);
+    Drv_Broadcast_Request(&req, 1);
     return req.status;
 }
 
