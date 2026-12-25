@@ -211,17 +211,17 @@
   "00002B5C": {
    "name": "sub_00002B5C",
    "status": "differs",
-   "score": 0.519
+   "score": 0.675
   },
   "00002C00": {
    "name": "sub_00002C00",
    "status": "differs",
-   "score": 0.645
+   "score": 0.633
   },
   "00002C7C": {
    "name": "isrmgr_init",
    "status": "differs",
-   "score": 0.593
+   "score": 0.906
   },
   "00002D7C": {
    "name": "hisr_2d7c_trigger",
@@ -571,7 +571,7 @@
   "000055A4": {
    "name": "sub_000055A4",
    "status": "differs",
-   "score": 0.784
+   "score": 0.827
   },
   "00005634": {
    "name": "nand_print_bad_blocks",
@@ -830,8 +830,8 @@
   },
   "00006454": {
    "name": "sub_00006454",
-   "status": "differs",
-   "score": 0.783
+   "status": "match",
+   "score": 1.0
   },
   "000064BC": {
    "name": "pmu_set_wakeup_mask_bit",
@@ -946,7 +946,7 @@
   "00006FC8": {
    "name": "sub_00006FC8",
    "status": "differs",
-   "score": 0.778
+   "score": 0.722
   },
   "00007030": {
    "name": "drv_get_handle_15",
@@ -2536,7 +2536,7 @@
   "000116D0": {
    "name": "misc_cache_chip_id",
    "status": "differs",
-   "score": 0.583
+   "score": 0.833
   },
   "00011708": {
    "name": "is_model_cx2",
@@ -3916,7 +3916,7 @@
   "0001C728": {
    "name": "ncs_stream_push",
    "status": "differs",
-   "score": 0.235
+   "score": 0.588
   },
   "0001C74C": {
    "name": "sub_0001C74C",

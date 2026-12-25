@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 500/938 functions byte-matched (53.3%), 21.8% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 501/938 functions byte-matched (53.4%), 21.9% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">500</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">438</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">501</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">437</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="114.2" height="43.5"><title>00013B50 sub_00013B50, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.5" width="22.4" height="30.1"><title>00012868 sub_00012868, 328 bytes, tested</title></rect>
@@ -283,7 +283,7 @@
 <rect class="f1 sep1" x="361.6" y="202.9" width="14.6" height="14.0"><title>000061A4 pmu_set_800_mode, 104 bytes, tested</title></rect>
 <rect class="f1 sep1" x="376.2" y="202.9" width="14.6" height="14.0"><title>00006210 pmu_clr_800_mode, 104 bytes, tested</title></rect>
 <rect class="f1 sep1" x="390.8" y="202.9" width="14.6" height="14.0"><title>00007968 sub_00007968, 104 bytes, tested</title></rect>
-<rect class="f1 sep1" x="313.9" y="216.9" width="13.7" height="13.8"><title>00006454 sub_00006454, 96 bytes, tested</title></rect>
+<rect class="f0 sep1" x="313.9" y="216.9" width="13.7" height="13.8"><title>00006454 sub_00006454, 96 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="313.9" y="230.6" width="13.7" height="13.8"><title>00007E7C sub_00007E7C, 96 bytes, tested</title></rect>
 <rect class="f1 sep1" x="313.9" y="244.4" width="13.7" height="13.8"><title>00007EDC sub_00007EDC, 96 bytes, tested</title></rect>
 <rect class="f1 sep1" x="313.9" y="258.2" width="13.7" height="13.2"><title>000075B8 TI_PMU_wakeupStatus, 92 bytes, tested</title></rect>

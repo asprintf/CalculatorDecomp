@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Dispatch/callback table helpers (0x0001357C..0x000135EC). */
 
 struct IrqTable {

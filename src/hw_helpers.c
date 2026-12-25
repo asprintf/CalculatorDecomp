@@ -285,7 +285,7 @@ int sub_0000960C(int (*pred)(void *), void *arg, unsigned int timeout)
 unsigned int sub_00006FC8(void *dst, unsigned int unused, unsigned int len)
 {
     unsigned int old;
-    volatile unsigned int *veneer = (volatile unsigned int *)0xA4028BDCu;
+    volatile unsigned int *veneer = (volatile unsigned int *)&g_init_tbl_end;
 
     (void)unused;
     memcpy_thunk(dst, (const void *)0x00023718u, len);
@@ -616,29 +616,45 @@ extern unsigned int g_var_ec00;
 extern void panic_code_16(void);
 extern void sub_00008708(const char *fmt, ...);
 
+struct IsrMgr {
+    unsigned int init;
+    struct {
+        unsigned int id;
+        unsigned int cb;
+    } slots[33];
+    unsigned int sema[10];
+    unsigned char prio;
+    unsigned char pad[3];
+    unsigned int hisr[22];
+    unsigned char stack[4096];
+};
+#define g_isrmgr (*(struct IsrMgr *)g_irq_tbl_9438)
+
+extern void hisr_2d7c_trigger(void);
+
 /* 0x00002B5C: tear down IRQ slot manager, disable IRQ 8, delete semaphore. */
 int sub_00002B5C(void)
 {
-    int r = (int)g_irq_tbl_9438[0];
+    int r = (int)g_isrmgr.init;
     unsigned int prev = 0u;
 
     if (!r)
         return 0;
     r = sub_0000A840((int)vic_get_irq_bit(8), 0u, &prev);
     if (r == 0) {
-        nu_delete_obj_b478((unsigned int *)g_keypad_hisr);
+        nu_delete_obj_b478(g_isrmgr.hisr);
         vic_disable_irq(8);
-        r = sub_000099FC(g_nu_9544, -1);
+        r = sub_000099FC(g_isrmgr.sema, -1);
         if (r == 0) {
             int i;
             for (i = 0; i < 33; i++) {
-                g_irq_tbl_9438[2 * i + 2] = 0u;
-                g_irq_tbl_9438[2 * i + 1] = 255u;
+                g_isrmgr.slots[i].cb = 0u;
+                g_isrmgr.slots[i].id = 255u;
             }
-            r = sub_000098B4(g_nu_9544);
+            r = sub_000098B4(g_isrmgr.sema);
             if (r == 0)
-                r = sub_00009AD0(g_nu_9544);
-            g_irq_tbl_9438[0] = 0u;
+                r = sub_00009AD0(g_isrmgr.sema);
+            g_isrmgr.init = 0u;
         }
     }
     return r;
@@ -649,17 +665,17 @@ int sub_00002C00(unsigned int slot, unsigned int handler, unsigned int *old_out)
 {
     int r;
 
-    if (g_irq_tbl_9438[0] == 0u)
+    if (g_isrmgr.init == 0u)
         return -110;
     if (slot > 32u)
         return -112;
-    r = sub_000099FC(g_nu_9544, -1);
+    r = sub_000099FC(g_isrmgr.sema, -1);
     if (r == 0) {
         if (old_out)
-            *old_out = g_irq_tbl_9438[2 * slot + 2];
-        g_irq_tbl_9438[2 * slot + 2] = handler;
-        g_irq_tbl_9438[2 * slot + 1] = sub_00002708(slot);
-        return sub_000098B4(g_nu_9544);
+            *old_out = g_isrmgr.slots[slot].cb;
+        g_isrmgr.slots[slot].cb = handler;
+        g_isrmgr.slots[slot].id = sub_00002708(slot);
+        return sub_000098B4(g_isrmgr.sema);
     }
     return r;
 }
@@ -1087,33 +1103,33 @@ int isrmgr_init(void)
     int rc;
     unsigned int prev;
 
-    if (g_irq_tbl_9438[0] != 0u)
+    if (g_isrmgr.init != 0u)
         return -111;
-    rc = sub_0000B518(g_keypad_hisr, "ioHISR", sub_00002D98,
-                      g_isrmgr_prio_956c, g_isrmgr_stack_95c8, 4096u);
+    rc = sub_0000B518(g_isrmgr.hisr, "ioHISR", sub_00002D98,
+                      g_isrmgr.prio, g_isrmgr.stack, 4096u);
     if (rc != 0)
         return rc;
-    rc = sub_0000992C(g_nu_9544, "ISRMGR", 1u, 6u);
+    rc = sub_0000992C(g_isrmgr.sema, "ISRMGR", 1u, 6u);
     if (rc != 0) {
-        nu_delete_obj_b478((unsigned int *)g_keypad_hisr);
+        nu_delete_obj_b478(g_isrmgr.hisr);
         return rc;
     }
-    rc = sub_0000A840((int)vic_get_irq_bit(8), (unsigned int)sub_00002D7C, &prev);
+    rc = sub_0000A840((int)vic_get_irq_bit(8), (unsigned int)hisr_2d7c_trigger, &prev);
     if (rc != 0) {
-        nu_delete_obj_b478((unsigned int *)g_keypad_hisr);
-        sub_00009AD0(g_nu_9544);
+        nu_delete_obj_b478(g_isrmgr.hisr);
+        sub_00009AD0(g_isrmgr.sema);
         return rc;
     }
     {
         int i;
         for (i = 0; i < 33; i++) {
-            g_irq_tbl_9438[2 * i + 2] = 0u;
-            g_irq_tbl_9438[2 * i + 1] = 255u;
+            g_isrmgr.slots[i].cb = 0u;
+            g_isrmgr.slots[i].id = 255u;
         }
     }
     vic_select_irq(8);
     vic_enable_irq(8);
-    g_irq_tbl_9438[0] = 1u;
+    g_isrmgr.init = 1u;
     return 0;
 }
 

@@ -66,8 +66,8 @@ void misc_cache_chip_id(void)
 {
     if (g_misc_id.id)
         return;
-    g_misc_id.id = g_mmio_misc & 0x00FFFFFFU;
     g_misc_id.tag = (unsigned char)(g_mmio_misc >> 24);
+    g_misc_id.id = g_mmio_misc & 0x00FFFFFFU;
 }
 
 unsigned int *get_var_8830_addr(void)

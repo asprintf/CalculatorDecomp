@@ -298,10 +298,14 @@ void sub_00006454(unsigned int base, int idx)
     *(unsigned int *)(base + 60) = v;
     g_pmu.pad0[0] = v;
     g_pmu.pad6[0] |= 1u;
-    if (idx == 6)
+    switch (idx) {
+    case 6:
         mmio_orr_locked((volatile unsigned int *)0x90140008u, 8u);
-    else if (idx == 7)
+        break;
+    case 7:
         mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x20u);
+        break;
+    }
 }
 
 /* 0x000065B4: step PMU frequency divider up or down and apply via SRAM hook if active. */

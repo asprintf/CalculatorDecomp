@@ -322,8 +322,8 @@ int nu_cmp_counts_7f3c(unsigned int *obj)
     int res = 0;
 
     rtos_protect(obj);
-    a = obj[3];
     b = obj[6];
+    a = obj[3];
     if (b == a)
         res = 2;
     else if (b != 0)
@@ -607,6 +607,15 @@ int sub_00019F68(unsigned int **bn)
         }
         return res;
     }
+}
+
+/* 0x0001C728: push current val onto stream history if count <= 11 and increment count. */
+void ncs_stream_push(struct NcsStream *s)
+{
+    if (s->count <= 11) {
+        s->hist[s->count] = s->val;
+    }
+    s->count = s->count + 1;
 }
 
 /* 0x0001C74C: reserve the next 20-byte stream slot (val <= 31, count <= 12). */
@@ -936,18 +945,22 @@ int sub_000055A4(unsigned int unused, unsigned int addr, unsigned int arg2)
 {
     unsigned int psz = (unsigned short)nand_geom_page_size();
     unsigned int blk = nand_geom_align_down_block(addr);
-    unsigned int i;
+    unsigned char i;
 
     (void)unused;
     for (i = 0; i < 3u; i++) {
         unsigned char b;
-        unsigned int paddr;
-        if (i == 0u)
-            paddr = blk;
-        else if (i == 1u)
+        unsigned int paddr = blk;
+        switch (i) {
+        case 0:
+            break;
+        case 1:
             paddr = blk + psz;
-        else
+            break;
+        default:
             paddr = (blk - psz) + nand_geom_block_size();
+            break;
+        }
         if (nand_call_4a6c_page_off(paddr, &b, 0u, 1u, arg2) != 0 || b != 0xFFu)
             return 1;
     }

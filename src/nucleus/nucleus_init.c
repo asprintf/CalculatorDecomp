@@ -101,13 +101,6 @@ void ncs_set_5th_arg(int a, int b, int c, int d, unsigned int val)
     g_ncs_fe44 = val;
 }
 
-void ncs_stream_push(struct NcsStream *s)
-{
-    if (s->count <= 11)
-        s->hist[s->count] = s->val;
-    s->count++;
-}
-
 /* 0x000171F0: return pointer to Nucleus PLUS banner string. */
 const char *nucleus_banner_ref(void)
 {
