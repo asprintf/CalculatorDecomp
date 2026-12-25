@@ -570,8 +570,8 @@
   },
   "000055A4": {
    "name": "nand_is_bad_block",
-   "status": "differs",
-   "score": 0.901
+   "status": "match",
+   "score": 1.0
   },
   "00005634": {
    "name": "nand_print_bad_blocks",
@@ -1795,8 +1795,8 @@
   },
   "0000D6F8": {
    "name": "fastboot_verify_segments_crc",
-   "status": "differs",
-   "score": 0.902
+   "status": "match",
+   "score": 1.0
   },
   "0000D760": {
    "name": "boot_init_dram_table",
@@ -2405,8 +2405,8 @@
   },
   "00010BEC": {
    "name": "hex_str_to_u16",
-   "status": "differs",
-   "score": 0.941
+   "status": "match",
+   "score": 1.0
   },
   "00010C30": {
    "name": "tlv_collect_tags_8010",
@@ -2515,13 +2515,13 @@
   },
   "00011578": {
    "name": "drv_open",
-   "status": "differs",
-   "score": 0.971
+   "status": "match",
+   "score": 1.0
   },
   "00011604": {
    "name": "drv_open_active",
-   "status": "differs",
-   "score": 0.969
+   "status": "match",
+   "score": 1.0
   },
   "00011694": {
    "name": "set_var_8360",
@@ -3600,8 +3600,8 @@
   },
   "00019548": {
    "name": "asn1_string_set",
-   "status": "differs",
-   "score": 0.92
+   "status": "match",
+   "score": 1.0
   },
   "000195F8": {
    "name": "asn1_string_dup",
@@ -3886,7 +3886,7 @@
   "0001C050": {
    "name": "bn_add",
    "status": "differs",
-   "score": 0.444
+   "score": 0.422
   },
   "0001C108": {
    "name": "bn_mul_add_words",

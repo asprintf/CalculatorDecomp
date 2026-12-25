@@ -970,7 +970,7 @@ int nand_is_bad_block(unsigned int unused, unsigned int addr, unsigned int arg2)
 {
     unsigned int psz = (unsigned short)nand_geom_page_size();
     unsigned int blk = nand_geom_align_down_block(addr);
-    int i;
+    unsigned char i;
 
     (void)unused;
     for (i = 0; i < 3; i++) {
@@ -1288,7 +1288,6 @@ int asn1_const_check_len(int *node)
 int asn1_string_set(unsigned int *str, const char *src, int len)
 {
     void *old;
-    void *np;
 
     if (len < 0) {
         if (!src)
@@ -1298,10 +1297,9 @@ int asn1_string_set(unsigned int *str, const char *src, int len)
     if ((int)str[0] < len || str[2] == 0u) {
         old = (void *)str[2];
         if (!old)
-            np = (void *)nu_alloc_17af0((unsigned int)(len + 1));
+            str[2] = nu_alloc_17af0((unsigned int)(len + 1));
         else
-            np = Dyn_Reallocate(old, (unsigned int)(len + 1));
-        str[2] = (unsigned int)np;
+            str[2] = (unsigned int)Dyn_Reallocate(old, (unsigned int)(len + 1));
         if (str[2] == 0u) {
             str[2] = (unsigned int)old;
             return 0;
@@ -1310,7 +1308,7 @@ int asn1_string_set(unsigned int *str, const char *src, int len)
     str[0] = (unsigned int)len;
     if (src) {
         memcpy_thunk((void *)str[2], src, (unsigned int)len);
-        *(char *)(str[2] + (unsigned int)len) = '\0';
+        ((unsigned char **)str)[2][len] = '\0';
     }
     return 1;
 }
@@ -2558,10 +2556,9 @@ extern unsigned int fastboot_header_valid(void);
 int fastboot_verify_segments_crc(unsigned int *bad_idx)
 {
     const unsigned int *hdr = fastboot_cache_get();
-    unsigned int count = hdr[6];
     unsigned int i;
 
-    for (i = 1u; i < count; i++) {
+    for (i = 1u; i < hdr[6]; i++) {
         const unsigned int *seg = hdr + 11 + (i - 1u) * 4u;
         unsigned int crc = crc32_buf_strided((const unsigned char *)seg[0], seg[1] - seg[0], seg[2]);
         if (crc != seg[3]) {

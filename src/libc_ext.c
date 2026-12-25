@@ -91,7 +91,7 @@ int u32_to_hex_str(unsigned int val, char *out, unsigned int width)
     return val == 0;
 }
 
-extern unsigned int hex_char_to_nibble(unsigned char c);
+extern unsigned char hex_char_to_nibble(int c);
 
 /* 0x00010BEC: parse len hex characters into a 16-bit unsigned integer. */
 unsigned short hex_str_to_u16(const char *s, unsigned int len)

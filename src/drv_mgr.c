@@ -13,7 +13,7 @@ struct DrvObj *drv_open(unsigned int id, unsigned int sub_id)
 
     for (i = 0; i < count; i++) {
         struct DrvObj *drv = tbl[i];
-        if (drv->id == id &&
+        if (id == drv->id &&
             (sub_id == 0xFFFFFFFFu || sub_id == (drv->sub_id & 0x7FFFFFFFu)) &&
             drv->is_open == 0 &&
             drv->open_fn(drv) != 0)
@@ -31,7 +31,7 @@ struct DrvObj *drv_open_active(unsigned int id, unsigned int sub_id)
 
     for (i = 0; i < count; i++) {
         struct DrvObj *drv = tbl[i];
-        if (drv->id == id &&
+        if (id == drv->id &&
             sub_id == drv->sub_id &&
             drv->is_open != 0 &&
             drv->open_fn(drv) != 0)
