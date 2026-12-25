@@ -170,3 +170,15 @@ Batch 3 highlights:
 - `sub_000069BC`: `22/178 (12.4%)` → **`125/178 (70.2%)`** (+103; all 47 ioctl commands); **fixed bug**: case `1013` was overwriting `req[3]` with `pmu_set_rail_state`'s return value whereas ROM leaves `req[3]` untouched
 - `sub_00004C58`: `4/39 (10.3%)` → **`22/39 (56.4%)`** (+18; happy path, `sub_0000476C` failure, `sub_00012D90` failure restore)
 - Also verified in passing: `sub_00012C84/12CDC/12D38/12D90` reserve 16 bytes below `lr` (`sub sp,#16; push {lr}; sub sp,#44; add ip,sp,#48; stm ip,{r0-r3}`), so the `stm` stays inside each function's own frame.
+
+## Nucleus PLUS Behavioral Spec Audit (v1.14 Spec vs. v1.15 ROM)
+Cross-checked `src/nucleus/nucleus_helpers.c` against a clean-room prose behavioral specification of Nucleus PLUS v1.14 **and** our ROM disassembly (treating the ROM as ground truth where v1.14 and v1.15 differ):
+- **Real bug fixed — `sub_000112DC` (`0x112DC`):** Our C called `sub_000176D8(&g_nu_fc68, &p, count << 2, 0u, timeout)`, swapping `align` and `suspend` (which would cause divide-by-zero in `data % al`). ROM passes `r3 = arg1` (`align`) and `[sp] = 0` (`NO_SUSPEND`). Fixed in `src/nucleus/nucleus_helpers.c` and updated `tests/difftest.py` to log and compare `(size, align, suspend)` instead of passing `(4, 0)`.
+- **Verified ROM quirk (do NOT alter) — `sub_00009E48` (`0x9E48..0xA134`):** In the waiter wakeup loop (`0x9F00..0xA0CC`), the ROM compares `r5` (`next - prev`, the freed block's total size including its 16-byte header) against available free payload (`0x9F1C: cmp r5, r3`), and never loads `waiter->size` (`[r7, #16]`). Our C matches the ROM verbatim.
+- **Confirmed matching contracts:**
+  - Two-tier protection & lock ordering: per-pool lock (`pool + 3`) always acquired before global system lock (`g_nu_f77c`); two-phase capture → drop global → lock `prot` → re-lock global → re-verify in `sub_0000B158` (timeout) and `sub_0000B29C` (terminate).
+  - Task resume (`sub_0000AF94`): delayed pure-suspend (`+25`), signal-active (`+90`), saved state (`+89`), active timer (`+116`), empty→non-empty bitmap updates, strict `<` priority preemption, `g_nu_fcb4 == 1` startup rule, switch signaled only when current thread ID is `"TASK"` (`0x5441534B`).
+  - Semaphores (`sub_0000992C`, `sub_000098B4`, `sub_000099FC`, `sub_00009AD0`): FIFO (`suspend_type == 6`) vs priority (`!= 6`), direct handoff on release, delete clears ID under global lock, unlinks under registry lock, wakes all waiters accumulating `preempt`, relinquishes once after loop.
+  - Dynamic memory pools (`sub_0000A214`, `sub_0000A360`, `sub_000176D8`, `sub_00009E48`): 16-byte block header + 8-byte free-list links (`min_alloc >= 28`, initial `avail = aligned_size - 40`), immediate bidirectional coalescing (4 cases), tail-split iff `avail >= min_alloc + 16 + req`, aligned allocate front-split gap `< min_alloc + 32` advances and drops alignment requirement if suspended (wait record stores only `req`).
+  - Task create/suspend (`sub_0000B608`, `sub_0000AC8C`): non-self suspend yields while target holds protection (`+56`), double pure suspend sets delayed flag (`+25`), `ticks == -1` skips timer.
+

@@ -729,12 +729,12 @@ void sub_0000AEB0(void)
     sub_0000AC8C((void *)g_nu_fc50, 11u, 0u, 0u, (unsigned int)-1);
 }
 
-/* 0x000112DC: allocate count u32 words from pool g_nu_fc68 and zero them. */
-void *sub_000112DC(unsigned int count, unsigned int timeout)
+/* 0x000112DC: allocate aligned count u32 words (no suspend) from pool g_nu_fc68 and zero them. */
+void *sub_000112DC(unsigned int count, unsigned int align)
 {
     void *p = 0;
 
-    if (sub_000176D8(&g_nu_fc68, (unsigned int *)&p, count << 2, 0u, timeout) != 0)
+    if (sub_000176D8(&g_nu_fc68, (unsigned int *)&p, count << 2, align, 0u) != 0)
         return 0;
     zero_u32_array(p, count);
     return p;

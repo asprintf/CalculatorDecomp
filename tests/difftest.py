@@ -4282,9 +4282,26 @@ def main():
           })],
          [(BUF_BASE, 8)]),
         ("sub_000112DC", ROM_BASE + 0x000112DC,
-         [((4, 0), {0x000176D8: STUB_RET_VAL(1)}),
-          ((4, 0), {0x000176D8: ALLOC_OK_200, BUF_BASE + 0x200: b"\xAA" * 16})],
-         [(BUF_BASE + 0x200, 16)]),
+         [((4, 16), {0x000176D8: STUB_RET_VAL(1)}),
+          ((4, 16), {
+              0x000176D8: struct.pack(
+                  "<11I",
+                  0xE59FC01C,  # ldr ip, [pc, #28] -> CALL_LOG (word 9)
+                  0xE58C2000,  # str r2, [ip, #0]  (size)
+                  0xE58C3004,  # str r3, [ip, #4]  (align)
+                  0xE59D2000,  # ldr r2, [sp, #0]  (suspend)
+                  0xE58C2008,  # str r2, [ip, #8]
+                  0xE59F300C,  # ldr r3, [pc, #12] -> BUF_BASE + 0x200 (word 10)
+                  0xE5813000,  # str r3, [r1]
+                  0xE3A00000,  # mov r0, #0
+                  0xE12FFF1E,  # bx lr
+                  CALL_LOG,
+                  BUF_BASE + 0x200,
+              ),
+              BUF_BASE + 0x200: b"\xAA" * 16,
+              CALL_LOG: b"\xFF" * 12,
+          })],
+         [(BUF_BASE + 0x200, 16), (CALL_LOG, 12)]),
         ("sub_00013AF8", ROM_BASE + 0x00013AF8,
          [((0, 4, 1, 2), {}),
           ((BUF_BASE, 4, 1, 2), {0x000144D4: STUB_RET_VAL(9)}),
