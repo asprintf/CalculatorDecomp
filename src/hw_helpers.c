@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os -fno-strict-aliasing -fno-tree-dominator-opts */
 /* Hardware helpers: UART, Fastboot RAM cache, Keypad, SDRAM bus test, PL190 VIC save/restore. */
 
 #include "libc.h"
@@ -190,7 +190,7 @@ void call_8264_flag(void *p)
 /* 0x0000D4A8 */
 void boot_set_delay_d4a8(int val)
 {
-    unsigned short *base = (unsigned short *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+    unsigned short *base = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[7] = (unsigned short)(val + 1000);
 }
 

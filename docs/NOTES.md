@@ -10,8 +10,11 @@
 ## Compiler
 Identified and verified byte-for-byte:
 
-- **Toolchain:** `arm-none-eabi-gcc (Sourcery G++ Lite 2011.03-42) 4.5.2` (Mentor Graphics / CodeSourcery)
-  - **Assembler note:** Sourcery `2011.03-42`'s bundled `gas 2.20.51` (and `2011.09-69`'s `2.21.53`) rewrite `ldmfd sp!, {pc}` to `ldr pc, [sp], #4` (`0xE49DF004`, **0×** in ROM). Binutils `>= 2.22` keeps `0xE8BD8000` (**56×** in ROM, **+11** byte-matches, 0 losses). `tools/build.py` automatically pipes `gcc -S` through a `binutils >= 2.22` `arm-none-eabi-as` (`$AS_BIN` or `PATH`) when available.
+- **Toolchain:** `arm-none-eabi-gcc (Sourcery G++ Lite 2009q3-68) 4.4.1` (Mentor Graphics / CodeSourcery)
+  - **Assembler note:** Sourcery `2009q3-68`'s bundled `gas 2.19.51.20090709` natively keeps `ldmfd sp!, {pc}` and `pop {pc}` as `0xE8BD8000` (**56×** in ROM, **0×** `0xE49DF004`), unlike `2010q1+` (`2010q1-188`, `2010.09-51`, `2011.03-42`), which rewrite it to `ldr pc, [sp], #4` (`0xE49DF004`). Note: `gas 2.19.51` segfaults on raw-hex `b`/`bl 0x...` literals, so `.S` files use symbol names.
+  - **Indirect calls:** `2009q3-68` emits `mov lr, pc; ldr pc, [rX, #imm]` for memory function pointers (**32×** in ROM) and `blx rX` for register function pointers (**33×** in ROM). Every `2010q1+` release emits `blx` for both.
+  - **Cross-version benchmark (identical 9-profile sweep, un-retuned C source):** `2008q3-72` (4.3.2) 287/840, `2009q1-203` (4.3.3) 291/840, **`2009q3-68` (4.4.1) 476/840**, `2009q3-67` (`linux-gnueabi` 4.4.1) 476/840 (identical set), `2010q1-188` (4.4.1) 459/840, AOSP `4.4.3` 390/840, `2010.09-51` (4.5.1) 412/840, `2011.03-42` (4.5.2) 349/840 (436 with 4.5.2-tuned flags), `2011.09-69` (4.6.1) 281/840, `2013.11-24` (4.8.1) 241/840.
+  - **Known anomaly:** `0x097A4..0x09814` (`fatal_err.c`) is the only contiguous block in the ROM with APCS frame pointers (`mov ip, sp; stmfd sp!, {..., fp, ip, lr, pc}`); its `sub fp, ip, #4` vs `str r0, [r3]` scheduling matches 4.5.x rather than 4.4.1.
 - **Baseline flags:**
   ```text
   -O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin
@@ -32,10 +35,11 @@ Identified and verified byte-for-byte:
 | `_arm_fixdfsi.o` | `0x1fbe4` | 92 B | 0 B |
 
 ### Key C Codegen Matches
-- `0x155fc` (`strlen`): 10/10 exact instructions
-- `0x15498` (`memset`): unroll-by-2 short, word-splat, align, word-fill, cleanup, and byte-tail loops (87 vs 89 insns)
-- `0x15624` (`strncpy`): exact 8 `strb`s and unroll-by-2 copy + zero-fill loops
-- `0x01000`, `0x01028`, `0x010c0`, `0x010d0`, `0x010ec`: exact matches including `rsbs; movcc` logical NOT and redundant `ldrne r3, [pc, #4]` reloads
+- `0x155fc` (`strlen`), `0x153fc` (`memcmp`), `0x157e8` (`reverse_bytes`): 100.0% exact match at plain `-O2` (with `ivopts` enabled)
+- `0x15498` (`memset`): unroll-by-2 short, word-splat, align, word-fill, cleanup, and byte-tail loops
+- `0x15624` (`strncpy`): exact 8 `strb`s and unroll-by-2 copy + zero-fill loops (73.4%, +4 B)
+- `0x010c0`, `0x010d0`, `0x010ec`: exact matches including `rsbs; movcc` logical NOT and redundant `ldrne r3, [pc, #4]` reloads
+- `src/drv_clients.c`: 72/73 byte-matched; `src/nucleus/nucleus_init.c`: 24/24 byte-matched
 
 ## Rough Memory Map (first 256 KB)
 - `0x00000`–`0x0003f`: ARM exception vectors + literal table (`RESET=0x0000b870`, `UNDEF=0x0000bf10`, `SWI=0x0000bf4c`, `PABT=0x0000bf88`, `DABT=0x0000bfc4`, `IRQ=0x00000040`, `FIQ=0x0000bb9c`)

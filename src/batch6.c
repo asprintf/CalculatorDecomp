@@ -42,8 +42,8 @@ int drv18_cmd_3f4(unsigned int slot)
         return -113;
     req.cmd = 0x3F4u;
     req.arg0 = slot;
-    req.arg1 = 0;
     req.flags = 0;
+    req.arg1 = 0;
     return drv_ioctl_18(&req);
 }
 
@@ -55,8 +55,8 @@ int drv18_cmd_3f3(unsigned int slot)
         return -113;
     req.cmd = 0x3F3u;
     req.arg0 = slot;
-    req.arg1 = 0;
     req.flags = 0;
+    req.arg1 = 0;
     return drv_ioctl_18(&req);
 }
 
@@ -68,8 +68,8 @@ int drv18_cmd_3f2(unsigned int slot)
         return -113;
     req.cmd = 0x3F2u;
     req.arg0 = slot;
-    req.arg1 = 0;
     req.flags = 0;
+    req.arg1 = 0;
     return drv_ioctl_18(&req);
 }
 
@@ -195,8 +195,8 @@ int drv_7fcc_cmd_3ee(void)
     if (!h)
         return -6;
     req.cmd = 0x3EEu;
-    req.in1 = 0;
     req.flags = 0;
+    req.in1 = 0;
     drv_ioctl(h, &req);
     return req.status;
 }
@@ -226,7 +226,7 @@ extern void delay_ms(unsigned int ms);
 /* 0x00012DDC: remap CX II MMU region from model-specific SRAM+0x38. */
 void mmu_remap_12ddc(unsigned int val)
 {
-    unsigned int *base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+    unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     unsigned int addr = *(unsigned int *)((unsigned char *)base + 0x38);
     if (is_model_cx2())
         sub_00011344((addr >> 20) << 20, val);

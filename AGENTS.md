@@ -5,7 +5,7 @@ Clean-room byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btr
 ## Target & Compiler
 - **Image:** `rom/btrom.img.tns` (512 KB, two identical 256 KB halves; real size is `0x40000` bytes at base `0x00000000`, ARM926EJ-S, ARMv5TE, little-endian, ARM mode)
 - **SRAM globals:** `0xA402xxxx` (internal SRAM at `0xA4000000`, size `0x40000`)
-- **Compiler:** `arm-none-eabi-gcc (Sourcery G++ Lite 2011.03-42) 4.5.2` (default ARMv4T `libgcc.a`, no `CLZ` instructions)
+- **Compiler:** `arm-none-eabi-gcc (Sourcery G++ Lite 2009q3-68) 4.4.1` (default ARMv4T `libgcc.a`, no `CLZ` instructions; bundled `gas 2.19.51` keeps `ldmfd sp!, {pc}` as `0xE8BD8000`)
 - **Baseline flags (`tools/build.py`):**
   ```text
   -O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin -ffreestanding -nostdlib -Wall
@@ -17,13 +17,13 @@ Clean-room byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btr
 
 ## Commands
 ```sh
-make match        # compile src/*.c with GCC 4.5.2, compare vs ROM, write docs/progress/match.json
+make match        # compile src/*.c with GCC 4.4.1, compare vs ROM, write docs/progress/match.json
 make match-lib    # byte-check all 6 libgcc.a objects (3,252 / 3,252 bytes)
 make test         # link out/test.elf and run Unicorn differential tests (.venv/bin/python)
 make progress     # regenerate CHECKLIST.md and docs/progress/*
 make clean        # remove out/
 ```
-Environment variables: `ROM` (default `rom/btrom.img.tns`), `PYTHON` (default `.venv/bin/python`), `GCC452_BIN` (default `/tmp/cs452/arm-2011.03/bin`).
+Environment variables: `ROM` (default `rom/btrom.img.tns`), `PYTHON` (default `.venv/bin/python`), `GCC441_BIN` (default `toolchain/arm-2009q3/bin`).
 
 ## Workflow for Adding Functions
 1. Pick functions from `decomp/funcs.txt` / `CHECKLIST.md` (and cross-check `docs/NOTES.md` for subsystem/MMIO names).

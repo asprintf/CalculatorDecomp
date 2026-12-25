@@ -15,9 +15,9 @@ CODE_BASE = 0x20000000
 
 def main(argv=None):
     out_dir = Path(argv[1]) if argv and len(argv) > 1 else ROOT / "out"
-    tc = build.find_gcc452()
+    tc = build.find_gcc441()
     if not tc:
-        sys.exit("link_test: GCC 4.5.2 not found (set GCC452_BIN or unpack to /tmp/cs452)")
+        sys.exit("link_test: GCC 4.4.1 not found (set GCC441_BIN or unpack to /tmp/cs441)")
     objs = build.compile_c(tc, out_dir / "obj")
     nm = tc / "arm-none-eabi-nm"
     defined = set()

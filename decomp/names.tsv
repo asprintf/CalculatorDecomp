@@ -511,8 +511,8 @@ addr	name	evidence
 0x00013590	irq_table_get_default	gets g_irq_table.defaults[idx]
 0x000135A8	irq_table_set_handler	sets g_irq_table.handlers[idx]
 0x000135C0	irq_table_get_handler	gets handler or fallback default
-0x000135EC	__aeabi_uidiv	byte-matched Sourcery 2011.03 _udivsi3.o
-0x000136E0	__aeabi_uidivmod	byte-matched Sourcery 2011.03 _udivsi3.o
+0x000135EC	__aeabi_uidiv	byte-matched Sourcery 2009q3-68 _udivsi3.o
+0x000136E0	__aeabi_uidivmod	byte-matched Sourcery 2009q3-68 _udivsi3.o
 0x00013704	isdigit	sub #48; cmp #9; movhi #0; movls #1
 0x00013718	isxdigit	calls isdigit + 'A'..'F' + 'a'..'f'
 0x00013754	toupper	sub #97; cmp #25; subls #32
@@ -522,9 +522,9 @@ addr	name	evidence
 0x000153EC	srand	sets g_rand_seed
 0x000153FC	memcmp	src/libc_ext.c
 0x00015494	memcpy_thunk	b 0x156fc
-0x00015498	memset	GCC 4.5.2 -O2 -funroll-loops --param max-unroll-times=2
-0x000155FC	strlen	10/10 exact match GCC 4.5.2
-0x00015624	strncpy	8 strb unroll-by-2 copy + zero-fill GCC 4.5.2
+0x00015498	memset	GCC 4.4.1 -O2 -funroll-loops --param max-unroll-times=2
+0x000155FC	strlen	10/10 exact match GCC 4.4.1
+0x00015624	strncpy	8 strb unroll-by-2 copy + zero-fill GCC 4.4.1
 0x000156FC	memcpy	word/block copy called via 0x15494
 0x000157D0	isspace	c == ' ' || (unsigned)(c - '\t') <= 4
 0x000157E8	reverse_bytes	src/libc_ext.c
@@ -602,20 +602,20 @@ addr	name	evidence
 0x0001C798	sub_0001C798	src/misc_leaf4.c: neutral reconstruction target
 0x0001C834	zero_704_bytes	src/misc_leaf3.c
 0x0001D700	zero_3x20_1d700	src/misc_leaf4.c
-0x0001F0A0	__aeabi_idiv	byte-matched Sourcery 2011.03 _divsi3.o
-0x0001F1C8	__aeabi_idivmod	Sourcery 2011.03 _divsi3.o
-0x0001F1F0	__aeabi_dadd	byte-matched Sourcery 2011.03 _arm_addsubdf3.o
-0x0001F604	__aeabi_dmul	byte-matched Sourcery 2011.03 _arm_muldivdf3.o
-0x0001F894	__aeabi_ddiv	byte-matched Sourcery 2011.03 _arm_muldivdf3.o
-0x0001FAB0	__aeabi_cdcmpeq	byte-matched Sourcery 2011.03 _arm_cmpdf2.o
-0x0001FB38	__aeabi_cdrcmple	byte-matched Sourcery 2011.03 _arm_cmpdf2.o
-0x0001FB54	__aeabi_cdcmple	byte-matched Sourcery 2011.03 _arm_cmpdf2.o
-0x0001FB6C	__aeabi_dcmpeq	byte-matched Sourcery 2011.03 _arm_cmpdf2.o
-0x0001FB84	__aeabi_dcmplt	byte-matched Sourcery 2011.03 _arm_cmpdf2.o
-0x0001FB9C	__aeabi_dcmple	byte-matched Sourcery 2011.03 _arm_cmpdf2.o
-0x0001FBB4	__aeabi_dcmpge	byte-matched Sourcery 2011.03 _arm_cmpdf2.o
-0x0001FBCC	__aeabi_dcmpgt	byte-matched Sourcery 2011.03 _arm_cmpdf2.o
-0x0001FBE4	__aeabi_d2iz	byte-matched Sourcery 2011.03 _arm_fixdfsi.o
+0x0001F0A0	__aeabi_idiv	byte-matched Sourcery 2009q3-68 _divsi3.o
+0x0001F1C8	__aeabi_idivmod	Sourcery 2009q3-68 _divsi3.o
+0x0001F1F0	__aeabi_dadd	byte-matched Sourcery 2009q3-68 _arm_addsubdf3.o
+0x0001F604	__aeabi_dmul	byte-matched Sourcery 2009q3-68 _arm_muldivdf3.o
+0x0001F894	__aeabi_ddiv	byte-matched Sourcery 2009q3-68 _arm_muldivdf3.o
+0x0001FAB0	__aeabi_cdcmpeq	byte-matched Sourcery 2009q3-68 _arm_cmpdf2.o
+0x0001FB38	__aeabi_cdrcmple	byte-matched Sourcery 2009q3-68 _arm_cmpdf2.o
+0x0001FB54	__aeabi_cdcmple	byte-matched Sourcery 2009q3-68 _arm_cmpdf2.o
+0x0001FB6C	__aeabi_dcmpeq	byte-matched Sourcery 2009q3-68 _arm_cmpdf2.o
+0x0001FB84	__aeabi_dcmplt	byte-matched Sourcery 2009q3-68 _arm_cmpdf2.o
+0x0001FB9C	__aeabi_dcmple	byte-matched Sourcery 2009q3-68 _arm_cmpdf2.o
+0x0001FBB4	__aeabi_dcmpge	byte-matched Sourcery 2009q3-68 _arm_cmpdf2.o
+0x0001FBCC	__aeabi_dcmpgt	byte-matched Sourcery 2009q3-68 _arm_cmpdf2.o
+0x0001FBE4	__aeabi_d2iz	byte-matched Sourcery 2009q3-68 _arm_fixdfsi.o
 0x0001FC40	sram_veneer_1fc40	src/trampolines.S: indirect jump to 0xA4028BDC
 0x0001FC48	sram_veneer_1fc48	src/trampolines.S: indirect jump to 0xA4028FCC
 0x0001FC50	sram_veneer_1fc50	src/trampolines.S: indirect jump to 0xA4028DEC

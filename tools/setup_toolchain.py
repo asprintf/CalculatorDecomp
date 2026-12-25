@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download and trim Sourcery G++ Lite 2011.03-42 (GCC 4.5.2) into toolchain/.
+"""Download and trim Sourcery G++ Lite 2009q3-68 (GCC 4.4.1) into toolchain/.
 
 usage: tools/setup_toolchain.py [--force]
 """
@@ -11,30 +11,26 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLCHAIN_DIR = ROOT / "toolchain"
-INSTALL_DIR = TOOLCHAIN_DIR / "arm-2011.03"
-REPO_URL = "https://github.com/DiUS/arm-cs2011.03-42-toolchain"
+INSTALL_DIR = TOOLCHAIN_DIR / "arm-2009q3"
+REPO_URL = "https://github.com/sakindia123/Android_Toolchains.git"
 
 TRIM_DIRS = [
     "share",
-    "arm-none-linux-gnueabi",
-    "lib/gcc/arm-none-linux-gnueabi",
-    "libexec/gcc/arm-none-linux-gnueabi",
     "arm-none-eabi/share",
     "arm-none-eabi/include/c++",
-    "lib/gcc/arm-none-eabi/4.5.2/armv6-m",
-    "lib/gcc/arm-none-eabi/4.5.2/thumb",
-    "lib/gcc/arm-none-eabi/4.5.2/thumb2",
+    "lib/gcc/arm-none-eabi/4.4.1/armv6-m",
+    "lib/gcc/arm-none-eabi/4.4.1/thumb",
+    "lib/gcc/arm-none-eabi/4.4.1/thumb2",
     "arm-none-eabi/lib/armv6-m",
     "arm-none-eabi/lib/thumb",
     "arm-none-eabi/lib/thumb2",
 ]
 
 TRIM_GLOBS = [
-    "bin/arm-none-linux-gnueabi-*",
     "bin/*gdb*",
     "bin/*g++*",
     "bin/*c++*",
-    "libexec/gcc/arm-none-eabi/4.5.2/cc1plus",
+    "libexec/gcc/arm-none-eabi/4.4.1/cc1plus",
 ]
 
 
@@ -47,7 +43,7 @@ def gcc_version_ok(install_dir: Path) -> str | None:
     except Exception:
         return None
     first = out.splitlines()[0] if out else ""
-    return first if "4.5.2" in first else None
+    return first if "4.4.1" in first else None
 
 
 def dir_size_mb(path: Path) -> float:
@@ -69,7 +65,7 @@ def trim_install(install_dir: Path) -> None:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Set up local GCC 4.5.2 toolchain.")
+    parser = argparse.ArgumentParser(description="Set up local GCC 4.4.1 (Sourcery 2009q3-68) toolchain.")
     parser.add_argument("--force", action="store_true", help="Re-download even if already installed")
     args = parser.parse_args(argv)
 
@@ -84,9 +80,10 @@ def main(argv=None) -> int:
         shutil.rmtree(staging)
 
     try:
-        print(f"toolchain: cloning {REPO_URL} (depth 1)...")
-        subprocess.run(["git", "clone", "--depth", "1", REPO_URL, str(staging)], check=True)
-        src_tc = staging / "arm-2011.03"
+        print(f"toolchain: cloning arm-2009q3 from {REPO_URL} (depth 1, sparse)...")
+        subprocess.run(["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse", REPO_URL, str(staging)], check=True)
+        subprocess.run(["git", "-C", str(staging), "sparse-checkout", "set", "arm-2009q3"], check=True)
+        src_tc = staging / "arm-2009q3"
         if not src_tc.is_dir():
             sys.exit(f"toolchain: expected {src_tc} inside cloned repo")
         if INSTALL_DIR.exists():

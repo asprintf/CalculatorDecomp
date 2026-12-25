@@ -285,7 +285,7 @@ void nop_f854(void) {}
 void record_elapsed_f858(void)
 {
     unsigned int t = nu_elapsed_ticks();
-    unsigned int *base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+    unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     *(volatile unsigned int *)((unsigned char *)base + 0x64) = t;
 }
 

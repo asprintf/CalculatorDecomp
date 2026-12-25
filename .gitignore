@@ -18,7 +18,7 @@ scratchpad/
 MEMORY.md
 *.local.md
 
-# Downloaded GCC 4.5.2 toolchain (see tools/setup_toolchain.py)
+# Downloaded GCC 4.4.1 toolchain (see tools/setup_toolchain.py)
 toolchain/
 
 # Build outputs and scratch

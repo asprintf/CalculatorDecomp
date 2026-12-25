@@ -7,7 +7,7 @@ A function is classified from the project's own files (never hand-edited):
   reconstructed address in a src/*.c comment or function name present in decomp/names.tsv
   named         listed in decomp/names.tsv
   unidentified  only in decomp/funcs.txt
-Separately, "byte-matched" counts reconstructed functions whose GCC 4.5.2 build equals
+Separately, "byte-matched" counts reconstructed functions whose GCC 4.4.1 build equals
 the ROM: C/library functions recorded as matching in docs/progress/match.json plus
 assembly files.
 
@@ -265,7 +265,7 @@ def progress_svg(m):
             nm = named.get(a, ("sub_%08X" % a, ""))[0]
             out.append('<rect class="%s sep1" x="%.1f" y="%.1f" width="%.1f" height="%.1f"><title>%08X %s, %d bytes, %s%s</title></rect>'
                        % (CLASS[shown(m, a)], x, y, w, h, a, nm, sizes[a], LABEL[st[a]],
-                          ", byte-matched (GCC 4.5.2)" if a in m.get("matched", ()) else ""))
+                          ", byte-matched (GCC 4.4.1)" if a in m.get("matched", ()) else ""))
         if top: out.append('<text class="m" font-size="10" x="%.1f" y="%.1f">%s</text>' % (gx + 4, gy + 11, lab))
         out.append('</g>')
     ty = tm_y + tm_h + 26
@@ -274,7 +274,7 @@ def progress_svg(m):
             '<rect class="bg" width="%d" height="%d" rx="8"/>' % (W, ty + 22 + 12 * 17),
             '<text x="%d" y="26" font-size="15" font-weight="600">CX II BootROM: %d/%d functions byte-matched (%.1f%%), %.1f%% of code bytes</text>'
             % (pad, c["matched"], c["total"], match_percent(c), match_byte_percent(c)),
-            '<text class="m" font-size="11" x="%d" y="46">%d/%d reconstructed, %d tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>'
+            '<text class="m" font-size="11" x="%d" y="46">%d/%d reconstructed, %d tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>'
             % (pad, c["tested"] + c["reconstructed"], c["total"], c["tested"])]
     lx = pad
     for name in SHOWN:
@@ -317,8 +317,8 @@ def checklist_md(m):
            "- [x] written, untested = C written, not yet tested (tested functions are not counted here again)",
            "- [ ] named = identified and named, C not written yet",
            "- unidentified = still an IDA `sub_` function (listed at the bottom)",
-           "- (GCC match) = the GCC 4.5.2 build of the function is byte-identical to the ROM", "",
-           "**Progress: %d / %d functions reconstructed (%d tested), %d named only, %d unidentified; %d byte-match the ROM (GCC 4.5.2).**"
+           "- (GCC match) = the GCC 4.4.1 build of the function is byte-identical to the ROM", "",
+           "**Progress: %d / %d functions reconstructed (%d tested), %d named only, %d unidentified; %d byte-match the ROM (GCC 4.4.1).**"
            % (c["tested"] + c["reconstructed"], c["total"], c["tested"], c["named"], c["unidentified"], c.get("matched", 0)), ""]
     def line(a, box):
         nm, ev = named.get(a, ("sub_%08X" % a, ""))
@@ -361,7 +361,7 @@ def main(argv=None):
                                                      pct_color(match_percent(c))))
     if a.checklist: a.checklist.write_text(checklist_md(m))
     om_txt = ", %d omitted" % c["omitted"] if c.get("omitted") else ""
-    print("%d/%d reconstructed (%.1f%%), %d tested, %d named, %d unidentified%s, %d byte-matched (GCC 4.5.2)"
+    print("%d/%d reconstructed (%.1f%%), %d tested, %d named, %d unidentified%s, %d byte-matched (GCC 4.4.1)"
           % (c["tested"] + c["reconstructed"], c["total"], percent(c), c["tested"], c["named"], c["unidentified"], om_txt, c["matched"]))
 
 if __name__ == "__main__":

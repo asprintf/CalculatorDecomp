@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 */
+/* CFLAGS: -Os */
 /* Device manager: lookup/open, ioctl dispatch, close, and small helpers. */
 
 #include "drv.h"
@@ -87,7 +87,7 @@ int drv_cmd_6e_6f(struct DrvObj *drv, int flag)
 {
     struct DrvReq req;
 
-    req.cmd = (flag == 0) ? 0x6Eu : 0x6Fu;
+    req.cmd = flag ? 0x6Fu : 0x6Eu;
     return drv_ioctl(drv, &req);
 }
 
@@ -96,7 +96,7 @@ int drv_cmd_2_3(struct DrvObj *drv, int flag)
 {
     struct DrvReq req;
 
-    req.cmd = (flag == 0) ? 2u : 3u;
+    req.cmd = flag ? 3u : 2u;
     return drv_ioctl(drv, &req);
 }
 

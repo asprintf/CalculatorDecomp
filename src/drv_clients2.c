@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-gcse -fno-strict-aliasing */
+/* CFLAGS: -Os -fno-strict-aliasing */
 /* Additional driver client ioctl wrappers (drv8, drv14, drv15, drv18, drv20, drv22, drv23, 0x11CB0). */
 
 #include "drv.h"
@@ -317,7 +317,7 @@ void drv_11cb0_cmd_82(unsigned int arg)
 void drv_11cb0_cmd_6e_6f(int flag)
 {
     struct DrvReq req;
-    req.cmd = (flag == 0) ? 0x6Eu : 0x6Fu;
+    req.cmd = flag ? 0x6Fu : 0x6Eu;
     sub_00011CB0(&req, 0);
 }
 
@@ -408,8 +408,8 @@ int sub_00002708(unsigned int arg)
         return -113;
     req.cmd = 0x3F5u;
     req.arg0 = arg;
-    req.arg1 = 0;
     req.flags = 0;
+    req.arg1 = 0;
     if (drv_ioctl_18(&req) != 0)
         return -113;
     return (int)req.arg0;
@@ -595,8 +595,8 @@ int sub_00012344(unsigned int a1, unsigned int a2, unsigned int a3, unsigned sho
     p.f08 = a3;
     p.f04 = a2;
     req.arg1 = (unsigned int)&p;
-    p.f14 = 0;
     p.f10 = 0;
+    p.f14 = 0;
     p.f16 = a4;
     drv_ioctl(drv_get_handle_8(), &req);
     return req.status;
@@ -622,8 +622,8 @@ int sub_00012390(unsigned int a1, unsigned int a2, unsigned int a3, unsigned sho
     p.f08 = a3;
     p.f04 = a2;
     req.arg1 = (unsigned int)&p;
-    p.f14 = 0;
     p.f10 = 0;
+    p.f14 = 0;
     p.f16 = a4;
     drv_ioctl(drv_get_handle_8(), &req);
     return req.status;
@@ -949,8 +949,8 @@ int sub_00008138(unsigned int idx)
     if (!h)
         return -6;
     req.cmd = 0x3EDu;
-    req.in1 = 0;
     req.flags = 0;
+    req.in1 = 0;
     drv_ioctl(h, &req);
     return req.status == 0 ? 1 : 0;
 }
@@ -1338,8 +1338,8 @@ int sub_00012004(const unsigned char *buf, unsigned int len, unsigned int addr)
             int n = sub_0001273C(addr, buf, len);
             if (n > 0) {
                 addr += (unsigned int)n;
-                buf += n;
                 len -= (unsigned int)n;
+                buf += n;
                 drv_get_total_size();
             }
         }

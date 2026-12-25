@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* Aladdin PMU (0x90140000) additional helper functions. */
 
 #include "nucleus/nucleus.h"
@@ -211,10 +211,10 @@ unsigned int sub_00006124(unsigned int cfg)
 
     if (v > 0x02FAF07Fu) {
         if (v > 0x05F5E0FFu) {
-            if (v > 0x0BEBC1FFu)
-                code = 3;
-            else
+            if (v <= 0x0BEBC1FFu)
                 code = 2;
+            else
+                code = 3;
         } else {
             code = 1;
         }

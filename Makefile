@@ -1,18 +1,18 @@
 # TI-Nspire CX II BootROM reconstruction -- shortcuts for tools/.
 #
-#   make              compile src/*.c with GCC 4.5.2 (Sourcery 2011.03-42) to $(OUT)/
+#   make              compile src/*.c with GCC 4.4.1 (Sourcery 2009q3-68) to $(OUT)/
 #   make test         link test ELF and run Unicorn differential tests against the ROM
 #   make match        per-function byte match of src/*.c against the ROM
 #   make match-s      byte-for-byte check of src/*.S against the ROM
 #   make match-lib    byte check of the ROM's libgcc objects against libgcc.a
 #   make progress     regenerate badges, charts, checklist and history
-#   make toolchain    download & trim GCC 4.5.2 into toolchain/ (gitignored)
+#   make toolchain    download & trim GCC 4.4.1 into toolchain/ (gitignored)
 #   make clean
 #
 # Variables:
 #   ROM         path to your own btrom.img.tns dump (default rom/btrom.img.tns; first 256 KB used)
 #   PYTHON      python interpreter with unicorn (default .venv/bin/python)
-#   GCC452_BIN  directory containing arm-none-eabi-gcc 4.5.2 (default toolchain/arm-2011.03/bin)
+#   GCC441_BIN  directory containing arm-none-eabi-gcc 4.4.1 (default toolchain/arm-2009q3/bin)
 
 ROM    ?= rom/btrom.img.tns
 PYTHON ?= .venv/bin/python

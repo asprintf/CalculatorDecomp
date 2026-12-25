@@ -340,7 +340,7 @@ void set_flag_8360(unsigned int val)
     if (val > 1u)
         return;
     g_flag_a402a72c = (unsigned char)val;
-    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     *(unsigned int *)((unsigned char *)base + 0x68) = val;
 }
 
@@ -562,8 +562,8 @@ void *sub_00019304(int a1)
         ncs_set_5th_arg(13, 116, 33, (int)"src/ncs_asn1_lib.c", 0x1a2);
     } else {
         p[1] = (unsigned int)a1;
-        p[3] = 0;
         p[0] = 0;
+        p[3] = 0;
         p[2] = 0;
     }
     return p;
@@ -774,7 +774,7 @@ void sub_00003B24(int mode)
             *reg = val;
         }
     }
-    *(volatile unsigned int *)0x90120004u = (mode == 0) ? 0x01000000u : 1u;
+    *(volatile unsigned int *)0x90120004u = mode ? 1u : 0x01000000u;
     sub_0000960C((volatile unsigned int *)sdram_get_reg4_bit8, 0u, 0x147u);
 }
 
@@ -1379,7 +1379,7 @@ void sub_0000F048(unsigned char *s, unsigned char byte)
 /* 0x0000F2C4: record boot mode, check battery/off condition, disable IRQs, call drv15. */
 unsigned int sub_0000F2C4(unsigned short mode, int check_batt)
 {
-    unsigned int base = !is_model_101() ? 0xA403F600u : 0xA4012EB0u;
+    unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
 
     *(volatile unsigned short *)(base + 52u) = mode;
     thunk_13138_a();
@@ -2188,7 +2188,7 @@ void sub_00011888(unsigned int ch, unsigned int val)
 /* 0x00012E24: CX II remap saved section VA to cacheable/bufferable L1 entry. */
 void sub_00012E24(void)
 {
-    unsigned int base = !is_model_101() ? 0xA403F600u : 0xA4012EB0u;
+    unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
     unsigned int va = *(const unsigned int *)(base + 56u);
 
     if (!is_model_cx2())

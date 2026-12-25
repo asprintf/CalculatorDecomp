@@ -1,3 +1,4 @@
+/* CFLAGS: -O2 -fno-schedule-insns */
 /* Clean-room reconstruction of Nucleus PLUS circular doubly-linked list helpers
  * (csc.c equivalent, 0x0000A570..0x0000A64C). */
 

@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fno-schedule-insns */
 /* Additional small leaf functions across drivers, MMU, and libc. */
 
 extern unsigned int g_var_a70c;

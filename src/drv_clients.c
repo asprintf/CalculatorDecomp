@@ -649,8 +649,8 @@ int sub_0001317C(unsigned char flag)
     g_wdog_state_ec48[1] = irq_table_get_handler(8u, 1u);
     ((unsigned char *)g_wdog_state_ec48)[8] = flag;
     if (g_wdog_state_ec48[3] != 0u) {
-        ((unsigned char *)g_wdog_state_ec48)[8] = 0u;
         g_var_8390 = 0u;
+        ((unsigned char *)g_wdog_state_ec48)[8] = 0u;
     }
     if (!g_wdog_state_ec48[0])
         return -11;

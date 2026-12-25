@@ -241,12 +241,12 @@ rtos_check_stack:
     cmp     sp, r1
     ble     2f
 1:  mov     r0, #3
-    bl      0x00009814
+    bl      sub_00009814
 2:  sub     r3, sp, r2
     cmp     r3, #0x48
     bge     4f
     mov     r0, #3
-    bl      0x00009814
+    bl      sub_00009814
 4:  ldr     r2, [r0, #0x34]
     cmp     r3, r2
     strcc   r3, [r0, #0x34]

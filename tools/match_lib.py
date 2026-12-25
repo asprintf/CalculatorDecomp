@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Byte-match the ROM's libgcc objects against Sourcery G++ Lite 2011.03-42 libgcc.a.
+"""Byte-match the ROM's libgcc objects against Sourcery G++ Lite 2009q3-68 libgcc.a.
 
 usage: tools/match_lib.py [path/to/btrom.img.tns] [LIBGCC_A]
 
@@ -89,10 +89,10 @@ def main(argv=None):
     if len(argv) > 1:
         libgcc = Path(argv[1])
     else:
-        tc = build.find_gcc452()
+        tc = build.find_gcc441()
         libgcc = build.find_libgcc(tc) if tc else None
     if not libgcc or not libgcc.is_file():
-        print("match_lib: GCC 4.5.2 libgcc.a not found (set GCC452_BIN or pass path): skipped")
+        print("match_lib: GCC 4.4.1 libgcc.a not found (set GCC441_BIN or pass path): skipped")
         return 0
     if not rom_path.is_file():
         print(f"match_lib: ROM not found at {rom_path}", file=sys.stderr)

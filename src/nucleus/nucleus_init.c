@@ -1,3 +1,4 @@
+/* CFLAGS: -O2 -fno-schedule-insns */
 /* Nucleus PLUS v1.15 data initializers, stubs, and small helpers (0x00016D2C..0x0001C74C). */
 
 #include "nucleus.h"

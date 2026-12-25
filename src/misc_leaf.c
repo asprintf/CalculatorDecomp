@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fno-schedule-insns */
 /* Miscellaneous small leaf helpers. */
 
 struct KeypadState {
@@ -64,7 +64,7 @@ unsigned int serial_reg9_bit0(struct SerialWrap *s)
 
 unsigned int timer2_read_inv16(void)
 {
-    return (~g_timer2[9]) & 0xFFFFU;
+    return (unsigned short)(~g_timer2[9]);
 }
 
 unsigned int keypad_is_key_pressed(unsigned int row, unsigned int col)

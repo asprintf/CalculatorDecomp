@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-ivopts -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os -fno-strict-aliasing -fno-tree-dominator-opts */
 /* Clean-room libc and utility leaf helpers reconstructed from disassembly. */
 
 #include "libc.h"
@@ -96,15 +96,12 @@ extern unsigned int hex_char_to_nibble(unsigned char c);
 /* 0x00010BEC: parse len hex characters into a 16-bit unsigned integer. */
 unsigned short hex_str_to_u16(const char *s, unsigned int len)
 {
-    unsigned int acc = 0;
-    unsigned int i = 0;
+    unsigned short acc = 0;
+    unsigned int i;
 
-    while (i < len) {
-        acc = ((acc << 4) & 0xFFFFu) + hex_char_to_nibble((unsigned char)s[i]);
-        i++;
-        acc &= 0xFFFFu;
-    }
-    return (unsigned short)acc;
+    for (i = 0; i < len; i++)
+        acc = (unsigned short)((acc << 4) + hex_char_to_nibble((unsigned char)s[i]));
+    return acc;
 }
 
 /* 0x000112B8: zero n 32-bit words. */

@@ -37,8 +37,8 @@ void fastboot_cache_clear(void)
 {
     unsigned int off;
 
-    g_fastboot_cache_loaded.f108 = 0;
     g_fastboot_cache_loaded.f104 = 0;
+    g_fastboot_cache_loaded.f108 = 0;
     for (off = 0; off < 256u; off += 4u)
         *(volatile unsigned int *)((volatile unsigned char *)g_fastboot_ram + off) = 0;
 }

@@ -163,7 +163,7 @@ irq_dispatch_nested:
     mrs     r2, cpsr
     bic     r2, r2, #0x40
     msr     cpsr_fsxc, r2
-    bl      0x0000A970
+    bl      sub_0000A970
     push1   0  /* r0 */
     mov     r0, #0xDC000000
     str     r0, [r0, #0x30]
@@ -173,7 +173,7 @@ irq_dispatch_nested:
 /* 0x0000B968 */
 irq_dispatch_tail:
     stmdb   sp!, {ip, lr}
-    bl      0x0000A970
+    bl      sub_0000A970
     ldmia   sp!, {ip, lr}
     ldr     r0, .L_sched_ptr_1
     ldr     r0, [r0]
@@ -612,7 +612,7 @@ undef_entry:
     str     r0, [r1]
     msr     cpsr_fc, r2
     mov     r0, #9
-    b       0x00009814
+    b       sub_00009814
 
 /* 0x0000BF4C: SWI handler. */
 swi_entry:
@@ -630,7 +630,7 @@ swi_entry:
     str     r0, [r1]
     msr     cpsr_fc, r2
     mov     r0, #10
-    b       0x00009814
+    b       sub_00009814
 
 /* 0x0000BF88: Prefetch Abort handler. */
 pabt_entry:
@@ -648,7 +648,7 @@ pabt_entry:
     str     r0, [r1]
     msr     cpsr_fc, r2
     mov     r0, #11
-    b       0x00009814
+    b       sub_00009814
 
 /* 0x0000BFC4: Data Abort handler (handles probe hook at 0x17FFFxxx). */
 dabt_entry:
@@ -701,7 +701,7 @@ dabt_entry:
 2:  ldmia   sp!, {r0-r3}
     stmdb   sp!, {r0-r12, lr}
     mov     r0, #13
-    b       0x00009814
+    b       sub_00009814
     ldmia   sp!, {r0-r3}
     sub     lr, lr, #4
     push1   14  /* lr */
@@ -723,7 +723,7 @@ reserved_entry:
     str     r0, [r1]
     msr     cpsr_fc, r2
     mov     r0, #12
-    b       0x00009814
+    b       sub_00009814
 
 .L_exc_pc:           .word 0xA402CAB4
 .L_exc_caller:       .word 0xA402CAB8

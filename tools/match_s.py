@@ -6,7 +6,7 @@ usage: tools/match_s.py path/to/btrom.img.tns [-v] [FILE ...]
 Each src/*.S file declares its ROM span in a top comment:
   /* BASE: 0x00000000 SIZE: 0x100 */
 
-The script assembles each file with arm-none-eabi-as (GCC 4.5.2 toolchain),
+The script assembles each file with arm-none-eabi-as (GCC 4.4.1 toolchain),
 links it at BASE with all symbols from decomp/names.tsv, decomp/data_syms.tsv,
 and all other src/*.S symbol tables, and checks that every single byte matches
 the first 256 KB of the ROM image.
@@ -107,9 +107,9 @@ def main(argv=None):
     ap.add_argument("files", nargs="*")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args(argv)
-    tc = build.find_gcc452()
+    tc = build.find_gcc441()
     if not tc:
-        sys.exit("match_s: GCC 4.5.2 not found (set GCC452_BIN or unpack to /tmp/cs452)")
+        sys.exit("match_s: GCC 4.4.1 not found (set GCC441_BIN or unpack to /tmp/cs441)")
     rom = Path(a.rom).read_bytes()[:ROM_SIZE]
 
     all_s = sorted((ROOT / "src").rglob("*.S"))

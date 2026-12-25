@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Per-function byte match of src/*.c against btrom.img.tns using GCC 4.5.2.
+"""Per-function byte match of src/*.c against btrom.img.tns using GCC 4.4.1.
 
 usage: tools/match_c.py path/to/btrom.img.tns [--write] [-v] [NAME ...]
 
@@ -191,9 +191,9 @@ def main(argv=None):
     ap.add_argument("--write", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args(argv)
-    tc = build.find_gcc452()
+    tc = build.find_gcc441()
     if not tc:
-        print("match_c: GCC 4.5.2 not found (set GCC452_BIN or unpack to /tmp/cs452): skipped")
+        print("match_c: GCC 4.4.1 not found (set GCC441_BIN or unpack to /tmp/cs441): skipped")
         return 0
     rom = Rom(Path(a.rom).read_bytes())
     c_files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.c"))
@@ -224,7 +224,7 @@ def main(argv=None):
                 print("   " + l)
     matched = count.get("match", 0)
     extra = ", ".join(f"{v} {k}" for k, v in sorted(count.items()) if k != "match")
-    print(f"match_c: {matched} of {len(results)} C functions byte-match with GCC 4.5.2" + (f"; {extra}" if extra else ""))
+    print(f"match_c: {matched} of {len(results)} C functions byte-match with GCC 4.4.1" + (f"; {extra}" if extra else ""))
     if a.write and not a.names:
         funcs_json = {f"{addr:08X}": {"name": r[0], "status": r[2], "score": round(r[3], 3)}
                       for addr, r in sorted(results.items())}
@@ -233,7 +233,7 @@ def main(argv=None):
         for addr, name in sorted(libgcc_funcs.items()):
             funcs_json[f"{addr:08X}"] = {"name": name, "status": "library", "score": 1.0}
         out = {
-            "compiler": "Sourcery G++ Lite 2011.03-42 (arm-none-eabi-gcc 4.5.2)",
+            "compiler": "Sourcery G++ Lite 2009q3-68 (arm-none-eabi-gcc 4.4.1)",
             "flags": " ".join(build.DEFAULT_OPT + build.BASE_CFLAGS),
             "generated_by": "tools/match_c.py",
             "functions": funcs_json,
