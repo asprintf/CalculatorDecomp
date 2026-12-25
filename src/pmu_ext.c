@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Aladdin PMU (0x90140000) additional helper functions. */
 
 #include "nucleus/nucleus.h"

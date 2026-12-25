@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Hardware helpers: UART, Fastboot RAM cache, Keypad, SDRAM bus test, PL190 VIC save/restore. */
 
 #include "libc.h"
@@ -604,7 +604,7 @@ extern int sub_0000A214(void *pool, const char *name, void *addr, unsigned int s
 extern void set_var_a70c(unsigned int val);
 extern unsigned char g_nu_fc68[];
 extern unsigned char g_nu_cc18[];
-extern int drv_call_e8bc(unsigned int part, void *out);
+extern int drv_call_e8bc(unsigned int part, void *out, unsigned int cb);
 extern int sub_0000E6A4(void *hdr);
 extern int sub_0000F99C(char *out, unsigned int max);
 extern unsigned char pack_nibbles_fad8(void);
@@ -849,12 +849,12 @@ int sub_0000DD50(void *sysmem_base)
 }
 
 /* 0x0000E708: load partition header/image via e8bc, verify via e6a4, and jump. */
-void sub_0000E708(unsigned int part, const char *name)
+void sub_0000E708(unsigned int part, const char *name, unsigned int cb)
 {
     unsigned int guard = g_var_ec00;
     unsigned int hdr[33];
 
-    if (drv_call_e8bc(part, hdr) != 0) {
+    if (drv_call_e8bc(part, hdr, cb) != 0) {
         unsigned short *led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
         led[7] = 2u;
         sub_0000E6A4(hdr);
@@ -1295,7 +1295,7 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
 
 /* 0x00008644: format and send print request (cmd 1002) to channel handle. */
 extern int drv_ioctl(void *drv, void *req);
-extern void sub_00013B48(char *dst, const char *fmt, unsigned int ap);
+extern void thunk_13b50_0(char *dst, const char *fmt, unsigned int ap);
 
 int sub_00008644(unsigned int ch, const char *fmt, unsigned int ap)
 {
@@ -1310,7 +1310,7 @@ int sub_00008644(unsigned int ch, const char *fmt, unsigned int ap)
     if (sub_0000A360(*(unsigned int *)((unsigned char *)dev + 20), &buf, 1024u, 0u) != 0)
         buf = 0;
     if (buf != 0) {
-        sub_00013B48(buf, fmt, ap);
+        thunk_13b50_0(buf, fmt, ap);
         req[9] = (unsigned int)buf;
     } else {
         req[9] = (unsigned int)fmt;

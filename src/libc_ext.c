@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-ivopts */
+/* CFLAGS: -Os -fno-ivopts -fschedule-insns -fno-strict-aliasing */
 /* Clean-room libc and utility leaf helpers reconstructed from disassembly. */
 
 #include "libc.h"

@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Clean-room batch 7: 0x81F4/0x8250/0xF40C chain, Nucleus task/obj wrappers,
  * hex/MMU/log/watchdog/FTDMAC020 DMA IRQ/cleanup helpers. */
 

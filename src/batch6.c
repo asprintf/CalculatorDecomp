@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Clean-room batch: PMU clock/drv24, drv18/drv25/drv8/drv20, UART IRQ, delay_ms, ASN.1, NCS. */
 
 #include "drv.h"

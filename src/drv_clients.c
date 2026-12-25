@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fschedule-insns -fno-gcse -fno-strict-aliasing */
 /* Lazy driver handle getters and fixed-code ioctl request wrappers. */
 
 #include "drv.h"
@@ -67,9 +67,12 @@ int drv_ioctl_23(struct DrvReq *req)
 unsigned int drv23_get_u32_3fd(void)
 {
     struct DrvReq req;
+    unsigned int out = 0u;
     req.cmd = 0x3FDu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? req.arg0 : 0u;
+    if (drv_ioctl_23(&req) == 0)
+        out = req.arg0;
+    return out;
 }
 
 /* 0x00002ED4 */
@@ -78,7 +81,9 @@ unsigned int drv23_get_u32_3fc(void)
     struct DrvReq req;
     req.cmd = 0x3FCu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? req.arg0 : 0u;
+    if (drv_ioctl_23(&req) != 0)
+        return 0u;
+    return req.arg0;
 }
 
 /* 0x00002F30 */
@@ -87,7 +92,9 @@ unsigned char drv23_get_u8_3fa(void)
     struct DrvReq req;
     req.cmd = 0x3FAu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned char)req.arg0 : 0u;
+    if (drv_ioctl_23(&req) != 0)
+        return 0u;
+    return (unsigned char)req.arg0;
 }
 
 /* 0x00002F64 */
@@ -96,7 +103,9 @@ unsigned short drv23_get_u16_3f4(void)
     struct DrvReq req;
     req.cmd = 0x3F4u;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned short)req.arg0 : 0u;
+    if (drv_ioctl_23(&req) != 0)
+        return 0u;
+    return (unsigned short)req.arg0;
 }
 
 /* 0x00003048 */
@@ -105,7 +114,9 @@ unsigned int drv23_get_u32_3ec(void)
     struct DrvReq req;
     req.cmd = 0x3ECu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? req.arg0 : 0u;
+    if (drv_ioctl_23(&req) != 0)
+        return 0u;
+    return req.arg0;
 }
 
 /* 0x00003078 */
@@ -114,7 +125,9 @@ unsigned short drv23_get_u16_3eb(void)
     struct DrvReq req;
     req.cmd = 0x3EBu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned short)req.arg0 : 0u;
+    if (drv_ioctl_23(&req) != 0)
+        return 0u;
+    return (unsigned short)req.arg0;
 }
 
 /* 0x000030AC */
@@ -123,7 +136,9 @@ unsigned short drv23_get_u16_3ea(void)
     struct DrvReq req;
     req.cmd = 0x3EAu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned short)req.arg0 : 0u;
+    if (drv_ioctl_23(&req) != 0)
+        return 0u;
+    return (unsigned short)req.arg0;
 }
 
 /* 0x00003CE8 */

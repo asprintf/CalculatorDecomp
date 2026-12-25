@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Small thunks, lookup stubs, and empty hooks across the BootROM. */
 
 #include "drv.h"

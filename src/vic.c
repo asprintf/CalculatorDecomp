@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* VIC interrupt controller helpers (0x00013308..0x00013424). */
 
 #define VIC_BASE       0xDC000000U

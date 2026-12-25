@@ -3647,10 +3647,12 @@ def main():
          [((0x2000, BUF_BASE, 0, 16, 0), {
              0xA402A624: struct.pack("<I", 11) + b"\x00" * 16 + struct.pack("<I", 64),
              **make_drv_env(drv_id=16, status=0, arg0=0), 0x0000D034: STUB_RET0,
+             0x0000476C: STUB_RET0, syms["sub_0000476C"]: STUB_RET0,
           }),
           ((0x2000, BUF_BASE, 4, 16, 1), {
              0xA402A624: struct.pack("<I", 11) + b"\x00" * 16 + struct.pack("<I", 64),
              **make_drv_env(drv_id=16, status=-1, arg0=0), 0x0000D034: STUB_RET0,
+             0x0000476C: STUB_RET0, syms["sub_0000476C"]: STUB_RET0,
           })],
          []),
         ("sub_00004C10", ROM_BASE + 0x00004C10,
@@ -3683,6 +3685,7 @@ def main():
              BUF_BASE + 0x100: b"\x00" * 32,
              0xA402A624: struct.pack("<I", 11) + b"\x00" * 4 + struct.pack("<4I", 8, 16, 64, 4),
              **make_drv_env(drv_id=16, status=0, arg0=0), 0x0000D034: STUB_RET0,
+             0x0000476C: STUB_RET0, syms["sub_0000476C"]: STUB_RET0,
              0xA402EC00: struct.pack("<I", 0x123),
           }),
           ((BUF_BASE, 0), {
@@ -3690,6 +3693,7 @@ def main():
              BUF_BASE + 0x200: b"\x00" * 32,
              0xA402A624: struct.pack("<I", 11) + b"\x00" * 4 + struct.pack("<4I", 8, 16, 64, 4),
              **make_drv_env(drv_id=16, status=-1, arg0=0), 0x0000D034: STUB_RET0,
+             0x0000476C: STUB_RET0, syms["sub_0000476C"]: STUB_RET0,
              0xA402EC00: struct.pack("<I", 0x123),
           })],
          [(BUF_BASE, 24)]),
@@ -5532,7 +5536,7 @@ def main():
         ("sub_00004DB8", ROM_BASE + 0x00004DB8,
          [((0x1000, BUF_BASE, BUF_BASE + 0x100, 0x20464658, 1), {
              0x00003E58: STUB_RET_VAL(2048), syms["nand_geom_page_size"]: STUB_RET_VAL(2048),
-             0x0000476C: STUB_RET0, syms["sub_0000476C"]: STUB_RET0,
+             0x0000476C: STUB_RET0, syms["sub_0000476C"]: STUB_RET0, syms["sub_0000476C"]: STUB_RET0,
              0x000044D4: STUB_RET0, syms["sub_000044D4"]: STUB_RET0,
              0x00012D90: STUB_RET0, syms["sub_00012D90"]: STUB_RET0,
              0x00012D38: STUB_RET0, syms["sub_00012D38"]: STUB_RET0,

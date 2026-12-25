@@ -1,3 +1,4 @@
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Authentication table slot selection (0x00001000..0x000010FC, 0x00001130). */
 
 struct AuthTables {

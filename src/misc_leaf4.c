@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Additional small leaf helpers, thunks, and subsystem glue across the BootROM. */
 
 #include <stdarg.h>
@@ -2720,9 +2720,10 @@ int sub_000103F0(const unsigned char *buf, unsigned int bound, unsigned char *ou
         memcpy_thunk(out + 96, payload, n);
         *(unsigned int *)(out + 92) = n;
         return 1;
+    } else {
+        *(unsigned int *)(out + 92) = 0u;
+        return 0;
     }
-    *(unsigned int *)(out + 92) = 0u;
-    return 0;
 }
 
 /* 0x00010538: parse dotted version string "a.b.c" into (a<<24)|(b<<16)|c. */
@@ -4859,7 +4860,9 @@ struct ImgVerifyCtx {
     unsigned int w[32];
 };
 
-extern int sub_00011EF0(unsigned int dst, unsigned int len, unsigned int src, unsigned int flags);
+extern int sub_00011EF0(unsigned int dst, unsigned int len, unsigned int src,
+                        unsigned int pct_start, unsigned int pct_end,
+                        unsigned int progress_cb);
 extern int sub_00010D74(unsigned int buf, unsigned int len, unsigned int *hdr);
 extern int stub_zero_df6c(void);
 extern int sub_00010958(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, struct ImgVerifyCtx ctx);
@@ -4875,7 +4878,7 @@ int sub_0000E8BC(unsigned int src, unsigned int *hdr, unsigned int cb)
 
     ctx[0] = 0u;
     ctx[1] = 0u;
-    if (sub_00011EF0(0x10000000u, 0x4000u, src, 0u) == 0)
+    if (sub_00011EF0(0x10000000u, 0x4000u, src, 0u, 0u, 0u) == 0)
         return 0;
     if (sub_00010D74(0x10000000u, 0x4000u, hdr) == 0)
         return 0;
@@ -4903,7 +4906,7 @@ int sub_0000E8BC(unsigned int src, unsigned int *hdr, unsigned int cb)
     memset((void *)0x10000000u, 0, 0x4000u);
     ctx[0] = 20u;
     ctx[1] = cb;
-    if (sub_00011EF0(hdr[2], hdr[13] + hdr[3], src + hdr[1], 0u) == 0)
+    if (sub_00011EF0(hdr[2], hdr[13] + hdr[3], src + hdr[1], 0u, 20u, cb) == 0)
         return 0;
     tlv = sub_00010178((const unsigned char *)hdr[12], hdr[13], 832u);
     if (tlv == 0)

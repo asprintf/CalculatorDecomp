@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Additional driver client ioctl wrappers (drv8, drv14, drv15, drv18, drv20, drv22, drv23, 0x11CB0). */
 
 #include "drv.h"
@@ -636,13 +636,13 @@ int sub_00012C84(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int
                  unsigned int a5, unsigned char *a6, unsigned int a7)
 {
     struct DrvReq req;
-    unsigned int args[4];
+    unsigned int args[5];
 
-    (void)a5;
     args[0] = a1;
     args[1] = a2;
     args[2] = a3;
     args[3] = a4;
+    args[4] = a5;
     req.cmd = 0x3EBu;
     req.flags = a7;
     req.arg1 = (unsigned int)args;
@@ -656,13 +656,13 @@ int sub_00012CDC(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int
                  unsigned int a5, unsigned int a6, unsigned int a7, unsigned int a8)
 {
     struct DrvReq req;
-    unsigned int args[4];
+    unsigned int args[5];
 
-    (void)a5;
     args[0] = a1;
     args[1] = a2;
     args[2] = a3;
     args[3] = a4;
+    args[4] = a5;
     req.cmd = 0x3EAu;
     req.flags = a8;
     req.arg1 = (unsigned int)args;
@@ -677,13 +677,13 @@ int sub_00012D38(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int
                  unsigned int a5, unsigned int a6, unsigned int a7, unsigned int a8)
 {
     struct DrvReq req;
-    unsigned int args[4];
+    unsigned int args[5];
 
-    (void)a5;
     args[0] = a1;
     args[1] = a2;
     args[2] = a3;
     args[3] = a4;
+    args[4] = a5;
     req.cmd = 0x3ECu;
     req.flags = a8;
     req.arg1 = (unsigned int)args;
@@ -698,13 +698,13 @@ int sub_00012D90(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int
                  unsigned int a5, unsigned int a6)
 {
     struct DrvReq req;
-    unsigned int args[4];
+    unsigned int args[5];
 
-    (void)a5;
     args[0] = a1;
     args[1] = a2;
     args[2] = a3;
     args[3] = a4;
+    args[4] = a5;
     req.cmd = 0x3E9u;
     req.flags = a6;
     req.arg1 = (unsigned int)args;
@@ -1951,7 +1951,7 @@ extern void pmu_set_wakeup_mask_bit(void *ctx, unsigned char arg);
 extern void pmu_clear_wakeup(void);
 extern int pmu_set_rail_state(void *ctx, unsigned char rail, unsigned char state);
 extern int pmu_get_tbl_byte_56(void *ctx, unsigned char idx);
-extern void sub_00006FC8(void *dst, void *end);
+extern void sub_00006FC8(void *dst, unsigned int unused, unsigned int len);
 extern void sub_00012F20(void);
 extern void gpio_pin28_enable_if_flag(void);
 extern void rtos_set_idle_cb(void (*cb)(void));
@@ -1996,7 +1996,7 @@ void sub_000069BC(unsigned int *drv, unsigned int *req)
     case 1u:
         ctx[84] = ((*(volatile unsigned int *)0x90140030u & 0x10u) != 0u) ? 6u : 14u;
         ctx[85] = 14u;
-        sub_00006FC8((void *)0xA4028BDCu, (void *)0xA4029088u);
+        sub_00006FC8((void *)0xA4028BDCu, 0u, 0xA4029088u - 0xA4028BDCu);
         pmu_set_rail_state(ctx, 0u, 2u);
         pmu_set_rail_state(ctx, 1u, 2u);
         rtos_set_idle_cb(sub_00012F20);

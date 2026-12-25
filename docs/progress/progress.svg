@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 414/938 functions byte-matched (44.1%), 16.8% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 455/938 functions byte-matched (48.5%), 19.1% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.5.2.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">414</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">524</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">455</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">483</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="114.2" height="43.5"><title>00013B50 sub_00013B50, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.5" width="22.4" height="30.1"><title>00012868 sub_00012868, 328 bytes, tested</title></rect>
@@ -21,7 +21,7 @@
 <rect class="f1 sep1" x="43.4" y="131.5" width="26.4" height="19.3"><title>00012F20 sub_00012F20, 248 bytes, tested</title></rect>
 <rect class="f1 sep1" x="69.9" y="131.5" width="20.0" height="19.3"><title>00013A30 sub_00013A30, 188 bytes, tested</title></rect>
 <rect class="f1 sep1" x="89.9" y="131.5" width="16.6" height="19.3"><title>0001317C sub_0001317C, 156 bytes, tested</title></rect>
-<rect class="f1 sep1" x="106.6" y="131.5" width="14.5" height="19.3"><title>00012004 sub_00012004, 136 bytes, tested</title></rect>
+<rect class="f0 sep1" x="106.6" y="131.5" width="14.5" height="19.3"><title>00012004 sub_00012004, 136 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="121.1" y="131.5" width="14.1" height="19.3"><title>000134BC sub_000134BC, 132 bytes, tested</title></rect>
 <rect class="f1 sep1" x="43.4" y="150.9" width="14.9" height="17.7"><title>0001379C sub_0001379C, 128 bytes, tested</title></rect>
 <rect class="f1 sep1" x="43.4" y="168.6" width="14.9" height="17.2"><title>000139B0 sub_000139B0, 124 bytes, tested</title></rect>
@@ -33,7 +33,7 @@
 <rect class="f1 sep1" x="72.1" y="150.9" width="13.2" height="13.7"><title>00012CDC sub_00012CDC, 88 bytes, tested</title></rect>
 <rect class="f1 sep1" x="85.3" y="150.9" width="13.2" height="13.7"><title>00012D38 sub_00012D38, 88 bytes, tested</title></rect>
 <rect class="f1 sep1" x="98.5" y="150.9" width="12.6" height="13.7"><title>00012C84 sub_00012C84, 84 bytes, tested</title></rect>
-<rect class="f1 sep1" x="111.2" y="150.9" width="12.0" height="13.7"><title>00012134 sub_00012134, 80 bytes, tested</title></rect>
+<rect class="f0 sep1" x="111.2" y="150.9" width="12.0" height="13.7"><title>00012134 sub_00012134, 80 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="123.2" y="150.9" width="12.0" height="13.7"><title>00012E24 sub_00012E24, 80 bytes, tested</title></rect>
 <rect class="f1 sep1" x="58.3" y="164.6" width="13.0" height="12.7"><title>0001324C vic_save_state, 80 bytes, tested</title></rect>
 <rect class="f1 sep1" x="58.3" y="177.3" width="13.0" height="12.7"><title>000132A8 vic_restore_state, 80 bytes, tested</title></rect>
@@ -42,10 +42,10 @@
 <rect class="f1 sep1" x="58.3" y="214.9" width="13.0" height="12.1"><title>00012390 sub_00012390, 76 bytes, tested</title></rect>
 <rect class="f1 sep1" x="58.3" y="227.0" width="13.0" height="11.5"><title>00012D90 sub_00012D90, 72 bytes, tested</title></rect>
 <rect class="f1 sep1" x="71.3" y="164.6" width="12.9" height="10.8"><title>00012184 drv8_cmd_3f3, 68 bytes, tested</title></rect>
-<rect class="f1 sep1" x="84.2" y="164.6" width="12.9" height="10.8"><title>00012AC0 drv20_cmd_3f2, 68 bytes, tested</title></rect>
-<rect class="f1 sep1" x="97.1" y="164.6" width="12.9" height="10.8"><title>00012B08 drv20_cmd_3e9, 68 bytes, tested</title></rect>
-<rect class="f1 sep1" x="110.1" y="164.6" width="12.9" height="10.8"><title>00012B50 drv20_cmd_3e8, 68 bytes, tested</title></rect>
-<rect class="f1 sep1" x="123.0" y="164.6" width="12.2" height="10.8"><title>000129EC drv20_cmd_406, 64 bytes, tested</title></rect>
+<rect class="f0 sep1" x="84.2" y="164.6" width="12.9" height="10.8"><title>00012AC0 drv20_cmd_3f2, 68 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="97.1" y="164.6" width="12.9" height="10.8"><title>00012B08 drv20_cmd_3e9, 68 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="110.1" y="164.6" width="12.9" height="10.8"><title>00012B50 drv20_cmd_3e8, 68 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="123.0" y="164.6" width="12.2" height="10.8"><title>000129EC drv20_cmd_406, 64 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="71.3" y="175.5" width="11.5" height="11.5"><title>00012DDC mmu_remap_12ddc, 64 bytes, tested</title></rect>
 <rect class="f1 sep1" x="71.3" y="186.9" width="11.5" height="10.7"><title>00012670 drv_span_units, 60 bytes, tested</title></rect>
 <rect class="f0 sep1" x="71.3" y="197.6" width="11.5" height="10.7"><title>00013540 drv_calc_offset_13540, 60 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -54,26 +54,26 @@
 <rect class="f1 sep1" x="71.3" y="229.1" width="11.5" height="9.3"><title>000121D0 drv8_cmd_3ef, 52 bytes, tested</title></rect>
 <rect class="f1 sep1" x="82.8" y="175.5" width="11.0" height="9.8"><title>0001224C drv8_cmd_3ed, 52 bytes, tested</title></rect>
 <rect class="f0 sep1" x="93.8" y="175.5" width="11.0" height="9.8"><title>00013480 init_ec58_once, 52 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="104.8" y="175.5" width="10.1" height="9.8"><title>000120A0 drv_get_handle_8, 48 bytes, tested</title></rect>
-<rect class="f1 sep1" x="114.9" y="175.5" width="10.1" height="9.8"><title>00012BC4 drv_get_handle_16, 48 bytes, tested</title></rect>
-<rect class="f1 sep1" x="125.0" y="175.5" width="10.1" height="9.8"><title>000130AC drv_11cb0_cmd_66, 48 bytes, tested</title></rect>
-<rect class="f1 sep1" x="82.8" y="185.2" width="9.4" height="10.5"><title>00013108 drv_11cb0_cmd_64, 48 bytes, tested</title></rect>
+<rect class="f0 sep1" x="104.8" y="175.5" width="10.1" height="9.8"><title>000120A0 drv_get_handle_8, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="114.9" y="175.5" width="10.1" height="9.8"><title>00012BC4 drv_get_handle_16, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="125.0" y="175.5" width="10.1" height="9.8"><title>000130AC drv_11cb0_cmd_66, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="82.8" y="185.2" width="9.4" height="10.5"><title>00013108 drv_11cb0_cmd_64, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="92.2" y="185.2" width="8.6" height="10.5"><title>000120D8 drv8_get_u8_3f5, 44 bytes, tested</title></rect>
 <rect class="f0 sep1" x="100.8" y="185.2" width="8.6" height="10.5"><title>00012108 drv8_cmd_3f4, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="109.4" y="185.2" width="8.6" height="10.5"><title>000124A0 drv8_get_u32_3f6, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="118.0" y="185.2" width="8.6" height="10.5"><title>000129C0 drv20_cmd_410, 44 bytes, tested</title></rect>
+<rect class="f0 sep1" x="118.0" y="185.2" width="8.6" height="10.5"><title>000129C0 drv20_cmd_410, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="126.6" y="185.2" width="8.6" height="10.5"><title>00012A30 drv20_cmd_3fe, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="82.8" y="195.8" width="10.6" height="8.5"><title>00012A64 drv20_cmd_3fd, 44 bytes, tested</title></rect>
-<rect class="f1 sep1" x="82.8" y="204.3" width="10.6" height="8.5"><title>00012A94 drv20_cmd_3fc, 44 bytes, tested</title></rect>
+<rect class="f0 sep1" x="82.8" y="204.3" width="10.6" height="8.5"><title>00012A94 drv20_cmd_3fc, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="82.8" y="212.8" width="10.6" height="8.5"><title>00012BF8 drv16_cmd_3ee, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="82.8" y="221.4" width="10.6" height="8.5"><title>00012C28 drv16_cmd_3ed, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="82.8" y="229.9" width="10.6" height="8.5"><title>00012C58 drv16_set_u32_3e8, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="93.4" y="195.8" width="10.9" height="8.3"><title>000130DC drv_11cb0_cmd_65, 44 bytes, tested</title></rect>
+<rect class="f0 sep1" x="93.4" y="195.8" width="10.9" height="8.3"><title>000130DC drv_11cb0_cmd_65, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="104.4" y="195.8" width="10.9" height="8.3"><title>000135C0 irq_table_get_handler, 44 bytes, tested</title></rect>
 <rect class="f1 sep1" x="115.3" y="195.8" width="9.9" height="8.3"><title>00012564 drv_align_down_12564, 40 bytes, tested</title></rect>
 <rect class="f1 sep1" x="125.2" y="195.8" width="9.9" height="8.3"><title>00012B98 drv20_cmd_407, 40 bytes, tested</title></rect>
 <rect class="f0 sep1" x="93.4" y="204.1" width="8.4" height="8.8"><title>00012ED4 gpio_set_ec1c_mode, 36 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="93.4" y="212.9" width="8.4" height="8.8"><title>00013354 vic_select_irq, 36 bytes, tested</title></rect>
+<rect class="f0 sep1" x="93.4" y="212.9" width="8.4" height="8.8"><title>00013354 vic_select_irq, 36 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="93.4" y="221.7" width="8.4" height="8.8"><title>00013764 call_9e48_if_ready, 36 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="93.4" y="230.6" width="8.4" height="7.9"><title>00012540 drv_align_down_12540, 32 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="101.8" y="204.1" width="8.3" height="7.9"><title>00012EB4 gpio_pins_28_27_off, 32 bytes, tested</title></rect>
@@ -131,7 +131,7 @@
 <rect class="f1 sep1" x="102.1" y="370.1" width="14.5" height="11.9"><title>0001C7DC sub_0001C7DC, 84 bytes, tested</title></rect>
 <rect class="f1 sep1" x="102.1" y="382.0" width="14.5" height="10.8"><title>0001C74C sub_0001C74C, 76 bytes, tested</title></rect>
 <rect class="f0 sep1" x="102.1" y="392.8" width="14.5" height="10.2"><title>0001D8F0 sub_0001D8F0, 72 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f0 sep1" x="116.6" y="370.1" width="9.3" height="15.1"><title>0001C798 sub_0001C798, 68 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f1 sep1" x="116.6" y="370.1" width="9.3" height="15.1"><title>0001C798 sub_0001C798, 68 bytes, tested</title></rect>
 <rect class="f1 sep1" x="125.9" y="370.1" width="9.3" height="15.1"><title>0001C840 sub_0001C840, 68 bytes, tested</title></rect>
 <rect class="f1 sep1" x="116.6" y="385.2" width="13.0" height="10.8"><title>0001D93C sub_0001D93C, 68 bytes, tested</title></rect>
 <rect class="f0 sep1" x="116.6" y="396.0" width="13.0" height="7.0"><title>0001D700 zero_3x20_1d700, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -192,17 +192,17 @@
 <rect class="f1 sep1" x="193.3" y="347.6" width="14.8" height="12.2"><title>00005804 sub_00005804, 88 bytes, tested</title></rect>
 <rect class="f1 sep1" x="208.1" y="347.6" width="14.1" height="12.2"><title>00005F10 pmu_is_periph_disabled, 84 bytes, tested</title></rect>
 <rect class="f0 sep1" x="222.2" y="347.6" width="12.8" height="12.2"><title>0000406C sub_0000406C, 76 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="235.0" y="347.6" width="12.1" height="12.2"><title>00004C10 sub_00004C10, 72 bytes, tested</title></rect>
+<rect class="f0 sep1" x="235.0" y="347.6" width="12.1" height="12.2"><title>00004C10 sub_00004C10, 72 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="193.3" y="359.8" width="12.0" height="11.6"><title>000040B8 drv_release_40b8, 68 bytes, tested</title></rect>
 <rect class="f1 sep1" x="193.3" y="371.5" width="12.0" height="11.0"><title>00004B3C nand_call_4a6c_page_off, 64 bytes, tested</title></rect>
-<rect class="f1 sep1" x="193.3" y="382.4" width="12.0" height="10.3"><title>00005CF4 drv24_cmd_3ed, 60 bytes, tested</title></rect>
+<rect class="f0 sep1" x="193.3" y="382.4" width="12.0" height="10.3"><title>00005CF4 drv24_cmd_3ed, 60 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="193.3" y="392.7" width="12.0" height="10.3"><title>00005D64 drv24_get_u32_3ea, 60 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="205.3" y="359.8" width="10.8" height="11.4"><title>00005DA4 drv24_get_u32_3eb, 60 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="216.1" y="359.8" width="10.8" height="11.4"><title>00005DE4 drv24_get_u32_3e9, 60 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="226.9" y="359.8" width="10.8" height="11.4"><title>00005FB4 pmu_find_wakeup_bit, 60 bytes, tested</title></rect>
 <rect class="f0 sep1" x="237.7" y="359.8" width="9.4" height="11.4"><title>0000402C obj_init_402c, 52 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="205.3" y="371.3" width="9.6" height="11.1"><title>000059F4 nand_stats_accum_59f4, 52 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="205.3" y="382.4" width="9.6" height="10.3"><title>00005C58 drv_get_handle_24, 48 bytes, tested</title></rect>
+<rect class="f0 sep1" x="205.3" y="382.4" width="9.6" height="10.3"><title>00005C58 drv_get_handle_24, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="205.3" y="392.7" width="9.6" height="10.3"><title>00005C8C drv24_cmd_3ef, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="214.9" y="371.3" width="9.1" height="10.9"><title>00005CC0 drv24_cmd_3ee, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="214.9" y="382.2" width="9.1" height="10.9"><title>00005D34 drv24_cmd_3ec, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -251,7 +251,7 @@
 <rect class="f1 sep1" x="360.9" y="141.0" width="15.2" height="12.5"><title>0001A008 sub_0001A008, 96 bytes, tested</title></rect>
 <rect class="f1 sep1" x="376.1" y="141.0" width="14.6" height="12.5"><title>0001A274 sub_0001A274, 92 bytes, tested</title></rect>
 <rect class="f1 sep1" x="390.8" y="141.0" width="14.6" height="12.5"><title>0001A560 sub_0001A560, 92 bytes, tested</title></rect>
-<rect class="f1 sep1" x="360.9" y="153.5" width="14.3" height="12.2"><title>0001A348 sub_0001A348, 88 bytes, tested</title></rect>
+<rect class="f0 sep1" x="360.9" y="153.5" width="14.3" height="12.2"><title>0001A348 sub_0001A348, 88 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="360.9" y="165.7" width="14.3" height="11.7"><title>0001B8B0 sub_0001B8B0, 84 bytes, tested</title></rect>
 <rect class="f1 sep1" x="360.9" y="177.3" width="14.3" height="10.5"><title>0001A890 sub_0001A890, 76 bytes, tested</title></rect>
 <rect class="f1 sep1" x="375.2" y="153.5" width="10.9" height="13.1"><title>0001A778 ncs_lock, 72 bytes, tested</title></rect>
@@ -305,10 +305,10 @@
 <rect class="f1 sep1" x="327.6" y="286.9" width="10.9" height="8.6"><title>00006020 pmu_find_freq_band, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="338.5" y="228.8" width="9.8" height="9.6"><title>0000638C pmu_periph_enable_bit, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="338.5" y="238.5" width="9.8" height="9.6"><title>0000641C pmu_periph_disable_bit, 48 bytes, tested</title></rect>
-<rect class="f1 sep1" x="338.5" y="248.1" width="9.8" height="9.6"><title>00006584 sub_00006584, 48 bytes, tested</title></rect>
+<rect class="f0 sep1" x="338.5" y="248.1" width="9.8" height="9.6"><title>00006584 sub_00006584, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="338.5" y="257.7" width="9.8" height="9.6"><title>00007030 drv_get_handle_15, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="338.5" y="267.4" width="9.8" height="9.6"><title>00007068 drv15_cmd_40e, 48 bytes, tested</title></rect>
-<rect class="f1 sep1" x="338.5" y="277.0" width="9.8" height="9.6"><title>000077EC drv_get_handle_25, 48 bytes, tested</title></rect>
+<rect class="f0 sep1" x="338.5" y="277.0" width="9.8" height="9.6"><title>000077EC drv_get_handle_25, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="338.5" y="286.6" width="9.8" height="8.8"><title>000070C8 drv15_get_u32_3f8, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="348.3" y="228.8" width="9.5" height="9.1"><title>00007180 drv15_get_u32_40a, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="357.8" y="228.8" width="9.5" height="9.1"><title>00007238 drv15_cmd_40d_409, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -385,7 +385,7 @@
 <rect class="f1 sep1" x="310.0" y="358.5" width="28.7" height="23.5"><title>000198E8 sub_000198E8, 344 bytes, tested</title></rect>
 <rect class="f1 sep1" x="310.0" y="382.0" width="28.7" height="21.0"><title>00019368 sub_00019368, 308 bytes, tested</title></rect>
 <rect class="f1 sep1" x="338.7" y="310.5" width="22.7" height="23.2"><title>000190CC sub_000190CC, 268 bytes, tested</title></rect>
-<rect class="f1 sep1" x="361.4" y="310.5" width="22.3" height="23.2"><title>00018F74 sub_00018F74, 264 bytes, tested</title></rect>
+<rect class="f0 sep1" x="361.4" y="310.5" width="22.3" height="23.2"><title>00018F74 sub_00018F74, 264 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="383.7" y="310.5" width="21.7" height="23.2"><title>00018E70 sub_00018E70, 256 bytes, tested</title></rect>
 <rect class="f1 sep1" x="338.7" y="333.6" width="26.0" height="19.3"><title>000197DC sub_000197DC, 256 bytes, tested</title></rect>
 <rect class="f1 sep1" x="364.7" y="333.6" width="22.8" height="19.3"><title>00018074 sub_00018074, 224 bytes, tested</title></rect>
@@ -397,7 +397,7 @@
 <rect class="f1 sep1" x="374.4" y="352.9" width="16.7" height="12.6"><title>00019E44 sub_00019E44, 108 bytes, tested</title></rect>
 <rect class="f1 sep1" x="391.1" y="352.9" width="14.3" height="12.6"><title>000196C8 sub_000196C8, 92 bytes, tested</title></rect>
 <rect class="f1 sep1" x="357.0" y="365.6" width="13.6" height="13.2"><title>00019FAC sub_00019FAC, 92 bytes, tested</title></rect>
-<rect class="f1 sep1" x="357.0" y="378.8" width="13.6" height="12.1"><title>00019304 sub_00019304, 84 bytes, tested</title></rect>
+<rect class="f0 sep1" x="357.0" y="378.8" width="13.6" height="12.1"><title>00019304 sub_00019304, 84 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="357.0" y="390.9" width="13.6" height="12.1"><title>00019EE8 sub_00019EE8, 84 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="370.6" y="365.6" width="12.9" height="12.2"><title>000195F8 sub_000195F8, 80 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="383.5" y="365.6" width="10.9" height="12.2"><title>00019088 sub_00019088, 68 bytes, tested</title></rect>
@@ -456,23 +456,23 @@
 <rect class="f1 sep1" x="528.4" y="109.1" width="12.0" height="14.4"><title>0000E6A4 sub_0000E6A4, 88 bytes, tested</title></rect>
 <rect class="f1 sep1" x="540.4" y="109.1" width="12.0" height="14.4"><title>0000EBE4 sdram_data_bus_test, 88 bytes, tested</title></rect>
 <rect class="f1 sep1" x="488.4" y="123.5" width="12.8" height="13.6"><title>0000F338 sub_0000F338, 88 bytes, tested</title></rect>
-<rect class="f1 sep1" x="488.4" y="137.1" width="12.8" height="12.3"><title>0000ED6C boot_clear_sdram, 80 bytes, tested</title></rect>
+<rect class="f0 sep1" x="488.4" y="137.1" width="12.8" height="12.3"><title>0000ED6C boot_clear_sdram, 80 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="488.4" y="149.4" width="12.8" height="12.3"><title>0000F800 sub_0000F800, 80 bytes, tested</title></rect>
 <rect class="f1 sep1" x="488.4" y="161.8" width="12.8" height="11.7"><title>0000EDC4 sub_0000EDC4, 76 bytes, tested</title></rect>
 <rect class="f1 sep1" x="488.4" y="173.5" width="12.8" height="11.7"><title>0000F144 sub_0000F144, 76 bytes, tested</title></rect>
 <rect class="f0 sep1" x="501.2" y="123.5" width="13.2" height="11.4"><title>0000F274 boot_power_off, 76 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="514.4" y="123.5" width="13.2" height="11.4"><title>0000F8B0 sub_0000F8B0, 76 bytes, tested</title></rect>
 <rect class="f1 sep1" x="527.5" y="123.5" width="13.2" height="11.4"><title>0000FF44 sub_0000FF44, 76 bytes, tested</title></rect>
-<rect class="f1 sep1" x="540.7" y="123.5" width="11.8" height="11.4"><title>0000F1E0 boot_check_battery, 68 bytes, tested</title></rect>
+<rect class="f0 sep1" x="540.7" y="123.5" width="11.8" height="11.4"><title>0000F1E0 boot_check_battery, 68 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="501.2" y="134.9" width="11.1" height="11.3"><title>0000FF90 sub_0000FF90, 64 bytes, tested</title></rect>
 <rect class="f1 sep1" x="501.2" y="146.2" width="11.1" height="10.6"><title>0000FEE0 memchr_nz, 60 bytes, tested</title></rect>
-<rect class="f1 sep1" x="501.2" y="156.9" width="11.1" height="9.9"><title>0000F510 poll_f43c_5120, 56 bytes, tested</title></rect>
+<rect class="f0 sep1" x="501.2" y="156.9" width="11.1" height="9.9"><title>0000F510 poll_f43c_5120, 56 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="501.2" y="166.8" width="11.1" height="9.2"><title>0000E274 keypad_total_pressed, 52 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="501.2" y="176.0" width="11.1" height="9.2"><title>0000EBA8 nand_print_info_eba8, 52 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="512.3" y="134.9" width="10.5" height="9.0"><title>0000F0F0 bit_acc_push_f0f0, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="522.8" y="134.9" width="10.5" height="9.0"><title>0000F244 wait_pmu_flag_7180, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="533.3" y="134.9" width="10.5" height="9.0"><title>0000F3C8 sum8_checksum, 48 bytes, tested</title></rect>
-<rect class="f1 sep1" x="543.7" y="134.9" width="8.7" height="9.0"><title>0000E24C popcount_u32, 40 bytes, tested</title></rect>
+<rect class="f0 sep1" x="543.7" y="134.9" width="8.7" height="9.0"><title>0000E24C popcount_u32, 40 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="512.3" y="143.9" width="8.4" height="9.4"><title>0000EB5C drv_call_12004, 40 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="520.7" y="143.9" width="8.4" height="9.4"><title>0000EC40 sdram_addr_pattern, 40 bytes, tested</title></rect>
 <rect class="f1 sep1" x="529.1" y="143.9" width="8.4" height="9.4"><title>0000F858 record_elapsed_f858, 40 bytes, tested</title></rect>
@@ -481,7 +481,7 @@
 <rect class="f1 sep1" x="512.3" y="153.4" width="8.4" height="8.4"><title>0000F3A0 boot_f3a0, 36 bytes, tested</title></rect>
 <rect class="f0 sep1" x="512.3" y="161.8" width="8.4" height="8.4"><title>0000FAD8 pack_nibbles_fad8, 36 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="512.3" y="170.2" width="8.4" height="7.5"><title>0000EB3C drv_call_e8bc, 32 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="512.3" y="177.7" width="8.4" height="7.5"><title>0000EC6C bit_length_u32, 32 bytes, tested</title></rect>
+<rect class="f0 sep1" x="512.3" y="177.7" width="8.4" height="7.5"><title>0000EC6C bit_length_u32, 32 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="520.8" y="153.4" width="7.9" height="8.0"><title>0000F124 zero_160_set_88, 32 bytes, tested</title></rect>
 <rect class="f0 sep1" x="528.7" y="153.4" width="7.9" height="8.0"><title>0000F198 batt_is_low, 32 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="536.6" y="153.4" width="7.9" height="8.0"><title>0000F1BC batt_is_ok, 32 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -544,7 +544,7 @@
 <rect class="f1 sep1" x="508.5" y="218.3" width="14.6" height="12.9"><title>00010178 sub_00010178, 96 bytes, tested</title></rect>
 <rect class="f0 sep1" x="523.2" y="218.3" width="14.6" height="12.9"><title>00011344 sub_00011344, 96 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="537.8" y="218.3" width="14.6" height="12.9"><title>00011E90 sub_00011E90, 96 bytes, tested</title></rect>
-<rect class="f1 sep1" x="492.0" y="231.1" width="13.5" height="13.4"><title>000103F0 sub_000103F0, 92 bytes, tested</title></rect>
+<rect class="f0 sep1" x="492.0" y="231.1" width="13.5" height="13.4"><title>000103F0 sub_000103F0, 92 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="505.5" y="231.1" width="13.5" height="13.4"><title>00011ACC drv_close, 92 bytes, tested</title></rect>
 <rect class="f1 sep1" x="519.0" y="231.1" width="11.1" height="13.4"><title>000112DC sub_000112DC, 76 bytes, tested</title></rect>
 <rect class="f1 sep1" x="530.2" y="231.1" width="11.1" height="13.4"><title>00011888 sub_00011888, 76 bytes, tested</title></rect>
@@ -552,7 +552,7 @@
 <rect class="f1 sep1" x="492.0" y="244.5" width="11.1" height="12.8"><title>00010450 sub_00010450, 72 bytes, tested</title></rect>
 <rect class="f1 sep1" x="492.0" y="257.3" width="11.1" height="12.8"><title>00010ED4 u32_to_hex_str, 72 bytes, tested</title></rect>
 <rect class="f1 sep1" x="492.0" y="270.0" width="11.1" height="12.0"><title>00010BEC hex_str_to_u16, 68 bytes, tested</title></rect>
-<rect class="f1 sep1" x="492.0" y="282.1" width="11.1" height="12.0"><title>00011060 mmu_unmap_ap0_sections, 68 bytes, tested</title></rect>
+<rect class="f0 sep1" x="492.0" y="282.1" width="11.1" height="12.0"><title>00011060 mmu_unmap_ap0_sections, 68 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="503.1" y="244.5" width="12.3" height="10.2"><title>0001007C asn1_hdr_len_1007c, 64 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="515.5" y="244.5" width="12.3" height="10.2"><title>00011974 log_if_enabled_11974, 64 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="527.8" y="244.5" width="12.3" height="10.2"><title>000119B4 drv_ioctl, 64 bytes, tested</title></rect>
@@ -575,7 +575,7 @@
 <rect class="f0 sep1" x="523.9" y="279.8" width="8.8" height="7.2"><title>000113B0 init_ec00_once, 32 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="523.9" y="287.0" width="8.8" height="7.2"><title>00011760 is_model_10, 32 bytes, tested</title></rect>
 <rect class="f0 sep1" x="532.7" y="272.7" width="6.9" height="7.9"><title>000116B4 obj_get_name, 28 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="539.6" y="272.7" width="6.9" height="7.9"><title>0001186C call_82c4_if_enabled, 28 bytes, tested</title></rect>
+<rect class="f0 sep1" x="539.6" y="272.7" width="6.9" height="7.9"><title>0001186C call_82c4_if_enabled, 28 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="546.5" y="272.7" width="5.9" height="7.9"><title>000100C0 asn1_skip_hdr_100c0, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="532.7" y="280.6" width="5.8" height="6.8"><title>00011550 get_init_table_count, 20 bytes, tested</title></rect>
 <rect class="f0 sep1" x="532.7" y="287.4" width="5.8" height="6.8"><title>000117D0 hex_nibble, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -629,7 +629,7 @@
 <rect class="f1 sep1" x="529.0" y="341.7" width="11.7" height="10.7"><title>000080E4 drv_7fcc_cmd_3ee, 64 bytes, tested</title></rect>
 <rect class="f0 sep1" x="540.7" y="341.7" width="11.7" height="10.7"><title>00008A98 uart_irq_disable, 64 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="503.3" y="352.4" width="11.4" height="11.0"><title>00008ADC uart_irq_enable, 64 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f0 sep1" x="514.7" y="352.4" width="11.4" height="11.0"><title>00009498 delay_ms, 64 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f1 sep1" x="514.7" y="352.4" width="11.4" height="11.0"><title>00009498 delay_ms, 64 bytes, tested</title></rect>
 <rect class="f1 sep1" x="526.1" y="352.4" width="9.3" height="11.0"><title>00008360 set_flag_8360, 52 bytes, tested</title></rect>
 <rect class="f1 sep1" x="535.4" y="352.4" width="8.5" height="11.0"><title>000088E8 uart_save_regs, 48 bytes, tested</title></rect>
 <rect class="f0 sep1" x="543.9" y="352.4" width="8.5" height="11.0"><title>00008CAC sub_00008CAC, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -637,9 +637,9 @@
 <rect class="f0 sep1" x="503.3" y="374.0" width="8.9" height="9.7"><title>00008708 sub_00008708, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="503.3" y="383.6" width="8.9" height="9.7"><title>00008C54 uart_set_ctrl_bit4, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="503.3" y="393.3" width="8.9" height="9.7"><title>00008C80 uart_set_ctrl_bits01, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="512.2" y="363.4" width="7.9" height="9.9"><title>000086E0 sub_000086E0, 40 bytes, tested</title></rect>
-<rect class="f1 sep1" x="512.2" y="373.3" width="7.9" height="9.9"><title>0000880C uart_write_str, 40 bytes, tested</title></rect>
-<rect class="f1 sep1" x="512.2" y="383.2" width="7.9" height="9.9"><title>00008C2C uart_trigger_reg10_bit8, 40 bytes, tested</title></rect>
+<rect class="f0 sep1" x="512.2" y="363.4" width="7.9" height="9.9"><title>000086E0 sub_000086E0, 40 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="512.2" y="373.3" width="7.9" height="9.9"><title>0000880C uart_write_str, 40 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="512.2" y="383.2" width="7.9" height="9.9"><title>00008C2C uart_trigger_reg10_bit8, 40 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="512.2" y="393.1" width="7.9" height="9.9"><title>0000977C sub_0000977C, 40 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="520.2" y="363.4" width="8.7" height="9.0"><title>0000988C nu_cleanup_wait_988c, 40 bytes, tested</title></rect>
 <rect class="f0 sep1" x="528.9" y="363.4" width="7.9" height="9.0"><title>00008754 uart_reset_stats_save, 36 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -751,8 +751,8 @@
 <rect class="f0 sep1" x="754.3" y="173.1" width="11.8" height="10.0"><title>0000C09C reserved_entry, 60 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="754.3" y="183.1" width="11.8" height="9.4"><title>0000D518 keypad_wait_release, 56 bytes, tested</title></rect>
 <rect class="f0 sep1" x="766.2" y="151.6" width="11.8" height="8.7"><title>0000D958 read_u16_d958, 52 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="778.0" y="151.6" width="10.9" height="8.7"><title>0000D32C fastboot_cache_clear, 48 bytes, tested</title></rect>
-<rect class="f1 sep1" x="789.0" y="151.6" width="10.0" height="8.7"><title>0000DD1C boot_print_pct_dd1c, 44 bytes, tested</title></rect>
+<rect class="f0 sep1" x="778.0" y="151.6" width="10.9" height="8.7"><title>0000D32C fastboot_cache_clear, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="789.0" y="151.6" width="10.0" height="8.7"><title>0000DD1C boot_print_pct_dd1c, 44 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="766.2" y="160.3" width="9.1" height="8.7"><title>0000D4A8 boot_set_delay_d4a8, 40 bytes, tested</title></rect>
 <rect class="f0 sep1" x="766.2" y="169.0" width="9.1" height="7.8"><title>0000C700 rtos_control_interrupts, 36 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="766.2" y="176.8" width="9.1" height="7.8"><title>0000CFDC sub_0000CFDC, 36 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -848,7 +848,7 @@
 <rect class="f1 sep1" x="661.2" y="316.7" width="14.6" height="15.3"><title>00003AAC sub_00003AAC, 116 bytes, tested</title></rect>
 <rect class="f1 sep1" x="608.1" y="332.0" width="16.3" height="12.8"><title>00002D98 sub_00002D98, 108 bytes, tested</title></rect>
 <rect class="f1 sep1" x="624.5" y="332.0" width="16.3" height="12.8"><title>00003240 sub_00003240, 108 bytes, tested</title></rect>
-<rect class="f1 sep1" x="640.8" y="332.0" width="12.1" height="12.8"><title>00002708 sub_00002708, 80 bytes, tested</title></rect>
+<rect class="f0 sep1" x="640.8" y="332.0" width="12.1" height="12.8"><title>00002708 sub_00002708, 80 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="652.8" y="332.0" width="11.5" height="12.8"><title>00002830 sub_00002830, 76 bytes, tested</title></rect>
 <rect class="f1 sep1" x="664.3" y="332.0" width="11.5" height="12.8"><title>00002880 sub_00002880, 76 bytes, tested</title></rect>
 <rect class="f1 sep1" x="608.1" y="344.8" width="12.2" height="12.0"><title>000028CC sub_000028CC, 76 bytes, tested</title></rect>
@@ -861,13 +861,13 @@
 <rect class="f1 sep1" x="643.3" y="344.8" width="10.8" height="12.1"><title>0000275C drv18_cmd_3f4, 68 bytes, tested</title></rect>
 <rect class="f1 sep1" x="654.1" y="344.8" width="10.8" height="12.1"><title>000027A0 drv18_cmd_3f3, 68 bytes, tested</title></rect>
 <rect class="f1 sep1" x="665.0" y="344.8" width="10.8" height="12.1"><title>000027E8 drv18_cmd_3f2, 68 bytes, tested</title></rect>
-<rect class="f1 sep1" x="620.4" y="357.0" width="9.6" height="12.9"><title>00002A94 drv18_cmd_3e9, 64 bytes, tested</title></rect>
+<rect class="f0 sep1" x="620.4" y="357.0" width="9.6" height="12.9"><title>00002A94 drv18_cmd_3e9, 64 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="620.4" y="369.9" width="9.6" height="11.3"><title>000026CC drv18_cmd_3f6, 56 bytes, tested</title></rect>
 <rect class="f0 sep1" x="620.4" y="381.2" width="9.6" height="11.3"><title>00003A58 sdram_total_size, 56 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="620.4" y="392.5" width="9.6" height="10.5"><title>00002F98 drv23_cmd_3f9, 52 bytes, tested</title></rect>
 <rect class="f1 sep1" x="629.9" y="357.0" width="9.8" height="10.3"><title>00002FD4 drv23_cmd_3ee, 52 bytes, tested</title></rect>
 <rect class="f1 sep1" x="639.7" y="357.0" width="9.0" height="10.3"><title>0000266C drv_get_handle_18, 48 bytes, tested</title></rect>
-<rect class="f1 sep1" x="648.7" y="357.0" width="9.0" height="10.3"><title>00002E08 drv_get_handle_23, 48 bytes, tested</title></rect>
+<rect class="f0 sep1" x="648.7" y="357.0" width="9.0" height="10.3"><title>00002E08 drv_get_handle_23, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="657.8" y="357.0" width="9.0" height="10.3"><title>00002EA0 drv23_get_u32_3fd, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="666.8" y="357.0" width="9.0" height="10.3"><title>00002ED4 drv23_get_u32_3fc, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="629.9" y="367.3" width="10.4" height="8.9"><title>00002F30 drv23_get_u8_3fa, 48 bytes, tested</title></rect>
@@ -875,14 +875,14 @@
 <rect class="f1 sep1" x="629.9" y="385.1" width="10.4" height="8.9"><title>00003048 drv23_get_u32_3ec, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="629.9" y="394.1" width="10.4" height="8.9"><title>00003078 drv23_get_u16_3eb, 48 bytes, tested</title></rect>
 <rect class="f1 sep1" x="640.3" y="367.3" width="9.5" height="9.8"><title>000030AC drv23_get_u16_3ea, 48 bytes, tested</title></rect>
-<rect class="f1 sep1" x="649.8" y="367.3" width="9.5" height="9.8"><title>00003CE8 drv_get_handle_22, 48 bytes, tested</title></rect>
+<rect class="f0 sep1" x="649.8" y="367.3" width="9.5" height="9.8"><title>00003CE8 drv_get_handle_22, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="659.2" y="367.3" width="8.7" height="9.8"><title>00003DD8 drv22_get_u32_3ea, 44 bytes, tested</title></rect>
 <rect class="f1 sep1" x="667.9" y="367.3" width="7.9" height="9.8"><title>000026A0 drv_ioctl_18, 40 bytes, tested</title></rect>
 <rect class="f1 sep1" x="640.3" y="377.1" width="8.6" height="8.9"><title>00002E3C drv_ioctl_23, 40 bytes, tested</title></rect>
 <rect class="f1 sep1" x="640.3" y="386.0" width="8.6" height="8.9"><title>00003D1C drv_ioctl_22, 40 bytes, tested</title></rect>
 <rect class="f1 sep1" x="640.3" y="394.9" width="8.6" height="8.1"><title>00002F08 drv23_cmd_3fb, 36 bytes, tested</title></rect>
 <rect class="f0 sep1" x="649.0" y="377.1" width="7.8" height="9.0"><title>00003100 desc_copy_3100, 36 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="649.0" y="386.0" width="7.8" height="9.0"><title>00003D88 drv22_set_u32_3ec, 36 bytes, tested</title></rect>
+<rect class="f0 sep1" x="649.0" y="386.0" width="7.8" height="9.0"><title>00003D88 drv22_set_u32_3ec, 36 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="649.0" y="395.0" width="7.8" height="8.0"><title>00003DB0 drv22_set_arg1_3eb, 32 bytes, tested</title></rect>
 <rect class="f1 sep1" x="656.7" y="377.1" width="7.0" height="7.7"><title>00003E98 nand_geom_align_down_block, 28 bytes, tested</title></rect>
 <rect class="f0 sep1" x="663.8" y="377.1" width="6.0" height="7.7"><title>00002D7C hisr_2d7c_trigger, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -919,14 +919,14 @@
 <rect class="f1 sep1" x="768.7" y="254.1" width="10.6" height="10.2"><title>0000153C sha256_reset_153c, 56 bytes, tested</title></rect>
 <rect class="f0 sep1" x="779.3" y="254.1" width="9.9" height="10.2"><title>00001350 drv14_cmd_3ee, 52 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="789.1" y="254.1" width="9.9" height="10.2"><title>000013E8 drv14_cmd_3ef, 52 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="768.7" y="264.3" width="9.2" height="10.1"><title>0000131C drv_get_handle_14, 48 bytes, tested</title></rect>
-<rect class="f1 sep1" x="768.7" y="274.4" width="9.2" height="10.1"><title>00001638 drv_get_handle_17, 48 bytes, tested</title></rect>
+<rect class="f0 sep1" x="768.7" y="264.3" width="9.2" height="10.1"><title>0000131C drv_get_handle_14, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
+<rect class="f0 sep1" x="768.7" y="274.4" width="9.2" height="10.1"><title>00001638 drv_get_handle_17, 48 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="768.7" y="284.5" width="9.2" height="8.4"><title>0000004C irq_default_handler, 40 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f1 sep1" x="777.9" y="264.3" width="7.5" height="10.2"><title>00001050 auth_get_root_table, 40 bytes, tested</title></rect>
 <rect class="f0 sep1" x="785.4" y="264.3" width="6.8" height="10.2"><title>00001000 auth_set_prod_tables, 36 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="792.2" y="264.3" width="6.8" height="10.2"><title>00001028 auth_set_dev_tables, 36 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="777.9" y="274.6" width="7.6" height="7.1"><title>000007D8 cp15_clean_inv_dcache_icache, 28 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
-<rect class="f1 sep1" x="777.9" y="281.7" width="7.6" height="6.1"><title>000010D0 auth_toggle_dev_mode, 24 bytes, tested</title></rect>
+<rect class="f0 sep1" x="777.9" y="281.7" width="7.6" height="6.1"><title>000010D0 auth_toggle_dev_mode, 24 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="777.9" y="287.8" width="7.6" height="5.1"><title>00000824 NU_SUPERVISOR_MODE, 20 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="785.5" y="274.6" width="6.8" height="4.6"><title>000007FC cp15_orr_ctrl, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
 <rect class="f0 sep1" x="792.2" y="274.6" width="6.8" height="4.6"><title>00000814 cp15_orr_c15, 16 bytes, tested, byte-matched (GCC 4.5.2)</title></rect>
@@ -1002,15 +1002,15 @@
 </g>
 <text x="20" y="430" font-size="13" font-weight="600">Largest functions not yet byte-matched (bytes, GCC match score)</text>
 <text class="m" font-size="11" x="20" y="457">000144D4</text><text font-size="11" x="86" y="457">sub_000144D4</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">3548, 0%</text>
-<text class="m" font-size="11" x="20" y="474">00001B20</text><text font-size="11" x="86" y="474">sub_00001B20</text><rect class="f1" x="250" y="465" width="339.0" height="9" rx="2"/><text font-size="11" x="595.0" y="474">2864, 6%</text>
+<text class="m" font-size="11" x="20" y="474">00001B20</text><text font-size="11" x="86" y="474">sub_00001B20</text><rect class="f1" x="250" y="465" width="339.0" height="9" rx="2"/><text font-size="11" x="595.0" y="474">2864, 4%</text>
 <text class="m" font-size="11" x="20" y="491">00013B50</text><text font-size="11" x="86" y="491">sub_00013B50</text><rect class="f1" x="250" y="482" width="285.5" height="9" rx="2"/><text font-size="11" x="541.5" y="491">2412, 0%</text>
 <text class="m" font-size="11" x="20" y="508">0001E6B4</text><text font-size="11" x="86" y="508">sub_0001E6B4</text><rect class="f1" x="250" y="499" width="186.6" height="9" rx="2"/><text font-size="11" x="442.6" y="508">1576, 18%</text>
-<text class="m" font-size="11" x="20" y="525">00015F9C</text><text font-size="11" x="86" y="525">sub_00015F9C</text><rect class="f1" x="250" y="516" width="167.6" height="9" rx="2"/><text font-size="11" x="423.6" y="525">1416, 72%</text>
-<text class="m" font-size="11" x="20" y="542">000069BC</text><text font-size="11" x="86" y="542">sub_000069BC</text><rect class="f1" x="250" y="533" width="160.5" height="9" rx="2"/><text font-size="11" x="416.5" y="542">1356, 48%</text>
-<text class="m" font-size="11" x="20" y="559">0001C888</text><text font-size="11" x="86" y="559">sub_0001C888</text><rect class="f1" x="250" y="550" width="151.5" height="9" rx="2"/><text font-size="11" x="407.5" y="559">1280, 17%</text>
+<text class="m" font-size="11" x="20" y="525">00015F9C</text><text font-size="11" x="86" y="525">sub_00015F9C</text><rect class="f1" x="250" y="516" width="167.6" height="9" rx="2"/><text font-size="11" x="423.6" y="525">1416, 75%</text>
+<text class="m" font-size="11" x="20" y="542">000069BC</text><text font-size="11" x="86" y="542">sub_000069BC</text><rect class="f1" x="250" y="533" width="160.5" height="9" rx="2"/><text font-size="11" x="416.5" y="542">1356, 47%</text>
+<text class="m" font-size="11" x="20" y="559">0001C888</text><text font-size="11" x="86" y="559">sub_0001C888</text><rect class="f1" x="250" y="550" width="151.5" height="9" rx="2"/><text font-size="11" x="407.5" y="559">1280, 13%</text>
 <text class="m" font-size="11" x="20" y="576">000187C4</text><text font-size="11" x="86" y="576">sub_000187C4</text><rect class="f1" x="250" y="567" width="130.7" height="9" rx="2"/><text font-size="11" x="386.7" y="576">1104, 17%</text>
-<text class="m" font-size="11" x="20" y="593">0001CD88</text><text font-size="11" x="86" y="593">sub_0001CD88</text><rect class="f1" x="250" y="584" width="129.7" height="9" rx="2"/><text font-size="11" x="385.7" y="593">1096, 30%</text>
+<text class="m" font-size="11" x="20" y="593">0001CD88</text><text font-size="11" x="86" y="593">sub_0001CD88</text><rect class="f1" x="250" y="584" width="129.7" height="9" rx="2"/><text font-size="11" x="385.7" y="593">1096, 32%</text>
 <text class="m" font-size="11" x="20" y="610">0001D1DC</text><text font-size="11" x="86" y="610">sub_0001D1DC</text><rect class="f1" x="250" y="601" width="109.4" height="9" rx="2"/><text font-size="11" x="365.4" y="610">924, 27%</text>
-<text class="m" font-size="11" x="20" y="627">0001A938</text><text font-size="11" x="86" y="627">sub_0001A938</text><rect class="f1" x="250" y="618" width="107.0" height="9" rx="2"/><text font-size="11" x="363.0" y="627">904, 51%</text>
-<text class="m" font-size="11" x="20" y="644">000040FC</text><text font-size="11" x="86" y="644">sub_000040FC</text><rect class="f1" x="250" y="635" width="102.3" height="9" rx="2"/><text font-size="11" x="358.3" y="644">864, 55%</text>
+<text class="m" font-size="11" x="20" y="627">0001A938</text><text font-size="11" x="86" y="627">sub_0001A938</text><rect class="f1" x="250" y="618" width="107.0" height="9" rx="2"/><text font-size="11" x="363.0" y="627">904, 52%</text>
+<text class="m" font-size="11" x="20" y="644">000040FC</text><text font-size="11" x="86" y="644">sub_000040FC</text><rect class="f1" x="250" y="635" width="102.3" height="9" rx="2"/><text font-size="11" x="358.3" y="644">864, 58%</text>
 </svg>

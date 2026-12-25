@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Additional small leaf helpers: DMA HISR/IRQ, ASN.1, NCS locks, driver helpers. */
 
 #include "drv.h"
