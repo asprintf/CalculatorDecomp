@@ -3675,13 +3675,13 @@
   },
   "00019FAC": {
    "name": "bn_bn2bin",
-   "status": "differs",
-   "score": 0.348
+   "status": "match",
+   "score": 1.0
   },
   "0001A008": {
    "name": "bn_ucmp",
-   "status": "differs",
-   "score": 0.28
+   "status": "match",
+   "score": 1.0
   },
   "0001A068": {
    "name": "bn_cmp",
@@ -3720,8 +3720,8 @@
   },
   "0001A444": {
    "name": "bn_bin2bn",
-   "status": "differs",
-   "score": 0.473
+   "status": "match",
+   "score": 1.0
   },
   "0001A560": {
    "name": "bn_set_word",
@@ -3841,7 +3841,7 @@
   "0001B798": {
    "name": "pkcs1_add_type2",
    "status": "differs",
-   "score": 0.581
+   "score": 0.644
   },
   "0001B844": {
    "name": "pkcs1_add_type1",
@@ -3871,47 +3871,47 @@
   "0001BD10": {
    "name": "bn_usub",
    "status": "differs",
-   "score": 0.333
+   "score": 0.988
   },
   "0001BE50": {
    "name": "bn_uadd",
    "status": "differs",
-   "score": 0.348
+   "score": 0.733
   },
   "0001BF58": {
    "name": "bn_sub",
    "status": "differs",
-   "score": 0.265
+   "score": 0.557
   },
   "0001C050": {
    "name": "bn_add",
    "status": "differs",
-   "score": 0.422
+   "score": 0.444
   },
   "0001C108": {
    "name": "bn_mul_add_words",
-   "status": "differs",
-   "score": 0.033
+   "status": "match",
+   "score": 1.0
   },
   "0001C2A4": {
    "name": "bn_mul_words",
-   "status": "differs",
-   "score": 0.0
+   "status": "match",
+   "score": 1.0
   },
   "0001C414": {
    "name": "bn_sqr_words",
-   "status": "differs",
-   "score": 0.0
+   "status": "match",
+   "score": 1.0
   },
   "0001C528": {
    "name": "bn_add_words",
-   "status": "differs",
-   "score": 0.0
+   "status": "match",
+   "score": 1.0
   },
   "0001C618": {
    "name": "bn_div_words",
-   "status": "differs",
-   "score": 0.303
+   "status": "match",
+   "score": 1.0
   },
   "0001C728": {
    "name": "ncs_stream_push",
@@ -4000,33 +4000,33 @@
   },
   "0001DC74": {
    "name": "bn_mul_normal",
-   "status": "differs",
-   "score": 0.184
+   "status": "match",
+   "score": 1.0
   },
   "0001DD48": {
    "name": "bn_mul",
-   "status": "differs",
-   "score": 0.671
+   "status": "match",
+   "score": 1.0
   },
   "0001DE7C": {
    "name": "bn_rshift",
-   "status": "differs",
-   "score": 0.169
+   "status": "match",
+   "score": 1.0
   },
   "0001DFE0": {
    "name": "bn_lshift",
-   "status": "differs",
-   "score": 0.165
+   "status": "match",
+   "score": 1.0
   },
   "0001E144": {
    "name": "bn_sqr_normal",
-   "status": "differs",
-   "score": 0.234
+   "status": "match",
+   "score": 1.0
   },
   "0001E21C": {
    "name": "bn_sqr",
    "status": "differs",
-   "score": 0.431
+   "score": 0.684
   },
   "0001E350": {
    "name": "bn_mul_word",
@@ -4041,12 +4041,12 @@
   "0001E4A8": {
    "name": "bn_sub_word",
    "status": "differs",
-   "score": 0.55
+   "score": 0.779
   },
   "0001E588": {
    "name": "bn_div_word",
-   "status": "differs",
-   "score": 0.091
+   "status": "match",
+   "score": 1.0
   },
   "0001E610": {
    "name": "bn_mod_word_via_div",
@@ -4061,12 +4061,12 @@
   "0001ECDC": {
    "name": "bn_gcd_binary",
    "status": "differs",
-   "score": 0.566
+   "score": 0.675
   },
   "0001EE20": {
    "name": "bn_gcd",
    "status": "differs",
-   "score": 0.757
+   "score": 0.846
   },
   "0001EEF0": {
    "name": "Kern_Init_Globals",
