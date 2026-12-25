@@ -1477,46 +1477,43 @@ int pool_check_range_min(unsigned int addr, unsigned int min_val)
 void asn1_put_object(unsigned char **pp, int constructed, int len, int tag, int tag_class)
 {
     unsigned char *p = *pp;
-    unsigned char hdr = (unsigned char)((constructed ? 0x20u : 0u) | (tag_class & 0xC0));
+    int i, ttag;
 
-    if (tag <= 30) {
-        *p++ = (unsigned char)(hdr | (tag & 0x1F));
+    i = constructed ? 0x20 : 0;
+    i |= (tag_class & 0xC0);
+    if (tag < 31) {
+        *p++ = (unsigned char)(i | (tag & 0x1F));
     } else {
-        int tmp = tag;
-        int n = 0;
-        int i;
-        *p++ = (unsigned char)(hdr | 0x1F);
-        do {
-            tmp >>= 7;
-            n++;
-        } while (tmp != 0);
-        for (i = n - 1; i >= 0; i--) {
-            unsigned char b = (unsigned char)(tag & 0x7F);
-            if (i != n - 1)
-                b |= 0x80u;
-            p[i] = b;
+        *p++ = (unsigned char)(i | 0x1F);
+        for (i = 0, ttag = tag; ttag > 0; i++)
+            ttag >>= 7;
+        ttag = i;
+        while (i-- > 0) {
+            p[i] = (unsigned char)(tag & 0x7F);
+            if (i != (ttag - 1))
+                p[i] |= 0x80u;
             tag >>= 7;
         }
-        p += n;
+        p += ttag;
     }
-    if (len == 0 && constructed == 2) {
+    if ((constructed == 2) && (len == 0)) {
         *p++ = 0x80u;
-    } else if (len <= 127) {
-        *p++ = (unsigned char)len;
     } else {
-        int tmp = len;
-        int n = 0;
-        int i;
-        do {
-            tmp >>= 8;
-            n++;
-        } while (tmp != 0);
-        *p++ = (unsigned char)(n | 0x80u);
-        for (i = n - 1; i >= 0; i--) {
-            p[i] = (unsigned char)len;
-            len >>= 8;
+        int l;
+        if (len <= 127) {
+            *p++ = (unsigned char)len;
+        } else {
+            l = len;
+            for (i = 0; l > 0; i++)
+                l >>= 8;
+            *p++ = (unsigned char)(i | 0x80);
+            l = i;
+            while (i-- > 0) {
+                p[i] = (unsigned char)(len & 0xFF);
+                len >>= 8;
+            }
+            p += l;
         }
-        p += n;
     }
     *pp = p;
 }
@@ -1596,35 +1593,36 @@ err:
 /* 0x000197DC: assign signed 32-bit integer into ASN.1 INTEGER object. */
 int asn1_int_set_long(int *obj, int val)
 {
-    unsigned char buf[4];
-    int n = 0;
-    int i;
-    unsigned char *dst;
+    int i, j, k;
+    unsigned char buf[5];
+    int d;
 
     obj[1] = 2;
     if (obj[0] <= 4) {
         if (obj[2])
             nu_set_fe44_on_9e48((void *)obj[2]);
-        obj[2] = (int)nu_alloc_17af0(5u);
-        if (obj[2])
+        if ((obj[2] = (int)nu_alloc_17af0(5u)) != 0)
             memset((void *)obj[2], 0, 5u);
     }
-    dst = (unsigned char *)obj[2];
-    if (!dst) {
+    if (!obj[2]) {
         ncs_set_5th_arg(13, 111, 33, (int)"src/ncs_a_int.c", 0x1A9u);
         return 0;
     }
-    if (val < 0) {
-        val = -val;
+    d = val;
+    if (d < 0) {
+        d = -d;
         obj[1] = 0x102;
     }
-    while (val != 0 && n < 4) {
-        buf[n++] = (unsigned char)val;
-        val >>= 8;
+    for (i = 0; i < 4; i++) {
+        if (d == 0)
+            break;
+        buf[i] = (unsigned char)(d & 0xFF);
+        d >>= 8;
     }
-    for (i = 0; i < n; i++)
-        dst[i] = buf[n - 1 - i];
-    obj[0] = n;
+    j = 0;
+    for (k = i - 1; k >= 0; k--)
+        ((unsigned char *)obj[2])[j++] = buf[k];
+    obj[0] = j;
     return 1;
 }
 
@@ -3307,35 +3305,36 @@ int pool_free_by_range(unsigned int addr)
 }
 
 /* 0x00018E70: release refcounted NCS object and its 8 child bigints. */
-int rsa_free(unsigned int *obj)
+void rsa_free(unsigned int *obj)
 {
-    int i, r;
+    int r;
 
     if (!obj)
-        return 0;
+        return;
     r = ncs_add_lock((int *)&obj[11], -1, 2);
     if (r > 0)
-        return r;
-    if (obj[2]) {
+        return;
+    {
         int (*cleanup)(unsigned int *) = *(int (**)(unsigned int *))(obj[2] + 28u);
         if (cleanup) {
-            r = cleanup(obj);
-            if (!r)
-                return 0;
+            if (!cleanup(obj))
+                return;
         }
     }
-    for (i = 3; i <= 10; i++) {
-        if (obj[i])
-            bn_clear_free((unsigned int *)obj[i]);
-    }
+    if (obj[3]) bn_clear_free((unsigned int *)obj[3]);
+    if (obj[4]) bn_clear_free((unsigned int *)obj[4]);
+    if (obj[5]) bn_clear_free((unsigned int *)obj[5]);
+    if (obj[6]) bn_clear_free((unsigned int *)obj[6]);
+    if (obj[7]) bn_clear_free((unsigned int *)obj[7]);
+    if (obj[8]) bn_clear_free((unsigned int *)obj[8]);
+    if (obj[9]) bn_clear_free((unsigned int *)obj[9]);
+    if (obj[10]) bn_clear_free((unsigned int *)obj[10]);
     if (obj[16]) {
         if (Dyn_Deallocate((void *)(obj[16])) != 0)
             g_ncs_fe44 = 2u;
     }
-    r = Dyn_Deallocate((void *)(obj));
-    if (r != 0)
+    if (Dyn_Deallocate((void *)(obj)) != 0)
         g_ncs_fe44 = 2u;
-    return r;
 }
 
 /* 0x00018F74: allocate and initialize a 68-byte NCS object with vtable 0x22310. */
@@ -3376,21 +3375,16 @@ unsigned int *rsa_new(void)
 /* 0x0001A348: grow NCS bigint word array to new_words if larger. */
 void *bn_expand2(unsigned int *bn_raw, unsigned int words)
 {
-    struct NcsBn *bn = (struct NcsBn *)bn_raw;
-    struct NcsBn *ret = bn;
-
-    if ((int)words > bn->dmax) {
+    if ((int)words > (int)((struct NcsBn *)bn_raw)->dmax) {
         void *np = bn_expand_clone(bn_raw, (int)words);
-        if (np) {
-            if (bn->d != 0 && Dyn_Deallocate(bn->d) != 0)
-                g_ncs_fe44 = 2u;
-            bn->d = (unsigned int *)np;
-            bn->dmax = (int)words;
-        } else {
-            ret = 0;
-        }
+        if (!np)
+            return 0;
+        if (((struct NcsBn *)bn_raw)->d != 0 && Dyn_Deallocate(((struct NcsBn *)bn_raw)->d) != 0)
+            g_ncs_fe44 = 2u;
+        ((struct NcsBn *)bn_raw)->d = (unsigned int *)np;
+        ((struct NcsBn *)bn_raw)->dmax = (int)words;
     }
-    return ret;
+    return bn_raw;
 }
 
 /* 0x0001C050: signed NCS bigint add (a + b). */
@@ -3543,21 +3537,24 @@ void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out)
 void *asn1_d2i_int(void *out, const char **pp, unsigned int max)
 {
     const char *p = *pp;
-    int len, tag, xclass;
+    int len, tag, xclass, i;
     void *res;
 
     if (asn1_get_object((unsigned char **)&p, &len, &tag, &xclass, (int)max) & 0x80) {
-        ncs_set_5th_arg(13, 128, 101, (int)"src/ncs_a_int.c", 0u);
-        return 0;
+        i = 101;
+        goto err;
     }
     if (tag != 2) {
-        ncs_set_5th_arg(13, 128, 113, (int)"src/ncs_a_int.c", 0u);
-        return 0;
+        i = 113;
+        goto err;
     }
     res = asn1_c2i_int(out, &p, (unsigned int)len);
     if (res)
         *pp = p;
     return res;
+err:
+    ncs_set_5th_arg(13, 128, i, (int)"src/ncs_a_int.c", 0u);
+    return 0;
 }
 
 /* 0x0001A3A4: set bit index bit_idx in NCS bigint word array, growing as needed. */
@@ -3630,7 +3627,7 @@ extern unsigned int bn_add_words(unsigned int *rp, const unsigned int *ap, const
 extern int bn_usub(unsigned int *r, const unsigned int *a, const unsigned int *b);
 extern int bn_gcd_binary(unsigned int *a, unsigned int *b);
 extern unsigned int *rsa_d2i_priv_key(unsigned int **out, const unsigned char **pp, int len);
-extern int rsa_free(unsigned int *obj);
+extern void rsa_free(unsigned int *obj);
 extern int bn_sub_word(unsigned int *bn, unsigned int w);
 
 /* 0x00018074: parse key, allocate output buffer, run rsa_priv_encrypt_vt, free key. */
@@ -3839,10 +3836,9 @@ int bn_add_word(unsigned int *bn_raw, unsigned int w)
 int bn_sub_word(unsigned int *bn_raw, unsigned int w)
 {
     struct NcsBn *bn = (struct NcsBn *)bn_raw;
-    int is_zero = (bn->top == 0) || (bn->top == 1 && bn->d[0] == 0u);
     int i;
 
-    if (is_zero || bn->neg != 0) {
+    if ((bn->top == 1 && bn->d[0] == 0u) || bn->top == 0 || bn->neg != 0) {
         int r;
         bn->neg = 0;
         r = bn_add_word(bn_raw, w);
@@ -4045,98 +4041,98 @@ unsigned int *asn1_d2i_int_str(unsigned int **out_pp, char **pp, int max_len)
 /* 0x00019CE8: encode ASN.1 INTEGER value bytes (two's complement if negative). */
 unsigned int asn1_i2c_int(const unsigned int *obj, unsigned char **pp)
 {
+    int pad = 0, ret, i, neg;
+    unsigned char *p, pb = 0;
+    const unsigned char *n;
     const unsigned char *data;
-    int len, neg, pad, total;
+    int len;
 
-    if (!obj)
+    if (!obj || !obj[2])
         return 0u;
     data = (const unsigned char *)obj[2];
-    if (!data)
-        return 0u;
     len = (int)obj[0];
     neg = (int)(obj[1] & 0x100u);
     if (len == 0) {
-        if (pp) {
-            *(*pp)++ = 0u;
-        }
-        return 1u;
-    }
-    if (!neg && data[0] > 0x7Fu) {
-        pad = 1;
-    } else if (neg && (data[0] > 0x80u || (data[0] == 0x80u && len > 1))) {
-        int all_zero = 1;
-        if (data[0] == 0x80u) {
-            int i;
-            for (i = 1; i < len; i++) {
-                if (data[i] != 0u) {
-                    all_zero = 0;
-                    break;
+        ret = 1;
+    } else {
+        ret = len;
+        i = data[0];
+        if (!neg && (i > 127)) {
+            pad = 1;
+            pb = 0;
+        } else if (neg) {
+            if (i > 128) {
+                pad = 1;
+                pb = 0xFFu;
+            } else if (i == 128) {
+                for (i = 1; i < len; i++) {
+                    if (data[i]) {
+                        pad = 1;
+                        pb = 0xFFu;
+                        break;
+                    }
                 }
             }
-        } else {
-            all_zero = 0;
         }
-        pad = all_zero ? 0 : 1;
+        ret += pad;
+    }
+    if (!pp)
+        return (unsigned int)ret;
+    p = *pp;
+    if (pad)
+        *p++ = pb;
+    if (len == 0) {
+        *p++ = 0;
+    } else if (!neg) {
+        memcpy_thunk(p, data, (unsigned int)len);
     } else {
-        pad = 0;
-    }
-    total = len + pad;
-    if (pp) {
-        unsigned char *dst = *pp;
-        if (pad)
-            *dst++ = neg ? 0xFFu : 0x00u;
-        if (neg) {
-            int rem = len;
-            unsigned char *d = dst + len - 1;
-            const unsigned char *s = data + len - 1;
-            while (rem > 0 && *s == 0u) {
-                *d-- = 0u;
-                s--;
-                rem--;
-            }
-            if (rem > 0) {
-                *d-- = (unsigned char)(-(int)*s--);
-                rem--;
-                while (rem-- > 0)
-                    *d-- = (unsigned char)(~*s--);
-            }
-        } else {
-            memcpy_thunk(dst, data, (unsigned int)len);
+        n = data + len - 1;
+        p += len - 1;
+        i = len;
+        while (!*n) {
+            *p-- = 0;
+            n--;
+            i--;
         }
-        *pp += total;
+        *p-- = (unsigned char)(((*n--) ^ 0xFFu) + 1u);
+        i--;
+        for (; i > 0; i--)
+            *p-- = (unsigned char)(*n-- ^ 0xFFu);
     }
-    return (unsigned int)total;
+    *pp += ret;
+    return (unsigned int)ret;
 }
 
 /* 0x0001BBA4: RSA-OAEP encode message into em[0..em_len-1]. */
-int oaep_pad(unsigned char *em, int em_len, const unsigned char *msg, int msg_len)
+int oaep_pad(unsigned char *to, int tlen, const unsigned char *from, int flen)
 {
-    int db_len, i, pad_end;
-    unsigned char *mask = 0;
-    unsigned char seed_mask[20];
+    int i, emlen = tlen - 1;
+    unsigned char *db, *seed;
+    unsigned char *dbmask = 0, seedmask[20];
 
-    if (em_len - 41 <= msg_len || em_len - 1 <= 40)
+    if (flen > emlen - 41)
         return 0;
-    db_len = em_len - 21;
-    if (Dyn_Allocate(
-            g_ncs_fe40, &mask, (unsigned int)db_len, 0u) != 0)
+    if (emlen < 41)
         return 0;
-    em[0] = 0u;
+    if (Dyn_Allocate(g_ncs_fe40, &dbmask, (unsigned int)(emlen - 20), 0u) != 0)
+        return 0;
+    to[0] = 0;
+    seed = to + 1;
+    db = to + 21;
     if (nu_stub_zero_18380() == 0)
         return 0;
-    pad_end = em_len - 1 - msg_len;
-    memset(em + 41, 0, (unsigned int)(pad_end - 41));
-    em[pad_end] = 1u;
-    memcpy_thunk(em + 21 + db_len - msg_len, msg, (unsigned int)msg_len);
+    memset(db + 20, 0, (unsigned int)(emlen - flen - 41));
+    db[emlen - flen - 21] = 1;
+    memcpy_thunk(db + emlen - flen - 20, from, (unsigned int)flen);
     if (nu_stub_zero_183dc() <= 0)
         return 0;
-    oaep_mgf1(mask, db_len, em + 1, 20);
-    for (i = 0; i < db_len; i++)
-        em[21 + i] ^= mask[i];
-    oaep_mgf1(seed_mask, 20, em + 21, db_len);
+    oaep_mgf1(dbmask, emlen - 20, seed, 20);
+    for (i = 0; i < emlen - 20; i++)
+        db[i] ^= dbmask[i];
+    oaep_mgf1(seedmask, 20, db, emlen - 20);
     for (i = 0; i < 20; i++)
-        em[1 + i] ^= seed_mask[i];
-    if (Dyn_Deallocate((void *)(mask)) != 0)
+        seed[i] ^= seedmask[i];
+    if (Dyn_Deallocate(dbmask) != 0)
         g_ncs_fe44 = 2u;
     return 1;
 }
@@ -4361,9 +4357,7 @@ int bn_gcd_binary(unsigned int *a, unsigned int *b)
     unsigned int *t;
     int shifts = 0;
 
-    for (;;) {
-        if ((b[1] == 0u) || (b[1] == 1u && ((unsigned int *)b[0])[0] == 0u))
-            break;
+    while (!((b[1] == 1u && ((unsigned int *)b[0])[0] == 0u) || b[1] == 0u)) {
         if ((int)a[1] > 0 && (((unsigned int *)a[0])[0] & 1u)) {
             if ((int)b[1] > 0 && (((unsigned int *)b[0])[0] & 1u)) {
                 if (!bn_sub(a, a, b)) goto err;
@@ -4385,11 +4379,13 @@ int bn_gcd_binary(unsigned int *a, unsigned int *b)
         }
     }
     if (shifts) {
-        if (!bn_lshift(a, a, shifts)) goto err;
+        if (!bn_lshift(a, a, shifts))
+            goto err;
     }
     return (int)a;
 err:
-    return 0;
+    a = 0;
+    return (int)a;
 }
 
 extern int sha256_hash(const void *data, unsigned int len, void *out, unsigned int *out_len);
@@ -4804,45 +4800,53 @@ done:
 /* 0x0001B9D0: RSA-OAEP unpad message from em[0..em_len-1] into out[0..out_len-1]. */
 int oaep_unpad(unsigned char *out, int out_len, const unsigned char *em, int em_len, int num)
 {
-    int db_len, pad_off, i, bad = 0;
-    unsigned char *db = 0;
-    unsigned char seed[20];
-    unsigned char hash[20];
+    int i, dblen, mlen = -1;
+    const unsigned char *maskeddb;
+    int lzero;
+    unsigned char *db = 0, seed[20], phash[20];
+    int bad = 0;
 
-    if (num - 1 <= 40)
-        return -1;
-    pad_off = num - 1 - em_len;
-    if (pad_off < 0) {
-        pad_off = 0;
+    if (--num < 41)
+        goto decoding_err;
+    lzero = num - em_len;
+    if (lzero < 0) {
         bad = 1;
+        lzero = 0;
     }
-    db_len = num - 21;
-    if (Dyn_Allocate(
-            g_ncs_fe40, &db, (unsigned int)db_len, 0u) != 0)
+    maskeddb = em - lzero + 20;
+    dblen = num - 20;
+    if (Dyn_Allocate(g_ncs_fe40, &db, (unsigned int)dblen, 0u) != 0)
         return -1;
-    oaep_mgf1(seed, 20, em + 20 - pad_off, db_len);
-    for (i = 0; pad_off + i < 20; i++)
-        seed[pad_off + i] ^= em[i];
-    oaep_mgf1(db, db_len, seed, 20);
-    for (i = 0; i < db_len; i++)
-        db[i] ^= em[20 - pad_off + i];
+    oaep_mgf1(seed, 20, maskeddb, dblen);
+    for (i = lzero; i < 20; i++)
+        seed[i] ^= em[i - lzero];
+    oaep_mgf1(db, dblen, seed, 20);
+    for (i = 0; i < dblen; i++)
+        db[i] ^= maskeddb[i];
     if (nu_stub_zero_18380() == 0)
         return -1;
-    if (memcmp(db, hash, 20u) == 0 && !bad) {
-        for (i = 20; i < db_len && db[i] == 0u; i++)
-            ;
-        if (i < db_len && db[i] == 1u) {
-            int msg_len = db_len - (i + 1);
-            if (out_len >= msg_len)
-                memcpy_thunk(out, db + i + 1, (unsigned int)msg_len);
+    if (memcmp(db, phash, 20u) != 0 || bad)
+        goto decoding_err;
+    else {
+        for (i = 20; i < dblen; i++)
+            if (db[i] != 0)
+                break;
+        if (db[i] != 1 || i >= dblen)
+            goto decoding_err;
+        else {
+            i++;
+            mlen = dblen - i;
+            if (out_len < mlen)
+                mlen = -1;
             else
-                msg_len = -1;
-            if (Dyn_Deallocate((void *)(db)) != 0)
-                g_ncs_fe44 = 2u;
-            return msg_len;
+                memcpy_thunk(out, db + i, (unsigned int)mlen);
         }
     }
-    if (db && Dyn_Deallocate((void *)(db)) != 0)
+    if (Dyn_Deallocate(db) != 0)
+        g_ncs_fe44 = 2u;
+    return mlen;
+decoding_err:
+    if (db && Dyn_Deallocate(db) != 0)
         g_ncs_fe44 = 2u;
     return -1;
 }
@@ -4850,43 +4854,40 @@ int oaep_unpad(unsigned char *out, int out_len, const unsigned char *em, int em_
 /* 0x0001D72C: compute Montgomery context (R^2 mod n, n0 = -n^-1 mod 2^32). */
 int bn_mont_ctx_set(unsigned int *mont, const unsigned int *mod, unsigned int *ctx)
 {
-    unsigned int tmod_words[2];
-    unsigned int tmod[4];
-    unsigned int tmp[5];
-    int bits;
+    unsigned int Ri[5];
+    unsigned int *R;
+    unsigned int tmod[5];
+    unsigned int buf[2];
 
-    zero_20_bytes(tmp);
-    if (!bn_copy(&mont[5], mod))
-        return 0;
+    zero_20_bytes(Ri);
+    R = &mont[0];
+    if (!bn_copy(&mont[5], mod)) goto err;
     mont[8] = 0u;
-    bits = (int)bn_bitlen_19f3c((unsigned int **)mod);
-    mont[17] = (unsigned int)((bits + 31) / 32 * 32);
-    if (!bn_set_word(&mont[0], 0u) || !bn_set_bit(&mont[0], 32))
-        return 0;
-    tmod_words[0] = ((const unsigned int *)mod[0])[0];
-    tmod_words[1] = 0u;
-    tmod[0] = (unsigned int)tmod_words;
+    mont[17] = (unsigned int)(((int)bn_bitlen_19f3c((unsigned int **)mod) + 31) / 32 * 32);
+    if (!bn_set_word(R, 0u)) goto err;
+    if (!bn_set_bit(R, 32)) goto err;
+    buf[0] = ((const unsigned int *)mod[0])[0];
+    buf[1] = 0u;
+    tmod[0] = (unsigned int)buf;
     tmod[1] = 1u;
     tmod[2] = 2u;
     tmod[3] = 0u;
-    if (!bn_mod_inverse(tmp, &mont[0], tmod, ctx) || !bn_lshift(tmp, tmp, 32))
-        return 0;
-    if (tmp[1] != 0u && !(tmp[1] == 1u && ((unsigned int *)tmp[0])[0] == 0u)) {
-        if (!bn_sub_word(tmp, 1u))
-            return 0;
+    if (bn_mod_inverse(Ri, R, tmod, ctx) == 0) goto err;
+    if (!bn_lshift(Ri, Ri, 32)) goto err;
+    if (!((Ri[1] == 1u && ((unsigned int *)Ri[0])[0] == 0u) || Ri[1] == 0u)) {
+        if (!bn_sub_word(Ri, 1u)) goto err;
     } else {
-        if (!bn_set_word(tmp, (unsigned int)-1))
-            return 0;
+        if (!bn_set_word(Ri, 0xFFFFFFFFu)) goto err;
     }
-    if (!bn_div(tmp, 0, tmp, tmod, ctx))
-        return 0;
-    mont[15] = ((int)tmp[1] > 0) ? ((unsigned int *)tmp[0])[0] : 0u;
-    bn_free(tmp);
-    if (!bn_set_word(&mont[0], 0u) || !bn_set_bit(&mont[0], (int)(2u * mont[17])))
-        return 0;
-    if (!bn_div(0, &mont[0], &mont[0], &mont[5], ctx))
-        return 0;
+    if (!bn_div(Ri, 0, Ri, tmod, ctx)) goto err;
+    mont[15] = ((int)Ri[1] > 0) ? ((unsigned int *)Ri[0])[0] : 0u;
+    bn_free(Ri);
+    if (!bn_set_word(R, 0u)) goto err;
+    if (!bn_set_bit(R, (int)(mont[17] * 2u))) goto err;
+    if (!bn_div(0, R, R, &mont[5], ctx)) goto err;
     return 1;
+err:
+    return 0;
 }
 
 /* 0x0000DEDC: seed PRNG from 64-bit hardware ID CRC32 + timer2 and return 32-bit random word. */

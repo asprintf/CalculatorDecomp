@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 646/938 functions byte-matched (68.9%), 36.3% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 650/938 functions byte-matched (69.3%), 37.4% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">646</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">292</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">650</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">288</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 nand_read_units, 328 bytes, tested</title></rect>
@@ -114,7 +114,7 @@
 <rect class="f1 sep1" x="82.1" y="254.0" width="52.3" height="42.7"><title>0001CD88 bn_mod_exp_mont, 1096 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="296.7" width="38.0" height="49.6"><title>0001D1DC bn_mod_exp_simple, 924 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="346.3" width="38.0" height="32.4"><title>0001D984 bn_from_montgomery, 604 bytes, tested</title></rect>
-<rect class="f1 sep1" x="21.0" y="378.7" width="38.0" height="24.3"><title>0001D72C bn_mont_ctx_set, 452 bytes, tested</title></rect>
+<rect class="f0 sep1" x="21.0" y="378.7" width="38.0" height="24.3"><title>0001D72C bn_mont_ctx_set, 452 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="59.0" y="296.7" width="27.4" height="30.7"><title>0001C108 bn_mul_add_words, 412 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="86.4" y="296.7" width="24.4" height="30.7"><title>0001C2A4 bn_mul_words, 368 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="110.8" y="296.7" width="23.6" height="30.7"><title>0001DE7C bn_rshift, 356 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -457,9 +457,9 @@
 <rect class="f1 sep1" x="448.0" y="163.7" width="30.1" height="22.6"><title>00019CE8 asn1_i2c_int, 348 bytes, tested</title></rect>
 <rect class="f1 sep1" x="478.0" y="88.0" width="28.2" height="23.8"><title>000198E8 asn1_d2i_int_str, 344 bytes, tested</title></rect>
 <rect class="f1 sep1" x="506.3" y="88.0" width="25.3" height="23.8"><title>00019368 asn1_get_object, 308 bytes, tested</title></rect>
-<rect class="f1 sep1" x="531.5" y="88.0" width="22.0" height="23.8"><title>000190CC asn1_put_object, 268 bytes, tested</title></rect>
+<rect class="f0 sep1" x="531.5" y="88.0" width="22.0" height="23.8"><title>000190CC asn1_put_object, 268 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="478.0" y="111.8" width="20.4" height="25.4"><title>00018F74 rsa_new, 264 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="478.0" y="137.2" width="20.4" height="24.6"><title>00018E70 rsa_free, 256 bytes, tested</title></rect>
+<rect class="f0 sep1" x="478.0" y="137.2" width="20.4" height="24.6"><title>00018E70 rsa_free, 256 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="478.0" y="161.8" width="20.4" height="24.6"><title>000197DC asn1_int_set_long, 256 bytes, tested</title></rect>
 <rect class="f1 sep1" x="498.4" y="111.8" width="21.8" height="20.1"><title>00018074 rsa_priv_op_with_key, 224 bytes, tested</title></rect>
 <rect class="f0 sep1" x="520.1" y="111.8" width="17.1" height="20.1"><title>00019548 asn1_string_set, 176 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -683,7 +683,7 @@
 <rect class="f1 sep1" x="600.3" y="117.2" width="24.4" height="26.1"><title>0001ECDC bn_gcd_binary, 324 bytes, tested</title></rect>
 <rect class="f1 sep1" x="600.3" y="143.3" width="24.4" height="24.8"><title>0001E21C bn_sqr, 308 bytes, tested</title></rect>
 <rect class="f0 sep1" x="600.3" y="168.1" width="24.4" height="23.8"><title>0001F0A0 __aeabi_idiv, 296 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="624.7" y="117.2" width="18.8" height="23.4"><title>0001E4A8 bn_sub_word, 224 bytes, tested</title></rect>
+<rect class="f0 sep1" x="624.7" y="117.2" width="18.8" height="23.4"><title>0001E4A8 bn_sub_word, 224 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="643.4" y="117.2" width="18.1" height="23.4"><title>0001E144 bn_sqr_normal, 216 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="661.5" y="117.2" width="17.8" height="23.4"><title>0001E3D4 bn_add_word, 212 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="624.7" y="140.7" width="20.1" height="20.3"><title>0001EE20 bn_gcd, 208 bytes, tested</title></rect>

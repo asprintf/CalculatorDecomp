@@ -3550,8 +3550,8 @@
   },
   "00018E70": {
    "name": "rsa_free",
-   "status": "differs",
-   "score": 0.505
+   "status": "match",
+   "score": 1.0
   },
   "00018F74": {
    "name": "rsa_new",
@@ -3565,8 +3565,8 @@
   },
   "000190CC": {
    "name": "asn1_put_object",
-   "status": "differs",
-   "score": 0.477
+   "status": "match",
+   "score": 1.0
   },
   "000191D8": {
    "name": "asn1_object_size",
@@ -3621,7 +3621,7 @@
   "000197DC": {
    "name": "asn1_int_set_long",
    "status": "differs",
-   "score": 0.63
+   "score": 0.772
   },
   "000198E8": {
    "name": "asn1_d2i_int_str",
@@ -3636,12 +3636,12 @@
   "00019C50": {
    "name": "asn1_d2i_int",
    "status": "differs",
-   "score": 0.5
+   "score": 0.919
   },
   "00019CE8": {
    "name": "asn1_i2c_int",
    "status": "differs",
-   "score": 0.079
+   "score": 0.324
   },
   "00019E44": {
    "name": "asn1_i2d_int",
@@ -3861,12 +3861,12 @@
   "0001B9D0": {
    "name": "oaep_unpad",
    "status": "differs",
-   "score": 0.4
+   "score": 0.876
   },
   "0001BBA4": {
    "name": "oaep_pad",
    "status": "differs",
-   "score": 0.547
+   "score": 0.543
   },
   "0001BD10": {
    "name": "bn_usub",
@@ -3975,8 +3975,8 @@
   },
   "0001D72C": {
    "name": "bn_mont_ctx_set",
-   "status": "differs",
-   "score": 0.581
+   "status": "match",
+   "score": 1.0
   },
   "0001D8F0": {
    "name": "bn_mont_ctx_free",
@@ -4040,8 +4040,8 @@
   },
   "0001E4A8": {
    "name": "bn_sub_word",
-   "status": "differs",
-   "score": 0.779
+   "status": "match",
+   "score": 1.0
   },
   "0001E588": {
    "name": "bn_div_word",
@@ -4061,7 +4061,7 @@
   "0001ECDC": {
    "name": "bn_gcd_binary",
    "status": "differs",
-   "score": 0.675
+   "score": 0.908
   },
   "0001EE20": {
    "name": "bn_gcd",
