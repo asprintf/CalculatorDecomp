@@ -3389,12 +3389,12 @@
    "score": 1.0
   },
   "00017A90": {
-   "name": "nu_set_fe44_on_9e48",
+   "name": "ncs_crypto_free",
    "status": "match",
    "score": 1.0
   },
   "00017AF0": {
-   "name": "nu_alloc_17af0",
+   "name": "ncs_crypto_malloc",
    "status": "match",
    "score": 1.0
   },
@@ -3426,92 +3426,92 @@
   "00018074": {
    "name": "rsa_priv_op_with_key",
    "status": "differs",
-   "score": 0.772
+   "score": 0.911
   },
   "00018160": {
    "name": "rsa_sign_digest_info",
    "status": "differs",
-   "score": 0.567
+   "score": 0.541
   },
   "00018368": {
-   "name": "nu_stub_zero_18368",
+   "name": "ncs_sha1_init_stub",
    "status": "match",
    "score": 1.0
   },
   "00018370": {
-   "name": "nu_stub_zero_18370",
+   "name": "ncs_sha1_update_stub",
    "status": "match",
    "score": 1.0
   },
   "00018378": {
-   "name": "nu_stub_zero_18378",
+   "name": "ncs_sha1_final_stub",
    "status": "match",
    "score": 1.0
   },
   "00018380": {
-   "name": "nu_stub_zero_18380",
+   "name": "ncs_sha1_stub",
    "status": "match",
    "score": 1.0
   },
   "000183C8": {
-   "name": "nu_nop_183c8",
+   "name": "ncs_x509_sig_free_nop",
    "status": "match",
    "score": 1.0
   },
   "000183CC": {
-   "name": "nu_stub_zero_183cc",
+   "name": "ncs_i2d_x509_sig_stub",
    "status": "match",
    "score": 1.0
   },
   "000183D4": {
-   "name": "nu_stub_zero_183d4",
+   "name": "ncs_d2i_x509_sig_stub",
    "status": "match",
    "score": 1.0
   },
   "000183DC": {
-   "name": "nu_stub_zero_183dc",
+   "name": "ncs_rand_bytes_stub",
    "status": "match",
    "score": 1.0
   },
   "000183E4": {
-   "name": "nu_nop_183e4",
+   "name": "ncs_bn_recp_ctx_init_nop",
    "status": "match",
    "score": 1.0
   },
   "000183E8": {
-   "name": "nu_nop_183e8",
+   "name": "ncs_bn_recp_ctx_free_nop",
    "status": "match",
    "score": 1.0
   },
   "000183EC": {
-   "name": "nu_stub_zero_183ec",
+   "name": "ncs_bn_recp_ctx_set_stub",
    "status": "match",
    "score": 1.0
   },
   "000183F4": {
-   "name": "nu_stub_zero_183f4",
+   "name": "ncs_bn_mod_mul_recp_stub",
    "status": "match",
    "score": 1.0
   },
   "000183FC": {
-   "name": "nu_stub_zero_183fc",
+   "name": "ncs_obj_nid2obj_stub",
    "status": "match",
    "score": 1.0
   },
   "00018404": {
-   "name": "nu_stub_zero_18404",
+   "name": "ncs_obj_obj2nid_stub",
    "status": "match",
    "score": 1.0
   },
   "00018488": {
    "name": "rsa_i2d_priv_key",
    "status": "differs",
-   "score": 0.233
+   "score": 0.242
   },
   "00018654": {
    "name": "rsa_i2d_pub_key_seq",
    "status": "differs",
-   "score": 0.328
+   "score": 0.339
   },
   "000187C4": {
    "name": "rsa_d2i_priv_key",
@@ -3544,7 +3544,7 @@
    "score": 1.0
   },
   "00018E50": {
-   "name": "asn1_bitlen_bytes_18e50",
+   "name": "rsa_size",
    "status": "match",
    "score": 1.0
   },
@@ -3585,13 +3585,13 @@
   },
   "00019304": {
    "name": "asn1_string_new_type",
-   "status": "differs",
-   "score": 0.952
+   "status": "match",
+   "score": 1.0
   },
   "00019368": {
    "name": "asn1_get_object",
    "status": "differs",
-   "score": 0.263
+   "score": 0.295
   },
   "000194A0": {
    "name": "asn1_get_sequence_hdr",
@@ -3615,13 +3615,13 @@
   },
   "00019738": {
    "name": "bn_to_asn1_int",
-   "status": "differs",
-   "score": 0.779
+   "status": "match",
+   "score": 1.0
   },
   "000197DC": {
    "name": "asn1_int_set_long",
    "status": "differs",
-   "score": 0.772
+   "score": 0.806
   },
   "000198E8": {
    "name": "asn1_d2i_int_str",
@@ -3664,7 +3664,7 @@
    "score": 1.0
   },
   "00019F3C": {
-   "name": "bn_bitlen_19f3c",
+   "name": "bn_num_bits",
    "status": "match",
    "score": 1.0
   },
@@ -3710,8 +3710,8 @@
   },
   "0001A348": {
    "name": "bn_expand2",
-   "status": "differs",
-   "score": 0.756
+   "status": "match",
+   "score": 1.0
   },
   "0001A3A4": {
    "name": "bn_set_bit",
@@ -3720,8 +3720,8 @@
   },
   "0001A444": {
    "name": "bn_bin2bn",
-   "status": "differs",
-   "score": 0.775
+   "status": "match",
+   "score": 1.0
   },
   "0001A560": {
    "name": "bn_set_word",
@@ -3764,7 +3764,7 @@
    "score": 1.0
   },
   "0001A81C": {
-   "name": "ncs_set_5th_arg",
+   "name": "ncs_err_put_error",
    "status": "match",
    "score": 1.0
   },
@@ -3800,23 +3800,23 @@
   },
   "0001ACC4": {
    "name": "rsa_pub_decrypt",
-   "status": "differs",
-   "score": 0.733
+   "status": "match",
+   "score": 1.0
   },
   "0001AEF0": {
    "name": "rsa_priv_decrypt",
    "status": "differs",
-   "score": 0.553
+   "score": 0.935
   },
   "0001B120": {
    "name": "rsa_priv_encrypt",
-   "status": "differs",
-   "score": 0.762
+   "status": "match",
+   "score": 1.0
   },
   "0001B33C": {
    "name": "rsa_pub_encrypt",
-   "status": "differs",
-   "score": 0.62
+   "status": "match",
+   "score": 1.0
   },
   "0001B5B8": {
    "name": "pkcs1_check_type2_sslv23",
@@ -3886,7 +3886,7 @@
   "0001C050": {
    "name": "bn_add",
    "status": "differs",
-   "score": 0.444
+   "score": 0.549
   },
   "0001C108": {
    "name": "bn_mul_add_words",
@@ -3910,8 +3910,8 @@
   },
   "0001C618": {
    "name": "bn_div_words",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.985
   },
   "0001C728": {
    "name": "ncs_stream_push",
@@ -3931,7 +3931,7 @@
   "0001C7DC": {
    "name": "ncs_bn_ctx_free",
    "status": "differs",
-   "score": 0.293
+   "score": 0.333
   },
   "0001C834": {
    "name": "zero_704_bytes",
@@ -3990,8 +3990,8 @@
   },
   "0001D984": {
    "name": "bn_from_montgomery",
-   "status": "differs",
-   "score": 0.455
+   "status": "match",
+   "score": 1.0
   },
   "0001DBE0": {
    "name": "bn_mod_mul_montgomery",
@@ -4025,8 +4025,8 @@
   },
   "0001E21C": {
    "name": "bn_sqr",
-   "status": "differs",
-   "score": 0.684
+   "status": "match",
+   "score": 1.0
   },
   "0001E350": {
    "name": "bn_mul_word",

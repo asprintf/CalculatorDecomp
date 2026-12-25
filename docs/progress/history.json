@@ -41,7 +41,7 @@
  },
  {
   "day": "2026-12-25",
-  "sha": "ace42f8eea",
+  "sha": "51630da4dc",
   "tested": 920,
   "reconstructed": 18,
   "named": 0,
@@ -55,8 +55,8 @@
    "unidentified": 0,
    "total": 112672,
    "omitted": 968,
-   "matched": 42144
+   "matched": 43196
   },
-  "matched": 650
+  "matched": 654
  }
 ]

@@ -235,7 +235,7 @@ def iter_fuzz_cases(seed=20261225):
         nwords = r.randint(0, 6)
         words = struct.pack(f"<{max(1, nwords)}I", *([_u32(r) for _ in range(max(1, nwords))]))
         mem = {B: struct.pack("<2I", B + 0x20, nwords), B + 0x20: words}
-        yield ("bn_bitlen_19f3c", ROM_BASE + 0x00019F3C, (B,), mem, (), True)
+        yield ("bn_num_bits", ROM_BASE + 0x00019F3C, (B,), mem, (), True)
         yield ("bn_get_word_signed", ROM_BASE + 0x00019F68, (B,), mem, (), True)
         if nwords > 0:
             bit = r.randint(-2, nwords * 32 + 2)

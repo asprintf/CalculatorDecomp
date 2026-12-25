@@ -7,7 +7,7 @@ extern void vic_disable_irq(int idx);
 extern void Task_Suspend(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
 extern int Dyn_Deallocate(void *p);
 extern void Timer_Unlink(unsigned int *tmr);
-extern void *nu_alloc_17af0(unsigned int size);
+extern void *ncs_crypto_malloc(unsigned int size);
 extern void memcpy_thunk(void *dst, const void *src, unsigned int len);
 extern unsigned int nu_check_stack_get_fcc0(void);
 extern int nu_invoke_cb_16aa0(unsigned int *obj, unsigned int arg);
@@ -285,7 +285,7 @@ void nu_call_17240_if_linked(unsigned int *obj)
 }
 
 /* 0x00017A90 */
-void nu_set_fe44_on_9e48(void *p)
+void ncs_crypto_free(void *p)
 {
     if (Dyn_Deallocate(p))
         g_ncs_fe44 = 3;
@@ -312,7 +312,7 @@ int nu_wrap_9ad0_free(void *p)
     int r = Sem_Delete(p);
     if (r != 0)
         return -1;
-    nu_set_fe44_on_9e48(p);
+    ncs_crypto_free(p);
     return 0;
 }
 
@@ -400,17 +400,17 @@ unsigned int Drv_List_Pointers(unsigned int *out, unsigned int max)
     return n;
 }
 
-/* 0x00017B34: reallocate block via nu_alloc_17af0, copying up to old size. */
+/* 0x00017B34: reallocate block via ncs_crypto_malloc, copying up to old size. */
 void *Dyn_Reallocate(void *ptr, unsigned int new_size)
 {
-    void *np = nu_alloc_17af0(new_size);
+    void *np = ncs_crypto_malloc(new_size);
 
     if (ptr && np) {
         unsigned int old_size = *(unsigned int *)((unsigned char *)ptr - 16) - (unsigned int)ptr;
         if (old_size > new_size)
             old_size = new_size;
         memcpy_thunk(np, ptr, old_size);
-        nu_set_fe44_on_9e48(ptr);
+        ncs_crypto_free(ptr);
     }
     return np;
 }
@@ -789,14 +789,15 @@ int Ncs_Init_Sems(unsigned int alloc_handle)
 /* 0x0001A890: allocate and create an "SSL" semaphore with initial count. */
 void *Ncs_Create_Ssl_Sem(unsigned int init_count)
 {
-    unsigned char *sem = (unsigned char *)nu_alloc_17af0(40u);
+    unsigned char *sem = (unsigned char *)ncs_crypto_malloc(40u);
+    void *ret = 0;
 
     if (sem) {
         memset(sem, 0, 40u);
         if (Sem_Create(sem, "SSL", init_count, 6) == 0)
-            return sem;
+            ret = sem;
     }
-    return 0;
+    return ret;
 }
 
 /* 0x0001C840, 0x0001D93C: moved to src/misc_leaf4.c (-Os). */

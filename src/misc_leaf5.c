@@ -200,7 +200,7 @@ void dma_irq_dispatch(void)
 }
 
 /* 0x00017AF0: allocate/query word via 0xA360, setting g_ncs_fe44 on failure. */
-unsigned int nu_alloc_17af0(unsigned int size)
+unsigned int ncs_crypto_malloc(unsigned int size)
 {
     unsigned int out;
     if (Dyn_Allocate(g_ncs_fe40, &out, size, 0) != 0) {

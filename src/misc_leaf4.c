@@ -187,7 +187,7 @@ extern int Sem_Release(void *sem);
 extern int sys_create_mem_pools(void *p);
 extern int boot_load_nand_image(unsigned int a, unsigned int *b, unsigned int c);
 extern void bit_acc_flush_u16(unsigned char *s);
-extern unsigned int nu_alloc_17af0(unsigned int size);
+extern unsigned int ncs_crypto_malloc(unsigned int size);
 extern int bn_num_bits_word(unsigned int x);
 
 struct NcsBn {
@@ -247,7 +247,6 @@ extern int nand_check_erase_blocks(unsigned int a, unsigned int b);
 extern void nand_write_skip_bad(unsigned int a, unsigned int b, unsigned int c);
 extern int pool_free_by_range(unsigned int addr);
 extern int Ncs_Init_Sems(unsigned int h);
-extern int sub_00019F3C(void *p);
 extern void zero_20_bytes(void *p);
 extern unsigned short thunk_30ac(void);
 extern unsigned short thunk_3078(void);
@@ -510,18 +509,18 @@ void call_9e48_if_ready(void *p)
 }
 
 /* 0x000183C8 */
-void nu_nop_183c8(void *p) { (void)p; }
+void ncs_x509_sig_free_nop(void *p) { (void)p; }
 /* 0x000183E4 */
-void nu_nop_183e4(void) {}
+void ncs_bn_recp_ctx_init_nop(void) {}
 /* 0x000183E8 */
-void nu_nop_183e8(void) {}
+void ncs_bn_recp_ctx_free_nop(void) {}
 
 /* 0x00018E50: rounded-up byte count from ASN.1 bit length. */
-unsigned int bn_bitlen_19f3c(unsigned int **bn);
+unsigned int bn_num_bits(unsigned int **bn);
 
-int asn1_bitlen_bytes_18e50(unsigned int *obj)
+int rsa_size(unsigned int *obj)
 {
-    return ((int)bn_bitlen_19f3c((unsigned int **)obj[3]) + 7) / 8;
+    return ((int)bn_num_bits((unsigned int **)obj[3]) + 7) / 8;
 }
 
 /* 0x000192D4: free child at +8 (if any) then free obj via 0x17A90. */
@@ -530,9 +529,9 @@ void nu_free_pair_192d4(void **obj)
     if (!obj)
         return;
     if (obj[2])
-        nu_set_fe44_on_9e48(obj[2]);
+        ncs_crypto_free(obj[2]);
     obj[2] = 0;
-    nu_set_fe44_on_9e48(obj);
+    ncs_crypto_free(obj);
 }
 
 /* 0x00019EB4 */
@@ -550,7 +549,7 @@ int highest_bit_u8_19ec0(int x)
 }
 
 /* 0x00019F3C: bit length of bignum array. */
-unsigned int bn_bitlen_19f3c(unsigned int **bn)
+unsigned int bn_num_bits(unsigned int **bn)
 {
     unsigned int n = (unsigned int)bn[1];
     if (n == 0)
@@ -602,14 +601,14 @@ int asn1_check_eoc(unsigned char **pp, int n)
 /* 0x00019304: allocate a 16-byte ASN.1 object; on alloc failure record arg 0x1A2. */
 void *asn1_string_new_type(int a1)
 {
-    unsigned int *p = (unsigned int *)nu_alloc_17af0(16);
+    unsigned int *p = (unsigned int *)ncs_crypto_malloc(16);
     if (!p) {
-        ncs_set_5th_arg(13, 116, 33, (int)"src/ncs_asn1_lib.c", 0x1a2);
+        ncs_err_put_error(13, 116, 33, (int)"src/ncs_asn1_lib.c", 0x1a2);
     } else {
-        p[1] = (unsigned int)a1;
-        p[3] = 0;
         p[0] = 0;
+        p[1] = (unsigned int)a1;
         p[2] = 0;
+        p[3] = 0;
     }
     return p;
 }
@@ -630,7 +629,7 @@ int bn_num_bits_word(unsigned int x)
 /* 0x00019F68: last word of a bignum array, or -1 when its bit length exceeds 32. */
 int bn_get_word_signed(unsigned int **bn)
 {
-    if ((int)bn_bitlen_19f3c(bn) > 32)
+    if ((int)bn_num_bits(bn) > 32)
         return -1;
     {
         int n = (int)bn[1];
@@ -1297,7 +1296,7 @@ int asn1_string_set(unsigned int *str, const char *src, int len)
     if ((int)str[0] < len || str[2] == 0u) {
         old = (void *)str[2];
         if (!old)
-            str[2] = nu_alloc_17af0((unsigned int)(len + 1));
+            str[2] = ncs_crypto_malloc((unsigned int)(len + 1));
         else
             str[2] = (unsigned int)Dyn_Reallocate(old, (unsigned int)(len + 1));
         if (str[2] == 0u) {
@@ -1317,7 +1316,7 @@ int asn1_string_set(unsigned int *str, const char *src, int len)
 int bn_bn2bin(const unsigned int *bn_raw, unsigned char *out)
 {
     const struct NcsBn *bn = (const struct NcsBn *)bn_raw;
-    int n = ((int)bn_bitlen_19f3c((unsigned int **)bn) + 7) / 8;
+    int n = ((int)bn_num_bits((unsigned int **)bn) + 7) / 8;
     int i = n;
 
     while (i-- > 0) {
@@ -1521,72 +1520,73 @@ void asn1_put_object(unsigned char **pp, int constructed, int len, int tag, int 
 /* 0x00019368: decode ASN.1 DER tag and length from *pp (bounded by max_len). */
 int asn1_get_object(unsigned char **pp, int *out_len, int *out_tag, int *out_class, int max_len)
 {
+    int i, ret;
+    int l;
     unsigned char *p = *pp;
-    unsigned char first;
-    int tag;
-    int len;
-    int indef = 0;
+    int tag, xclass, inf;
+    int max = max_len;
 
-    if (max_len == 0)
+    if (!max)
         goto err;
-    first = *p;
-    max_len--;
-    tag = first & 0x1F;
-    if (tag == 31) {
-        if (max_len == 0)
-            goto err;
+    ret = *p & 0x20;
+    xclass = *p & 0xC0;
+    i = *p & 0x1F;
+    if (i == 0x1F) {
         p++;
-        tag = 0;
-        for (;;) {
-            unsigned char b = *p;
-            tag = (tag << 7) | (b & 0x7F);
-            if ((b & 0x80u) == 0u)
-                break;
-            max_len--;
-            p++;
-            if (max_len == 0)
+        if (--max == 0)
+            goto err;
+        l = 0;
+        while (*p & 0x80) {
+            l <<= 7;
+            l |= *(p++) & 0x7F;
+            if (--max == 0)
                 goto err;
         }
-    } else if (max_len == 0) {
-        goto err;
+        l <<= 7;
+        l |= *(p++) & 0x7F;
+        tag = l;
+        if (--max == 0)
+            goto err;
+    } else {
+        tag = i;
+        p++;
+        if (--max == 0)
+            goto err;
     }
     *out_tag = tag;
-    *out_class = first & 0xC0;
-    p++;
-    if (max_len <= 0)
-        goto err;
-    {
-        unsigned char lbyte = *p++;
-        if (lbyte == 0x80u) {
-            len = 0;
-            indef = 1;
-        } else if (lbyte & 0x80u) {
-            int n = lbyte & 0x7F;
-            if (n > 4)
+    *out_class = xclass;
+    if (*p == 0x80) {
+        inf = 1;
+        l = 0;
+        p++;
+    } else {
+        inf = 0;
+        i = *p & 0x7F;
+        if (*p & 0x80) {
+            if (i > 4)
                 goto err;
-            max_len--;
-            if (max_len == 0)
+            if (max-- == 0)
                 goto err;
-            max_len--;
-            len = 0;
-            while (n > 0) {
-                if (max_len == 0)
+            p++;
+            l = 0;
+            while (i-- > 0) {
+                if (max-- == 0)
                     goto err;
-                len = (len << 8) | *p++;
-                n--;
-                max_len--;
+                l <<= 8;
+                l |= *(p++);
             }
-            if (len < 0)
+            if (l < 0)
                 goto err;
         } else {
-            len = lbyte & 0x7F;
+            l = i;
+            p++;
         }
     }
-    *out_len = len;
+    *out_len = l;
     *pp = p;
-    return indef | (first & 0x20);
+    return ret | inf;
 err:
-    ncs_set_5th_arg(13, 107, 120, (int)"src/ncs_asn1_lib.c", 160u);
+    ncs_err_put_error(13, 107, 120, (int)"src/ncs_asn1_lib.c", 160u);
     return 0x80;
 }
 
@@ -1598,14 +1598,15 @@ int asn1_int_set_long(int *obj, int val)
     int d;
 
     obj[1] = 2;
+    buf[0] = 0;
     if (obj[0] <= 4) {
         if (obj[2])
-            nu_set_fe44_on_9e48((void *)obj[2]);
-        if ((obj[2] = (int)nu_alloc_17af0(5u)) != 0)
+            ncs_crypto_free((void *)obj[2]);
+        if ((obj[2] = (int)ncs_crypto_malloc(5u)) != 0)
             memset((void *)obj[2], 0, 5u);
     }
     if (!obj[2]) {
-        ncs_set_5th_arg(13, 111, 33, (int)"src/ncs_a_int.c", 0x1A9u);
+        ncs_err_put_error(13, 111, 33, (int)"src/ncs_a_int.c", 0x1A9u);
         return 0;
     }
     d = val;
@@ -1756,7 +1757,7 @@ int pkcs1_check_type1(unsigned char *to, int tlen, const unsigned char *from, in
     return r;
 }
 
-/* 0x0001B798: PKCS#1 v1.5 type-2 pad (random non-zero bytes via nu_stub_zero_183dc). */
+/* 0x0001B798: PKCS#1 v1.5 type-2 pad (random non-zero bytes via ncs_rand_bytes_stub). */
 int pkcs1_add_type2(unsigned char *to, int tlen, const unsigned char *from, int flen)
 {
     int pad_len;
@@ -1769,12 +1770,12 @@ int pkcs1_add_type2(unsigned char *to, int tlen, const unsigned char *from, int 
     *p++ = 0;
     *p++ = 2;
     pad_len = tlen - 3 - flen;
-    if (nu_stub_zero_183dc(p, pad_len) <= 0)
+    if (ncs_rand_bytes_stub(p, pad_len) <= 0)
         return 0;
     for (i = 0; i < pad_len; i++) {
         if (*p == '\0')
             do {
-                if (nu_stub_zero_183dc(p, 1) <= 0)
+                if (ncs_rand_bytes_stub(p, 1) <= 0)
                     return 0;
             } while (*p == '\0');
         p++;
@@ -1817,14 +1818,14 @@ int oaep_mgf1(unsigned char *mask, int len, const unsigned char *seed, int seedl
         cnt[1] = (unsigned char)((i >> 16) & 255);
         cnt[2] = (unsigned char)((i >> 8) & 255);
         cnt[3] = (unsigned char)(i & 255);
-        nu_stub_zero_18368(ctx);
-        nu_stub_zero_18370(ctx, seed, (unsigned int)seedlen);
-        nu_stub_zero_18370(ctx, cnt, 4u);
+        ncs_sha1_init_stub(ctx);
+        ncs_sha1_update_stub(ctx, seed, (unsigned int)seedlen);
+        ncs_sha1_update_stub(ctx, cnt, 4u);
         if (out + 20 <= len) {
-            nu_stub_zero_18378(ctx, mask + out);
+            ncs_sha1_final_stub(ctx, mask + out);
             out += 20;
         } else {
-            nu_stub_zero_18378(ctx, md);
+            ncs_sha1_final_stub(ctx, md);
             memcpy_thunk(mask + out, md, (unsigned int)(len - out));
             out = len;
         }
@@ -2376,7 +2377,7 @@ int asn1_get_sequence_hdr(int *ctx, int *rem)
         ctx[2] = 7;
         return 0;
     }
-    *rem += start - ctx[0];
+    *rem -= ctx[0] - start;
     if (ctx[7] != 0 && *rem < 0) {
         ctx[2] = 8;
         return 0;
@@ -2414,17 +2415,17 @@ int *bn_to_asn1_int(const unsigned int *bn, int *dst)
     if (!dst) {
         dst = (int *)asn1_string_new_type(2);
         if (!dst) {
-            ncs_set_5th_arg(13, 122, 4, (int)"src/ncs_a_int.c", 492u);
+            ncs_err_put_error(13, 122, 4, (int)"src/ncs_a_int.c", 492u);
             return 0;
         }
     }
-    dst[1] = bn[3] ? 0x102 : 2;
-    bits = bn_bitlen_19f3c((unsigned int **)bn);
-    if (bits == 0)
-        sz = 0;
+    if (bn[3])
+        dst[1] = 0x102;
     else
-        sz = (bits + 7) / 8 + 1;
-    dst[2] = (int)nu_alloc_17af0((unsigned int)(sz + 4));
+        dst[1] = 2;
+    bits = bn_num_bits((unsigned int **)bn);
+    sz = (bits == 0) ? 0 : ((bits / 8) + 1);
+    dst[2] = (int)ncs_crypto_malloc((unsigned int)(sz + 4));
     dst[0] = bn_bn2bin(bn, (unsigned char *)dst[2]);
     return dst;
 }
@@ -2983,7 +2984,7 @@ unsigned int *asn1_int_to_bn(unsigned int *ctx, unsigned int key)
     unsigned int *entry = bn_bin2bn((const unsigned char *)ctx[2], (int)ctx[0], (unsigned int *)key);
 
     if (!entry) {
-        ncs_set_5th_arg(13u, 112u, 107u, (int)"src/ncs_a_int.c", 0x202u);
+        ncs_err_put_error(13u, 112u, 107u, (int)"src/ncs_a_int.c", 0x202u);
     } else if (ctx[1] == 0x102u) {
         entry[3] = 1u;
     }
@@ -3372,12 +3373,14 @@ void *bn_expand2(unsigned int *bn_raw, unsigned int words)
 {
     if ((int)words > (int)((struct NcsBn *)bn_raw)->dmax) {
         void *np = bn_expand_clone(bn_raw, (int)words);
-        if (!np)
-            return 0;
-        if (((struct NcsBn *)bn_raw)->d != 0 && Dyn_Deallocate(((struct NcsBn *)bn_raw)->d) != 0)
-            g_ncs_fe44 = 2u;
-        ((struct NcsBn *)bn_raw)->d = (unsigned int *)np;
-        ((struct NcsBn *)bn_raw)->dmax = (int)words;
+        if (np) {
+            if (((struct NcsBn *)bn_raw)->d != 0 && Dyn_Deallocate(((struct NcsBn *)bn_raw)->d) != 0)
+                g_ncs_fe44 = 2u;
+            ((struct NcsBn *)bn_raw)->d = (unsigned int *)np;
+            ((struct NcsBn *)bn_raw)->dmax = (int)words;
+        } else {
+            bn_raw = 0;
+        }
     }
     return bn_raw;
 }
@@ -3389,9 +3392,11 @@ int bn_add(unsigned int *r_raw, unsigned int *a_raw, unsigned int *b_raw)
     struct NcsBn *a = (struct NcsBn *)a_raw;
     struct NcsBn *b = (struct NcsBn *)b_raw;
     const struct NcsBn *tmp;
+    int a_neg;
 
-    if (a->neg ^ b->neg) {
-        if (a->neg) {
+    a_neg = a->neg;
+    if (a_neg ^ b->neg) {
+        if (a_neg) {
             tmp = a; a = b; b = (struct NcsBn *)tmp;
         }
         if (bn_ucmp((const unsigned int *)a, (const unsigned int *)b) < 0) {
@@ -3405,25 +3410,24 @@ int bn_add(unsigned int *r_raw, unsigned int *a_raw, unsigned int *b_raw)
         }
         return 1;
     }
-    if (a->neg)
+    if (!bn_uadd(r_raw, (const unsigned int *)a, (const unsigned int *)b))
+        return 0;
+    if (a_neg)
         r->neg = 1;
     else
         r->neg = 0;
-    if (!bn_uadd(r_raw, (const unsigned int *)a, (const unsigned int *)b))
-        return 0;
     return 1;
 }
 
 /* 0x0001C7DC: free 32 NCS bigints at offset +4 (stride 20) and optionally struct. */
 void ncs_bn_ctx_free(unsigned int *ctx)
 {
-    struct Stream8 *s = (struct Stream8 *)ctx;
     int i;
 
-    if (!s)
+    if (!ctx)
         return;
     for (i = 0; i < 32; i++)
-        bn_clear_free((unsigned int *)&s->bns[i]);
+        bn_clear_free((unsigned int *)((unsigned char *)ctx + i * 20 + 4));
     if (ctx[161] & 1u) {
         if (Dyn_Deallocate(ctx) != 0)
             g_ncs_fe44 = 2u;
@@ -3548,7 +3552,7 @@ void *asn1_d2i_int(void *out, const char **pp, unsigned int max)
         *pp = p;
     return res;
 err:
-    ncs_set_5th_arg(13, 128, i, (int)"src/ncs_a_int.c", 0xF4u);
+    ncs_err_put_error(13, 128, i, (int)"src/ncs_a_int.c", 0xF4u);
     return 0;
 }
 
@@ -3634,9 +3638,9 @@ int rsa_priv_op_with_key(unsigned int err, unsigned int a1, unsigned int a2,
     int rc;
 
     g_ncs_fe44 = err;
-    rsa_d2i_priv_key(&key, key_data, key_len);
+    rsa_d2i_priv_key((unsigned int **)&key, (const unsigned char **)&key_data, (int)key_len);
     if (key) {
-        unsigned int sz = (unsigned int)asn1_bitlen_bytes_18e50((unsigned int *)key) + 1u;
+        unsigned int sz = (unsigned int)rsa_size((unsigned int *)key) + 1u;
         rc = Dyn_Allocate(
             g_ncs_fe40, &buf, sz, 0u);
         if (rc == 0) {
@@ -3644,8 +3648,7 @@ int rsa_priv_op_with_key(unsigned int err, unsigned int a1, unsigned int a2,
             if (n > 0) {
                 *out_buf = buf;
                 *out_len = n;
-                rsa_free((unsigned int *)key);
-                return 0;
+                buf = 0;
             }
             goto cleanup;
         }
@@ -3729,6 +3732,7 @@ int bn_uadd(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *
     ap = a->d;
     bp = b->d;
     rp = r->d;
+    carry = 0u;
     carry = bn_add_words(rp, ap, bp, min);
     rp += min;
     ap += min;
@@ -3878,7 +3882,7 @@ int bn_gcd(unsigned int *r_raw, const unsigned int *a_in, const unsigned int *b_
     a->neg = 0;
     b->neg = 0;
     if (bn_cmp((const unsigned int *)a, (const unsigned int *)b) < 0) {
-        t = a; a = b; b = t;
+        struct NcsBn *tmp = a; a = b; b = tmp;
     }
     t = (struct NcsBn *)bn_gcd_binary((unsigned int *)a, (unsigned int *)b);
     if (t == 0)
@@ -3892,9 +3896,9 @@ err:
 }
 
 extern unsigned int asn1_hdr_len_1007c(const unsigned char *p);
-extern void nu_set_fe44_on_9e48(void *p);
-extern int nu_stub_zero_18380(const unsigned char *d, unsigned int n, unsigned char *md);
-extern int nu_stub_zero_183dc(unsigned char *buf, int num);
+extern void ncs_crypto_free(void *p);
+extern int ncs_sha1_stub(const unsigned char *d, unsigned int n, unsigned char *md);
+extern int ncs_rand_bytes_stub(unsigned char *buf, int num);
 extern int bn_rshift(unsigned int *r, const unsigned int *a, int n);
 extern int bn_lshift(unsigned int *r, const unsigned int *a, int n);
 
@@ -3952,7 +3956,7 @@ int rsa_i2d_pub_key_seq(const unsigned int *obj, unsigned char **pp)
     pair[0] = (unsigned int *)obj[3];
     pair[1] = (unsigned int *)obj[4];
     for (i = 0; i < 2; i++) {
-        int bits = sub_00019F3C(pair[i]);
+        int bits = bn_num_bits(pair[i]);
         int bytes = bits ? (bits / 8 + 1) : 0;
         int tag = pair[i][3] ? 258 : 2;
         if (bytes > max_len)
@@ -3996,20 +4000,20 @@ unsigned int *asn1_d2i_int_str(unsigned int **out_pp, char **pp, int max_len)
     }
     p = *pp;
     if (asn1_get_object((unsigned char **)&p, &len, &tag, &xclass, max_len) & 0x80) {
-        ncs_set_5th_arg(13, 280, 101, (int)"src/ncs_a_int.c", 0u);
+        ncs_err_put_error(13, 280, 101, (int)"src/ncs_a_int.c", 0u);
         if (!out_pp || *out_pp != obj)
             nu_free_pair_192d4(obj);
         return 0;
     }
     if (tag != 2) {
-        ncs_set_5th_arg(13, 280, 113, (int)"src/ncs_a_int.c", 0u);
+        ncs_err_put_error(13, 280, 113, (int)"src/ncs_a_int.c", 0u);
         if (!out_pp || *out_pp != obj)
             nu_free_pair_192d4(obj);
         return 0;
     }
-    buf = (unsigned char *)nu_alloc_17af0((unsigned int)(len + 1));
+    buf = (unsigned char *)ncs_crypto_malloc((unsigned int)(len + 1));
     if (!buf) {
-        ncs_set_5th_arg(13, 280, 33, (int)"src/ncs_a_int.c", 0u);
+        ncs_err_put_error(13, 280, 33, (int)"src/ncs_a_int.c", 0u);
         if (!out_pp || *out_pp != obj)
             nu_free_pair_192d4(obj);
         return 0;
@@ -4024,7 +4028,7 @@ unsigned int *asn1_d2i_int_str(unsigned int **out_pp, char **pp, int max_len)
         p += len;
     }
     if (obj[2])
-        nu_set_fe44_on_9e48((void *)obj[2]);
+        ncs_crypto_free((void *)obj[2]);
     obj[2] = (unsigned int)buf;
     obj[0] = (unsigned int)len;
     if (out_pp)
@@ -4115,12 +4119,12 @@ int oaep_pad(unsigned char *to, int tlen, const unsigned char *from, int flen,
     to[0] = 0;
     seed = to + 1;
     db = to + 21;
-    if (nu_stub_zero_18380(param, (unsigned int)plen, db) == 0)
+    if (ncs_sha1_stub(param, (unsigned int)plen, db) == 0)
         return 0;
     memset(db + 20, 0, (unsigned int)(emlen - flen - 41));
     db[emlen - flen - 21] = 1;
     memcpy_thunk(db + emlen - flen - 20, from, (unsigned int)flen);
-    if (nu_stub_zero_183dc(seed, 20) <= 0)
+    if (ncs_rand_bytes_stub(seed, 20) <= 0)
         return 0;
     oaep_mgf1(dbmask, emlen - 20, seed, 20);
     for (i = 0; i < emlen - 20; i++)
@@ -4155,8 +4159,8 @@ int bn_usub(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *
     rp = r->d;
     carry = 0;
     for (i = 0; i < min; i++) {
-        t2 = *bp++;
         t1 = *ap++;
+        t2 = *bp++;
         if (carry) {
             carry = (t1 <= t2);
             t1 = t1 - t2 - 1u;
@@ -4324,7 +4328,6 @@ int bn_sqr(unsigned int *r_raw, const unsigned int *a_raw, struct Stream8 *ctx)
     max = al + al;
     if (NCS_BN_WEXPAND(rr, max + 1) == 0)
         goto err;
-    r->neg = 0;
     if (al == 4) {
         unsigned int t[8];
         bn_sqr_normal(rr->d, a->d, 4, t);
@@ -4337,10 +4340,11 @@ int bn_sqr(unsigned int *r_raw, const unsigned int *a_raw, struct Stream8 *ctx)
         bn_sqr_normal(rr->d, a->d, al, tmp->d);
     }
     rr->top = max;
+    rr->neg = 0;
     if ((max > 0) && (rr->d[max - 1] == 0u))
         rr->top--;
-    if (rr != r)
-        bn_copy(r_raw, rr);
+    if (rr != r && !bn_copy(r_raw, rr))
+        goto err;
     ret = 1;
 err:
     ncs_bn_ctx_end(ctx);
@@ -4375,13 +4379,14 @@ int bn_gcd_binary(unsigned int *a, unsigned int *b)
         }
     }
     if (shifts) {
-        if (!bn_lshift(a, a, shifts))
+        if (!bn_lshift(a, a, shifts)) {
+            a = 0;
             goto err;
+        }
     }
     return (int)a;
 err:
-    a = 0;
-    return (int)a;
+    return 0;
 }
 
 extern int sha256_hash(const void *data, unsigned int len, void *out, unsigned int *out_len);
@@ -4494,23 +4499,25 @@ int rsa_verify_pkcs1_digest(int nid, const unsigned char *digest, int digest_len
     int rc = -5255;
 
     rsa_d2i_pub_key((unsigned int **)&key, (const unsigned char **)&key_data, (int)key_len);
-    if (key && sig_len == (unsigned int)asn1_bitlen_bytes_18e50((unsigned int *)key)
+    if (key && sig_len == (unsigned int)rsa_size((unsigned int *)key)
         && Dyn_Allocate(
                g_ncs_fe40, &buf, sig_len, 0u) == 0) {
         int n = rsa_pub_decrypt_vt(sig_len, sig, (unsigned int)buf, (unsigned int *)key, 1u);
         if (n > 0) {
             unsigned char *p = buf;
-            seq = nu_stub_zero_183d4(0, &p, n);
+            seq = ncs_d2i_x509_sig_stub(0, &p, n);
             if (seq) {
-                int alg = nu_stub_zero_18404(*(void **)seq[0]);
-                if (alg == nid || (nid == 10 && alg == 8) || (nid == 1012 && alg == 1013)) {
+                int alg = ncs_obj_obj2nid_stub(*(void **)seq[0]);
+                if (alg == nid || (alg == 8 && nid == 10) || (alg == 1013 && nid == 1012)) {
                     const unsigned int *os = (const unsigned int *)seq[1];
                     if ((int)os[0] == digest_len && memcmp(digest, (const void *)os[2], (unsigned int)digest_len) == 0)
                         rc = 0;
                     else
                         rc = -5257;
+                } else {
+                    rc = -5257;
                 }
-                nu_nop_183c8(seq);
+                ncs_x509_sig_free_nop(seq);
             }
         }
     }
@@ -4529,37 +4536,36 @@ int rsa_sign_digest_info(int nid, const void *digest, int digest_len,
     unsigned char *buf = 0;
     int rc = -5255;
 
-    rsa_d2i_priv_key(&key, key_data, key_len);
+    rsa_d2i_priv_key((unsigned int **)&key, (const unsigned char **)&key_data, (int)key_len);
     if (key) {
         unsigned int alg_info[4];
         unsigned int os[4];
         unsigned int param[2];
         unsigned int di[2];
-        alg_info[0] = nu_stub_zero_183fc(nid);
-        if (alg_info[0] && *(unsigned int *)(alg_info[0] + 12u) != 0u) {
+        di[0] = (unsigned int)alg_info;
+        alg_info[0] = ncs_obj_nid2obj_stub(nid);
+        if (*(unsigned int *)di[0] && *(unsigned int *)(*(unsigned int *)di[0] + 12u) != 0u) {
             int der_len, ksz;
             param[0] = 5u;
             param[1] = 0u;
             *(unsigned int *)(alg_info[0] + 4u) = (unsigned int)param;
-            di[0] = (unsigned int)alg_info;
             di[1] = (unsigned int)os;
             os[0] = (unsigned int)digest_len;
             os[2] = (unsigned int)digest;
-            der_len = nu_stub_zero_183cc(di, 0);
-            ksz = asn1_bitlen_bytes_18e50((unsigned int *)key);
+            der_len = ncs_i2d_x509_sig_stub(di, 0);
+            ksz = rsa_size((unsigned int *)key);
             if (ksz - 10 > der_len) {
                 rc = Dyn_Allocate(
                     g_ncs_fe40, &buf, (unsigned int)(ksz + 1), 0u);
                 if (rc == 0) {
                     unsigned char *p = buf;
                     int n;
-                    nu_stub_zero_183cc(di, &p);
+                    ncs_i2d_x509_sig_stub(di, &p);
                     n = rsa_priv_encrypt_vt((unsigned int)der_len, (unsigned int)buf, (unsigned int)buf, (unsigned int *)key, 1u);
                     if (n > 0) {
                         *out_buf = buf;
                         *out_len = n;
-                        rsa_free((unsigned int *)key);
-                        return 0;
+                        buf = 0;
                     }
                 }
             }
@@ -4589,7 +4595,7 @@ int rsa_i2d_priv_key(const unsigned int *obj, unsigned char **pp)
     item[1] = 2u;
     body_len = (int)asn1_i2d_int(item, 0);
     for (i = 0; i < 8; i++) {
-        int bits = sub_00019F3C(fields[i]);
+        int bits = bn_num_bits(fields[i]);
         int bytes = bits ? (bits / 8 + 1) : 0;
         int tag = fields[i][3] ? 258 : 2;
         if (bytes > max_len)
@@ -4686,7 +4692,7 @@ int rsa_pub_decrypt(int flen, const unsigned char *from, unsigned char *to, unsi
     ctx = Ncs_BnCtx_New();
     if (!ctx)
         goto done;
-    ksz = (sub_00019F3C((void *)rsa[3]) + 7) >> 3;
+    ksz = ((int)bn_num_bits((unsigned int **)rsa[3]) + 7) / 8;
     if (Dyn_Allocate(
             g_ncs_fe40, &buf, (unsigned int)ksz, 0u) != 0)
         goto cleanup;
@@ -4723,10 +4729,16 @@ int rsa_pub_decrypt(int flen, const unsigned char *from, unsigned char *to, unsi
     }
     {
         int n = bn_bn2bin(bn_out, buf);
-        if (pad == 1)
+        switch (pad) {
+        case 1:
             rc = pkcs1_check_type1(to, ksz, buf, n, ksz);
-        else if (pad == 3)
+            break;
+        case 3:
             rc = rsa_pad_none_right_align(to, ksz, buf, n, (unsigned int)ksz);
+            break;
+        default:
+            break;
+        }
     }
 cleanup:
     ncs_bn_ctx_free(ctx);
@@ -4751,7 +4763,7 @@ int rsa_priv_decrypt(int flen, const unsigned char *from, unsigned char *to, uns
     ctx = Ncs_BnCtx_New();
     if (!ctx)
         goto done;
-    ksz = (sub_00019F3C((void *)rsa[3]) + 7) >> 3;
+    ksz = ((int)bn_num_bits((unsigned int **)rsa[3]) + 7) / 8;
     if (Dyn_Allocate(
             g_ncs_fe40, &buf, (unsigned int)ksz, 0u) != 0)
         goto cleanup;
@@ -4759,23 +4771,23 @@ int rsa_priv_decrypt(int flen, const unsigned char *from, unsigned char *to, uns
         goto cleanup;
     if (bn_ucmp(bn_in, (const unsigned int *)rsa[3]) >= 0)
         goto cleanup;
-    if ((rsa[12] & 0x20u) == 0u
-        && (!rsa[6] || !rsa[7] || !rsa[8] || !rsa[9] || !rsa[10])) {
-        int (*mod_exp)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int) =
-            *(int (**)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(rsa[2] + 20u);
-        ok = mod_exp(bn_out, bn_in, rsa[5], rsa[3], ctx, 0u);
-    } else {
+    if ((rsa[12] & 0x20u) != 0u
+        || (rsa[6] && rsa[7] && rsa[8] && rsa[9] && rsa[10])) {
         int (*crt_exp)(unsigned int *, unsigned int *, unsigned int *) =
             *(int (**)(unsigned int *, unsigned int *, unsigned int *))(rsa[2] + 16u);
         ok = crt_exp(bn_out, bn_in, rsa);
+    } else {
+        int (*mod_exp)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int) =
+            *(int (**)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(rsa[2] + 20u);
+        ok = mod_exp(bn_out, bn_in, rsa[5], rsa[3], ctx, 0u);
     }
     if (ok) {
         int n = bn_bn2bin(bn_out, buf);
         switch (pad) {
         case 1: rc = pkcs1_check_type2(to, ksz, buf, n, ksz); break;
-        case 2: rc = pkcs1_check_type2_sslv23(to, ksz, buf, n, ksz); break;
-        case 3: rc = rsa_pad_none_right_align(to, ksz, buf, n, (unsigned int)ksz); break;
         case 4: rc = oaep_unpad(to, ksz, buf, n, ksz, 0, 0); break;
+        case 2: rc = pkcs1_check_type2_sslv23(to, ksz, buf, n, ksz); break;
+        case 3: rc = rsa_pad_none_right_align(to, ksz, buf, n, (unsigned int)ksz); goto cleanup;
         default: break;
         }
     }
@@ -4816,7 +4828,7 @@ int oaep_unpad(unsigned char *out, int out_len, const unsigned char *em, int em_
     oaep_mgf1(db, dblen, seed, 20);
     for (i = 0; i < dblen; i++)
         db[i] ^= maskeddb[i];
-    if (nu_stub_zero_18380(param, (unsigned int)plen, phash) == 0)
+    if (ncs_sha1_stub(param, (unsigned int)plen, phash) == 0)
         return -1;
     if (memcmp(db, phash, 20u) != 0 || bad)
         goto decoding_err;
@@ -4856,7 +4868,7 @@ int bn_mont_ctx_set(unsigned int *mont, const unsigned int *mod, unsigned int *c
     R = &mont[0];
     if (!bn_copy(&mont[5], mod)) goto err;
     mont[8] = 0u;
-    mont[17] = (unsigned int)(((int)bn_bitlen_19f3c((unsigned int **)mod) + 31) / 32 * 32);
+    mont[17] = (unsigned int)(((int)bn_num_bits((unsigned int **)mod) + 31) / 32 * 32);
     if (!bn_set_word(R, 0u)) goto err;
     if (!bn_set_bit(R, 32)) goto err;
     buf[0] = ((const unsigned int *)mod[0])[0];
@@ -5134,9 +5146,9 @@ void *asn1_c2i_int(void *out_v, const char **pp, unsigned int len)
         obj[1] = 2u;
     }
     src = (const unsigned char *)*pp;
-    dst = (unsigned char *)nu_alloc_17af0(len + 1u);
+    dst = (unsigned char *)ncs_crypto_malloc(len + 1u);
     if (dst == 0) {
-        ncs_set_5th_arg(13, 128, 33, (int)"src/ncs_a_int.c", 0);
+        ncs_err_put_error(13, 128, 33, (int)"src/ncs_a_int.c", 0);
         if (out != 0 && *out == obj)
             return 0;
         nu_free_pair_192d4((void **)obj);
@@ -5181,7 +5193,7 @@ void *asn1_c2i_int(void *out_v, const char **pp, unsigned int len)
         }
     }
     if (obj[2] != 0u)
-        nu_set_fe44_on_9e48((void *)obj[2]);
+        ncs_crypto_free((void *)obj[2]);
     obj[2] = (unsigned int)dst;
     obj[0] = out_len;
     if (out != 0)
@@ -5199,8 +5211,8 @@ extern void bn_clear_free(unsigned int *bn);
 
 int rsa_priv_encrypt(int in_len, const unsigned char *in, unsigned char *out, unsigned int *rsa, int pad)
 {
-    unsigned int r[5];
     unsigned int f[5];
+    unsigned int r[5];
     unsigned char *buf = 0;
     unsigned int *ctx;
     int mod_len = -1;
@@ -5212,15 +5224,19 @@ int rsa_priv_encrypt(int in_len, const unsigned char *in, unsigned char *out, un
         int plen;
         int ok;
 
-        mod_len = ((int)bn_bitlen_19f3c((unsigned int **)rsa[3]) + 7) / 8;
+        mod_len = ((int)bn_num_bits((unsigned int **)rsa[3]) + 7) / 8;
         if (Dyn_Allocate(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
             goto err;
-        if (pad == 1)
+        switch (pad) {
+        case 1:
             plen = pkcs1_add_type1(buf, mod_len, in, in_len);
-        else if (pad == 3)
+            break;
+        case 3:
             plen = copy_if_len_eq(buf, mod_len, in, in_len);
-        else
+            break;
+        default:
             goto err;
+        }
         if (plen <= 0 || bn_bin2bn(buf, (unsigned int)mod_len, f) == 0 || bn_ucmp(f, (const unsigned int *)rsa[3]) >= 0)
             goto err;
         if (((rsa[12] & 0x20u) != 0u) ||
@@ -5231,7 +5247,7 @@ int rsa_priv_encrypt(int in_len, const unsigned char *in, unsigned char *out, un
                 r, f, rsa[5], rsa[3], ctx, 0u);
         }
         if (ok != 0) {
-            int rbytes = ((int)bn_bitlen_19f3c((unsigned int **)r) + 7) / 8;
+            int rbytes = ((int)bn_num_bits((unsigned int **)r) + 7) / 8;
             int wrote = bn_bn2bin(r, out + mod_len - rbytes);
             int i;
 
@@ -5256,78 +5272,73 @@ extern int pkcs1_add_type2(unsigned char *out, int out_len, const unsigned char 
 
 int rsa_pub_encrypt(int in_len, const unsigned char *in, unsigned char *out, unsigned int *rsa, int pad)
 {
-    unsigned int r[5];
     unsigned int f[5];
+    unsigned int r[5];
+    int i, j, k, mod_len = 0, ret = -1;
     unsigned char *buf = 0;
     unsigned int *ctx;
-    int mod_len = -1;
 
     zero_20_bytes(f);
     zero_20_bytes(r);
     ctx = Ncs_BnCtx_New();
-    if (ctx != 0) {
-        int plen;
-
-        mod_len = ((int)bn_bitlen_19f3c((unsigned int **)rsa[3]) + 7) / 8;
-        if (Dyn_Allocate(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
-            goto err;
-        switch (pad) {
-        case 3:
-            plen = copy_if_len_eq(buf, mod_len, in, in_len);
-            break;
-        case 4:
-            plen = oaep_pad(buf, mod_len, in, in_len, 0, 0);
-            break;
-        case 1:
-            plen = pkcs1_add_type2(buf, mod_len, in, in_len);
-            break;
-        default:
-            goto err;
-        }
-        if (plen <= 0 || bn_bin2bn(buf, (unsigned int)mod_len, f) == 0 || bn_ucmp(f, (const unsigned int *)rsa[3]) >= 0)
-            goto err;
-        if (rsa[13] == 0u && (rsa[12] & 2u) != 0u) {
-            unsigned int *mont = Ncs_MontCtx_New();
-
-            if (mont == 0)
-                goto err;
-            if (bn_mont_ctx_set(mont, (unsigned int *)rsa[3], ctx) == 0) {
-                bn_mont_ctx_free(mont);
-                goto err;
-            }
-            if (rsa[13] == 0u) {
-                if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
-                    return -1;
-                if (rsa[13] == 0u) {
-                    rsa[13] = (unsigned int)mont;
-                    mont = 0;
-                }
-                if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
-                    return -1;
-            }
-            if (mont != 0)
-                bn_mont_ctx_free(mont);
-        }
-        if (((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
-                r, f, rsa[4], rsa[3], ctx, rsa[13]) != 0) {
-            int rbytes = ((int)bn_bitlen_19f3c((unsigned int **)r) + 7) / 8;
-            int wrote = bn_bn2bin(r, out + mod_len - rbytes);
-            int i;
-
-            for (i = 0; i < mod_len - wrote; i++)
-                out[i] = 0u;
-            goto done;
-        }
-    err:
-        mod_len = -1;
-    done:
-        ncs_bn_ctx_free(ctx);
+    if (ctx == 0)
+        goto err;
+    mod_len = ((int)bn_num_bits((unsigned int **)rsa[3]) + 7) / 8;
+    if (Dyn_Allocate(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
+        goto err;
+    switch (pad) {
+    case 1:
+        i = pkcs1_add_type2(buf, mod_len, in, in_len);
+        break;
+    case 4:
+        i = oaep_pad(buf, mod_len, in, in_len, 0, 0);
+        break;
+    case 3:
+        i = copy_if_len_eq(buf, mod_len, in, in_len);
+        break;
+    default:
+        goto err;
     }
-    bn_clear_free(r);
+    if (i <= 0 || bn_bin2bn(buf, (unsigned int)mod_len, f) == 0 || bn_ucmp(f, (const unsigned int *)rsa[3]) >= 0)
+        goto err;
+    if (rsa[13] == 0u && (rsa[12] & 2u) != 0u) {
+        unsigned int *mont = Ncs_MontCtx_New();
+
+        if (mont == 0)
+            goto err;
+        if (bn_mont_ctx_set(mont, (unsigned int *)rsa[3], ctx) == 0) {
+            bn_mont_ctx_free(mont);
+            goto err;
+        }
+        if (rsa[13] == 0u) {
+            if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
+                return -1;
+            if (rsa[13] == 0u) {
+                rsa[13] = (unsigned int)mont;
+                mont = 0;
+            }
+            if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
+                return -1;
+        }
+        if (mont != 0)
+            bn_mont_ctx_free(mont);
+    }
+    if (((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
+            r, f, rsa[4], rsa[3], ctx, rsa[13]) == 0)
+        goto err;
+    j = ((int)bn_num_bits((unsigned int **)r) + 7) / 8;
+    i = bn_bn2bin(r, out + mod_len - j);
+    for (k = 0; k < mod_len - i; k++)
+        out[k] = 0u;
+    ret = mod_len;
+err:
+    if (ctx != 0)
+        ncs_bn_ctx_free(ctx);
     bn_clear_free(f);
+    bn_clear_free(r);
     if (buf != 0 && Dyn_Deallocate(buf) != 0)
         g_ncs_fe44 = 2u;
-    return mod_len;
+    return ret;
 }
 
 /* 0x0001D984: Montgomery reduction of bigint a using precomputed Montgomery context. */
@@ -5365,34 +5376,34 @@ int bn_from_montgomery(unsigned int *dst_raw, int src_addr, unsigned int *mont_r
     if ((total > t->dmax && bn_expand2((unsigned int *)t, (unsigned int)total) == 0) ||
         (total > dst->dmax && bn_expand2((unsigned int *)dst, (unsigned int)total) == 0))
         goto err;
-    t->neg = mont->n.neg ^ src->neg;
+    t->neg = src->neg ^ mont->n.neg;
+    np = mont->n.d;
     rp = t->d;
+    mp = &t->d[nl];
     for (i = t->top; i < total; i++)
-        rp[i] = 0u;
+        t->d[i] = 0u;
     t->top = total;
     n0 = mont->n0;
-    np = mont->n.d;
-    mp = rp + nl;
     for (i = 0; i < nl; i++) {
-        unsigned int c = bn_mul_add_words(rp, np, nl, rp[0] * n0);
-        unsigned int v = c + mp[0];
-
-        mp[0] = v;
-        if (v < c) {
-            unsigned int *q = mp + 1;
-
-            while (++(*q) == 0u)
-                q++;
-        }
-        rp++;
+        unsigned int v = bn_mul_add_words(rp, np, nl, rp[0] * n0);
         mp++;
+        rp++;
+        if ((mp[-1] += v) >= v)
+            continue;
+        else {
+            int x;
+            if ((++mp[0]) != 0u) continue;
+            if ((++mp[1]) != 0u) continue;
+            for (x = 2; (++mp[x]) == 0u; x++) ;
+        }
     }
-    while (t->top > 0 && t->d[t->top - 1] == 0u)
-        t->top--;
+    NCS_BN_FIX_TOP(t);
     if (bn_rshift((unsigned int *)dst, (unsigned int *)t, mont->ri) != 0) {
-        if (bn_ucmp((const unsigned int *)dst, (const unsigned int *)&mont->n) < 0 ||
-            bn_usub((unsigned int *)dst, (const unsigned int *)dst, (const unsigned int *)&mont->n) != 0)
-            ok = 1;
+        if (bn_ucmp((const unsigned int *)dst, (const unsigned int *)&mont->n) >= 0) {
+            if (!bn_usub((unsigned int *)dst, (const unsigned int *)dst, (const unsigned int *)&mont->n))
+                goto err;
+        }
+        ok = 1;
     }
 err:
     ncs_bn_ctx_end((struct Stream8 *)ctx);
@@ -5575,8 +5586,8 @@ out:
 /* 0x0001D1DC: sliding-window modular exponentiation (NCS bigint). */
 extern unsigned int g_ncs_sem3_fdc8[];
 extern unsigned int g_ncs_fe48[];
-extern int nu_stub_zero_183ec(void);
-extern int nu_stub_zero_183f4(void);
+extern int ncs_bn_recp_ctx_set_stub(void);
+extern int ncs_bn_mod_mul_recp_stub(void);
 extern int asn1_get_bit_1a128(const unsigned int *bn, int bit);
 
 int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p, const unsigned int *m_raw, unsigned int *ctx)
@@ -5584,7 +5595,7 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
     struct NcsBn *r = (struct NcsBn *)r_raw;
     const struct NcsBn *m = (const struct NcsBn *)m_raw;
     struct NcsBn *val = (struct NcsBn *)g_ncs_fe48;
-    int bits = (int)bn_bitlen_19f3c((unsigned int **)p);
+    int bits = (int)bn_num_bits((unsigned int **)p);
     struct NcsBn *t;
     int res = 0;
     int w;
@@ -5601,7 +5612,7 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
             goto err_unlock;
         t->neg = 0;
     }
-    if (nu_stub_zero_183ec() <= 0)
+    if (ncs_bn_recp_ctx_set_stub() <= 0)
         goto err_unlock;
     if (Sem_Obtain(&g_ncs_sem3_fdc8, -1) != 0) {
         g_ncs_fe44 = 2u;
@@ -5629,11 +5640,11 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
         w = 1;
     ts = 1;
     if (w > 1) {
-        if (nu_stub_zero_183f4() == 0)
+        if (ncs_bn_mod_mul_recp_stub() == 0)
             goto err_release;
         while (ts < (1 << (w - 1))) {
             zero_20_bytes(&val[ts]);
-            if (nu_stub_zero_183f4() == 0)
+            if (ncs_bn_mod_mul_recp_stub() == 0)
                 goto err_release;
             ts++;
         }
@@ -5648,7 +5659,7 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
             int wend;
 
             while (asn1_get_bit_1a128(p, i) == 0) {
-                if (!start && nu_stub_zero_183f4() == 0)
+                if (!start && ncs_bn_mod_mul_recp_stub() == 0)
                     goto err_release;
                 if (i == 0) {
                     res = 1;
@@ -5668,12 +5679,12 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
                 int k;
 
                 for (k = 0; k <= wend; k++) {
-                    if (nu_stub_zero_183f4() == 0)
+                    if (ncs_bn_mod_mul_recp_stub() == 0)
                         goto err_release;
                 }
             }
             start = 0;
-            if (nu_stub_zero_183f4() == 0)
+            if (ncs_bn_mod_mul_recp_stub() == 0)
                 goto err_release;
             i -= (wend + 1);
             if (i < 0) {
@@ -5796,7 +5807,7 @@ int bn_div(void *dv_v, unsigned int *rem_raw, unsigned int *num_raw, unsigned in
     if (tmp == 0 || snum == 0 || sdiv == 0 || dv == 0)
         goto out;
     tmp->neg = 0;
-    norm_shift = 32 - ((int)bn_bitlen_19f3c((unsigned int **)div) % 32);
+    norm_shift = 32 - ((int)bn_num_bits((unsigned int **)div) % 32);
     if (bn_lshift((unsigned int *)sdiv, (unsigned int *)div, norm_shift) == 0)
         goto out;
     sdiv->neg = 0;
@@ -5930,7 +5941,7 @@ int bn_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
 
     if ((m->d[0] & 1u) == 0u)
         return 0;
-    bits = (int)bn_bitlen_19f3c((unsigned int **)p);
+    bits = (int)bn_num_bits((unsigned int **)p);
     if (bits == 0)
         return bn_set_word((unsigned int *)r, 1u);
     ncs_stream_push((struct NcsStream *)ctx);
@@ -6080,7 +6091,7 @@ int bn_mod_inverse(unsigned int *out, const unsigned int *a, const unsigned int 
     A[3] = 0u;
     if ((B[3] != 0u || bn_ucmp(B, A) >= 0) && bn_mod_norm(B, B, A, ctx) == 0)
         goto err;
-    if ((int)n[1] > 0 && (((unsigned int *)n[0])[0] & 1u) != 0u && (int)bn_bitlen_19f3c((unsigned int **)n) <= 2048) {
+    if ((int)n[1] > 0 && (((unsigned int *)n[0])[0] & 1u) != 0u && (int)bn_num_bits((unsigned int **)n) <= 2048) {
         /* Binary extended Euclidean for odd modulus <= 2048 bits */
         while (!(B[1] == 0u || (B[1] == 1u && ((unsigned int *)B[0])[0] == 0u))) {
             int k = 0;
@@ -6116,8 +6127,8 @@ int bn_mod_inverse(unsigned int *out, const unsigned int *a, const unsigned int 
     } else {
         sign = -1;
         while (!(B[1] == 0u || (B[1] == 1u && ((unsigned int *)B[0])[0] == 0u))) {
-            int ba = (int)bn_bitlen_19f3c((unsigned int **)A);
-            int bb = (int)bn_bitlen_19f3c((unsigned int **)B);
+            int ba = (int)bn_num_bits((unsigned int **)A);
+            int bb = (int)bn_num_bits((unsigned int **)B);
 
             if (ba == bb) {
                 if (bn_set_word(Y, 1u) == 0 || bn_sub(M, A, B) == 0)
