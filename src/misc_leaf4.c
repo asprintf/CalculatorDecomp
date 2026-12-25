@@ -190,13 +190,22 @@ extern void sub_0000EF94(unsigned char *s);
 extern unsigned int nu_alloc_17af0(unsigned int size);
 extern int sub_00019EE8(unsigned int x);
 
+struct NcsBn {
+    unsigned int *d;
+    int top;
+    int dmax;
+    int neg;
+    int flags;
+};
+
 /* Stream slot struct: +0x2BC holds an overflow flag past hist[12]. */
 struct Stream8 {
-    unsigned int val;        /* +0x000 */
-    unsigned int pad[161];   /* +0x004..0x287 */
-    unsigned int count;      /* +0x288 */
-    unsigned int hist[12];   /* +0x28C..0x2BB */
-    unsigned int overflow;   /* +0x2BC */
+    int val;                 /* +0x000 */
+    struct NcsBn bns[32];    /* +0x004..0x283 (32 * 20 B) */
+    unsigned int pad_284;    /* +0x284 */
+    int count;               /* +0x288 */
+    int hist[12];            /* +0x28C..0x2BB */
+    int overflow;            /* +0x2BC */
 };
 extern int sub_00011E90(unsigned int a, unsigned int b);
 extern void sub_00012004(unsigned int a, unsigned int b, unsigned int c);
@@ -611,15 +620,15 @@ void ncs_stream_push(struct NcsStream *s)
 /* 0x0001C74C: reserve the next 20-byte stream slot (val <= 31, count <= 12). */
 int *sub_0001C74C(struct Stream8 *s)
 {
-    if ((int)s->count > 12 || (int)s->val > 31) {
+    if (s->count > 12 || s->val > 31) {
         if (s->overflow == 0)
             s->overflow = 1;
         return 0;
     }
     {
-        int *r = (int *)((char *)s + 4 + 20 * (int)s->val);
+        char *r = (char *)s + (s->val * 20);
         s->val = s->val + 1;
-        return r;
+        return (int *)(r + 4);
     }
 }
 
@@ -1268,11 +1277,12 @@ int sub_00019548(unsigned int *str, const char *src, int len)
 }
 
 /* 0x00019FAC: serialize little-endian limb bignum to big-endian byte array. */
-int sub_00019FAC(const unsigned int *bn, unsigned char *out)
+int sub_00019FAC(const unsigned int *bn_raw, unsigned char *out)
 {
+    const struct NcsBn *bn = (const struct NcsBn *)bn_raw;
     int bits = bn_bitlen_19f3c((unsigned int **)bn);
     int nbytes = (bits + 7) / 8;
-    const unsigned int *limbs = (const unsigned int *)bn[0];
+    const unsigned int *limbs = bn->d;
     int i;
 
     for (i = 0; i < nbytes; i++) {
@@ -1281,14 +1291,6 @@ int sub_00019FAC(const unsigned int *bn, unsigned char *out)
     }
     return nbytes;
 }
-
-struct NcsBn {
-    unsigned int *d;
-    int top;
-    int dmax;
-    int neg;
-    int flags;
-};
 
 /* 0x0001A008: compare two multi-precision unsigned integers (a vs b). */
 int sub_0001A008(const unsigned int *a_raw, const unsigned int *b_raw)
@@ -1610,12 +1612,12 @@ int sub_0001A068(const unsigned int *a_raw, const unsigned int *b_raw)
             return 1;
         return -1;
     }
-    if (a->neg) {
-        gt = -1;
-        lt = 1;
-    } else {
+    if (!a->neg) {
         gt = 1;
         lt = -1;
+    } else {
+        gt = -1;
+        lt = 1;
     }
     if (a->top > b->top)
         return gt;
@@ -1624,8 +1626,10 @@ int sub_0001A068(const unsigned int *a_raw, const unsigned int *b_raw)
     for (i = a->top - 1; i >= 0; i--) {
         t1 = a->d[i];
         t2 = b->d[i];
-        if (t1 != t2)
-            return t1 > t2 ? gt : lt;
+        if (t1 > t2)
+            return gt;
+        if (t1 < t2)
+            return lt;
     }
     return 0;
 }
@@ -1697,8 +1701,8 @@ int sub_0001B6E0(unsigned char *to, int tlen, const unsigned char *from, int fle
 
     if (num != flen + 1 || from[0] != 1)
         return -1;
-    flen--;
     p = from + 1;
+    flen--;
     for (i = 0; i < flen; i++) {
         unsigned char b = *p;
         if (b != 0xFFu) {
@@ -1709,7 +1713,9 @@ int sub_0001B6E0(unsigned char *to, int tlen, const unsigned char *from, int fle
         }
         p++;
     }
-    if (i == flen || i <= 7)
+    if (i == flen)
+        return -1;
+    if (i < 8)
         return -1;
     r = flen - 1 - i;
     if (r > tlen)
@@ -1726,7 +1732,7 @@ int sub_0001B798(unsigned char *to, int tlen, const unsigned char *from, int fle
     unsigned char *p;
     int i;
 
-    if (flen >= tlen - 10)
+    if (tlen - 10 <= flen)
         return 0;
     p = to;
     *p++ = 0;
@@ -1752,7 +1758,7 @@ int sub_0001B844(unsigned char *to, int tlen, const unsigned char *from, int fle
     int pad_len;
     unsigned char *p;
 
-    if (flen >= tlen - 10)
+    if (tlen - 10 <= flen)
         return 0;
     p = to;
     *p++ = 0;
@@ -2344,11 +2350,12 @@ void sub_0001E144(unsigned int *r, const unsigned int *a, int n, unsigned int *t
 }
 
 /* 0x0001E588: divide multi-precision unsigned bignum by 32-bit word, returning remainder. */
-unsigned int sub_0001E588(unsigned int *bn, unsigned int w)
+unsigned int sub_0001E588(unsigned int *bn_raw, unsigned int w)
 {
+    struct NcsBn *bn = (struct NcsBn *)bn_raw;
     unsigned int rem = 0u;
-    int top = (int)bn[1];
-    unsigned int *limbs = (unsigned int *)bn[0];
+    int top = bn->top;
+    unsigned int *limbs = bn->d;
     int i;
 
     if (top == 0)
@@ -2360,7 +2367,7 @@ unsigned int sub_0001E588(unsigned int *bn, unsigned int w)
         rem = cur - q * w;
     }
     if (top > 0 && limbs[top - 1] == 0u)
-        bn[1] = (unsigned int)(top - 1);
+        bn->top = top - 1;
     return rem;
 }
 
@@ -2895,19 +2902,22 @@ unsigned int *sub_0001A274(void)
 }
 
 /* 0x0001A2D4: allocate and clone an NCS bigint word array to (words + 1) words. */
-void *sub_0001A2D4(unsigned int *bn, int words)
+void *sub_0001A2D4(unsigned int *bn_raw, int words)
 {
-    void *p = 0;
+    struct NcsBn *bn = (struct NcsBn *)bn_raw;
+    void *p;
+    void *res = 0;
     unsigned int bytes;
 
-    if (words >= 0x1000000 || (bn[4] & 2u))
-        return 0;
-    bytes = (unsigned int)(words + 1) << 2;
-    if (sub_0000A360(g_ncs_fe40, &p, bytes, 0u) != 0)
-        return 0;
-    memset(p, 0, bytes);
-    memcpy_thunk(p, (const void *)bn[0], bn[1] << 2);
-    return p;
+    if (words < 0x1000000 && !(bn->flags & 2)) {
+        bytes = (unsigned int)(words + 1) << 2;
+        if (sub_0000A360(g_ncs_fe40, &p, bytes, 0u) == 0) {
+            res = p;
+            memset(res, 0, bytes);
+            memcpy_thunk(p, bn->d, (unsigned int)bn->top << 2);
+        }
+    }
+    return res;
 }
 
 /* 0x0001A560: assign a single 32-bit word value to an NCS bigint. */
@@ -3220,46 +3230,54 @@ unsigned int *sub_00018F74(void)
 }
 
 /* 0x0001A348: grow NCS bigint word array to new_words if larger. */
-void *sub_0001A348(unsigned int *bn, unsigned int words)
+void *sub_0001A348(unsigned int *bn_raw, unsigned int words)
 {
-    if ((int)words > (int)bn[2]) {
-        void *np = sub_0001A2D4(bn, (int)words);
-        if (!np)
-            return 0;
-        if (bn[0] != 0u && sub_00009E48((void *)(bn[0])) != 0)
-            g_ncs_fe44 = 2u;
-        bn[0] = (unsigned int)np;
-        bn[2] = words;
+    struct NcsBn *bn = (struct NcsBn *)bn_raw;
+    struct NcsBn *ret = bn;
+
+    if ((int)words > bn->dmax) {
+        void *np = sub_0001A2D4(bn_raw, (int)words);
+        if (np) {
+            if (bn->d != 0 && sub_00009E48(bn->d) != 0)
+                g_ncs_fe44 = 2u;
+            bn->d = (unsigned int *)np;
+            bn->dmax = (int)words;
+        } else {
+            ret = 0;
+        }
     }
-    return bn;
+    return ret;
 }
 
 /* 0x0001C050: signed NCS bigint add (a + b). */
-int sub_0001C050(unsigned int *r, unsigned int *a, unsigned int *b)
+int sub_0001C050(unsigned int *r_raw, unsigned int *a_raw, unsigned int *b_raw)
 {
-    unsigned int sa = a[3];
+    struct NcsBn *r = (struct NcsBn *)r_raw;
+    struct NcsBn *a = (struct NcsBn *)a_raw;
+    struct NcsBn *b = (struct NcsBn *)b_raw;
+    int sa = a->neg;
 
-    if (sa == b[3]) {
-        if (sub_0001BE50(r, a, b)) {
-            r[3] = sa ? 1u : 0u;
+    if (sa == b->neg) {
+        if (sub_0001BE50(r_raw, a_raw, b_raw)) {
+            r->neg = sa ? 1 : 0;
             return 1;
         }
         return 0;
     }
-    if (sa != 0u) {
-        unsigned int *t = a;
+    if (sa != 0) {
+        struct NcsBn *t = a;
         a = b;
         b = t;
     }
-    if (sub_0001A008(a, b) < 0) {
-        if (sub_0001BD10(r, b, a)) {
-            r[3] = 1u;
+    if (sub_0001A008((const unsigned int *)a, (const unsigned int *)b) < 0) {
+        if (sub_0001BD10(r_raw, (const unsigned int *)b, (const unsigned int *)a)) {
+            r->neg = 1;
             return 1;
         }
         return 0;
     }
-    if (sub_0001BD10(r, a, b)) {
-        r[3] = 0u;
+    if (sub_0001BD10(r_raw, (const unsigned int *)a, (const unsigned int *)b)) {
+        r->neg = 0;
         return 1;
     }
     return 0;
@@ -3268,14 +3286,15 @@ int sub_0001C050(unsigned int *r, unsigned int *a, unsigned int *b)
 /* 0x0001C7DC: free 32 NCS bigints at offset +4 (stride 20) and optionally struct. */
 void sub_0001C7DC(unsigned int *ctx)
 {
+    struct Stream8 *s = (struct Stream8 *)ctx;
     int i;
 
-    if (!ctx)
+    if (!s)
         return;
     for (i = 0; i < 32; i++)
-        sub_0001A67C((unsigned int *)((unsigned char *)ctx + 20 * i + 4));
+        sub_0001A67C((unsigned int *)&s->bns[i]);
     if (ctx[161] & 1u) {
-        if (sub_00009E48((void *)(ctx)) != 0)
+        if (sub_00009E48(ctx) != 0)
             g_ncs_fe44 = 2u;
     }
 }
@@ -3344,8 +3363,8 @@ int sub_0001E610(unsigned int *a, unsigned int w)
             res = sub_00019F68((unsigned int **)tmp2);
         sub_0001C7DC(ctx);
     }
-    sub_0001A208(tmp2);
     sub_0001A208(tmp1);
+    sub_0001A208(tmp2);
     return res;
 }
 
@@ -3510,16 +3529,16 @@ cleanup:
 /* 0x0001A444: decode big-endian byte string into NCS bigint. */
 unsigned int *sub_0001A444(const unsigned char *s, int len, unsigned int *ret)
 {
-    unsigned int *bn = ret ? ret : (unsigned int *)sub_0001A274();
+    struct NcsBn *bn = ret ? (struct NcsBn *)ret : (struct NcsBn *)sub_0001A274();
 
     if (!bn)
         return 0;
     if (len == 0) {
-        bn[1] = 0u;
-        return bn;
+        bn->top = 0;
+        return (unsigned int *)bn;
     }
-    if ((int)bn[2] < ((8 * (len + 6) - 1) >> 5)) {
-        if (!sub_0001A348(bn, (unsigned int)(((8 * (len + 2)) >> 5) + 1)))
+    if (bn->dmax < ((8 * (len + 6) - 1) >> 5)) {
+        if (!sub_0001A348((unsigned int *)bn, (unsigned int)(((8 * (len + 2)) >> 5) + 1)))
             return 0;
     }
     {
@@ -3528,47 +3547,49 @@ unsigned int *sub_0001A444(const unsigned char *s, int len, unsigned int *ret)
         unsigned int acc = 0u;
         int i;
 
-        bn[1] = words;
-        bn[3] = 0u;
+        bn->top = (int)words;
+        bn->neg = 0;
         for (i = 0; i < len; i++) {
             acc = (acc << 8) | s[i];
             if (m == 0) {
                 words--;
-                ((unsigned int *)bn[0])[words] = acc;
+                bn->d[words] = acc;
                 acc = 0u;
                 m = 3;
             } else {
                 m--;
             }
         }
-        while ((int)bn[1] > 0 && ((unsigned int *)bn[0])[bn[1] - 1u] == 0u)
-            bn[1]--;
+        while (bn->top > 0 && bn->d[bn->top - 1] == 0u)
+            bn->top--;
     }
-    return bn;
+    return (unsigned int *)bn;
 }
 
 /* 0x0001BE50: unsigned NCS bigint addition (r = |a| + |b|). */
-int sub_0001BE50(unsigned int *r, const unsigned int *a, const unsigned int *b)
+int sub_0001BE50(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *b_raw)
 {
+    struct NcsBn *r = (struct NcsBn *)r_raw;
+    const struct NcsBn *a = (const struct NcsBn *)a_raw;
+    const struct NcsBn *b = (const struct NcsBn *)b_raw;
     int max_top, min_top, i;
     unsigned int carry;
     unsigned int *rp;
     const unsigned int *ap;
 
-    if ((int)a[1] < (int)b[1]) {
-        const unsigned int *t = a;
+    if (a->top < b->top) {
+        const struct NcsBn *t = a;
         a = b;
         b = t;
     }
-    max_top = (int)a[1];
-    min_top = (int)b[1];
-    if (max_top >= (int)r[2] && !sub_0001A348(r, (unsigned int)(max_top + 1)))
+    max_top = a->top;
+    min_top = b->top;
+    if (max_top >= r->dmax && !sub_0001A348(r_raw, (unsigned int)(max_top + 1)))
         return 0;
-    r[1] = (unsigned int)max_top;
-    carry = sub_0001C528((unsigned int *)r[0], (const unsigned int *)a[0],
-                         (const unsigned int *)b[0], min_top);
-    ap = (const unsigned int *)a[0] + min_top;
-    rp = (unsigned int *)r[0] + min_top;
+    r->top = max_top;
+    carry = sub_0001C528(r->d, a->d, b->d, min_top);
+    ap = a->d + min_top;
+    rp = r->d + min_top;
     i = min_top;
     if (carry != 0u) {
         while (i < max_top) {
@@ -3582,7 +3603,7 @@ int sub_0001BE50(unsigned int *r, const unsigned int *a, const unsigned int *b)
         }
         if (carry != 0u && i >= max_top) {
             *rp++ = 1u;
-            r[1]++;
+            r->top++;
         }
     }
     if (rp != ap) {
@@ -3591,122 +3612,128 @@ int sub_0001BE50(unsigned int *r, const unsigned int *a, const unsigned int *b)
             i++;
         }
     }
-    r[3] = 0u;
+    r->neg = 0;
     return 1;
 }
 
 /* 0x0001BF58: signed NCS bigint subtraction (r = a - b). */
-int sub_0001BF58(unsigned int *r, unsigned int *a, unsigned int *b)
+int sub_0001BF58(unsigned int *r_raw, unsigned int *a_raw, unsigned int *b_raw)
 {
-    int neg = (int)a[3];
+    struct NcsBn *r = (struct NcsBn *)r_raw;
+    struct NcsBn *a = (struct NcsBn *)a_raw;
+    struct NcsBn *b = (struct NcsBn *)b_raw;
+    int neg = a->neg;
     int max_top;
 
-    if (neg != (int)b[3]) {
-        if (sub_0001BE50(r, a, b)) {
-            r[3] = (unsigned int)neg;
+    if (neg != b->neg) {
+        if (sub_0001BE50(r_raw, a_raw, b_raw)) {
+            r->neg = neg;
             return 1;
         }
         return 0;
     }
     if (neg) {
-        unsigned int *t = a;
+        struct NcsBn *t = a;
         a = b;
         b = t;
     }
-    max_top = (int)a[1] < (int)b[1] ? (int)b[1] : (int)a[1];
-    if (max_top > (int)r[2] && !sub_0001A348(r, (unsigned int)max_top))
+    max_top = a->top < b->top ? b->top : a->top;
+    if (max_top > r->dmax && !sub_0001A348(r_raw, (unsigned int)max_top))
         return 0;
-    if (sub_0001A008(a, b) >= 0) {
-        if (sub_0001BD10(r, a, b)) {
-            r[3] = 0u;
+    if (sub_0001A008((const unsigned int *)a, (const unsigned int *)b) >= 0) {
+        if (sub_0001BD10(r_raw, (const unsigned int *)a, (const unsigned int *)b)) {
+            r->neg = 0;
             return 1;
         }
         return 0;
     }
-    if (sub_0001BD10(r, b, a)) {
-        r[3] = 1u;
+    if (sub_0001BD10(r_raw, (const unsigned int *)b, (const unsigned int *)a)) {
+        r->neg = 1;
         return 1;
     }
     return 0;
 }
 
 /* 0x0001E3D4: add single u32 word to signed NCS bigint. */
-int sub_0001E3D4(unsigned int *bn, unsigned int w)
+int sub_0001E3D4(unsigned int *bn_raw, unsigned int w)
 {
+    struct NcsBn *bn = (struct NcsBn *)bn_raw;
     int i = 0;
 
-    if (bn[3] != 0u) {
+    if (bn->neg != 0) {
         int r;
-        bn[3] = 0u;
-        r = sub_0001E4A8(bn, w);
-        if (!((bn[1] == 1u && ((unsigned int *)bn[0])[0] == 0u) || bn[1] == 0u))
-            bn[3] = !bn[3];
+        bn->neg = 0;
+        r = sub_0001E4A8(bn_raw, w);
+        if (!((bn->top == 1 && bn->d[0] == 0u) || bn->top == 0))
+            bn->neg = !bn->neg;
         return r;
     }
-    if ((int)bn[1] >= (int)bn[2] && !sub_0001A348(bn, bn[1] + 1u))
+    if (bn->top >= bn->dmax && !sub_0001A348(bn_raw, (unsigned int)(bn->top + 1)))
         return 0;
     for (;;) {
-        unsigned int v = (i < (int)bn[1]) ? (((unsigned int *)bn[0])[i] + w) : w;
-        ((unsigned int *)bn[0])[i] = v;
+        unsigned int v = (i < bn->top) ? (bn->d[i] + w) : w;
+        bn->d[i] = v;
         if (w <= v)
             break;
         w = 1u;
         i++;
     }
-    if (i >= (int)bn[1])
-        bn[1]++;
+    if (i >= bn->top)
+        bn->top++;
     return 1;
 }
 
 /* 0x0001E4A8: subtract single u32 word from signed NCS bigint. */
-int sub_0001E4A8(unsigned int *bn, unsigned int w)
+int sub_0001E4A8(unsigned int *bn_raw, unsigned int w)
 {
-    int is_zero = (bn[1] == 0u) || (bn[1] == 1u && ((unsigned int *)bn[0])[0] == 0u);
+    struct NcsBn *bn = (struct NcsBn *)bn_raw;
+    int is_zero = (bn->top == 0) || (bn->top == 1 && bn->d[0] == 0u);
     int i;
 
-    if (is_zero || bn[3] != 0u) {
+    if (is_zero || bn->neg != 0) {
         int r;
-        bn[3] = 0u;
-        r = sub_0001E3D4(bn, w);
-        bn[3] = 1u;
+        bn->neg = 0;
+        r = sub_0001E3D4(bn_raw, w);
+        bn->neg = 1;
         return r;
     }
-    if (bn[1] == 1u && ((unsigned int *)bn[0])[0] < w) {
-        ((unsigned int *)bn[0])[0] = w - ((unsigned int *)bn[0])[0];
-        bn[3] = 1u;
+    if (bn->top == 1 && bn->d[0] < w) {
+        bn->d[0] = w - bn->d[0];
+        bn->neg = 1;
         return 1;
     }
     for (i = 0; ; i++) {
-        unsigned int v = ((unsigned int *)bn[0])[i];
-        ((unsigned int *)bn[0])[i] = v - w;
+        unsigned int v = bn->d[i];
+        bn->d[i] = v - w;
         if (v >= w)
             break;
         w = 1u;
     }
-    if (((unsigned int *)bn[0])[i] == 0u && i == (int)bn[1] - 1)
-        bn[1] = (unsigned int)i;
+    if (bn->d[i] == 0u && i == bn->top - 1)
+        bn->top = i;
     return 1;
 }
 
 /* 0x0001EE20: compute GCD of two NCS bigints via sub_0001ECDC. */
-int sub_0001EE20(unsigned int *r, const unsigned int *a, const unsigned int *b, struct Stream8 *ctx)
+int sub_0001EE20(unsigned int *r_raw, const unsigned int *a, const unsigned int *b, struct Stream8 *ctx)
 {
-    unsigned int *t1, *t2, *g;
+    struct NcsBn *t1, *t2;
+    void *g;
     int ok = 0;
 
     ncs_stream_push((struct NcsStream *)ctx);
-    t1 = (unsigned int *)sub_0001C74C(ctx);
-    t2 = (unsigned int *)sub_0001C74C(ctx);
+    t1 = (struct NcsBn *)sub_0001C74C(ctx);
+    t2 = (struct NcsBn *)sub_0001C74C(ctx);
     if (t1 && t2 && sub_0001A5BC(t1, a) && sub_0001A5BC(t2, b)) {
-        t1[3] = 0u;
-        t2[3] = 0u;
-        if (sub_0001A068(t1, t2) < 0) {
-            unsigned int *tmp = t1;
+        t1->neg = 0;
+        t2->neg = 0;
+        if (sub_0001A068((const unsigned int *)t1, (const unsigned int *)t2) < 0) {
+            struct NcsBn *tmp = t1;
             t1 = t2;
             t2 = tmp;
         }
-        g = (unsigned int *)sub_0001ECDC(t1, t2);
-        if (g && sub_0001A5BC(r, g))
+        g = sub_0001ECDC((unsigned int *)t1, (unsigned int *)t2);
+        if (g && sub_0001A5BC(r_raw, g))
             ok = 1;
     }
     sub_0001C798(ctx);
@@ -3955,21 +3982,24 @@ int sub_0001BBA4(unsigned char *em, int em_len, const unsigned char *msg, int ms
 }
 
 /* 0x0001BD10: unsigned NCS bigint subtraction (r = a - b, requires |a| >= |b|). */
-int sub_0001BD10(unsigned int *r, const unsigned int *a, const unsigned int *b)
+int sub_0001BD10(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *b_raw)
 {
-    int max_top = (int)a[1];
-    int min_top = (int)b[1];
+    struct NcsBn *r = (struct NcsBn *)r_raw;
+    const struct NcsBn *a = (const struct NcsBn *)a_raw;
+    const struct NcsBn *b = (const struct NcsBn *)b_raw;
+    int max_top = a->top;
+    int min_top = b->top;
     unsigned int *rp;
     const unsigned int *ap, *bp;
     int borrow = 0, i;
 
     if (max_top < min_top)
         return 0;
-    if (max_top > (int)r[2] && !sub_0001A348(r, (unsigned int)max_top))
+    if (max_top > r->dmax && !sub_0001A348(r_raw, (unsigned int)max_top))
         return 0;
-    ap = (const unsigned int *)a[0];
-    bp = (const unsigned int *)b[0];
-    rp = (unsigned int *)r[0];
+    ap = a->d;
+    bp = b->d;
+    rp = r->d;
     for (i = 0; i < min_top; i++) {
         unsigned int av = ap[i], bv = bp[i];
         if (!borrow) {
@@ -3991,40 +4021,41 @@ int sub_0001BD10(unsigned int *r, const unsigned int *a, const unsigned int *b)
     }
     if (i < max_top)
         memcpy_thunk(&rp[i], &ap[i], (unsigned int)(4 * (max_top - i)));
-    r[1] = (unsigned int)max_top;
-    r[3] = 0u;
-    while ((int)r[1] > 0 && rp[r[1] - 1u] == 0u)
-        r[1]--;
+    r->top = max_top;
+    r->neg = 0;
+    while (r->top > 0 && rp[r->top - 1] == 0u)
+        r->top--;
     return 1;
 }
 
 /* 0x0001DD48: signed NCS bigint multiplication (r = a * b). */
-int sub_0001DD48(unsigned int *r, const unsigned int *a, const unsigned int *b, struct Stream8 *ctx)
+int sub_0001DD48(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *b_raw, struct Stream8 *ctx)
 {
-    int na = (int)a[1];
-    int nb = (int)b[1];
-    unsigned int *dst;
+    const struct NcsBn *a = (const struct NcsBn *)a_raw;
+    const struct NcsBn *b = (const struct NcsBn *)b_raw;
+    struct NcsBn *dst;
+    int na = a->top;
+    int nb = b->top;
     int ok = 0;
 
     if (na == 0 || nb == 0)
-        return sub_0001A560(r, 0u) != 0;
+        return sub_0001A560(r_raw, 0u) != 0;
     ncs_stream_push((struct NcsStream *)ctx);
-    if (r == a || r == b) {
-        dst = (unsigned int *)sub_0001C74C(ctx);
+    if (r_raw == a_raw || r_raw == b_raw) {
+        dst = (struct NcsBn *)sub_0001C74C(ctx);
         if (!dst)
             goto done;
     } else {
-        dst = r;
+        dst = (struct NcsBn *)r_raw;
     }
-    dst[3] = a[3] ^ b[3];
-    if (na + nb > (int)dst[2] && !sub_0001A348(dst, (unsigned int)(na + nb)))
+    dst->neg = a->neg ^ b->neg;
+    if (na + nb > dst->dmax && !sub_0001A348((unsigned int *)dst, (unsigned int)(na + nb)))
         goto done;
-    dst[1] = (unsigned int)(na + nb);
-    sub_0001DC74((unsigned int *)dst[0], (const unsigned int *)a[0], na,
-                 (const unsigned int *)b[0], nb);
-    while ((int)dst[1] > 0 && ((unsigned int *)dst[0])[dst[1] - 1u] == 0u)
-        dst[1]--;
-    if (dst == r || sub_0001A5BC(r, dst))
+    dst->top = na + nb;
+    sub_0001DC74(dst->d, a->d, na, b->d, nb);
+    while (dst->top > 0 && dst->d[dst->top - 1] == 0u)
+        dst->top--;
+    if ((unsigned int *)dst == r_raw || sub_0001A5BC(r_raw, dst))
         ok = 1;
 done:
     sub_0001C798(ctx);
@@ -4032,29 +4063,31 @@ done:
 }
 
 /* 0x0001DE7C: right-shift NCS bigint by n bits. */
-int sub_0001DE7C(unsigned int *r, const unsigned int *a, int n)
+int sub_0001DE7C(unsigned int *r_raw, const unsigned int *a_raw, int n)
 {
+    struct NcsBn *r = (struct NcsBn *)r_raw;
+    const struct NcsBn *a = (const struct NcsBn *)a_raw;
     int nw = n >> 5;
     int nb = n & 31;
-    int na = (int)a[1];
+    int na = a->top;
     int out_n, i;
     const unsigned int *ap;
     unsigned int *rp;
 
     if (nw > na || na == 0)
-        return sub_0001A560(r, 0u) != 0;
-    if (r == a) {
+        return sub_0001A560(r_raw, 0u) != 0;
+    if (r_raw == a_raw) {
         if (n == 0)
             return 1;
     } else {
-        r[3] = a[3];
-        if (na - nw >= (int)r[2] && !sub_0001A348(r, (unsigned int)(na - nw + 1)))
+        r->neg = a->neg;
+        if (na - nw >= r->dmax && !sub_0001A348(r_raw, (unsigned int)(na - nw + 1)))
             return 0;
     }
     out_n = na - nw;
-    r[1] = (unsigned int)out_n;
-    ap = (const unsigned int *)a[0] + nw;
-    rp = (unsigned int *)r[0];
+    r->top = out_n;
+    ap = a->d + nw;
+    rp = r->d;
     if (nb != 0) {
         unsigned int cur = ap[0];
         for (i = 1; i < out_n; i++) {
@@ -4069,26 +4102,28 @@ int sub_0001DE7C(unsigned int *r, const unsigned int *a, int n)
             rp[i] = ap[i];
         rp[out_n + 1] = 0u;
     }
-    while ((int)r[1] > 0 && rp[r[1] - 1u] == 0u)
-        r[1]--;
+    while (r->top > 0 && rp[r->top - 1] == 0u)
+        r->top--;
     return 1;
 }
 
 /* 0x0001DFE0: left-shift NCS bigint by n bits. */
-int sub_0001DFE0(unsigned int *r, const unsigned int *a, int n)
+int sub_0001DFE0(unsigned int *r_raw, const unsigned int *a_raw, int n)
 {
+    struct NcsBn *r = (struct NcsBn *)r_raw;
+    const struct NcsBn *a = (const struct NcsBn *)a_raw;
     int nw = n >> 5;
     int nb = n & 31;
-    int na = (int)a[1];
+    int na = a->top;
     int i;
     const unsigned int *ap;
     unsigned int *rp;
 
-    r[3] = a[3];
-    if (nw + na >= (int)r[2] && !sub_0001A348(r, (unsigned int)(nw + na + 1)))
+    r->neg = a->neg;
+    if (nw + na >= r->dmax && !sub_0001A348(r_raw, (unsigned int)(nw + na + 1)))
         return 0;
-    ap = (const unsigned int *)a[0];
-    rp = (unsigned int *)r[0];
+    ap = a->d;
+    rp = r->d;
     rp[nw + na] = 0u;
     if (nb != 0) {
         for (i = na - 1; i >= 0; i--) {
@@ -4101,45 +4136,47 @@ int sub_0001DFE0(unsigned int *r, const unsigned int *a, int n)
             rp[i + nw] = ap[i];
     }
     memset(rp, 0, (unsigned int)(4 * nw));
-    r[1] = (unsigned int)(na + nw + 1);
-    while ((int)r[1] > 0 && rp[r[1] - 1u] == 0u)
-        r[1]--;
+    r->top = na + nw + 1;
+    while (r->top > 0 && rp[r->top - 1] == 0u)
+        r->top--;
     return 1;
 }
 
 /* 0x0001E21C: square NCS bigint (r = a^2). */
-int sub_0001E21C(unsigned int *r, const unsigned int *a, struct Stream8 *ctx)
+int sub_0001E21C(unsigned int *r_raw, const unsigned int *a_raw, struct Stream8 *ctx)
 {
-    int n = (int)a[1];
-    unsigned int *dst, *tmp_bn;
+    struct NcsBn *r = (struct NcsBn *)r_raw;
+    const struct NcsBn *a = (const struct NcsBn *)a_raw;
+    int n = a->top;
+    struct NcsBn *dst, *tmp_bn;
     unsigned int stack_tmp[16];
     unsigned int *tmp_buf;
     int ok = 0;
 
     if (n <= 0) {
-        r[1] = 0u;
+        r->top = 0;
         return 1;
     }
     ncs_stream_push((struct NcsStream *)ctx);
-    dst = (a == r) ? (unsigned int *)sub_0001C74C(ctx) : r;
-    tmp_bn = (unsigned int *)sub_0001C74C(ctx);
+    dst = (a_raw == r_raw) ? (struct NcsBn *)sub_0001C74C(ctx) : r;
+    tmp_bn = (struct NcsBn *)sub_0001C74C(ctx);
     if (!dst || !tmp_bn)
         goto done;
-    if (2 * n >= (int)dst[2] && !sub_0001A348(dst, (unsigned int)(2 * n + 1)))
+    if (2 * n >= dst->dmax && !sub_0001A348((unsigned int *)dst, (unsigned int)(2 * n + 1)))
         goto done;
     if (n == 4 || n == 8) {
         tmp_buf = stack_tmp;
     } else {
-        if (2 * n > (int)tmp_bn[2] && !sub_0001A348(tmp_bn, (unsigned int)(2 * n)))
+        if (2 * n > tmp_bn->dmax && !sub_0001A348((unsigned int *)tmp_bn, (unsigned int)(2 * n)))
             goto done;
-        tmp_buf = (unsigned int *)tmp_bn[0];
+        tmp_buf = tmp_bn->d;
     }
-    sub_0001E144((unsigned int *)dst[0], (const unsigned int *)a[0], n, tmp_buf);
-    dst[1] = (unsigned int)(2 * n);
-    dst[3] = 0u;
-    if (((unsigned int *)dst[0])[2 * n - 1] == 0u)
-        dst[1] = (unsigned int)(2 * n - 1);
-    if (dst == r || sub_0001A5BC(r, dst))
+    sub_0001E144(dst->d, a->d, n, tmp_buf);
+    dst->top = 2 * n;
+    dst->neg = 0;
+    if (dst->d[2 * n - 1] == 0u)
+        dst->top = 2 * n - 1;
+    if (dst == r || sub_0001A5BC(r_raw, dst))
         ok = 1;
 done:
     sub_0001C798(ctx);
@@ -5359,7 +5396,8 @@ int sub_0001A938(unsigned int *out, unsigned int *in, unsigned int *rsa)
         sub_0001C050(out, r1, m1) != 0) {
         if (rsa[4] == 0u || rsa[3] == 0u) {
             ok = 1;
-        } else if (((int (*)(unsigned int *, unsigned int *))(*(unsigned int *)(rsa[2] + 20)))(prf, out) != 0) {
+        } else if (((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
+                       prf, out, rsa[4], rsa[3], ctx, 0u) != 0) {
             if (sub_0001A068(in, prf) == 0 ||
                 ((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
                     out, in, rsa[5], rsa[3], ctx, 0u) != 0)

@@ -921,7 +921,7 @@
   "000069BC": {
    "name": "sub_000069BC",
    "status": "differs",
-   "score": 0.494
+   "score": 0.603
   },
   "00006F48": {
    "name": "pmu_get_table_6f48",
@@ -3685,8 +3685,8 @@
   },
   "0001A068": {
    "name": "sub_0001A068",
-   "status": "differs",
-   "score": 0.722
+   "status": "match",
+   "score": 1.0
   },
   "0001A128": {
    "name": "asn1_get_bit_1a128",
@@ -3705,8 +3705,8 @@
   },
   "0001A2D4": {
    "name": "sub_0001A2D4",
-   "status": "differs",
-   "score": 0.632
+   "status": "match",
+   "score": 1.0
   },
   "0001A348": {
    "name": "sub_0001A348",
@@ -3721,7 +3721,7 @@
   "0001A444": {
    "name": "sub_0001A444",
    "status": "differs",
-   "score": 0.443
+   "score": 0.473
   },
   "0001A560": {
    "name": "sub_0001A560",
@@ -3796,7 +3796,7 @@
   "0001A938": {
    "name": "sub_0001A938",
    "status": "differs",
-   "score": 0.951
+   "score": 0.996
   },
   "0001ACC4": {
    "name": "sub_0001ACC4",
@@ -3830,8 +3830,8 @@
   },
   "0001B6E0": {
    "name": "sub_0001B6E0",
-   "status": "differs",
-   "score": 0.892
+   "status": "match",
+   "score": 1.0
   },
   "0001B774": {
    "name": "copy_if_len_eq",
@@ -3841,12 +3841,12 @@
   "0001B798": {
    "name": "sub_0001B798",
    "status": "differs",
-   "score": 0.535
+   "score": 0.581
   },
   "0001B844": {
    "name": "sub_0001B844",
-   "status": "differs",
-   "score": 0.889
+   "status": "match",
+   "score": 1.0
   },
   "0001B8B0": {
    "name": "sub_0001B8B0",
@@ -3871,22 +3871,22 @@
   "0001BD10": {
    "name": "sub_0001BD10",
    "status": "differs",
-   "score": 0.319
+   "score": 0.333
   },
   "0001BE50": {
    "name": "sub_0001BE50",
    "status": "differs",
-   "score": 0.316
+   "score": 0.348
   },
   "0001BF58": {
    "name": "sub_0001BF58",
    "status": "differs",
-   "score": 0.386
+   "score": 0.265
   },
   "0001C050": {
    "name": "sub_0001C050",
    "status": "differs",
-   "score": 0.242
+   "score": 0.444
   },
   "0001C108": {
    "name": "sub_0001C108",
@@ -3920,8 +3920,8 @@
   },
   "0001C74C": {
    "name": "sub_0001C74C",
-   "status": "differs",
-   "score": 0.821
+   "status": "match",
+   "score": 1.0
   },
   "0001C798": {
    "name": "sub_0001C798",
@@ -3931,7 +3931,7 @@
   "0001C7DC": {
    "name": "sub_0001C7DC",
    "status": "differs",
-   "score": 0.333
+   "score": 0.293
   },
   "0001C834": {
    "name": "zero_704_bytes",
@@ -3951,12 +3951,12 @@
   "0001CD88": {
    "name": "sub_0001CD88",
    "status": "differs",
-   "score": 0.321
+   "score": 0.275
   },
   "0001D1DC": {
    "name": "sub_0001D1DC",
    "status": "differs",
-   "score": 0.289
+   "score": 0.319
   },
   "0001D5EC": {
    "name": "sub_0001D5EC",
@@ -3991,7 +3991,7 @@
   "0001D984": {
    "name": "sub_0001D984",
    "status": "differs",
-   "score": 0.379
+   "score": 0.386
   },
   "0001DBE0": {
    "name": "sub_0001DBE0",
@@ -4001,22 +4001,22 @@
   "0001DC74": {
    "name": "sub_0001DC74",
    "status": "differs",
-   "score": 0.184
+   "score": 0.182
   },
   "0001DD48": {
    "name": "sub_0001DD48",
    "status": "differs",
-   "score": 0.676
+   "score": 0.671
   },
   "0001DE7C": {
    "name": "sub_0001DE7C",
    "status": "differs",
-   "score": 0.179
+   "score": 0.169
   },
   "0001DFE0": {
    "name": "sub_0001DFE0",
    "status": "differs",
-   "score": 0.138
+   "score": 0.165
   },
   "0001E144": {
    "name": "sub_0001E144",
@@ -4026,7 +4026,7 @@
   "0001E21C": {
    "name": "sub_0001E21C",
    "status": "differs",
-   "score": 0.434
+   "score": 0.431
   },
   "0001E350": {
    "name": "sub_0001E350",
@@ -4035,8 +4035,8 @@
   },
   "0001E3D4": {
    "name": "sub_0001E3D4",
-   "status": "differs",
-   "score": 0.785
+   "status": "match",
+   "score": 1.0
   },
   "0001E4A8": {
    "name": "sub_0001E4A8",
@@ -4050,8 +4050,8 @@
   },
   "0001E610": {
    "name": "sub_0001E610",
-   "status": "differs",
-   "score": 0.951
+   "status": "match",
+   "score": 1.0
   },
   "0001E6B4": {
    "name": "sub_0001E6B4",
