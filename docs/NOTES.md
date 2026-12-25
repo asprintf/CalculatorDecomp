@@ -92,3 +92,67 @@ Identified and verified byte-for-byte:
 - `0xC8010000`: Triple DES
 - `0xCC000000`: SHA-256 hash generator
 - `0xDC000000`: PL190 VIC
+
+## Mutation Testing Audit (ARMv5TE Machine-Code Mutants)
+In-memory ARM instruction mutation testing across all 840 functions in `tests/difftest.py` (using ELF `$a`/`$d` mapping symbols to skip literal pools, up to 25 stratified mutants per function, smoke + up to 200 fuzz cases per survivor; `7,948` total mutants across `826` mutated functions, `14` pure `nop_*`/single-word functions with zero eligible mutants).
+
+### Overall Before / After
+| Metric | Baseline | Step 1 (global checks) | Step 2 (batch 1) | Step 3 (batch 2) |
+|---|---:|---:|---:|---:|
+| Mutants killed | 5,032 / 7,948 (63.3%) | 5,145 / 7,948 (64.7%) | 5,278 / 7,948 (66.4%) | **5,378 / 7,948 (67.7%)** |
+| Functions at 100% kill | 388 / 826 (47.0%) | 395 / 826 (47.8%) | **418 / 826 (50.6%)** | 416 / 826 (50.4%) |
+| Functions at 0% kill | 38 | 32 | 12 | **11** (all `<= 56 B`) |
+| Surviving `store_drop` | 229 / 1,006 | 228 / 1,006 | 215 / 1,006 | **195 / 1,006 (80.6% killed)** |
+| Surviving `bl_skip` | 844 / 1,761 | 798 / 1,761 | 766 / 1,761 | **744 / 1,761 (57.8% killed)** |
+
+### By Mutation Kind (Baseline → Step 3)
+| Kind | Baseline | Step 3 |
+|---|---:|---:|
+| `alu_flip` (`ADD<->SUB`, `AND<->ORR`, …) | 212 / 339 (62.5%) | 229 / 339 (67.6%) |
+| `bl_skip` (NOP `bl`) | 917 / 1,761 (52.1%) | 1,017 / 1,761 (57.8%) |
+| `branch_cond` (cond/boundary flip) | 779 / 1,190 (65.5%) | 835 / 1,190 (70.2%) |
+| `branch_inv` (hard inverse branch) | 233 / 319 (73.0%) | 254 / 319 (79.6%) |
+| `cond_op` (conditional non-branch flip) | 393 / 695 (56.5%) | 420 / 695 (60.4%) |
+| `getter_zero` / `getter_one` | 50 / 50 (100.0%) | 50 / 50 (100.0%) |
+| `imm_tweak` (`imm8 ^ 1`) | 1,654 / 2,569 (64.4%) | 1,745 / 2,569 (67.9%) |
+| `load_drop` | 6 / 6 (100.0%) | 6 / 6 (100.0%) |
+| `store_drop` (NOP `str`/`strh`/`stm`) | 777 / 1,006 (77.2%) | 811 / 1,006 (80.6%) |
+| `tail_skip` (NOP tail `b`) | 11 / 13 (84.6%) | 11 / 13 (84.6%) |
+
+### Key Strengthened Functions (Before → Step 2)
+| Function | Before | Step 2 | Delta | Change / Bug Found |
+|---|---:|---:|---:|---|
+| `sub_0001B9D0` | 0/25 | **25/25** | +25 | Non-zero `num`/`em_len`, `nu_stub_zero_18380=1`, `sub_00009E48` 0/1 |
+| `sub_0001CD88` | 0/25 | **20/25** | +20 | Multi-bit/window cases; **fixed bug**: returned `r` instead of `1` (and `sub_0001A560(r, 0u)` on `aa == 0`) |
+| `sub_00003430` | 1/25 | **19/25** | +18 | Full TLV tag stream (`0x5100..0x5900`) + `0xAA` sentinel buffer |
+| `sub_0001A938` | 0/25 | **14/25** | +14 | Non-NULL `ctx`, `rsa[12]=4`, cached/uncached `mont`, fallback callback |
+| `sub_0001D984` | 1/25 | **12/25** | +11 | Non-zero `nl`/`ri_words` + sentinel; **fixed bug**: `i <= total` → `i < total` (1-word OOB zero) |
+| `sub_000175D4` | 7/17 | **17/17** | +10 | `0xAA` sentinel across `0xA402FCD8..0xA402FD70` |
+| `sub_0000FDF0` | 0/6 | **6/6** | +6 | Stubbed `drv15_get_3fa/b/c` with distinct MHz and checked `sub_00008708` args |
+| `wait_pmu_flag_7180` | 1/8 | **7/8** | +6 | Tested both `0x40A` and `0x123`; mirrored `delay_ms` logger |
+| `sub_00004C10` | 0/7 | **5/7** | +5 | Logged `sub_00004A6C` returning `0` and `-1` |
+| `delay_ms` | 0/6 | **4/6** | +4 | Added `ms=1, 5` with `_make_timer2_tick` |
+| `pack_nibbles_fad8` | 0/4 | **4/4** | +4 | Patched `drv23_get_u16_3ea/3eb` (was clobbering 4-byte thunks) |
+| `gpio_pin28_reset_12` | 0/3 | **3/3** | +3 | Trampoline-logged `gpio_pin28_pulse` and `gpio_pins_28_27_off` |
+| `sub_00010958` | 0/25 | **3/25** | +3 | Added `preset_hash` and SHA-256 loop paths with `progress_cb` |
+| `batt_is_low` / `batt_is_ok` | 0/3 | **2/3** | +2 | Stubbed `0xDE80` across `0xBB6..0xBB9` |
+| `nand_call_4a6c_page_off` | 0/2 | **2/2** | +2 | Logged `sub_00004A6C` call |
+| `model_init_3e34` | 0/2 | **2/2** | +2 | Logged `sdram_total_size` for `0x101`/`0x202` |
+| `drv_get_info_14/18/28` | 0/1 | **1/1** | +1 | Logged `sub_000124D0` call |
+| `keypad_get_4e/46/56` | 0/1 | **1/1** | +1 | Removed from `is_void` so `r0` is compared; added real chords |
+| `keypad_copy_state` | 0/1 | **1/1** | +1 | `0xAA` sentinel + 20-byte non-zero source |
+| `nu_check_stack_get_f720/fcc0` | 0/1 | **1/1** | +1 | Logged `rtos_check_stack` (`0xC8E0`) |
+| `sub_00012C84/12CDC/12D38/12D90` | 2–3/3–4 | **100%** | +1 each | Custom `ioctl3_desc_code` copies 16-byte `SpiDesc` at `*(req+16)` |
+| `sub_0000E8BC` | 2/25 | **21/25** | +19 | Full success + failure paths (`0x10000000` load/zeroing) |
+| `sub_0001B33C` | 0/25 | **17/25** | +17 | Padding modes 1/3/4/9, cached & uncached `mont` |
+| `sub_0001B120` | 2/25 | **15/25** | +13 | Padding modes 1/3/9, CRT & modexp paths |
+| `sub_00010D74` | 2/25 | **15/25** | +13 | Valid `0x8000`+`0x8200`+`0x8210` and `0x8070` TLV streams |
+| `sub_0001AEF0` | 1/25 | **13/25** | +12 | Padding modes 1/2/3/4/99, CRT & modexp paths |
+| `sub_0001D1DC` | 1/25 | **5/25** | +4 | Window loop (`w=3, 1`); **fixed bug**: returned `r` instead of `1` (and `sub_0001A560(r, 0u)` when `g_ncs_fe48 == 0`) |
+| `sub_000107A4` | 1/25 | **3/25** | +2 | Valid TLV, `stub_zero_df6c` 0/1, `sub_0000FF90` 0/`0x80` |
+
+### Remaining 11 Zero-Kill Functions (all `<= 56 B`)
+- Likely equivalent / structural: `sub_000097F8` (dead APCS `sub fp, ip, #4`), `pmu_get_table_6f48` (entry 17 matches default), `thunk_13138_b` (`NOP` falls through into `boot_d3d8` which also calls `wdog_disable`), `uart_reset_stats_save` (`memset` overwritten by `uart_save_regs`).
+- Still worth strengthening later: `uart_has_44`/`uart_has_60` (0/4), `TI_PMU_wakeupStatus` (0/3), `irq4_dispatch_ff2c` (0/3), `nand_print_info_eba8` (0/3), `boot_d990` (0/1), `thunk_fd64` (0/1).
+- Note on `sub_0001B33C` / `sub_0001B120` / `sub_00010D74` / `sub_0000E8BC` / `sub_0001AEF0` / `sub_0001D1DC` / `sub_000107A4`: all `0/25`–`2/25` giants are now cleared; next lowest cluster is `sub_0000AF94` (1/25), `sub_0000476C` (1/20), `sub_000055A4` (1/19), `sub_00019C50` (1/17), `sub_00004FC4` (1/16), `sub_00008404` (1/16), `sub_0001D66C` (1/15), `sub_0001DBE0` (1/15).
+- Also verified in passing: `sub_00012C84/12CDC/12D38/12D90` reserve 16 bytes below `lr` (`sub sp,#16; push {lr}; sub sp,#44; add ip,sp,#48; stm ip,{r0-r3}`), so the `stm` stays inside each function's own frame.

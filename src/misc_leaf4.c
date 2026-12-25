@@ -5170,7 +5170,7 @@ int sub_0001D984(unsigned int *dst, int src_addr, unsigned int *mont, unsigned i
         goto err;
     t[3] = mont[8] ^ src[3];
     rp = (unsigned int *)t[0];
-    for (i = (int)t[1]; i <= total; i++)
+    for (i = (int)t[1]; i < total; i++)
         rp[i] = 0u;
     t[1] = (unsigned int)total;
     n0 = mont[15];
@@ -5381,16 +5381,16 @@ extern int nu_stub_zero_183ec(void);
 extern int nu_stub_zero_183f4(void);
 extern int asn1_get_bit_1a128(const unsigned int *bn, int bit);
 
-unsigned int *sub_0001D1DC(unsigned int *r, unsigned int a, const unsigned int *p, const unsigned int *m, unsigned int *ctx)
+int sub_0001D1DC(unsigned int *r, unsigned int a, const unsigned int *p, const unsigned int *m, unsigned int *ctx)
 {
     int bits = (int)bn_bitlen_19f3c((unsigned int **)p);
     unsigned int *t;
-    unsigned int *res = 0;
+    int res = 0;
     int w;
     int ts = 0;
 
     if (bits == 0)
-        return (unsigned int *)sub_0001A560(r, 1u);
+        return sub_0001A560(r, 1u);
     ncs_stream_push((struct NcsStream *)ctx);
     t = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
     if (t == 0)
@@ -5412,7 +5412,7 @@ unsigned int *sub_0001D1DC(unsigned int *r, unsigned int a, const unsigned int *
         goto err_release;
     }
     if (g_ncs_fe48[1] == 0u || (g_ncs_fe48[1] == 1u && ((unsigned int *)g_ncs_fe48[0])[0] == 0u)) {
-        res = (unsigned int *)(sub_0001A560(r, 0u) != 0 ? r : 0);
+        res = sub_0001A560(r, 0u);
         ts = 1;
         goto err_release;
     }
@@ -5450,7 +5450,7 @@ unsigned int *sub_0001D1DC(unsigned int *r, unsigned int a, const unsigned int *
                 if (!start && nu_stub_zero_183f4() == 0)
                     goto err_release;
                 if (i == 0) {
-                    res = (unsigned int *)1;
+                    res = 1;
                     goto err_release;
                 }
                 i--;
@@ -5476,7 +5476,7 @@ unsigned int *sub_0001D1DC(unsigned int *r, unsigned int a, const unsigned int *
                 goto err_release;
             i -= (wend + 1);
             if (i < 0) {
-                res = (unsigned int *)1;
+                res = 1;
                 break;
             }
         }
@@ -5709,13 +5709,13 @@ out:
 }
 
 /* 0x0001CD88: Montgomery sliding-window modular exponentiation (NCS bigint). */
-unsigned int *sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int *p, unsigned int *m, unsigned int *ctx, unsigned int *mont_in)
+int sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int *p, unsigned int *m, unsigned int *ctx, unsigned int *mont_in)
 {
     int bits;
     unsigned int *aa;
     unsigned int *rr;
     unsigned int *mont = 0;
-    unsigned int *res = 0;
+    int res = 0;
     int w;
     int ts = 0;
 
@@ -5723,7 +5723,7 @@ unsigned int *sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int 
         return 0;
     bits = (int)bn_bitlen_19f3c((unsigned int **)p);
     if (bits == 0)
-        return (unsigned int *)sub_0001A560(r, 1u);
+        return sub_0001A560(r, 1u);
     ncs_stream_push((struct NcsStream *)ctx);
     aa = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
     rr = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
@@ -5751,7 +5751,7 @@ unsigned int *sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int 
         aa = a;
     }
     if (aa[1] == 0u || (aa[1] == 1u && ((unsigned int *)aa[0])[0] == 0u)) {
-        res = (sub_0001A560(r, 0u) != 0) ? r : 0;
+        res = sub_0001A560(r, 0u);
         ts = 1;
         goto err_done;
     }
@@ -5821,7 +5821,7 @@ unsigned int *sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int 
         }
     finish:
         if (sub_0001D984(r, (int)rr, mont, ctx) != 0)
-            res = r;
+            res = 1;
     }
 err_done:
     if (mont != 0 && mont_in == 0)
