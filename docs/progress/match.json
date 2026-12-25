@@ -1660,8 +1660,8 @@
   },
   "0000A9C0": {
    "name": "sub_0000A9C0",
-   "status": "differs",
-   "score": 0.882
+   "status": "match",
+   "score": 1.0
   },
   "0000AC8C": {
    "name": "sub_0000AC8C",
@@ -3346,7 +3346,7 @@
   "00017430": {
    "name": "sub_00017430",
    "status": "differs",
-   "score": 0.426
+   "score": 0.605
   },
   "00017570": {
    "name": "sub_00017570",
@@ -3366,7 +3366,7 @@
   "000176D8": {
    "name": "sub_000176D8",
    "status": "differs",
-   "score": 0.61
+   "score": 0.62
   },
   "000179E0": {
    "name": "nu_init_179e0",

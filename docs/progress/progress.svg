@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 619/938 functions byte-matched (66.0%), 30.5% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 620/938 functions byte-matched (66.1%), 30.6% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">619</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">319</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">620</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">318</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 sub_00013B50, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 sub_00012868, 328 bytes, tested</title></rect>
@@ -799,7 +799,7 @@
 <rect class="f0 sep1" x="610.0" y="231.7" width="24.2" height="16.0"><title>0000B158 sub_0000B158, 200 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="634.2" y="231.7" width="24.2" height="16.0"><title>0000BFC4 dabt_entry, 200 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="658.4" y="231.7" width="18.9" height="16.0"><title>0000BA50 setup_mode_stacks, 156 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="610.0" y="247.7" width="16.5" height="14.5"><title>0000A9C0 sub_0000A9C0, 124 bytes, tested</title></rect>
+<rect class="f0 sep1" x="610.0" y="247.7" width="16.5" height="14.5"><title>0000A9C0 sub_0000A9C0, 124 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="610.0" y="262.2" width="16.5" height="14.0"><title>0000A5A0 CSC_Priority_Place_On_List, 120 bytes, tested</title></rect>
 <rect class="f0 sep1" x="610.0" y="276.2" width="16.5" height="11.7"><title>0000B870 reset_entry, 100 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="610.0" y="287.9" width="16.5" height="11.7"><title>0000B968 irq_dispatch_tail, 100 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>

@@ -518,20 +518,21 @@ int sub_0000992C(unsigned char *sem_p, const char *name, unsigned int init_count
     return 0;
 }
 
-/* 0x0000A9C0: reset HISR activation count and schedule next ready HISR if needed. */
-void sub_0000A9C0(unsigned char *hisr)
+/* 0x0000A9C0: rotate task ready list on time-slice expiration and reset slice. */
+void sub_0000A9C0(unsigned char *task_p)
 {
+    struct NuTask *task = (struct NuTask *)task_p;
+
     rtos_check_stack();
     rtos_protect(&g_nu_f77c);
-    if (hisr[24] == 0u && hisr[27] != 0u) {
-        unsigned int next = *(const unsigned int *)(hisr + 72);
-        if ((unsigned int)hisr != next || hisr[26] != (unsigned char)g_nu_fc4c) {
-            unsigned int *slot = *(unsigned int **)(hisr + 80);
-            *slot = next;
+    if (task->status == 0u && task->preempt != 0u) {
+        struct NuTask *next = task->ready_next;
+        if (task != next || task->priority != (unsigned char)g_nu_fc4c) {
+            *task->prio_head = next;
             rtos_set_cur_hisr((void *)g_nu_f794[g_nu_fc4c]);
         }
     }
-    *(unsigned int *)(hisr + 32) = *(const unsigned int *)(hisr + 64);
+    task->cur_slice = task->time_slice;
     rtos_unprotect();
 }
 
@@ -879,20 +880,20 @@ void sub_00016A3C(unsigned int arg)
     rtos_schedule();
 }
 
-/* 0x00017570: check timer expiration state and trigger HISR sub_0000A9C0. */
+/* 0x00017570: SYSTEM H timer HISR entry — expire delta timers and run task time-slice rotation. */
 void sub_00017570(void)
 {
-    unsigned int hisr;
+    unsigned int task;
 
     if (g_nu_fd68 == 2u) {
         sub_00017430();
-        hisr = rtos_get_active_timer();
+        task = rtos_get_active_timer();
     } else {
-        hisr = rtos_get_active_timer();
+        task = rtos_get_active_timer();
     }
-    if (hisr != 0u) {
+    if (task != 0u) {
         g_nu_fcd8 = 1u;
-        sub_0000A9C0((unsigned char *)hisr);
+        sub_0000A9C0((unsigned char *)task);
         g_nu_fd54 = 0u;
     }
 }
@@ -1087,10 +1088,11 @@ void sub_00017430(void)
             unsigned char *tmr = (unsigned char *)head[2];
             void (*cb)(unsigned int) = *(void (**)(unsigned int))(tmr + 24);
             unsigned int arg = *(unsigned int *)(tmr + 28);
-            unsigned int resched = *(unsigned int *)(tmr + 44);
+            unsigned int resched;
             tmr[32] = 0u;
             *(unsigned int *)(tmr + 36) = *(unsigned int *)(tmr + 36) + 1u;
             sub_00017240(head);
+            resched = *(unsigned int *)(tmr + 44);
             if (resched != 0u) {
                 tmr[32] = 1u;
                 sub_000172D4(head, resched);
