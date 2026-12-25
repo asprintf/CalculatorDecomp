@@ -1376,7 +1376,7 @@ extern unsigned int g_var_ec00;
 extern void panic_code_16(void);
 extern void *memset(void *s, int c, unsigned int n);
 extern unsigned int nand_geom_page_align_down(unsigned int addr);
-extern int sub_00004DB8(unsigned int addr, const void *data, const void *spare, unsigned int flags, unsigned int arg4);
+extern int sub_00004DB8(unsigned int addr, unsigned int data, unsigned char *oob, unsigned int magic, int mode);
 extern void sub_0000517C(void *dst, const void *src, unsigned int len);
 extern void sub_00005310(const void *src, void *dst, unsigned int len);
 extern void *drv_get_handle_8(void);
@@ -1473,7 +1473,7 @@ int sub_0000520C(unsigned int flags, unsigned int addr, const unsigned char *dat
     for (i = 0u; i < *count_io; i++) {
         memset(tmp, 0xFF, 128u);
         sub_0000517C(tmp, spare, spare_stride);
-        rc = sub_00004DB8(cur, data, tmp, flags, arg6);
+        rc = sub_00004DB8(cur, (unsigned int)data, tmp, flags, (int)arg6);
         if (rc != 0) {
             log_if_enabled_11974(drv_get_handle_8(),
                                  "Write status error at location: 0x%x Error: %d\r\n", cur, rc);
@@ -1633,4 +1633,520 @@ int sub_00012868(unsigned int addr, void *dst, unsigned int len)
         sub_00009E48((void *)(tmp));
     }
     return rc != 0 ? -1 : (int)len;
+}
+
+/* 0x00004DB8: write NAND page and OOB area with retries and status check. */
+extern int sub_00012D90(unsigned int d0, unsigned int d1, unsigned int d2, unsigned int d3, unsigned int d4, unsigned int timeout);
+extern void log_if_enabled_11974(void *drv, const char *fmt, ...);
+
+int sub_00004DB8(unsigned int addr, unsigned int data, unsigned char *oob, unsigned int magic, int mode)
+{
+    unsigned int desc[5];
+    unsigned char st;
+    unsigned int page_size = nand_geom_page_size();
+    unsigned char cmd_main = (mode != 0) ? 50u : 2u;
+    unsigned char cmd_oob = (mode != 0) ? 52u : 132u;
+    int rc;
+    int retries;
+
+    if (magic == 0x20464658u)
+        oob[55] = 15u;
+    rc = sub_0000476C(100u);
+    if (rc != 0)
+        return rc;
+    sub_000044D4((unsigned char *)desc, 6u, 0u, 0u);
+    rc = sub_00012D90(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
+    if (rc != 0)
+        return rc;
+    retries = 5;
+    for (;;) {
+        unsigned int col = nand_block_parity_4096(addr);
+
+        retries--;
+        sub_000044D4((unsigned char *)desc, cmd_main, col, page_size);
+        rc = sub_00012D38(desc[0], desc[1], desc[2], desc[3], desc[4], data, page_size, 100u);
+        if (rc == 0)
+            break;
+        log_if_enabled_11974(drv_get_handle_8(), "Write Load: 0x%x Error: %d\r\n", addr, rc);
+        if (retries == 0)
+            return rc;
+    }
+    if (retries != 4)
+        log_if_enabled_11974(drv_get_handle_8(), "Write Load: 0x%x Success!\r\n", addr);
+    sub_000044D4((unsigned char *)desc, cmd_oob, nand_block_parity_4096(addr) | page_size, 128u);
+    rc = sub_00012D38(desc[0], desc[1], desc[2], desc[3], desc[4], (unsigned int)oob, 128u, 100u);
+    if (rc != 0)
+        return rc;
+    sub_000044D4((unsigned char *)desc, 16u, nand_div_page_size(addr), 0u);
+    rc = sub_00012D90(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
+    if (rc != 0)
+        return rc;
+    rc = sub_0000476C(100u);
+    if (rc != 0)
+        return rc;
+    sub_000044D4((unsigned char *)desc, 15u, 192u, 0u);
+    if (sub_00012C84(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u) == 0) {
+        rc = st & 8u;
+        if (rc != 0)
+            return -2147483646;
+    }
+    return rc;
+}
+
+/* 0x000040FC: NAND driver ioctl dispatcher (cmds 1, 7, 100..103, 130, 1000..1014). */
+extern int sub_000053A0(unsigned int arg, unsigned int cs);
+extern int sub_00005804(unsigned int a, unsigned int b, unsigned int c, unsigned int cs);
+extern int sub_000056D8(unsigned int a, unsigned int b, unsigned int cs);
+extern int sub_000055A4(unsigned int a, unsigned int b, unsigned int cs);
+extern int nand_print_bad_blocks(unsigned int cs);
+extern int sub_00004B7C(unsigned int a, unsigned int b, unsigned int *c, unsigned int cs);
+extern void drv_release_40b8(unsigned int wrap);
+extern const void *nand_geom_get(void);
+extern unsigned int drv23_get_u32_3fc(void);
+extern void thunk_add16_9ad0(void *ctx);
+extern void obj_init_402c(void *ctx);
+
+void sub_000040FC(unsigned int *drv, unsigned int *req)
+{
+    unsigned int cmd = req[0];
+    unsigned int wrap = drv[7];
+    unsigned int *ctx = *(unsigned int **)(wrap + 76);
+    unsigned int *p;
+
+    req[2] = 0u;
+    switch (cmd) {
+    case 1u:
+        obj_init_402c(ctx);
+        break;
+    case 7u:
+        thunk_add16_9ad0(ctx);
+        break;
+    case 100u:
+        sub_0000291C(0x1Du, 1);
+        break;
+    case 101u:
+        break;
+    case 103u:
+        req[3] = (ctx[3] != 0u) ? 2u : 0u;
+        break;
+    case 130u:
+        if (req[3] == 23u)
+            ctx[2] = drv23_get_u32_3fc();
+        break;
+    case 1000u:
+        memcpy_thunk((void *)req[4], nand_geom_get(), 44u);
+        break;
+    case 1001u:
+        p = (unsigned int *)req[4];
+        sub_0000406C((unsigned char *)wrap);
+        if (sub_00005480(p[0], p[4], (unsigned char *)p[1], (unsigned char *)p[2], p[5], (unsigned short *)(p + 6), ctx[2]) == 0)
+            req[2] = (unsigned int)-1;
+        drv_release_40b8(wrap);
+        break;
+    case 1002u:
+        p = (unsigned int *)req[4];
+        sub_0000406C((unsigned char *)wrap);
+        req[2] = (unsigned int)sub_0000520C(p[0], p[4], (const unsigned char *)p[1], (const unsigned char *)p[2], p[5], (unsigned short *)(p + 6), ctx[2]);
+        drv_release_40b8(wrap);
+        break;
+    case 1003u:
+    case 1009u:
+        sub_0000406C((unsigned char *)wrap);
+        req[2] = (unsigned int)sub_000053A0(req[4], ctx[2]);
+        drv_release_40b8(wrap);
+        break;
+    case 1004u:
+    case 1010u:
+        sub_0000406C((unsigned char *)wrap);
+        req[2] = (unsigned int)sub_00004980((unsigned char *)req[4], ctx[2]);
+        drv_release_40b8(wrap);
+        break;
+    case 1005u:
+        p = (unsigned int *)req[4];
+        sub_0000406C((unsigned char *)wrap);
+        if (sub_000056D8(p[0], p[1], ctx[2]) == 0)
+            req[2] = (unsigned int)-1;
+        drv_release_40b8(wrap);
+        break;
+    case 1006u:
+        p = (unsigned int *)req[4];
+        sub_0000406C((unsigned char *)wrap);
+        if (sub_00005804(p[0], p[1], p[2], ctx[2]) == 0)
+            req[2] = (unsigned int)-1;
+        drv_release_40b8(wrap);
+        break;
+    case 1007u:
+        p = (unsigned int *)req[4];
+        sub_0000406C((unsigned char *)wrap);
+        req[3] = (unsigned int)sub_000055A4(p[0], p[1], ctx[2]);
+        drv_release_40b8(wrap);
+        break;
+    case 1008u:
+        p = (unsigned int *)req[4];
+        sub_0000406C((unsigned char *)wrap);
+        req[2] = (unsigned int)sub_00005050(p[4], (unsigned char *)p[1], (unsigned char *)p[3], (unsigned short *)(p + 6), ctx[2]);
+        drv_release_40b8(wrap);
+        break;
+    case 1011u:
+        p = (unsigned int *)req[4];
+        sub_0000406C((unsigned char *)wrap);
+        req[2] = (unsigned int)sub_00004B7C(p[0], p[1], p + 2, ctx[2]);
+        drv_release_40b8(wrap);
+        break;
+    case 1012u:
+        ctx[2] = (req[3] == 2u) ? 1u : 0u;
+        break;
+    case 1013u:
+        req[3] = (ctx[2] != 0u) ? 2u : 1u;
+        break;
+    case 1014u:
+        sub_0000406C((unsigned char *)wrap);
+        req[3] = (unsigned int)nand_print_bad_blocks(ctx[2]);
+        drv_release_40b8(wrap);
+        break;
+    default:
+        req[2] = (unsigned int)-6;
+        break;
+    }
+}
+
+/* 0x00001B20: GPIO driver ioctl dispatcher (cmds 1, 7, 100, 101, 1002..1014). */
+extern int sub_0000175C(unsigned int base);
+extern int sub_000017C8(unsigned int base);
+extern int sub_00001A58(unsigned int *ctx);
+extern int thunk_2b5c(void);
+extern void sub_00001828(const unsigned char *src, unsigned char *dst);
+
+static unsigned int gpio_row_off(unsigned int pin)
+{
+    if (pin > 31u)
+        return 320u;
+    if (pin > 23u)
+        return 192u;
+    if (pin > 15u)
+        return 128u;
+    if (pin > 7u)
+        return 64u;
+    return 0u;
+}
+
+int sub_00001B20(unsigned int *drv, unsigned int *req)
+{
+    unsigned int wrap = drv[7];
+    unsigned int *ctx = *(unsigned int **)(wrap + 76);
+    unsigned int cmd = req[0];
+    unsigned int pin;
+    unsigned int base;
+    unsigned int off;
+    unsigned char mask;
+
+    req[2] = (unsigned int)-15;
+    if (ctx == 0)
+        return (int)req[2];
+    pin = *(const unsigned char *)(ctx[0] + (req[3] & 0xFFu));
+    base = ctx[1];
+    req[2] = 0u;
+    off = gpio_row_off(pin);
+    mask = (unsigned char)(1u << (pin & 7u));
+
+    switch (cmd) {
+    case 1u:
+        *(unsigned int *)(wrap + 80) = 0u;
+        req[2] = (unsigned int)sub_00001A58(ctx);
+        break;
+    case 7u:
+        req[2] = (unsigned int)thunk_2b5c();
+        break;
+    case 100u:
+        return sub_0000175C(base);
+    case 101u:
+        return sub_000017C8(base);
+    case 1002u: {
+        volatile unsigned char *reg = (volatile unsigned char *)(base + 16u + off);
+
+        if (((unsigned char)req[4]) == 1u)
+            *reg = (unsigned char)(*reg | mask);
+        else
+            *reg = (unsigned char)(*reg & ~mask);
+        break;
+    }
+    case 1003u: {
+        volatile unsigned char *reg = (volatile unsigned char *)(base + 28u + off);
+
+        if (((unsigned char)req[4]) == 1u)
+            *reg = (unsigned char)(*reg | mask);
+        else
+            *reg = (unsigned char)(*reg & ~mask);
+        break;
+    }
+    case 1004u: {
+        volatile unsigned char *reg = (volatile unsigned char *)(base + 32u + off);
+
+        if (((unsigned char)req[4]) == 1u)
+            *reg = (unsigned char)(*reg | mask);
+        else
+            *reg = (unsigned char)(*reg & ~mask);
+        break;
+    }
+    case 1005u: {
+        volatile unsigned char *reg = (volatile unsigned char *)(base + 36u + off);
+
+        if (((unsigned char)req[4]) == 1u)
+            *reg = (unsigned char)(*reg | mask);
+        else
+            *reg = (unsigned char)(*reg & ~mask);
+        break;
+    }
+    case 1006u: {
+        volatile unsigned char *reg = (volatile unsigned char *)(base + 20u + off);
+
+        if (((unsigned char)req[4]) == 0u)
+            *reg = (unsigned char)(*reg & ~mask);
+        else
+            *reg = (unsigned char)(*reg | mask);
+        break;
+    }
+    case 1007u:
+        req[3] = ((*(volatile unsigned char *)(base + 24u + off)) >> (pin & 7u)) & 1u;
+        break;
+    case 1008u:
+        req[3] = ((*(volatile unsigned char *)(base + off)) >> (pin & 7u)) & 1u;
+        break;
+    case 1009u:
+        req[3] = ((*(volatile unsigned char *)(base + 4u + off)) >> (pin & 7u)) & 1u;
+        break;
+    case 1010u:
+        *(volatile unsigned char *)(base + 4u + off) = mask;
+        break;
+    case 1011u:
+        *(volatile unsigned char *)(base + 4u + off) = mask;
+        *(volatile unsigned char *)(base + 8u + off) = mask;
+        break;
+    case 1012u:
+        *(volatile unsigned char *)(base + 12u + off) = mask;
+        *(volatile unsigned char *)(base + 4u + off) = mask;
+        break;
+    case 1013u:
+        req[3] = pin;
+        break;
+    case 1014u:
+        if (req[4] != 0u)
+            sub_00001828((const unsigned char *)base, (unsigned char *)req[4]);
+        else
+            req[2] = (unsigned int)-15;
+        break;
+    default:
+        req[2] = (unsigned int)-6;
+        break;
+    }
+    return 0;
+}
+
+/* 0x000069BC: PMU driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1038). */
+extern void pmu_prepare_sleep_6320(void);
+extern void sub_00006454(void *ctx, unsigned char arg);
+extern unsigned int pmu_find_wakeup_bit(void *ctx);
+extern void sub_000063C4(void *ctx, unsigned char arg);
+extern void pmu_set_wakeup_mask_bit(void *ctx, unsigned char arg);
+extern void pmu_clear_wakeup(void);
+extern int pmu_set_rail_state(void *ctx, unsigned char rail, unsigned char state);
+extern int pmu_get_tbl_byte_56(void *ctx, unsigned char idx);
+extern void sub_00006FC8(void *dst, void *end);
+extern void sub_00012F20(void);
+extern void gpio_pin28_enable_if_flag(void);
+extern void rtos_set_idle_cb(void (*cb)(void));
+extern void rtos_set_switch_cb(void (*cb)(void));
+extern void vic_restore_state(void);
+extern void vic_disable_irq(int irq);
+extern void vic_set_intenable(unsigned int mask);
+extern unsigned int vic_save_state(void);
+extern unsigned int vic_get_intenable(unsigned int st);
+extern void vic_clear_all_irqs(void);
+extern void vic_select_irq(int irq);
+extern void vic_enable_irq(int irq);
+extern void pmu_periph_disable_bit(void *ctx, unsigned char bit);
+extern int pmu_pair_6954(void *ctx, unsigned char arg);
+extern unsigned int pmu_is_periph_disabled(void *ctx, unsigned char bit);
+extern void pmu_periph_enable_bit(void *ctx, unsigned char bit);
+extern int pmu_check_flags_56_57(void *ctx);
+extern void pmu_check_clk_685c(void *ctx);
+extern unsigned int sub_00005E54(int id);
+extern void pmu_mode_654c(void *ctx, unsigned char mode);
+extern void pmu_set_818_bit4(void *ctx, unsigned char arg);
+extern unsigned int sub_000066C4(void *ctx);
+extern unsigned int sub_0000687C(void *ctx, unsigned char arg);
+extern unsigned int pmu_get_810_bit0(void);
+extern void pmu_set_804_bit8(void);
+extern void pmu_clear_804_bit8(void);
+extern void pmu_set_830_834_field(void *ctx, unsigned char idx, unsigned char *val);
+extern unsigned int pmu_get_810_bit8(void);
+extern void pmu_set_800_mode(unsigned char mode);
+extern void pmu_clr_800_mode(unsigned char mode);
+extern void rtos_protect(void *lock);
+extern void rtos_unprotect(void);
+
+void sub_000069BC(unsigned int *drv, unsigned int *req)
+{
+    unsigned int cmd = req[0];
+    unsigned int wrap = drv[7];
+    unsigned char *ctx = *(unsigned char **)(wrap + 76);
+
+    req[2] = 0u;
+    switch (cmd) {
+    case 1u:
+        ctx[84] = ((*(volatile unsigned int *)0x90140030u & 0x10u) != 0u) ? 6u : 14u;
+        ctx[85] = 14u;
+        sub_00006FC8((void *)0xA4028BDCu, (void *)0xA4029088u);
+        pmu_set_rail_state(ctx, 0u, 2u);
+        pmu_set_rail_state(ctx, 1u, 2u);
+        rtos_set_idle_cb(sub_00012F20);
+        rtos_set_switch_cb(gpio_pin28_enable_if_flag);
+        pmu_prepare_sleep_6320();
+        *(volatile unsigned int *)0x9014083Cu = (*(volatile unsigned int *)0x9014083Cu & 0xF0FFFFFFu) | 0x04000000u;
+        *(volatile unsigned int *)0x9014083Cu = (*(volatile unsigned int *)0x9014083Cu & 0x0FFFFFFFu) | 0x40000000u;
+        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFFFFFFF0u) | 0x00000004u;
+        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFFFFFF0Fu) | 0x00000040u;
+        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFFFFF0FFu) | 0x00000400u;
+        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFFFF0FFFu) | 0x00004000u;
+        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFFF0FFFFu) | 0x00040000u;
+        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFF0FFFFFu) | 0x00400000u;
+        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xF0FFFFFFu) | 0x04000000u;
+        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0x0FFFFFFFu) | 0x40000000u;
+        break;
+    case 7u:
+        break;
+    case 100u:
+        *(unsigned int *)(ctx + 56) = vic_get_intenable(vic_save_state());
+        vic_clear_all_irqs();
+        vic_select_irq(16);
+        vic_enable_irq(16);
+        break;
+    case 101u:
+        vic_restore_state();
+        vic_disable_irq(16);
+        vic_set_intenable(*(unsigned int *)(ctx + 56));
+        break;
+    case 102u:
+        vic_enable_irq(16);
+        break;
+    case 103u:
+        rtos_protect((void *)(wrap + 28u));
+        req[3] = (unsigned int)pmu_check_flags_56_57(ctx);
+        rtos_unprotect();
+        break;
+    case 1001u:
+        pmu_periph_enable_bit(ctx, (unsigned char)req[3]);
+        break;
+    case 1002u:
+        pmu_periph_disable_bit(ctx, (unsigned char)req[3]);
+        break;
+    case 1003u:
+        req[3] = pmu_is_periph_disabled(ctx, (unsigned char)req[3]);
+        break;
+    case 1004u:
+        pmu_pair_6954(ctx, (unsigned char)req[3]);
+        break;
+    case 1005u:
+        sub_00006454(ctx, (unsigned char)req[3]);
+        break;
+    case 1006u:
+        sub_000063C4(ctx, (unsigned char)req[3]);
+        break;
+    case 1007u:
+        req[3] = pmu_find_wakeup_bit(ctx);
+        break;
+    case 1008u:
+        pmu_set_wakeup_mask_bit(ctx, (unsigned char)req[3]);
+        break;
+    case 1010u:
+        pmu_clear_wakeup();
+        break;
+    case 1011u:
+    case 1012u:
+    case 1015u:
+    case 1016u:
+        break;
+    case 1013u:
+        rtos_protect((void *)(wrap + 28u));
+        req[3] = (unsigned int)pmu_set_rail_state(ctx, (unsigned char)req[3], (unsigned char)req[4]);
+        rtos_unprotect();
+        break;
+    case 1014u:
+        rtos_protect((void *)(wrap + 28u));
+        req[3] = (unsigned int)pmu_get_tbl_byte_56(ctx, (unsigned char)req[3]);
+        rtos_unprotect();
+        break;
+    case 1017u:
+        pmu_prepare_sleep_6320();
+        break;
+    case 1018u:
+        req[3] = sub_00005E54(1);
+        break;
+    case 1019u:
+        req[3] = sub_00005E54(2);
+        break;
+    case 1020u:
+        req[3] = sub_00005E54(3);
+        break;
+    case 1021u:
+        req[3] = sub_00005E54(4);
+        break;
+    case 1022u:
+        req[3] = *(volatile unsigned int *)0x90140030u;
+        break;
+    case 1023u:
+        pmu_set_818_bit4(ctx, (unsigned char)req[3]);
+        break;
+    case 1024u:
+        req[3] = ctx[84];
+        break;
+    case 1025u:
+        pmu_mode_654c(ctx, (unsigned char)req[3]);
+        break;
+    case 1026u:
+        req[3] = sub_000066C4(ctx);
+        break;
+    case 1027u:
+        req[3] = sub_0000687C(ctx, (unsigned char)req[3]);
+        break;
+    case 1028u:
+        pmu_check_clk_685c(ctx);
+        break;
+    case 1029u:
+        req[3] = 6u;
+        break;
+    case 1030u:
+        req[3] = 5u;
+        break;
+    case 1031u:
+        req[3] = pmu_get_810_bit0();
+        break;
+    case 1032u:
+        req[3] = ((*(volatile unsigned int *)0x90140810u & 0x10u) != 0u) ? 1u : 0u;
+        break;
+    case 1033u:
+        *(volatile unsigned int *)0x90140020u = 128u;
+        break;
+    case 1034u:
+        req[3] = pmu_get_810_bit8();
+        break;
+    case 1035u:
+        if (req[6] != 0u)
+            pmu_set_800_mode((unsigned char)req[3]);
+        else
+            pmu_clr_800_mode((unsigned char)req[3]);
+        break;
+    case 1036u:
+        pmu_set_804_bit8();
+        break;
+    case 1037u:
+        pmu_clear_804_bit8();
+        break;
+    case 1038u:
+        pmu_set_830_834_field(ctx, (unsigned char)req[3], (unsigned char *)req[4]);
+        break;
+    default:
+        req[2] = (unsigned int)-6;
+        break;
+    }
 }

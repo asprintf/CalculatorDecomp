@@ -185,7 +185,7 @@ extern int sub_0000A360(unsigned int pool, void *out, unsigned int size, unsigne
 extern int sub_000099FC(void *sem, int timeout);
 extern int sub_000098B4(void *sem);
 extern int sub_0000DD50(void *p);
-extern void sub_0000E8BC(unsigned int a, unsigned int b, unsigned int c);
+extern int sub_0000E8BC(unsigned int a, unsigned int *b, unsigned int c);
 extern void sub_0000EF94(unsigned char *s);
 extern unsigned int nu_alloc_17af0(unsigned int size);
 extern int sub_00019EE8(unsigned int x);
@@ -3484,7 +3484,7 @@ extern int sub_0001A068(const unsigned int *a, const unsigned int *b);
 extern unsigned int sub_0001C528(unsigned int *rp, const unsigned int *ap, const unsigned int *bp, int num);
 extern int sub_0001BD10(unsigned int *r, const unsigned int *a, const unsigned int *b);
 extern int sub_0001ECDC(unsigned int *a, unsigned int *b);
-extern void sub_000187C4(void **out, const void *buf, unsigned short len);
+extern unsigned int *sub_000187C4(unsigned int **out, const unsigned char **pp, int len);
 extern int sub_00018E70(unsigned int *obj);
 extern int sub_0001E4A8(unsigned int *bn, unsigned int w);
 
@@ -4697,4 +4697,1299 @@ int sub_0001D72C(unsigned int *mont, const unsigned int *mod, unsigned int *ctx)
     if (!sub_0001A560(&mont[0], 0u) || !sub_0001A3A4(&mont[0], (int)(2u * mont[17])))
         return 0;
     return sub_0001C888(0, &mont[0], &mont[0], &mont[5], ctx);
+}
+
+/* 0x0000DEDC: seed PRNG from 64-bit hardware ID CRC32 + timer2 and return 32-bit random word. */
+extern unsigned int timer2_read_inv16_thunk(void);
+extern void srand(unsigned int seed);
+extern int rand(void);
+
+unsigned int sub_0000DEDC(void)
+{
+    unsigned int a;
+    unsigned int b;
+    unsigned char c;
+    unsigned int crc;
+    unsigned int hi;
+
+    sub_0000166C(&b, &a, &c);
+    crc = 0x37A52D19u;
+    crc = crc32_update_byte(crc, (unsigned char)(b & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 8) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 16) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 24) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)(a & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((a >> 8) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((a >> 16) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((a >> 24) & 0xFFu));
+    crc = crc32_finish(crc);
+    srand(timer2_read_inv16_thunk() + crc);
+    hi = (unsigned int)rand() << 16;
+    return hi | (unsigned int)rand();
+}
+
+/* 0x0000DA10: main boot stage (NAND check, wakeup, SDRAM memtest, load/install Boot Loader). */
+extern void boot_set_delay_d4a8(int val);
+extern void boot_keypad_init(void);
+extern unsigned int thunk_fd64(void);
+extern unsigned int drv15_get_u32_40a(void);
+extern void sub_00000384(unsigned int a, unsigned int b, unsigned int c);
+extern void mmu_remap_12ddc(void);
+extern void nand_print_info_eba8(void);
+extern void sub_0000F144(void);
+extern void keypad_wait_release(void);
+extern void boot_print_option(void);
+extern void boot_enter_recovery(void);
+extern int drv23_get_u8_3fa(void);
+extern void boot_mfg_install_msg(void);
+extern void keypad_copy_state(void *dst);
+extern void sub_0000D624(void);
+extern unsigned int TI_PMU_wakeupStatus(void);
+extern void fastboot_cache_clear(void);
+extern void sub_0000D760(void);
+extern void boot_fastboot_resume(void);
+extern int boot_sdram_memtest(void);
+extern void boot_f3a0(const char *msg, const char *file);
+extern void sub_000097A4(unsigned int cb);
+extern void boot_d990(void);
+extern void sub_0000E708(int part, const char *name, void (*cb)(int));
+extern void boot_print_pct_dd1c(int pct);
+extern void sub_0000D9A0(int part, const char *name);
+extern void thunk_d438(void);
+
+void boot_check_nand(void)
+{
+    unsigned int *base;
+    int old_irq;
+    unsigned int wake;
+
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    sub_00008708("Last boot progress: %d\r\n", ((unsigned short *)base)[7]);
+    boot_set_delay_d4a8(5);
+    boot_keypad_init();
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    base[0] = thunk_fd64();
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    base[16] = drv15_get_u32_40a();
+    boot_set_delay_d4a8(10);
+    sub_00008708("\r\nAvailable system memory: %d\r\n", 29692);
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    base[14] = 0x100u;
+    boot_set_delay_d4a8(15);
+    old_irq = rtos_control_interrupts(-1);
+    call_7780_10();
+    sub_00012E24();
+    sub_00000384(9u, 0u, 0u);
+    mmu_remap_12ddc();
+    rtos_control_interrupts(old_irq);
+    boot_set_delay_d4a8(20);
+    sub_00008708("Checking for NAND: ");
+    nand_print_info_eba8();
+    boot_set_delay_d4a8(25);
+    sub_0000F144();
+    boot_set_delay_d4a8(30);
+    keypad_wait_release();
+    if (keypad_get_4e() != 0) {
+        boot_print_option();
+        boot_enter_recovery();
+    }
+    if (keypad_get_46() != 0 || drv23_get_u8_3fa() == 2)
+        boot_mfg_install_msg();
+    boot_set_delay_d4a8(35);
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    keypad_copy_state((unsigned char *)base + 28);
+    sub_0000D624();
+    wake = TI_PMU_wakeupStatus();
+    sub_00008708("Wakeup Status: %s\n\r", pmu_get_table_6f48(wake));
+    if (sub_0000D67C() != 0 && wake == 1u) {
+        sub_00008708("   Clearing fastboot due to HW reset!\n\r");
+        fastboot_cache_clear();
+    }
+    boot_set_delay_d4a8(40);
+    sub_0000D760();
+    boot_set_delay_d4a8(45);
+    boot_fastboot_resume();
+    boot_set_delay_d4a8(60);
+    if (boot_sdram_memtest() == 0)
+        boot_f3a0("Stubbornly refusing to boot due to memory failure.", "panic.ldf");
+    boot_set_delay_d4a8(65);
+    boot_clear_sdram((unsigned int *)0x11FDA800u, (unsigned int *)0x12000000u, 1u);
+    boot_clear_sdram((unsigned int *)0x10000000u, (unsigned int *)0x11F00000u, 8u);
+    boot_set_delay_d4a8(70);
+    sub_000097A4((unsigned int)boot_kernel_error);
+    boot_print_option();
+    boot_d990();
+    if (keypad_get_56() == 0) {
+        sub_00008708("\n\rLoading from Boot Loader partition...\n\n\r");
+        base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+        ((unsigned short *)base)[7] = 1u;
+        sub_0000E708(1, "Boot Loader", boot_print_pct_dd1c);
+        sub_00008708("\n\rError loading from Boot Loader partition, install new version.\n\r");
+    }
+    wdog_disable();
+    sub_00008708("\n\rInstalling Boot Loader software...\n\n\r");
+    sub_0000D9A0(1, "Boot Loader");
+    thunk_d438();
+}
+
+/* 0x00001828: snapshot 5x9 bytes (skipping col 3) from strided register rows. */
+void sub_00001828(const unsigned char *src, unsigned char *dst)
+{
+    static const unsigned short row_off[5] = { 0u, 64u, 128u, 192u, 320u };
+    int r;
+
+    for (r = 0; r < 5; r++) {
+        const unsigned char *row = src + row_off[r];
+
+        dst[0] = row[0];
+        dst[1] = row[4];
+        dst[2] = row[8];
+        dst[4] = row[16];
+        dst[5] = row[20];
+        dst[6] = row[24];
+        dst[7] = row[28];
+        dst[8] = row[32];
+        dst[9] = row[36];
+        dst += 10;
+    }
+}
+
+/* 0x0000E8BC: verify and load signed firmware image into SDRAM. */
+struct ImgVerifyCtx {
+    unsigned int w[32];
+};
+
+extern int sub_00011EF0(unsigned int dst, unsigned int len, unsigned int src, unsigned int flags);
+extern int sub_00010D74(unsigned int buf, unsigned int len, unsigned int *hdr);
+extern int stub_zero_df6c(void);
+extern int sub_00010958(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, struct ImgVerifyCtx ctx);
+
+int sub_0000E8BC(unsigned int src, unsigned int *hdr, unsigned int cb)
+{
+    unsigned int ctx[32];
+    unsigned int max_addr;
+    unsigned int max_size;
+    unsigned int load_addr;
+    const unsigned char *tlv;
+    unsigned int tlv_off;
+
+    ctx[0] = 0u;
+    ctx[1] = 0u;
+    if (sub_00011EF0(0x10000000u, 0x4000u, src, 0u) == 0)
+        return 0;
+    if (sub_00010D74(0x10000000u, 0x4000u, hdr) == 0)
+        return 0;
+    if (stub_zero_df6c() != 0) {
+        max_addr = 0x13E00000u;
+        max_size = 0xA402FCACu;
+    } else {
+        max_addr = 0x11E00000u;
+        max_size = 0x00C00000u;
+    }
+    load_addr = hdr[8];
+    if (load_addr < 0x10000000u || load_addr > max_addr)
+        return 0;
+    if (hdr[13] + hdr[3] > max_size)
+        return 0;
+    if (hdr[1] > 0x4000u)
+        return 0;
+    if (sub_00010450(hdr) == 0)
+        return 0;
+    hdr[12] = hdr[3] + 0x10000000u;
+    hdr[13] = 2048u;
+    hdr[10] = hdr[3] + 0x10000C00u;
+    hdr[2] = 0x10000000u;
+    memcpy_thunk((void *)hdr[10], (const void *)0x10000000u, hdr[11]);
+    memset((void *)0x10000000u, 0, 0x4000u);
+    ctx[0] = 20u;
+    ctx[1] = cb;
+    if (sub_00011EF0(hdr[2], hdr[13] + hdr[3], src + hdr[1], 0u) == 0)
+        return 0;
+    tlv = sub_00010178((const unsigned char *)hdr[12], hdr[13], 832u);
+    if (tlv == 0)
+        return 0;
+    tlv_off = (unsigned int)tlv - hdr[12];
+    if (sub_000107A4(832, (unsigned int)tlv, hdr[13] - tlv_off) == 0)
+        return 0;
+    hdr[15] = (unsigned int)sub_000101DC(tlv, (unsigned short)(((unsigned short *)hdr)[26] - tlv_off), (unsigned short *)(hdr + 16));
+    ctx[29] = 20u;
+    ctx[30] = ((hdr[9] & 5u) != 0u) ? 60u : 100u;
+    ctx[31] = cb;
+    memcpy_thunk(ctx, hdr + 4, 116u);
+    if (sub_00010958(hdr[0], hdr[1], hdr[2], hdr[3], *(struct ImgVerifyCtx *)ctx) != 0) {
+        if ((hdr[9] & 4u) == 0u) {
+            if ((hdr[9] & 1u) != 0u)
+                sub_0000E7C0(hdr, 60u, 100u, (void (*)(unsigned short))cb);
+            else
+                memcpy_thunk((void *)hdr[8], (const void *)hdr[2], hdr[3]);
+        }
+        memset((void *)hdr[2], 0, hdr[3]);
+        return 1;
+    }
+    memset((void *)hdr[2], 0, hdr[3]);
+    memset((void *)hdr[10], 0, hdr[11]);
+    memset((void *)hdr[12], 0, hdr[13]);
+    return 0;
+}
+
+/* 0x00019A48: DER-decode ASN.1 INTEGER (two's complement) into NCS object. */
+void *sub_00019A48(void *out_v, const char **pp, unsigned int len)
+{
+    unsigned int **out = (unsigned int **)out_v;
+    unsigned int *obj;
+    const unsigned char *src;
+    unsigned char *dst;
+    unsigned int out_len;
+
+    if (out == 0 || (obj = *out) == 0) {
+        obj = (unsigned int *)sub_00019304(2);
+        if (obj == 0)
+            return 0;
+        obj[1] = 2u;
+    }
+    src = (const unsigned char *)*pp;
+    dst = (unsigned char *)nu_alloc_17af0(len + 1u);
+    if (dst == 0) {
+        ncs_set_5th_arg(13, 128, 33, (int)"src/ncs_a_int.c", 0);
+        if (out != 0 && *out == obj)
+            return 0;
+        nu_free_pair_192d4((void **)obj);
+        return 0;
+    }
+    if (len == 0u) {
+        obj[1] = 2u;
+        out_len = 0u;
+    } else if ((signed char)src[0] >= 0) {
+        obj[1] = 2u;
+        if (len != 1u && src[0] == 0u) {
+            out_len = len - 1u;
+            memcpy_thunk(dst, src + 1, out_len);
+        } else {
+            out_len = len;
+            memcpy_thunk(dst, src, out_len);
+        }
+    } else {
+        int strip = (len != 1u && src[0] == 0xFFu) ? 1 : 0;
+        const unsigned char *in = strip ? (src + 1) : src;
+        int rem;
+        int idx;
+
+        obj[1] = 258u;
+        out_len = strip ? (len - 1u) : len;
+        rem = (int)out_len;
+        idx = rem - 1;
+        while (rem > 0 && in[idx] == 0u) {
+            dst[idx] = 0u;
+            rem--;
+            idx--;
+        }
+        if (rem != 0) {
+            dst[idx] = (unsigned char)(0u - in[idx]);
+            while (idx > 0) {
+                idx--;
+                dst[idx] = (unsigned char)(~in[idx]);
+            }
+        } else {
+            dst[0] = 1u;
+            dst[out_len++] = 0u;
+        }
+    }
+    if (obj[2] != 0u)
+        nu_set_fe44_on_9e48((void *)obj[2]);
+    obj[2] = (unsigned int)dst;
+    obj[0] = out_len;
+    if (out != 0)
+        *out = obj;
+    *pp = (const char *)(src + len);
+    return obj;
+}
+
+/* 0x0001B120: RSA private encrypt / sign with padding mode 1 or 3. */
+extern int sub_0001B844(unsigned char *out, int out_len, const unsigned char *in, int in_len);
+extern int copy_if_len_eq(unsigned char *out, int out_len, const unsigned char *in, int in_len);
+extern int sub_0001A008(const unsigned int *a, const unsigned int *b);
+extern int sub_00019FAC(const unsigned int *bn, unsigned char *out);
+extern void sub_0001A67C(unsigned int *bn);
+
+int sub_0001B120(int in_len, const unsigned char *in, unsigned char *out, unsigned int *rsa, int pad)
+{
+    unsigned int r[5];
+    unsigned int f[5];
+    unsigned char *buf = 0;
+    unsigned int *ctx;
+    int mod_len = -1;
+
+    zero_20_bytes(f);
+    zero_20_bytes(r);
+    ctx = sub_0001C840();
+    if (ctx != 0) {
+        int plen;
+        int ok;
+
+        mod_len = ((int)bn_bitlen_19f3c((unsigned int **)rsa[3]) + 7) / 8;
+        if (sub_0000A360(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
+            goto err;
+        if (pad == 1)
+            plen = sub_0001B844(buf, mod_len, in, in_len);
+        else if (pad == 3)
+            plen = copy_if_len_eq(buf, mod_len, in, in_len);
+        else
+            goto err;
+        if (plen <= 0 || sub_0001A444(buf, (unsigned int)mod_len, f) == 0 || sub_0001A008(f, (const unsigned int *)rsa[3]) >= 0)
+            goto err;
+        if (((rsa[12] & 0x20u) != 0u) ||
+            (rsa[6] != 0u && rsa[7] != 0u && rsa[8] != 0u && rsa[9] != 0u && rsa[10] != 0u)) {
+            ok = ((int (*)(unsigned int *, unsigned int *, unsigned int *))(*(unsigned int *)(rsa[2] + 16)))(r, f, rsa);
+        } else {
+            ok = ((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
+                r, f, rsa[5], rsa[3], ctx, 0u);
+        }
+        if (ok != 0) {
+            int rbytes = ((int)bn_bitlen_19f3c((unsigned int **)r) + 7) / 8;
+            int wrote = sub_00019FAC(r, out + mod_len - rbytes);
+            int i;
+
+            for (i = 0; i < mod_len - wrote; i++)
+                out[i] = 0u;
+            goto done;
+        }
+    err:
+        mod_len = -1;
+    done:
+        sub_0001C7DC(ctx);
+    }
+    sub_0001A67C(r);
+    sub_0001A67C(f);
+    if (buf != 0 && sub_00009E48(buf) != 0)
+        g_ncs_fe44 = 2u;
+    return mod_len;
+}
+
+/* 0x0001B33C: RSA public encrypt with padding mode 1, 3, or 4 (OAEP). */
+extern int sub_0001B798(unsigned char *out, int out_len, const unsigned char *in, int in_len);
+
+int sub_0001B33C(int in_len, const unsigned char *in, unsigned char *out, unsigned int *rsa, int pad)
+{
+    unsigned int r[5];
+    unsigned int f[5];
+    unsigned char *buf = 0;
+    unsigned int *ctx;
+    int mod_len = -1;
+
+    zero_20_bytes(f);
+    zero_20_bytes(r);
+    ctx = sub_0001C840();
+    if (ctx != 0) {
+        int plen;
+
+        mod_len = ((int)bn_bitlen_19f3c((unsigned int **)rsa[3]) + 7) / 8;
+        if (sub_0000A360(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
+            goto err;
+        switch (pad) {
+        case 3:
+            plen = copy_if_len_eq(buf, mod_len, in, in_len);
+            break;
+        case 4:
+            plen = sub_0001BBA4(buf, mod_len, in, in_len);
+            break;
+        case 1:
+            plen = sub_0001B798(buf, mod_len, in, in_len);
+            break;
+        default:
+            goto err;
+        }
+        if (plen <= 0 || sub_0001A444(buf, (unsigned int)mod_len, f) == 0 || sub_0001A008(f, (const unsigned int *)rsa[3]) >= 0)
+            goto err;
+        if (rsa[13] == 0u && (rsa[12] & 2u) != 0u) {
+            unsigned int *mont = sub_0001D93C();
+
+            if (mont == 0)
+                goto err;
+            if (sub_0001D72C(mont, (unsigned int *)rsa[3], ctx) == 0) {
+                sub_0001D8F0(mont);
+                goto err;
+            }
+            if (rsa[13] == 0u) {
+                if (sub_000099FC(&g_ncs_sem1_fdf0, -1) != 0)
+                    return -1;
+                if (rsa[13] == 0u) {
+                    rsa[13] = (unsigned int)mont;
+                    mont = 0;
+                }
+                if (sub_000098B4(&g_ncs_sem1_fdf0) != 0)
+                    return -1;
+            }
+            if (mont != 0)
+                sub_0001D8F0(mont);
+        }
+        if (((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
+                r, f, rsa[4], rsa[3], ctx, rsa[13]) != 0) {
+            int rbytes = ((int)bn_bitlen_19f3c((unsigned int **)r) + 7) / 8;
+            int wrote = sub_00019FAC(r, out + mod_len - rbytes);
+            int i;
+
+            for (i = 0; i < mod_len - wrote; i++)
+                out[i] = 0u;
+            goto done;
+        }
+    err:
+        mod_len = -1;
+    done:
+        sub_0001C7DC(ctx);
+    }
+    sub_0001A67C(r);
+    sub_0001A67C(f);
+    if (buf != 0 && sub_00009E48(buf) != 0)
+        g_ncs_fe44 = 2u;
+    return mod_len;
+}
+
+/* 0x0001D984: Montgomery reduction of bigint a using precomputed Montgomery context. */
+extern unsigned int sub_0001C108(unsigned int *rp, const unsigned int *ap, int n, unsigned int w);
+extern int sub_0001DE7C(unsigned int *dst, const unsigned int *src, int bits);
+extern int sub_0001BD10(unsigned int *dst, const unsigned int *a, const unsigned int *b);
+
+int sub_0001D984(unsigned int *dst, int src_addr, unsigned int *mont, unsigned int *ctx)
+{
+    const unsigned int *src = (const unsigned int *)src_addr;
+    unsigned int *t;
+    int nl;
+    int ri_words;
+    int total;
+    int i;
+    unsigned int *rp;
+    unsigned int *mp;
+    unsigned int n0;
+    const unsigned int *np;
+    int ok = 0;
+
+    ncs_stream_push((struct NcsStream *)ctx);
+    t = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    if (t == 0 || sub_0001A5BC(t, src) == 0)
+        goto err;
+    nl = (int)mont[6];
+    ri_words = (int)mont[17] / 32;
+    if (nl == 0 || ri_words == 0) {
+        t[1] = 0u;
+        return 1;
+    }
+    total = nl + 1 + ri_words;
+    if ((total > (int)t[2] && sub_0001A348(t, (unsigned int)total) == 0) ||
+        (total > (int)dst[2] && sub_0001A348(dst, (unsigned int)total) == 0))
+        goto err;
+    t[3] = mont[8] ^ src[3];
+    rp = (unsigned int *)t[0];
+    for (i = (int)t[1]; i <= total; i++)
+        rp[i] = 0u;
+    t[1] = (unsigned int)total;
+    n0 = mont[15];
+    np = (const unsigned int *)mont[5];
+    mp = rp + nl;
+    for (i = 0; i < nl; i++) {
+        unsigned int c = sub_0001C108(rp, np, nl, rp[0] * n0);
+        unsigned int v = c + mp[0];
+
+        mp[0] = v;
+        if (v < c) {
+            unsigned int *q = mp + 1;
+
+            while (++(*q) == 0u)
+                q++;
+        }
+        rp++;
+        mp++;
+    }
+    while ((int)t[1] > 0 && ((unsigned int *)t[0])[t[1] - 1] == 0u)
+        t[1]--;
+    if (sub_0001DE7C(dst, t, (int)mont[17]) != 0) {
+        if (sub_0001A008(dst, mont + 5) < 0 || sub_0001BD10(dst, dst, mont + 5) != 0)
+            ok = 1;
+    }
+err:
+    sub_0001C798((struct Stream8 *)ctx);
+    return ok;
+}
+
+/* 0x00010958: verify signed firmware image hash and RSA signature against TLV table. */
+int sub_00010958(unsigned int a0, unsigned int a1, unsigned int data, unsigned int data_len, struct ImgVerifyCtx ctx)
+{
+    unsigned int guard = g_var_ec00;
+    unsigned int hash_len = 32u;
+    unsigned char sha_ctx[72];
+    unsigned char hash[32];
+    unsigned int buf1 = ctx.w[6];
+    unsigned int len1 = ctx.w[7];
+    unsigned int tlv_buf = ctx.w[8];
+    unsigned int tlv_len = ctx.w[9];
+    unsigned int preset_hash = ctx.w[10];
+    unsigned int key = ctx.w[11];
+    unsigned short key_len = (unsigned short)ctx.w[12];
+    unsigned char pct_start = (unsigned char)ctx.w[29];
+    unsigned char pct_end = (unsigned char)ctx.w[30];
+    void (*progress_cb)(unsigned short) = (void (*)(unsigned short))ctx.w[31];
+    const unsigned char *sig_tlv;
+    unsigned short sig_len;
+    const unsigned char *sig_ptr;
+    unsigned int use_key;
+    unsigned short use_key_len;
+    int rc = 0;
+
+    (void)a0;
+    (void)a1;
+    sig_tlv = sub_00010178((const unsigned char *)tlv_buf, tlv_len, 656u);
+    if (sig_tlv == 0 || sub_00010108(sig_tlv, tlv_buf + tlv_len - (unsigned int)sig_tlv) == 0)
+        goto out;
+    sig_len = (unsigned short)sub_0000FFD4(sig_tlv);
+    sig_ptr = asn1_skip_hdr_100c0((unsigned char *)sig_tlv);
+    if (key == 0u)
+        goto out;
+    if (stub_zero_df6c() != 0) {
+        use_key = key;
+        use_key_len = key_len;
+    } else {
+        const unsigned char *ktlv = sub_00010178((const unsigned char *)tlv_buf, tlv_len, 832u);
+        unsigned int rem;
+
+        if (ktlv == 0)
+            goto out;
+        rem = tlv_len - ((unsigned int)ktlv - tlv_buf);
+        if (sub_000107A4(832, (unsigned int)ktlv, rem) == 0)
+            goto out;
+        use_key = (unsigned int)sub_000101DC(ktlv, (unsigned short)rem, &use_key_len);
+    }
+    if (preset_hash != 0u) {
+        memcpy_thunk(hash, (const void *)preset_hash, hash_len);
+        if (progress_cb != 0)
+            progress_cb(pct_end);
+        rc = ((int)sub_0000FF90((unsigned char *)hash, (unsigned short)hash_len, (unsigned char *)sig_ptr, sig_len, (unsigned char *)use_key, use_key_len) >= 0);
+    } else {
+        unsigned int rem = data_len;
+        unsigned int ptr = data;
+        int sh_rc;
+
+        sha256_reset_153c(sha_ctx);
+        sh_rc = sub_00001388(sha_ctx, (const unsigned char *)buf1, len1);
+        while (sh_rc == 0 && rem != 0u) {
+            unsigned short chunk = (rem >= 0x8000u) ? 0x8000u : (unsigned short)rem;
+
+            rem -= chunk;
+            sh_rc = sub_00001388(sha_ctx, (const unsigned char *)ptr, chunk);
+            if (progress_cb != 0) {
+                unsigned short p = (unsigned short)(((data_len - rem) * (unsigned int)(pct_end - pct_start)) / data_len);
+
+                progress_cb((unsigned short)(p + pct_start));
+            }
+            ptr += chunk;
+        }
+        if (sh_rc == 0 && sub_00001420(sha_ctx, hash, &hash_len) == 0)
+            rc = ((int)sub_0000FF90((unsigned char *)hash, (unsigned short)hash_len, (unsigned char *)sig_ptr, sig_len, (unsigned char *)use_key, use_key_len) >= 0);
+    }
+out:
+    if (guard != g_var_ec00)
+        panic_code_16();
+    return rc;
+}
+
+/* 0x0001A938: RSA CRT modular exponentiation using p, q, dmp1, dmq1, iqmp. */
+extern int sub_0001A068(const unsigned int *a, const unsigned int *b);
+
+int sub_0001A938(unsigned int *out, unsigned int *in, unsigned int *rsa)
+{
+    unsigned int r1[5];
+    unsigned int m1[5];
+    unsigned int prf[5];
+    unsigned int *ctx;
+    int ok = 0;
+
+    zero_20_bytes(m1);
+    zero_20_bytes(r1);
+    zero_20_bytes(prf);
+    ctx = sub_0001C840();
+    if (ctx == 0)
+        return 0;
+    if ((rsa[12] & 4u) != 0u) {
+        if (rsa[14] == 0u) {
+            unsigned int *mont = sub_0001D93C();
+
+            if (mont == 0)
+                goto out;
+            if (sub_0001D72C(mont, (unsigned int *)rsa[6], ctx) == 0) {
+                sub_0001D8F0(mont);
+                goto out;
+            }
+            if (rsa[14] == 0u) {
+                if (sub_000099FC(&g_ncs_sem1_fdf0, -1) != 0)
+                    return 0;
+                if (rsa[14] == 0u) {
+                    rsa[14] = (unsigned int)mont;
+                    mont = 0;
+                }
+                if (sub_000098B4(&g_ncs_sem1_fdf0) != 0)
+                    return 0;
+            }
+            if (mont != 0)
+                sub_0001D8F0(mont);
+        }
+        if (rsa[15] == 0u) {
+            unsigned int *mont = sub_0001D93C();
+
+            if (mont == 0)
+                goto out;
+            if (sub_0001D72C(mont, (unsigned int *)rsa[7], ctx) == 0) {
+                sub_0001D8F0(mont);
+                goto out;
+            }
+            if (rsa[15] == 0u) {
+                if (sub_000099FC(&g_ncs_sem1_fdf0, -1) != 0)
+                    return 0;
+                if (rsa[15] == 0u) {
+                    rsa[15] = (unsigned int)mont;
+                    mont = 0;
+                }
+                if (sub_000098B4(&g_ncs_sem1_fdf0) != 0)
+                    return 0;
+            }
+            if (mont != 0)
+                sub_0001D8F0(mont);
+        }
+    }
+    if (sub_0001C888(0, r1, in, (unsigned int *)rsa[7], ctx) != 0 &&
+        ((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
+            m1, r1, rsa[9], rsa[7], ctx, rsa[15]) != 0 &&
+        sub_0001C888(0, r1, in, (unsigned int *)rsa[6], ctx) != 0 &&
+        ((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
+            out, r1, rsa[8], rsa[6], ctx, rsa[14]) != 0 &&
+        sub_0001BF58(out, out, m1) != 0 &&
+        (out[3] == 0u || sub_0001C050(out, out, (const unsigned int *)rsa[6]) != 0) &&
+        sub_0001DD48(r1, out, (const unsigned int *)rsa[10], (struct Stream8 *)ctx) != 0 &&
+        sub_0001C888(0, out, r1, (unsigned int *)rsa[6], ctx) != 0 &&
+        (out[3] == 0u || sub_0001C050(out, out, (const unsigned int *)rsa[6]) != 0) &&
+        sub_0001DD48(r1, out, (const unsigned int *)rsa[7], (struct Stream8 *)ctx) != 0 &&
+        sub_0001C050(out, r1, m1) != 0) {
+        if (rsa[4] == 0u || rsa[3] == 0u) {
+            ok = 1;
+        } else if (((int (*)(unsigned int *, unsigned int *))(*(unsigned int *)(rsa[2] + 20)))(prf, out) != 0) {
+            if (sub_0001A068(in, prf) == 0 ||
+                ((int (*)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(*(unsigned int *)(rsa[2] + 20)))(
+                    out, in, rsa[5], rsa[3], ctx, 0u) != 0)
+                ok = 1;
+        }
+    }
+out:
+    sub_0001A67C(m1);
+    sub_0001A67C(r1);
+    sub_0001A67C(prf);
+    sub_0001C7DC(ctx);
+    return ok;
+}
+
+/* 0x0001D1DC: sliding-window modular exponentiation (NCS bigint). */
+extern unsigned int g_ncs_sem3_fdc8[];
+extern unsigned int g_ncs_fe48[];
+extern int nu_stub_zero_183ec(void);
+extern int nu_stub_zero_183f4(void);
+extern int asn1_get_bit_1a128(const unsigned int *bn, int bit);
+
+unsigned int *sub_0001D1DC(unsigned int *r, unsigned int a, const unsigned int *p, const unsigned int *m, unsigned int *ctx)
+{
+    int bits = (int)bn_bitlen_19f3c((unsigned int **)p);
+    unsigned int *t;
+    unsigned int *res = 0;
+    int w;
+    int ts = 0;
+
+    if (bits == 0)
+        return (unsigned int *)sub_0001A560(r, 1u);
+    ncs_stream_push((struct NcsStream *)ctx);
+    t = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    if (t == 0)
+        goto err_unlock;
+    if (m[3] != 0u) {
+        if (sub_0001A5BC(t, m) == 0)
+            goto err_unlock;
+        t[3] = 0u;
+    }
+    if (nu_stub_zero_183ec() <= 0)
+        goto err_unlock;
+    if (sub_000099FC(&g_ncs_sem3_fdc8, -1) != 0) {
+        g_ncs_fe44 = 2u;
+        goto err_unlock;
+    }
+    zero_20_bytes(&g_ncs_fe48[0]);
+    if (sub_0001D5EC(&g_ncs_fe48[0], (const unsigned int *)a, m, ctx) == 0) {
+        ts = 1;
+        goto err_release;
+    }
+    if (g_ncs_fe48[1] == 0u || (g_ncs_fe48[1] == 1u && ((unsigned int *)g_ncs_fe48[0])[0] == 0u)) {
+        res = (unsigned int *)(sub_0001A560(r, 0u) != 0 ? r : 0);
+        ts = 1;
+        goto err_release;
+    }
+    if (bits >= 672)
+        w = 6;
+    else if (bits > 239)
+        w = 5;
+    else if (bits > 79)
+        w = 4;
+    else if (bits > 23)
+        w = 3;
+    else
+        w = 1;
+    ts = 1;
+    if (w > 1) {
+        if (nu_stub_zero_183f4() == 0)
+            goto err_release;
+        while (ts < (1 << (w - 1))) {
+            zero_20_bytes(&g_ncs_fe48[ts * 5]);
+            if (nu_stub_zero_183f4() == 0)
+                goto err_release;
+            ts++;
+        }
+    }
+    if (sub_0001A560(r, 1u) != 0) {
+        int i = bits - 1;
+        int start = 1;
+
+        for (;;) {
+            int j;
+            int wval;
+            int wend;
+
+            while (asn1_get_bit_1a128(p, i) == 0) {
+                if (!start && nu_stub_zero_183f4() == 0)
+                    goto err_release;
+                if (i == 0) {
+                    res = (unsigned int *)1;
+                    goto err_release;
+                }
+                i--;
+            }
+            wval = 1;
+            wend = 0;
+            for (j = 1; j < w && i - j >= 0; j++) {
+                if (asn1_get_bit_1a128(p, i - j) != 0) {
+                    wval = (wval << (j - wend)) | 1;
+                    wend = j;
+                }
+            }
+            if (!start) {
+                int k;
+
+                for (k = 0; k <= wend; k++) {
+                    if (nu_stub_zero_183f4() == 0)
+                        goto err_release;
+                }
+            }
+            start = 0;
+            if (nu_stub_zero_183f4() == 0)
+                goto err_release;
+            i -= (wend + 1);
+            if (i < 0) {
+                res = (unsigned int *)1;
+                break;
+            }
+        }
+    }
+err_release:
+    sub_0001C798((struct Stream8 *)ctx);
+    {
+        int k;
+
+        for (k = 0; k < ts; k++)
+            sub_0001A67C(&g_ncs_fe48[k * 5]);
+    }
+    if (sub_000098B4(&g_ncs_sem3_fdc8) != 0)
+        g_ncs_fe44 = 2u;
+    return res;
+err_unlock:
+    sub_0001C798((struct Stream8 *)ctx);
+    return 0;
+}
+
+/* 0x000187C4: DER-decode 8-bigint RSA private key into NCS object. */
+extern unsigned int *sub_00018F74(void);
+extern int sub_000194A0(int *ctx, int *rem);
+extern int sub_00019218(int *ctx);
+
+unsigned int *sub_000187C4(unsigned int **out, const unsigned char **pp, int len)
+{
+    unsigned int *obj;
+    unsigned int *tmp = 0;
+    int ctx[8];
+    int rem = len;
+    const unsigned char *start;
+    int i;
+
+    if (out == 0 || (obj = *out) == 0) {
+        obj = sub_00018F74();
+        if (obj == 0)
+            return 0;
+    }
+    ctx[0] = (int)*pp;
+    ctx[2] = -1;
+    ctx[7] = (len != 0) ? ((int)*pp + len) : 0;
+    if (sub_000194A0(ctx, &rem) == 0)
+        goto err;
+    start = (const unsigned char *)ctx[0];
+    if (sub_00019C50((void **)&tmp, (const char **)&ctx[0], (unsigned int)ctx[6]) == 0)
+        goto err;
+    ctx[6] = (int)(start + ctx[6] - (const unsigned char *)ctx[0]);
+    obj[1] = (tmp[0] != 0u) ? ((unsigned char *)tmp[2])[0] : 0u;
+    for (i = 3; i <= 10; i++) {
+        start = (const unsigned char *)ctx[0];
+        if (sub_00019C50((void **)&tmp, (const char **)&ctx[0], (unsigned int)ctx[6]) == 0)
+            goto err;
+        ctx[6] = (int)(start + ctx[6] - (const unsigned char *)ctx[0]);
+        obj[i] = (unsigned int)sub_0001A444((const unsigned char *)tmp[2], tmp[0], (unsigned int *)obj[i]);
+        if (obj[i] == 0u)
+            goto err;
+    }
+    nu_free_pair_192d4((void **)tmp);
+    tmp = 0;
+    if (sub_00019218(ctx) == 0)
+        goto err;
+    *pp = (const unsigned char *)ctx[0];
+    if (out != 0)
+        *out = obj;
+    return obj;
+err:
+    if (out == 0 || *out != obj)
+        sub_00018E70(obj);
+    if (tmp != 0)
+        nu_free_pair_192d4((void **)tmp);
+    return 0;
+}
+
+/* 0x0001C888: multi-precision bigint division and remainder (Knuth Algorithm D). */
+extern unsigned int sub_0001C2A4(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
+extern unsigned int sub_0001C618(unsigned int h, unsigned int l, unsigned int d);
+
+int sub_0001C888(void *dv_v, unsigned int *rem, unsigned int *num, unsigned int *div, unsigned int *ctx)
+{
+    unsigned int *dv = (unsigned int *)dv_v;
+    unsigned int *tmp;
+    unsigned int *snum;
+    unsigned int *sdiv;
+    int norm_shift;
+    int num_n;
+    int div_n;
+    int loop;
+    int i;
+    int ok = 0;
+    unsigned int d0;
+    unsigned int d1;
+    unsigned int d1_hi;
+    unsigned int *np;
+    unsigned int *dp;
+    unsigned int wnum[5];
+
+    if (div[1] == 0u || (div[1] == 1u && ((unsigned int *)div[0])[0] == 0u))
+        return 0;
+    if (sub_0001A008(num, div) < 0) {
+        if (rem != 0 && sub_0001A5BC(rem, num) == 0)
+            return 0;
+        if (dv != 0 && sub_0001A560(dv, 0u) == 0)
+            return 0;
+        return 1;
+    }
+    ncs_stream_push((struct NcsStream *)ctx);
+    tmp = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    snum = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    sdiv = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    if (dv == 0)
+        dv = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    if (tmp == 0 || snum == 0 || sdiv == 0 || dv == 0)
+        goto out;
+    tmp[3] = 0u;
+    norm_shift = 32 - ((int)bn_bitlen_19f3c((unsigned int **)div) % 32);
+    if (sub_0001DFE0(sdiv, div, norm_shift) == 0)
+        goto out;
+    sdiv[3] = 0u;
+    if (sub_0001DFE0(snum, num, norm_shift + 32) == 0)
+        goto out;
+    snum[3] = 0u;
+    div_n = (int)sdiv[1];
+    num_n = (int)snum[1];
+    loop = num_n - div_n;
+    wnum[3] = 0u;
+    wnum[2] = 0u;
+    wnum[0] = (unsigned int)(((unsigned int *)snum[0]) + loop);
+    wnum[1] = (unsigned int)div_n;
+    wnum[4] = 0u;
+    dp = (unsigned int *)sdiv[0];
+    d0 = dp[div_n - 1];
+    d1 = (div_n == 1) ? 0u : dp[div_n - 2];
+    dv[3] = num[3] ^ div[3];
+    if (loop >= (int)dv[2] && sub_0001A348(dv, (unsigned int)(loop + 1)) == 0)
+        goto out;
+    dv[1] = (unsigned int)loop;
+    if (div_n >= (int)tmp[2] && sub_0001A348(tmp, (unsigned int)(div_n + 1)) == 0)
+        goto out;
+    if (sub_0001A008(wnum, sdiv) >= 0) {
+        if (sub_0001BD10(wnum, wnum, sdiv) == 0)
+            goto out;
+        ((unsigned int *)dv[0])[loop - 1] = 1u;
+    } else {
+        dv[1]--;
+    }
+    if ((int)dv[1] == 0)
+        dv[3] = 0u;
+    np = ((unsigned int *)snum[0]) + num_n - 1;
+    d1_hi = d1 >> 16;
+    for (i = 0; i < loop - 1; i++) {
+        unsigned int q;
+        unsigned int n0 = np[0];
+        unsigned int n1 = np[-1];
+        unsigned int n2 = np[-2];
+        unsigned int carry;
+        int j;
+
+        if (n0 == d0) {
+            q = 0xFFFFFFFFu;
+        } else {
+            unsigned int rem_q;
+            unsigned int t1l, t1h;
+            unsigned int prod_lo, prod_hi;
+            unsigned int ql, qh, rl, rh;
+            unsigned int m1, m2, m3;
+
+            q = sub_0001C618(n0, n1, d0);
+            rem_q = n1 - q * d0;
+            ql = q & 0xFFFFu;
+            qh = q >> 16;
+            rl = d1 & 0xFFFFu;
+            rh = d1_hi;
+            m1 = ql * rh;
+            m2 = rl * qh;
+            m3 = m1 + m2;
+            prod_hi = qh * rh;
+            if (m3 < m1)
+                prod_hi += 0x10000u;
+            prod_hi += m3 >> 16;
+            t1l = m3 << 16;
+            t1h = ql * rl;
+            prod_lo = t1l + t1h;
+            if (prod_lo < t1l)
+                prod_hi++;
+            for (;;) {
+                if (prod_hi < rem_q || (prod_hi == rem_q && prod_lo <= n2))
+                    break;
+                q--;
+                if (rem_q + d0 < d0)
+                    break;
+                rem_q += d0;
+                if (prod_lo < d1)
+                    prod_hi--;
+                prod_lo -= d1;
+            }
+        }
+        carry = sub_0001C2A4((unsigned int *)tmp[0], dp, div_n, q);
+        ((unsigned int *)tmp[0])[div_n] = carry;
+        wnum[0] -= 4u;
+        wnum[1]++;
+        j = div_n + 1;
+        while (j > 0 && ((unsigned int *)tmp[0])[j - 1] == 0u)
+            j--;
+        tmp[1] = (unsigned int)j;
+        if (sub_0001BF58(wnum, wnum, tmp) == 0)
+            goto out;
+        if (wnum[3] != 0u) {
+            if (sub_0001C050(wnum, wnum, sdiv) == 0)
+                goto out;
+            q--;
+        }
+        ((unsigned int *)dv[0])[loop - 2 - i] = q;
+        np--;
+    }
+    if (rem != 0) {
+        unsigned int neg = num[3];
+
+        if (sub_0001DE7C(rem, snum, norm_shift + 32) == 0) {
+            sub_0001C798((struct Stream8 *)ctx);
+            return 0;
+        }
+        if (!(rem[1] == 0u || (rem[1] == 1u && ((unsigned int *)rem[0])[0] == 0u)))
+            rem[3] = neg;
+    }
+    ok = 1;
+out:
+    sub_0001C798((struct Stream8 *)ctx);
+    return ok;
+}
+
+/* 0x0001CD88: Montgomery sliding-window modular exponentiation (NCS bigint). */
+unsigned int *sub_0001CD88(unsigned int *r, unsigned int *a, const unsigned int *p, unsigned int *m, unsigned int *ctx, unsigned int *mont_in)
+{
+    int bits;
+    unsigned int *aa;
+    unsigned int *rr;
+    unsigned int *mont = 0;
+    unsigned int *res = 0;
+    int w;
+    int ts = 0;
+
+    if ((((unsigned int *)m[0])[0] & 1u) == 0u)
+        return 0;
+    bits = (int)bn_bitlen_19f3c((unsigned int **)p);
+    if (bits == 0)
+        return (unsigned int *)sub_0001A560(r, 1u);
+    ncs_stream_push((struct NcsStream *)ctx);
+    aa = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    rr = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    if (aa == 0 || rr == 0)
+        goto err_done;
+    if (mont_in != 0) {
+        mont = mont_in;
+    } else {
+        mont = sub_0001D93C();
+        if (mont == 0 || sub_0001D72C(mont, m, ctx) == 0)
+            goto err_done;
+    }
+    if (sub_000099FC(&g_ncs_sem3_fdc8, -1) != 0) {
+        g_ncs_fe44 = 2u;
+        goto err_done;
+    }
+    zero_20_bytes(&g_ncs_fe48[0]);
+    if (a[3] != 0u || sub_0001A008(a, m) >= 0) {
+        if (sub_0001D5EC(&g_ncs_fe48[0], a, m, ctx) == 0) {
+            ts = 1;
+            goto err_done;
+        }
+        aa = &g_ncs_fe48[0];
+    } else {
+        aa = a;
+    }
+    if (aa[1] == 0u || (aa[1] == 1u && ((unsigned int *)aa[0])[0] == 0u)) {
+        res = (sub_0001A560(r, 0u) != 0) ? r : 0;
+        ts = 1;
+        goto err_done;
+    }
+    if (sub_0001DBE0(&g_ncs_fe48[0], aa, mont, mont, ctx) == 0) {
+        ts = 1;
+        goto err_done;
+    }
+    if (bits >= 672)
+        w = 6;
+    else if (bits > 239)
+        w = 5;
+    else if (bits > 79)
+        w = 4;
+    else if (bits > 23)
+        w = 3;
+    else
+        w = 1;
+    ts = 1;
+    if (w > 1) {
+        if (sub_0001DBE0(aa, &g_ncs_fe48[0], &g_ncs_fe48[0], mont, ctx) == 0)
+            goto err_done;
+        while (ts < (1 << (w - 1))) {
+            zero_20_bytes(&g_ncs_fe48[ts * 5]);
+            if (sub_0001DBE0(&g_ncs_fe48[ts * 5], &g_ncs_fe48[(ts - 1) * 5], aa, mont, ctx) == 0)
+                goto err_done;
+            ts++;
+        }
+    }
+    if (sub_0001DBE0(rr, get_var_89f4_addr(), mont, mont, ctx) != 0) {
+        int i = bits - 1;
+        int start = 1;
+
+        for (;;) {
+            int j;
+            int wval;
+            int wend;
+
+            while (asn1_get_bit_1a128(p, i) == 0) {
+                if (!start && sub_0001DBE0(rr, rr, rr, mont, ctx) == 0)
+                    goto err_done;
+                if (i == 0)
+                    goto finish;
+                i--;
+            }
+            wval = 1;
+            wend = 0;
+            for (j = 1; j < w && i - j >= 0; j++) {
+                if (asn1_get_bit_1a128(p, i - j) != 0) {
+                    wval = (wval << (j - wend)) | 1;
+                    wend = j;
+                }
+            }
+            if (!start) {
+                int k;
+
+                for (k = 0; k <= wend; k++) {
+                    if (sub_0001DBE0(rr, rr, rr, mont, ctx) == 0)
+                        goto err_done;
+                }
+            }
+            if (sub_0001DBE0(rr, rr, &g_ncs_fe48[(wval >> 1) * 5], mont, ctx) == 0)
+                goto err_done;
+            i -= (wend + 1);
+            if (i < 0)
+                break;
+            start = 0;
+        }
+    finish:
+        if (sub_0001D984(r, (int)rr, mont, ctx) != 0)
+            res = r;
+    }
+err_done:
+    if (mont != 0 && mont_in == 0)
+        sub_0001D8F0(mont);
+    sub_0001C798((struct Stream8 *)ctx);
+    {
+        int k;
+
+        for (k = 0; k < ts; k++)
+            sub_0001A67C(&g_ncs_fe48[k * 5]);
+    }
+    if (sub_000098B4(&g_ncs_sem3_fdc8) != 0)
+        g_ncs_fe44 = 2u;
+    return res;
+}
+
+/* 0x0001E6B4: compute modular inverse a^-1 mod n (NCS bigint). */
+int sub_0001E6B4(unsigned int *out, const unsigned int *a, const unsigned int *n, unsigned int *ctx)
+{
+    unsigned int *A, *B, *X, *Y, *M, *D, *T;
+    unsigned int *R;
+    unsigned int *res = 0;
+    int sign;
+
+    ncs_stream_push((struct NcsStream *)ctx);
+    A = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    B = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    X = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    Y = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    M = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    D = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    T = (unsigned int *)sub_0001C74C((struct Stream8 *)ctx);
+    if (T == 0) {
+        R = 0;
+        goto err;
+    }
+    if (out != 0) {
+        R = out;
+    } else {
+        R = sub_0001A274();
+        if (R == 0)
+            goto err;
+    }
+    if (sub_0001A560(X, 1u) == 0 || sub_0001A560(D, 0u) == 0 ||
+        sub_0001A5BC(B, a) == 0 || sub_0001A5BC(A, n) == 0)
+        goto err;
+    A[3] = 0u;
+    if ((B[3] != 0u || sub_0001A008(B, A) >= 0) && sub_0001D5EC(B, B, A, ctx) == 0)
+        goto err;
+    if ((int)n[1] > 0 && (((unsigned int *)n[0])[0] & 1u) != 0u && (int)bn_bitlen_19f3c((unsigned int **)n) <= 2048) {
+        /* Binary extended Euclidean for odd modulus <= 2048 bits */
+        while (!(B[1] == 0u || (B[1] == 1u && ((unsigned int *)B[0])[0] == 0u))) {
+            int k = 0;
+            int j = 0;
+
+            while (asn1_get_bit_1a128(B, k) == 0) {
+                k++;
+                if ((int)X[1] > 0 && (((unsigned int *)X[0])[0] & 1u) != 0u && sub_0001BE50(X, X, n) == 0)
+                    goto err;
+                if (sub_0001DE7C(X, X, 1) == 0)
+                    goto err;
+            }
+            if (k != 0 && sub_0001DE7C(B, B, k) == 0)
+                goto err;
+            while (asn1_get_bit_1a128(A, j) == 0) {
+                j++;
+                if ((int)D[1] > 0 && (((unsigned int *)D[0])[0] & 1u) != 0u && sub_0001BE50(D, D, n) == 0)
+                    goto err;
+                if (sub_0001DE7C(D, D, 1) == 0)
+                    goto err;
+            }
+            if (j != 0 && sub_0001DE7C(A, A, j) == 0)
+                goto err;
+            if (sub_0001A008(B, A) < 0) {
+                if (sub_0001BE50(D, D, X) == 0 || sub_0001BD10(A, A, B) == 0)
+                    goto err;
+            } else {
+                if (sub_0001BE50(X, X, D) == 0 || sub_0001BD10(B, B, A) == 0)
+                    goto err;
+            }
+        }
+        sign = 1;
+    } else {
+        sign = -1;
+        while (!(B[1] == 0u || (B[1] == 1u && ((unsigned int *)B[0])[0] == 0u))) {
+            int ba = (int)bn_bitlen_19f3c((unsigned int **)A);
+            int bb = (int)bn_bitlen_19f3c((unsigned int **)B);
+
+            if (ba == bb) {
+                if (sub_0001A560(Y, 1u) == 0 || sub_0001BF58(M, A, B) == 0)
+                    goto err;
+            } else if (ba == bb + 1) {
+                if (sub_0001DFE0(T, B, 1) == 0)
+                    goto err;
+                if (sub_0001A008(A, T) < 0) {
+                    if (sub_0001A560(Y, 1u) == 0 || sub_0001BF58(M, A, B) == 0)
+                        goto err;
+                } else {
+                    if (sub_0001BF58(M, A, T) == 0 || sub_0001C050(Y, T, B) == 0)
+                        goto err;
+                    if (sub_0001A008(A, Y) < 0) {
+                        if (sub_0001A560(Y, 2u) == 0)
+                            goto err;
+                    } else {
+                        if (sub_0001A560(Y, 3u) == 0 || sub_0001BF58(M, M, B) == 0)
+                            goto err;
+                    }
+                }
+            } else {
+                if (sub_0001C888(Y, M, A, B, ctx) == 0)
+                    goto err;
+            }
+            if (Y[1] == 1u && Y[3] == 0u && ((unsigned int *)Y[0])[0] == 1u) {
+                if (sub_0001C050(A, X, D) == 0)
+                    goto err;
+            } else {
+                if (Y[1] == 1u && Y[3] == 0u && ((unsigned int *)Y[0])[0] == 2u) {
+                    if (sub_0001DFE0(A, X, 1) == 0)
+                        goto err;
+                } else if (Y[1] == 1u && Y[3] == 0u && ((unsigned int *)Y[0])[0] == 4u) {
+                    if (sub_0001DFE0(A, X, 2) == 0)
+                        goto err;
+                } else if (Y[1] == 1u) {
+                    if (sub_0001A5BC(A, X) == 0 || sub_0001E350(A, ((unsigned int *)Y[0])[0]) == 0)
+                        goto err;
+                } else {
+                    if (sub_0001DD48(A, Y, X, (struct Stream8 *)ctx) == 0)
+                        goto err;
+                }
+                if (sub_0001C050(A, A, D) == 0)
+                    goto err;
+            }
+            {
+                unsigned int *swp = B;
+
+                B = M;
+                M = D;
+                D = X;
+                X = A;
+                A = swp;
+            }
+            sign = -sign;
+        }
+    }
+    if (sign == -1 && sub_0001BF58(D, n, D) == 0)
+        goto err;
+    if (A[1] == 1u && ((unsigned int *)A[0])[0] == 1u && A[3] == 0u) {
+        int ok;
+
+        if (D[3] != 0u || sub_0001A008(D, n) >= 0)
+            ok = sub_0001D5EC(R, D, n, ctx);
+        else
+            ok = (sub_0001A5BC(R, D) != 0);
+        if (ok != 0)
+            res = R;
+    }
+err:
+    if (res == 0 && out == 0)
+        sub_0001A208(R);
+    sub_0001C798((struct Stream8 *)ctx);
+    return (int)res;
 }

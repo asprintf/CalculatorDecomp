@@ -113,6 +113,11 @@
    "status": "differs",
    "score": 0.085
   },
+  "00001828": {
+   "name": "sub_00001828",
+   "status": "differs",
+   "score": 0.036
+  },
   "00001A58": {
    "name": "sub_00001A58",
    "status": "differs",
@@ -122,6 +127,11 @@
    "name": "thunk_2b5c",
    "status": "match",
    "score": 1.0
+  },
+  "00001B20": {
+   "name": "sub_00001B20",
+   "status": "differs",
+   "score": 0.063
   },
   "0000266C": {
    "name": "drv_get_handle_18",
@@ -303,6 +313,11 @@
    "status": "differs",
    "score": 0.541
   },
+  "00003430": {
+   "name": "sub_00003430",
+   "status": "differs",
+   "score": 0.138
+  },
   "00003768": {
    "name": "sub_00003768",
    "status": "differs",
@@ -438,6 +453,11 @@
    "status": "differs",
    "score": 0.667
   },
+  "000040FC": {
+   "name": "sub_000040FC",
+   "status": "differs",
+   "score": 0.553
+  },
   "00004474": {
    "name": "sub_00004474",
    "status": "differs",
@@ -507,6 +527,11 @@
    "name": "sub_00004C58",
    "status": "differs",
    "score": 0.354
+  },
+  "00004DB8": {
+   "name": "sub_00004DB8",
+   "status": "differs",
+   "score": 0.344
   },
   "00004FC4": {
    "name": "sub_00004FC4",
@@ -893,6 +918,11 @@
    "status": "match",
    "score": 1.0
   },
+  "000069BC": {
+   "name": "sub_000069BC",
+   "status": "differs",
+   "score": 0.482
+  },
   "00006F48": {
    "name": "pmu_get_table_6f48",
    "status": "match",
@@ -1138,6 +1168,11 @@
    "status": "differs",
    "score": 0.354
   },
+  "00007B1C": {
+   "name": "sub_00007B1C",
+   "status": "differs",
+   "score": 0.337
+  },
   "00007E7C": {
    "name": "sub_00007E7C",
    "status": "differs",
@@ -1252,6 +1287,11 @@
    "name": "sub_00008540",
    "status": "differs",
    "score": 0.513
+  },
+  "00008644": {
+   "name": "sub_00008644",
+   "status": "differs",
+   "score": 0.947
   },
   "000086E0": {
    "name": "sub_000086E0",
@@ -1443,6 +1483,11 @@
    "status": "differs",
    "score": 0.381
   },
+  "000091C8": {
+   "name": "sub_000091C8",
+   "status": "differs",
+   "score": 0.222
+  },
   "00009478": {
    "name": "timer2_read_inv16",
    "status": "match",
@@ -1462,6 +1507,11 @@
    "name": "delay_ms_thunk",
    "status": "match",
    "score": 1.0
+  },
+  "000094DC": {
+   "name": "sub_000094DC",
+   "status": "differs",
+   "score": 0.049
   },
   "0000960C": {
    "name": "sub_0000960C",
@@ -1528,20 +1578,45 @@
    "status": "differs",
    "score": 0.526
   },
+  "000098B4": {
+   "name": "sub_000098B4",
+   "status": "differs",
+   "score": 0.586
+  },
   "0000992C": {
    "name": "sub_0000992C",
    "status": "differs",
    "score": 0.379
+  },
+  "000099FC": {
+   "name": "sub_000099FC",
+   "status": "differs",
+   "score": 0.686
+  },
+  "00009AD0": {
+   "name": "sub_00009AD0",
+   "status": "differs",
+   "score": 0.66
   },
   "00009E18": {
    "name": "nu_cleanup_wait_9e18",
    "status": "differs",
    "score": 0.609
   },
+  "00009E48": {
+   "name": "sub_00009E48",
+   "status": "differs",
+   "score": 0.085
+  },
   "0000A214": {
    "name": "sub_0000A214",
    "status": "differs",
    "score": 0.248
+  },
+  "0000A360": {
+   "name": "sub_0000A360",
+   "status": "differs",
+   "score": 0.392
   },
   "0000A570": {
    "name": "CSC_Place_On_List",
@@ -1678,6 +1753,11 @@
    "status": "match",
    "score": 1.0
   },
+  "0000D438": {
+   "name": "sub_0000D438",
+   "status": "differs",
+   "score": 0.654
+  },
   "0000D4A8": {
    "name": "boot_set_delay_d4a8",
    "status": "differs",
@@ -1753,6 +1833,11 @@
    "status": "match",
    "score": 1.0
   },
+  "0000DA10": {
+   "name": "boot_check_nand",
+   "status": "differs",
+   "score": 0.792
+  },
   "0000DCCC": {
    "name": "sub_0000DCCC",
    "status": "differs",
@@ -1787,6 +1872,11 @@
    "name": "nop_ded8",
    "status": "match",
    "score": 1.0
+  },
+  "0000DEDC": {
+   "name": "sub_0000DEDC",
+   "status": "differs",
+   "score": 0.606
   },
   "0000DF6C": {
    "name": "stub_zero_df6c",
@@ -1887,6 +1977,11 @@
    "name": "sub_0000E7C0",
    "status": "differs",
    "score": 0.439
+  },
+  "0000E8BC": {
+   "name": "sub_0000E8BC",
+   "status": "differs",
+   "score": 0.42
   },
   "0000EB3C": {
    "name": "drv_call_e8bc",
@@ -2103,10 +2198,15 @@
    "status": "match",
    "score": 1.0
   },
+  "0000F898": {
+   "name": "crc32_update_byte",
+   "status": "match",
+   "score": 1.0
+  },
   "0000F8B0": {
    "name": "sub_0000F8B0",
    "status": "differs",
-   "score": 0.229
+   "score": 0.286
   },
   "0000F8FC": {
    "name": "call_166c_u8",
@@ -2121,7 +2221,7 @@
   "0000F99C": {
    "name": "sub_0000F99C",
    "status": "differs",
-   "score": 0.519
+   "score": 0.545
   },
   "0000FA40": {
    "name": "sub_0000FA40",
@@ -2297,6 +2397,11 @@
    "name": "sub_000107A4",
    "status": "differs",
    "score": 0.337
+  },
+  "00010958": {
+   "name": "sub_00010958",
+   "status": "differs",
+   "score": 0.0
   },
   "00010BEC": {
    "name": "hex_str_to_u16",
@@ -2988,6 +3093,16 @@
    "status": "match",
    "score": 1.0
   },
+  "00013B50": {
+   "name": "sub_00013B50",
+   "status": "differs",
+   "score": 0.003
+  },
+  "000144D4": {
+   "name": "sub_000144D4",
+   "status": "differs",
+   "score": 0.002
+  },
   "000152C8": {
    "name": "sub_000152C8",
    "status": "differs",
@@ -3043,6 +3158,11 @@
    "status": "differs",
    "score": 0.192
   },
+  "00015878": {
+   "name": "sub_00015878",
+   "status": "differs",
+   "score": 0.062
+  },
   "00015ACC": {
    "name": "sub_00015ACC",
    "status": "differs",
@@ -3052,6 +3172,11 @@
    "name": "sub_00015BD4",
    "status": "differs",
    "score": 0.267
+  },
+  "00015C2C": {
+   "name": "sub_00015C2C",
+   "status": "differs",
+   "score": 0.089
   },
   "00015F14": {
    "name": "sub_00015F14",
@@ -3063,6 +3188,11 @@
    "status": "match",
    "score": 1.0
   },
+  "00015F9C": {
+   "name": "sub_00015F9C",
+   "status": "differs",
+   "score": 0.722
+  },
   "0001652C": {
    "name": "get_var_8830_addr",
    "status": "match",
@@ -3072,6 +3202,11 @@
    "name": "get_var_8878_addr",
    "status": "match",
    "score": 1.0
+  },
+  "00016544": {
+   "name": "sub_00016544",
+   "status": "differs",
+   "score": 0.23
   },
   "00016758": {
    "name": "nu_set_pair_ee4c",
@@ -3223,6 +3358,16 @@
    "status": "match",
    "score": 1.0
   },
+  "000175D4": {
+   "name": "sub_000175D4",
+   "status": "differs",
+   "score": 0.708
+  },
+  "000176D8": {
+   "name": "sub_000176D8",
+   "status": "differs",
+   "score": 0.296
+  },
   "000179E0": {
    "name": "nu_init_179e0",
    "status": "match",
@@ -3281,7 +3426,7 @@
   "00018074": {
    "name": "sub_00018074",
    "status": "differs",
-   "score": 0.566
+   "score": 0.619
   },
   "00018160": {
    "name": "sub_00018160",
@@ -3367,6 +3512,11 @@
    "name": "sub_00018654",
    "status": "differs",
    "score": 0.418
+  },
+  "000187C4": {
+   "name": "sub_000187C4",
+   "status": "differs",
+   "score": 0.171
   },
   "00018C1C": {
    "name": "sub_00018C1C",
@@ -3477,6 +3627,11 @@
    "name": "sub_000198E8",
    "status": "differs",
    "score": 0.565
+  },
+  "00019A48": {
+   "name": "sub_00019A48",
+   "status": "differs",
+   "score": 0.182
   },
   "00019C50": {
    "name": "sub_00019C50",
@@ -3638,6 +3793,11 @@
    "status": "match",
    "score": 1.0
   },
+  "0001A938": {
+   "name": "sub_0001A938",
+   "status": "differs",
+   "score": 0.509
+  },
   "0001ACC4": {
    "name": "sub_0001ACC4",
    "status": "differs",
@@ -3647,6 +3807,16 @@
    "name": "sub_0001AEF0",
    "status": "differs",
    "score": 0.344
+  },
+  "0001B120": {
+   "name": "sub_0001B120",
+   "status": "differs",
+   "score": 0.386
+  },
+  "0001B33C": {
+   "name": "sub_0001B33C",
+   "status": "differs",
+   "score": 0.542
   },
   "0001B5B8": {
    "name": "sub_0001B5B8",
@@ -3773,6 +3943,21 @@
    "status": "differs",
    "score": 0.324
   },
+  "0001C888": {
+   "name": "sub_0001C888",
+   "status": "differs",
+   "score": 0.174
+  },
+  "0001CD88": {
+   "name": "sub_0001CD88",
+   "status": "differs",
+   "score": 0.304
+  },
+  "0001D1DC": {
+   "name": "sub_0001D1DC",
+   "status": "differs",
+   "score": 0.269
+  },
   "0001D5EC": {
    "name": "sub_0001D5EC",
    "status": "differs",
@@ -3802,6 +3987,11 @@
    "name": "sub_0001D93C",
    "status": "differs",
    "score": 0.324
+  },
+  "0001D984": {
+   "name": "sub_0001D984",
+   "status": "differs",
+   "score": 0.244
   },
   "0001DBE0": {
    "name": "sub_0001DBE0",
@@ -3862,6 +4052,11 @@
    "name": "sub_0001E610",
    "status": "differs",
    "score": 0.487
+  },
+  "0001E6B4": {
+   "name": "sub_0001E6B4",
+   "status": "differs",
+   "score": 0.181
   },
   "0001ECDC": {
    "name": "sub_0001ECDC",

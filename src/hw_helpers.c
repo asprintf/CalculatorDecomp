@@ -16,7 +16,7 @@ extern int nu_cmp_counts_7f3c(void *p);
 extern void sub_00008138(unsigned char flag);
 extern void sub_00008194(unsigned char flag, void *p);
 extern void sub_00008264(unsigned char flag, void *p);
-extern void thunk_89bc(void *ctx, const void *buf, unsigned int len);
+extern int thunk_89bc(void *ctx, const void *buf, unsigned int len);
 extern void sub_00008A98(void *ctx);
 extern int sub_00009AD0(void *p);
 extern unsigned int timer2_read_inv16(void);
@@ -107,16 +107,16 @@ int uart_not_has_44(unsigned char *ctx)
 }
 
 /* 0x000087F0 */
-void uart_write_byte(void *ctx, unsigned char b)
+int uart_write_byte(void *ctx, unsigned char b)
 {
-    thunk_89bc(ctx, &b, 1);
+    return thunk_89bc(ctx, &b, 1);
 }
 
 /* 0x0000880C */
-void uart_write_str(void *ctx, const char *s)
+int uart_write_str(void *ctx, const char *s)
 {
     unsigned int len = strlen(s);
-    thunk_89bc(ctx, s, len);
+    return thunk_89bc(ctx, s, len);
 }
 
 /* 0x00008B20 */
@@ -1292,4 +1292,343 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
     if (part == 0u)
         sub_00009E48((void *)(buf));
     return ok;
+}
+
+/* 0x00008644: format and send print request (cmd 1002) to channel handle. */
+extern int drv_ioctl(void *drv, void *req);
+extern void sub_00013B48(char *dst, const char *fmt, unsigned int ap);
+
+int sub_00008644(unsigned int ch, const char *fmt, unsigned int ap)
+{
+    unsigned int req[10];
+    char *buf = 0;
+    void *dev = sub_00007FCC(ch);
+
+    if (dev == 0)
+        return -6;
+    req[0] = 1002u;
+    req[1] = 0u;
+    if (sub_0000A360(*(unsigned int *)((unsigned char *)dev + 20), &buf, 1024u, 0u) != 0)
+        buf = 0;
+    if (buf != 0) {
+        sub_00013B48(buf, fmt, ap);
+        req[9] = (unsigned int)buf;
+    } else {
+        req[9] = (unsigned int)fmt;
+    }
+    drv_ioctl(dev, req);
+    if (buf != 0)
+        sub_00009E48(buf);
+    return (int)req[2];
+}
+
+/* 0x000094DC: snapshot 3 SP804 dual-timer blocks and clear enable bit 7. */
+void sub_000094DC(unsigned int *out)
+{
+    volatile unsigned int *bases[3];
+    unsigned char i;
+    unsigned char idx;
+
+    bases[0] = (volatile unsigned int *)0x90010000u;
+    bases[1] = (volatile unsigned int *)0x900C0000u;
+    bases[2] = (volatile unsigned int *)0x900D0000u;
+    if (out == 0)
+        return;
+    idx = 0u;
+    for (i = 0u; i < 3u; i++) {
+        volatile unsigned int *b = bases[i];
+        unsigned char j;
+
+        out[12u + i] = b[0x80u / 4u];
+        for (j = 0u; j < 2u; j++) {
+            unsigned int ctrl_off = (j != 0u) ? (0x28u / 4u) : (0x08u / 4u);
+            unsigned int load_off = (j != 0u) ? (0x20u / 4u) : 0u;
+
+            out[idx] = b[ctrl_off];
+            out[idx + 6u] = b[load_off];
+            b[ctrl_off] &= ~0x80u;
+            idx = (unsigned char)(idx + 1u);
+        }
+    }
+}
+
+/* 0x0000D438: disable watchdog, wait for ON key, clear ship mode, reset/sleep. */
+extern void boot_set_ship_mode(int enable);
+extern int pmu_flag_7180_is_zero(void);
+extern int sub_0000F2C4(int a, int b);
+
+int sub_0000D438(void)
+{
+    unsigned short i;
+
+    wdog_disable();
+    for (i = 10u; (unsigned short)(i - 1u) != 0xFFFFu; i--)
+        nu_sleep_task(100u);
+    boot_set_ship_mode(1);
+    while (pmu_flag_7180_is_zero() == 0)
+        nu_sleep_task(5u);
+    sub_00008708("On key pressed!\r\n");
+    boot_set_ship_mode(0);
+    return sub_0000F2C4(0, 0);
+}
+
+/* 0x000091C8: UART driver ioctl dispatcher (cmds 1, 7, 1000..1006). */
+extern int sub_00008CAC(void *ctx);
+extern int sub_00008FD0(void *ctx, int a, int b, int c, int d, int e, unsigned int buf, unsigned int len, unsigned int flags);
+extern int sub_000090E0(void *ctx, int a, int b, int c, int d, int e, unsigned int buf, unsigned int len, unsigned int flags);
+extern int sub_00008DFC(void *ctx, int a, int b, int c, int d, int e, unsigned int flags);
+extern int sub_00008F50(void *ctx, int a, int b, int c, int d, int e, unsigned int flags);
+
+void sub_000091C8(unsigned int *drv, unsigned int *req)
+{
+    unsigned int cmd = req[0];
+    unsigned int *wrap = (unsigned int *)drv[7];
+    void *ctx = (void *)wrap[19];
+
+    req[2] = 0u;
+    if (cmd == 1002u) {
+        int *p = (int *)req[4];
+        unsigned int n = (unsigned int)sub_00008FD0(
+            ctx, p[0], p[1], p[2], p[3], p[4], req[9], req[7], req[1]);
+
+        req[8] = n;
+        if (n != req[7])
+            req[2] = (unsigned int)-50;
+    } else if (cmd < 1002u) {
+        if (cmd == 7u) {
+            return;
+        } else if (cmd == 1u) {
+            sub_00008CAC(ctx);
+        } else if (cmd == 1000u) {
+            uart_read_status_regs(ctx, (void *)req[4]);
+        } else if (cmd == 1001u) {
+            int *p = (int *)req[4];
+
+            req[2] = (unsigned int)sub_00008DFC(
+                ctx, p[0], p[1], p[2], p[3], p[4], req[1]);
+        } else {
+            req[2] = (unsigned int)-6;
+        }
+    } else if (cmd == 1004u) {
+        int *p = (int *)req[4];
+        unsigned int n = (unsigned int)sub_000090E0(
+            ctx, p[0], p[1], p[2], p[3], p[4], req[9], req[7], req[1]);
+
+        req[8] = n;
+        if (n != req[7])
+            req[2] = (unsigned int)-50;
+    } else if (cmd == 1005u) {
+        uart_set_loopback_en(ctx, 1);
+    } else if (cmd == 1006u) {
+        uart_set_loopback_en(ctx, 0);
+    } else if (cmd == 1003u) {
+        int *p = (int *)req[4];
+        int res = sub_00008F50(ctx, p[0], p[1], p[2], p[3], p[4], req[1]);
+
+        if (res < 0) {
+            req[2] = (unsigned int)res;
+            req[3] = 0u;
+        } else {
+            req[3] = (unsigned int)res;
+            req[2] = 0u;
+        }
+    } else {
+        req[2] = (unsigned int)-6;
+    }
+}
+
+/* 0x00003430: parse firmware TLV header fields into info struct. */
+extern unsigned int sub_00010108(unsigned int p, unsigned int rem);
+extern unsigned int read_be16_mask_100d8(unsigned int p);
+extern unsigned int sub_0000FFD4(unsigned int p);
+extern unsigned int asn1_skip_hdr_100c0(unsigned int p);
+
+static unsigned int read_be32_trunc(unsigned int src, unsigned int len, void *dst)
+{
+    unsigned char *b;
+    unsigned int v;
+    unsigned int n = (len >= 4u) ? 4u : len;
+
+    memcpy_thunk(dst, (const void *)src, n);
+    b = (unsigned char *)dst;
+    v = ((unsigned int)b[0] << 24) | ((unsigned int)b[1] << 16) |
+        ((unsigned int)b[2] << 8) | (unsigned int)b[3];
+    *(unsigned int *)dst = v;
+    return v;
+}
+
+void sub_00003430(void *buf_p, unsigned int len, unsigned int arg)
+{
+    unsigned int buf = (unsigned int)buf_p;
+    unsigned int *out = (unsigned int *)arg;
+    unsigned char *info = (unsigned char *)out[0];
+    unsigned int p = sub_00010108(buf, len);
+
+    while (p != 0u) {
+        unsigned int tag = read_be16_mask_100d8(p);
+        unsigned int flen = sub_0000FFD4(p);
+        unsigned int val = asn1_skip_hdr_100c0(p);
+
+        if (tag == 0x5600u) {
+            unsigned char tmp[4];
+
+            memcpy_thunk(tmp, (const void *)val, 4u);
+            *(unsigned int *)(info + 16) =
+                ((unsigned int)tmp[0] << 24) | ((unsigned int)tmp[1] << 16) |
+                ((unsigned int)tmp[2] << 8) | (unsigned int)tmp[3];
+        } else if (tag > 0x5600u) {
+            if (tag == 0x5720u) {
+                read_be32_trunc(val, flen, info + 40);
+            } else if (tag == 0x5730u) {
+                read_be32_trunc(val, flen, info + 48);
+            } else if (tag == 0x5700u) {
+                read_be32_trunc(val, flen, info + 44);
+            } else if (tag == 0x5710u) {
+                read_be32_trunc(val, flen, info + 36);
+            } else if (tag == 0x5900u) {
+                *(unsigned int *)(info + 20) = flen;
+                *(unsigned int *)(info + 24) = val - buf;
+            }
+        } else if (tag == 0x5300u) {
+            memset(info + 4, 0, 8u);
+            memcpy_thunk(info + 4, (const void *)val, (flen >= 7u) ? 7u : flen);
+        } else if (tag == 0x5400u) {
+            read_be32_trunc(val, flen, info + 12);
+        } else if (tag == 0x5500u) {
+            *(unsigned int *)(info + 28) = flen;
+            *(unsigned int *)(info + 32) = val - buf;
+        } else if (tag == 0x5100u) {
+            unsigned short v;
+
+            memcpy_thunk(info, (const void *)val, (flen >= 2u) ? 2u : flen);
+            v = *(unsigned short *)info;
+            *(unsigned short *)info = (unsigned short)((v >> 8) | (v << 8));
+        } else if (tag == 0x5200u) {
+            unsigned short v;
+
+            memcpy_thunk(info + 2, (const void *)val, (flen >= 2u) ? 2u : flen);
+            v = *(unsigned short *)(info + 2);
+            *(unsigned short *)(info + 2) = (unsigned short)((v >> 8) | (v << 8));
+        }
+        p = sub_00010108(p, buf + len - p);
+    }
+    ((unsigned char *)out)[8] = 3u;
+}
+
+/* 0x00007B1C: UART/serial driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1006). */
+extern unsigned char g_uart_err_a720;
+extern unsigned int g_uart_rx_buf_a724;
+extern unsigned int g_uart_tx_buf_a728;
+extern int thunk_add68_7e7c(void *ctx, unsigned int buf);
+extern void clear_stats_48_64(void *ctx);
+extern int sub_00007F70(void *q, unsigned int buf, unsigned int len);
+extern int uart_tx_task(void *ctx);
+extern void set_flag_8360(int val);
+extern void sub_0000FE58(void);
+extern void call_82c4_if_enabled(unsigned int drv_wrap, const char *msg);
+extern int is_model_101(void);
+
+void sub_00007B1C(unsigned int *drv, unsigned int *req)
+{
+    unsigned int wrap = drv[7];
+    unsigned int *ctx = *(unsigned int **)(wrap + 76);
+    unsigned int cmd = req[0];
+    int rc = 0;
+
+    g_uart_err_a720 = 0u;
+    req[2] = 0u;
+    req[6] = (unsigned int)&g_uart_err_a720;
+
+    if (cmd == 1001u) {
+        if (req[9] != 0u && req[7] != 0u)
+            rc = thunk_89bc(ctx, (const void *)req[9], req[7]);
+        if (rc != 0)
+            g_uart_err_a720 = 5u;
+    } else if (cmd == 1002u) {
+        if (req[9] != 0u)
+            rc = uart_write_str(ctx, (const char *)req[9]);
+        if (rc != 0)
+            g_uart_err_a720 = 5u;
+    } else if (cmd == 1003u) {
+        if (req[9] != 0u)
+            rc = uart_write_byte(ctx, *(const unsigned char *)req[9]);
+        if (rc != 0)
+            g_uart_err_a720 = 5u;
+    } else if (cmd == 1004u) {
+        if (req[9] == 0u)
+            g_uart_err_a720 = 7u;
+        else if (thunk_add68_7e7c(ctx, req[9]) != 0)
+            g_uart_err_a720 = 6u;
+    } else if (cmd == 1005u) {
+        if (uart_not_has_44((unsigned char *)ctx) == 0)
+            g_uart_err_a720 = 8u;
+    } else if (cmd == 1006u) {
+        clear_stats_48_64(ctx);
+    } else if (cmd == 103u) {
+        req[3] = ((*(unsigned int *)(ctx[0] + 24u) & 8u) != 0u) ? 2u : 0u;
+    } else if (cmd == 100u || cmd == 101u) {
+        return;
+    } else if (cmd == 1u) {
+        if (*(unsigned int *)(wrap + 12) == 0u) {
+            unsigned int pool = req[7];
+
+            sub_0000A360(pool, &g_uart_rx_buf_a724, ctx[31], 0u);
+            if (g_uart_rx_buf_a724 == 0u) {
+                g_uart_err_a720 = 3u;
+            } else {
+                sub_0000A360(pool, &g_uart_tx_buf_a728, ctx[32], 0u);
+                if (g_uart_tx_buf_a728 == 0u) {
+                    g_uart_err_a720 = 3u;
+                } else {
+                    unsigned int base;
+                    unsigned int flag;
+
+                    if (sub_00007F70(ctx + 24, g_uart_rx_buf_a724, ctx[31]) != 0)
+                        g_uart_err_a720 = 3u;
+                    if (sub_00007F70(ctx + 17, g_uart_tx_buf_a728, ctx[32]) != 0)
+                        g_uart_err_a720 = 3u;
+                    clear_stats_48_64(ctx);
+                    if (sub_00008540(*(unsigned char *)(wrap + 104), ctx[1]) != 0)
+                        g_uart_err_a720 = 1u;
+                    if (uart_tx_task(ctx) != 0)
+                        g_uart_err_a720 = 4u;
+                    base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
+                    flag = *(unsigned int *)(base + 104u);
+                    if (flag == 1u) {
+                        set_flag_8360(1);
+                    } else {
+                        set_flag_8360(0);
+                        flag = 0u;
+                    }
+                    if (*(unsigned int *)(wrap + 104) == flag) {
+                        *(unsigned int *)(wrap + 12) = 1u;
+                        if (*(unsigned int *)(wrap + 80) != 0u)
+                            sub_0000FE58();
+                        call_82c4_if_enabled(wrap, "\r\nBeginning driver initialization...\r\n");
+                    }
+                }
+            }
+        }
+    } else if (cmd == 7u) {
+        if (*(unsigned int *)(wrap + 12) != 0u) {
+            while (uart_has_60((unsigned char *)ctx) == 0)
+                ;
+            if (g_uart_rx_buf_a724 != 0u) {
+                sub_00009E48((void *)g_uart_rx_buf_a724);
+                g_uart_rx_buf_a724 = 0u;
+            }
+            if (g_uart_tx_buf_a728 != 0u) {
+                sub_00009E48((void *)g_uart_tx_buf_a728);
+                g_uart_tx_buf_a728 = 0u;
+            }
+            uart_unlock_8778((unsigned char *)ctx);
+        }
+    } else {
+        g_uart_err_a720 = 1u;
+        req[2] = (unsigned int)-6;
+        return;
+    }
+
+    if (g_uart_err_a720 != 0u)
+        req[2] = (unsigned int)-1;
 }

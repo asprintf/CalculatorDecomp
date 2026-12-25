@@ -3,9 +3,6 @@
 #include "nucleus.h"
 
 extern void vic_disable_irq(int idx);
-extern int sub_000098B4(void *p);
-extern int sub_000099FC(void *p);
-extern int sub_00009AD0(void *p);
 extern void sub_0000AC8C(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
 extern int sub_00009E48(void *p);
 extern void sub_00017240(unsigned int *tmr);
@@ -1382,4 +1379,485 @@ int sub_0000B608(void *tcb_p, const char *name, void (*entry)(void),
             rtos_unprotect();
     }
     return 0;
+}
+
+
+
+/* 0x000098B4: release Nucleus semaphore (SMCE_Release_Semaphore). */
+int sub_000098B4(unsigned int *sem)
+{
+    rtos_check_stack();
+    rtos_protect(&g_nu_f77c);
+    if (sem[8] != 0u) {
+        unsigned int *node = (unsigned int *)sem[9];
+
+        sem[8]--;
+        CSC_Remove_From_List((struct NuNode **)(sem + 9), (struct NuNode *)node);
+        node[5] = 0u;
+        if (sub_0000AF94((void *)node[4], 6u) != 0)
+            rtos_relinquish();
+    } else {
+        sem[6]++;
+    }
+    rtos_unprotect();
+    return 0;
+}
+
+/* 0x000099FC: obtain Nucleus semaphore (SMCE_Obtain_Semaphore). */
+int sub_000099FC(unsigned int *sem, unsigned int suspend)
+{
+    int status;
+
+    rtos_check_stack();
+    rtos_protect(&g_nu_f77c);
+    if (sem[6] != 0u) {
+        sem[6]--;
+        status = 0;
+    } else if (suspend != 0u) {
+        unsigned int node[6];
+        unsigned char *task;
+
+        node[0] = 0u;
+        node[1] = 0u;
+        sem[8]++;
+        node[3] = (unsigned int)sem;
+        task = (unsigned char *)rtos_get_cur_thread();
+        node[4] = (unsigned int)task;
+        if (((unsigned char *)sem)[28] != 0u) {
+            CSC_Place_On_List((struct NuNode **)(sem + 9), (struct NuNode *)node);
+        } else {
+            ((unsigned char *)node)[8] = task[26];
+            CSC_Priority_Place_On_List((struct NuNode **)(sem + 9), (struct NuNode *)node);
+        }
+        sub_0000AC8C(task, 6u, (unsigned int)nu_cleanup_wait_988c, (unsigned int)node, suspend);
+        status = (int)node[5];
+    } else {
+        status = -51;
+    }
+    rtos_unprotect();
+    return status;
+}
+
+/* 0x00009AD0: delete Nucleus semaphore (SMCE_Delete_Semaphore). */
+int sub_00009AD0(unsigned int *sem)
+{
+    int preempt = 0;
+    unsigned int *node;
+
+    rtos_check_stack();
+    rtos_protect(&g_nu_f77c);
+    sem[3] = 0u;
+    rtos_unprotect();
+    rtos_protect(&g_nu_f714);
+    CSC_Remove_From_List((struct NuNode **)&g_nu_f710, (struct NuNode *)sem);
+    g_nu_f71c--;
+    node = (unsigned int *)sem[9];
+    if (node != 0) {
+        while (node != 0) {
+            rtos_protect(&g_nu_f77c);
+            node[5] = (unsigned int)-48;
+            preempt |= sub_0000AF94((void *)node[4], 6u);
+            node = (unsigned int *)node[1];
+            if ((unsigned int *)sem[9] == node)
+                break;
+            rtos_set_protect_ptr(&g_nu_f714);
+            rtos_release_protect(&g_nu_f77c);
+        }
+        if ((unsigned int *)sem[9] == node) {
+            rtos_set_protect_ptr(&g_nu_f714);
+            rtos_release_protect(&g_nu_f77c);
+        }
+        if (preempt != 0)
+            rtos_relinquish();
+    }
+    rtos_unprotect();
+    return 0;
+}
+
+/* 0x000175D4: initialize Nucleus timer subsystem and create SYSTEM H HISR. */
+extern unsigned int g_nu_fce0;
+extern unsigned int g_nu_fce4;
+extern unsigned int g_nu_fcf0[];
+extern unsigned int g_nu_fcdc;
+extern unsigned int g_nu_fd4c;
+extern unsigned int g_nu_fd58;
+extern unsigned char g_nu_fd5c;
+extern unsigned int g_nu_fd60;
+extern unsigned int g_nu_fd64;
+extern unsigned int g_nu_fd6c;
+extern void sub_00017570(void);
+extern void sub_00009814(int code);
+
+void sub_000175D4(void)
+{
+    g_nu_fce0 = 0u;
+    g_nu_fd4c = 0u;
+    g_nu_fd50 = 0u;
+    g_nu_fd48 = 0u;
+    g_nu_fd58 = 0u;
+    g_nu_fcdc = 0u;
+    g_nu_fd68 = 1u;
+    g_nu_fd64 = 0u;
+    g_nu_fd54 = 0u;
+    g_nu_fcd8 = 1u;
+    g_nu_fcf0[3] = 0u;
+    g_nu_fce4 = 0u;
+    if (sub_0000B518(g_nu_fcf0, "SYSTEM H", (unsigned int)sub_00017570, g_nu_fd5c, g_nu_fd60, g_nu_fd6c) != 0)
+        sub_00009814(1);
+}
+
+/* 0x0000A360: allocate memory from Nucleus dynamic pool (DMCE_Allocate_Memory). */
+int sub_0000A360(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int suspend)
+{
+    unsigned int req;
+    unsigned int *start;
+    unsigned int *cur;
+    unsigned int avail = 0u;
+    int status;
+
+    rtos_check_stack();
+    req = pool[10];
+    if (req <= size)
+        req = (size + 3u) & ~3u;
+    rtos_protect(pool + 3);
+    start = (unsigned int *)pool[13];
+    cur = start;
+    do {
+        avail = cur[0] - (unsigned int)cur - 16u;
+        if (req <= avail) {
+            if (cur[2] != 0u)
+                break;
+            avail = 0u;
+        }
+        cur = (unsigned int *)cur[4];
+    } while (cur != start);
+
+    if (req <= avail) {
+        unsigned int *next;
+
+        if (pool[10] + 16u + req > avail) {
+            next = (unsigned int *)cur[4];
+            next[5] = cur[5];
+            ((unsigned int *)cur[5])[4] = (unsigned int)next;
+            pool[11] -= avail;
+        } else {
+            next = (unsigned int *)((unsigned char *)cur + req + 16u);
+            next[4] = cur[4];
+            next[5] = cur[5];
+            ((unsigned int *)cur[4])[5] = (unsigned int)next;
+            ((unsigned int *)cur[5])[4] = (unsigned int)next;
+            next[0] = cur[0];
+            next[1] = (unsigned int)cur;
+            next[2] = 1u;
+            ((unsigned int *)cur[0])[1] = (unsigned int)next;
+            next[3] = (unsigned int)pool;
+            cur[0] = (unsigned int)next;
+            pool[11] -= (req + 16u);
+        }
+        if (cur == start)
+            pool[13] = (unsigned int)next;
+        cur[2] = 0u;
+        *out = (unsigned int)(cur + 4);
+        status = 0;
+    } else if (suspend != 0u) {
+        unsigned int node[8];
+        unsigned char *task;
+
+        pool[15]++;
+        node[0] = 0u;
+        node[1] = 0u;
+        node[3] = (unsigned int)pool;
+        node[4] = req;
+        task = (unsigned char *)rtos_get_cur_thread();
+        node[5] = (unsigned int)task;
+        if (((unsigned char *)pool)[56] != 0u) {
+            CSC_Place_On_List((struct NuNode **)(pool + 16), (struct NuNode *)node);
+        } else {
+            ((unsigned char *)node)[8] = task[26];
+            CSC_Priority_Place_On_List((struct NuNode **)(pool + 16), (struct NuNode *)node);
+        }
+        rtos_protect(&g_nu_f77c);
+        *((unsigned int *)((unsigned char *)g_nu_cur_thread + 112)) = (unsigned int)(pool + 3);
+        rtos_release_protect(pool + 3);
+        sub_0000AC8C(task, 9u, (unsigned int)nu_cleanup_wait_9e18, (unsigned int)node, suspend);
+        status = (int)node[7];
+        *out = node[6];
+    } else {
+        *out = 0u;
+        status = -32;
+    }
+    rtos_unprotect();
+    return status;
+}
+
+/* 0x00009E48: free block back to Nucleus dynamic memory pool (DMCE_Deallocate_Memory). */
+int sub_00009E48(void *mem)
+{
+    unsigned int *hdr = (unsigned int *)((unsigned char *)mem - 16);
+    unsigned int *pool;
+    unsigned int *next;
+    unsigned int *prev;
+    unsigned int *prev_prev;
+    unsigned int bsize;
+    int coalesce;
+    int preempt;
+    unsigned int *waiter;
+
+    rtos_check_stack();
+    pool = (unsigned int *)hdr[3];
+    rtos_protect(pool + 3);
+    next = (unsigned int *)hdr[0];
+    prev = (unsigned int *)next[1];
+    if (prev != hdr || prev != *(unsigned int **)(prev[1])) {
+        rtos_unprotect();
+        return -15;
+    }
+    prev[2] = 1u;
+    prev_prev = (unsigned int *)prev[1];
+    coalesce = (next[2] != 0u) ? 2 : 0;
+    if (prev_prev[2] != 0u)
+        coalesce++;
+    bsize = (unsigned int)next - (unsigned int)prev;
+    if (coalesce == 1) {
+        pool[11] += bsize;
+        prev_prev[0] = prev[0];
+        ((unsigned int *)prev[0])[1] = (unsigned int)prev_prev;
+        pool[13] = (unsigned int)prev_prev;
+    } else if (coalesce == 0) {
+        unsigned int *head = (unsigned int *)pool[13];
+        unsigned int *head_next = (unsigned int *)head[4];
+
+        pool[11] = pool[11] - 16u + bsize;
+        prev[5] = (unsigned int)head;
+        prev[4] = (unsigned int)head_next;
+        head_next[5] = (unsigned int)prev;
+        head[4] = (unsigned int)prev;
+    } else if (coalesce == 2) {
+        unsigned int *n = (unsigned int *)prev[0];
+        unsigned int *n_next = (unsigned int *)n[4];
+        unsigned int *n_prev = (unsigned int *)n[5];
+        unsigned int *nn = (unsigned int *)n[0];
+
+        pool[11] += bsize;
+        prev[4] = (unsigned int)n_next;
+        prev[5] = (unsigned int)n_prev;
+        prev[0] = (unsigned int)nn;
+        n_prev[4] = (unsigned int)prev;
+        n_next[5] = (unsigned int)prev;
+        nn[1] = (unsigned int)prev;
+        pool[13] = (unsigned int)prev;
+    } else {
+        unsigned int *n = (unsigned int *)prev[0];
+        unsigned int *nn = (unsigned int *)n[0];
+        unsigned int *n_next = (unsigned int *)n[4];
+        unsigned int *n_prev = (unsigned int *)n[5];
+
+        pool[11] += 16u + bsize;
+        prev_prev[0] = (unsigned int)nn;
+        nn[1] = (unsigned int)prev_prev;
+        n_next[5] = (unsigned int)n_prev;
+        n_prev[4] = (unsigned int)n_next;
+        pool[13] = (unsigned int)prev_prev;
+    }
+
+    preempt = 0;
+    waiter = (unsigned int *)pool[16];
+    while (waiter != 0) {
+        unsigned int *start = (unsigned int *)pool[13];
+        unsigned int *cur = start;
+        unsigned int avail = 0u;
+
+        do {
+            avail = cur[0] - (unsigned int)cur - 16u;
+            if (bsize <= avail) {
+                if (cur[2] != 0u) {
+                    start = cur;
+                    break;
+                }
+                avail = 0u;
+            } else {
+                cur = (unsigned int *)cur[4];
+            }
+        } while (cur != start);
+        if (avail < bsize)
+            break;
+        if (pool[10] + 16u + bsize > avail) {
+            unsigned int *nxt = (unsigned int *)cur[4];
+
+            nxt[5] = cur[5];
+            ((unsigned int *)cur[5])[4] = (unsigned int)nxt;
+            if (start == (unsigned int *)pool[13])
+                pool[13] = (unsigned int)nxt;
+            pool[11] -= avail;
+        } else {
+            unsigned int *split = (unsigned int *)((unsigned char *)cur + bsize + 16u);
+            unsigned int *nxt = (unsigned int *)cur[4];
+            unsigned int *prv = (unsigned int *)cur[5];
+            unsigned int *cnxt = (unsigned int *)cur[0];
+
+            split[4] = (unsigned int)nxt;
+            split[5] = (unsigned int)prv;
+            split[1] = (unsigned int)cur;
+            split[0] = (unsigned int)cnxt;
+            split[2] = 1u;
+            split[3] = (unsigned int)pool;
+            nxt[5] = (unsigned int)split;
+            prv[4] = (unsigned int)split;
+            cnxt[1] = (unsigned int)split;
+            cur[0] = (unsigned int)split;
+            if (start == (unsigned int *)pool[13])
+                pool[13] = (unsigned int)split;
+            pool[11] -= (16u + bsize);
+        }
+        cur[2] = 0u;
+        pool[15]--;
+        CSC_Remove_From_List((struct NuNode **)(pool + 16), (struct NuNode *)waiter);
+        waiter[6] = (unsigned int)(cur + 4);
+        waiter[7] = 0u;
+        rtos_protect(&g_nu_f77c);
+        preempt |= sub_0000AF94((void *)waiter[5], 9u);
+        rtos_set_protect_ptr(pool + 3);
+        rtos_release_protect(&g_nu_f77c);
+        waiter = (unsigned int *)pool[16];
+    }
+    if (preempt != 0)
+        rtos_relinquish();
+    rtos_unprotect();
+    return 0;
+}
+
+/* 0x000176D8: allocate aligned block from Nucleus dynamic pool (DMCE_Allocate_Aligned_Memory). */
+int sub_000176D8(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend)
+{
+    unsigned int req;
+    unsigned int al;
+    unsigned int *start;
+    unsigned int *cur;
+    unsigned int avail = 0u;
+    unsigned int pad = 0u;
+    int status;
+
+    rtos_check_stack();
+    req = pool[10];
+    if (req <= size)
+        req = (size + 3u) & ~3u;
+    rtos_protect(pool + 3);
+    start = (unsigned int *)pool[13];
+    al = (align + 3u) & ~3u;
+    cur = start;
+    do {
+        avail = cur[0] - (unsigned int)cur - 16u;
+        if (req <= avail) {
+            if (cur[2] != 0u) {
+                unsigned int data = (unsigned int)(cur + 4);
+
+                if (data % al == 0u) {
+                    pad = 0u;
+                } else {
+                    pad = ((data + al - 1u) / al) * al - data;
+                    if (pad < pool[10] + 32u)
+                        pad = ((data + pool[10] + al + 31u) / al) * al - data;
+                    avail = (pad < avail) ? (avail - pad) : 0u;
+                }
+            } else {
+                pad = 0u;
+                avail = 0u;
+            }
+            if (req <= avail)
+                break;
+        } else {
+            pad = 0u;
+        }
+        cur = (unsigned int *)cur[4];
+    } while (cur != start);
+
+    if (req <= avail) {
+        unsigned int *blk;
+
+        if (pad != 0u) {
+            unsigned int *nxt = (unsigned int *)cur[0];
+
+            blk = (unsigned int *)((unsigned char *)cur + pad);
+            blk[0] = (unsigned int)nxt;
+            blk[1] = (unsigned int)cur;
+            blk[3] = (unsigned int)pool;
+            nxt[1] = (unsigned int)blk;
+            cur[0] = (unsigned int)blk;
+            pool[11] -= 16u;
+        } else {
+            blk = cur;
+        }
+        if (pool[10] + 16u + req > avail) {
+            pool[11] -= avail;
+            if (cur == blk) {
+                unsigned int *prv = (unsigned int *)blk[5];
+                unsigned int *nxt = (unsigned int *)blk[4];
+
+                prv[4] = (unsigned int)nxt;
+                nxt[5] = (unsigned int)prv;
+                if (start == blk)
+                    pool[13] = (unsigned int)nxt;
+            }
+        } else {
+            unsigned int *cnxt = (unsigned int *)blk[0];
+            unsigned int *split = (unsigned int *)((unsigned char *)blk + req + 16u);
+
+            split[0] = (unsigned int)cnxt;
+            split[1] = (unsigned int)blk;
+            split[2] = 1u;
+            split[3] = (unsigned int)pool;
+            cnxt[1] = (unsigned int)split;
+            blk[0] = (unsigned int)split;
+            pool[11] -= (16u + req);
+            if (cur == blk) {
+                unsigned int *nxt = (unsigned int *)blk[4];
+                unsigned int *prv = (unsigned int *)blk[5];
+
+                split[4] = (unsigned int)nxt;
+                split[5] = (unsigned int)prv;
+                prv[4] = (unsigned int)split;
+                nxt[5] = (unsigned int)split;
+                if (start == blk)
+                    pool[13] = (unsigned int)split;
+            } else {
+                unsigned int *nxt = (unsigned int *)cur[4];
+
+                split[5] = (unsigned int)cur;
+                split[4] = (unsigned int)nxt;
+                nxt[5] = (unsigned int)split;
+                cur[4] = (unsigned int)split;
+            }
+        }
+        blk[2] = 0u;
+        *out = (unsigned int)(blk + 4);
+        status = 0;
+    } else if (suspend != 0u) {
+        unsigned int node[8];
+        unsigned char *task;
+
+        pool[15]++;
+        node[0] = 0u;
+        node[1] = 0u;
+        node[3] = (unsigned int)pool;
+        node[4] = req;
+        task = (unsigned char *)rtos_get_cur_thread();
+        node[5] = (unsigned int)task;
+        if (((unsigned char *)pool)[56] != 0u) {
+            CSC_Place_On_List((struct NuNode **)(pool + 16), (struct NuNode *)node);
+        } else {
+            ((unsigned char *)node)[8] = task[26];
+            CSC_Priority_Place_On_List((struct NuNode **)(pool + 16), (struct NuNode *)node);
+        }
+        rtos_protect(&g_nu_f77c);
+        *((unsigned int *)((unsigned char *)g_nu_cur_thread + 112)) = (unsigned int)(pool + 3);
+        rtos_release_protect(pool + 3);
+        sub_0000AC8C(task, 9u, (unsigned int)nu_cleanup_wait_9e18, (unsigned int)node, suspend);
+        status = (int)node[7];
+        *out = node[6];
+    } else {
+        *out = 0u;
+        status = -32;
+    }
+    rtos_unprotect();
+    return status;
 }

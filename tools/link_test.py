@@ -49,6 +49,10 @@ def main(argv=None):
             lds_lines.append(f"  {sym} = {name_addrs[sym]};")
         elif sym == "__aeabi_uidivmod":
             lds_lines.append("  __aeabi_uidivmod = 0x000136E0;")
+        elif sym == "__aeabi_dsub":
+            lds_lines.append("  __aeabi_dsub = 0x0001F1F0;")
+        elif sym == "__aeabi_i2d":
+            lds_lines.append("  __aeabi_i2d = 0x0001F528;")
         elif sym.startswith("sub_") and len(sym) == 12:
             lds_lines.append(f"  {sym} = 0x{sym[4:]};")
     lds_lines.append("}")

@@ -37,20 +37,20 @@
  },
  {
   "day": "2026-12-25",
-  "sha": "1507bd70d5",
-  "tested": 749,
+  "sha": "66ad381bc9",
+  "tested": 854,
   "reconstructed": 16,
-  "named": 8,
-  "unidentified": 195,
-  "total": 968,
+  "named": 1,
+  "unidentified": 95,
+  "total": 966,
   "bytes": {
-   "tested": 51632,
+   "tested": 76352,
    "reconstructed": 2684,
-   "named": 1820,
-   "unidentified": 57596,
-   "total": 113732,
-   "matched": 17788
+   "named": 620,
+   "unidentified": 34084,
+   "total": 113740,
+   "matched": 18072
   },
-  "matched": 396
+  "matched": 404
  }
 ]

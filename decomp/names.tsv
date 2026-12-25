@@ -897,3 +897,41 @@ addr	name	evidence
 0x0001AEF0	sub_0001AEF0	src/misc_leaf4.c: RSA private decrypt/unpad
 0x0001B9D0	sub_0001B9D0	src/misc_leaf4.c: RSA-OAEP unpad message
 0x0001D72C	sub_0001D72C	src/misc_leaf4.c: compute Montgomery context
+0x0000F898	crc32_update_byte	src/libc_ext.c: update CRC32 with one byte
+0x00008644	sub_00008644	src/hw_helpers.c: format and send print ioctl 1002
+0x000094DC	sub_000094DC	src/hw_helpers.c: snapshot SP804 timers and clear enable
+0x0000D438	sub_0000D438	src/hw_helpers.c: wait for ON key and exit ship mode
+0x0000DEDC	sub_0000DEDC	src/misc_leaf4.c: seed PRNG from hardware ID CRC32 and timer2
+0x000098B4	sub_000098B4	src/nucleus/nucleus_helpers.c: release Nucleus semaphore
+0x000099FC	sub_000099FC	src/nucleus/nucleus_helpers.c: obtain Nucleus semaphore
+0x00009AD0	sub_00009AD0	src/nucleus/nucleus_helpers.c: delete Nucleus semaphore
+0x000175D4	sub_000175D4	src/nucleus/nucleus_helpers.c: initialize Nucleus timer subsystem
+0x000091C8	sub_000091C8	src/hw_helpers.c: UART driver ioctl dispatcher
+0x00004DB8	sub_00004DB8	src/drv_clients2.c: write NAND page and OOB with status check
+0x00015878	sub_00015878	src/libc_ext.c: format decimal digit string with exponent
+0x00016544	sub_00016544	src/libc_ext.c: extract rounded fractional decimal digits from double
+0x0000A360	sub_0000A360	src/nucleus/nucleus_helpers.c: allocate Nucleus dynamic memory pool block
+0x00001828	sub_00001828	src/misc_leaf4.c: snapshot 5x9 bytes from strided register rows
+0x0000E8BC	sub_0000E8BC	src/misc_leaf4.c: verify and load signed firmware image into SDRAM
+0x00019A48	sub_00019A48	src/misc_leaf4.c: DER-decode ASN.1 INTEGER into NCS object
+0x0001B120	sub_0001B120	src/misc_leaf4.c: RSA private encrypt with padding mode 1 or 3
+0x0001B33C	sub_0001B33C	src/misc_leaf4.c: RSA public encrypt with padding mode 1, 3, or 4
+0x0001D984	sub_0001D984	src/misc_leaf4.c: Montgomery reduction of bigint
+0x00003430	sub_00003430	src/hw_helpers.c: parse firmware TLV header fields
+0x00007B1C	sub_00007B1C	src/hw_helpers.c: UART/serial driver ioctl dispatcher
+0x000040FC	sub_000040FC	src/drv_clients2.c: NAND driver ioctl dispatcher
+0x00015C2C	sub_00015C2C	src/libc_ext.c: format double for printf e/f/g
+0x00009E48	sub_00009E48	src/nucleus/nucleus_helpers.c: free block to Nucleus dynamic memory pool
+0x000176D8	sub_000176D8	src/nucleus/nucleus_helpers.c: allocate aligned Nucleus dynamic memory block
+0x00010958	sub_00010958	src/misc_leaf4.c: verify signed firmware image hash and RSA signature
+0x0001A938	sub_0001A938	src/misc_leaf4.c: RSA CRT modular exponentiation
+0x0001D1DC	sub_0001D1DC	src/misc_leaf4.c: sliding-window modular exponentiation
+0x00015F9C	sub_00015F9C	src/libc_ext.c: normalize double into [1.0, 10.0) using base-10 tables
+0x00013B50	sub_00013B50	src/libc_ext.c: vsprintf-style formatter with callback
+0x000144D4	sub_000144D4	src/libc_ext.c: vsnprintf-style bounded formatter
+0x000187C4	sub_000187C4	src/misc_leaf4.c: DER-decode 8-bigint RSA private key
+0x0001C888	sub_0001C888	src/misc_leaf4.c: bigint division and remainder (Knuth Algorithm D)
+0x0001CD88	sub_0001CD88	src/misc_leaf4.c: Montgomery sliding-window modular exponentiation
+0x0001E6B4	sub_0001E6B4	src/misc_leaf4.c: bigint modular inverse
+0x00001B20	sub_00001B20	src/drv_clients2.c: GPIO driver ioctl dispatcher
+0x000069BC	sub_000069BC	src/drv_clients2.c: PMU driver ioctl dispatcher
