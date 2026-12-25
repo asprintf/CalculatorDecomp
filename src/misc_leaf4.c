@@ -17,6 +17,7 @@ extern unsigned short g_keypad_state[];
 extern unsigned int g_nand_stats[];
 extern volatile unsigned int g_sdram_ctrl[];
 extern const unsigned int g_nand_geom[];
+extern unsigned int g_arr_9420[];
 extern unsigned int g_nu_tick_start;
 extern unsigned int g_var_cc5c;
 extern const char g_boot_d98c_msg[];
@@ -26,6 +27,7 @@ extern void vic_disable_irq(int idx);
 extern unsigned int irq_table_get_handler(unsigned int idx, unsigned int fallback);
 extern unsigned int get_table_3a40(unsigned int idx);
 extern unsigned int nand_geom_page_size(void);
+extern unsigned int nand_map_get(int idx);
 extern int is_model_101(void);
 extern int is_model_cx2(void);
 extern int stub_zero_ded0(void);
@@ -494,4 +496,86 @@ void sub_0001C798(struct Stream8 *s)
         if (nv <= 11)
             s->val = s->hist[nv];
     }
+}
+
+/* 0x000017C8: copy 5 low bytes from g_arr_9420 into dst[8 + {0,64,128,192,320}]. */
+unsigned char *sub_000017C8(unsigned char *dst)
+{
+    unsigned int v1 = 0;
+    unsigned int off = 0;
+
+    for (;;) {
+        unsigned char b = (unsigned char)g_arr_9420[v1 >> 3];
+        v1 = (unsigned short)(v1 + 8u);
+        dst[8 + off] = b;
+        if (v1 == 40u)
+            break;
+        if (v1 <= 15u)
+            off = 64u;
+        else if (v1 <= 23u)
+            off = 128u;
+        else if (v1 <= 31u)
+            off = 192u;
+        else
+            off = 320u;
+    }
+    return dst;
+}
+
+/* 0x00005994: walk blocks skipping bad ones while accumulating skipped size in stats[idx2]. */
+unsigned int sub_00005994(int idx1, int idx2)
+{
+    unsigned int addr = g_nand_stats[idx1];
+    unsigned int need = nand_map_get(idx1);
+    unsigned int good = 0;
+
+    while (good < need) {
+        if (warn_121cc(addr) != 0)
+            g_nand_stats[idx2] += drv_get_total_size();
+        else
+            good++;
+        addr += drv_get_total_size();
+    }
+    return addr;
+}
+
+/* 0x00010450: check whether thunk_30ac() matches any entry at ctx[104 + 2*i]. */
+int sub_00010450(const unsigned char *ctx)
+{
+    unsigned int v = thunk_30ac();
+    unsigned int count = *(const unsigned int *)(ctx + 100);
+    unsigned int i;
+
+    for (i = 0; i < count; i++) {
+        if (v == ctx[104 + 2 * i])
+            return 1;
+    }
+    return 0;
+}
+
+/* 0x00015BD4: read 8-byte aligned double from cursor; if negative, negate *out and return 1. */
+int sub_00015BD4(unsigned int *ap, double *out)
+{
+    unsigned int p = (*ap + 7u) & ~7u;
+    double val;
+
+    *ap = p + 8u;
+    val = *(const double *)p;
+    *out = val;
+    if (val < 0.0) {
+        *out = -val;
+        return 1;
+    }
+    return 0;
+}
+
+/* 0x0001B8B0: right-align src into zero-padded dst, recording err_val in g_ncs_fe44. */
+int sub_0001B8B0(unsigned char *dst, int dst_len, const void *src, int src_len, unsigned int err_val)
+{
+    g_ncs_fe44 = err_val;
+    if (src_len > dst_len)
+        return -1;
+    memset(dst, 0, (unsigned int)(dst_len - src_len));
+    memcpy_thunk(dst + (dst_len - src_len), src, (unsigned int)src_len);
+    return dst_len;
 }

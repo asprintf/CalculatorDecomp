@@ -23,11 +23,15 @@ extern unsigned int timer2_read_inv16(void);
 extern int sub_0000960C(int (*pred)(void *), void *arg, unsigned int timeout);
 extern int serial_status_bit1(void *ctx);
 extern int serial_status_bit0(void *ctx);
+extern int serial_reg9_bit0(void *ctx);
 extern unsigned int keypad_get_78(void);
 extern int sub_0000E274(void);
 extern void sub_0000E2C8(unsigned int addr);
+extern unsigned int vic_get_irq_bit(int idx);
 extern void vic_disable_irq(int idx);
+extern void dma_hisr_create(void);
 extern unsigned char g_keypad_hisr[];
+extern unsigned char g_irq_slots_a738[];
 extern int is_model_101(void);
 
 struct UartCtx {
@@ -252,4 +256,91 @@ int sub_0000960C(int (*pred)(void *), void *arg, unsigned int timeout)
             return r;
     }
     return pred(arg);
+}
+
+/* 0x00006FC8: copy sleep stub from 0x00023718, clean D-cache, drain WB, inv I-cache. */
+unsigned int sub_00006FC8(void *dst, unsigned int unused, unsigned int len)
+{
+    unsigned int old;
+    volatile unsigned int *veneer = (volatile unsigned int *)0xA4028BDCu;
+
+    (void)unused;
+    memcpy_thunk(dst, (const void *)0x00023718u, len);
+    old = rtos_control_interrupts(~0u);
+    __asm__ volatile (
+        "1: mrc p15, 0, r15, c7, c10, 3\n"
+        "   bne 1b\n"
+        "   mov r0, #0\n"
+        "   mcr p15, 0, r0, c7, c10, 4\n"
+        ::: "r0", "cc", "memory"
+    );
+    *veneer = *veneer;
+    __asm__ volatile (
+        "   mov r0, #0\n"
+        "   mcr p15, 0, r0, c7, c5, 0\n"
+        ::: "r0", "memory"
+    );
+    return rtos_control_interrupts(old);
+}
+
+/* 0x000083A0: mask matching IRQ slot and activate its HISR if armed. */
+void sub_000083A0(unsigned int irq_bit)
+{
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        unsigned char *entry = g_irq_slots_a738 + 352 * i;
+        unsigned int idx = entry[0];
+
+        if (irq_bit == vic_get_irq_bit((int)idx)) {
+            vic_disable_irq((int)idx);
+            if (*(unsigned int *)(entry + 16) != 0)
+                rtos_activate_hisr(entry + 4);
+        }
+    }
+}
+
+/* 0x00008D9C: wait for serial reg9 bit0 within ms timeout, then update regs[9]/regs[8]. */
+int sub_00008D9C(struct UartCtx *ctx, unsigned int ms)
+{
+    unsigned short timeout = (unsigned short)((ms << 15) / 1000u);
+
+    if (!sub_0000960C(serial_reg9_bit0, ctx, timeout))
+        return -50;
+    ctx->regs[9] |= 1u;
+    ctx->regs[8] &= ~2u;
+    return 0;
+}
+
+/* 0x0000EDC4: copy 514-byte SDRAM pattern across [0x10000000..0x11000000) with stride. */
+unsigned int sub_0000EDC4(int stride_mult)
+{
+    unsigned int addr = 0x10000000u;
+    unsigned int step = (unsigned int)(514 * stride_mult);
+    unsigned int chunk = 514u;
+    unsigned int rem = 0x01000000u;
+
+    while (addr < 0x11000000u) {
+        if (chunk > rem)
+            chunk = rem;
+        memcpy_thunk((void *)addr, (const void *)0x00021088u, chunk);
+        rem -= chunk;
+        addr += step;
+    }
+    return addr;
+}
+
+/* 0x00011D90: invoke active init-table callbacks, then create DMA HISR. */
+void sub_00011D90(void)
+{
+    void **tbl = (void **)get_var_8ba8_addr();
+    int count = get_init_table_count();
+    int i;
+
+    for (i = 0; i < count; i++) {
+        unsigned int *obj = (unsigned int *)tbl[i];
+        if (obj[3] != 0)
+            ((void (*)(void *))obj[1])(obj);
+    }
+    dma_hisr_create();
 }

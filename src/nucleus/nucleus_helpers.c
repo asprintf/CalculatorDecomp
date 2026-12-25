@@ -9,6 +9,8 @@ extern int sub_00009AD0(void *p);
 extern void sub_0000AC8C(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
 extern int sub_00009E48(void *p);
 extern void sub_00017240(void *p);
+extern void *nu_alloc_17af0(unsigned int size);
+extern void memcpy_thunk(void *dst, const void *src, unsigned int len);
 
 /* 0x00009658: invoke function pointers in [0xA4028B9C..0xA4028BA8). */
 void run_init_array(void)
@@ -190,4 +192,72 @@ int nu_delete_obj_b478(unsigned int *obj)
     obj[3] = 0;
     rtos_unprotect();
     return 0;
+}
+
+/* 0x00007F70: configure object buffer/size under Nucleus protection lock. */
+int sub_00007F70(unsigned int *obj, unsigned int a2, unsigned int a3)
+{
+    if (!a2 || !a3)
+        return -11;
+    rtos_protect(obj);
+    obj[2] = a2;
+    obj[3] = a3;
+    obj[6] = 0;
+    obj[4] = 0;
+    obj[5] = 0;
+    rtos_unprotect();
+    return 0;
+}
+
+/* 0x0000A770: collect up to max pointers from circular list at g_nu_f724. */
+unsigned int sub_0000A770(unsigned int *out, unsigned int max)
+{
+    unsigned int n = 0;
+    unsigned int cur;
+
+    rtos_check_stack();
+    rtos_protect(&g_nu_f728);
+    cur = g_nu_f724;
+    while (cur && n < max) {
+        out[n++] = cur;
+        cur = *(unsigned int *)(cur + 4);
+        if (cur == g_nu_f724)
+            cur = 0;
+    }
+    rtos_unprotect();
+    return n;
+}
+
+/* 0x00016CCC: collect up to max pointers from circular list at g_nu_fcc4. */
+unsigned int sub_00016CCC(unsigned int *out, unsigned int max)
+{
+    unsigned int n = 0;
+    unsigned int cur;
+
+    rtos_check_stack();
+    rtos_protect(&g_nu_fcb8);
+    cur = (unsigned int)g_nu_fcc4;
+    while (cur && n < max) {
+        out[n++] = cur;
+        cur = *(unsigned int *)(cur + 4);
+        if (cur == (unsigned int)g_nu_fcc4)
+            cur = 0;
+    }
+    rtos_unprotect();
+    return n;
+}
+
+/* 0x00017B34: reallocate block via nu_alloc_17af0, copying up to old size. */
+void *sub_00017B34(void *ptr, unsigned int new_size)
+{
+    void *np = nu_alloc_17af0(new_size);
+
+    if (ptr && np) {
+        unsigned int old_size = *(unsigned int *)((unsigned char *)ptr - 16) - (unsigned int)ptr;
+        if (old_size > new_size)
+            old_size = new_size;
+        memcpy_thunk(np, ptr, old_size);
+        nu_set_fe44_on_9e48(ptr);
+    }
+    return np;
 }

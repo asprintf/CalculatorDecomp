@@ -11,7 +11,7 @@ from pathlib import Path
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
 from unicorn.arm_const import (
     UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3,
-    UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC,
+    UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_CPU_ARM_926,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +43,7 @@ def load_syms(elf_path):
 
 def run_once(rom, code_bin, addr, args=(), mem_init=None, max_insns=2000000, on_read=None):
     uc = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+    uc.ctl_set_cpu_model(UC_CPU_ARM_926)
     uc.mem_map(ROM_BASE, ROM_SIZE)
     uc.mem_write(ROM_BASE, rom)
     uc.mem_map(CODE_BASE, max(0x10000, (len(code_bin) + 0xFFF) & ~0xFFF))
@@ -63,7 +64,11 @@ def run_once(rom, code_bin, addr, args=(), mem_init=None, max_insns=2000000, on_
     if on_read:
         from unicorn import UC_HOOK_MEM_READ
         uc.hook_add(UC_HOOK_MEM_READ, on_read)
-    uc.reg_write(UC_ARM_REG_SP, STACK_TOP - 0x100)
+    sp = STACK_TOP - 0x100
+    if len(args) > 4:
+        for i, v in enumerate(args[4:]):
+            uc.mem_write(sp + 4 * i, struct.pack("<I", v & 0xFFFFFFFF))
+    uc.reg_write(UC_ARM_REG_SP, sp)
     uc.reg_write(UC_ARM_REG_LR, TRAP)
     regs = (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3)
     for r, v in zip(regs, args):
@@ -1277,7 +1282,7 @@ def main():
          [(0xA402A6CC + 13 * 4, 8)]),
         ("nand_stats_flush", ROM_BASE + 0x00005A2C,
          [((1, 2), {**info_mem, 0xA4027BA0: struct.pack("<2I", 0, 3), 0xA402A6CC: struct.pack("<3I", 0, 0, 10),
-                    0x00005994: stub_log_add(0, 1), 0x000059F4: stub_log_add(0, 2)})],
+                    0x000126D0: STUB_RET0, 0x000059F4: stub_log_add(0, 2)})],
          [(0xA402A6CC, 12), (CALL_LOG + 16, 4)]),
         ("pmu_periph_enable_bit", ROM_BASE + 0x0000638C,
          [((BUF_BASE, 0), {BUF_BASE: bytes([0xFF]), 0x90140050: struct.pack("<I", 0xFF), 0x0000C700: STUB_RET0}),
@@ -1436,23 +1441,24 @@ def main():
          [((2,), make_open_tbl([(20, 2, 0, STUB_OPEN_OK)]))], []),
         ("call_7780_10", ROM_BASE + 0x00012E90,
          [((), make_drv2_env(0xA402A710))], [(LOG_BUF2, 4), (LOG_BUF2 + 8, 4)]),
-        ("gpio_pins_28_27_off", ROM_BASE + 0x00012EB4, [((), {0x00002A48: stub_log_add(0, 1)})], [(CALL_LOG + 16, 4)]),
+        ("gpio_pins_28_27_off", ROM_BASE + 0x00012EB4,
+         [((), make_drv2_env(0xA4029434))], [(LOG_BUF2, 20)]),
         ("gpio_set_ec1c_mode", ROM_BASE + 0x00012ED4,
-         [((0,), {0x00002A48: stub_log_add(0, 1)}), ((1,), {0x00002A48: stub_log_add(0, 1)})],
-         [(0xA402EC1C, 1), (CALL_LOG + 16, 4)]),
-        ("gpio_pin28_clr", ROM_BASE + 0x00012EFC, [((), {0x0000291C: stub_log(0, 1)})], [(CALL_LOG, 20)]),
-        ("gpio_pin27_set", ROM_BASE + 0x00012F08, [((), {0x0000291C: stub_log(0, 2)})], [(CALL_LOG, 20)]),
-        ("gpio_pin27_clr", ROM_BASE + 0x00012F14, [((), {0x0000291C: stub_log(0, 3)})], [(CALL_LOG, 20)]),
-        ("gpio_pin28_set", ROM_BASE + 0x00013030, [((), {0x0000291C: stub_log(0, 4)})], [(CALL_LOG, 20)]),
+         [((0,), make_drv2_env(0xA4029434)), ((1,), make_drv2_env(0xA4029434))],
+         [(0xA402EC1C, 1), (LOG_BUF2, 20)]),
+        ("gpio_pin28_clr", ROM_BASE + 0x00012EFC, [((), make_drv2_env(0xA4029434))], [(LOG_BUF2, 20)]),
+        ("gpio_pin27_set", ROM_BASE + 0x00012F08, [((), make_drv2_env(0xA4029434))], [(LOG_BUF2, 20)]),
+        ("gpio_pin27_clr", ROM_BASE + 0x00012F14, [((), make_drv2_env(0xA4029434))], [(LOG_BUF2, 20)]),
+        ("gpio_pin28_set", ROM_BASE + 0x00013030, [((), make_drv2_env(0xA4029434))], [(LOG_BUF2, 20)]),
         ("gpio_pin28_pulse", ROM_BASE + 0x0001303C,
-         [((), {0x0000291C: stub_log_add(0, 1), 0x00002A48: stub_log_add(0, 2)})], [(CALL_LOG + 16, 4)]),
+         [((), make_drv2_env(0xA4029434))], [(LOG_BUF2, 20)]),
         ("gpio_pin28_enable_if_flag", ROM_BASE + 0x0001305C,
-         [((), {0xA402EC1C: bytes([0]), 0x0000291C: stub_log(0, 1), **make_drv2_env(0xA402A710)}),
-          ((), {0xA402EC1C: bytes([1]), 0x0000291C: stub_log(0, 1), **make_drv2_env(0xA402A710)})],
-         [(LOG_BUF2, 4)]),
+         [((), {0xA402EC1C: bytes([0]), 0xA4029434: struct.pack("<I", DRV_OBJ), **make_drv2_env(0xA402A710)}),
+          ((), {0xA402EC1C: bytes([1]), 0xA4029434: struct.pack("<I", DRV_OBJ), **make_drv2_env(0xA402A710)})],
+         [(LOG_BUF2, 20)]),
         ("gpio_pin28_reset_12", ROM_BASE + 0x00013094,
-         [((), {0x0000291C: stub_log_add(0, 1), 0x00002A48: stub_log_add(0, 2), **make_drv2_env(0xA402A710)})],
-         [(LOG_BUF2, 4), (CALL_LOG + 16, 4)]),
+         [((), {0xA4029434: struct.pack("<I", DRV_OBJ), **make_drv2_env(0xA402A710)})],
+         [(LOG_BUF2, 20)]),
         ("thunk_13b50_0", ROM_BASE + 0x00013B48,
          [((1, 2, 3), {0x00013B50: stub_log(0, 5)})], [(CALL_LOG, 20)]),
         ("nu_set_pair_ee4c", ROM_BASE + 0x00016758,
@@ -2008,6 +2014,233 @@ def main():
     ]
     tests.extend(batch8_tests)
 
+    # Helper for 3-node circular list (next pointer at +4)
+    cnode0, cnode1, cnode2 = BUF_BASE + 0x100, BUF_BASE + 0x110, BUF_BASE + 0x120
+    circ_list_mem = {
+        cnode0: struct.pack("<2I", cnode2, cnode1),
+        cnode1: struct.pack("<2I", cnode0, cnode2),
+        cnode2: struct.pack("<2I", cnode1, cnode0),
+        0xA402FB98: struct.pack("<I", 0),
+    }
+    # Stub callback for sub_00011D90 init table entry
+    INIT_CB_ADDR = BUF_BASE + 0xB00
+    INIT_OBJ_ON = BUF_BASE + 0xB40
+    INIT_OBJ_OFF = BUF_BASE + 0xB60
+    init_tbl_mem = {
+        0xA4028BA8: struct.pack("<13I", INIT_OBJ_ON, *([INIT_OBJ_OFF] * 12)),
+        INIT_OBJ_ON: struct.pack("<4I", 0, INIT_CB_ADDR, 0, 1),
+        INIT_OBJ_OFF: struct.pack("<4I", 0, INIT_CB_ADDR, 0, 0),
+        INIT_CB_ADDR: stub_log_add(0, 1),
+        0xBC000024: struct.pack("<I", 0xFF),
+        0xA4028394: struct.pack("<I", BUF_BASE + 0x200),
+        BUF_BASE + 0x200 + 12: struct.pack("<I", 11),
+        0xA402FB98: struct.pack("<I", 0),
+        0xA402F778: struct.pack("<I", 1),
+        0xA402FB94: struct.pack("<I", BUF_BASE + 0xC00),
+        BUF_BASE + 0xC00: struct.pack("<2I", BUF_BASE + 0xC00, BUF_BASE + 0xC00),
+        0x0000A840: stub_log(8, 14),
+    }
+    # Alloc stub for sub_00017B34: writes BUF_BASE+0x200 to *r1 and returns 0.
+    ALLOC_OK_200 = struct.pack(
+        "<5I",
+        0xE59F3008,  # ldr r3, [pc, #8] -> BUF_BASE + 0x200
+        0xE5813000,  # str r3, [r1]
+        0xE3A00000,  # mov r0, #0
+        0xE12FFF1E,  # bx lr
+        BUF_BASE + 0x200,
+    )
+    # Double helper for sub_00015BD4
+    def d2u64(x):
+        return struct.pack("<d", x)
+
+    batch9_tests = [
+        ("sub_000017C8", ROM_BASE + 0x000017C8,
+         [((BUF_BASE,), {
+             0xA4029420: struct.pack("<5I", 0x11, 0x22, 0x33, 0x44, 0x55),
+             BUF_BASE: b"\xAA" * 0x160,
+         })],
+         [(BUF_BASE, 0x160)]),
+        ("sub_0000291C", ROM_BASE + 0x0000291C,
+         [((32, 0x1234), make_drv3_env(0xA4029434)),
+          ((3, 0x5678), make_drv3_env(0xA4029434, status=0)),
+          ((3, 0x5678), make_drv3_env(0xA4029434, status=-7))],
+         [(LOG_BUF3, 20)]),
+        ("sub_00002968", ROM_BASE + 0x00002968,
+         [((32, 0x1234), make_drv3_env(0xA4029434)),
+          ((3, 0x5678), make_drv3_env(0xA4029434, status=0))],
+         [(LOG_BUF3, 20)]),
+        ("sub_000029B4", ROM_BASE + 0x000029B4,
+         [((32, 0x1234), make_drv3_env(0xA4029434)),
+          ((3, 0x5678), make_drv3_env(0xA4029434, status=0))],
+         [(LOG_BUF3, 20)]),
+        ("sub_000029FC", ROM_BASE + 0x000029FC,
+         [((32, 0x1234), make_drv3_env(0xA4029434)),
+          ((3, 0x5678), make_drv3_env(0xA4029434, status=0))],
+         [(LOG_BUF3, 20)]),
+        ("sub_00002A48", ROM_BASE + 0x00002A48,
+         [((32, 0x1234), make_drv3_env(0xA4029434)),
+          ((3, 0x5678), make_drv3_env(0xA4029434, status=0))],
+         [(LOG_BUF3, 20)]),
+        ("sub_00005994", ROM_BASE + 0x00005994,
+         [((1, 2), {
+             0xA402A6CC: struct.pack("<4I", 0, 0x1000, 0x2000, 0),
+             0xA4027BA0: struct.pack("<4I", 0, 2, 0, 0),
+             0xA4028364: struct.pack("<11I", 0, 0, 0, 8, 0, 4, 2, 0, 0, 0, 0),
+             0x000126D0: STUB_RET0,
+         }),
+          ((1, 2), {
+             0xA402A6CC: struct.pack("<4I", 0, 0x1000, 0x2000, 0),
+             0xA4027BA0: struct.pack("<4I", 0, 3, 0, 0),
+             0xA4028364: struct.pack("<11I", 0, 0, 0, 8, 0, 4, 2, 0, 0, 0, 0),
+             # warn_121cc returns 1 if arg == 0x2000 else 0
+             0x000126D0: struct.pack("<6I", 0xE3500A02, 0x03A00001, 0x13A00000, 0xE12FFF1E, 0, 0),
+         })],
+         [(0xA402A6CC, 16)]),
+        ("sub_00006FC8", ROM_BASE + 0x00006FC8,
+         [((BUF_BASE, 0xDEADBEEF, 64), {BUF_BASE: b"\x00" * 64, 0xA4028BDC: struct.pack("<I", 0x12345678)})],
+         [(BUF_BASE, 64), (0xA4028BDC, 4)]),
+        ("sub_000078D0", ROM_BASE + 0x000078D0,
+         [((BUF_BASE, BUF_BASE + 2, BUF_BASE + 4), {
+             **make_drv3_env(0xA402A714),
+             STUB_IOCTL3: struct.pack(
+                 "<12I",
+                 0xE59FC028, 0xE5912000, 0xE58C2000, 0xE5912010,
+                 0xE59F301C, 0xE5823000, 0xE59F3018, 0xE5823004,
+                 0xE3A03077, 0xE581300C, 0xE3A00000, 0xE12FFF1E,
+             ) + struct.pack("<3I", LOG_BUF3, 0x22221111, 0xAABBCCDD),
+         })],
+         [(BUF_BASE, 8), (LOG_BUF3, 4)]),
+        ("sub_00007F70", ROM_BASE + 0x00007F70,
+         [((BUF_BASE, 0, 10), {0xA402FB98: struct.pack("<I", 0)}),
+          ((BUF_BASE, 10, 0), {0xA402FB98: struct.pack("<I", 0)}),
+          ((BUF_BASE, 0x1111, 0x2222), {BUF_BASE: b"\xFF" * 28, 0xA402FB98: struct.pack("<I", 0)})],
+         [(BUF_BASE, 28)]),
+        ("sub_000083A0", ROM_BASE + 0x000083A0,
+         [((5,), {
+             0xA4028394: struct.pack("<I", BUF_BASE),
+             BUF_BASE: struct.pack("<4I", 0, 5, 12, 31),
+             0xA402A738: b"\x01" + bytes(15) + struct.pack("<I", 1),
+             0xA402A738 + 352: b"\x02" + bytes(15) + struct.pack("<I", 1),
+             0xDC000014: struct.pack("<I", 0),
+             0x0000CE90: stub_log(0, 1),
+         }),
+          ((12,), {
+             0xA4028394: struct.pack("<I", BUF_BASE),
+             BUF_BASE: struct.pack("<4I", 0, 5, 12, 31),
+             0xA402A738: b"\x01" + bytes(15) + struct.pack("<I", 1),
+             0xA402A738 + 352: b"\x02" + bytes(15) + struct.pack("<I", 0),
+             0xDC000014: struct.pack("<I", 0),
+             0x0000CE90: stub_log(0, 1),
+         })],
+         [(CALL_LOG, 4), (CALL_LOG + 16, 4), (0xDC000014, 4)]),
+        ("sub_00008D9C", ROM_BASE + 0x00008D9C,
+         [((BUF_BASE, 5), {
+             BUF_BASE: struct.pack("<I", BUF_BASE + 0x100),
+             BUF_BASE + 0x120: struct.pack("<I", 0xFF),
+             BUF_BASE + 0x124: struct.pack("<I", 0),
+             0x900D0024: struct.pack("<I", 0xFFFF),
+         }),
+          ((BUF_BASE, 5), {
+             BUF_BASE: struct.pack("<I", BUF_BASE + 0x100),
+             BUF_BASE + 0x120: struct.pack("<I", 0xFF),
+             BUF_BASE + 0x124: struct.pack("<I", 1),
+             0x900D0024: struct.pack("<I", 0xFFFF),
+         })],
+         [(BUF_BASE + 0x120, 8)]),
+        ("sub_0000A770", ROM_BASE + 0x0000A770,
+         [((BUF_BASE, 5), {**circ_list_mem, 0xA402F724: struct.pack("<I", 0)}),
+          ((BUF_BASE, 0), {**circ_list_mem, 0xA402F724: struct.pack("<I", cnode0)}),
+          ((BUF_BASE, 2), {**circ_list_mem, 0xA402F724: struct.pack("<I", cnode0)}),
+          ((BUF_BASE, 5), {**circ_list_mem, 0xA402F724: struct.pack("<I", cnode0)})],
+         [(BUF_BASE, 20)]),
+        ("sub_0000EDC4", ROM_BASE + 0x0000EDC4,
+         [((32641,), {0x10000000: b"\x00" * 520}),
+          ((40000,), {0x10000000: b"\x00" * 520})],
+         [(0x10000000, 520)]),
+        ("sub_00010450", ROM_BASE + 0x00010450,
+         [((BUF_BASE,), {
+             **make_drv3_env(0xA402A5C8, status=0, arg0=0x42),
+             BUF_BASE + 100: struct.pack("<I", 3) + b"\x11\x00\x42\x00\x99\x00",
+         }),
+          ((BUF_BASE,), {
+             **make_drv3_env(0xA402A5C8, status=0, arg0=0x77),
+             BUF_BASE + 100: struct.pack("<I", 3) + b"\x11\x00\x42\x00\x99\x00",
+         })],
+         []),
+        ("sub_00011D90", ROM_BASE + 0x00011D90,
+         [((), init_tbl_mem)],
+         [(CALL_LOG, 20), (0xBC000024, 4)]),
+        ("sub_00012134", ROM_BASE + 0x00012134,
+         [((0x11, 0x22, 0x33, BUF_BASE), {
+             BUF_BASE: struct.pack("<H", 0xABCD),
+             **make_drv3_env(0xA402EC10, status=9, arg0=0x55),
+         })],
+         [(BUF_BASE, 2), (LOG_BUF3, 12)]),
+        ("sub_00012344", ROM_BASE + 0x00012344,
+         [((0x11, 0x22, 0x33, 0x4455), make_drv3_env(0xA402EC10, status=-3))],
+         [(LOG_BUF3, 12)]),
+        ("sub_00012390", ROM_BASE + 0x00012390,
+         [((0x11, 0x22, 0x33, 0x4455), make_drv3_env(0xA402EC10, status=4))],
+         [(LOG_BUF3, 12)]),
+        ("sub_00012C84", ROM_BASE + 0x00012C84,
+         [((1, 2, 3, 4, 0, BUF_BASE, 0x77), make_drv3_env(0xA402EC18, status=5, arg0=0xBE))],
+         [(BUF_BASE, 1), (LOG_BUF3, 12)]),
+        ("sub_00012CDC", ROM_BASE + 0x00012CDC,
+         [((1, 2, 3, 4, 0, 0xAA, 0xBB, 0xCC), make_drv3_env(0xA402EC18, status=6))],
+         [(LOG_BUF3, 12)]),
+        ("sub_00012D38", ROM_BASE + 0x00012D38,
+         [((1, 2, 3, 4, 0, 0xAA, 0xBB, 0xCC), make_drv3_env(0xA402EC18, status=7))],
+         [(LOG_BUF3, 12)]),
+        ("sub_00012D90", ROM_BASE + 0x00012D90,
+         [((1, 2, 3, 4, 0, 0xDD), make_drv3_env(0xA402EC18, status=8))],
+         [(LOG_BUF3, 12)]),
+        ("sub_00015BD4", ROM_BASE + 0x00015BD4,
+         [((BUF_BASE, BUF_BASE + 0x40), {
+             BUF_BASE: struct.pack("<I", BUF_BASE + 0x14),
+             BUF_BASE + 0x18: d2u64(3.25),
+         }),
+          ((BUF_BASE, BUF_BASE + 0x40), {
+             BUF_BASE: struct.pack("<I", BUF_BASE + 0x10),
+             BUF_BASE + 0x10: d2u64(-7.5),
+         }),
+          ((BUF_BASE, BUF_BASE + 0x40), {
+             BUF_BASE: struct.pack("<I", BUF_BASE + 0x10),
+             BUF_BASE + 0x10: d2u64(0.0),
+         })],
+         [(BUF_BASE, 4), (BUF_BASE + 0x40, 8)]),
+        ("sub_00016CCC", ROM_BASE + 0x00016CCC,
+         [((BUF_BASE, 5), {**circ_list_mem, 0xA402FCC4: struct.pack("<I", 0)}),
+          ((BUF_BASE, 0), {**circ_list_mem, 0xA402FCC4: struct.pack("<I", cnode0)}),
+          ((BUF_BASE, 2), {**circ_list_mem, 0xA402FCC4: struct.pack("<I", cnode0)}),
+          ((BUF_BASE, 5), {**circ_list_mem, 0xA402FCC4: struct.pack("<I", cnode0)})],
+         [(BUF_BASE, 20)]),
+        ("sub_00017B34", ROM_BASE + 0x00017B34,
+         [((0, 16), {0xA402FE40: struct.pack("<I", 0x1111), 0x0000A360: ALLOC_OK_200, 0x00009E48: STUB_RET0}),
+          ((BUF_BASE + 0x20, 8), {0xA402FE40: struct.pack("<I", 0x1111), 0x0000A360: STUB_RET1, 0x00009E48: STUB_RET0}),
+          ((BUF_BASE + 0x20, 8), {
+              0xA402FE40: struct.pack("<I", 0x1111),
+              0x0000A360: ALLOC_OK_200,
+              0x00009E48: stub_log(0, 1),
+              BUF_BASE + 0x10: struct.pack("<I", BUF_BASE + 0x30),
+              BUF_BASE + 0x20: b"0123456789ABCDEF",
+              BUF_BASE + 0x200: b"\xFF" * 24,
+          }),
+          ((BUF_BASE + 0x20, 24), {
+              0xA402FE40: struct.pack("<I", 0x1111),
+              0x0000A360: ALLOC_OK_200,
+              0x00009E48: stub_log(0, 1),
+              BUF_BASE + 0x10: struct.pack("<I", BUF_BASE + 0x2C),
+              BUF_BASE + 0x20: b"ABCDEFGHijkl",
+              BUF_BASE + 0x200: b"\xFF" * 24,
+          })],
+         [(BUF_BASE + 0x200, 24), (CALL_LOG, 4)]),
+        ("sub_0001B8B0", ROM_BASE + 0x0001B8B0,
+         [((BUF_BASE, 8, BUF_BASE + 0x40, 10, 0x33), {BUF_BASE: b"\xAA" * 16, BUF_BASE + 0x40: b"0123456789"}),
+          ((BUF_BASE, 8, BUF_BASE + 0x40, 3, 0x44), {BUF_BASE: b"\xAA" * 16, BUF_BASE + 0x40: b"XYZ"})],
+         [(BUF_BASE, 16), (0xA402FE44, 4)]),
+    ]
+    tests.extend(batch9_tests)
+
     total_cases = 0
     for name, rom_addr, cases, check_mem in tests:
         # Note: memset/auth_set_* return void in ROM (r0 clobbered), so check memory only for void functions.
@@ -2067,7 +2300,8 @@ def main():
                     "mmu_remap_12ddc", "boot_d4d8",
                     "drv_release_40b8", "nu_sleep_task", "mmu_unmap_ap0_sections",
                     "log_if_enabled_11974", "dma_ch_irq_handler",
-                    "sub_000011AC", "sub_000063C4", "sub_0001C798"):
+                    "sub_000011AC", "sub_000063C4", "sub_0001C798",
+                    "sub_000083A0", "sub_00011D90"):
             elf_addr = syms[name]
             def _make_hw_clear():
                 reads = [0]
@@ -2101,7 +2335,7 @@ def main():
             on_read_fn = None
             if name == "sub_00008CAC":
                 on_read_fn = _make_hw_clear
-            elif name in ("uart_wait_tx_ready", "uart_wait_rx_ready", "sub_0000960C"):
+            elif name in ("uart_wait_tx_ready", "uart_wait_rx_ready", "sub_0000960C", "sub_00008D9C"):
                 def on_read_fn():
                     t = [0]
                     def _cb(uc, access, addr, size, value, user_data):

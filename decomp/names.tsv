@@ -25,6 +25,7 @@ addr	name	evidence
 0x00001638	drv_get_handle_17	src/drv_clients.c
 0x0000166C	sub_0000166C	src/drv_clients2.c: neutral reconstruction target
 0x0000174C	is_valid_slot_32	returns slot <= 32
+0x000017C8	sub_000017C8	src/misc_leaf4.c: neutral reconstruction target
 0x00001B1C	thunk_2b5c	src/misc_leaf3.c
 0x0000266C	drv_get_handle_18	src/drv_clients.c
 0x000026A0	drv_ioctl_18	src/drv_clients.c
@@ -36,6 +37,11 @@ addr	name	evidence
 0x00002830	sub_00002830	src/drv_clients2.c: neutral reconstruction target
 0x00002880	sub_00002880	src/drv_clients2.c: neutral reconstruction target
 0x000028CC	sub_000028CC	src/drv_clients2.c: neutral reconstruction target
+0x0000291C	sub_0000291C	src/drv_clients2.c: neutral reconstruction target
+0x00002968	sub_00002968	src/drv_clients2.c: neutral reconstruction target
+0x000029B4	sub_000029B4	src/drv_clients2.c: neutral reconstruction target
+0x000029FC	sub_000029FC	src/drv_clients2.c: neutral reconstruction target
+0x00002A48	sub_00002A48	src/drv_clients2.c: neutral reconstruction target
 0x00002A94	drv18_cmd_3e9	src/misc_leaf5.c
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
 0x00002D7C	hisr_2d7c_trigger	src/misc_leaf4.c
@@ -88,6 +94,7 @@ addr	name	evidence
 0x0000591C	nand_map_scaled	src/misc_leaf3.c
 0x00005938	nand_stats_add_scaled	src/misc_leaf3.c
 0x00005968	nand_stats_update_13	src/misc_leaf3.c
+0x00005994	sub_00005994	src/misc_leaf4.c: neutral reconstruction target
 0x000059F4	nand_stats_accum_59f4	src/misc_leaf4.c
 0x00005A2C	nand_stats_flush	src/misc_leaf3.c
 0x00005C58	drv_get_handle_24	src/drv_clients.c
@@ -139,6 +146,7 @@ addr	name	evidence
 0x00006F64	set_var_a70c	sets g_var_a70c = val
 0x00006F74	mmio_bic_locked	src/pmu_ext.c
 0x00006F9C	mmio_orr_locked	src/pmu_ext.c
+0x00006FC8	sub_00006FC8	src/hw_helpers.c: neutral reconstruction target
 0x00007018	clk_get_3	src/misc_leaf4.c
 0x00007020	clk_get_2	src/misc_leaf4.c
 0x00007028	clk_get_1	src/misc_leaf4.c
@@ -189,9 +197,11 @@ addr	name	evidence
 0x00007820	drv_ioctl_25	src/drv_clients.c
 0x00007848	drv25_read_u16_3eb	src/batch6.c
 0x00007890	drv25_write_pkt	src/batch6.c
+0x000078D0	sub_000078D0	src/drv_clients2.c: neutral reconstruction target
 0x0000792C	drv25_cmd_3ec	src/drv_clients.c
 0x00007954	zero_pair_struct	zeros u32+4 and two u16s at +0,+2
 0x00007F3C	nu_cmp_counts_7f3c	src/misc_leaf4.c
+0x00007F70	sub_00007F70	src/nucleus/nucleus_helpers.c: neutral reconstruction target
 0x00007FBC	get_flag_a402a72c	returns *(u8*)0xA402A72C
 0x000080E4	drv_7fcc_cmd_3ee	src/batch6.c
 0x00008184	call_8138_flag	src/hw_helpers.c
@@ -200,6 +210,7 @@ addr	name	evidence
 0x00008250	call_81f4_flag	src/batch7.c
 0x000082C4	call_8264_flag	src/hw_helpers.c
 0x00008360	set_flag_8360	src/misc_leaf4.c
+0x000083A0	sub_000083A0	src/hw_helpers.c: neutral reconstruction target
 0x00008734	clear_stats_48_64	zeros p[12..16]
 0x00008754	uart_reset_stats_save	src/hw_helpers.c
 0x00008778	uart_unlock_8778	src/hw_helpers.c
@@ -226,6 +237,7 @@ addr	name	evidence
 0x00008C54	uart_set_ctrl_bit4	updates UART reg[4] bit 4 from ctx
 0x00008C80	uart_set_ctrl_bits01	updates UART reg[4] bits 1:0 from ctx
 0x00008CAC	sub_00008CAC	src/uart_regs.c: neutral reconstruction target
+0x00008D9C	sub_00008D9C	src/hw_helpers.c: neutral reconstruction target
 0x00008FA8	uart_wait_tx_ready	src/hw_helpers.c
 0x000090B8	uart_wait_rx_ready	src/hw_helpers.c
 0x00009478	timer2_read_inv16	SP804 timer2: (~0x900D0024) & 0xffff
@@ -243,6 +255,7 @@ addr	name	evidence
 0x0000A5A0	CSC_Priority_Place_On_List	src/nucleus/csc.c: circular doubly-linked list priority insert (inferred name)
 0x0000A618	CSC_Remove_From_List	src/nucleus/csc.c: circular doubly-linked list remove
 0x0000A64C	nu_check_stack_get_f720	src/nucleus/nucleus_helpers.c
+0x0000A770	sub_0000A770	src/nucleus/nucleus_helpers.c: neutral reconstruction target
 0x0000A808	nu_current_hisr	src/nucleus/nucleus_helpers.c
 0x0000AF04	nu_sleep_task	src/nucleus/nucleus_helpers.c
 0x0000AF4C	nu_terminate_task	src/nucleus/nucleus_helpers.c
@@ -349,6 +362,7 @@ addr	name	evidence
 0x0000EBE4	sdram_data_bus_test	src/hw_helpers.c
 0x0000EC40	sdram_addr_pattern	src/hw_helpers.c
 0x0000EC6C	bit_length_u32	src/libc_ext.c
+0x0000EDC4	sub_0000EDC4	src/hw_helpers.c: neutral reconstruction target
 0x0000ED6C	boot_clear_sdram	xref 'Clearing SDRAM...'
 0x0000F0F0	bit_acc_push_f0f0	src/misc_leaf4.c
 0x0000F120	nop_f120	src/misc_leaf3.c
@@ -389,6 +403,7 @@ addr	name	evidence
 0x000100C0	asn1_skip_hdr_100c0	src/misc_leaf4.c
 0x000100D8	read_be16_mask_100d8	src/misc_leaf4.c
 0x00010300	asn1_decode_80a0	src/misc_leaf5.c
+0x00010450	sub_00010450	src/misc_leaf4.c: neutral reconstruction target
 0x00010BEC	hex_str_to_u16	src/batch7.c
 0x00010ED4	u32_to_hex_str	src/libc_ext.c
 0x00010F1C	hex_char_to_nibble	src/misc_leaf5.c
@@ -425,13 +440,17 @@ addr	name	evidence
 0x00011ACC	drv_close	src/drv_mgr.c
 0x00011D38	drv_11cb0_cmd_82	src/drv_clients2.c
 0x00011D60	drv_11cb0_cmd_6e_6f	src/drv_clients2.c
+0x00011D90	sub_00011D90	src/hw_helpers.c: neutral reconstruction target
 0x000120A0	drv_get_handle_8	src/drv_clients.c
 0x000120D4	drv8_get_u8_3f5	src/drv_clients2.c
 0x00012108	drv8_cmd_3f4	src/drv_clients.c
+0x00012134	sub_00012134	src/drv_clients2.c: neutral reconstruction target
 0x00012184	drv8_cmd_3f3	src/batch6.c
 0x000121CC	drv8_cmd_3ef	src/drv_clients2.c
 0x00012208	drv8_cmd_3ee	src/misc_leaf5.c
 0x00012248	drv8_cmd_3ed	src/drv_clients2.c
+0x00012344	sub_00012344	src/drv_clients2.c: neutral reconstruction target
+0x00012390	sub_00012390	src/drv_clients2.c: neutral reconstruction target
 0x000124A0	drv8_get_u32_3f6	src/drv_clients.c
 0x00012540	drv_align_down_12540	src/drv_clients.c
 0x00012564	drv_align_down_12564	src/drv_clients.c
@@ -457,6 +476,10 @@ addr	name	evidence
 0x00012BF8	drv16_cmd_3ee	src/drv_clients.c
 0x00012C28	drv16_cmd_3ed	src/drv_clients.c
 0x00012C58	drv16_set_u32_3e8	src/drv_clients.c
+0x00012C84	sub_00012C84	src/drv_clients2.c: neutral reconstruction target
+0x00012CDC	sub_00012CDC	src/drv_clients2.c: neutral reconstruction target
+0x00012D38	sub_00012D38	src/drv_clients2.c: neutral reconstruction target
+0x00012D90	sub_00012D90	src/drv_clients2.c: neutral reconstruction target
 0x00012DDC	mmu_remap_12ddc	src/batch6.c
 0x00012E7C	nop_12e7c	src/misc_leaf3.c
 0x00012E90	call_7780_10	src/misc_leaf3.c
@@ -505,6 +528,7 @@ addr	name	evidence
 0x000156FC	memcpy	word/block copy called via 0x15494
 0x000157D0	isspace	c == ' ' || (unsigned)(c - '\t') <= 4
 0x000157E8	reverse_bytes	src/libc_ext.c
+0x00015BD4	sub_00015BD4	src/misc_leaf4.c: neutral reconstruction target
 0x00015F80	strcpy_inline	src/libc_ext.c
 0x0001652C	get_var_8830_addr	returns &g_var_8830
 0x00016538	get_var_8878_addr	returns &g_var_8878
@@ -517,6 +541,7 @@ addr	name	evidence
 0x00016AA0	nu_invoke_cb_16aa0	src/nucleus/nucleus_helpers.c
 0x00016BBC	nu_delete_driver_16bbc	src/nucleus/nucleus_helpers.c
 0x00016CB4	nu_check_stack_get_fcc0	src/nucleus/nucleus_helpers.c
+0x00016CCC	sub_00016CCC	src/nucleus/nucleus_helpers.c: neutral reconstruction target
 0x00016D2C	nu_init_16d2c	Nucleus PLUS zero-init triple (fcb8,fcc4,fcc0)
 0x00016D58	nu_init_16d58	Nucleus PLUS zero-init triple (fd78,fd70,fd74)
 0x00016D84	nu_init_16d84	Nucleus PLUS zero-init triple (fd84,fd80,fd8c)
@@ -534,6 +559,7 @@ addr	name	evidence
 0x00017A4C	nu_init_17a4c	Nucleus PLUS zero-init 5 globals (fdb0..fdc4)
 0x00017A90	nu_set_fe44_on_9e48	src/nucleus/nucleus_helpers.c
 0x00017AF0	nu_alloc_17af0	src/misc_leaf5.c
+0x00017B34	sub_00017B34	src/nucleus/nucleus_helpers.c: neutral reconstruction target
 0x00018368	nu_stub_zero_18368	returns 0
 0x00018370	nu_stub_zero_18370	returns 0
 0x00018378	nu_stub_zero_18378	returns 0
@@ -570,6 +596,7 @@ addr	name	evidence
 0x0001A868	nu_wrap_9ad0_free	src/nucleus/nucleus_helpers.c
 0x0001A8F8	obj_free_fields_1a8f8	src/batch7.c
 0x0001B774	copy_if_len_eq	src/misc_leaf3.c
+0x0001B8B0	sub_0001B8B0	src/misc_leaf4.c: neutral reconstruction target
 0x0001C728	ncs_stream_push	pushes s->val to s->hist[s->count] if <= 11
 0x0001C74C	sub_0001C74C	src/misc_leaf4.c: neutral reconstruction target
 0x0001C798	sub_0001C798	src/misc_leaf4.c: neutral reconstruction target

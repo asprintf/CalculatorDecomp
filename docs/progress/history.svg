@@ -34,12 +34,12 @@
 <circle class="f1 sep" cx="52.0" cy="140.0" r="4.5"><title>2026-12-23 tested: 520</title></circle>
 <circle class="f1 sep" cx="261.0" cy="140.0" r="4.5"><title>2026-12-24 tested: 520</title></circle>
 <circle class="f1 sep" cx="470.0" cy="136.0" r="4.5"><title>2026-12-25 tested: 538</title></circle>
-<polyline class="l s0" points="52.0,177.5 261.0,177.5 470.0,176.1"/>
+<polyline class="l s0" points="52.0,177.5 261.0,177.5 470.0,176.3"/>
 <circle class="f0 sep" cx="52.0" cy="177.5" r="4.5"><title>2026-12-23 byte-matched: 352</title></circle>
 <circle class="f0 sep" cx="261.0" cy="177.5" r="4.5"><title>2026-12-24 byte-matched: 352</title></circle>
-<circle class="f0 sep" cx="470.0" cy="176.1" r="4.5"><title>2026-12-25 byte-matched: 358</title></circle>
+<circle class="f0 sep" cx="470.0" cy="176.3" r="4.5"><title>2026-12-25 byte-matched: 357</title></circle>
 <text font-size="12" x="480.0" y="131.5">identified <tspan class="m">576</tspan></text>
 <text font-size="12" x="480.0" y="145.5">reconstructed <tspan class="m">554</tspan></text>
 <text font-size="12" x="480.0" y="159.5">tested <tspan class="m">538</tspan></text>
-<text font-size="12" x="480.0" y="180.1">byte-matched <tspan class="m">358</tspan></text>
+<text font-size="12" x="480.0" y="180.3">byte-matched <tspan class="m">357</tspan></text>
 </svg>

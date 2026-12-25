@@ -34,6 +34,7 @@ addr	name
 0xA4029400	g_auth
 0xA4029418	g_drv_h_14
 0xA402941C	g_drv_h_17
+0xA4029420	g_arr_9420
 0xA4029434	g_drv_h_18
 0xA4029570	g_hisr_9570
 0xA402A5C8	g_drv_h_23
@@ -45,6 +46,7 @@ addr	name
 0xA402A710	g_drv_h_15
 0xA402A714	g_drv_h_25
 0xA402A72C	g_flag_a402a72c
+0xA402A738	g_irq_slots_a738
 0xA402A9F8	g_nu_tick_start
 0xA402CB08	g_fastboot_cache_loaded
 0xA402CB0C	g_fastboot_cache
