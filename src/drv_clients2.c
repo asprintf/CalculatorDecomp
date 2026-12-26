@@ -914,7 +914,12 @@ int drv7_set_config_32(unsigned int idx, const void *src)
     unsigned int *h = (unsigned int *)drv7_get_handle(idx);
     unsigned char *ctx;
 
-    if (!src || !h || !(ctx = (unsigned char *)h[76 / 4]))
+    if (!src)
+        return -1;
+    if (!h)
+        return -1;
+    ctx = (unsigned char *)h[76 / 4];
+    if (!ctx)
         return -1;
     ((void (*)(void *))h[1])(h);
     memcpy_thunk(ctx + 124, src, 32u);
@@ -931,7 +936,12 @@ int drv7_get_config_32(unsigned int idx, void *dst)
     unsigned int *h = (unsigned int *)drv7_get_handle(idx);
     unsigned char *ctx;
 
-    if (!dst || !h || !(ctx = (unsigned char *)h[76 / 4]))
+    if (!dst)
+        return -1;
+    if (!h)
+        return -1;
+    ctx = (unsigned char *)h[76 / 4];
+    if (!ctx)
         return -1;
     memcpy_thunk(dst, ctx + 124, 32u);
     return 0;

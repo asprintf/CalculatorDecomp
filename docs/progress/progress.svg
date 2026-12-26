@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 666/938 functions byte-matched (71.0%), 41.7% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 668/938 functions byte-matched (71.2%), 41.9% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">666</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">272</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">668</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">270</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 nand_read_units, 328 bytes, tested</title></rect>
@@ -605,7 +605,7 @@
 <rect class="f1 sep1" x="458.9" y="387.0" width="18.4" height="16.0"><title>000096D0 Kern_App_Init, 152 bytes, tested</title></rect>
 <rect class="f1 sep1" x="477.3" y="311.3" width="17.3" height="16.6"><title>00008B98 uart_read_status_regs, 148 bytes, tested</title></rect>
 <rect class="f1 sep1" x="494.6" y="311.3" width="15.9" height="16.6"><title>00008404 uart_rx_drain_fifo, 136 bytes, tested</title></rect>
-<rect class="f1 sep1" x="510.5" y="311.3" width="15.4" height="16.6"><title>00008018 drv7_set_config_32, 132 bytes, tested</title></rect>
+<rect class="f0 sep1" x="510.5" y="311.3" width="15.4" height="16.6"><title>00008018 drv7_set_config_32, 132 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="526.0" y="311.3" width="14.0" height="16.6"><title>00008A1C uart_hw_configure, 120 bytes, tested</title></rect>
 <rect class="f0 sep1" x="540.0" y="311.3" width="13.6" height="16.6"><title>000098B4 Sem_Release, 116 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="477.3" y="327.9" width="15.1" height="13.9"><title>00009814 fatal_error_handler, 108 bytes, tested</title></rect>
@@ -623,7 +623,7 @@
 <rect class="f0 sep1" x="492.4" y="355.9" width="12.3" height="11.9"><title>00008194 drv7_cmd_3ec_read, 76 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="492.4" y="367.8" width="12.3" height="11.9"><title>0000883C uart_tx_task, 76 bytes, tested</title></rect>
 <rect class="f1 sep1" x="492.4" y="379.8" width="12.3" height="11.9"><title>0000960C poll_until_timeout, 76 bytes, tested</title></rect>
-<rect class="f1 sep1" x="492.4" y="391.7" width="12.3" height="11.3"><title>0000809C drv7_get_config_32, 72 bytes, tested</title></rect>
+<rect class="f0 sep1" x="492.4" y="391.7" width="12.3" height="11.3"><title>0000809C drv7_get_config_32, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="504.7" y="342.1" width="13.1" height="10.6"><title>00008138 drv7_cmd_3ed_check, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="517.8" y="342.1" width="12.4" height="10.6"><title>00008B20 uart_set_loopback_en, 68 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="530.2" y="342.1" width="11.7" height="10.6"><title>000080E4 drv_7fcc_cmd_3ee, 64 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>

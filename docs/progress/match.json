@@ -1205,13 +1205,13 @@
   },
   "00008018": {
    "name": "drv7_set_config_32",
-   "status": "differs",
-   "score": 0.537
+   "status": "match",
+   "score": 1.0
   },
   "0000809C": {
    "name": "drv7_get_config_32",
-   "status": "differs",
-   "score": 0.216
+   "status": "match",
+   "score": 1.0
   },
   "000080E4": {
    "name": "drv_7fcc_cmd_3ee",
