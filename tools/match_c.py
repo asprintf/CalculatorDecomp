@@ -68,10 +68,37 @@ class Rom:
         return v
 
 
-def arm_tokens(code, start, call_at, lit_at):
+def _find_jt_words(code, start, jt_check=None):
+    """Return set of byte offsets in `code` that are ARM jump-table entries."""
+    jt = set()
+    n = len(code)
+    for i in range(0, n - 8, 4):
+        w = struct.unpack_from("<I", code, i)[0]
+        if (w & 0x0FFFFFF0) == 0x079FF100:  # ldr<cond> pc, [pc, Rm, lsl #2]
+            t = i + 8
+            min_target = start + n
+            # Scan consecutive word entries pointing within [start, start + n)
+            while t + 4 <= n and t < (min_target - start):
+                e = struct.unpack_from("<I", code, t)[0]
+                if start <= e < start + n and (e - start) % 4 == 0 and (jt_check is None or jt_check(t)):
+                    jt.add(t)
+                    if e > start + t and e < min_target:
+                        min_target = e
+                    t += 4
+                else:
+                    break
+    return jt
+
+
+def arm_tokens(code, start, call_at, lit_at, jt_check=None):
     out, i, n = [], 0, len(code)
+    jt = _find_jt_words(code, start, jt_check)
     while i + 4 <= n:
         w = struct.unpack_from("<I", code, i)[0]
+        if i in jt:
+            out.append(("JT", f"local+{w - start}"))
+            i += 4
+            continue
         if (w & 0x0E000000) == 0x0A000000 or (w & 0xFE000000) == 0xFA000000:
             off = (w & 0xFFFFFF) << 2
             if off & 0x2000000:

@@ -20,8 +20,8 @@
   },
   "0000107C": {
    "name": "auth_get_entry",
-   "status": "differs",
-   "score": 0.667
+   "status": "match",
+   "score": 1.0
   },
   "000010C0": {
    "name": "auth_is_dev_mode",
@@ -51,7 +51,7 @@
   "00001218": {
    "name": "sha256_hw_process_block",
    "status": "differs",
-   "score": 0.286
+   "score": 0.567
   },
   "0000131C": {
    "name": "drv_get_handle_14",
@@ -76,7 +76,7 @@
   "00001420": {
    "name": "sha256_final",
    "status": "differs",
-   "score": 0.667
+   "score": 0.703
   },
   "0000153C": {
    "name": "sha256_reset_153c",
@@ -700,8 +700,8 @@
   },
   "00005E54": {
    "name": "pmu_get_clock_freq",
-   "status": "differs",
-   "score": 0.905
+   "status": "match",
+   "score": 1.0
   },
   "00005F10": {
    "name": "pmu_is_periph_disabled",
@@ -780,13 +780,13 @@
   },
   "000061A4": {
    "name": "pmu_set_800_mode",
-   "status": "differs",
-   "score": 0.654
+   "status": "match",
+   "score": 1.0
   },
   "00006210": {
    "name": "pmu_clr_800_mode",
-   "status": "differs",
-   "score": 0.654
+   "status": "match",
+   "score": 1.0
   },
   "0000627C": {
    "name": "pmu_set_804_bit8",
@@ -1381,7 +1381,7 @@
   "00008960": {
    "name": "uart_tx_enqueue_byte",
    "status": "differs",
-   "score": 0.909
+   "score": 0.889
   },
   "000089BC": {
    "name": "uart_tx_write_buf",
@@ -1530,8 +1530,8 @@
   },
   "0000968C": {
    "name": "probe_table_968c",
-   "status": "differs",
-   "score": 0.875
+   "status": "match",
+   "score": 1.0
   },
   "000096B4": {
    "name": "nu_elapsed_ticks",
@@ -1775,8 +1775,8 @@
   },
   "0000D550": {
    "name": "boot_print_option",
-   "status": "differs",
-   "score": 0.714
+   "status": "match",
+   "score": 1.0
   },
   "0000D5DC": {
    "name": "boot_enter_recovery",
@@ -1811,7 +1811,7 @@
   "0000D888": {
    "name": "boot_sdram_memtest",
    "status": "differs",
-   "score": 0.571
+   "score": 0.595
   },
   "0000D958": {
    "name": "read_u16_d958",
@@ -2176,7 +2176,7 @@
   "0000F800": {
    "name": "console_reset_and_flush",
    "status": "differs",
-   "score": 0.821
+   "score": 0.8
   },
   "0000F854": {
    "name": "nop_f854",
@@ -2290,8 +2290,8 @@
   },
   "0000FE58": {
    "name": "boot_print_banner_info",
-   "status": "differs",
-   "score": 0.75
+   "status": "match",
+   "score": 1.0
   },
   "0000FEE0": {
    "name": "memchr_nz",
@@ -2350,8 +2350,8 @@
   },
   "00010250": {
    "name": "tlv_read_uint",
-   "status": "differs",
-   "score": 0.705
+   "status": "match",
+   "score": 1.0
   },
   "00010300": {
    "name": "asn1_decode_80a0",
@@ -2375,8 +2375,8 @@
   },
   "00010498": {
    "name": "tlv_read_str_8040",
-   "status": "differs",
-   "score": 0.872
+   "status": "match",
+   "score": 1.0
   },
   "00010538": {
    "name": "version_parse_dotted",
@@ -2420,8 +2420,8 @@
   },
   "00010D74": {
    "name": "tlv_parse_header_desc",
-   "status": "differs",
-   "score": 0.667
+   "status": "match",
+   "score": 1.0
   },
   "00010ED4": {
    "name": "u32_to_hex_str",
@@ -2480,8 +2480,8 @@
   },
   "000112DC": {
    "name": "Dyn_Alloc_Zero_Words",
-   "status": "differs",
-   "score": 0.632
+   "status": "match",
+   "score": 1.0
   },
   "00011344": {
    "name": "mmu_set_l1_section",
@@ -3180,8 +3180,8 @@
   },
   "00015F14": {
    "name": "err_tbl_lookup_str",
-   "status": "differs",
-   "score": 0.4
+   "status": "match",
+   "score": 1.0
   },
   "00015F80": {
    "name": "strcpy_inline",
@@ -3405,8 +3405,8 @@
   },
   "00017B80": {
    "name": "Ncs_Init_Sems",
-   "status": "differs",
-   "score": 0.657
+   "status": "match",
+   "score": 1.0
   },
   "00017CAC": {
    "name": "vtable89c4_call_fn1",
@@ -3421,7 +3421,7 @@
   "00017EF8": {
    "name": "rsa_verify_pkcs1_digest",
    "status": "differs",
-   "score": 0.693
+   "score": 0.667
   },
   "00018074": {
    "name": "rsa_priv_op_with_key",
@@ -3755,8 +3755,8 @@
   },
   "0001A778": {
    "name": "ncs_lock",
-   "status": "differs",
-   "score": 0.914
+   "status": "match",
+   "score": 1.0
   },
   "0001A7C4": {
    "name": "ncs_add_lock",
@@ -3785,8 +3785,8 @@
   },
   "0001A890": {
    "name": "Ncs_Create_Ssl_Sem",
-   "status": "differs",
-   "score": 0.821
+   "status": "match",
+   "score": 1.0
   },
   "0001A8F8": {
    "name": "obj_free_fields_1a8f8",
@@ -3806,7 +3806,7 @@
   "0001AEF0": {
    "name": "rsa_priv_decrypt",
    "status": "differs",
-   "score": 0.935
+   "score": 0.957
   },
   "0001B120": {
    "name": "rsa_priv_encrypt",
@@ -3951,7 +3951,7 @@
   "0001CD88": {
    "name": "bn_mod_exp_mont",
    "status": "differs",
-   "score": 0.523
+   "score": 0.504
   },
   "0001D1DC": {
    "name": "bn_mod_exp_simple",
@@ -4060,8 +4060,8 @@
   },
   "0001ECDC": {
    "name": "bn_gcd_binary",
-   "status": "differs",
-   "score": 0.908
+   "status": "match",
+   "score": 1.0
   },
   "0001EE20": {
    "name": "bn_gcd",

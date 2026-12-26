@@ -64,7 +64,7 @@ int pmu_find_freq_band(unsigned int freq)
     int i;
 
     for (i = 0; i < 6; i++) {
-        if (freq < g_pmu_freq_tbl[i].min_freq)
+        if (freq < *(const unsigned int *)((const unsigned char *)g_pmu_freq_tbl + i * 12))
             break;
     }
     return i - 1;
@@ -239,8 +239,7 @@ void pmu_clear_wakeup_mask_bit(unsigned int base, int a2)
 {
     unsigned int b = *(const unsigned char *)(base + a2 + 29);
     unsigned int w = *(const unsigned short *)(base + 62);
-    unsigned int mask = ~(1u << b);
-    unsigned int v = mask & (w << 16);
+    unsigned int v = (w << 16) & (~(1u << b));
 
     *(unsigned int *)(base + 60) = v;
     g_pmu.pad0[0] = v;
@@ -342,15 +341,15 @@ void pmu_step_freq_down(unsigned int ctx)
     unsigned int cur = g_pmu.clk_trig;
     int band = pmu_find_freq_band(clock_calc_5e24(cur));
 
-    if (cur != 0x04030003u) {
-        *(unsigned int *)(ctx + 80) = cur;
-        while (band != 0) {
-            unsigned int val = g_pmu_freq_tbl[band].pad1;
-            sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
-            band--;
-        }
-        sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
+    if (cur == 0x04030003u)
+        return;
+    *(unsigned int *)(ctx + 80) = cur;
+    while (band != 0) {
+        unsigned int val = g_pmu_freq_tbl[band].pad1;
+        sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
+        band--;
     }
+    sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
 }
 
 /* 0x000067E8: step PMU frequency up through g_pmu_freq_tbl to saved ctx+80. */

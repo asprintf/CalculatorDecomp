@@ -73,6 +73,12 @@ void misc_cache_chip_id(void)
 /* 0x0000D364 */
 void nop_d364(unsigned int a) { (void)a; }
 
+extern unsigned int g_var_89f4;
+void ncs_x509_sig_free_nop(void *p) { (void)p; }
+void ncs_bn_recp_ctx_init_nop(void) {}
+void ncs_bn_recp_ctx_free_nop(void) {}
+void *get_var_89f4_addr(void) { return &g_var_89f4; }
+
 unsigned int *get_var_8830_addr(void)
 {
     return &g_var_8830;

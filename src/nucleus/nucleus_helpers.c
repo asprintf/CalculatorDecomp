@@ -286,9 +286,9 @@ int nu_wrap_98b4(void *p)
 }
 
 /* 0x0001A848 */
-int nu_wrap_99fc(void *p)
+int nu_wrap_99fc(void *p, int val)
 {
-    int r = Sem_Obtain(p);
+    int r = Sem_Obtain(p, (unsigned int)val);
     if (r == 0) return 0;
     if (r == -50) return 1;
     return -1;
@@ -705,41 +705,7 @@ void Kern_Init_Globals(void)
     g_nu_fc48 = 0u;
 }
 
-/* 0x0001695C: moved to src/misc_leaf4.c (-Os). */
-
-/* 0x00017B80: initialize NCS allocator handle and create NCS_SEM1..3 once. */
-int Ncs_Init_Sems(unsigned int alloc_handle)
-{
-    int rc;
-
-    if (g_ncs_init_f6e0 == 1u)
-        return 0;
-    if (alloc_handle == 0u)
-        return -5251;
-    g_ncs_fe40 = alloc_handle;
-    rc = Sem_Create(g_ncs_sem1_fdf0, "NCS_SEM1", 1u, 6);
-    if (rc == 0) {
-        rc = Sem_Create(g_ncs_sem2_fe18, "NCS_SEM2", 1u, 6);
-        if (rc == 0)
-            rc = Sem_Create(g_ncs_sem3_fdc8, "NCS_SEM3", 1u, 6);
-    }
-    g_ncs_init_f6e0 = 1u;
-    return rc;
-}
-
-/* 0x0001A890: allocate and create an "SSL" semaphore with initial count. */
-void *Ncs_Create_Ssl_Sem(unsigned int init_count)
-{
-    unsigned char *sem = (unsigned char *)ncs_crypto_malloc(40u);
-    void *ret = 0;
-
-    if (sem) {
-        memset(sem, 0, 40u);
-        if (Sem_Create(sem, "SSL", init_count, 6) == 0)
-            ret = sem;
-    }
-    return ret;
-}
+/* 0x0001695C, 0x00017B80, 0x0001A890: moved to src/misc_leaf4.c (-Os -fschedule-insns). */
 
 /* 0x0001C840, 0x0001D93C: moved to src/misc_leaf4.c (-Os). */
 extern int Dyn_Allocate(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int suspend);
@@ -794,16 +760,21 @@ void Task_Shell_Exit(void)
     Task_Suspend((void *)g_nu_fc50, 11u, 0u, 0u, (unsigned int)-1);
 }
 
-/* 0x000112DC: allocate aligned count u32 words (no suspend) from pool g_nu_fc68 and zero them. */
-void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
+/* 0x0000968C: probe entry in table at 0xA402A9F8 and abort on error. */
+extern int sys_create_mem_pools(void *p);
+extern unsigned int g_nu_tick_start;
+void probe_table_968c(unsigned int unused0, unsigned int unused1, unsigned int unused2, unsigned int off)
 {
-    void *p;
-
-    if (Dyn_Allocate_Aligned(&g_nu_fc68, (unsigned int *)&p, count << 2, align, 0u) != 0)
-        return 0;
-    zero_u32_array(p, count);
-    return p;
+    int r;
+    (void)unused0;
+    (void)unused1;
+    (void)unused2;
+    r = sys_create_mem_pools(*(void **)((unsigned char *)&g_nu_tick_start + off));
+    if (r != 0)
+        fatal_error_handler(r);
 }
+
+/* 0x000112DC: moved to src/misc_leaf4.c (-Os -fschedule-insns). */
 
 /* 0x00016A3C: run Nucleus subsystem initialization sequence and enter scheduler. */
 void Kern_System_Init(unsigned int arg)

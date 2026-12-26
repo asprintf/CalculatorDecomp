@@ -77,7 +77,7 @@ void nu_cleanup_wait_16db0(struct NuWaitNode *n);
 void nu_call_17240_if_linked(unsigned int *obj);
 void ncs_crypto_free(void *p);
 int nu_wrap_98b4(void *p);
-int nu_wrap_99fc(void *p);
+int nu_wrap_99fc(void *p, int val);
 int nu_wrap_9ad0_free(void *p);
 void nu_sleep_task(unsigned int ticks);
 int nu_terminate_task(void *task);

@@ -723,7 +723,9 @@ int sha256_update(unsigned char *ctx, const unsigned char *data, unsigned int le
 
     *(unsigned int *)(ctx + 0x44) += len;
     for (i = 0; i < len; i++) {
-        ctx[ctx[0x41]++] = data[i];
+        unsigned int idx = ctx[0x41];
+        ctx[idx] = data[i];
+        ctx[0x41] = (unsigned char)(idx + 1u);
         if (ctx[0x41] == 64u)
             drv14_cmd_3ee((unsigned int)ctx);
     }
@@ -767,7 +769,9 @@ int sha256_final(unsigned char *ctx, void *out, unsigned int *out_len)
     *(volatile unsigned int *)(ctx + idx) = (total >> 29) << 24;
     idx = (vctx[0x41] + 4u) & 0xFFu;
     vctx[0x41] = (unsigned char)idx;
-    *(volatile unsigned int *)(ctx + idx) = sha_bswap32(bits_lo);
+    *(volatile unsigned int *)(ctx + idx) =
+        ((bits_lo >> 24) & 0xFFu) | (((bits_lo >> 16) & 0xFFu) << 8) |
+        (((bits_lo >> 8) & 0xFFu) << 16) | ((bits_lo & 0xFFu) << 24);
     vctx[0x41] = (unsigned char)(idx + 4u);
     drv14_cmd_3ee((unsigned int)ctx);
     drv14_cmd_3ef((unsigned int)tmp);

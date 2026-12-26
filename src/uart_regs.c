@@ -164,16 +164,18 @@ void uart_tx_pump_fifo(unsigned int *ctx)
 /* 0x0000883C: initialize uart_tx semaphore, configure regs, and enable IRQ. */
 int uart_tx_task(unsigned char *ctx)
 {
-    int rc;
+    int rc = 0;
 
     if (Sem_Create(ctx + 8, "uart_tx", 1u, 6) != 0) {
         rc = -1;
-    } else if (uart_hw_configure((unsigned int *)ctx) != 0) {
-        rc = -4;
-    } else {
-        uart_irq_enable(ctx);
-        rc = 0;
+        goto out;
     }
+    if (uart_hw_configure((unsigned int *)ctx) != 0) {
+        rc = -4;
+        goto out;
+    }
+    uart_irq_enable(ctx);
+out:
     return rc;
 }
 
@@ -181,11 +183,11 @@ int uart_tx_task(unsigned char *ctx)
 int uart_tx_enqueue_byte(unsigned int *ctx, unsigned char ch)
 {
     unsigned int *rb = ctx + (0x60 / 4);
-    int rc = RingBuf_Push(rb, ch);
+    unsigned char out = ch;
+    int rc = RingBuf_Push(rb, out);
     volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
 
     if ((regs[0x18 / 4] & 0x20u) == 0u) {
-        unsigned char out;
         int saved;
         RingBuf_Pop(rb, &out);
         saved = rtos_control_interrupts(-1);

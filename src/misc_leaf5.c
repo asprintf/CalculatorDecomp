@@ -192,11 +192,11 @@ void dma_irq_dispatch(void)
 {
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
     unsigned int status = dma[0];
-    unsigned int ch;
+    unsigned char ch;
 
     for (ch = 0; ch < 6; ch++) {
         if (status & (1u << ch))
-            dma_ch_irq_handler((unsigned char)ch);
+            dma_ch_irq_handler(ch);
     }
     vic_enable_irq(3u);
 }
@@ -240,9 +240,36 @@ void ncs_lock(int mode, int type)
     if (!g_ncs_locks[type])
         ncs_init_locks();
     if (mode & 1)
-        nu_wrap_99fc(g_ncs_locks[type]);
+        nu_wrap_99fc(g_ncs_locks[type], -1);
     else
         nu_wrap_98b4(g_ncs_locks[type]);
+}
+
+extern void call_8264_flag(const char *s);
+extern const char *boot_stage_banner(void);
+extern char *boot_get_version_str(void);
+extern const char *boot_print_banner(void);
+extern const char *get_build_date_str(void);
+extern int auth_is_dev_mode(void);
+extern const char g_boot_100_msg[];
+
+/* 0x0000FE58: print Boot ROM banner, version, build date, and key mode. */
+void boot_print_banner_info(void)
+{
+    call_8264_flag("\n\n\n\r");
+    call_8264_flag(boot_stage_banner());
+    call_8264_flag("(");
+    call_8264_flag(boot_get_version_str());
+    call_8264_flag(")\r\n");
+    call_8264_flag(boot_print_banner());
+    call_8264_flag(g_boot_100_msg);
+    call_8264_flag(get_build_date_str());
+    call_8264_flag("\r\n\r\n");
+    if (auth_is_dev_mode())
+        call_8264_flag("Using developer keys.\r\n");
+    else
+        call_8264_flag("Using production keys.\r\n");
+    call_8264_flag(g_boot_100_msg);
 }
 
 /* 0x0001A7C4: locked integer increment via ncs_lock callback. */

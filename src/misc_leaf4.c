@@ -388,17 +388,7 @@ void set_flag_8360(unsigned int val)
     *(unsigned int *)((unsigned char *)base + 0x68) = val;
 }
 
-/* 0x0000968C: probe entry in table at 0xA402A9F8 and abort on error. */
-void probe_table_968c(unsigned int unused0, unsigned int unused1, unsigned int unused2, unsigned int off)
-{
-    int r;
-    (void)unused0;
-    (void)unused1;
-    (void)unused2;
-    r = sys_create_mem_pools(*(void **)((unsigned char *)&g_nu_tick_start + off));
-    if (r != 0)
-        fatal_error_handler(r);
-}
+/* 0x0000968C: moved to src/nucleus/nucleus_helpers.c (-O2 -fno-tree-ter). */
 
 /* 0x0000D958: read u16 from 0x7848, returning 0 on error. */
 unsigned short read_u16_d958(void)
@@ -418,7 +408,7 @@ unsigned char keypad_total_pressed(void)
     unsigned int i;
 
     for (i = 0; i < 9u; i++)
-        total = (unsigned char)(total + popcount_u32(g_keypad_state[i]));
+        total = (unsigned char)(total + popcount_u32(*(const unsigned short *)((const unsigned char *)g_keypad_state + i * 2u)));
     return total;
 }
 
@@ -510,12 +500,10 @@ void call_9e48_if_ready(void *p)
         Dyn_Deallocate(p);
 }
 
-/* 0x000183C8 */
-void ncs_x509_sig_free_nop(void *p) { (void)p; }
-/* 0x000183E4 */
-void ncs_bn_recp_ctx_init_nop(void) {}
-/* 0x000183E8 */
-void ncs_bn_recp_ctx_free_nop(void) {}
+/* 0x000183C8, 0x000183E4, 0x000183E8: moved to src/misc_leaf2.c to prevent inlining. */
+extern void ncs_x509_sig_free_nop(void *p);
+extern void ncs_bn_recp_ctx_init_nop(void);
+extern void ncs_bn_recp_ctx_free_nop(void);
 
 /* 0x00018E50: rounded-up byte count from ASN.1 bit length. */
 unsigned int bn_num_bits(unsigned int **bn);
@@ -536,8 +524,8 @@ void nu_free_pair_192d4(void **obj)
     ncs_crypto_free(obj);
 }
 
-/* 0x00019EB4 */
-void *get_var_89f4_addr(void) { return &g_var_89f4; }
+/* 0x00019EB4: moved to src/misc_leaf2.c to prevent inlining. */
+extern void *get_var_89f4_addr(void);
 
 /* 0x00019EC0: highest set bit index (1..8) of byte, or 0. */
 int highest_bit_u8_19ec0(int x)
@@ -1156,25 +1144,7 @@ int atoi_simple(const char *s)
     return neg ? -val : val;
 }
 
-/* 0x00015F14: look up key in g_err_tbl_8490 (12-byte entries) and copy string to dst. */
-unsigned int err_tbl_lookup_str(unsigned int key, char *dst)
-{
-    const unsigned int *ent = g_err_tbl_8490;
-    const char *src;
-    unsigned int i = 0;
-
-    while ((src = (const char *)ent[2]) != 0) {
-        if (ent[0] == key) {
-            while (src[i] != '\0') {
-                dst[i] = src[i];
-                i++;
-            }
-            return i;
-        }
-        ent += 3;
-    }
-    return 0u;
-}
+/* 0x00015F14: moved to src/printf_fmt.c (-O2 -fno-strict-aliasing). */
 
 /* 0x00017CAC: validate descriptor and dispatch g_vtable_89c4[ch].fn1. */
 int vtable89c4_call_fn1(unsigned char *d)
@@ -2189,21 +2159,7 @@ unsigned int boot_get_version_u32(void)
     return (val & 0xFFFFu) | 0x05000000u;
 }
 
-/* 0x0000FE58: print Boot ROM banner, version, build date, and key mode. */
-void boot_print_banner_info(void)
-{
-    call_8264_flag("\n\n\n\r");
-    call_8264_flag(boot_stage_banner());
-    call_8264_flag("(");
-    call_8264_flag(boot_get_version_str());
-    call_8264_flag(")\r\n");
-    call_8264_flag(boot_print_banner());
-    call_8264_flag("\r\n");
-    call_8264_flag(get_build_date_str());
-    call_8264_flag("\r\n\r\n");
-    call_8264_flag(auth_is_dev_mode() ? "Using developer keys.\r\n" : "Using production keys.\r\n");
-    call_8264_flag("\r\n");
-}
+/* 0x0000FE58: moved to src/misc_leaf5.c (separate TU prevents inlining banner helpers). */
 
 /* 0x0000FF44: build 21-byte descriptor on stack and dispatch vtable89c4_call_fn2. */
 int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
@@ -2243,29 +2199,30 @@ const unsigned char *tlv_next_entry(const unsigned char *p, unsigned int bound)
 int tlv_read_uint(const unsigned char *p, unsigned int *out)
 {
     unsigned int len;
+    unsigned char b;
+    unsigned short h;
+    unsigned int w;
 
     if (!p || !out)
         return 0;
     len = tlv_read_len(p) & 0xFFu;
-    if (len == 1u) {
-        unsigned char b;
+    switch (len) {
+    case 1u:
         memcpy_thunk(&b, asn1_skip_hdr_100c0((unsigned char *)p), 1u);
         *out = b;
-        return 1;
-    }
-    if (len == 2u) {
-        unsigned short h;
+        break;
+    case 2u:
         memcpy_thunk(&h, asn1_skip_hdr_100c0((unsigned char *)p), 2u);
         *out = h;
-        return 1;
-    }
-    if (len == 4u) {
-        unsigned int w;
+        break;
+    case 4u:
         memcpy_thunk(&w, asn1_skip_hdr_100c0((unsigned char *)p), 4u);
         *out = w;
-        return 1;
+        break;
+    default:
+        return 0;
     }
-    return 0;
+    return 1;
 }
 
 /* 0x0001072C: parse bounded ASCII decimal integer (len <= 99) with canary check. */
@@ -2630,18 +2587,23 @@ void boot_set_ship_mode(int on)
 /* 0x0000D550: print selected boot option based on keypad chords. */
 void boot_print_option(void)
 {
+    const char *msg;
     console_printf("Boot option: ");
     if (keypad_get_56())
-        console_printf("Download Boot Loader");
+        msg = "Download Boot Loader";
     else if (keypad_get_46())
-        console_printf("Download Manufacturing Data");
+        msg = "Download Manufacturing Data";
     else if (keypad_get_4e())
-        console_printf("Recovery Mode");
+        msg = "Recovery Mode";
     else if (!keypad_total_pressed())
-        console_printf("Normal");
-    else
+        msg = "Normal";
+    else {
         console_printf("Normal (%d keys pressed)", keypad_total_pressed());
-    console_printf("\r\n");
+        goto done;
+    }
+    console_printf(msg);
+done:
+    console_printf(g_boot_100_msg);
 }
 
 extern unsigned int fastboot_header_valid(void);
@@ -3512,11 +3474,13 @@ void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out)
         if (n > 16u)
             n = 16u;
         memcpy_thunk(dst, asn1_skip_hdr_100c0((unsigned char *)tag), n);
-        while (n != 0u) {
-            n--;
-            if (dst[n] != ' ')
-                break;
-            dst[n] = 0u;
+        {
+            unsigned char *p = out + 112u + n;
+            while (n-- != 0u) {
+                if (p[-1] != ' ')
+                    break;
+                *--p = 0u;
+            }
         }
     } else {
         dst[0] = '?';
@@ -3907,30 +3871,32 @@ int tlv_parse_header_desc(unsigned int data, unsigned int len, unsigned int *out
         out[6] = tlv_read_len(tag);
         out[5] = (unsigned int)asn1_skip_hdr_100c0((unsigned char *)tag) - data;
     } else {
-        out[6] = 0u;
         out[5] = 0u;
+        out[6] = 0u;
     }
     tag = tlv_find_tag((const unsigned char *)data, len, 0x8210u);
     if (tag) {
         const unsigned char *p = asn1_skip_hdr_100c0((unsigned char *)tag);
-        out[7] = ((unsigned int)p[0] << 24) | ((unsigned int)p[1] << 16)
-               | ((unsigned int)p[2] << 8) | (unsigned int)p[3];
+        unsigned int v;
+        memcpy_thunk(&out[7], p, 4u);
+        v = out[7];
+        out[7] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
     } else {
         out[7] = 0u;
     }
-    if (out[6] != 0u) {
-        unsigned int off = out[6] + out[5] + 6u;
-        out[3] = out[0] - off;
-        out[1] = off;
-    } else {
+    if (out[6] == 0u) {
         tag = tlv_find_tag((const unsigned char *)data, len, 0x8070u);
         if (!tag)
             return 0;
         out[3] = tlv_read_len(tag);
         out[1] = (unsigned int)asn1_skip_hdr_100c0((unsigned char *)tag) - data;
+    } else {
+        unsigned int off = out[6] + out[5] + 6u;
+        out[3] = out[0] - off;
+        out[1] = off;
     }
     out[10] = data;
-    out[11] = out[6] != 0u ? out[5] : out[1];
+    out[11] = out[6] == 0u ? out[1] : out[5];
     return 1;
 }
 
@@ -4373,14 +4339,14 @@ int bn_gcd_binary(unsigned int *a, unsigned int *b)
         }
     }
     if (shifts) {
-        if (!bn_lshift(a, a, shifts)) {
-            a = 0;
+        if (!bn_lshift(a, a, shifts))
             goto err;
-        }
     }
+done:
     return (int)a;
 err:
-    return 0;
+    a = 0;
+    goto done;
 }
 
 extern int sha256_hash(const void *data, unsigned int len, void *out, unsigned int *out_len);
@@ -4435,6 +4401,58 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
     if (guard != g_var_ec00)
         panic_code_16();
     return ok;
+}
+
+extern unsigned char g_ncs_init_f6e0;
+extern unsigned int g_ncs_sem1_fdf0;
+extern unsigned char g_ncs_sem2_fe18[];
+extern unsigned int g_ncs_sem3_fdc8[];
+extern unsigned int g_nu_fc68;
+extern int Dyn_Allocate_Aligned(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
+
+/* 0x00017B80: initialize NCS allocator handle and create NCS_SEM1..3 once. */
+int Ncs_Init_Sems(unsigned int alloc_handle)
+{
+    int rc;
+
+    if (g_ncs_init_f6e0 == 1u)
+        return 0;
+    if (alloc_handle == 0u)
+        return -5251;
+    g_ncs_fe40 = alloc_handle;
+    rc = Sem_Create(&g_ncs_sem1_fdf0, "NCS_SEM1", 1u, 6);
+    if (rc == 0) {
+        rc = Sem_Create(g_ncs_sem2_fe18, "NCS_SEM2", 1u, 6);
+        if (rc == 0)
+            rc = Sem_Create(g_ncs_sem3_fdc8, "NCS_SEM3", 1u, 6);
+    }
+    g_ncs_init_f6e0 = 1u;
+    return rc;
+}
+
+/* 0x0001A890: allocate and create an "SSL" semaphore with initial count. */
+void *Ncs_Create_Ssl_Sem(unsigned int init_count)
+{
+    unsigned char *sem = (unsigned char *)ncs_crypto_malloc(40u);
+    void *ret = 0;
+
+    if (sem) {
+        memset(sem, 0, 40u);
+        if (Sem_Create(sem, "SSL", init_count, 6) == 0)
+            ret = sem;
+    }
+    return ret;
+}
+
+/* 0x000112DC: allocate aligned count u32 words (no suspend) from pool g_nu_fc68 and zero them. */
+void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
+{
+    void *p;
+
+    if (Dyn_Allocate_Aligned(&g_nu_fc68, (unsigned int *)&p, count << 2, align, 0u) != 0)
+        return 0;
+    zero_u32_array(p, count);
+    return p;
 }
 
 /* 0x000107A4: verify signed TLV certificate/header with SHA-256 and RSA key table. */
@@ -4778,11 +4796,11 @@ int rsa_priv_decrypt(int flen, const unsigned char *from, unsigned char *to, uns
     if (ok) {
         int n = bn_bn2bin(bn_out, buf);
         switch (pad) {
-        case 1: rc = pkcs1_check_type2(to, ksz, buf, n, ksz); break;
-        case 4: rc = oaep_unpad(to, ksz, buf, n, ksz, 0, 0); break;
-        case 2: rc = pkcs1_check_type2_sslv23(to, ksz, buf, n, ksz); break;
-        case 3: rc = rsa_pad_none_right_align(to, ksz, buf, n, (unsigned int)ksz); goto cleanup;
-        default: break;
+        case 1: rc = pkcs1_check_type2(to, ksz, buf, n, ksz); goto cleanup;
+        case 4: rc = oaep_unpad(to, ksz, buf, n, ksz, 0, 0); goto cleanup;
+        case 2: rc = pkcs1_check_type2_sslv23(to, ksz, buf, n, ksz); goto cleanup;
+        case 3: rc = rsa_pad_none_right_align(to, ksz, buf, n, (unsigned int)ksz); break;
+        default: rc = -1; break;
         }
     }
 cleanup:

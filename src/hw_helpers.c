@@ -13,7 +13,7 @@ extern unsigned char g_flag_a402a72c;
 extern unsigned int g_var_a70c;
 extern void uart_save_regs(void *ctx);
 extern int nu_cmp_counts_7f3c(void *p);
-extern void drv7_cmd_3ed_check(unsigned char flag);
+extern int drv7_cmd_3ed_check(unsigned char flag);
 extern void drv7_cmd_3ec_read(unsigned char flag, void *p);
 extern void drv7_cmd_3ea_write_str(unsigned char flag, void *p);
 extern int thunk_89bc(void *ctx, const void *buf, unsigned int len);
@@ -170,9 +170,9 @@ int uart_wait_rx_ready(void *ctx)
 }
 
 /* 0x00008184 */
-void call_8138_flag(void)
+int call_8138_flag(void)
 {
-    drv7_cmd_3ed_check(g_flag_a402a72c);
+    return drv7_cmd_3ed_check(g_flag_a402a72c);
 }
 
 /* 0x000081E0 */
@@ -507,7 +507,7 @@ void boot_keypad_init(void)
             nu_delete_obj_b478(st + 32);
         }
     }
-    *(unsigned int *)(g_keypad_state + 120) = 0u;
+    *(unsigned int *)(st + 120) = 0u;
 }
 
 /* 0x0000EE90: run SDRAM bus, address-line, and pattern tests across 16 MB with temp MMU remap. */
@@ -555,13 +555,16 @@ int sdram_run_memtest(void)
 void console_reset_and_flush(void)
 {
     unsigned int cfg[9];
+    unsigned int pad;
+    unsigned char ch;
 
+    (void)pad;
     drv7_get_config_32(get_flag_a402a72c(), cfg);
     cfg[0] = 0x414u;
     cfg[1] = 0x414u;
     drv7_set_config_32(get_flag_a402a72c(), cfg);
-    while (call_8184_u8())
-        call_81e0_u8();
+    while (call_8138_flag())
+        call_8194_flag(&ch);
 }
 
 extern unsigned int g_irq_tbl_9438[];

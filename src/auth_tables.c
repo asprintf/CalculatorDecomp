@@ -34,11 +34,11 @@ extern void *auth_get_root_table(void);
 
 unsigned char *auth_get_entry(unsigned int idx)
 {
+    unsigned char *base;
     if (idx > 31U)
         return 0;
-    if (g_auth.use_dev && g_auth.dev_entries)
-        return g_auth.dev_entries + idx * 0x10eU;
-    return g_auth.prod_entries + idx * 0x10eU;
+    base = (g_auth.use_dev && g_auth.dev_entries) ? g_auth.dev_entries : g_auth.prod_entries;
+    return base + idx * 0x10eU;
 }
 
 int auth_is_dev_mode(void)

@@ -4,8 +4,29 @@
 #include "libc.h"
 
 extern unsigned int g_var_fcb0;
+extern const unsigned int g_err_tbl_8490[];
 extern const double *get_var_8830_addr(void);
 extern const double *get_var_8878_addr(void);
+
+/* 0x00015F14: look up key in g_err_tbl_8490 (12-byte entries) and copy string to dst. */
+unsigned int err_tbl_lookup_str(unsigned int key, char *dst)
+{
+    const unsigned int *ent = g_err_tbl_8490;
+    const char *src;
+    unsigned int i = 0;
+
+    while ((src = (const char *)ent[2]) != 0) {
+        if (ent[0] == key) {
+            while (src[i] != '\0') {
+                dst[i] = src[i];
+                i++;
+            }
+            return i;
+        }
+        ent += 3;
+    }
+    return 0u;
+}
 
 char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6);
 void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags);
