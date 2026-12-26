@@ -368,13 +368,14 @@ void init_table_run_callbacks(void)
 /* 0x00007FCC: lazily open and return driver class-7 handle for index 0 or 1. */
 void *drv7_get_handle(unsigned int idx)
 {
-    void **handles = (void **)(&g_flag_a402a72c + 4);
+    struct Drv7Slots { unsigned int flag; void *handles[2]; };
+    struct Drv7Slots *s = (struct Drv7Slots *)&g_flag_a402a72c;
 
     if (idx > 1u)
         return 0;
-    if (!handles[idx])
-        handles[idx] = drv_open(7, idx);
-    return handles[idx];
+    if (!s->handles[idx])
+        s->handles[idx] = drv_open(7, idx);
+    return ((struct Drv7Slots *)&g_flag_a402a72c)->handles[idx];
 }
 
 /* 0x0000E2C8: check whether keypad matches exact chord of (row, col) pairs terminated by 0xFF. */
@@ -404,11 +405,11 @@ void keypad_hisr_handler(void)
     if (kp[2] & 1u) {
         volatile unsigned short *regs = (volatile unsigned short *)0x900E0010u;
         unsigned short *dst = (unsigned short *)g_keypad_state;
-        unsigned int i;
 
         rtos_protect(g_keypad_state + 0x18);
-        for (i = 0; i < 9u; i++)
-            dst[i] = regs[i];
+        do {
+            *dst++ = *regs++;
+        } while (regs != (volatile unsigned short *)0x900E0022u);
         *(unsigned int *)(g_keypad_state + 0x78) = 1u;
         rtos_unprotect();
     }
@@ -550,9 +551,9 @@ int sdram_run_memtest(void)
 /* 0x0000F800: configure default console drv7 block (0x414, 0x414) and flush pending RX bytes. */
 void console_reset_and_flush(void)
 {
-    unsigned char ch;
-    unsigned int cfg[9];
     unsigned int pad;
+    unsigned int cfg[9];
+    unsigned char ch;
 
     (void)pad;
     drv7_get_config_32(get_flag_a402a72c(), cfg);
@@ -1121,8 +1122,8 @@ int isrmgr_init(void)
     {
         int i;
         for (i = 0; i < 33; i++) {
-            g_isrmgr.slots[i].id = 255u;
             g_isrmgr.slots[i].cb = 0u;
+            g_isrmgr.slots[i].id = 255u;
         }
     }
     vic_select_irq(8);

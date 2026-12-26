@@ -83,11 +83,16 @@ unsigned int pmu_freq_to_code(unsigned int freq)
     return 0x11u;
 }
 
+struct PmuFreqTbl {
+    struct PmuFreqEntry entries[6];
+    struct PmuPllEntry pll[16];
+};
+
 /* 0x000060EC: pack PLL table entry into control word. */
 unsigned int pmu_pack_pll_cfg(int idx)
 {
-    const struct PmuPllEntry *e = (const struct PmuPllEntry *)((const unsigned char *)g_pmu_freq_tbl + idx * (int)sizeof(struct PmuPllEntry) + 0x48);
-    return (e->en & 1u) | (e->div << 24) | 0x20300u | ((e->flag & 1u) << 4);
+    const struct PmuFreqTbl *t = (const struct PmuFreqTbl *)g_pmu_freq_tbl;
+    return (t->pll[idx].en & 1u) | (t->pll[idx].div << 24) | 0x20300u | ((t->pll[idx].flag & 1u) << 4);
 }
 
 /* 0x000061A4: update PMU+0x800 bits by mode id. */
@@ -345,15 +350,15 @@ void pmu_step_freq_down(unsigned int ctx)
     unsigned int cur = g_pmu.clk_trig;
     int band = pmu_find_freq_band(clock_calc_5e24(cur));
 
-    if (cur == 0x04030003u)
-        return;
-    *(unsigned int *)(ctx + 80) = cur;
-    while (band != 0) {
-        unsigned int val = g_pmu_freq_tbl[band].pad1;
-        sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
-        band--;
+    if (cur != 0x04030003u) {
+        *(unsigned int *)(ctx + 80) = cur;
+        while (band != 0) {
+            unsigned int val = g_pmu_freq_tbl[band].pad1;
+            sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
+            band--;
+        }
+        sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
     }
-    sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
 }
 
 /* 0x000067E8: step PMU frequency up through g_pmu_freq_tbl to saved ctx+80. */
@@ -386,39 +391,46 @@ unsigned char TI_PMU_wakeupStatus(void)
     return ((unsigned char *)req)[12];
 }
 
+struct PmuState {
+    unsigned char pad[84];
+    unsigned char cur;
+    unsigned char target;
+};
+
 /* 0x00006630: step PMU band toward ctx+85 target, or select PLL idx if >= 6. */
 void pmu_transition_band(unsigned int ctx, int idx)
 {
-    unsigned char cur = *(const unsigned char *)(ctx + 84);
-    unsigned char target;
+    struct PmuState *s = (struct PmuState *)ctx;
     int up;
 
-    if (cur > 5u) {
-        if (cur == 14u) {
+    if (s->cur > 5u) {
+        if (s->cur == 14u) {
             unsigned int prev = 0u;
             unsigned int next;
             do {
                 next = pmu_step_clk_div(ctx, 1);
-                if (next == prev)
+                if (prev == next)
                     break;
                 prev = next;
             } while (1);
-            *(unsigned char *)(ctx + 84) = 0u;
+            s->cur = 0u;
+            goto step;
         } else {
-            pmu_select_pll_idx(ctx, idx);
-            return;
+            goto pll;
         }
     }
-    cur = *(const unsigned char *)(ctx + 84);
-    target = *(const unsigned char *)(ctx + 85);
-    up = (cur > target) ? 1 : 0;
-    while (*(unsigned char *)(ctx + 84) != *(unsigned char *)(ctx + 85)) {
+step:
+    up = (s->cur > s->target) ? 1 : 0;
+    while (s->cur != s->target) {
         pmu_step_clk_div(ctx, up);
         if (up)
-            (*(unsigned char *)(ctx + 84))--;
+            s->cur--;
         else
-            (*(unsigned char *)(ctx + 84))++;
+            s->cur++;
     }
+    return;
+pll:
+    pmu_select_pll_idx(ctx, idx);
 }
 
 /* 0x0000687C: execute PMU sleep/standby transition by mode (9, 10, 11). */

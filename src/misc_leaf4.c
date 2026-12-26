@@ -758,16 +758,17 @@ void gpio_hw_init_isrmgr(unsigned int *obj)
 /* 0x00002D98: run active IRQ slot handlers (0..32) and enable VIC IRQ 8. */
 void isrmgr_hisr_handler(void)
 {
-    unsigned char i;
+    unsigned int i;
 
-    for (i = 0; i < 33u; i++) {
-        if (drv18_cmd_3f0(i) == 1) {
-            void (*cb)(unsigned int) = (void (*)(unsigned int))g_irq_tbl_9438[2u * i + 2u];
+    for (i = 0u; i < 33u; i++) {
+        unsigned char idx = (unsigned char)i;
+        if (drv18_cmd_3f0(idx) == 1) {
+            void (*cb)(unsigned int) = (void (*)(unsigned int))g_irq_tbl_9438[2u * idx + 2u];
             if (cb) {
-                cb(i);
+                cb(idx);
             } else {
-                drv18_cmd_3f4(i);
-                drv18_cmd_3f2(i);
+                drv18_cmd_3f4(idx);
+                drv18_cmd_3f2(idx);
             }
         }
     }
@@ -2142,16 +2143,20 @@ int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, 
                  unsigned int a4, unsigned short a5)
 {
     unsigned char desc[24];
+    int r;
 
-    *(unsigned int *)(desc + 0) = a2;
+    *(unsigned short *)(desc + 16) = a1;
     *(unsigned int *)(desc + 4) = a4;
     *(unsigned int *)(desc + 8) = a0;
     *(unsigned short *)(desc + 12) = a3;
     *(unsigned short *)(desc + 14) = a5;
-    *(unsigned short *)(desc + 16) = a1;
+    *(unsigned int *)(desc + 0) = a2;
     *(unsigned short *)(desc + 18) = 10u;
     desc[20] = 1u;
-    return vtable89c4_call_fn2(desc) == 0 ? 0 : -1;
+    r = vtable89c4_call_fn2(desc);
+    if (r == 0)
+        return r;
+    return -1;
 }
 
 /* 0x00010108: advance past current TLV entry if it stays within bound len. */
@@ -2263,12 +2268,13 @@ void pmu_idle_measure_cb(void)
         if (mode != 0u) {
             if (mode == 1u) {
                 code = 9u;
-            } else if (d == 0u && mode == 2u) {
-                code = lut[1];
-            } else if (d <= 1u) {
-                code = lut[idx];
             } else {
-                code = 9u;
+                if (d == 0u && mode == 2u)
+                    d = 1u;
+                if (d <= 1u)
+                    code = lut[d];
+                else
+                    code = 9u;
             }
             t0 = timer2_read_inv16_thunk();
             gpio_pin27_set();
@@ -4816,9 +4822,8 @@ unsigned int boot_seed_rand_chip_id(void)
 {
     unsigned int a;
     unsigned int b;
-    unsigned char c;
     unsigned int crc;
-    unsigned int hi;
+    unsigned char c;
 
     drv17_get_info_3e8(&a, &b, &c);
     crc = 0x37A52D19u;
@@ -4832,8 +4837,8 @@ unsigned int boot_seed_rand_chip_id(void)
     crc = crc32_update_byte(crc, (unsigned char)((b >> 24) & 0xFFu));
     crc = crc32_finish(crc);
     srand(timer2_read_inv16_thunk() + crc);
-    hi = (unsigned int)rand() << 16;
-    return hi | (unsigned int)rand();
+    crc = (unsigned int)rand() << 16;
+    return crc | (unsigned int)rand();
 }
 
 /* 0x0000DA10: main boot stage (NAND check, wakeup, SDRAM memtest, load/install Boot Loader). */

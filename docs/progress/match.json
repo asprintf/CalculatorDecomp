@@ -531,7 +531,7 @@
   "00004DB8": {
    "name": "spi_nand_program_page",
    "status": "differs",
-   "score": 0.508
+   "score": 0.482
   },
   "00004FC4": {
    "name": "spi_nand_read_page_ecc",
@@ -755,8 +755,8 @@
   },
   "000060EC": {
    "name": "pmu_pack_pll_cfg",
-   "status": "differs",
-   "score": 0.429
+   "status": "match",
+   "score": 1.0
   },
   "00006124": {
    "name": "pmu_encode_clk_freq_code",
@@ -870,8 +870,8 @@
   },
   "00006630": {
    "name": "pmu_transition_band",
-   "status": "differs",
-   "score": 0.39
+   "status": "match",
+   "score": 1.0
   },
   "000066C4": {
    "name": "pmu_apply_pending_freq",
@@ -921,7 +921,7 @@
   "000069BC": {
    "name": "pmu_drv_ioctl",
    "status": "differs",
-   "score": 0.6
+   "score": 0.782
   },
   "00006F48": {
    "name": "pmu_get_table_6f48",
@@ -1201,7 +1201,7 @@
   "00007FCC": {
    "name": "drv7_get_handle",
    "status": "differs",
-   "score": 0.606
+   "score": 0.571
   },
   "00008018": {
    "name": "drv7_set_config_32",
@@ -1390,8 +1390,8 @@
   },
   "00008A1C": {
    "name": "uart_hw_configure",
-   "status": "differs",
-   "score": 0.643
+   "status": "match",
+   "score": 1.0
   },
   "00008A98": {
    "name": "uart_irq_disable",
@@ -1456,12 +1456,12 @@
   "00008DFC": {
    "name": "uart_configure_line_fifo",
    "status": "differs",
-   "score": 0.221
+   "score": 0.965
   },
   "00008F50": {
    "name": "uart_configure_and_read_28",
-   "status": "differs",
-   "score": 0.486
+   "status": "match",
+   "score": 1.0
   },
   "00008FA8": {
    "name": "uart_wait_tx_ready",
@@ -1471,7 +1471,7 @@
   "00008FD0": {
    "name": "uart_write_words_fifo",
    "status": "differs",
-   "score": 0.34
+   "score": 0.564
   },
   "000090B8": {
    "name": "uart_wait_rx_ready",
@@ -1481,7 +1481,7 @@
   "000090E0": {
    "name": "uart_read_words_fifo",
    "status": "differs",
-   "score": 0.34
+   "score": 0.564
   },
   "000091C8": {
    "name": "uart_drv_ioctl",
@@ -1716,7 +1716,7 @@
   "0000D2E0": {
    "name": "fastboot_cache_get",
    "status": "differs",
-   "score": 0.875
+   "score": 0.688
   },
   "0000D32C": {
    "name": "fastboot_cache_clear",
@@ -2306,7 +2306,7 @@
   "0000FF44": {
    "name": "crypto_dispatch_desc21",
    "status": "differs",
-   "score": 0.737
+   "score": 0.947
   },
   "0000FF90": {
    "name": "crypto_verify_sig_sizes",
@@ -2916,7 +2916,7 @@
   "00012F20": {
    "name": "pmu_idle_measure_cb",
    "status": "differs",
-   "score": 0.715
+   "score": 0.919
   },
   "00013030": {
    "name": "gpio_pin28_set",

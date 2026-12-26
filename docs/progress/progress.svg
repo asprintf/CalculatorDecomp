@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 754/938 functions byte-matched (80.4%), 51.0% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 758/938 functions byte-matched (80.8%), 51.4% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">754</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">184</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">758</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">180</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 nand_read_units, 328 bytes, tested</title></rect>
@@ -345,7 +345,7 @@
 <rect class="f1 sep1" x="247.3" y="309.7" width="45.6" height="57.7"><title>000069BC pmu_drv_ioctl, 1356 bytes, tested</title></rect>
 <rect class="f1 sep1" x="247.3" y="367.4" width="45.6" height="35.6"><title>00007B1C serial_drv_ioctl, 836 bytes, tested</title></rect>
 <rect class="f1 sep1" x="292.9" y="309.7" width="18.2" height="21.0"><title>00007A50 nvlog_drv_ioctl, 196 bytes, tested</title></rect>
-<rect class="f1 sep1" x="292.9" y="330.6" width="18.2" height="15.8"><title>00006630 pmu_transition_band, 148 bytes, tested</title></rect>
+<rect class="f0 sep1" x="292.9" y="330.6" width="18.2" height="15.8"><title>00006630 pmu_transition_band, 148 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="292.9" y="346.5" width="18.2" height="15.0"><title>000066C4 pmu_apply_pending_freq, 140 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="292.9" y="361.5" width="18.2" height="15.0"><title>00006750 pmu_step_freq_down, 140 bytes, tested</title></rect>
 <rect class="f0 sep1" x="292.9" y="376.5" width="18.2" height="13.7"><title>000079D0 nvlog_append_entry, 128 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -371,7 +371,7 @@
 <rect class="f0 sep1" x="324.6" y="392.9" width="11.6" height="10.1"><title>000060A8 pmu_pll_idx_to_code, 60 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="336.2" y="322.9" width="11.1" height="10.5"><title>00007890 drv25_write_pkt, 60 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="347.3" y="322.9" width="10.3" height="10.5"><title>0000654C pmu_mode_654c, 56 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="357.6" y="322.9" width="9.6" height="10.5"><title>000060EC pmu_pack_pll_cfg, 52 bytes, tested</title></rect>
+<rect class="f0 sep1" x="357.6" y="322.9" width="9.6" height="10.5"><title>000060EC pmu_pack_pll_cfg, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="367.2" y="322.9" width="9.6" height="10.5"><title>00006320 pmu_prepare_sleep_6320, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="376.8" y="322.9" width="9.6" height="10.5"><title>00006358 pmu_check_flags_56_57, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="386.4" y="322.9" width="9.6" height="10.5"><title>00007F3C nu_cmp_counts_7f3c, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -606,7 +606,7 @@
 <rect class="f1 sep1" x="477.3" y="311.3" width="17.3" height="16.6"><title>00008B98 uart_read_status_regs, 148 bytes, tested</title></rect>
 <rect class="f1 sep1" x="494.6" y="311.3" width="15.9" height="16.6"><title>00008404 uart_rx_drain_fifo, 136 bytes, tested</title></rect>
 <rect class="f0 sep1" x="510.5" y="311.3" width="15.4" height="16.6"><title>00008018 drv7_set_config_32, 132 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="526.0" y="311.3" width="14.0" height="16.6"><title>00008A1C uart_hw_configure, 120 bytes, tested</title></rect>
+<rect class="f0 sep1" x="526.0" y="311.3" width="14.0" height="16.6"><title>00008A1C uart_hw_configure, 120 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="540.0" y="311.3" width="13.6" height="16.6"><title>000098B4 Sem_Release, 116 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="477.3" y="327.9" width="15.1" height="13.9"><title>00009814 fatal_error_handler, 108 bytes, tested</title></rect>
 <rect class="f0 sep1" x="477.3" y="341.8" width="15.1" height="13.4"><title>000082D8 drv7_cmd_3e9_write_buf, 104 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -619,7 +619,7 @@
 <rect class="f0 sep1" x="517.5" y="327.9" width="12.0" height="14.2"><title>000081F4 drv_7fcc_cmd_3eb, 88 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="529.5" y="327.9" width="12.0" height="14.2"><title>0000848C uart_tx_pump_fifo, 88 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="541.5" y="327.9" width="12.0" height="14.2"><title>0000888C uart_set_baud_divisor, 88 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="492.4" y="342.1" width="12.3" height="13.8"><title>00008F50 uart_configure_and_read_28, 88 bytes, tested</title></rect>
+<rect class="f0 sep1" x="492.4" y="342.1" width="12.3" height="13.8"><title>00008F50 uart_configure_and_read_28, 88 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="492.4" y="355.9" width="12.3" height="11.9"><title>00008194 drv7_cmd_3ec_read, 76 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="492.4" y="367.8" width="12.3" height="11.9"><title>0000883C uart_tx_task, 76 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="492.4" y="379.8" width="12.3" height="11.9"><title>0000960C poll_until_timeout, 76 bytes, tested</title></rect>
@@ -1006,7 +1006,7 @@
 <text class="m" font-size="11" x="20" y="491">00013B50</text><text font-size="11" x="86" y="491">vsprintf_ext</text><rect class="f1" x="250" y="482" width="285.5" height="9" rx="2"/><text font-size="11" x="541.5" y="491">2412, 0%</text>
 <text class="m" font-size="11" x="20" y="508">0001E6B4</text><text font-size="11" x="86" y="508">bn_mod_inverse</text><rect class="f1" x="250" y="499" width="186.6" height="9" rx="2"/><text font-size="11" x="442.6" y="508">1576, 48%</text>
 <text class="m" font-size="11" x="20" y="525">00015F9C</text><text font-size="11" x="86" y="525">double_normalize_pow10</text><rect class="f1" x="250" y="516" width="167.6" height="9" rx="2"/><text font-size="11" x="423.6" y="525">1416, 45%</text>
-<text class="m" font-size="11" x="20" y="542">000069BC</text><text font-size="11" x="86" y="542">pmu_drv_ioctl</text><rect class="f1" x="250" y="533" width="160.5" height="9" rx="2"/><text font-size="11" x="416.5" y="542">1356, 60%</text>
+<text class="m" font-size="11" x="20" y="542">000069BC</text><text font-size="11" x="86" y="542">pmu_drv_ioctl</text><rect class="f1" x="250" y="533" width="160.5" height="9" rx="2"/><text font-size="11" x="416.5" y="542">1356, 78%</text>
 <text class="m" font-size="11" x="20" y="559">0001C888</text><text font-size="11" x="86" y="559">bn_div</text><rect class="f1" x="250" y="550" width="151.5" height="9" rx="2"/><text font-size="11" x="407.5" y="559">1280, 44%</text>
 <text class="m" font-size="11" x="20" y="576">000187C4</text><text font-size="11" x="86" y="576">rsa_d2i_priv_key</text><rect class="f1" x="250" y="567" width="130.7" height="9" rx="2"/><text font-size="11" x="386.7" y="576">1104, 17%</text>
 <text class="m" font-size="11" x="20" y="593">0001CD88</text><text font-size="11" x="86" y="593">bn_mod_exp_mont</text><rect class="f1" x="250" y="584" width="129.7" height="9" rx="2"/><text font-size="11" x="385.7" y="593">1096, 50%</text>

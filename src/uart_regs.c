@@ -86,39 +86,53 @@ int uart_reset_after_loopback(void *ctx)
 int uart_hw_configure(unsigned int *ctx)
 {
     int saved = rtos_control_interrupts(-1);
-    volatile unsigned int *regs;
 
     uart_set_baud_divisor((struct UartDivCtx *)ctx);
-    regs = (volatile unsigned int *)ctx[0];
-    regs[0x2C / 4] = ctx[0x84 / 4] | ctx[0x90 / 4] | ctx[0x94 / 4] | 0x10u;
-    regs[0x04 / 4] = 0u;
-    regs[0x34 / 4] = 18u;
-    regs[0x00 / 4] = 0u;
-    regs[0x30 / 4] = 0x301u;
+    ((volatile unsigned int *)ctx[0])[0x2C / 4] = ctx[0x84 / 4] | ctx[0x90 / 4] | ctx[0x94 / 4] | 0x10u;
+    ((volatile unsigned int *)ctx[0])[0x04 / 4] = 0u;
+    ((volatile unsigned int *)ctx[0])[0x34 / 4] = 18u;
+    ((volatile unsigned int *)ctx[0])[0x00 / 4] = 0u;
+    ((volatile unsigned int *)ctx[0])[0x30 / 4] = 0x301u;
     rtos_control_interrupts(saved);
     return 0;
 }
 
+struct UartLineCfg {
+    unsigned int a1;
+    unsigned char a2_0;
+    unsigned char a2_1;
+    unsigned char a2_2;
+    unsigned char a2_3;
+    unsigned int a3;
+    unsigned char a4_0;
+    unsigned char a4_1;
+    unsigned char a4_2;
+    unsigned char a4_3;
+    unsigned char a5_0;
+    unsigned char a5_1;
+    unsigned char a5_2;
+    unsigned char a5_3;
+};
+
 /* 0x00008DFC: configure UART line/FIFO parameters, invoke ctx->fn_0c, optionally wait. */
-int uart_configure_line_fifo(unsigned int *ctx, unsigned int a1, unsigned int a2, unsigned int a3,
-                 unsigned int a4, unsigned int a5, unsigned int wait_flag)
+int uart_configure_line_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int wait_flag)
 {
     typedef void (*UartCfgFn)(void *, unsigned int, unsigned int, unsigned int, unsigned int);
     volatile unsigned int *regs;
     unsigned int w1, w2;
 
     uart_set_loopback_en(ctx, 0);
+
+    w2 = (((unsigned int)cfg.a2_3 & 1u) << 28) | (((unsigned int)cfg.a2_2 & 3u) << 24) |
+         ((unsigned int)cfg.a2_1 << 16) | (cfg.a2_0 & 7u);
     regs = (volatile unsigned int *)ctx[0];
     regs[0x24 / 4] |= 1u;
+    w1 = ((unsigned int)cfg.a5_3 << 24) | ((unsigned int)cfg.a5_2 << 16) |
+         (((unsigned int)cfg.a5_1 & 3u) << 8) | (((unsigned int)cfg.a5_0 << 5) & 0xFFu) |
+         (((unsigned int)cfg.a4_3 & 1u) << 4) | (((unsigned int)cfg.a4_2 & 1u) << 3) |
+         (((unsigned int)cfg.a4_1 & 1u) << 2) | (((unsigned int)cfg.a4_0 & 1u) << 1);
 
-    w2 = (a2 & 7u) | (((a2 >> 8) & 0xFFu) << 16) |
-         (((a2 >> 16) & 3u) << 24) | (((a2 >> 24) & 1u) << 28);
-    w1 = (((a5 >> 24) & 0xFFu) << 24) | (((a5 >> 16) & 0xFFu) << 16) |
-         (((a5 >> 8) & 3u) << 8) | (((a5 & 0xFFu) << 5) & 0xFFu) |
-         (((a4 >> 24) & 1u) << 4) | (((a4 >> 16) & 1u) << 3) |
-         (((a4 >> 8) & 1u) << 2) | ((a4 & 1u) << 1);
-
-    ((UartCfgFn)ctx[3])(ctx, a1, w2, a3, w1);
+    ((UartCfgFn)ctx[3])(ctx, cfg.a1, w2, cfg.a3, w1);
     regs = (volatile unsigned int *)ctx[0];
     regs[0x20 / 4] |= 2u;
     if (wait_flag)
@@ -192,10 +206,9 @@ int uart_tx_enqueue_byte(unsigned int *ctx, unsigned char ch)
 }
 
 /* 0x00008F50: configure UART via uart_configure_line_fifo and return hardware reg+0x28 byte on success. */
-int uart_configure_and_read_28(unsigned int *ctx, unsigned int a1, unsigned int a2, unsigned int a3,
-                 unsigned int a4, unsigned int a5, unsigned int wait_flag)
+int uart_configure_and_read_28(unsigned int *ctx, struct UartLineCfg cfg, unsigned int wait_flag)
 {
-    int rc = uart_configure_line_fifo(ctx, a1, a2, a3, a4, a5, wait_flag);
+    int rc = uart_configure_line_fifo(ctx, cfg, wait_flag);
 
     if (rc == 0) {
         volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
@@ -241,21 +254,20 @@ int uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int 
             nu_sleep_task(1u);
     }
     thunk_add8_98b4(ctx);
-    return rc;
+    return 0;
 }
 
 extern int uart_wait_tx_ready(unsigned int *ctx);
 extern int uart_wait_rx_ready(unsigned int *ctx);
 
 /* 0x00008FD0: configure controller and write count words via callback ctx[1]. */
-int uart_write_words_fifo(unsigned int *ctx, unsigned int a1, unsigned int a2, unsigned int a3,
-                 unsigned int a4, unsigned int a5, unsigned int *buf, unsigned int count,
-                 unsigned int flag)
+int uart_write_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int *buf,
+                 unsigned int count, unsigned int flag)
 {
     int rem = (int)count;
     int rc;
 
-    uart_configure_line_fifo(ctx, a1, a2, a3, a4, a5, 0u);
+    uart_configure_line_fifo(ctx, cfg, 0u);
     rc = -50;
     while (rem > 0) {
         unsigned int fifo;
@@ -268,10 +280,10 @@ int uart_write_words_fifo(unsigned int *ctx, unsigned int a1, unsigned int a2, u
             break;
         regs = (volatile unsigned int *)ctx[0];
         fifo = (regs[0x54 / 4] >> 8) & 0xFFu;
-        chunk = ((unsigned int)rem >= fifo) ? fifo : (unsigned int)rem;
+        chunk = ((unsigned int)rem >= fifo) ? ((regs[0x54 / 4] >> 8) & 0xFFu) : (unsigned int)rem;
         n = chunk;
         while (n != 0u) {
-            n = ((unsigned int (*)(unsigned int *, unsigned int *))ctx[1])(ctx, buf);
+            n = ((unsigned int (*)(unsigned int *, unsigned int *, unsigned int))ctx[1])(ctx, buf, n);
             buf++;
         }
         rem -= (int)chunk;
@@ -282,14 +294,13 @@ int uart_write_words_fifo(unsigned int *ctx, unsigned int a1, unsigned int a2, u
 }
 
 /* 0x000090E0: configure controller and read count words via callback ctx[2]. */
-int uart_read_words_fifo(unsigned int *ctx, unsigned int a1, unsigned int a2, unsigned int a3,
-                 unsigned int a4, unsigned int a5, unsigned int *buf, unsigned int count,
-                 unsigned int flag)
+int uart_read_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int *buf,
+                 unsigned int count, unsigned int flag)
 {
     int rem = (int)count;
     int rc;
 
-    uart_configure_line_fifo(ctx, a1, a2, a3, a4, a5, 0u);
+    uart_configure_line_fifo(ctx, cfg, 0u);
     rc = -50;
     while (rem > 0) {
         unsigned int fifo;
@@ -302,10 +313,10 @@ int uart_read_words_fifo(unsigned int *ctx, unsigned int a1, unsigned int a2, un
             break;
         regs = (volatile unsigned int *)ctx[0];
         fifo = (regs[0x54 / 4] >> 8) & 0xFFu;
-        chunk = ((unsigned int)rem >= fifo) ? fifo : (unsigned int)rem;
+        chunk = ((unsigned int)rem >= fifo) ? ((regs[0x54 / 4] >> 8) & 0xFFu) : (unsigned int)rem;
         n = chunk;
         while (n != 0u) {
-            n = ((unsigned int (*)(unsigned int *, unsigned int *))ctx[2])(ctx, buf);
+            n = ((unsigned int (*)(unsigned int *, unsigned int *, unsigned int))ctx[2])(ctx, buf, n);
             buf++;
         }
         rem -= (int)chunk;

@@ -1743,11 +1743,18 @@ int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *o
     struct SpiDesc desc;
     unsigned char st;
     unsigned int page_size = nand_geom_page_size();
-    unsigned int cmd_main = (mode == 0) ? 2u : 50u;
-    unsigned int cmd_oob = (mode == 0) ? 132u : 52u;
+    unsigned int cmd_main;
+    unsigned int cmd_oob;
     int rc;
     int retries;
 
+    if (mode == 0) {
+        cmd_main = 2u;
+        cmd_oob = 132u;
+    } else {
+        cmd_main = 50u;
+        cmd_oob = 52u;
+    }
     if (magic == 0x20464658u)
         oob[55] = 15u;
     rc = spi_nand_wait_ready(100u);
@@ -1758,20 +1765,21 @@ int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *o
     if (rc != 0)
         goto out;
     retries = 5;
-    for (;;) {
+    do {
         unsigned int col = nand_block_parity_4096(addr);
 
-        retries--;
         spi_nand_build_cmd((unsigned char *)&desc, (unsigned char)cmd_main, col, page_size);
         rc = drv16_cmd_3ec(desc, data, page_size, 100u);
-        if (rc == 0)
+        retries--;
+        if (rc == 0) {
+            if (retries != 4)
+                log_if_enabled_11974(drv_get_handle_8(), "Write Load: 0x%x Success!\r\n", addr);
             break;
+        }
         log_if_enabled_11974(drv_get_handle_8(), "Write Load: 0x%x Error: %d\r\n", addr, rc);
-        if (retries == 0)
-            goto out;
-    }
-    if (retries != 4)
-        log_if_enabled_11974(drv_get_handle_8(), "Write Load: 0x%x Success!\r\n", addr);
+    } while (retries != 0);
+    if (rc != 0)
+        goto out;
     spi_nand_build_cmd((unsigned char *)&desc, (unsigned char)cmd_oob, nand_block_parity_4096(addr) | page_size, 128u);
     rc = drv16_cmd_3ec(desc, (unsigned int)oob, 128u, 100u);
     if (rc != 0)
@@ -2084,7 +2092,7 @@ extern void rtos_unprotect(void);
 
 void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
-    unsigned int cmd = req[0];
+    int cmd = (int)req[0];
     unsigned int wrap = drv[7];
     unsigned char *ctx = *(unsigned char **)(wrap + 76);
 
@@ -2163,19 +2171,6 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
     case 1015u:
     case 1016u:
         break;
-    case 1013u:
-        rtos_protect((void *)(wrap + 28u));
-        pmu_set_rail_state(ctx, (unsigned char)req[3], (unsigned char)req[4]);
-        rtos_unprotect();
-        break;
-    case 1014u:
-        rtos_protect((void *)(wrap + 28u));
-        req[3] = (unsigned int)pmu_get_tbl_byte_56(ctx, (unsigned char)req[3]);
-        rtos_unprotect();
-        break;
-    case 1017u:
-        pmu_prepare_sleep_6320();
-        break;
     case 1018u:
         req[3] = pmu_get_clock_freq(1);
         break;
@@ -2219,7 +2214,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[3] = pmu_get_810_bit0();
         break;
     case 1032u:
-        req[3] = ((*(volatile unsigned int *)0x90140810u & 0x10u) != 0u) ? 1u : 0u;
+        req[3] = (*(volatile unsigned int *)0x90140810u & 0x10u) >> 4;
         break;
     case 1033u:
         *(volatile unsigned int *)0x90140020u = 128u;
@@ -2227,20 +2222,33 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
     case 1034u:
         req[3] = pmu_get_810_bit8();
         break;
-    case 1035u:
-        if (req[6] != 0u)
-            pmu_set_800_mode((unsigned char)req[3]);
-        else
-            pmu_clr_800_mode((unsigned char)req[3]);
-        break;
     case 1036u:
         pmu_set_804_bit8();
         break;
     case 1037u:
         pmu_clear_804_bit8();
         break;
+    case 1035u:
+        if (req[6] != 0u)
+            pmu_set_800_mode((unsigned char)req[3]);
+        else
+            pmu_clr_800_mode((unsigned char)req[3]);
+        break;
+    case 1013u:
+        rtos_protect((void *)(wrap + 28u));
+        pmu_set_rail_state(ctx, (unsigned char)req[3], (unsigned char)req[4]);
+        rtos_unprotect();
+        break;
+    case 1014u:
+        rtos_protect((void *)(wrap + 28u));
+        req[3] = (unsigned int)pmu_get_tbl_byte_56(ctx, (unsigned char)req[3]);
+        rtos_unprotect();
+        break;
     case 1038u:
         pmu_set_830_834_field(ctx, (unsigned char)req[3], (unsigned char *)req[4]);
+        break;
+    case 1017u:
+        pmu_prepare_sleep_6320();
         break;
     default:
         req[2] = (unsigned int)-6;
