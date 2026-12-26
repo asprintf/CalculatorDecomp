@@ -758,7 +758,7 @@ void gpio_hw_init_isrmgr(unsigned int *obj)
 /* 0x00002D98: run active IRQ slot handlers (0..32) and enable VIC IRQ 8. */
 void isrmgr_hisr_handler(void)
 {
-    unsigned int i;
+    unsigned char i;
 
     for (i = 0; i < 33u; i++) {
         if (drv18_cmd_3f0(i) == 1) {
@@ -2145,17 +2145,18 @@ void bit_encode_stream(unsigned int *ctx, unsigned int pct_start, unsigned int p
 unsigned int boot_get_version_u32(void)
 {
     char *s = (char *)0x000217CAu;
-    unsigned int i;
+    unsigned int i = 0u;
     unsigned int val = 0u;
 
-    for (i = 0u; i < strlen((const char *)0x000217CAu); i++) {
+    while (i < strlen(s)) {
         if (!isdigit((unsigned char)s[i])) {
             s[i] = '\0';
             break;
         }
+        i++;
     }
-    if (strlen((const char *)0x000217CAu) != 0u)
-        val = (unsigned int)atoi_simple((const char *)0x000217CAu);
+    if (strlen(s) != 0u)
+        val = (unsigned int)atoi_simple(s);
     return (val & 0xFFFFu) | 0x05000000u;
 }
 
@@ -2762,7 +2763,7 @@ const unsigned char *tlv_find_tag(const unsigned char *buf, unsigned int bound, 
 }
 
 /* 0x000101DC: locate sub-TLV tag 0x2A0 inside bounded container and return payload pointer. */
-const unsigned char *tlv_find_subtag_2a0(const unsigned char *buf, unsigned int bound, unsigned short *out_len)
+const unsigned char *tlv_find_subtag_2a0(const unsigned char *buf, unsigned short bound, unsigned short *out_len)
 {
     const unsigned char *payload = asn1_skip_hdr_100c0((unsigned char *)buf);
     unsigned int hlen = asn1_hdr_len_1007c(buf);
@@ -2771,7 +2772,7 @@ const unsigned char *tlv_find_subtag_2a0(const unsigned char *buf, unsigned int 
 
     if (vlen > (unsigned short)(bound - hlen))
         return 0;
-    found = tlv_find_tag(payload, bound, 0x2A0u);
+    found = tlv_find_tag(payload, vlen, 0x2A0u);
     if (!found)
         return 0;
     *out_len = (unsigned short)tlv_read_len(found);
@@ -2813,12 +2814,15 @@ unsigned int version_parse_dotted(const char *s, unsigned int len)
             unsigned int a, b, c;
             *dot1++ = '\0';
             a = (unsigned int)atoi_simple(buf);
-            dot2 = (char *)memchr_nz((const unsigned char *)dot1, (unsigned int)(buf + 100 - dot1), '.');
+            dot2 = (char *)memchr_nz((const unsigned char *)dot1, 100u - (unsigned int)(dot1 - buf), '.');
             if (dot2) {
+                unsigned char b8;
+                unsigned short c16;
                 *dot2++ = '\0';
-                b = (unsigned int)atoi_simple(dot1);
-                c = (unsigned int)atoi_simple(dot2);
-                v = (a << 24) | ((b & 0xFFu) << 16) | (c & 0xFFFFu);
+                v = a << 24;
+                b8 = (unsigned char)atoi_simple(dot1);
+                c16 = (unsigned short)atoi_simple(dot2);
+                v = (v + c16) + ((unsigned int)b8 << 16);
             }
         }
     }
@@ -3150,12 +3154,11 @@ int tlv_parse_version_flags(unsigned int data, unsigned int len, unsigned int *o
         const char *p = (const char *)asn1_skip_hdr_100c0((unsigned char *)tag);
         unsigned int l = tlv_read_len(tag);
         unsigned int v = version_parse_dotted(p, l);
-        unsigned int end = data + len;
         out[18] = v;
         out[19] = v;
-        next = tlv_next_entry(tag, end - (unsigned int)tag);
+        next = tlv_next_entry(tag, len - ((unsigned int)tag - data));
         if (next) {
-            const unsigned char *tag2 = tlv_find_tag(next, end - (unsigned int)next, 0x8020u);
+            const unsigned char *tag2 = tlv_find_tag(next, len - ((unsigned int)next - data), 0x8020u);
             if (tag2) {
                 const char *p2 = (const char *)asn1_skip_hdr_100c0((unsigned char *)tag2);
                 unsigned int l2 = tlv_read_len(tag2);
@@ -3980,16 +3983,19 @@ unsigned int *asn1_d2i_int_str(unsigned int **out_pp, char **pp, int max_len)
         memcpy_thunk(s, p, (unsigned int)len);
         p += len;
     }
-    if (obj[2])
+    if (obj[2]) {
         ncs_crypto_free((void *)obj[2]);
-    obj[2] = (unsigned int)s;
+        obj[2] = (unsigned int)s;
+    } else {
+        obj[2] = (unsigned int)s;
+    }
     obj[0] = (unsigned int)len;
     if (out_pp)
         *out_pp = obj;
     *pp = (char *)p;
     return obj;
 err:
-    ncs_err_put_error(13, 280, i, (int)"src/ncs_a_int.c", 0u);
+    ncs_err_put_error(13, 280, i, (int)"src/ncs_a_int.c", 401u);
     if (!out_pp || *out_pp != obj)
         nu_free_pair_192d4(obj);
     obj = 0;
@@ -5201,16 +5207,19 @@ void *asn1_c2i_int(void *out_v, const char **pp, unsigned int len_u)
         }
         memcpy_thunk(s, p, (unsigned int)len);
     }
-    if (ret[2] != 0u)
+    if (ret[2] != 0u) {
         ncs_crypto_free((void *)ret[2]);
-    ret[2] = (unsigned int)s;
+        ret[2] = (unsigned int)s;
+    } else {
+        ret[2] = (unsigned int)s;
+    }
     ret[0] = (unsigned int)len;
     if (out != 0)
         *out = ret;
     *pp = (const char *)pend;
     return ret;
 err:
-    ncs_err_put_error(13, 128, i, (int)"src/ncs_a_int.c", 0);
+    ncs_err_put_error(13, 128, i, (int)"src/ncs_a_int.c", 332);
     if ((out == 0) || (*out != ret))
         nu_free_pair_192d4((void **)ret);
     ret = 0;

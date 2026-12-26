@@ -295,8 +295,8 @@
   },
   "00003124": {
    "name": "boot_read_image_payload",
-   "status": "differs",
-   "score": 0.514
+   "status": "match",
+   "score": 1.0
   },
   "000031F4": {
    "name": "boot_read_drv24_image",
@@ -311,7 +311,7 @@
   "000032B0": {
    "name": "boot_verify_signed_block",
    "status": "differs",
-   "score": 0.684
+   "score": 0.702
   },
   "00003430": {
    "name": "tlv_parse_fw_header",
@@ -1970,8 +1970,8 @@
   },
   "0000E708": {
    "name": "boot_load_and_exec_part",
-   "status": "differs",
-   "score": 0.875
+   "status": "match",
+   "score": 1.0
   },
   "0000E7C0": {
    "name": "bit_encode_stream",
@@ -2345,8 +2345,8 @@
   },
   "000101DC": {
    "name": "tlv_find_subtag_2a0",
-   "status": "differs",
-   "score": 0.772
+   "status": "match",
+   "score": 1.0
   },
   "00010250": {
    "name": "tlv_read_uint",
@@ -2380,8 +2380,8 @@
   },
   "00010538": {
    "name": "version_parse_dotted",
-   "status": "differs",
-   "score": 0.895
+   "status": "match",
+   "score": 1.0
   },
   "00010620": {
    "name": "tlv_parse_version_flags",
@@ -3625,13 +3625,13 @@
   },
   "000198E8": {
    "name": "asn1_d2i_int_str",
-   "status": "differs",
-   "score": 0.851
+   "status": "match",
+   "score": 1.0
   },
   "00019A48": {
    "name": "asn1_c2i_int",
    "status": "differs",
-   "score": 0.743
+   "score": 0.775
   },
   "00019C50": {
    "name": "asn1_d2i_int",
@@ -3956,7 +3956,7 @@
   "0001D1DC": {
    "name": "bn_mod_exp_simple",
    "status": "differs",
-   "score": 0.4
+   "score": 0.404
   },
   "0001D5EC": {
    "name": "bn_mod_norm",

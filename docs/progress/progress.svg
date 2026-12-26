@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 719/938 functions byte-matched (76.7%), 46.4% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 724/938 functions byte-matched (77.2%), 47.3% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">719</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">219</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">724</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">214</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 nand_read_units, 328 bytes, tested</title></rect>
@@ -277,7 +277,7 @@
 <rect class="f1 sep1" x="279.2" y="254.1" width="25.7" height="20.9"><title>00011EF0 nand_read_skip_bad, 276 bytes, tested</title></rect>
 <rect class="f1 sep1" x="279.2" y="275.0" width="25.7" height="19.7"><title>00010620 tlv_parse_version_flags, 260 bytes, tested</title></rect>
 <rect class="f0 sep1" x="304.9" y="200.9" width="20.7" height="21.8"><title>00011B28 drv_register_and_init, 232 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="304.9" y="222.7" width="20.7" height="21.5"><title>00010538 version_parse_dotted, 228 bytes, tested</title></rect>
+<rect class="f0 sep1" x="304.9" y="222.7" width="20.7" height="21.5"><title>00010538 version_parse_dotted, 228 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="304.9" y="244.2" width="20.7" height="17.3"><title>00010CBC tlv_init_header_desc, 184 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="304.9" y="261.5" width="20.7" height="16.6"><title>00010250 tlv_read_uint, 176 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="304.9" y="278.1" width="20.7" height="16.6"><title>0001033C tlv_parse_u32_pair_8080, 176 bytes, tested</title></rect>
@@ -290,7 +290,7 @@
 <rect class="f1 sep1" x="325.6" y="235.2" width="16.4" height="15.7"><title>000117E4 u32_to_dec_str, 132 bytes, tested</title></rect>
 <rect class="f0 sep1" x="325.6" y="250.9" width="16.4" height="15.2"><title>00011604 drv_open_active, 128 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="325.6" y="266.1" width="16.4" height="14.7"><title>000118D8 log_u32_hex, 124 bytes, tested</title></rect>
-<rect class="f1 sep1" x="325.6" y="280.9" width="16.4" height="13.8"><title>000101DC tlv_find_subtag_2a0, 116 bytes, tested</title></rect>
+<rect class="f0 sep1" x="325.6" y="280.9" width="16.4" height="13.8"><title>000101DC tlv_find_subtag_2a0, 116 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="341.9" y="219.0" width="14.3" height="15.8"><title>0001072C ascii_parse_uint_bounded, 116 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="356.2" y="219.0" width="13.3" height="15.8"><title>00010108 tlv_next_entry, 108 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="369.4" y="219.0" width="11.8" height="15.8"><title>00010178 tlv_find_tag, 96 bytes, tested</title></rect>
@@ -455,7 +455,7 @@
 <rect class="f1 sep1" x="448.0" y="117.1" width="30.1" height="23.4"><title>00018160 rsa_sign_digest_info, 360 bytes, tested</title></rect>
 <rect class="f1 sep1" x="448.0" y="140.6" width="30.1" height="23.2"><title>00018654 rsa_i2d_pub_key_seq, 356 bytes, tested</title></rect>
 <rect class="f1 sep1" x="448.0" y="163.7" width="30.1" height="22.6"><title>00019CE8 asn1_i2c_int, 348 bytes, tested</title></rect>
-<rect class="f1 sep1" x="478.0" y="88.0" width="28.2" height="23.8"><title>000198E8 asn1_d2i_int_str, 344 bytes, tested</title></rect>
+<rect class="f0 sep1" x="478.0" y="88.0" width="28.2" height="23.8"><title>000198E8 asn1_d2i_int_str, 344 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="506.3" y="88.0" width="25.3" height="23.8"><title>00019368 asn1_get_object, 308 bytes, tested</title></rect>
 <rect class="f0 sep1" x="531.5" y="88.0" width="22.0" height="23.8"><title>000190CC asn1_put_object, 268 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="478.0" y="111.8" width="20.4" height="25.4"><title>00018F74 rsa_new, 264 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -515,7 +515,7 @@
 <rect class="f1 sep1" x="457.7" y="263.8" width="20.8" height="16.8"><title>0000EF94 bit_acc_flush_u16, 180 bytes, tested</title></rect>
 <rect class="f1 sep1" x="457.7" y="280.6" width="20.8" height="15.7"><title>0000F048 bit_acc_feed_byte, 168 bytes, tested</title></rect>
 <rect class="f1 sep1" x="478.5" y="201.4" width="20.1" height="16.3"><title>0000FFD4 tlv_read_len, 168 bytes, tested</title></rect>
-<rect class="f1 sep1" x="498.6" y="201.4" width="19.1" height="16.3"><title>0000E708 boot_load_and_exec_part, 160 bytes, tested</title></rect>
+<rect class="f0 sep1" x="498.6" y="201.4" width="19.1" height="16.3"><title>0000E708 boot_load_and_exec_part, 160 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="517.7" y="201.4" width="19.1" height="16.3"><title>0000F99C device_id_format, 160 bytes, tested</title></rect>
 <rect class="f1 sep1" x="536.8" y="201.4" width="16.7" height="16.3"><title>0000FA40 device_id_get_tail, 140 bytes, tested</title></rect>
 <rect class="f0 sep1" x="478.5" y="217.7" width="17.2" height="14.5"><title>0000F91C device_id_format_chip_hex, 128 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -840,7 +840,7 @@
 <rect class="f1 sep1" x="555.5" y="386.0" width="32.1" height="17.0"><title>00003BC0 sdram_drv_ioctl, 284 bytes, tested</title></rect>
 <rect class="f1 sep1" x="587.6" y="314.7" width="20.0" height="27.3"><title>00003F04 nand_probe_otp_geom, 284 bytes, tested</title></rect>
 <rect class="f1 sep1" x="587.6" y="341.9" width="20.0" height="22.7"><title>00002C7C isrmgr_init, 236 bytes, tested</title></rect>
-<rect class="f1 sep1" x="587.6" y="364.6" width="20.0" height="20.0"><title>00003124 boot_read_image_payload, 208 bytes, tested</title></rect>
+<rect class="f0 sep1" x="587.6" y="364.6" width="20.0" height="20.0"><title>00003124 boot_read_image_payload, 208 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="587.6" y="384.6" width="20.0" height="18.4"><title>00003768 boot_load_mf_data, 192 bytes, tested</title></rect>
 <rect class="f1 sep1" x="607.7" y="314.7" width="20.8" height="14.8"><title>00002B5C isrmgr_deinit, 160 bytes, tested</title></rect>
 <rect class="f1 sep1" x="628.5" y="314.7" width="18.2" height="14.8"><title>00003B24 sdram_replay_init_table, 140 bytes, tested</title></rect>

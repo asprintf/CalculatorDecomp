@@ -1421,14 +1421,12 @@ int nand_read_pages_retry(unsigned int addr, unsigned char *data_out, unsigned c
             *(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
         return -1;
     for (i = 0u; i < *count_io; i++) {
-        int tries, ok = 0;
+        int tries;
         for (tries = 0; tries < 5; tries++) {
-            if (spi_nand_read_full_page(cur, buf, (int)arg4)) {
-                ok = 1;
+            if (spi_nand_read_full_page(cur, buf, (int)arg4))
                 break;
-            }
         }
-        if (!ok) {
+        if (tries == 5) {
             rc = -1;
             break;
         }

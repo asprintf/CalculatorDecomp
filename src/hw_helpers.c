@@ -686,28 +686,26 @@ int isrmgr_register_slot(unsigned int slot, unsigned int handler, unsigned int *
 /* 0x00003124: read image payload via 0x11EF0 with word-bswap or plain memcpy. */
 int boot_read_image_payload(const unsigned int *desc, unsigned char *dst)
 {
-    const unsigned int *src_ent = (const unsigned int *)desc[0];
     const unsigned int *dst_ent = (const unsigned int *)desc[1];
+    const unsigned int *src_ent = (const unsigned int *)desc[0];
 
-    if (src_ent[8] == dst_ent[8] || ((const unsigned char *)desc)[8] != 3u) {
-        memcpy_thunk(dst, (const void *)dst_ent[8], dst_ent[7]);
-    } else {
+    if (src_ent[8] != dst_ent[8] && ((const unsigned char *)desc)[8] == 3u) {
         unsigned int len = src_ent[7];
         unsigned int base = drv24_get_u32_3e9(0u);
-        unsigned int aligned = len & 0x3FFFCu;
-        unsigned int i;
-        if ((unsigned char)nand_read_skip_bad(dst, len, base + src_ent[8], 0u, 0u, 0) == 0u) {
+        if ((unsigned char)nand_read_skip_bad(dst, len, base + src_ent[8], 0u, 0u, 0) != 0u) {
+            unsigned int aligned = len & 0x3FFFCu;
+            unsigned int i;
+            for (i = 0u; i != aligned; i += 4u) {
+                unsigned int v = *(unsigned int *)(dst + i);
+                *(unsigned int *)(dst + i) =
+                    (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
+            }
+        } else {
             memcpy_thunk(dst, (const void *)dst_ent[8], dst_ent[7]);
             return -104;
         }
-        for (i = 0u; i < aligned; i += 4u) {
-            unsigned char b0 = dst[i + 0], b1 = dst[i + 1];
-            unsigned char b2 = dst[i + 2], b3 = dst[i + 3];
-            dst[i + 0] = b3;
-            dst[i + 1] = b2;
-            dst[i + 2] = b1;
-            dst[i + 3] = b0;
-        }
+    } else {
+        memcpy_thunk(dst, (const void *)dst_ent[8], dst_ent[7]);
     }
     return 0;
 }
@@ -876,10 +874,10 @@ void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int c
     unsigned int hdr[33];
 
     if (drv_call_e8bc(part, hdr, cb) != 0) {
-        unsigned short *led = (unsigned short *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+        unsigned short *led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
         led[7] = 2u;
         boot_jump_to_image(hdr);
-        led = (unsigned short *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+        led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
         led[7] = 3u;
         call_fn_ptr((void (*)(void))hdr[8]);
     } else {
