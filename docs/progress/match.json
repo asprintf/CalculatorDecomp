@@ -2665,8 +2665,8 @@
   },
   "00012004": {
    "name": "nand_write_skip_bad",
-   "status": "differs",
-   "score": 0.971
+   "status": "match",
+   "score": 1.0
   },
   "000120A0": {
    "name": "drv_get_handle_8",
@@ -3425,8 +3425,8 @@
   },
   "00018074": {
    "name": "rsa_priv_op_with_key",
-   "status": "differs",
-   "score": 0.911
+   "status": "match",
+   "score": 1.0
   },
   "00018160": {
    "name": "rsa_sign_digest_info",
@@ -3595,8 +3595,8 @@
   },
   "000194A0": {
    "name": "asn1_get_sequence_hdr",
-   "status": "differs",
-   "score": 0.905
+   "status": "match",
+   "score": 1.0
   },
   "00019548": {
    "name": "asn1_string_set",
@@ -3870,8 +3870,8 @@
   },
   "0001BD10": {
    "name": "bn_usub",
-   "status": "differs",
-   "score": 0.988
+   "status": "match",
+   "score": 1.0
   },
   "0001BE50": {
    "name": "bn_uadd",

@@ -2377,7 +2377,7 @@ int asn1_get_sequence_hdr(int *ctx, int *rem)
         ctx[2] = 7;
         return 0;
     }
-    *rem -= ctx[0] - start;
+    *rem -= (unsigned int)(ctx[0] - start);
     if (ctx[7] != 0 && *rem < 0) {
         ctx[2] = 8;
         return 0;
@@ -3647,16 +3647,15 @@ int rsa_priv_op_with_key(unsigned int err, unsigned int a1, unsigned int a2,
             if (n > 0) {
                 *out_buf = buf;
                 *out_len = n;
-                buf = 0;
             }
-            goto cleanup;
+            goto free_key;
         }
     } else {
         rc = -5255;
     }
-cleanup:
     if (buf && Dyn_Deallocate((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
+free_key:
     if (key)
         rsa_free((unsigned int *)key);
     return rc;
@@ -4142,12 +4141,13 @@ int oaep_pad(unsigned char *to, int tlen, const unsigned char *from, int flen,
 /* 0x0001BD10: unsigned NCS bigint subtraction (r = a - b, requires |a| >= |b|). */
 int bn_usub(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *b_raw)
 {
+    const unsigned int *ap;
     struct NcsBn *r = (struct NcsBn *)r_raw;
     const struct NcsBn *a = (const struct NcsBn *)a_raw;
     const struct NcsBn *b = (const struct NcsBn *)b_raw;
     int max, min;
     unsigned int t1, t2, *rp;
-    const unsigned int *ap, *bp;
+    const unsigned int *bp;
     int i, carry;
 
     if (a->top < b->top)

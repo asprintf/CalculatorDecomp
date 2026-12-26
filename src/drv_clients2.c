@@ -1334,9 +1334,9 @@ int nand_write_skip_bad(const unsigned char *buf, unsigned int len, unsigned int
         } else {
             int n = nand_write_units(addr, buf, len);
             if (n > 0) {
-                addr += (unsigned int)n;
-                len -= (unsigned int)n;
                 buf += n;
+                len -= (unsigned int)n;
+                addr += (unsigned int)n;
                 drv_get_total_size();
             }
         }
