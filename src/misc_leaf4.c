@@ -2774,9 +2774,9 @@ void boot_print_clocks(void)
 int crypto_verify_sig_sizes(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3,
                  unsigned int a4, unsigned short a5)
 {
-    if (a5 != 0x10Eu || a3 != 256u || a1 != 32u)
-        return -1;
-    return crypto_dispatch_desc21(a0, 32u, a2, 256u, a4, 0x10Eu);
+    if (a3 == 256u && a5 == 0x10Eu && a1 == 32u)
+        return crypto_dispatch_desc21(a0, 32u, a2, 256u, a4, 0x10Eu);
+    return -1;
 }
 
 /* 0x00010178: scan TLV stream for target tag within bound length. */

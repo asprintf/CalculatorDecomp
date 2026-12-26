@@ -1375,8 +1375,8 @@
   },
   "000088E8": {
    "name": "uart_save_regs",
-   "status": "differs",
-   "score": 0.889
+   "status": "match",
+   "score": 1.0
   },
   "00008960": {
    "name": "uart_tx_enqueue_byte",
@@ -2310,8 +2310,8 @@
   },
   "0000FF90": {
    "name": "crypto_verify_sig_sizes",
-   "status": "differs",
-   "score": 0.875
+   "status": "match",
+   "score": 1.0
   },
   "0000FFD4": {
    "name": "tlv_read_len",
@@ -2965,13 +2965,13 @@
   },
   "0001324C": {
    "name": "vic_save_state",
-   "status": "differs",
-   "score": 0.9
+   "status": "match",
+   "score": 1.0
   },
   "000132A8": {
    "name": "vic_restore_state",
-   "status": "differs",
-   "score": 0.9
+   "status": "match",
+   "score": 1.0
   },
   "00013308": {
    "name": "vic_enable_irq",
@@ -3161,12 +3161,12 @@
   "00015878": {
    "name": "fmt_decimal_digits",
    "status": "differs",
-   "score": 0.069
+   "score": 0.07
   },
   "00015ACC": {
    "name": "fmt_scientific_exp",
    "status": "differs",
-   "score": 0.129
+   "score": 0.323
   },
   "00015BD4": {
    "name": "va_arg_double_abs",
@@ -3176,7 +3176,7 @@
   "00015C2C": {
    "name": "fmt_double_efg",
    "status": "differs",
-   "score": 0.11
+   "score": 0.143
   },
   "00015F14": {
    "name": "err_tbl_lookup_str",
@@ -3191,7 +3191,7 @@
   "00015F9C": {
    "name": "double_normalize_pow10",
    "status": "differs",
-   "score": 0.749
+   "score": 0.454
   },
   "0001652C": {
    "name": "get_var_8830_addr",
@@ -3206,7 +3206,7 @@
   "00016544": {
    "name": "double_extract_frac_digits",
    "status": "differs",
-   "score": 0.209
+   "score": 0.285
   },
   "00016758": {
    "name": "nu_set_pair_ee4c",
@@ -3951,7 +3951,7 @@
   "0001CD88": {
    "name": "bn_mod_exp_mont",
    "status": "differs",
-   "score": 0.509
+   "score": 0.523
   },
   "0001D1DC": {
    "name": "bn_mod_exp_simple",

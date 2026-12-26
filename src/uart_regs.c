@@ -37,12 +37,14 @@ struct UartCtx {
 
 void uart_save_regs(struct UartCtx *u)
 {
+    volatile unsigned int *regs;
     if (!u)
         return;
-    u->saved_24 = u->regs[9];
-    u->saved_28 = u->regs[10];
-    u->saved_2c = u->regs[11];
-    u->saved_30 = u->regs[12];
+    regs = u->regs;
+    u->saved_24 = regs[9];
+    u->saved_28 = regs[10];
+    u->saved_2c = regs[11];
+    u->saved_30 = regs[12];
 }
 
 void uart_set_ctrl_bit4(struct UartCtx *u)
