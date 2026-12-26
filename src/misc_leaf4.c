@@ -1606,8 +1606,11 @@ int asn1_int_set_long(int *obj, int val)
         d >>= 8;
     }
     k = (int)i - 1;
-    for (j = 0; j != (int)i; j++)
-        ((unsigned char *)obj[2])[j] = buf[k--];
+    {
+        unsigned char *dst = (unsigned char *)obj[2];
+        for (j = 0; j != (int)i; j++)
+            dst[j] = buf[k--];
+    }
     obj[0] = j;
     return 1;
 }
@@ -2438,36 +2441,7 @@ int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
     return rc;
 }
 
-/* 0x000056D8: erase one NAND block (skipping bad-block check when tag == "XFF "). */
-int nand_erase_block(unsigned int tag, unsigned int addr, unsigned int arg2)
-{
-    unsigned int blk = nand_geom_align_down_block(addr);
-    unsigned int desc[5];
-    unsigned char st;
-    int rc;
-
-    if (tag != 0x20464658u && nand_is_bad_block(tag, blk, arg2) != 0)
-        return 1;
-    rc = spi_nand_wait_ready(100u);
-    if (rc != 0)
-        return rc == 0 ? 1 : 0;
-    spi_nand_build_cmd((unsigned char *)desc, 6u, 0u, 0u);
-    rc = drv16_cmd_3e9(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
-    if (rc != 0)
-        return rc == 0 ? 1 : 0;
-    spi_nand_build_cmd((unsigned char *)desc, 0xD8u, nand_div_page_size(blk), 0u);
-    rc = drv16_cmd_3e9(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
-    if (rc != 0)
-        return rc == 0 ? 1 : 0;
-    rc = spi_nand_wait_ready(100u);
-    if (rc != 0)
-        return rc == 0 ? 1 : 0;
-    spi_nand_build_cmd((unsigned char *)desc, 15u, 0xC0u, 0u);
-    rc = drv16_cmd_3eb(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u);
-    if (rc == 0 && (st & 4u))
-        rc = (int)0x80000003u;
-    return rc == 0 ? 1 : 0;
-}
+/* 0x000056D8: moved to src/drv_clients2.c (struct SpiDesc by value). */
 
 /* 0x00005804: erase `count` consecutive NAND blocks via nand_erase_block. */
 extern int nand_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3);
@@ -4460,14 +4434,12 @@ int rsa_verify_pkcs1_digest(int nid, const unsigned char *digest, int digest_len
             seq = ncs_d2i_x509_sig_stub(0, &p, n);
             if (seq) {
                 int alg = ncs_obj_obj2nid_stub(*(void **)seq[0]);
-                if (alg == nid || (alg == 8 && nid == 10) || (alg == 1013 && nid == 1012)) {
+                if (alg == nid || (nid == 10 && alg == 8) || (nid == 1012 && alg == 1013)) {
                     const unsigned int *os = (const unsigned int *)seq[1];
                     if ((int)os[0] == digest_len && memcmp(digest, (const void *)os[2], (unsigned int)digest_len) == 0)
                         rc = 0;
                     else
                         rc = -5257;
-                } else {
-                    rc = -5257;
                 }
                 ncs_x509_sig_free_nop(seq);
             }
@@ -4736,9 +4708,9 @@ int rsa_priv_decrypt(int flen, const unsigned char *from, unsigned char *to, uns
     if (ok) {
         int n = bn_bn2bin(bn_out, buf);
         switch (pad) {
-        case 1: rc = pkcs1_check_type2(to, ksz, buf, n, ksz); goto cleanup;
-        case 4: rc = oaep_unpad(to, ksz, buf, n, ksz, 0, 0); goto cleanup;
-        case 2: rc = pkcs1_check_type2_sslv23(to, ksz, buf, n, ksz); goto cleanup;
+        case 1: rc = pkcs1_check_type2(to, ksz, buf, n, ksz); break;
+        case 4: rc = oaep_unpad(to, ksz, buf, n, ksz, 0, 0); break;
+        case 2: rc = pkcs1_check_type2_sslv23(to, ksz, buf, n, ksz); break;
         case 3: rc = rsa_pad_none_right_align(to, ksz, buf, n, (unsigned int)ksz); break;
         default: rc = -1; break;
         }

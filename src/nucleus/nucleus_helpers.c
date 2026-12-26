@@ -783,36 +783,7 @@ int Task_Wait_Protect(unsigned int a0, unsigned int a1, unsigned int a2)
     return 0;
 }
 
-/* 0x00016DE0: deallocate block to fixed-size partition pool and wake first waiter. */
-int Part_Deallocate(void *ptr)
-{
-    unsigned int *hdr = (unsigned int *)((unsigned char *)ptr - 8u);
-    struct NuPartPool *pool;
-
-    rtos_check_stack();
-    pool = (struct NuPartPool *)hdr[1];
-    rtos_protect(&g_nu_f77c);
-    if (pool->tasks_waiting != 0u) {
-        struct NuPartSusp *wait;
-        pool->tasks_waiting--;
-        wait = (struct NuPartSusp *)pool->susp_list;
-        CSC_Remove_From_List(&pool->susp_list, &wait->link);
-        wait->status = 0;
-        wait->ret_ptr = ptr;
-        if (Task_Resume(wait->task, 8u) != 0)
-            rtos_relinquish();
-    } else {
-        unsigned int av = pool->available;
-        unsigned int al = pool->allocated;
-        void *lst = pool->available_list;
-        pool->available = av + 1u;
-        pool->allocated = al - 1u;
-        hdr[0] = (unsigned int)lst;
-        pool->available_list = hdr;
-    }
-    rtos_unprotect();
-    return 0;
-}
+/* 0x00016DE0 moved to src/nucleus/nucleus_part.c (-O2 -fno-strict-aliasing). */
 
 extern unsigned int g_nu_fd48;
 extern unsigned int g_nu_fd50;

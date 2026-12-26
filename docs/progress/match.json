@@ -495,18 +495,18 @@
   },
   "0000481C": {
    "name": "spi_nand_write_spare_page",
-   "status": "differs",
-   "score": 0.659
+   "status": "match",
+   "score": 1.0
   },
   "00004980": {
    "name": "nand_write_spare_pages",
    "status": "differs",
-   "score": 0.661
+   "score": 0.948
   },
   "00004A6C": {
    "name": "spi_nand_read_page_bytes",
-   "status": "differs",
-   "score": 0.583
+   "status": "match",
+   "score": 1.0
   },
   "00004B3C": {
    "name": "nand_call_4a6c_page_off",
@@ -526,7 +526,7 @@
   "00004C58": {
    "name": "spi_nand_read_otp_page1",
    "status": "differs",
-   "score": 0.667
+   "score": 0.678
   },
   "00004DB8": {
    "name": "spi_nand_program_page",
@@ -580,8 +580,8 @@
   },
   "000056D8": {
    "name": "nand_erase_block",
-   "status": "differs",
-   "score": 0.51
+   "status": "match",
+   "score": 1.0
   },
   "00005804": {
    "name": "nand_erase_blocks",
@@ -3295,8 +3295,8 @@
   },
   "00016DE0": {
    "name": "Part_Deallocate",
-   "status": "differs",
-   "score": 0.64
+   "status": "match",
+   "score": 1.0
   },
   "00016FB8": {
    "name": "Part_Allocate",
@@ -3421,7 +3421,7 @@
   "00017EF8": {
    "name": "rsa_verify_pkcs1_digest",
    "status": "differs",
-   "score": 0.667
+   "score": 0.674
   },
   "00018074": {
    "name": "rsa_priv_op_with_key",
@@ -3621,7 +3621,7 @@
   "000197DC": {
    "name": "asn1_int_set_long",
    "status": "differs",
-   "score": 0.853
+   "score": 0.953
   },
   "000198E8": {
    "name": "asn1_d2i_int_str",
@@ -3881,7 +3881,7 @@
   "0001BF58": {
    "name": "bn_sub",
    "status": "differs",
-   "score": 0.557
+   "score": 0.639
   },
   "0001C050": {
    "name": "bn_add",
