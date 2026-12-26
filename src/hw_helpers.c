@@ -448,7 +448,7 @@ int sdram_verify_pattern(unsigned int step_units)
     unsigned int rem = 0x01000000u;
 
     while (addr < 0x11000000u) {
-        if (chunk >= rem)
+        if (chunk > rem)
             chunk = rem;
         if (memcmp((const void *)addr, (const void *)0x00021088u, chunk) != 0)
             return 0;
@@ -812,6 +812,7 @@ void boot_fastboot_resume(void)
 }
 
 /* 0x0000D888: run SDRAM memory test and print Pass/FAIL reason. */
+extern const char g_boot_100_msg[];
 int boot_sdram_memtest(void)
 {
     int rc;
@@ -820,22 +821,22 @@ int boot_sdram_memtest(void)
     rtos_get_clock();
     rc = (int)(signed char)(unsigned char)sdram_run_memtest();
     rtos_get_clock();
-    if (rc != 0) {
-        console_printf("FAIL");
-        switch (rc) {
-        case -5: console_printf(" TI_B1_DATA_ARRAY"); break;
-        case -4: console_printf(" TI_B1_ADDRESS_1"); break;
-        case -3: console_printf(" TI_B1_ADDRESS_0"); break;
-        case -2: console_printf(" TI_B1_DATA_1"); break;
-        case -1: console_printf(" TI_B1_DATA_0"); break;
-        default: break;
-        }
-        console_printf("\r\n");
-        return 0;
+    if (rc == 0) {
+        console_printf("Pass");
+        console_printf("\n\r");
+        return 1;
     }
-    console_printf("Pass");
-    console_printf("\n\r");
-    return 1;
+    console_printf("FAIL");
+    switch (rc) {
+    case -1: console_printf(" TI_B1_DATA_0"); break;
+    case -2: console_printf(" TI_B1_DATA_1"); break;
+    case -3: console_printf(" TI_B1_ADDRESS_0"); break;
+    case -4: console_printf(" TI_B1_ADDRESS_1"); break;
+    case -5: console_printf(" TI_B1_DATA_ARRAY"); break;
+    default: break;
+    }
+    console_printf(g_boot_100_msg);
+    return 0;
 }
 
 /* 0x0000D9A0: flush UART and download via XMODEM, reboot or enter error handler. */

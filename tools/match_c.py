@@ -190,8 +190,37 @@ def compare(rom, obj, name, addr):
         a = addr + lo
         return rom.word(rom.u32(a)) if BASE <= a < BASE + len(rom.data) - 3 else None
 
+    def _norm_sym_off(toks_m, toks_r, raw_lits):
+        out_m = []
+        for idx, (tm, tr) in enumerate(zip(toks_m, toks_r)):
+            if (isinstance(tm, tuple) and tm[0] == "LDR" and isinstance(tm[3], tuple)
+                    and len(tm[3]) == 2 and tm[3][0] in DATA_SYMS
+                    and isinstance(tr, tuple) and tr[0] == "LDR" and tr[3] == "<rom-data>"
+                    and raw_lits.get(idx) == DATA_SYMS[tm[3][0]] + tm[3][1]):
+                out_m.append((tm[0], tm[1], tm[2], "<rom-data>"))
+            else:
+                out_m.append(tm)
+        return out_m
+
+    r_raw_lits = {}
+    def r_lit_raw(lo):
+        a = addr + lo
+        if BASE <= a < BASE + len(rom.data) - 3:
+            w = rom.u32(a)
+            return rom.word(w), w
+        return None, None
+
     mine = arm_tokens(data[off:off + n], off, o_call, o_lit)
     theirs = arm_tokens(rom.data[addr - BASE:addr - BASE + min(n, rsize)], addr, r_call, r_lit)
+    if len(mine) == len(theirs) and mine != theirs:
+        for idx in range(0, min(n, rsize), 4):
+            w = rom.u32(addr + idx)
+            if (w & 0x0F7F0000) == 0x051F0000:
+                d = w & 0xFFF
+                la = addr + idx + 8 + (d if (w & 0x00800000) else -d)
+                if BASE <= la < BASE + len(rom.data) - 3:
+                    r_raw_lits[idx // 4] = rom.u32(la)
+        mine = _norm_sym_off(mine, theirs, r_raw_lits)
     if mine == theirs and n <= rsize:
         lits = set()
         for i in range(0, n, 4):

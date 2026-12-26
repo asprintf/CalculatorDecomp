@@ -1111,10 +1111,10 @@ char *u32_to_dec_str(unsigned int val, char *dst)
     }
     for (i = 0; i < 10u; i++) {
         unsigned int d = val / div;
-        if (d != 0u || started) {
+        started |= (d != 0u);
+        if (started) {
             *p++ = (char)(d + '0');
             val -= d * div;
-            started = 1u;
         }
         div /= 10u;
     }
@@ -2011,38 +2011,7 @@ unsigned int bn_div_words(unsigned int h, unsigned int l, unsigned int d)
     return ret;
 }
 
-/* 0x0000463C: read SPI NAND feature reg 0xC0 and decode status bits [6:4]. */
-unsigned int spi_nand_read_status_ecc(void)
-{
-    static const unsigned int tbl[3] = { 0u, 0u, 0xFFFFFFFFu };
-    unsigned int desc[5];
-    unsigned char st;
-
-    spi_nand_build_cmd((unsigned char *)desc, 15u, 0xC0u, 0u);
-    if (drv16_cmd_3eb(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u) == 0) {
-        unsigned int bits = (st & 0x70u) >> 4;
-        if (bits <= 2u)
-            return tbl[bits];
-    }
-    return 0x80000001u;
-}
-
-/* 0x000046B0: check SPI NAND block-lock feature reg 0xA0 and clear if set. */
-int spi_nand_unlock_blocks(void)
-{
-    unsigned int desc[5];
-    unsigned char st = 0u;
-
-    spi_nand_build_cmd((unsigned char *)desc, 15u, 0xA0u, 0u);
-    drv16_cmd_3eb(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u);
-    if ((st & 0x7Cu) == 0u)
-        return (int)0x80000001u;
-    spi_nand_build_cmd((unsigned char *)desc, 31u, 0xA0u, 1u);
-    st = 0u;
-    return drv16_cmd_3ec(desc[0], desc[1], desc[2], desc[3], desc[4], (unsigned int)&st, 1u, 100u);
-}
-
-/* 0x0000476C: moved to src/drv_clients2.c (struct SpiDesc by value). */
+/* 0x0000463C, 0x000046B0, 0x0000476C: moved to src/drv_clients2.c (struct SpiDesc by value). */
 
 /* 0x00005634: scan all NAND blocks and print addresses of bad blocks. */
 extern const char g_boot_100_msg[];
@@ -2500,23 +2469,7 @@ int nand_erase_block(unsigned int tag, unsigned int addr, unsigned int arg2)
 /* 0x00005804: erase `count` consecutive NAND blocks via nand_erase_block. */
 extern int nand_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3);
 
-/* 0x0000585C: issue SPI NAND reset command (0xFF), sleep 2 ticks, wait ready. */
-int spi_nand_reset(void)
-{
-    unsigned int desc[5];
-    int rc;
-
-    spi_nand_build_cmd((unsigned char *)desc, 0xFFu, 0u, 0u);
-    rc = drv16_cmd_3e9(desc[0], desc[1], desc[2], desc[3], desc[4], 100u);
-    nu_sleep_task(2u);
-    if (rc == 0) {
-        rc = spi_nand_wait_ready(100u);
-        if (rc == 0)
-            return 0;
-    }
-    log_if_enabled_11974(drv_get_handle_8(), "Reset Device failed! Status: 0x%x\r\n", rc);
-    return rc;
-}
+/* 0x0000585C: moved to src/drv_clients2.c (struct SpiDesc by value). */
 
 /* 0x000086E0: formatted print to explicit channel via console_vprintf_ch. */
 void console_printf_ch(unsigned int ch, const char *fmt, ...)

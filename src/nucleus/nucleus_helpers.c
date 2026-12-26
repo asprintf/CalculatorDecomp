@@ -390,50 +390,10 @@ void *Dyn_Reallocate(void *ptr, unsigned int new_size)
     return np;
 }
 
-/* 0x00011C28: query up to 50 drivers with command 0x67, returning max byte value. */
-unsigned int Drv_Query_Max_Cmd67(void)
-{
-    unsigned int *ptrs[50];
-    unsigned int n = nu_check_stack_get_fcc0();
-    unsigned int max = 0;
-    unsigned int i;
-
-    if (n > 50u)
-        n = 50u;
-    n = Drv_List_Pointers((unsigned int *)ptrs, n);
-    for (i = 0; i < n; i++) {
-        unsigned int *drv = ptrs[i];
-        unsigned int *vt = (unsigned int *)drv[7];
-        if (vt[0x5C / 4]) {
-            unsigned int req[10];
-            req[0] = 0x67u;
-            req[3] = 0u;
-            if (nu_invoke_cb_16aa0(drv, (unsigned int)req) == 0 && req[3] > max)
-                max = req[3] & 0xFFu;
-        }
-    }
-    return max;
-}
+/* 0x00011C28: moved to src/drv_mgr.c (-Os). */
 
 /* 0x00011CB0: broadcast 40-byte request to up to 50 drivers (reverse if flag != 0). */
-void Drv_Broadcast_Request(const void *req_in, int reverse)
-{
-    unsigned int *ptrs[50];
-    unsigned int req[10];
-    unsigned int n = nu_check_stack_get_fcc0();
-    unsigned int i;
-    int idx;
-
-    if (n > 50u)
-        n = 50u;
-    n = Drv_List_Pointers((unsigned int *)ptrs, n);
-    idx = reverse ? (int)(n - 1u) : 0;
-    for (i = 0; i < n; i++) {
-        memcpy_thunk(req, req_in, 40u);
-        nu_invoke_cb_16aa0(ptrs[idx], (unsigned int)req);
-        idx += reverse ? -1 : 1;
-    }
-}
+/* 0x00011CB0: moved to src/drv_mgr.c (-Os). */
 
 /* 0x00007E7C/0x00007EDC moved to src/drv_mgr.c (-Os). */
 
@@ -833,22 +793,7 @@ extern void rtos_set_protect_ptr(void *p);
 extern unsigned int g_nu_f77c;
 extern void *rtos_get_cur_thread(void);
 
-/* 0x000096D0: record start tick and arg, configure fatal hooks, create Main task. */
-int Kern_App_Init(unsigned int arg)
-{
-    unsigned char *base = (unsigned char *)&g_nu_tick_start;
-    int r;
-
-    *(unsigned int *)(base + 0x20ACu) = arg;
-    *(unsigned int *)(base + 0u) = rtos_get_clock();
-    fatal_set_hook0(0x00009684u);
-    fatal_set_mode(1u);
-    r = Task_Create(base + 4u, "Main", boot_stage1_init, 0u, 0,
-                     base + 0xACu, 0x2000u, 20u, 5u, 10u, 12u);
-    if (r != 0)
-        fatal_error_handler(r);
-    return r;
-}
+/* 0x000096D0: moved to src/drv_mgr.c (-Os). */
 
 /* 0x0000B158: expire task/timer notification and resume waiting task. */
 void Task_Timeout(unsigned char *task_p)

@@ -211,3 +211,84 @@ int RingBuf_Push(unsigned int *rb, unsigned char byte)
     rtos_unprotect();
     return rc;
 }
+
+extern unsigned int nu_check_stack_get_fcc0(void);
+extern unsigned int Drv_List_Pointers(unsigned int *out, unsigned int max);
+extern void *memcpy_thunk(void *dst, const void *src, unsigned int n);
+
+/* 0x00011CB0: broadcast 40-byte request to all registered drivers (forward or reverse). */
+void Drv_Broadcast_Request(const void *req_in, int reverse)
+{
+    unsigned int *ptrs[50];
+    unsigned int req[10];
+    unsigned int n = nu_check_stack_get_fcc0();
+    unsigned int i;
+    int idx;
+
+    if (n > 50u)
+        n = 50u;
+    n = Drv_List_Pointers((unsigned int *)ptrs, n);
+    idx = reverse ? (int)(n - 1u) : 0;
+    for (i = 0; i < n; i++) {
+        memcpy_thunk(req, req_in, 40u);
+        nu_invoke_cb_16aa0(ptrs[idx], (unsigned int)req);
+        if (!reverse)
+            idx++;
+        else
+            idx--;
+    }
+}
+
+/* 0x00011C28: query up to 50 drivers with command 0x67, returning max byte value. */
+unsigned int Drv_Query_Max_Cmd67(void)
+{
+    unsigned int *ptrs[50];
+    unsigned int req[10];
+    unsigned int n = nu_check_stack_get_fcc0();
+    unsigned int max = 0;
+    unsigned int i;
+
+    if (n > 50u)
+        n = 50u;
+    n = Drv_List_Pointers((unsigned int *)ptrs, n);
+    for (i = 0; i < n; i++) {
+        unsigned int *drv = ptrs[i];
+        unsigned int *vt = (unsigned int *)drv[7];
+        if (vt[0x5C / 4]) {
+            req[0] = 0x67u;
+            req[3] = 0u;
+            if (nu_invoke_cb_16aa0(drv, (unsigned int)req) == 0 && req[3] > max)
+                max = req[3] & 0xFFu;
+        }
+    }
+    return max;
+}
+
+extern unsigned int g_nu_tick_start;
+extern unsigned int rtos_get_clock(void);
+extern unsigned int fatal_set_hook0(unsigned int val);
+extern unsigned int fatal_set_mode(unsigned int val);
+extern void boot_stage1_init(unsigned int argc, void *argv);
+extern int Task_Create(unsigned char *task_p, const char *name,
+                       void (*entry)(unsigned int, void *),
+                       unsigned int argc, void *argv,
+                       unsigned char *stack, unsigned int stack_size,
+                       unsigned int prio, unsigned int slice,
+                       unsigned int preempt, unsigned int auto_start);
+extern void fatal_error_handler(int code);
+
+/* 0x000096D0: record start tick and arg, configure fatal hooks, create Main task. */
+void Kern_App_Init(unsigned int arg)
+{
+    unsigned char *base = (unsigned char *)&g_nu_tick_start;
+    int r;
+
+    *(unsigned int *)(base + 0x20ACu) = arg;
+    *(unsigned int *)(base + 0u) = rtos_get_clock();
+    fatal_set_hook0(0x00009684u);
+    fatal_set_mode(1u);
+    r = Task_Create(base + 4u, "Main", boot_stage1_init, 0u, 0,
+                     base + 0xACu, 0x2000u, 20u, 5u, 10u, 12u);
+    if (r != 0)
+        fatal_error_handler(r);
+}

@@ -360,15 +360,15 @@ void pmu_step_freq_down(unsigned int ctx)
 /* 0x000067E8: step PMU frequency up through g_pmu_freq_tbl to saved ctx+80. */
 void pmu_step_freq_up(unsigned int ctx)
 {
-    unsigned int target = *(const unsigned int *)(ctx + 80);
-    unsigned int band = (unsigned int)pmu_find_freq_band(clock_calc_5e24(target));
+    unsigned int band = (unsigned int)pmu_find_freq_band(clock_calc_5e24(*(const unsigned int *)(ctx + 80)));
     unsigned int i;
 
     for (i = 1u; i <= band; i++) {
-        unsigned int val = g_pmu_freq_tbl[i - 1u].pad1;
+        unsigned int val = g_pmu_freq_tbl[i].pad1;
         sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
     }
-    sram_veneer_1fc48(target, pmu_freq_to_code(clock_calc_5e24(target)));
+    sram_veneer_1fc48(*(const unsigned int *)(ctx + 80),
+                      pmu_freq_to_code(clock_calc_5e24(*(const unsigned int *)(ctx + 80))));
 }
 
 /* 0x000075B8: TI_PMU_wakeupStatus — query drv15 cmd 0x3EF and return wakeup byte. */

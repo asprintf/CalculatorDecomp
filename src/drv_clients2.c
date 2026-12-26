@@ -1162,6 +1162,56 @@ int spi_nand_write_spare_page(unsigned int addr, unsigned char *buf, int quad, u
     return rc;
 }
 
+/* 0x0000463C: read SPI NAND feature reg 0xC0 and decode status bits [6:4]. */
+unsigned int spi_nand_read_status_ecc(void)
+{
+    static const unsigned int tbl[3] = { 0u, 0u, 0xFFFFFFFFu };
+    struct SpiDesc desc;
+    unsigned char st;
+
+    spi_nand_build_cmd((unsigned char *)&desc, 15u, 0xC0u, 0u);
+    if (drv16_cmd_3eb(desc, &st, 100u) == 0) {
+        unsigned int bits = (st & 0x70u) >> 4;
+        if (bits <= 2u)
+            return tbl[bits];
+    }
+    return 0x80000001u;
+}
+
+/* 0x000046B0: check SPI NAND block-lock feature reg 0xA0 and clear if set. */
+int spi_nand_unlock_blocks(void)
+{
+    struct SpiDesc desc;
+    unsigned char st = 0u;
+
+    spi_nand_build_cmd((unsigned char *)&desc, 15u, 0xA0u, 0u);
+    drv16_cmd_3eb(desc, &st, 100u);
+    if ((st & 0x7Cu) == 0u)
+        return (int)0x80000001u;
+    spi_nand_build_cmd((unsigned char *)&desc, 31u, 0xA0u, 1u);
+    st = 0u;
+    return drv16_cmd_3ec(desc, (unsigned int)&st, 1u, 100u);
+}
+
+/* 0x0000585C: issue SPI NAND reset command (0xFF), sleep 2 ticks, wait ready. */
+extern void nu_sleep_task(unsigned int ticks);
+int spi_nand_reset(void)
+{
+    struct SpiDesc desc;
+    int rc;
+
+    spi_nand_build_cmd((unsigned char *)&desc, 0xFFu, 0u, 0u);
+    rc = drv16_cmd_3e9(desc, 100u);
+    nu_sleep_task(2u);
+    if (rc == 0) {
+        rc = spi_nand_wait_ready(100u);
+        if (rc == 0)
+            return 0;
+    }
+    log_if_enabled_11974(drv_get_handle_8(), "Reset Device failed! Status: 0x%x\r\n", rc);
+    return rc;
+}
+
 /* 0x0000476C: poll SPI NAND status register 0xC0 until OIP bit clears or timeout. */
 extern unsigned int rtos_get_clock(void);
 int spi_nand_wait_ready(unsigned int timeout)

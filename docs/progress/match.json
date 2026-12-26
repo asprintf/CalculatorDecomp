@@ -475,13 +475,13 @@
   },
   "0000463C": {
    "name": "spi_nand_read_status_ecc",
-   "status": "differs",
-   "score": 0.475
+   "status": "match",
+   "score": 1.0
   },
   "000046B0": {
    "name": "spi_nand_unlock_blocks",
-   "status": "differs",
-   "score": 0.5
+   "status": "match",
+   "score": 1.0
   },
   "00004748": {
    "name": "nand_block_parity_4096",
@@ -590,8 +590,8 @@
   },
   "0000585C": {
    "name": "spi_nand_reset",
-   "status": "differs",
-   "score": 0.533
+   "status": "match",
+   "score": 1.0
   },
   "000058D8": {
    "name": "nand_stats_get",
@@ -885,8 +885,8 @@
   },
   "000067E8": {
    "name": "pmu_step_freq_up",
-   "status": "differs",
-   "score": 0.691
+   "status": "match",
+   "score": 1.0
   },
   "0000685C": {
    "name": "pmu_check_clk_685c",
@@ -1541,7 +1541,7 @@
   "000096D0": {
    "name": "Kern_App_Init",
    "status": "differs",
-   "score": 0.493
+   "score": 0.773
   },
   "0000977C": {
    "name": "boot_stage1_init",
@@ -1810,8 +1810,8 @@
   },
   "0000D888": {
    "name": "boot_sdram_memtest",
-   "status": "differs",
-   "score": 0.595
+   "status": "match",
+   "score": 1.0
   },
   "0000D958": {
    "name": "read_u16_d958",
@@ -2561,7 +2561,7 @@
   "000117E4": {
    "name": "u32_to_dec_str",
    "status": "differs",
-   "score": 0.338
+   "score": 0.657
   },
   "0001186C": {
    "name": "call_82c4_if_enabled",
@@ -2626,12 +2626,12 @@
   "00011C28": {
    "name": "Drv_Query_Max_Cmd67",
    "status": "differs",
-   "score": 0.149
+   "score": 0.941
   },
   "00011CB0": {
    "name": "Drv_Broadcast_Request",
-   "status": "differs",
-   "score": 0.337
+   "status": "match",
+   "score": 1.0
   },
   "00011D38": {
    "name": "drv_11cb0_cmd_82",
@@ -4056,7 +4056,7 @@
   "0001E6B4": {
    "name": "bn_mod_inverse",
    "status": "differs",
-   "score": 0.472
+   "score": 0.476
   },
   "0001ECDC": {
    "name": "bn_gcd_binary",
