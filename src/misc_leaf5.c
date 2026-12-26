@@ -188,15 +188,17 @@ void dma_hisr_create(void)
 }
 
 /* 0x000169E4: DMA IRQ dispatch — handle active channels 0..5, re-enable IRQ 3. */
+extern void dma_ch_irq_handler(unsigned char ch);
 void dma_irq_dispatch(void)
 {
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
     unsigned int status = dma[0];
-    unsigned char ch;
+    unsigned int ch;
 
     for (ch = 0; ch < 6; ch++) {
-        if (status & (1u << ch))
-            dma_ch_irq_handler(ch);
+        unsigned int mask = 1u << ch;
+        if (status & mask)
+            dma_ch_irq_handler((unsigned char)ch);
     }
     vic_enable_irq(3u);
 }

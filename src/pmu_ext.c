@@ -25,11 +25,13 @@ int pmu_is_periph_disabled(const unsigned char *map, int idx)
     if (b == 0xFFu)
         return 1;
     if (b & 0x80u) {
-        if ((g_pmu.periph_disable & (1u << (b & ~0x80u))) == 0)
+        unsigned int mask = 1u << (b & ~0x80u);
+        if ((g_pmu.periph_disable & mask) == 0)
             return 1;
         return 0;
     } else {
-        if ((g_pmu.periph_dis2 & (1u << b)) == 0)
+        unsigned int mask = 1u << b;
+        if ((g_pmu.periph_dis2 & mask) == 0)
             return 1;
         return 0;
     }
@@ -50,7 +52,8 @@ unsigned char pmu_find_wakeup_bit(const unsigned char *map)
 
     while (i < 17) {
         unsigned char bit = *p;
-        if (bit != 0xFFu && (status & (1u << bit)) != 0)
+        unsigned int mask = 1u << bit;
+        if (bit != 0xFFu && (status & mask) != 0)
             break;
         i++;
         p++;
@@ -61,11 +64,13 @@ unsigned char pmu_find_wakeup_bit(const unsigned char *map)
 /* 0x00006020: find frequency band index for freq using g_pmu_freq_tbl. */
 int pmu_find_freq_band(unsigned int freq)
 {
-    int i;
+    int i = 0;
+    unsigned int off;
 
-    for (i = 0; i < 6; i++) {
-        if (freq < *(const unsigned int *)((const unsigned char *)g_pmu_freq_tbl + i * 12))
+    for (off = 0; off < 72u; off += 12u) {
+        if (freq < *(const unsigned int *)((const unsigned char *)g_pmu_freq_tbl + off))
             break;
+        i++;
     }
     return i - 1;
 }

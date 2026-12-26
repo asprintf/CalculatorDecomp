@@ -706,7 +706,7 @@
   "00005F10": {
    "name": "pmu_is_periph_disabled",
    "status": "differs",
-   "score": 0.324
+   "score": 0.829
   },
   "00005F68": {
    "name": "pmu_check_bits_2_3",
@@ -725,8 +725,8 @@
   },
   "00005FB4": {
    "name": "pmu_find_wakeup_bit",
-   "status": "differs",
-   "score": 0.733
+   "status": "match",
+   "score": 1.0
   },
   "00005FF4": {
    "name": "pmu_clear_wakeup",
@@ -1380,8 +1380,8 @@
   },
   "00008960": {
    "name": "uart_tx_enqueue_byte",
-   "status": "differs",
-   "score": 0.889
+   "status": "match",
+   "score": 1.0
   },
   "000089BC": {
    "name": "uart_tx_write_buf",
@@ -2890,8 +2890,8 @@
   },
   "00012EB4": {
    "name": "gpio_pins_28_27_off",
-   "status": "differs",
-   "score": 0.875
+   "status": "match",
+   "score": 1.0
   },
   "00012ED4": {
    "name": "gpio_set_ec1c_mode",
@@ -2925,8 +2925,8 @@
   },
   "0001303C": {
    "name": "gpio_pin28_pulse",
-   "status": "differs",
-   "score": 0.875
+   "status": "match",
+   "score": 1.0
   },
   "0001305C": {
    "name": "gpio_pin28_enable_if_flag",
@@ -3230,8 +3230,8 @@
   },
   "000169E4": {
    "name": "dma_irq_dispatch",
-   "status": "differs",
-   "score": 0.8
+   "status": "match",
+   "score": 1.0
   },
   "00016A20": {
    "name": "dma_hisr_trigger",
@@ -3621,7 +3621,7 @@
   "000197DC": {
    "name": "asn1_int_set_long",
    "status": "differs",
-   "score": 0.756
+   "score": 0.853
   },
   "000198E8": {
    "name": "asn1_d2i_int_str",

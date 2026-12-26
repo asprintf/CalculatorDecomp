@@ -407,8 +407,8 @@ unsigned char keypad_total_pressed(void)
     unsigned char total = 0;
     unsigned int i;
 
-    for (i = 0; i < 9u; i++)
-        total = (unsigned char)(total + popcount_u32(*(const unsigned short *)((const unsigned char *)g_keypad_state + i * 2u)));
+    for (i = 0; i < 18u; i += 2u)
+        total = (unsigned char)(total + popcount_u32(*(const unsigned short *)((const unsigned char *)g_keypad_state + i)));
     return total;
 }
 
@@ -1556,12 +1556,16 @@ int asn1_int_set_long(int *obj, int val)
     unsigned char buf[5];
     int d;
 
+    buf[0] = 0;
     obj[1] = 2;
     if (obj[0] < 5) {
+        void *s;
         if (obj[2])
             ncs_crypto_free((void *)obj[2]);
-        if ((obj[2] = (int)ncs_crypto_malloc(5u)) != 0)
-            memset((void *)obj[2], 0, 5u);
+        s = (void *)ncs_crypto_malloc(5u);
+        obj[2] = (int)s;
+        if (s)
+            memset(s, 0, 5u);
     }
     if (!obj[2]) {
         ncs_err_put_error(13, 111, 33, (int)"src/ncs_a_int.c", 0x1A9u);
@@ -1578,9 +1582,9 @@ int asn1_int_set_long(int *obj, int val)
         buf[i] = (unsigned char)(d & 0xFF);
         d >>= 8;
     }
-    j = 0;
-    for (k = (int)i - 1; k >= 0; k--)
-        ((unsigned char *)obj[2])[j++] = buf[k];
+    k = (int)i - 1;
+    for (j = 0; j != (int)i; j++)
+        ((unsigned char *)obj[2])[j] = buf[k--];
     obj[0] = j;
     return 1;
 }

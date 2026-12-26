@@ -183,16 +183,15 @@ out:
 int uart_tx_enqueue_byte(unsigned int *ctx, unsigned char ch)
 {
     unsigned int *rb = ctx + (0x60 / 4);
-    unsigned char out = ch;
-    int rc = RingBuf_Push(rb, out);
+    int rc = RingBuf_Push(rb, ch);
     volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
 
     if ((regs[0x18 / 4] & 0x20u) == 0u) {
         int saved;
-        RingBuf_Pop(rb, &out);
+        RingBuf_Pop(rb, &ch);
         saved = rtos_control_interrupts(-1);
         regs = (volatile unsigned int *)ctx[0];
-        regs[0] = out;
+        regs[0] = ch;
         rtos_control_interrupts(saved);
     }
     return rc;
