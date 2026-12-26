@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 758/938 functions byte-matched (80.8%), 51.4% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 760/938 functions byte-matched (81.0%), 51.9% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">758</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">180</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">760</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">178</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 nand_read_units, 328 bytes, tested</title></rect>
@@ -516,7 +516,7 @@
 <rect class="f1 sep1" x="457.7" y="280.6" width="20.8" height="15.7"><title>0000F048 bit_acc_feed_byte, 168 bytes, tested</title></rect>
 <rect class="f1 sep1" x="478.5" y="201.4" width="20.1" height="16.3"><title>0000FFD4 tlv_read_len, 168 bytes, tested</title></rect>
 <rect class="f0 sep1" x="498.6" y="201.4" width="19.1" height="16.3"><title>0000E708 boot_load_and_exec_part, 160 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="517.7" y="201.4" width="19.1" height="16.3"><title>0000F99C device_id_format, 160 bytes, tested</title></rect>
+<rect class="f0 sep1" x="517.7" y="201.4" width="19.1" height="16.3"><title>0000F99C device_id_format, 160 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="536.8" y="201.4" width="16.7" height="16.3"><title>0000FA40 device_id_get_tail, 140 bytes, tested</title></rect>
 <rect class="f0 sep1" x="478.5" y="217.7" width="17.2" height="14.5"><title>0000F91C device_id_format_chip_hex, 128 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="495.7" y="217.7" width="15.0" height="14.5"><title>0000E2C8 keypad_match_chord, 112 bytes, tested</title></rect>
@@ -945,7 +945,7 @@
 <g><title>0x016000: 46 of 46 functions reconstructed</title>
 <rect class="f1 sep1" x="679.3" y="307.5" width="32.9" height="45.0"><title>000176D8 Dyn_Allocate_Aligned, 764 bytes, tested</title></rect>
 <rect class="f1 sep1" x="679.3" y="352.5" width="32.9" height="29.2"><title>00016544 double_extract_frac_digits, 496 bytes, tested</title></rect>
-<rect class="f1 sep1" x="679.3" y="381.8" width="32.9" height="21.2"><title>00017EF8 rsa_verify_pkcs1_digest, 360 bytes, tested</title></rect>
+<rect class="f0 sep1" x="679.3" y="381.8" width="32.9" height="21.2"><title>00017EF8 rsa_verify_pkcs1_digest, 360 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="712.2" y="307.5" width="26.8" height="24.0"><title>000172D4 Timer_Insert, 332 bytes, tested</title></rect>
 <rect class="f1 sep1" x="739.0" y="307.5" width="24.6" height="24.0"><title>00017430 Timer_Process_Expired, 304 bytes, tested</title></rect>
 <rect class="f1 sep1" x="763.6" y="307.5" width="20.4" height="24.0"><title>00016FB8 Part_Allocate, 252 bytes, tested</title></rect>

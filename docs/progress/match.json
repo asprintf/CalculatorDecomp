@@ -1286,7 +1286,7 @@
   "00008540": {
    "name": "uart_slot_init_irq",
    "status": "differs",
-   "score": 0.667
+   "score": 0.633
   },
   "00008644": {
    "name": "console_vprintf_ch",
@@ -2171,7 +2171,7 @@
   "0000F708": {
    "name": "xmodem_recv_stream",
    "status": "differs",
-   "score": 0.564
+   "score": 0.903
   },
   "0000F800": {
    "name": "console_reset_and_flush",
@@ -2220,8 +2220,8 @@
   },
   "0000F99C": {
    "name": "device_id_format",
-   "status": "differs",
-   "score": 0.641
+   "status": "match",
+   "score": 1.0
   },
   "0000FA40": {
    "name": "device_id_get_tail",
@@ -3420,8 +3420,8 @@
   },
   "00017EF8": {
    "name": "rsa_verify_pkcs1_digest",
-   "status": "differs",
-   "score": 0.674
+   "status": "match",
+   "score": 1.0
   },
   "00018074": {
    "name": "rsa_priv_op_with_key",

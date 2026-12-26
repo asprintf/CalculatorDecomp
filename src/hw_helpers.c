@@ -607,7 +607,7 @@ extern unsigned char g_nu_fc68[];
 extern unsigned char g_nu_cc18[];
 extern int drv_call_e8bc(unsigned int part, void *out, unsigned int cb);
 extern int boot_jump_to_image(void *hdr);
-extern int device_id_format(char *out, unsigned int max);
+extern signed char device_id_format(char *out, unsigned int max);
 extern unsigned char pack_nibbles_fad8(void);
 extern int device_id_format_chip_hex(char *out, unsigned int max);
 extern unsigned int crc32_update_byte(unsigned int crc, unsigned char b);
@@ -898,20 +898,21 @@ void boot_print_device_id(void)
 }
 
 /* 0x0000F99C: format device ID (3 hex nibbles + body + 8-hex CRC32). */
-int device_id_format(char *out, unsigned int max)
+signed char device_id_format(char *out, unsigned int max)
 {
-    unsigned int i, crc, n;
+    unsigned int crc;
+    signed char i, n;
 
     if (max <= 52u)
         return -1;
     memset(out, 0, max);
     u32_to_hex_str(pack_nibbles_fad8(), out, 3u);
-    n = (unsigned char)((unsigned char)device_id_format_chip_hex(out + 3, (unsigned char)(max - 3u)) + 3u);
+    n = (signed char)((unsigned char)device_id_format_chip_hex(out + 3, (unsigned char)(max - 3u)) + 3u);
     crc = 0x37A52D19u;
-    for (i = 0u; i < n; i++)
+    for (i = 0; i < n; i++)
         crc = crc32_update_byte(crc, (unsigned char)out[i]);
-    u32_to_hex_str(crc32_finish(crc), out + (signed char)(unsigned char)n, 8u);
-    return (signed char)(unsigned char)(n + 8u);
+    u32_to_hex_str(crc32_finish(crc), out + n, 8u);
+    return (signed char)(n + 8);
 }
 
 extern unsigned int g_sdram_init_a618[];
@@ -1023,12 +1024,12 @@ int uart_slot_init_irq(unsigned int ch, unsigned int irq)
             rc = 0;
         } else {
             int old_int = rtos_control_interrupts(-1);
-            char name[8];
             unsigned int prev;
+            char name[8];
             *(unsigned int *)slot = irq;
+            *(unsigned int *)(slot + 88) = ch;
             snprintf_wrapper(name, 8u, "uart_%d", ch + 1u);
             Hisr_Create(slot + 4, name, (void (*)(void))uart_hisr_handler, 2u, slot + 92, 256u);
-            *(unsigned int *)(slot + 88) = ch;
             vic_select_irq((unsigned char)irq);
             rc = Lisr_Register((int)vic_get_irq_bit((unsigned char)irq), (unsigned int)uart_irq_dispatch, &prev);
             *(unsigned int *)(slot + 348) = 1u;
@@ -1047,30 +1048,32 @@ signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, i
 {
     unsigned char *cur = buf;
     unsigned char pkt = 1u;
-    int r;
+    signed short r;
 
     *received = 0;
     poll_f43c_5120();
     call_f40c_21();
     for (;;) {
-        do {
-            if (abort_cb && abort_cb())
-                return -5;
-            r = xmodem_recv_packet(cur, max_len - *received, pkt, abort_cb);
-        } while (r == -2);
-        if (r == -4)
+        if (abort_cb && abort_cb())
+            return -5;
+        r = (signed short)xmodem_recv_packet(cur, max_len - *received, pkt, abort_cb);
+        switch (r) {
+        case -2:
+        case -4:
             continue;
-        if (r == -3)
+        case -3:
             return -3;
-        if (r == 128) {
+        case 128:
             cur += 128;
             *received += 128;
-        } else if (r == 1024) {
+            break;
+        case 1024:
             cur += 1024;
             *received += 1024;
-        } else if (r == 1) {
+            break;
+        case 1:
             return 0;
-        } else {
+        default:
             poll_f43c_5120();
             call_f40c_24();
             call_f40c_24();

@@ -4284,7 +4284,8 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
                 if (sig_tlv) {
                     unsigned char *cert = g_cb_a5e0((unsigned int)buf, *len_io);
                     if (cert) {
-                        unsigned int cert_rem = (unsigned int)buf - (unsigned int)cert + *len_io;
+                        unsigned int rem = *len_io;
+                        unsigned int cert_rem = (unsigned int)buf - (unsigned int)cert + rem;
                         if (tlv_verify_cert_header(832, (unsigned int)cert, cert_rem) != 0) {
                             unsigned char *sig = asn1_skip_hdr_100c0(sig_tlv);
                             if (sig && tlv_read_len(sig_tlv) == 256u) {
@@ -4364,9 +4365,9 @@ void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
 int tlv_verify_cert_header(int expected_tag, unsigned int data, unsigned int len)
 {
     volatile unsigned int guard = g_var_ec00;
-    unsigned char hash[32];
-    unsigned char ctx[72];
     unsigned int hash_len = 32u;
+    unsigned char ctx[72];
+    unsigned char hash[32];
     int ok = 0;
     int tag_val = (int)read_be16_mask_100d8((const unsigned char *)data);
 
@@ -4413,8 +4414,9 @@ done:
 int rsa_verify_pkcs1_digest(int nid, const unsigned char *digest, int digest_len,
                  unsigned int sig, unsigned int sig_len, const void *key_data, unsigned short key_len)
 {
-    void *key = 0;
+    unsigned char *p;
     unsigned char *buf = 0;
+    void *key = 0;
     void **seq;
     int rc = -5255;
 
@@ -4424,26 +4426,34 @@ int rsa_verify_pkcs1_digest(int nid, const unsigned char *digest, int digest_len
                g_ncs_fe40, &buf, sig_len, 0u) == 0) {
         int n = rsa_pub_decrypt_vt(sig_len, sig, (unsigned int)buf, (unsigned int *)key, 1u);
         if (n > 0) {
-            unsigned char *p = buf;
+            p = buf;
             seq = ncs_d2i_x509_sig_stub(0, &p, n);
             if (seq) {
                 int alg = ncs_obj_obj2nid_stub(*(void **)seq[0]);
-                if (alg == nid || (nid == 10 && alg == 8) || (nid == 1012 && alg == 1013)) {
+                if (alg != nid && (nid != 10 || alg != 8)) {
+                    if (nid != 1012 || alg != 1013)
+                        goto free_seq;
+                }
+                {
                     const unsigned int *os = (const unsigned int *)seq[1];
                     if ((int)os[0] == digest_len && memcmp(digest, (const void *)os[2], (unsigned int)digest_len) == 0)
                         rc = 0;
                     else
                         rc = -5257;
                 }
-                ncs_x509_sig_free_nop(seq);
+                goto free_seq;
             }
         }
     }
+done:
     if (buf && Dyn_Deallocate((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
     if (key)
         rsa_free((unsigned int *)key);
     return rc;
+free_seq:
+    ncs_x509_sig_free_nop(seq);
+    goto done;
 }
 
 /* 0x00018160: DER-wrap digest in DigestInfo and sign with RSA private key. */
