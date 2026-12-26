@@ -405,10 +405,10 @@ unsigned short read_u16_d958(void)
 unsigned char keypad_total_pressed(void)
 {
     unsigned char total = 0;
-    unsigned int i;
+    int i;
 
-    for (i = 0; i < 18u; i += 2u)
-        total = (unsigned char)(total + popcount_u32(*(const unsigned short *)((const unsigned char *)g_keypad_state + i)));
+    for (i = 0; i < 9; i++)
+        total = (unsigned char)(total + popcount_u32(g_keypad_state[i]));
     return total;
 }
 
@@ -778,13 +778,13 @@ void isrmgr_hisr_handler(void)
 void sdram_replay_init_table(int mode)
 {
     unsigned int count = g_sdram_init_a618[1];
-    unsigned int i;
+    unsigned int i = 0;
 
     if (!count || !g_sdram_init_a618[0])
         return;
     if (sdram_get_reg4_bit8(0))
         return;
-    for (i = 0; i < count; i++) {
+    do {
         unsigned int *pair = (unsigned int *)g_sdram_init_a618[0];
         volatile unsigned int *reg = (volatile unsigned int *)*pair;
         g_sdram_init_a618[0] += 4u;
@@ -793,7 +793,8 @@ void sdram_replay_init_table(int mode)
             g_sdram_init_a618[0] += 4u;
             *reg = val;
         }
-    }
+        i++;
+    } while (i != count);
     *(volatile unsigned int *)0x90120004u = mode ? 1u : 0x01000000u;
     poll_until_timeout((volatile unsigned int *)sdram_get_reg4_bit8, 0u, 0x147u);
 }
@@ -1087,7 +1088,10 @@ unsigned int tlv_read_len(const unsigned char *p)
         return p[2];
     case 14u:
         memcpy_thunk(&h, p + 2, 2u);
-        return ((unsigned short)(h << 8)) | (h >> 8);
+        {
+            unsigned short lo = (unsigned short)(h << 8);
+            return lo | (h >> 8);
+        }
     case 15u:
         memcpy_thunk(&w, p + 2, 4u);
         return (w >> 24) | ((w & 0x00FF0000u) >> 8) | ((w & 0x0000FF00u) << 8) | (w << 24);
@@ -1130,10 +1134,10 @@ void log_u32_hex(unsigned int ch, unsigned int val)
     char *p = buf + 7;
 
     call_82c4_if_enabled(ch, "0x");
-    while (p >= buf) {
+    do {
         *p-- = (char)hex_nibble(val & 0xFu);
         val >>= 4;
-    }
+    } while (p >= buf);
     buf[8] = '\0';
     call_82c4_if_enabled(ch, buf);
     if (canary != g_var_ec00)
@@ -1362,15 +1366,7 @@ void bit_acc_feed_byte(unsigned char *s, unsigned char byte)
     unsigned int phase = *(unsigned int *)(s + 144);
     unsigned int bcnt = *(unsigned int *)(s + 148);
 
-    if (phase == 0u) {
-        *(unsigned int *)s = (*(unsigned int *)s << 8) + byte;
-        bcnt++;
-        *(unsigned int *)(s + 148) = bcnt;
-        if (bcnt == 4u) {
-            *(unsigned int *)(s + 148) = 0u;
-            *(unsigned int *)(s + 144) = 1u;
-        }
-    } else {
+    if (phase != 0u) {
         unsigned short idx = *(unsigned short *)(s + 152);
         unsigned short *slot = (unsigned short *)(s + (idx + 4u) * 2u);
         *slot = (unsigned short)((*slot << 8) + byte);
@@ -1384,6 +1380,14 @@ void bit_acc_feed_byte(unsigned char *s, unsigned char byte)
             *(unsigned short *)(s + 152) = idx;
             if (idx == 64u)
                 *(unsigned int *)(s + 140) = 1u;
+        }
+    } else {
+        *(unsigned int *)s = (*(unsigned int *)s << 8) + byte;
+        bcnt++;
+        *(unsigned int *)(s + 148) = bcnt;
+        if (bcnt == 4u) {
+            *(unsigned int *)(s + 148) = 0u;
+            *(unsigned int *)(s + 144) = 1u;
         }
     }
 }
@@ -2117,12 +2121,11 @@ unsigned int boot_get_version_u32(void)
     unsigned int i = 0u;
     unsigned int val = 0u;
 
-    while (i < strlen(s)) {
+    for (i = 0u; i < strlen(s); i++) {
         if (!isdigit((unsigned char)s[i])) {
             s[i] = '\0';
             break;
         }
-        i++;
     }
     if (strlen(s) != 0u)
         val = (unsigned int)atoi_simple(s);
@@ -2269,12 +2272,12 @@ void pmu_idle_measure_cb(void)
             res = drv15_xfer_u8_403((unsigned char)code);
             gpio_pin27_clr();
             t1 = timer2_read_inv16_thunk();
-            if (res == 9u)
-                g_stat_ec30 += (t1 - t0) & 0xFFFFu;
-            else if (res == 10u)
-                g_stat_ec38 += (t1 - t0) & 0xFFFFu;
-            else if (res == 11u)
-                g_stat_ec40 += (t1 - t0) & 0xFFFFu;
+            switch (res) {
+            case 9u:  g_stat_ec30 += (t1 - t0) & 0xFFFFu; break;
+            case 10u: g_stat_ec38 += (t1 - t0) & 0xFFFFu; break;
+            case 11u: g_stat_ec40 += (t1 - t0) & 0xFFFFu; break;
+            default: break;
+            }
         }
     }
     rtos_control_interrupts(saved);
@@ -2831,10 +2834,9 @@ void *device_id_get_tail(void *dst, unsigned int len)
 {
     volatile unsigned int canary = g_var_ec00;
     unsigned char tmp[56];
-    void *ret = dst;
 
     if (len <= 1u) {
-        ret = 0;
+        dst = 0;
     } else {
         int n = (int)(signed char)device_id_format((char *)tmp, 53u);
         memset(dst, 0, len);
@@ -2842,7 +2844,7 @@ void *device_id_get_tail(void *dst, unsigned int len)
     }
     if (canary != g_var_ec00)
         panic_code_16();
-    return ret;
+    return dst;
 }
 
 /* 0x00013AF8: wrapper forwarding buffer + length to 0x000144D4. */
@@ -4858,16 +4860,16 @@ unsigned int boot_seed_rand_chip_id(void)
     unsigned int crc;
     unsigned int hi;
 
-    drv17_get_info_3e8(&b, &a, &c);
+    drv17_get_info_3e8(&a, &b, &c);
     crc = 0x37A52D19u;
-    crc = crc32_update_byte(crc, (unsigned char)(b & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((b >> 8) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((b >> 16) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((b >> 24) & 0xFFu));
     crc = crc32_update_byte(crc, (unsigned char)(a & 0xFFu));
     crc = crc32_update_byte(crc, (unsigned char)((a >> 8) & 0xFFu));
     crc = crc32_update_byte(crc, (unsigned char)((a >> 16) & 0xFFu));
     crc = crc32_update_byte(crc, (unsigned char)((a >> 24) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)(b & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 8) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 16) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 24) & 0xFFu));
     crc = crc32_finish(crc);
     srand(timer2_read_inv16_thunk() + crc);
     hi = (unsigned int)rand() << 16;

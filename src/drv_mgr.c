@@ -255,8 +255,8 @@ unsigned int Drv_Query_Max_Cmd67(void)
         unsigned int *drv = ptrs[i];
         unsigned int *vt = (unsigned int *)drv[7];
         if (vt[0x5C / 4]) {
-            req[0] = 0x67u;
             req[3] = 0u;
+            req[0] = 0x67u;
             if (nu_invoke_cb_16aa0(drv, (unsigned int)req) == 0 && req[3] > max)
                 max = req[3] & 0xFFu;
         }
@@ -281,14 +281,88 @@ extern void fatal_error_handler(int code);
 void Kern_App_Init(unsigned int arg)
 {
     unsigned char *base = (unsigned char *)&g_nu_tick_start;
+    unsigned int t;
     int r;
 
+    t = rtos_get_clock();
     *(unsigned int *)(base + 0x20ACu) = arg;
-    *(unsigned int *)(base + 0u) = rtos_get_clock();
+    *(unsigned int *)(base + 0u) = t;
     fatal_set_hook0(0x00009684u);
     fatal_set_mode(1u);
     r = Task_Create(base + 4u, "Main", boot_stage1_init, 0u, 0,
                      base + 0xACu, 0x2000u, 20u, 5u, 10u, 12u);
     if (r != 0)
         fatal_error_handler(r);
+}
+
+/* 0x000113E8: handle driver-level ioctl commands (1, 2, 3, 110, 111, 120, 121). */
+void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req)
+{
+    unsigned int *ctx;
+    unsigned int cmd;
+
+    if (!req)
+        return;
+    if (!drv || !(ctx = (unsigned int *)drv[7])) {
+        req[2] = (unsigned int)-4;
+        return;
+    }
+    cmd = req[0];
+    req[2] = (unsigned int)-51;
+    switch ((int)cmd) {
+    case 1u:
+        if (ctx[0x74 / 4])
+            ctx[0x80 / 4] = (unsigned int)drv;
+        break;
+    case 2u:
+        ctx[0x10 / 4] = 0u;
+        req[2] = 0u;
+        break;
+    case 3u:
+        ctx[0x10 / 4] = 1u;
+        req[2] = 0u;
+        break;
+    case 110u:
+        ctx[0x50 / 4] = 0u;
+        req[2] = 0u;
+        break;
+    case 111u:
+        ctx[0x50 / 4] = 1u;
+        req[2] = 0u;
+        break;
+    case 120u:
+        if (ctx[0x84 / 4]) {
+            volatile const unsigned int *buf = (volatile const unsigned int *)ctx[0x84 / 4];
+            unsigned int b3 = buf[0xFFC / 4];
+            unsigned int b2 = buf[0xFF8 / 4];
+            unsigned int b1 = buf[0xFF4 / 4];
+            unsigned int b0 = buf[0xFF0 / 4];
+            req[3] = ((b3 << 24) | (b0 & 0xFFu)) | ((b2 & 0xFFu) << 16) | ((b1 & 0xFFu) << 8);
+            req[2] = 0u;
+        }
+        break;
+    case 121u:
+        if (ctx[0x84 / 4]) {
+            volatile const unsigned int *buf = (volatile const unsigned int *)ctx[0x84 / 4];
+            unsigned int b3 = buf[0xFEC / 4];
+            unsigned int b2 = buf[0xFE8 / 4];
+            unsigned int b1 = buf[0xFE4 / 4];
+            unsigned int b0 = buf[0xFE0 / 4];
+            req[3] = ((b3 << 24) | (b0 & 0xFFu)) | ((b2 & 0xFFu) << 16) | ((b1 & 0xFFu) << 8);
+            req[2] = 0u;
+        }
+        break;
+    default:
+        break;
+    }
+    if (req[0] != 1u) {
+        if (ctx[0x0C / 4] == 0u)
+            return;
+    } else {
+        if (ctx[0x0C / 4] != 0u)
+            return;
+    }
+    if (ctx[0x70 / 4] != 0u && req[2] != 0u) {
+        ((void (*)(unsigned int *, unsigned int *))ctx[0x70 / 4])(drv, req);
+    }
 }

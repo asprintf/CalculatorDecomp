@@ -285,7 +285,6 @@ int poll_until_timeout(int (*pred)(void *), void *arg, unsigned int timeout)
 unsigned int pmu_install_sleep_stub(void *dst, unsigned int unused, unsigned int len)
 {
     unsigned int old;
-    volatile unsigned int *veneer = (volatile unsigned int *)&g_init_tbl_end;
 
     (void)unused;
     memcpy_thunk(dst, (const void *)0x00023718u, len);
@@ -295,13 +294,11 @@ unsigned int pmu_install_sleep_stub(void *dst, unsigned int unused, unsigned int
         "   bne 1b\n"
         "   mov r0, #0\n"
         "   mcr p15, 0, r0, c7, c10, 4\n"
-        ::: "r0", "cc", "memory"
-    );
-    *veneer = *veneer;
-    __asm__ volatile (
+        "   ldr r0, [%0]\n"
+        "   str r0, [%0]\n"
         "   mov r0, #0\n"
         "   mcr p15, 0, r0, c7, c5, 0\n"
-        ::: "r0", "memory"
+        :: "r"(&g_init_tbl_end) : "r0", "cc", "memory"
     );
     return rtos_control_interrupts(old);
 }
@@ -488,7 +485,7 @@ void boot_keypad_init(void)
     kp[0] &= ~3u;
     kp[1] = 0xFFFF0B09u;
     for (i = 0u; i < 9u; i++)
-        *(unsigned short *)(st + i * 2u) = 0u;
+        ((unsigned short *)st)[i] = 0u;
     g_keypad_ptr = 0x00020F7Cu;
     kp[0x30 / 4] = 0x000FFFFFu;
     kp[0x34 / 4] = 0u;
@@ -554,9 +551,9 @@ int sdram_run_memtest(void)
 /* 0x0000F800: configure default console drv7 block (0x414, 0x414) and flush pending RX bytes. */
 void console_reset_and_flush(void)
 {
+    unsigned char ch;
     unsigned int cfg[9];
     unsigned int pad;
-    unsigned char ch;
 
     (void)pad;
     drv7_get_config_32(get_flag_a402a72c(), cfg);
@@ -1126,8 +1123,8 @@ int isrmgr_init(void)
     {
         int i;
         for (i = 0; i < 33; i++) {
-            g_isrmgr.slots[i].cb = 0u;
             g_isrmgr.slots[i].id = 255u;
+            g_isrmgr.slots[i].cb = 0u;
         }
     }
     vic_select_irq(8);

@@ -564,71 +564,7 @@ int Lisr_Register(int vec, unsigned int handler, unsigned int *old_out)
     return rc;
 }
 
-/* 0x000113E8: handle driver-level ioctl commands (1, 2, 3, 110, 111, 120, 121). */
-void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req)
-{
-    unsigned int *ctx;
-    unsigned int cmd;
-
-    if (!req)
-        return;
-    if (!drv || !(ctx = (unsigned int *)drv[7])) {
-        req[2] = (unsigned int)-4;
-        return;
-    }
-    cmd = req[0];
-    req[2] = (unsigned int)-51;
-    switch (cmd) {
-    case 1u:
-        if (ctx[0x74 / 4])
-            ctx[0x80 / 4] = (unsigned int)drv;
-        break;
-    case 2u:
-        ctx[0x10 / 4] = 0u;
-        req[2] = 0u;
-        break;
-    case 3u:
-        ctx[0x10 / 4] = 1u;
-        req[2] = 0u;
-        break;
-    case 110u:
-        req[2] = 0u;
-        ctx[0x50 / 4] = 0u;
-        break;
-    case 111u:
-        req[2] = 0u;
-        ctx[0x50 / 4] = 1u;
-        break;
-    case 120u:
-        if (ctx[0x84 / 4]) {
-            const unsigned int *buf = (const unsigned int *)ctx[0x84 / 4];
-            unsigned int b0 = buf[0xFF0 / 4] & 0xFFu;
-            unsigned int b1 = buf[0xFF4 / 4] & 0xFFu;
-            unsigned int b2 = buf[0xFF8 / 4] & 0xFFu;
-            unsigned int b3 = buf[0xFFC / 4];
-            req[3] = (b3 << 24) | (b2 << 16) | (b1 << 8) | b0;
-            req[2] = 0u;
-        }
-        break;
-    case 121u:
-        if (ctx[0x84 / 4]) {
-            const unsigned int *buf = (const unsigned int *)ctx[0x84 / 4];
-            unsigned int b0 = buf[0xFE0 / 4] & 0xFFu;
-            unsigned int b1 = buf[0xFE4 / 4] & 0xFFu;
-            unsigned int b2 = buf[0xFE8 / 4] & 0xFFu;
-            unsigned int b3 = buf[0xFEC / 4];
-            req[3] = (b3 << 24) | (b2 << 16) | (b1 << 8) | b0;
-            req[2] = 0u;
-        }
-        break;
-    default:
-        break;
-    }
-    if ((req[0] == 1u ? (ctx[0x0C / 4] == 0u) : (ctx[0x0C / 4] != 0u)) &&
-        ctx[0x70 / 4] != 0u && req[2] != 0u) {
-        ((void (*)(unsigned int *, unsigned int *))ctx[0x70 / 4])(drv, req);
-    }
-}
+/* 0x000113E8 moved to src/drv_mgr.c (-Os). */
 
 /* 0x0001EEF0: zero-initialize Nucleus task/HISR/LISR scheduler globals. */
 void Kern_Init_Globals(void)

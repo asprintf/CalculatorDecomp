@@ -706,13 +706,13 @@ int sha256_hw_process_block(unsigned char *ctx)
 
     for (i = 0; i < 16u; i++) {
         unsigned int w = *(const unsigned int *)(ctx + i * 4u);
-        hw[i] = sha_bswap32(w);
+        hw[i] = (w >> 24) | (w << 24) | ((w & 0x00FF0000u) >> 8) | ((w & 0x0000FF00u) << 8);
     }
     *(volatile unsigned int *)0xCC000000u = cmd;
     while (*(volatile unsigned int *)0xCC000000u & 0x800u)
         ;
-    ctx[0x40] = 0;
     ctx[0x41] = 0;
+    ctx[0x40] = 0;
     return rtos_control_interrupts(saved);
 }
 
@@ -722,9 +722,9 @@ int sha256_update(unsigned char *ctx, const unsigned char *data, unsigned int le
     unsigned int i;
 
     *(unsigned int *)(ctx + 0x44) += len;
-    for (i = 0; i < len; i++) {
+    for (i = 0; i < len; ) {
         unsigned int idx = ctx[0x41];
-        ctx[idx] = data[i];
+        ctx[idx] = data[i++];
         ctx[0x41] = (unsigned char)(idx + 1u);
         if (ctx[0x41] == 64u)
             drv14_cmd_3ee((unsigned int)ctx);
@@ -735,11 +735,10 @@ int sha256_update(unsigned char *ctx, const unsigned char *data, unsigned int le
 /* 0x00001420: pad and finalize SHA-256 hash into out (requires *out_len >= 32). */
 int sha256_final(unsigned char *ctx, void *out, unsigned int *out_len)
 {
-    volatile unsigned char *vctx = ctx;
     unsigned char tmp[32];
     unsigned int total;
     unsigned int bits_lo;
-    unsigned int idx;
+    unsigned char idx;
 
     if (*out_len < 32u) {
         nop_12e7c();
@@ -747,32 +746,33 @@ int sha256_final(unsigned char *ctx, void *out, unsigned int *out_len)
     }
     *out_len = 32u;
     total = *(const unsigned int *)(ctx + 0x44);
+    idx = ctx[0x41];
+    ctx[idx] = 0x80u;
+    idx++;
+    ctx[0x41] = idx;
     bits_lo = total << 3;
-    idx = vctx[0x41];
-    vctx[idx] = 0x80u;
-    idx = (idx + 1u) & 0xFFu;
-    vctx[0x41] = (unsigned char)idx;
     if (idx > 56u) {
+        idx = ctx[0x41];
         while (idx <= 63u) {
-            vctx[idx] = 0;
-            idx = (idx + 1u) & 0xFFu;
+            ctx[idx] = 0;
+            idx++;
         }
-        vctx[0x41] = (unsigned char)idx;
+        ctx[0x41] = idx;
         drv14_cmd_3ee((unsigned int)ctx);
     }
-    idx = vctx[0x41];
+    idx = ctx[0x41];
     while (idx <= 55u) {
-        vctx[idx] = 0;
-        idx = (idx + 1u) & 0xFFu;
+        ctx[idx] = 0;
+        idx++;
     }
-    vctx[0x41] = (unsigned char)idx;
-    *(volatile unsigned int *)(ctx + idx) = (total >> 29) << 24;
-    idx = (vctx[0x41] + 4u) & 0xFFu;
-    vctx[0x41] = (unsigned char)idx;
-    *(volatile unsigned int *)(ctx + idx) =
-        ((bits_lo >> 24) & 0xFFu) | (((bits_lo >> 16) & 0xFFu) << 8) |
-        (((bits_lo >> 8) & 0xFFu) << 16) | ((bits_lo & 0xFFu) << 24);
-    vctx[0x41] = (unsigned char)(idx + 4u);
+    ctx[0x41] = idx;
+    *(unsigned int *)(ctx + idx) = (total >> 29) << 24;
+    idx = (unsigned char)(ctx[0x41] + 4u);
+    ctx[0x41] = idx;
+    *(unsigned int *)(ctx + idx) =
+        (bits_lo >> 24) | (bits_lo << 24) |
+        ((bits_lo & 0x00FF0000u) >> 8) | ((bits_lo & 0x0000FF00u) << 8);
+    ctx[0x41] += 4u;
     drv14_cmd_3ee((unsigned int)ctx);
     drv14_cmd_3ef((unsigned int)tmp);
     memcpy_thunk(out, tmp, 32u);
@@ -1325,16 +1325,15 @@ void nvlog_read_last(void *out)
     int cur = nand_find_erased_page(base);
     unsigned int pos;
 
-    if (cur != -1) {
-        if ((unsigned int)cur == base) {
-            zero_pair_struct(out);
-            return;
-        }
-        pos = (unsigned int)cur;
+    if (cur == -1) {
+        pos = base + drv_get_total_size() - drv_get_shift_size();
+    } else if ((unsigned int)cur == base) {
+        zero_pair_struct(out);
+        return;
     } else {
-        pos = base + drv_get_total_size();
+        pos = (unsigned int)cur - drv_get_shift_size();
     }
-    if (nand_read_units(pos - drv_get_shift_size(), out, 8u) == 0)
+    if (nand_read_units(pos, out, 8u) == 0)
         zero_pair_struct(out);
 }
 

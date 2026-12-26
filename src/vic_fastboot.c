@@ -17,6 +17,7 @@ struct VicSave {
 extern volatile unsigned int g_vic[];
 extern volatile unsigned int g_fastboot_ram[];
 extern struct FastbootCache g_fastboot_cache_loaded;
+extern unsigned int g_fastboot_cache[];
 extern struct VicSave g_vic_save_34;
 extern unsigned int g_var_ec58[];
 
@@ -30,7 +31,7 @@ unsigned int *fastboot_cache_get(void)
                 *(volatile unsigned int *)((volatile unsigned char *)g_fastboot_ram + off);
         g_fastboot_cache_loaded.loaded = 1;
     }
-    return g_fastboot_cache_loaded.data;
+    return g_fastboot_cache;
 }
 
 /* 0x0000D32C: clear Fastboot RAM (0x90030000) and cache tail fields. */

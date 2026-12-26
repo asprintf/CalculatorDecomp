@@ -50,8 +50,8 @@
   },
   "00001218": {
    "name": "sha256_hw_process_block",
-   "status": "differs",
-   "score": 0.567
+   "status": "match",
+   "score": 1.0
   },
   "0000131C": {
    "name": "drv_get_handle_14",
@@ -76,7 +76,7 @@
   "00001420": {
    "name": "sha256_final",
    "status": "differs",
-   "score": 0.716
+   "score": 0.986
   },
   "0000153C": {
    "name": "sha256_reset_153c",
@@ -345,8 +345,8 @@
   },
   "00003B24": {
    "name": "sdram_replay_init_table",
-   "status": "differs",
-   "score": 0.845
+   "status": "match",
+   "score": 1.0
   },
   "00003BC0": {
    "name": "sdram_drv_ioctl",
@@ -945,8 +945,8 @@
   },
   "00006FC8": {
    "name": "pmu_install_sleep_stub",
-   "status": "differs",
-   "score": 0.833
+   "status": "match",
+   "score": 1.0
   },
   "00007030": {
    "name": "drv_get_handle_15",
@@ -1155,8 +1155,8 @@
   },
   "00007968": {
    "name": "nvlog_read_last",
-   "status": "differs",
-   "score": 0.76
+   "status": "match",
+   "score": 1.0
   },
   "000079D0": {
    "name": "nvlog_append_entry",
@@ -1365,8 +1365,8 @@
   },
   "0000883C": {
    "name": "uart_tx_task",
-   "status": "differs",
-   "score": 0.789
+   "status": "match",
+   "score": 1.0
   },
   "0000888C": {
    "name": "uart_set_baud_divisor",
@@ -1541,7 +1541,7 @@
   "000096D0": {
    "name": "Kern_App_Init",
    "status": "differs",
-   "score": 0.773
+   "score": 0.632
   },
   "0000977C": {
    "name": "boot_stage1_init",
@@ -1716,7 +1716,7 @@
   "0000D2E0": {
    "name": "fastboot_cache_get",
    "status": "differs",
-   "score": 0.812
+   "score": 0.875
   },
   "0000D32C": {
    "name": "fastboot_cache_clear",
@@ -1876,7 +1876,7 @@
   "0000DEDC": {
    "name": "boot_seed_rand_chip_id",
    "status": "differs",
-   "score": 0.606
+   "score": 0.909
   },
   "0000DF6C": {
    "name": "stub_zero_df6c",
@@ -2051,7 +2051,7 @@
   "0000F048": {
    "name": "bit_acc_feed_byte",
    "status": "differs",
-   "score": 0.5
+   "score": 0.625
   },
   "0000F0F0": {
    "name": "bit_acc_push_f0f0",
@@ -2226,7 +2226,7 @@
   "0000FA40": {
    "name": "device_id_get_tail",
    "status": "differs",
-   "score": 0.686
+   "score": 0.914
   },
   "0000FAD0": {
    "name": "thunk_30ac",
@@ -2451,7 +2451,7 @@
   "00010F98": {
    "name": "fill_64k_pages",
    "status": "differs",
-   "score": 0.71
+   "score": 0.897
   },
   "00010FD4": {
    "name": "get_cached_clamp127",
@@ -2500,8 +2500,8 @@
   },
   "000113E8": {
    "name": "Drv_Common_Ioctl",
-   "status": "differs",
-   "score": 0.127
+   "status": "match",
+   "score": 1.0
   },
   "00011550": {
    "name": "get_init_table_count",
@@ -2625,8 +2625,8 @@
   },
   "00011C28": {
    "name": "Drv_Query_Max_Cmd67",
-   "status": "differs",
-   "score": 0.941
+   "status": "match",
+   "score": 1.0
   },
   "00011CB0": {
    "name": "Drv_Broadcast_Request",
@@ -2916,7 +2916,7 @@
   "00012F20": {
    "name": "pmu_idle_measure_cb",
    "status": "differs",
-   "score": 0.723
+   "score": 0.715
   },
   "00013030": {
    "name": "gpio_pin28_set",
@@ -4066,7 +4066,7 @@
   "0001EE20": {
    "name": "bn_gcd",
    "status": "differs",
-   "score": 0.827
+   "score": 0.846
   },
   "0001EEF0": {
    "name": "Kern_Init_Globals",

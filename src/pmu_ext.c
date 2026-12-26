@@ -64,13 +64,11 @@ unsigned char pmu_find_wakeup_bit(const unsigned char *map)
 /* 0x00006020: find frequency band index for freq using g_pmu_freq_tbl. */
 int pmu_find_freq_band(unsigned int freq)
 {
-    int i = 0;
-    unsigned int off;
+    int i;
 
-    for (off = 0; off < 72u; off += 12u) {
-        if (freq < *(const unsigned int *)((const unsigned char *)g_pmu_freq_tbl + off))
+    for (i = 0; i < 6; i++) {
+        if (freq < g_pmu_freq_tbl[i].min_freq)
             break;
-        i++;
     }
     return i - 1;
 }
@@ -244,7 +242,8 @@ void pmu_clear_wakeup_mask_bit(unsigned int base, int a2)
 {
     unsigned int b = *(const unsigned char *)(base + a2 + 29);
     unsigned int w = *(const unsigned short *)(base + 62);
-    unsigned int v = (w << 16) & (~(1u << b));
+    unsigned int mask = ~(1u << b);
+    unsigned int v = mask & (w << 16);
 
     *(unsigned int *)(base + 60) = v;
     g_pmu.pad0[0] = v;

@@ -130,10 +130,9 @@ int uart_configure_line_fifo(unsigned int *ctx, unsigned int a1, unsigned int a2
 void uart_rx_drain_fifo(unsigned int *ctx)
 {
     unsigned int *rb = ctx + (0x44 / 4);
-    volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
 
-    while ((regs[0x18 / 4] & 0x10u) == 0u) {
-        unsigned int dr = regs[0];
+    while ((((volatile unsigned int *)ctx[0])[0x18 / 4] & 0x10u) == 0u) {
+        unsigned int dr = ((volatile unsigned int *)ctx[0])[0];
         if (dr & 0x300u) {
             ctx[0x30 / 4] += (dr >> 9) & 1u;
             ctx[0x34 / 4] += (dr >> 8) & 1u;
@@ -142,7 +141,6 @@ void uart_rx_drain_fifo(unsigned int *ctx)
             if (RingBuf_Push(rb, (unsigned char)(dr & 0xFFu)) != 0)
                 ctx[0x3C / 4]++;
         }
-        regs = (volatile unsigned int *)ctx[0];
     }
 }
 
@@ -164,18 +162,14 @@ void uart_tx_pump_fifo(unsigned int *ctx)
 /* 0x0000883C: initialize uart_tx semaphore, configure regs, and enable IRQ. */
 int uart_tx_task(unsigned char *ctx)
 {
-    int rc = 0;
+    int rc;
 
-    if (Sem_Create(ctx + 8, "uart_tx", 1u, 6) != 0) {
-        rc = -1;
-        goto out;
-    }
-    if (uart_hw_configure((unsigned int *)ctx) != 0) {
-        rc = -4;
-        goto out;
-    }
+    if (Sem_Create(ctx + 8, "uart_tx", 1u, 6) != 0)
+        return -1;
+    rc = uart_hw_configure((unsigned int *)ctx);
+    if (rc != 0)
+        return -4;
     uart_irq_enable(ctx);
-out:
     return rc;
 }
 
@@ -247,7 +241,7 @@ int uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int 
             nu_sleep_task(1u);
     }
     thunk_add8_98b4(ctx);
-    return 0;
+    return rc;
 }
 
 extern int uart_wait_tx_ready(unsigned int *ctx);

@@ -139,7 +139,8 @@ void fill_64k_pages(unsigned int *dst, unsigned int idx, unsigned int val)
     unsigned int pages = div_ceil_4k(0x10000u);
     unsigned int *p = dst + pages * idx;
     while (pages != 0) {
-        *p++ = val;
+        p++;
+        p[-1] = val;
         pages--;
     }
 }
