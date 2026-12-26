@@ -902,18 +902,18 @@ void nand_spare_scatter(unsigned char *spare, const unsigned char *src, unsigned
     if (!src)
         return;
     if (nand_geom_get_10() == 64u) {
-        unsigned int i;
+        unsigned char i = 0;
         spare += 4;
-        for (i = 0; i < 4u; i++) {
+        do {
             unsigned char n = (unsigned char)(len < 4u ? len : 4u);
+            i++;
             memcpy_thunk(spare, src, n);
             len -= n;
             src += n;
             spare += 16;
-        }
+        } while (i != 4u);
     } else {
-        unsigned int max = nand_geom_get_flag24();
-        unsigned char n = (unsigned char)(len <= max ? len : max);
+        unsigned char n = (unsigned char)(len <= nand_geom_get_flag24() ? len : nand_geom_get_flag24());
         memcpy_thunk(spare + 32, src, n);
     }
 }
@@ -924,18 +924,18 @@ void nand_spare_gather(const unsigned char *spare, unsigned char *dst, unsigned 
     if (!dst)
         return;
     if (nand_geom_get_10() == 64u) {
-        unsigned int i;
+        unsigned char i = 0;
         spare += 4;
-        for (i = 0; i < 4u; i++) {
+        do {
             unsigned char n = (unsigned char)(len < 4u ? len : 4u);
+            i++;
             memcpy_thunk(dst, spare, n);
             len -= n;
             dst += n;
             spare += 16;
-        }
+        } while (i != 4u);
     } else {
-        unsigned int max = nand_geom_get_flag24();
-        unsigned char n = (unsigned char)(len <= max ? len : max);
+        unsigned char n = (unsigned char)(len <= nand_geom_get_flag24() ? len : nand_geom_get_flag24());
         memcpy_thunk(dst, spare + 32, n);
     }
 }
@@ -971,13 +971,23 @@ int nand_is_bad_block(unsigned int unused, unsigned int addr, unsigned int arg2)
 /* 0x00005A54: flush NAND stats slots 0..12 and record remaining blocks in g_nand_map[13]. */
 void nand_stats_flush_all(void)
 {
-    unsigned int i;
     unsigned int info;
     unsigned int used;
 
     g_nand_stats[0] = 0;
-    for (i = 0; i < 13u; i++)
-        nand_stats_flush((int)i, (int)(i + 1u));
+    nand_stats_flush(0, 1);
+    nand_stats_flush(1, 2);
+    nand_stats_flush(2, 3);
+    nand_stats_flush(3, 4);
+    nand_stats_flush(4, 5);
+    nand_stats_flush(5, 6);
+    nand_stats_flush(6, 7);
+    nand_stats_flush(7, 8);
+    nand_stats_flush(8, 9);
+    nand_stats_flush(9, 10);
+    nand_stats_flush(10, 11);
+    nand_stats_flush(11, 12);
+    nand_stats_flush(12, 13);
     info = drv_get_info_18();
     used = nand_stats_get(13) / drv_get_total_size();
     g_nand_map[13] = info - used;
@@ -1064,17 +1074,26 @@ char *boot_get_version_str(void)
 /* 0x0000FFD4: decode big-endian tag/length integer (13=u8, 14=u16, 15=u32). */
 unsigned int tlv_read_len(const unsigned char *p)
 {
-    unsigned int hdr = ((unsigned int)p[0] << 8) | p[1];
-    unsigned int kind = hdr & 0xFu;
+    unsigned short hdr;
+    unsigned int kind;
+    unsigned short h;
+    unsigned int w;
 
-    if (kind == 13u)
+    memcpy_thunk(&hdr, p, 2u);
+    hdr = (unsigned short)((hdr >> 8) | (hdr << 8));
+    kind = hdr & 0xFu;
+    switch (kind) {
+    case 13u:
         return p[2];
-    if (kind == 14u)
-        return ((unsigned int)p[2] << 8) | p[3];
-    if (kind == 15u)
-        return ((unsigned int)p[2] << 24) | ((unsigned int)p[3] << 16) |
-               ((unsigned int)p[4] << 8) | p[5];
-    return kind;
+    case 14u:
+        memcpy_thunk(&h, p + 2, 2u);
+        return ((unsigned short)(h << 8)) | (h >> 8);
+    case 15u:
+        memcpy_thunk(&w, p + 2, 4u);
+        return (w >> 24) | ((w & 0x00FF0000u) >> 8) | ((w & 0x0000FF00u) << 8) | (w << 24);
+    default:
+        return kind;
+    }
 }
 
 /* 0x000117E4: format unsigned 32-bit integer as decimal string into dst. */
@@ -2023,30 +2042,7 @@ int spi_nand_unlock_blocks(void)
     return drv16_cmd_3ec(desc[0], desc[1], desc[2], desc[3], desc[4], (unsigned int)&st, 1u, 100u);
 }
 
-/* 0x0000476C: poll SPI NAND status register 0xC0 until OIP bit clears or timeout. */
-int spi_nand_wait_ready(unsigned int timeout)
-{
-    unsigned int start = rtos_get_clock();
-    unsigned int desc[5];
-    unsigned char st;
-    int err;
-
-    spi_nand_build_cmd((unsigned char *)desc, 15u, 0xC0u, 0u);
-    for (;;) {
-        if (drv16_cmd_3eb(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u) != 0) {
-            err = -5;
-            break;
-        }
-        if ((rtos_get_clock() - start) > timeout) {
-            err = -50;
-            break;
-        }
-        if ((st & 1u) == 0u)
-            break;
-    }
-    drv16_cmd_3eb(desc[0], desc[1], desc[2], desc[3], desc[4], &st, 100u);
-    return (st & 1u) ? err : 0;
-}
+/* 0x0000476C: moved to src/drv_clients2.c (struct SpiDesc by value). */
 
 /* 0x00005634: scan all NAND blocks and print addresses of bad blocks. */
 extern const char g_boot_100_msg[];
@@ -2383,35 +2379,8 @@ int *bn_to_asn1_int(const unsigned int *bn, int *dst)
     return dst;
 }
 
-/* 0x0001DC74: schoolbook multi-precision multiply (r = a[0..na-1] * b[0..nb-1]). */
-void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb)
-{
-    unsigned int *rr;
-
-    if (na < nb) {
-        int itmp = na;
-        const unsigned int *ltmp = a;
-        na = nb;
-        a = b;
-        nb = itmp;
-        b = ltmp;
-    }
-    rr = &r[na];
-    rr[0] = bn_mul_words(r, a, na, b[0]);
-    for (;;) {
-        if (--nb <= 0) return;
-        rr[1] = bn_mul_add_words(&r[1], a, na, b[1]);
-        if (--nb <= 0) return;
-        rr[2] = bn_mul_add_words(&r[2], a, na, b[2]);
-        if (--nb <= 0) return;
-        rr[3] = bn_mul_add_words(&r[3], a, na, b[3]);
-        if (--nb <= 0) return;
-        rr[4] = bn_mul_add_words(&r[4], a, na, b[4]);
-        rr += 4;
-        r += 4;
-        b += 4;
-    }
-}
+/* 0x0001DC74: moved to src/misc_leaf5.c (same CFLAGS, avoids UID shift). */
+extern void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb);
 
 /* 0x0001E144: schoolbook multi-precision square (r = a[0..n-1]^2, using scratch tmp). */
 void bn_sqr_normal(unsigned int *r, const unsigned int *a, int n, unsigned int *tmp)
@@ -3132,18 +3101,21 @@ int tlv_parse_u32_pair_8080(unsigned int data, unsigned int len, unsigned int *o
 {
     const unsigned char *tag = tlv_find_tag((const unsigned char *)data, len, 0x8080u);
     const unsigned char *p;
+    unsigned int v;
 
     if (!tag)
         return 0;
     p = asn1_skip_hdr_100c0((unsigned char *)tag);
-    out[8] = ((unsigned int)p[0] << 24) | ((unsigned int)p[1] << 16)
-           | ((unsigned int)p[2] << 8) | (unsigned int)p[3];
-    if (tlv_read_len(tag) <= 4u) {
-        out[9] = 0u;
-    } else {
+    memcpy_thunk(&out[8], p, 4u);
+    v = out[8];
+    out[8] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
+    if (tlv_read_len(tag) > 4u) {
         p = asn1_skip_hdr_100c0((unsigned char *)tag) + 4u;
-        out[9] = ((unsigned int)p[0] << 24) | ((unsigned int)p[1] << 16)
-               | ((unsigned int)p[2] << 8) | (unsigned int)p[3];
+        memcpy_thunk(&out[9], p, 4u);
+        v = out[9];
+        out[9] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
+    } else {
+        out[9] = 0u;
     }
     return 1;
 }
@@ -4469,24 +4441,22 @@ void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
 int tlv_verify_cert_header(int expected_tag, unsigned int data, unsigned int len)
 {
     volatile unsigned int guard = g_var_ec00;
-    unsigned int hash_len = 32u;
-    unsigned char ctx[72];
     unsigned char hash[32];
+    unsigned char ctx[72];
+    unsigned int hash_len = 32u;
     int ok = 0;
     int tag_val = (int)read_be16_mask_100d8((const unsigned char *)data);
 
     if (tag_val == expected_tag) {
-        const unsigned char *end = tlv_next_entry((const unsigned char *)data, len);
-        if (end) {
+        if (tlv_next_entry((const unsigned char *)data, len)) {
+            const unsigned char *end = tlv_next_entry((const unsigned char *)data, len);
             const unsigned char *sig_tlv = tlv_find_tag((const unsigned char *)data, len, 656u);
             if (sig_tlv) {
                 unsigned short sig_len = (unsigned short)tlv_read_len(sig_tlv);
                 if (tlv_next_entry(sig_tlv, len - ((unsigned int)sig_tlv - data)) != 0) {
                     const unsigned char *sig = asn1_skip_hdr_100c0((unsigned char *)sig_tlv);
                     const unsigned char *key;
-                    if (stub_zero_df6c() != 0 || tag_val != 832) {
-                        key = auth_get_root_table();
-                    } else {
+                    if (stub_zero_df6c() == 0 && tag_val == 832) {
                         const unsigned char *inner = asn1_skip_hdr_100c0((unsigned char *)data);
                         unsigned short inner_len = (unsigned short)tlv_read_len((const unsigned char *)data);
                         const unsigned char *idx_tlv = tlv_find_tag(inner, inner_len, 624u);
@@ -4494,18 +4464,23 @@ int tlv_verify_cert_header(int expected_tag, unsigned int data, unsigned int len
                         if (idx_tlv && tlv_read_len(idx_tlv) == 1u)
                             idx = *asn1_skip_hdr_100c0((unsigned char *)idx_tlv);
                         key = auth_get_entry(idx);
+                        if (!key)
+                            goto done;
+                    } else {
+                        key = auth_get_root_table();
                     }
-                    if (key) {
+                    {
                         unsigned short key_len = auth_entry_size();
                         sha256_reset_153c(ctx);
                         sha256_update(ctx, (const unsigned char *)data, (unsigned int)end - data);
                         sha256_final(ctx, hash, &hash_len);
-                        ok = (crypto_verify_sig_sizes((unsigned int)hash, (unsigned short)hash_len, (unsigned int)sig, sig_len, (unsigned int)key, key_len) & 0x80) == 0;
+                        ok = ((signed char)crypto_verify_sig_sizes((unsigned int)hash, (unsigned short)hash_len, (unsigned int)sig, sig_len, (unsigned int)key, key_len) >= 0);
                     }
                 }
             }
         }
     }
+done:
     if (guard != g_var_ec00)
         panic_code_16();
     return ok;

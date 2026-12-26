@@ -8,7 +8,7 @@ extern int is_valid_slot_32(unsigned int slot);
 extern int rtos_control_interrupts(int mask);
 extern void drv14_cmd_3ee(unsigned int arg);
 extern void drv14_cmd_3ef(unsigned int arg);
-extern void memcpy_thunk(void *dst, const void *src, unsigned int len);
+extern void *memcpy_thunk(void *dst, const void *src, unsigned int len);
 extern void nop_12e7c(void);
 extern unsigned int g_drv8_info_init_ec14;
 extern int sha256_reset_153c(unsigned char *ctx);
@@ -1162,6 +1162,31 @@ int spi_nand_write_spare_page(unsigned int addr, unsigned char *buf, int quad, u
     return rc;
 }
 
+/* 0x0000476C: poll SPI NAND status register 0xC0 until OIP bit clears or timeout. */
+extern unsigned int rtos_get_clock(void);
+int spi_nand_wait_ready(unsigned int timeout)
+{
+    unsigned int start = rtos_get_clock();
+    struct SpiDesc desc;
+    unsigned char st;
+    int err;
+
+    spi_nand_build_cmd((unsigned char *)&desc, 15u, 0xC0u, 0u);
+    do {
+        if (drv16_cmd_3eb(desc, &st, 100u) != 0) {
+            err = -5;
+            break;
+        }
+        if ((rtos_get_clock() - start) > timeout) {
+            err = -50;
+            break;
+        }
+        err = st & 1u;
+    } while (err != 0);
+    drv16_cmd_3eb(desc, &st, 100u);
+    return (st & 1u) ? err : 0;
+}
+
 /* 0x00004C58: read 100 bytes from SPI NAND OTP page 1 with reg 0xB0 save/restore. */
 int spi_nand_read_otp_page1(void *buf)
 {
@@ -1224,22 +1249,23 @@ int nand_find_erased_page(unsigned int addr)
     unsigned int start = drv_align_down_12564(addr);
     unsigned int end = start + drv_get_total_size();
     unsigned int *buf = (unsigned int *)pool_alloc_or_fallback(2048);
-    int ret = -1;
 
-    if (!buf)
-        return -1;
-    while (addr < end) {
-        unsigned int step = drv_get_shift_size();
-        if (nand_read_units(addr, buf, step) == 0)
-            break;
-        if (*buf == 0xFFFFFFFFu) {
-            ret = (int)addr;
-            break;
+    if (buf) {
+        while (addr < end) {
+            unsigned int step = drv_get_shift_size();
+            if (nand_read_units(addr, buf, step) == 0)
+                break;
+            if (*buf == 0xFFFFFFFFu) {
+                call_9e48_if_ready(buf);
+                goto out;
+            }
+            addr += drv_get_shift_size();
         }
-        addr += drv_get_shift_size();
+        call_9e48_if_ready(buf);
     }
-    call_9e48_if_ready(buf);
-    return ret;
+    addr = (unsigned int)-1;
+out:
+    return (int)addr;
 }
 
 /* 0x00007968: read last 8-byte entry from NAND log block or zero out. */
@@ -1688,7 +1714,7 @@ extern void drv_release_40b8(unsigned int wrap);
 extern const void *nand_geom_get(void);
 extern unsigned int drv23_get_u32_3fc(void);
 extern void thunk_add16_9ad0(void *ctx);
-extern void obj_init_402c(void *ctx);
+extern int obj_init_402c(void *ctx);
 
 void nand_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
@@ -1935,7 +1961,7 @@ extern void pmu_set_wakeup_mask_bit(void *ctx, unsigned char arg);
 extern void pmu_clear_wakeup(void);
 extern int pmu_set_rail_state(void *ctx, unsigned char rail, unsigned char state);
 extern int pmu_get_tbl_byte_56(void *ctx, unsigned char idx);
-extern void pmu_install_sleep_stub(void *dst, unsigned int unused, unsigned int len);
+extern unsigned int pmu_install_sleep_stub(void *dst, unsigned int unused, unsigned int len);
 extern void pmu_idle_measure_cb(void);
 extern void gpio_pin28_enable_if_flag(void);
 extern void rtos_set_idle_cb(void (*cb)(void));

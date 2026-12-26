@@ -76,7 +76,7 @@
   "00001420": {
    "name": "sha256_final",
    "status": "differs",
-   "score": 0.703
+   "score": 0.716
   },
   "0000153C": {
    "name": "sha256_reset_153c",
@@ -490,8 +490,8 @@
   },
   "0000476C": {
    "name": "spi_nand_wait_ready",
-   "status": "differs",
-   "score": 0.609
+   "status": "match",
+   "score": 1.0
   },
   "0000481C": {
    "name": "spi_nand_write_spare_page",
@@ -546,7 +546,7 @@
   "0000517C": {
    "name": "nand_spare_scatter",
    "status": "differs",
-   "score": 0.353
+   "score": 0.457
   },
   "0000520C": {
    "name": "nand_write_pages_spare",
@@ -556,7 +556,7 @@
   "00005310": {
    "name": "nand_spare_gather",
    "status": "differs",
-   "score": 0.294
+   "score": 0.457
   },
   "000053A0": {
    "name": "nand_read_spare_pages",
@@ -645,8 +645,8 @@
   },
   "00005A54": {
    "name": "nand_stats_flush_all",
-   "status": "differs",
-   "score": 0.325
+   "status": "match",
+   "score": 1.0
   },
   "00005B3C": {
    "name": "nand_stats_drv_ioctl",
@@ -875,8 +875,8 @@
   },
   "000066C4": {
    "name": "pmu_apply_pending_freq",
-   "status": "differs",
-   "score": 0.467
+   "status": "match",
+   "score": 1.0
   },
   "00006750": {
    "name": "pmu_step_freq_down",
@@ -895,8 +895,8 @@
   },
   "0000687C": {
    "name": "pmu_enter_sleep_mode",
-   "status": "differs",
-   "score": 0.5
+   "status": "match",
+   "score": 1.0
   },
   "000068F4": {
    "name": "pmu_wait_c00_68f4",
@@ -921,7 +921,7 @@
   "000069BC": {
    "name": "pmu_drv_ioctl",
    "status": "differs",
-   "score": 0.603
+   "score": 0.6
   },
   "00006F48": {
    "name": "pmu_get_table_6f48",
@@ -1075,8 +1075,8 @@
   },
   "000075B8": {
    "name": "TI_PMU_wakeupStatus",
-   "status": "differs",
-   "score": 0.353
+   "status": "match",
+   "score": 1.0
   },
   "00007628": {
    "name": "drv15_cmd_3f2",
@@ -2171,7 +2171,7 @@
   "0000F708": {
    "name": "xmodem_recv_stream",
    "status": "differs",
-   "score": 0.547
+   "score": 0.564
   },
   "0000F800": {
    "name": "console_reset_and_flush",
@@ -2316,7 +2316,7 @@
   "0000FFD4": {
    "name": "tlv_read_len",
    "status": "differs",
-   "score": 0.094
+   "score": 0.976
   },
   "0001007C": {
    "name": "asn1_hdr_len_1007c",
@@ -2360,8 +2360,8 @@
   },
   "0001033C": {
    "name": "tlv_parse_u32_pair_8080",
-   "status": "differs",
-   "score": 0.4
+   "status": "match",
+   "score": 1.0
   },
   "000103F0": {
    "name": "tlv_read_tag_80e0",
@@ -2396,7 +2396,7 @@
   "000107A4": {
    "name": "tlv_verify_cert_header",
    "status": "differs",
-   "score": 0.686
+   "score": 0.822
   },
   "00010958": {
    "name": "tlv_verify_signed_image",
@@ -3015,8 +3015,8 @@
   },
   "000134BC": {
    "name": "nand_find_erased_page",
-   "status": "differs",
-   "score": 0.75
+   "status": "match",
+   "score": 1.0
   },
   "00013540": {
    "name": "drv_calc_offset_13540",
@@ -3956,7 +3956,7 @@
   "0001D1DC": {
    "name": "bn_mod_exp_simple",
    "status": "differs",
-   "score": 0.404
+   "score": 0.4
   },
   "0001D5EC": {
    "name": "bn_mod_norm",
@@ -4056,7 +4056,7 @@
   "0001E6B4": {
    "name": "bn_mod_inverse",
    "status": "differs",
-   "score": 0.476
+   "score": 0.472
   },
   "0001ECDC": {
    "name": "bn_gcd_binary",
@@ -4066,7 +4066,7 @@
   "0001EE20": {
    "name": "bn_gcd",
    "status": "differs",
-   "score": 0.846
+   "score": 0.827
   },
   "0001EEF0": {
    "name": "Kern_Init_Globals",

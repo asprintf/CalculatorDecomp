@@ -927,10 +927,10 @@ extern char *strncpy(char *dst, const char *src, unsigned int n);
 extern void vic_select_irq(int idx);
 extern unsigned int vic_get_irq_bit(int idx);
 extern void uart_hisr_handler(void);
-extern void snprintf_wrapper(char *buf, unsigned int size, const char *fmt, ...);
+extern int snprintf_wrapper(char *buf, unsigned int size, const char *fmt, ...);
 extern unsigned int call_f40c_21(void);
-extern void call_f40c_24(void);
-extern void poll_f43c_5120(void);
+extern unsigned int call_f40c_24(void);
+extern unsigned int poll_f43c_5120(void);
 extern int xmodem_recv_packet(unsigned char *buf, unsigned int avail, unsigned char pkt, int (*cb)(void));
 
 /* 0x00003BC0: SDRAM init driver ioctl dispatch (1, 7, 100..101, 1001..1005). */
@@ -1092,7 +1092,7 @@ extern void isrmgr_hisr_handler(void);
 extern void sub_00002D7C(void);
 extern void vic_enable_irq(int idx);
 extern unsigned char sum8_checksum(const unsigned char *buf, unsigned short len);
-extern void call_f40c_6(void);
+extern unsigned int call_f40c_6(void);
 extern int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout);
 extern unsigned int div_ceil_64k(unsigned int size);
 extern void fill_64k_pages(void *tbl, unsigned int idx, unsigned int val);

@@ -274,6 +274,39 @@ void boot_print_banner_info(void)
     call_8264_flag(g_boot_100_msg);
 }
 
+extern unsigned int bn_mul_words(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
+extern unsigned int bn_mul_add_words(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
+
+/* 0x0001DC74: schoolbook multi-precision multiply (r = a[0..na-1] * b[0..nb-1]). */
+void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb)
+{
+    unsigned int *rr;
+
+    if (na < nb) {
+        int itmp = na;
+        const unsigned int *ltmp = a;
+        na = nb;
+        a = b;
+        nb = itmp;
+        b = ltmp;
+    }
+    rr = &r[na];
+    rr[0] = bn_mul_words(r, a, na, b[0]);
+    for (;;) {
+        if (--nb <= 0) return;
+        rr[1] = bn_mul_add_words(&r[1], a, na, b[1]);
+        if (--nb <= 0) return;
+        rr[2] = bn_mul_add_words(&r[2], a, na, b[2]);
+        if (--nb <= 0) return;
+        rr[3] = bn_mul_add_words(&r[3], a, na, b[3]);
+        if (--nb <= 0) return;
+        rr[4] = bn_mul_add_words(&r[4], a, na, b[4]);
+        rr += 4;
+        r += 4;
+        b += 4;
+    }
+}
+
 /* 0x0001A7C4: locked integer increment via ncs_lock callback. */
 int ncs_add_lock(int *ptr, int delta, int type)
 {

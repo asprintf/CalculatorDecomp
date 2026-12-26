@@ -372,13 +372,18 @@ void pmu_step_freq_up(unsigned int ctx)
 }
 
 /* 0x000075B8: TI_PMU_wakeupStatus — query drv15 cmd 0x3EF and return wakeup byte. */
+extern void nop_ded8(const char *file, unsigned int line, unsigned int tag, unsigned int lvl,
+                     const char *fmt, const char *func, unsigned int arg);
 unsigned char TI_PMU_wakeupStatus(void)
 {
     unsigned int req[10];
+    unsigned int name;
 
     req[0] = 0x3EFu;
     drv_ioctl(drv_get_handle_15(), req);
-    pmu_get_table_6f48(((unsigned char *)req)[12]);
+    name = pmu_get_table_6f48(((unsigned char *)req)[12]);
+    nop_ded8("../device/pmu/src/pmu.c", 171u, 0x0A000001u, 2u,
+             "%s(): Woke up with %s.\r\n", "TI_PMU_wakeupStatus", name);
     return ((unsigned char *)req)[12];
 }
 
@@ -420,23 +425,23 @@ void pmu_transition_band(unsigned int ctx, int idx)
 /* 0x0000687C: execute PMU sleep/standby transition by mode (9, 10, 11). */
 unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode)
 {
-    if (mode == 9u) {
+    switch (mode) {
+    case 9u:
         sram_veneer_1fc60();
-        return mode;
-    }
-    if (mode == 10u) {
+        return 9u;
+    case 10u:
         if (*(const unsigned char *)(ctx + 84) != 6u)
             pmu_step_freq_down(ctx);
         sram_veneer_1fc60();
         return 10u;
-    }
-    if (mode == 11u) {
+    case 11u:
         if (*(const unsigned char *)(ctx + 84) != 6u)
             pmu_step_freq_down(ctx);
         sram_veneer_1fc58();
         return 11u;
+    default:
+        return *(const unsigned char *)(ctx + 84);
     }
-    return *(const unsigned char *)(ctx + 84);
 }
 
 /* 0x000066C4: apply pending PMU frequency/PLL transition from ctx+85, clearing to 14. */
@@ -446,14 +451,26 @@ int pmu_apply_pending_freq(unsigned int ctx)
 
     if (target == 14u)
         return 0;
-    if (target <= 5u) {
+    switch (target) {
+    case 0u:
+    case 1u:
+    case 2u:
+    case 3u:
+    case 4u:
+    case 5u:
         pmu_transition_band(ctx, target);
-    } else if (target == 6u) {
+        break;
+    case 6u:
         pmu_select_pll_idx(ctx, 6);
-    } else if (target == 7u) {
+        break;
+    case 7u:
         pmu_step_clk_div(ctx, 1);
-    } else if (target == 8u) {
+        break;
+    case 8u:
         pmu_step_clk_div(ctx, 0);
+        break;
+    default:
+        break;
     }
     *(unsigned char *)(ctx + 85) = 14u;
     return 1;
