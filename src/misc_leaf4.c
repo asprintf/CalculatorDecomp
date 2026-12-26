@@ -2821,19 +2821,7 @@ void *device_id_get_tail(void *dst, unsigned int len)
     return dst;
 }
 
-/* 0x00013AF8: wrapper forwarding buffer + length to 0x000144D4. */
-extern int vsnprintf_bounded(unsigned char *dst, unsigned int len, unsigned int *p0, unsigned int max, unsigned int *p1);
-
-int snprintf_wrapper(unsigned char *dst, unsigned int len, unsigned int arg2, unsigned int arg3)
-{
-    unsigned char tmp;
-
-    if (len == 0u)
-        return vsnprintf_bounded(&tmp, arg2, &arg3, 1u, &arg3);
-    if (!dst)
-        return -1;
-    return vsnprintf_bounded(dst, arg2, &arg3, len, &arg3);
-}
+/* 0x00013AF8 moved to src/printf_core.c (-O2). */
 
 /* 0x000196C8: look up NCS entry via 0x0001A444 and mark flag if type == 0x102. */
 unsigned int *bn_bin2bn(const unsigned char *s, int len, unsigned int *ret);
