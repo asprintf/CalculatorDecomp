@@ -151,14 +151,12 @@ void uart_tx_pump_fifo(unsigned int *ctx)
 {
     int saved = rtos_control_interrupts(-1);
     unsigned int *rb = ctx + (0x60 / 4);
-    volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
 
-    while ((regs[0x18 / 4] & 0x20u) == 0u) {
+    while ((((volatile unsigned int *)ctx[0])[0x18 / 4] & 0x20u) == 0u) {
         unsigned char ch;
         if (RingBuf_Pop(rb, &ch) != 0)
             break;
-        regs = (volatile unsigned int *)ctx[0];
-        regs[0] = ch;
+        ((volatile unsigned int *)ctx[0])[0] = ch;
     }
     rtos_control_interrupts(saved);
 }
@@ -166,12 +164,17 @@ void uart_tx_pump_fifo(unsigned int *ctx)
 /* 0x0000883C: initialize uart_tx semaphore, configure regs, and enable IRQ. */
 int uart_tx_task(unsigned char *ctx)
 {
-    if (Sem_Create(ctx + 8, "uart_tx", 1u, 6) != 0)
-        return -1;
-    if (uart_hw_configure((unsigned int *)ctx) != 0)
-        return -4;
-    uart_irq_enable(ctx);
-    return 0;
+    int rc;
+
+    if (Sem_Create(ctx + 8, "uart_tx", 1u, 6) != 0) {
+        rc = -1;
+    } else if (uart_hw_configure((unsigned int *)ctx) != 0) {
+        rc = -4;
+    } else {
+        uart_irq_enable(ctx);
+        rc = 0;
+    }
+    return rc;
 }
 
 /* 0x00008960: queue byte to TX ringbuf and immediately kick TX FIFO if ready. */

@@ -70,6 +70,9 @@ void misc_cache_chip_id(void)
     g_misc_id.id = g_mmio_misc & 0x00FFFFFFU;
 }
 
+/* 0x0000D364 */
+void nop_d364(unsigned int a) { (void)a; }
+
 unsigned int *get_var_8830_addr(void)
 {
     return &g_var_8830;

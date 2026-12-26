@@ -14,8 +14,8 @@ extern unsigned int g_drv8_info_init_ec14;
 extern int sha256_reset_153c(unsigned char *ctx);
 extern int sha256_update(unsigned char *ctx, const unsigned char *data, unsigned int len);
 extern int sha256_final(unsigned char *ctx, void *out, unsigned int *out_len);
-extern void panic_code_16(void);
-extern unsigned int g_var_ec00;
+extern void panic_code_16(void) __attribute__((noreturn));
+extern volatile unsigned int g_var_ec00;
 extern void *drv7_get_handle(unsigned int idx);
 extern void set_var_8360(int val);
 extern int spi_nand_wait_ready(unsigned int timeout);
@@ -468,9 +468,9 @@ int drv18_cmd_3ee(unsigned int slot, unsigned int arg)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3EEu;
-    req.arg1 = arg;
     req.flags = 0;
     req.arg0 = slot;
+    req.arg1 = arg;
     return drv_ioctl_18(&req);
 }
 
@@ -482,9 +482,9 @@ int drv18_cmd_3ed(unsigned int slot, unsigned int arg)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3EDu;
-    req.arg1 = arg;
     req.flags = 0;
     req.arg0 = slot;
+    req.arg1 = arg;
     return drv_ioctl_18(&req);
 }
 
@@ -496,9 +496,9 @@ int drv18_cmd_3ec(unsigned int slot, unsigned int arg)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3ECu;
-    req.arg1 = arg;
     req.flags = 0;
     req.arg0 = slot;
+    req.arg1 = arg;
     return drv_ioctl_18(&req);
 }
 
@@ -510,9 +510,9 @@ int drv18_cmd_3eb(unsigned int slot, unsigned int arg)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3EBu;
-    req.arg1 = arg;
     req.flags = 0;
     req.arg0 = slot;
+    req.arg1 = arg;
     return drv_ioctl_18(&req);
 }
 
@@ -524,9 +524,9 @@ int drv18_cmd_3ea(unsigned int slot, unsigned int arg)
     if (!is_valid_slot_32(slot))
         return -113;
     req.cmd = 0x3EAu;
-    req.arg1 = arg;
     req.flags = 0;
     req.arg0 = slot;
+    req.arg1 = arg;
     return drv_ioctl_18(&req);
 }
 
@@ -873,7 +873,7 @@ void drv8_init_info_3e8(void)
 /* 0x00001574: one-shot SHA-256 hash over buffer in 32 KiB chunks with canary check. */
 int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, unsigned int out_len)
 {
-    unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = g_var_ec00;
     unsigned char ctx[72];
     int rc;
 
@@ -898,7 +898,7 @@ int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, 
 /* 0x00003240: simple one-shot SHA-256 hash with canary check. */
 void sha256_hash(const unsigned char *data, unsigned int len, void *out, unsigned int *out_len)
 {
-    unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = g_var_ec00;
     unsigned char ctx[72];
 
     sha256_reset_153c(ctx);
@@ -1245,13 +1245,14 @@ void nvlog_read_last(void *out)
     int cur = nand_find_erased_page(base);
     unsigned int pos;
 
-    if (cur == -1) {
-        pos = base + drv_get_total_size();
-    } else if ((unsigned int)cur != base) {
+    if (cur != -1) {
+        if ((unsigned int)cur == base) {
+            zero_pair_struct(out);
+            return;
+        }
         pos = (unsigned int)cur;
     } else {
-        zero_pair_struct(out);
-        return;
+        pos = base + drv_get_total_size();
     }
     if (nand_read_units(pos - drv_get_shift_size(), out, 8u) == 0)
         zero_pair_struct(out);
@@ -1354,8 +1355,8 @@ int nand_write_skip_bad(const unsigned char *buf, unsigned int len, unsigned int
     return len == 0u;
 }
 
-extern unsigned int g_var_ec00;
-extern void panic_code_16(void);
+extern volatile unsigned int g_var_ec00;
+extern void panic_code_16(void) __attribute__((noreturn));
 extern void *memset(void *s, int c, unsigned int n);
 extern unsigned int nand_geom_page_align_down(unsigned int addr);
 extern int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *oob, unsigned int magic, int mode);
@@ -1370,7 +1371,7 @@ extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 /* 0x00004980: program spare data across consecutive NAND pages. */
 int nand_write_spare_pages(unsigned char *req, unsigned int flags)
 {
-    unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = g_var_ec00;
     unsigned char *spare = *(unsigned char **)(req + 8);
     unsigned int addr = nand_geom_page_align_down(*(unsigned int *)(req + 4));
     unsigned int count = *(unsigned short *)(req + 22);
@@ -1444,7 +1445,7 @@ int nand_write_pages_spare(unsigned int flags, unsigned int addr, const unsigned
                  const unsigned char *spare, unsigned int spare_stride,
                  unsigned short *count_io, unsigned int arg6)
 {
-    unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = g_var_ec00;
     unsigned int cur = nand_geom_page_align_down(addr);
     unsigned short i;
     int rc = (int)0x80000001u;

@@ -335,20 +335,7 @@ int nu_delete_obj_b478(unsigned int *obj)
     return 0;
 }
 
-/* 0x00007F70: configure object buffer/size under Nucleus protection lock. */
-int RingBuf_Init(unsigned int *obj, unsigned int a2, unsigned int a3)
-{
-    if (!a2 || !a3)
-        return -11;
-    rtos_protect(obj);
-    obj[2] = a2;
-    obj[3] = a3;
-    obj[6] = 0;
-    obj[4] = 0;
-    obj[5] = 0;
-    rtos_unprotect();
-    return 0;
-}
+/* 0x00007F70 moved to src/drv_mgr.c (-Os). */
 
 /* 0x0000A770: collect up to max pointers from circular list at g_nu_f724. */
 unsigned int Dyn_List_Pointers(unsigned int *out, unsigned int max)

@@ -163,7 +163,7 @@ unsigned int timer2_read_inv16_thunk(void) { return timer2_read_inv16(); }
 void delay_ms_thunk(unsigned int ms) { delay_ms(ms); }
 
 /* 0x0000D364 */
-void nop_d364(unsigned int a) { (void)a; }
+extern void nop_d364(unsigned int a);
 
 /* 0x0000D3C4 */
 void thunk_13138_a(void) { wdog_disable(); }
@@ -236,11 +236,13 @@ int pmu_flag_7180_is_zero(void)
 /* 0x0000F244 */
 void wait_pmu_flag_7180(void)
 {
-    int i;
-    for (i = 0; i < 200; i++) {
-        if (!pmu_flag_7180_is_zero())
-            break;
+    int i = 0;
+
+    while (pmu_flag_7180_is_zero()) {
         delay_ms_thunk(10);
+        i++;
+        if (i == 200)
+            break;
     }
 }
 
@@ -254,6 +256,8 @@ void boot_f3a0(unsigned int a, unsigned int b)
     nop_d364(b);
     thunk_d438();
 }
+
+/* 0x0000D364 moved to src/misc_leaf2.c so boot_f3a0 emits bl nop_d364. */
 
 /* 0x0000F3FC */
 unsigned char call_8184_u8(void)

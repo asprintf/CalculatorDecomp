@@ -14,18 +14,18 @@ extern struct AuthTables g_auth;
 
 void auth_set_prod_tables(void *root, void *entries)
 {
+    g_auth.mode = 0;
     if (root)
         g_auth.prod_root = root;
-    g_auth.mode = 0;
     if (entries)
         g_auth.dev_root = entries;
 }
 
 void auth_set_dev_tables(void *root, void *entries)
 {
+    g_auth.mode = 1;
     if (root)
         g_auth.prod_entries = root;
-    g_auth.mode = 1;
     if (entries)
         g_auth.dev_entries = entries;
 }

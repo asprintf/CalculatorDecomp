@@ -26,8 +26,8 @@ extern int tlv_read_uint(int r, unsigned int *out);
 extern int nand_find_erased_page(void);
 extern void sub_00016864(unsigned char ch);
 extern void *Ncs_Create_Ssl_Sem(unsigned int kind);
-extern void sub_0001FC40(void);
-extern void sub_0001FC68(void);
+extern void sram_veneer_1fc40(void);
+extern void sram_veneer_1fc68(void);
 extern void drv8_init_info_3e8(void);
 extern int sub_0001A848(void *p, int val);
 extern int sub_0001A834(void *p);
@@ -69,14 +69,18 @@ void drv24_cmd_3ed(unsigned int a, unsigned int b)
 /* 0x0000654C: PMU mode dispatch. */
 void pmu_mode_654c(unsigned char *obj, unsigned char mode)
 {
-    if (mode == 12) {
-        sub_0001FC40();
-    } else if (mode > 12) {
-        if (mode == 13)
-            sub_0001FC68();
-    } else if (mode <= 8) {
+    switch (mode) {
+    case 12:
+        sram_veneer_1fc40();
+        break;
+    case 13:
+        sram_veneer_1fc68();
+        break;
+    case 0: case 1: case 2: case 3: case 4:
+    case 5: case 6: case 7: case 8:
         obj[0x55] = mode;
         nu_sleep_task(10);
+        break;
     }
 }
 
@@ -86,9 +90,7 @@ void keypad_wait_release(void)
     unsigned int i = 0;
 
     keypad_wait_ready();
-    while (keypad_total_pressed() > 4u) {
-        if (i == 20u)
-            break;
+    while (keypad_total_pressed() > 4u && i < 20u) {
         i++;
         nu_sleep_task(10);
         keypad_wait_ready();
@@ -190,10 +192,10 @@ void dma_irq_dispatch(void)
 {
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
     unsigned int status = dma[0];
-    int ch;
+    unsigned int ch;
 
     for (ch = 0; ch < 6; ch++) {
-        if ((status >> ch) & 1u)
+        if (status & (1u << ch))
             dma_ch_irq_handler((unsigned char)ch);
     }
     vic_enable_irq(3u);

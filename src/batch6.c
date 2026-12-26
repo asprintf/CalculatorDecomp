@@ -135,19 +135,21 @@ unsigned int pmu_pll_idx_to_code(int idx)
 /* 0x00006954: toggle PMU rail state byte and invoke c00/3000 helper. */
 void pmu_set_rail_state(unsigned char *obj, unsigned int rail, unsigned int state)
 {
-    if (rail > 1u || state > 2u)
+    if (rail > 1u)
+        return;
+    if (state > 2u)
         return;
     obj[rail + 0x56] = (unsigned char)state;
     if (state == 0) {
-        if (rail == 1u)
-            pmu_wait_3000_6924();
-        else
+        if (rail != 1u)
             pmu_wait_c00_68f4();
-    } else {
-        if (rail == 1u)
-            pmu_setup_8_3000();
         else
+            pmu_wait_3000_6924();
+    } else {
+        if (rail != 1u)
             pmu_setup_8_c00();
+        else
+            pmu_setup_8_3000();
     }
 }
 

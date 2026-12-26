@@ -507,7 +507,7 @@ void boot_keypad_init(void)
             nu_delete_obj_b478(st + 32);
         }
     }
-    *(unsigned int *)(st + 120) = 0u;
+    *(unsigned int *)(g_keypad_state + 120) = 0u;
 }
 
 /* 0x0000EE90: run SDRAM bus, address-line, and pattern tests across 16 MB with temp MMU remap. */
@@ -612,8 +612,8 @@ extern unsigned char pack_nibbles_fad8(void);
 extern int device_id_format_chip_hex(char *out, unsigned int max);
 extern unsigned int crc32_update_byte(unsigned int crc, unsigned char b);
 extern unsigned int crc32_finish(unsigned int crc);
-extern unsigned int g_var_ec00;
-extern void panic_code_16(void);
+extern volatile unsigned int g_var_ec00;
+extern void panic_code_16(void) __attribute__((noreturn));
 extern void console_printf(const char *fmt, ...);
 
 struct IsrMgr {
@@ -768,7 +768,7 @@ void boot_init_dram_table(void)
     unsigned int count = drv23_get_u32_3ec();
     unsigned int bytes = count << 3;
     unsigned int size_mb;
-    void *buf = 0;
+    void *buf;
 
     if (bytes != 0u) {
         unsigned int pool = irq_table_get_handler(3u, 0u);
@@ -777,6 +777,7 @@ void boot_init_dram_table(void)
             if (drv23_cmd_3ed(buf) == 0)
                 drv22_set_pair_3e9(count, buf);
             Dyn_Deallocate((void *)(buf));
+            buf = 0;
         }
     }
     drv22_set_u32_3ec(fastboot_header_valid() == 0 ? 1u : 0u);
@@ -868,7 +869,7 @@ int sys_create_mem_pools(void *sysmem_base)
 /* 0x0000E708: load partition header/image via e8bc, verify via e6a4, and jump. */
 void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int cb)
 {
-    unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = g_var_ec00;
     unsigned int hdr[33];
 
     if (drv_call_e8bc(part, hdr, cb) != 0) {
@@ -888,8 +889,8 @@ void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int c
 /* 0x0000F144: format and print device ID string. */
 void boot_print_device_id(void)
 {
-    unsigned int guard = g_var_ec00;
-    char buf[56];
+    char buf[53];
+    volatile unsigned int guard = g_var_ec00;
 
     device_id_format(buf, 53u);
     console_printf("Device ID: %s\n", buf);
@@ -974,7 +975,7 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
 /* 0x00003F04: probe NAND OTP page 1 and populate g_nand_geom. */
 int nand_probe_otp_geom(void)
 {
-    unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = g_var_ec00;
     unsigned char otp[104];
     int rc = spi_nand_read_otp_page1(otp);
     char *name_buf = (char *)&g_nand_geom[11];
@@ -1014,7 +1015,7 @@ int nand_probe_otp_geom(void)
 /* 0x00008540: initialize UART channel slot HISR and register VIC IRQ handler. */
 int uart_slot_init_irq(unsigned int ch, unsigned int irq)
 {
-    unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = g_var_ec00;
     int rc;
 
     if (ch <= 1u) {

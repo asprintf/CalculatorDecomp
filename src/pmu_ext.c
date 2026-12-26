@@ -24,9 +24,15 @@ int pmu_is_periph_disabled(const unsigned char *map, int idx)
 
     if (b == 0xFFu)
         return 1;
-    if (b & 0x80u)
-        return (g_pmu.periph_disable & (1u << (b & 0x7Fu))) == 0;
-    return (g_pmu.periph_dis2 & (1u << b)) == 0;
+    if (b & 0x80u) {
+        if ((g_pmu.periph_disable & (1u << (b & ~0x80u))) == 0)
+            return 1;
+        return 0;
+    } else {
+        if ((g_pmu.periph_dis2 & (1u << b)) == 0)
+            return 1;
+        return 0;
+    }
 }
 
 /* 0x00005FA8 */
@@ -39,12 +45,15 @@ unsigned char pmu_get_tbl_byte_56(const unsigned char *base, int idx)
 unsigned char pmu_find_wakeup_bit(const unsigned char *map)
 {
     unsigned int status = g_pmu.wakeup_reason;
-    unsigned int i;
+    const unsigned char *p = map + 0x1D;
+    unsigned int i = 0;
 
-    for (i = 0; i < 17; i++) {
-        unsigned char bit = map[i + 0x1D];
+    while (i < 17) {
+        unsigned char bit = *p;
         if (bit != 0xFFu && (status & (1u << bit)) != 0)
             break;
+        i++;
+        p++;
     }
     return (unsigned char)i;
 }
@@ -74,7 +83,7 @@ unsigned int pmu_freq_to_code(unsigned int freq)
 /* 0x000060EC: pack PLL table entry into control word. */
 unsigned int pmu_pack_pll_cfg(int idx)
 {
-    const struct PmuPllEntry *e = (const struct PmuPllEntry *)((const unsigned char *)g_pmu_freq_tbl + 0x48) + idx;
+    const struct PmuPllEntry *e = (const struct PmuPllEntry *)((const unsigned char *)g_pmu_freq_tbl + idx * (int)sizeof(struct PmuPllEntry) + 0x48);
     return (e->en & 1u) | (e->div << 24) | 0x20300u | ((e->flag & 1u) << 4);
 }
 
@@ -164,9 +173,9 @@ void pmu_periph_enable_bit(const unsigned char *map, int idx)
     if (b == 0xFFu)
         return;
     if (b & 0x80u)
-        mmio_bic_locked(&g_pmu.periph_disable, 1u << (b & 0x7Fu));
+        mmio_bic_locked((volatile unsigned int *)0x90140050u, 1u << (b & ~0x80u));
     else
-        mmio_bic_locked(&g_pmu.periph_dis2, 1u << b);
+        mmio_bic_locked((volatile unsigned int *)0x90140060u, 1u << b);
 }
 
 /* 0x0000641C: set mapped peripheral disable bit atomically. */
@@ -177,9 +186,9 @@ void pmu_periph_disable_bit(const unsigned char *map, int idx)
     if (b == 0xFFu)
         return;
     if (b & 0x80u)
-        mmio_orr_locked(&g_pmu.periph_disable, 1u << (b & 0x7Fu));
+        mmio_orr_locked((volatile unsigned int *)0x90140050u, 1u << (b & ~0x80u));
     else
-        mmio_orr_locked(&g_pmu.periph_dis2, 1u << b);
+        mmio_orr_locked((volatile unsigned int *)0x90140060u, 1u << b);
 }
 
 /* 0x000064BC: set wakeup mask bit in PMU+0x00. */
@@ -230,14 +239,19 @@ void pmu_clear_wakeup_mask_bit(unsigned int base, int a2)
 {
     unsigned int b = *(const unsigned char *)(base + a2 + 29);
     unsigned int w = *(const unsigned short *)(base + 62);
-    unsigned int v = (~(1u << b)) & (w << 16);
+    unsigned int mask = ~(1u << b);
+    unsigned int v = mask & (w << 16);
 
     *(unsigned int *)(base + 60) = v;
     g_pmu.pad0[0] = v;
-    if (a2 == 6)
+    switch (a2) {
+    case 6:
         mmio_bic_locked((volatile unsigned int *)0x90140008u, 8u);
-    else if (a2 == 7)
+        break;
+    case 7:
         mmio_bic_locked((volatile unsigned int *)0x90140008u, 0x20u);
+        break;
+    }
 }
 
 /* 0x00006584: store PLL index at block+84 and apply PLL via SRAM hook. */
@@ -301,12 +315,16 @@ void pmu_enable_wakeup_mask_bit(unsigned int base, int idx)
 unsigned int pmu_step_clk_div(unsigned int ctx, int up)
 {
     unsigned int cur = g_pmu.clk_trig;
-    int saved_mode = (cur == 0x04030003u);
+    int saved_mode;
     unsigned int div;
     unsigned int next;
 
-    if (saved_mode)
+    if (cur == 0x04030003u) {
+        saved_mode = 1;
         cur = *(const unsigned int *)(ctx + 80);
+    } else {
+        saved_mode = 0;
+    }
     div = cur >> 24;
     div = up ? pmu_inc_clamp_32(div) : pmu_dec_floor_3(div);
     next = pmu_encode_clk_freq_code((cur & 0x00FFFFFFu) | (div << 24));

@@ -43,8 +43,8 @@ extern const unsigned int g_crc32_table[];
 extern char g_ver_buf_8320[];
 extern void call_82c4_if_enabled(unsigned int ch, const char *s);
 extern unsigned char hex_nibble(unsigned int n);
-extern void panic_code_16(void);
-extern unsigned int g_var_ec00;
+extern void panic_code_16(void) __attribute__((noreturn));
+extern volatile unsigned int g_var_ec00;
 extern unsigned int g_wdog_state_ec48[];
 extern unsigned int g_var_8390;
 extern unsigned int drv15_get_3fb_dispatch(void);
@@ -454,9 +454,11 @@ void nand_print_info_eba8(void)
 /* 0x0000F0F0: push byte into bit accumulator struct and flush via 0xEF94. */
 void bit_acc_push_f0f0(unsigned char *ctx, unsigned int byte)
 {
+    unsigned short bits = (unsigned short)(*(unsigned short *)(ctx + 0x9A) + 8u);
+    unsigned int cnt = *(unsigned int *)(ctx + 4) + 1u;
     unsigned int val = (*(unsigned int *)(ctx + 0x9C) << 8) + byte;
-    *(unsigned int *)(ctx + 4) += 1u;
-    *(unsigned short *)(ctx + 0x9A) = (unsigned short)(*(unsigned short *)(ctx + 0x9A) + 8u);
+    *(unsigned int *)(ctx + 4) = cnt;
+    *(unsigned short *)(ctx + 0x9A) = bits;
     *(unsigned int *)(ctx + 0x9C) = val;
     bit_acc_flush_u16(ctx);
 }
@@ -1016,9 +1018,9 @@ const char *boot_stage_banner(void)
 }
 
 /* 0x0000F91C: format 64-bit chip ID as 16 uppercase hex chars with model bit 31. */
-int device_id_format_chip_hex(char *out, unsigned int max_len)
+signed char device_id_format_chip_hex(char *out, unsigned int max_len)
 {
-    unsigned int hi, lo;
+    unsigned int lo, hi;
     unsigned char flag;
 
     if (max_len <= 32u)
@@ -1116,13 +1118,13 @@ char *u32_to_dec_str(unsigned int val, char *dst)
 /* 0x000118D8: log 32-bit value formatted as "0xXXXXXXXX" with stack canary check. */
 void log_u32_hex(unsigned int ch, unsigned int val)
 {
-    unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = g_var_ec00;
     char buf[9];
-    int i;
+    char *p = buf + 7;
 
     call_82c4_if_enabled(ch, "0x");
-    for (i = 7; i >= 0; i--) {
-        buf[i] = (char)hex_nibble(val & 0xFu);
+    while (p >= buf) {
+        *p-- = (char)hex_nibble(val & 0xFu);
         val >>= 4;
     }
     buf[8] = '\0';
@@ -2077,11 +2079,12 @@ extern const char g_boot_100_msg[];
 
 unsigned int nand_print_bad_blocks(unsigned int arg)
 {
+    unsigned int i;
     unsigned int count;
-    unsigned int i = 0u;
     unsigned int ch;
 
     call_82c4_if_enabled((unsigned int)drv_get_handle_8(), g_boot_100_msg);
+    i = 0u;
     call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "-- Bad Block list --\r\n");
     count = 0u;
     while (i < nand_geom_get_18()) {
@@ -2268,11 +2271,13 @@ int tlv_read_uint(const unsigned char *p, unsigned int *out)
 /* 0x0001072C: parse bounded ASCII decimal integer (len <= 99) with canary check. */
 int ascii_parse_uint_bounded(const char *s, unsigned int len)
 {
-    unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = g_var_ec00;
     char buf[100];
-    int val = 0;
+    int val;
 
-    if (len <= 99u) {
+    if (len > 99u) {
+        val = 0;
+    } else {
         memset(buf, 0, 100u);
         memcpy_thunk(buf, s, len);
         val = atoi_simple(buf);
@@ -2285,7 +2290,7 @@ int ascii_parse_uint_bounded(const char *s, unsigned int len)
 /* 0x00011888: log unsigned decimal integer with stack canary check. */
 void log_u32_dec(unsigned int ch, unsigned int val)
 {
-    unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = g_var_ec00;
     char buf[32];
 
     call_82c4_if_enabled(ch, u32_to_dec_str(val, buf));
@@ -2499,7 +2504,7 @@ unsigned int bn_div_word(unsigned int *bn_raw, unsigned int w)
 /* 0x000053A0: read NAND spare bytes for `count` pages and gather via nand_spare_gather. */
 int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
 {
-    unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = g_var_ec00;
     unsigned char tmp[128];
     unsigned char *spare = (unsigned char *)req[2];
     unsigned int addr = nand_geom_page_align_down(req[1]);
@@ -2833,7 +2838,7 @@ int tlv_read_tag_80e0(const unsigned char *buf, unsigned int bound, unsigned cha
 /* 0x00010538: parse dotted version string "a.b.c" into (a<<24)|(b<<16)|c. */
 unsigned int version_parse_dotted(const char *s, unsigned int len)
 {
-    unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = g_var_ec00;
     char buf[100];
     char *dot1, *dot2;
     unsigned int v = 0u;
@@ -2932,7 +2937,7 @@ extern void *bn_expand2(unsigned int *bn, unsigned int words);
 /* 0x0000FA40: format 53-byte output via 0x0000F99C and copy tail len-1 bytes into dst. */
 void *device_id_get_tail(void *dst, unsigned int len)
 {
-    unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = g_var_ec00;
     unsigned char tmp[56];
     void *ret = dst;
 
@@ -3183,11 +3188,12 @@ int tlv_parse_version_flags(unsigned int data, unsigned int len, unsigned int *o
         const char *p = (const char *)asn1_skip_hdr_100c0((unsigned char *)tag);
         unsigned int l = tlv_read_len(tag);
         unsigned int v = version_parse_dotted(p, l);
+        unsigned int end = data + len;
         out[18] = v;
         out[19] = v;
-        next = tlv_next_entry(tag, data - (unsigned int)tag + len);
+        next = tlv_next_entry(tag, end - (unsigned int)tag);
         if (next) {
-            const unsigned char *tag2 = tlv_find_tag(next, data - (unsigned int)next + len, 0x8020u);
+            const unsigned char *tag2 = tlv_find_tag(next, end - (unsigned int)next, 0x8020u);
             if (tag2) {
                 const char *p2 = (const char *)asn1_skip_hdr_100c0((unsigned char *)tag2);
                 unsigned int l2 = tlv_read_len(tag2);
@@ -4393,7 +4399,7 @@ extern int memcmp(const void *a, const void *b, unsigned int n);
 /* 0x000032B0: verify SHA-256 + RSA signature of a 0x5000-tagged block and wipe tail. */
 int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
 {
-    unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = g_var_ec00;
     unsigned int hash_len = 32u;
     unsigned char hash[32];
     int ok = 0;
@@ -4434,7 +4440,7 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
 /* 0x000107A4: verify signed TLV certificate/header with SHA-256 and RSA key table. */
 int tlv_verify_cert_header(int expected_tag, unsigned int data, unsigned int len)
 {
-    unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = g_var_ec00;
     unsigned int hash_len = 32u;
     unsigned char ctx[72];
     unsigned char hash[32];
@@ -5404,7 +5410,7 @@ err:
 /* 0x00010958: verify signed firmware image hash and RSA signature against TLV table. */
 int tlv_verify_signed_image(unsigned int a0, unsigned int a1, unsigned int data, unsigned int data_len, struct ImgVerifyCtx ctx)
 {
-    unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = g_var_ec00;
     unsigned int hash_len = 32u;
     unsigned char sha_ctx[72];
     unsigned char hash[32];
