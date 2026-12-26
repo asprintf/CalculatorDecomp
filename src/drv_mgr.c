@@ -145,3 +145,54 @@ int call_fd64_if_5(void)
         return boot_get_version_u32();
     return 0;
 }
+
+extern unsigned int g_init_array_start;
+extern unsigned int g_var_8ba8;
+
+/* 0x00009658: invoke function pointers in [0xA4028B9C..0xA4028BA8). */
+void run_init_array(void)
+{
+    void (**fn)(void) = (void (**)(void))&g_init_array_start;
+    void (**end)(void) = (void (**)(void))&g_var_8ba8;
+
+    while (fn < end) {
+        (*fn)();
+        fn++;
+    }
+}
+
+/* 0x00007E7C: pop one byte from ring buffer under rtos_protect. */
+int RingBuf_Pop(unsigned int *rb, unsigned char *out)
+{
+    int rc;
+
+    rtos_protect(rb);
+    if ((int)rb[6] > 0) {
+        rc = 0;
+        *out = ((const unsigned char *)rb[2])[rb[4]];
+        rb[4] = (rb[4] + 1u) % rb[3];
+        rb[6]--;
+    } else {
+        rc = -51;
+    }
+    rtos_unprotect();
+    return rc;
+}
+
+/* 0x00007EDC: push one byte into ring buffer under rtos_protect. */
+int RingBuf_Push(unsigned int *rb, unsigned char byte)
+{
+    int rc;
+
+    rtos_protect(rb);
+    if (rb[6] < rb[3]) {
+        rc = 0;
+        ((unsigned char *)rb[2])[rb[5]] = byte;
+        rb[5] = (rb[5] + 1u) % rb[3];
+        rb[6]++;
+    } else {
+        rc = -51;
+    }
+    rtos_unprotect();
+    return rc;
+}

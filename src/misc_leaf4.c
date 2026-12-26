@@ -724,21 +724,7 @@ int tlv_match_model_id(const unsigned char *ctx)
     return 0;
 }
 
-/* 0x00015BD4: read 8-byte aligned double from cursor; if negative, negate *out and return 1. */
-int va_arg_double_abs(unsigned int *ap, double *out)
-{
-    unsigned int p = (*ap + 7u) & ~7u;
-    double val;
-
-    *ap = p + 8u;
-    val = *(const double *)p;
-    *out = val;
-    if (val < 0.0) {
-        *out = -val;
-        return 1;
-    }
-    return 0;
-}
+/* 0x00015BD4 moved to src/libc.c (-O2 -funroll-loops). */
 
 /* 0x0001B8B0: right-align src into zero-padded dst, recording err_val in g_ncs_fe44. */
 int rsa_pad_none_right_align(unsigned char *dst, int dst_len, const void *src, int src_len, unsigned int err_val)

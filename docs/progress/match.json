@@ -1175,13 +1175,13 @@
   },
   "00007E7C": {
    "name": "RingBuf_Pop",
-   "status": "differs",
-   "score": 0.625
+   "status": "match",
+   "score": 1.0
   },
   "00007EDC": {
    "name": "RingBuf_Push",
-   "status": "differs",
-   "score": 0.667
+   "status": "match",
+   "score": 1.0
   },
   "00007F3C": {
    "name": "nu_cmp_counts_7f3c",
@@ -1520,8 +1520,8 @@
   },
   "00009658": {
    "name": "run_init_array",
-   "status": "differs",
-   "score": 0.053
+   "status": "match",
+   "score": 1.0
   },
   "00009684": {
    "name": "nu_nop_9684",
@@ -1625,8 +1625,8 @@
   },
   "0000A5A0": {
    "name": "CSC_Priority_Place_On_List",
-   "status": "differs",
-   "score": 0.867
+   "status": "match",
+   "score": 1.0
   },
   "0000A618": {
    "name": "CSC_Remove_From_List",
@@ -2425,8 +2425,8 @@
   },
   "00010ED4": {
    "name": "u32_to_hex_str",
-   "status": "differs",
-   "score": 0.889
+   "status": "match",
+   "score": 1.0
   },
   "00010F1C": {
    "name": "hex_char_to_nibble",
@@ -3170,8 +3170,8 @@
   },
   "00015BD4": {
    "name": "va_arg_double_abs",
-   "status": "differs",
-   "score": 0.318
+   "status": "match",
+   "score": 1.0
   },
   "00015C2C": {
    "name": "fmt_double_efg",
@@ -3910,8 +3910,8 @@
   },
   "0001C618": {
    "name": "bn_div_words",
-   "status": "differs",
-   "score": 0.985
+   "status": "match",
+   "score": 1.0
   },
   "0001C728": {
    "name": "ncs_stream_push",
@@ -3951,7 +3951,7 @@
   "0001CD88": {
    "name": "bn_mod_exp_mont",
    "status": "differs",
-   "score": 0.523
+   "score": 0.509
   },
   "0001D1DC": {
    "name": "bn_mod_exp_simple",

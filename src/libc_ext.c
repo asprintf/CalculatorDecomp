@@ -84,7 +84,7 @@ int u32_to_hex_str(unsigned int val, char *out, unsigned int width)
     *p = 0;
     while (i < width) {
         unsigned int nib = val & 0xFu;
-        *--p = (char)(nib <= 9u ? nib + '0' : nib + '7');
+        *--p = (char)(nib > 9u ? nib + '7' : nib + '0');
         val >>= 4;
         i++;
     }
