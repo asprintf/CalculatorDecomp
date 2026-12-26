@@ -22,7 +22,7 @@ extern void pmu_setup_8_c00(void);
 extern void pmu_setup_8_3000(void);
 extern void *drv7_get_handle(void);
 extern unsigned int cx2_mmu_remap_cached(void);
-extern void sub_00000384(unsigned int a, unsigned int b, unsigned int c);
+extern void boot_wrap_0298(unsigned int a, unsigned int b, unsigned int c);
 extern void mmu_set_l1_section(unsigned int addr, unsigned int val);
 extern void *bn_new(void);
 extern void *bn_copy(void *dst, const void *src);
@@ -239,7 +239,7 @@ void boot_d4d8(unsigned int arg)
 {
     unsigned int old = rtos_control_interrupts(~0u);
     unsigned int prev = cx2_mmu_remap_cached();
-    sub_00000384(8u, arg, 0u);
+    boot_wrap_0298(8u, arg, 0u);
     mmu_remap_12ddc(prev);
     rtos_control_interrupts(old);
 }

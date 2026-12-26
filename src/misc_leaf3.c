@@ -23,8 +23,6 @@ extern int boot_get_version_u32(void);
 extern void vsprintf_ext(int a, int b, int c, int d);
 extern void Timer_Insert(void);
 extern void fatal_error_handler(int code);
-extern void sub_000121CC(unsigned int tag, unsigned int arg);
-extern void sub_00012248(unsigned int tag, unsigned int arg);
 extern int drv18_cmd_3ee(int pin, int val);
 extern void drv15_set_u32_3ea(int code);
 extern int stub_zero_df6c(void);
@@ -56,9 +54,6 @@ extern unsigned int g_var_ec00;
 extern int boot_seed_rand_chip_id(void);
 extern void misc_cache_chip_id(void);
 extern unsigned int g_misc_id;
-extern void sub_00007018(void);
-extern void sub_00007020(void);
-extern void sub_00007028(void);
 extern unsigned int g_var_a70c;
 extern int drv18_cmd_3ea(int pin, int val);
 extern unsigned char g_var_ec1c;
@@ -71,9 +66,6 @@ extern unsigned int nand_stats_get(int idx);
 extern void nand_skip_bad_blocks_stat(int a, int b);
 extern void nand_stats_accum_59f4(int b);
 extern void get_var_cc5c_addr(void);
-extern void sub_000098B4_2(void);
-extern void sub_000099FC_2(void);
-extern void sub_00009AD0_2(void);
 
 /* 0x00001B1C */
 void thunk_2b5c(void) { isrmgr_deinit(); }

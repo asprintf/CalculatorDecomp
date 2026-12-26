@@ -1,6 +1,7 @@
 addr	name	evidence
 0x00000040	irq_entry	vector table @ 0x38
 0x0000004C	irq_default_handler	src/vectors.S: acks PMU+0x24 and VIC EOI
+0x00000384	boot_wrap_0298	wrapper calling 0x00000298(r0, r1, r2, 0, 0)
 0x000007D4	cp15_nop_7d4	src/cp15.S: bx lr stub
 0x000007D8	cp15_clean_inv_dcache_icache	src/cp15.S: clean+inv D-cache, drain WB, inv I-cache
 0x000007F4	cp15_get_ctrl	src/cp15.S: mrc p15 c1 control reg

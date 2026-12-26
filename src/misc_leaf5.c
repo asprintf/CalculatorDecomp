@@ -24,13 +24,10 @@ extern int serial_rx_read_byte_timeout(unsigned char *out, unsigned int flag);
 extern int tlv_find_tag(const void *a, const void *b, unsigned int tag);
 extern int tlv_read_uint(int r, unsigned int *out);
 extern int nand_find_erased_page(void);
-extern void sub_00016864(unsigned char ch);
 extern void *Ncs_Create_Ssl_Sem(unsigned int kind);
 extern void sram_veneer_1fc40(void);
 extern void sram_veneer_1fc68(void);
 extern void drv8_init_info_3e8(void);
-extern int sub_0001A848(void *p, int val);
-extern int sub_0001A834(void *p);
 
 /* 0x00002A94: drv18 ioctl 0x3E9 with non-NULL ptr check. */
 int drv18_cmd_3e9(unsigned int a, void *ptr)

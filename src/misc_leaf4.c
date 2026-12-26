@@ -4841,7 +4841,7 @@ extern void boot_set_delay_d4a8(int val);
 extern void boot_keypad_init(void);
 extern unsigned int thunk_fd64(void);
 extern unsigned int drv15_get_u32_40a(void);
-extern void sub_00000384(unsigned int a, unsigned int b, unsigned int c);
+extern void boot_wrap_0298(unsigned int a, unsigned int b, unsigned int c);
 extern void mmu_remap_12ddc(void);
 extern void nand_print_info_eba8(void);
 extern void boot_print_device_id(void);
@@ -4887,7 +4887,7 @@ void boot_check_nand(void)
     old_irq = rtos_control_interrupts(-1);
     call_7780_10();
     cx2_mmu_remap_cached();
-    sub_00000384(9u, 0u, 0u);
+    boot_wrap_0298(9u, 0u, 0u);
     mmu_remap_12ddc();
     rtos_control_interrupts(old_irq);
     boot_set_delay_d4a8(20);
