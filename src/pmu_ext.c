@@ -1,6 +1,7 @@
 /* CFLAGS: -Os */
 /* Aladdin PMU (0x90140000) additional helper functions. */
 
+#include "drv.h"
 #include "nucleus/nucleus.h"
 #include "pmu.h"
 
@@ -10,12 +11,6 @@ extern int sram_veneer_1fc48(unsigned int cfg, unsigned int code);
 extern int sram_veneer_1fc50(int a, int b);
 extern int sram_veneer_1fc58(void);
 extern int sram_veneer_1fc60(void);
-extern unsigned int pmu_step_clk_div(unsigned int ctx, int up);
-extern void pmu_step_freq_down(unsigned int ctx);
-extern void pmu_transition_band(unsigned int ctx, int idx);
-extern void *drv_get_handle_15(void);
-extern int drv_ioctl(void *h, void *req);
-extern unsigned int pmu_encode_clk_freq_code(unsigned int cfg);
 
 /* 0x00005F10: check if peripheral bit described by map[idx] is disabled (1=disabled/none). */
 int pmu_is_periph_disabled(const unsigned char *map, int idx)
@@ -217,8 +212,6 @@ void pmu_set_818_bit4(int unused, int on)
 }
 
 /* 0x000064FC */
-extern void pmu_setup_8_c00(void);
-extern void pmu_setup_8_3000(void);
 
 /* 0x00006124: map clock frequency to a 2-bit code in bits 8-9 of cfg. */
 unsigned int pmu_encode_clk_freq_code(unsigned int cfg)
@@ -383,7 +376,7 @@ unsigned char TI_PMU_wakeupStatus(void)
     unsigned int name;
 
     req[0] = 0x3EFu;
-    drv_ioctl(drv_get_handle_15(), req);
+    drv_ioctl((struct DrvObj *)drv_get_handle_15(), (struct DrvReq *)req);
     name = pmu_get_table_6f48(((unsigned char *)req)[12]);
     nop_ded8("../device/pmu/src/pmu.c", 171u, 0x0A000001u, 2u,
              "%s(): Woke up with %s.\r\n", "TI_PMU_wakeupStatus", name);

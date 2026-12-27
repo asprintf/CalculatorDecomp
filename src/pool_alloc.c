@@ -1,5 +1,7 @@
 /* Range-based partition pool wrappers with dynamic fallback (0x0001379C..0x00013A30). */
 
+#include "fatal_err.h"
+
 struct PoolRange {
     unsigned int pool;
     unsigned int start;
@@ -15,25 +17,24 @@ struct PoolRangeTable {
 
 extern struct PoolRangeTable g_range_tbl_ed80;
 extern unsigned int g_pool_8488;
-extern int Part_Allocate(unsigned int pool, unsigned int *out, unsigned int suspend);
-extern int Part_Deallocate(void *block);
-extern int Dyn_Allocate(unsigned int pool, unsigned int *out, unsigned int size, unsigned int suspend);
+extern int Part_Allocate(unsigned char *pool_p, void **out, int suspend);
+extern int Part_Deallocate(void *ptr);
+extern int Dyn_Allocate(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int suspend);
 extern unsigned int *get_var_cc5c_addr(void);
-extern void fatal_error_handler(int code);
 
 /* 0x000139B0: allocate from first matching pool in g_range_tbl_ed80. */
 void *pool_alloc_from_ranges(unsigned int size)
 {
     unsigned int s = size;
     int i;
-    unsigned int out;
+    void *out;
 
     if (g_range_tbl_ed80.count == 0)
         return (void *)0;
     for (i = 0; i < g_range_tbl_ed80.count; i++) {
         if (s <= g_range_tbl_ed80.entries[i].limit) {
-            if (Part_Allocate(g_range_tbl_ed80.entries[i].pool, &out, 0u) == 0)
-                return (void *)out;
+            if (Part_Allocate((unsigned char *)g_range_tbl_ed80.entries[i].pool, &out, 0) == 0)
+                return out;
         }
     }
     return (void *)0;
@@ -51,7 +52,7 @@ unsigned int pool_alloc_or_fallback(int size)
     p = (unsigned int)pool_alloc_from_ranges((unsigned int)size);
     if (p != 0u)
         return p;
-    r = Dyn_Allocate(g_pool_8488, &out, (unsigned int)size, 0u);
+    r = Dyn_Allocate((unsigned int *)g_pool_8488, &out, (unsigned int)size, 0u);
     if (r == 0)
         return out;
     switch (r) {

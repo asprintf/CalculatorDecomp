@@ -2,6 +2,7 @@
 /* Small thunks, lookup stubs, and empty hooks across the BootROM. */
 
 #include "drv.h"
+#include "fatal_err.h"
 #include "libc.h"
 #include "nucleus/nucleus.h"
 
@@ -22,7 +23,6 @@ extern void boot_d4d8(void);
 extern int boot_get_version_u32(void);
 extern void vsprintf_ext(int a, int b, int c, int d);
 extern void Timer_Insert(void);
-extern void fatal_error_handler(int code);
 extern int drv18_cmd_3ee(int pin, int val);
 extern void drv15_set_u32_3ea(int code);
 extern int stub_zero_df6c(void);

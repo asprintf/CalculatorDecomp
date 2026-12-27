@@ -1,13 +1,12 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
 /* SDRAM bus, address-line, and pattern tests (0x0000EBE4..0x0000EE90). */
 
+#include "libc.h"
+#include "nucleus/nucleus.h"
+
 extern unsigned char g_sdram_base[];
 extern unsigned char g_sdram_end[];
-extern unsigned char bit_length_u32(unsigned int x);
-extern void *memcpy_thunk(void *dst, const void *src, unsigned int n);
-extern int memcmp(const void *a, const void *b, unsigned int n);
 extern unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry);
-extern unsigned int rtos_get_clock(void);
 
 /* 0x0000EBE4: 16-bit walking-1 / walking-0 SDRAM data bus test at 0x10000000. */
 int sdram_data_bus_test(int walk_ones)

@@ -1,8 +1,10 @@
 /* CFLAGS: -O2 -fno-omit-frame-pointer -mapcs-frame -fno-reorder-blocks -fno-strict-aliasing */
 /* Fatal error hook registration and reset handler (0x000097A4..0x00009880). */
 
+#include "fatal_err.h"
+#include "nucleus/nucleus.h"
+
 extern unsigned int g_nu_caa8[];
-extern unsigned int g_nu_f70c;
 
 /* 0x000097A4: set fatal-error callback slot 0 (g_nu_caa8[0]). */
 void fatal_set_hook0(unsigned int val)

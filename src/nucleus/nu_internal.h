@@ -168,13 +168,14 @@ struct NuTask {
     unsigned int sig_8c[3];      /* +0x8C */
 };
 
+#include "../fatal_err.h"
+
 extern const char *nucleus_banner_ref(void);
 extern int Dyn_Allocate(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int suspend);
 extern int Dyn_Allocate_Aligned(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
 extern void Timer_Init(void);
-extern int Kern_App_Init(unsigned int arg);
+extern void Kern_App_Init(unsigned int arg);
 extern void Timer_Process_Expired(void);
-extern void fatal_error_handler(int code);
 extern unsigned int g_nu_f77c;
 extern unsigned int g_nu_f784;
 extern unsigned int g_nu_fc68;
@@ -197,8 +198,6 @@ extern unsigned int rtos_get_active_timer(void);
 extern void rtos_schedule(void);
 extern int sys_create_mem_pools(void *p);
 extern unsigned int g_nu_tick_start;
-extern unsigned int fatal_set_hook0(unsigned int val);
-extern unsigned int fatal_set_mode(unsigned int val);
 extern void boot_stage1_init(void);
 extern int Task_Create(void *tcb, const char *name, void (*entry)(void),
                        unsigned int argc, void *argv, void *stack,

@@ -1,6 +1,8 @@
 /* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* PL190 VIC register save/restore and Fastboot RAM (0x90030000) cache helpers. */
 
+#include "vic_fastboot.h"
+
 struct FastbootCache {
     unsigned int loaded;
     unsigned int data[64];

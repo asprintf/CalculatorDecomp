@@ -83,5 +83,9 @@ void pmu_set_wakeup_mask_bit(const unsigned char *map, int idx);
 void pmu_set_818_bit4(int unused, int on);
 void pmu_setup_8_c00(void);
 void pmu_setup_8_3000(void);
+unsigned int pmu_encode_clk_freq_code(unsigned int cfg);
+unsigned int pmu_step_clk_div(unsigned int ctx, int up);
+void pmu_step_freq_down(unsigned int ctx);
+void pmu_transition_band(unsigned int ctx, int idx);
 
 #endif /* PMU_H */

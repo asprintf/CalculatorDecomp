@@ -2,6 +2,7 @@
 /* Device manager: lookup/open, ioctl dispatch, close, and small helpers. */
 
 #include "drv.h"
+#include "fatal_err.h"
 #include "nucleus/nucleus.h"
 
 /* 0x00011578 */
@@ -264,10 +265,6 @@ unsigned int Drv_Query_Max_Cmd67(void)
     return max;
 }
 
-extern unsigned int g_nu_tick_start;
-extern unsigned int rtos_get_clock(void);
-extern unsigned int fatal_set_hook0(unsigned int val);
-extern unsigned int fatal_set_mode(unsigned int val);
 extern void boot_stage1_init(unsigned int argc, void *argv);
 extern int Task_Create(unsigned char *task_p, const char *name,
                        void (*entry)(unsigned int, void *),
@@ -275,7 +272,6 @@ extern int Task_Create(unsigned char *task_p, const char *name,
                        unsigned char *stack, unsigned int stack_size,
                        unsigned int prio, unsigned int slice,
                        unsigned int preempt, unsigned int auto_start);
-extern void fatal_error_handler(int code);
 
 /* 0x000096D0: record start tick and arg, configure fatal hooks, create Main task. */
 void Kern_App_Init(unsigned int arg)

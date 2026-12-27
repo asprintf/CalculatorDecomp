@@ -3,8 +3,10 @@
 
 #include <stdarg.h>
 #include "drv.h"
+#include "fatal_err.h"
 #include "libc.h"
 #include "pmu.h"
+#include "vic_fastboot.h"
 #include "nucleus/nucleus.h"
 
 extern unsigned int g_hisr_9570;
@@ -136,7 +138,6 @@ extern unsigned int crc32_buf_strided(const unsigned char *buf, unsigned int len
 extern void vic_clear_all_irqs(void);
 extern unsigned int g_var_8360;
 extern unsigned int g_misc_id[];
-extern unsigned int *fastboot_cache_get(void);
 extern void record_elapsed_f858(void);
 extern void nop_f854(void);
 extern void thunk_13138_b(void);
@@ -178,7 +179,6 @@ extern void pmu_set_rail_state(unsigned int a, unsigned int b, unsigned int c);
 extern int drv25_read_u16_3eb(unsigned short *out);
 extern void console_printf(const char *fmt, ...);
 extern unsigned int poll_until_timeout(volatile unsigned int *reg, unsigned int val, unsigned int mask);
-extern void fatal_error_handler(int code);
 extern int Sem_Create(void *obj, const void *name, unsigned int a, unsigned int b);
 extern int Dyn_Deallocate(void *p);
 extern int Dyn_Allocate(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
@@ -1612,12 +1612,10 @@ extern void boot_mfg_install_msg(void);
 extern void keypad_copy_state(void *dst);
 extern void boot_run_drv23_exec(void);
 extern unsigned int TI_PMU_wakeupStatus(void);
-extern void fastboot_cache_clear(void);
 extern void boot_init_dram_table(void);
 extern void boot_fastboot_resume(void);
 extern int boot_sdram_memtest(void);
 extern void boot_f3a0(const char *msg, const char *file);
-extern void fatal_set_hook0(unsigned int cb);
 extern void boot_d990(void);
 extern void boot_load_and_exec_part(int part, const char *name, void (*cb)(int));
 extern void boot_print_pct_dd1c(int pct);

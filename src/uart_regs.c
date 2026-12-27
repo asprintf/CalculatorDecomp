@@ -256,8 +256,3 @@ int uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int 
     thunk_add8_98b4(ctx);
     return 0;
 }
-
-extern int uart_wait_tx_ready(unsigned int *ctx);
-extern int uart_wait_rx_ready(unsigned int *ctx);
-
-/* uart_write_words_fifo / uart_read_words_fifo moved to src/uart_fifo.c (-Os -fno-schedule-insns). */

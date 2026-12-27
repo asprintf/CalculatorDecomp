@@ -9,7 +9,7 @@ struct UartLineCfg {
     unsigned int f10;
 };
 
-extern void uart_configure_line_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int flag);
+extern int uart_configure_line_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int flag);
 extern int uart_wait_tx_ready(unsigned int *ctx);
 extern int uart_wait_rx_ready(unsigned int *ctx);
 extern int uart_wait_reg9_bit0(unsigned int *ctx, unsigned int flag);

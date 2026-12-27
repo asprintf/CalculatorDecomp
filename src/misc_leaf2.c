@@ -1,6 +1,8 @@
 /* CFLAGS: -Os */
 /* Additional small leaf functions across drivers, MMU, and libc. */
 
+#include "vic_fastboot.h"
+
 extern unsigned int g_var_a70c;
 extern unsigned int g_var_cc5c;
 extern unsigned int g_var_8ba8;
@@ -104,7 +106,6 @@ void delay_ms(unsigned int ms)
 }
 
 extern unsigned int g_fastboot_cache_loaded[];
-extern unsigned int *fastboot_cache_get(void);
 extern unsigned int crc32_buf_strided(const unsigned char *buf, unsigned int len, unsigned int stride);
 
 /* 0x0000D67C: validate fastboot header magic/version/CRC once and cache result. */
