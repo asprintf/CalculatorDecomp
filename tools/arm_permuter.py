@@ -46,7 +46,7 @@ DEFAULT_ROM = ROOT / "rom/btrom.img.tns"
 RAM_TMP = Path("/dev/shm") if Path("/dev/shm").is_dir() else None
 
 # Safe-only vs check-needed transform tags.
-CHECK_TAGS = {"stmt_swap_loose", "local_type", "lit_suffix", "hoist_expr", "cond_reorder_mem", "early_ret"}
+CHECK_TAGS = {"stmt_swap_loose", "local_type", "lit_suffix", "hoist_expr", "cond_reorder_mem", "early_ret", "decl_move", "stmt_move"}
 
 # Diagnostic-only GCC pass flags (never applied to repo files).
 DIAG_FLAGS = [
@@ -221,7 +221,7 @@ def make_fast_tu(src_text, func_name, def_start, brace_open, brace_close):
     called_or_used = set(re.findall(r"\b[A-Za-z_]\w*\b", target_body))
     parts = []
     pos = 0
-    pat = re.compile(r"^[A-Za-z_][^;{}()\n#:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
+    pat = re.compile(r"^[A-Za-z_][^;{}()\n#:]*?\b(\w+)\s*\([^;{}]*\)\s*\{", re.M | re.S)
     spans = []
     for m in pat.finditer(src_text):
         s = m.start()
@@ -231,7 +231,9 @@ def make_fast_tu(src_text, func_name, def_start, brace_open, brace_close):
         name = m.group(1)
         if name in C_KEYWORDS:
             continue
-        if re.search(r"\b(static|inline|always_inline)\b", hdr):
+        if re.search(r"\b(inline|always_inline)\b", hdr):
+            continue
+        if re.search(r"\bstatic\b", hdr) and name in called_or_used:
             continue
         if name in called_or_used:
             continue
@@ -240,6 +242,8 @@ def make_fast_tu(src_text, func_name, def_start, brace_open, brace_close):
         if bc < 0 or (s < def_start < bc):
             continue
         # Only strip top-level definitions (check brace depth at s is 0).
+        if src_text[:s].count("{") != src_text[:s].count("}"):
+            continue
         spans.append((s, bo, bc, hdr[:-1].rstrip() + ";"))
     # Filter overlapping spans and ensure non-target.
     spans.sort()
@@ -997,7 +1001,7 @@ def gen_transforms(body, aggressive=False):
                         ni[i] = (ws + c[: bo + 1] + nt + c[bc:], k)
                         yield tag, replace_items(ni)
 
-            # 8e. switch (expr) { case ... } -> reorder closed case arms!
+            # 8e. switch (expr) { case ... } -> reorder/move closed grouped case arms!
             elif re.match(r"^switch\s*\(", c):
                 bo = c.find("{")
                 bc = find_matching_brace(c, bo) if bo >= 0 else -1
@@ -1006,23 +1010,46 @@ def gen_transforms(body, aggressive=False):
                     arms = _split_switch_arms(inner)
                     if len(arms) >= 2:
                         head, arm_list, tail = arms
-                        for a in range(len(arm_list)):
-                            for b in range(a + 1, min(len(arm_list), a + 4)):
-                                if arm_list[a][1] and arm_list[b][1]:  # both closed (break/return)
+                        n_arms = len(arm_list)
+                        # Swap ANY pair of closed arms (essential for large ioctl switches!)
+                        for a in range(n_arms):
+                            if not arm_list[a][1]:
+                                continue
+                            for b in range(a + 1, n_arms):
+                                if arm_list[b][1]:
                                     na = list(arm_list)
                                     na[a], na[b] = na[b], na[a]
                                     new_inner = head + "".join(x for x, _ in na) + tail
                                     ni = list(items)
                                     ni[i] = (ws + c[: bo + 1] + new_inner + c[bc:], k)
                                     yield "switch_order", replace_items(ni)
-                        # Recurse into arm bodies
+                        # Move a closed arm to another slot (preserves relative order of others).
+                        if n_arms >= 3:
+                            for a in range(n_arms):
+                                if not arm_list[a][1]:
+                                    continue
+                                arm_a = arm_list[a]
+                                rest = arm_list[:a] + arm_list[a + 1 :]
+                                for b in range(n_arms):
+                                    if b == a or abs(b - a) == 1:
+                                        continue
+                                    # Only insert before a closed arm or at end after a closed arm
+                                    if (b < len(rest) and not rest[b][1]) or (b > 0 and not rest[b - 1][1]):
+                                        continue
+                                    na = rest[:b] + [arm_a] + rest[b:]
+                                    new_inner = head + "".join(x for x, _ in na) + tail
+                                    ni = list(items)
+                                    ni[i] = (ws + c[: bo + 1] + new_inner + c[bc:], k)
+                                    yield "switch_move", replace_items(ni)
+                        # Recurse into arm bodies (after the last stacked case/default label)
                         for idx_a, (atext, closed) in enumerate(arm_list):
-                            col = atext.find(":")
-                            if col >= 0:
-                                abody = atext[col + 1 :]
+                            last_lbl = list(re.finditer(r"\b(case\b[^:]*:|default\s*:)", mask_noncode(atext)))
+                            col = last_lbl[-1].end() if last_lbl else (atext.find(":") + 1)
+                            if col > 0:
+                                abody = atext[col:]
                                 for tag, nab in walk_block(abody, 0, depth + 1):
                                     na = list(arm_list)
-                                    na[idx_a] = (atext[: col + 1] + nab, closed)
+                                    na[idx_a] = (atext[:col] + nab, closed)
                                     new_inner = head + "".join(x for x, _ in na) + tail
                                     ni = list(items)
                                     ni[i] = (ws + c[: bo + 1] + new_inner + c[bc:], k)
@@ -1182,16 +1209,112 @@ def gen_transforms(body, aggressive=False):
         if c1.strip() != c2.strip():
             emit("reorder_if", body[: m.start()] + f"if ({var} == {c2.strip()}) {s2} else if ({var} == {c1.strip()}) {s1}" + body[m.end() :])
 
-    # 9e. Clean local `int x` <-> `unsigned int x` (only when variable isn't compared `< 0`?)
+    # 9d4. Split comma-separated declaration `T a, b;` -> `T a;\n    T b;`
+    for m in re.finditer(r"(?m)^([ \t]*)((?:const\s+|unsigned\s+|signed\s+|struct\s+\w+\s+)*(?:char|short|int|long)\s+)([^;{}\(\)]+,[^;{}\(\)]+);", body):
+        ws, ty, names = m.groups()
+        parts = [x.strip() for x in names.split(",") if x.strip()]
+        if 2 <= len(parts) <= 5 and all(re.match(r"^\*?\s*\w+(?:\s*=\s*[^,]+)?$", pt) for pt in parts):
+            emit("decl_split_multi", body[: m.start()] + "".join(f"{ws}{ty}{pt};\n" for pt in parts).rstrip("\n") + body[m.end() :])
+
+    # 9d5. Non-adjacent declaration swaps within the top declaration block (huge for pseudo-reg order)
+    top_decls = [idx_t for idx_t, (_, kt) in enumerate(top_items) if kt == "decl"]
+    if len(top_decls) >= 3:
+        # Stop at first non-decl/non-blank
+        first_body = len(top_items)
+        for idx_t, (_, kt) in enumerate(top_items):
+            if kt not in ("decl", "blank"):
+                first_body = idx_t
+                break
+        head_decls = [idx_t for idx_t in top_decls if idx_t < first_body]
+        for a_idx in range(len(head_decls)):
+            for b_idx in range(a_idx + 2, min(len(head_decls), a_idx + 6)):
+                ia, ib = head_decls[a_idx], head_decls[b_idx]
+                ra, _ = top_items[ia]
+                rb, _ = top_items[ib]
+                wsa, ca = _split_leading_ws(ra)
+                wsb, cb = _split_leading_ws(rb)
+                if _idents(ca) & _idents(cb):
+                    continue
+                if re.search(r"\b\w+\s*=", ca) or re.search(r"\b\w+\s*=", cb):
+                    ma = re.search(r"\b(\w+)\s*(?:=|\[|;)", mask_noncode(ca))
+                    mb = re.search(r"\b(\w+)\s*(?:=|\[|;)", mask_noncode(cb))
+                    if (ma and ma.group(1) in _idents(cb)) or (mb and mb.group(1) in _idents(ca)):
+                        continue
+                ni = list(top_items)
+                ni[ia] = (wsa + cb, "decl")
+                ni[ib] = (wsb + ca, "decl")
+                emit("decl_swap", "".join(x for x, _ in ni))
+
+    # 9d6. `if (c) return A; return B;` <-> `if (!c) return B; return A;` <-> `return c ? A : B;`
+    for m in re.finditer(r"(?m)^([ \t]*)if\s*\(([^;{}]+)\)\s*return\s+([^;]+);\s*\n\1return\s+([^;]+);", body):
+        ws, cond, ra, rb = m.groups()
+        emit("if_flip", body[: m.start()] + f"{ws}if ({negate_cond(cond)}) return {rb.strip()};\n{ws}return {ra.strip()};" + body[m.end() :])
+        emit("ternary_if", body[: m.start()] + f"{ws}return ({cond.strip()}) ? ({ra.strip()}) : ({rb.strip()});" + body[m.end() :])
+
+    # 9d7. Merge nested `if (a) if (b) stmt;` -> `if (a && b) stmt;`
+    for m in re.finditer(r"\bif\s*\(([^;{}]+)\)\s*if\s*\(([^;{}]+)\)\s*([^{;]+;)", body):
+        c1, c2, st = m.groups()
+        emit("merge_and", body[: m.start()] + f"if (({c1.strip()}) && ({c2.strip()})) {st}" + body[m.end() :])
+
+    # 9d8. Bitmask / zero / all-ones clean idioms
+    for m in re.finditer(r"\(\s*([A-Za-z_]\w*\s*&\s*(?:0x[0-9A-Fa-f]+u?|\d+u?))\s*\)\s*!=\s*0u?", body):
+        emit("cond_logic", body[: m.start()] + f"({m.group(1)})" + body[m.end() :])
+    for m in re.finditer(r"\(\s*([A-Za-z_]\w*\s*&\s*(?:0x[0-9A-Fa-f]+u?|\d+u?))\s*\)\s*==\s*0u?", body):
+        emit("cond_logic", body[: m.start()] + f"!({m.group(1)})" + body[m.end() :])
+    for m in re.finditer(r"(?<![A-Za-z0-9_])~0u\b", body):
+        emit("lit_suffix", body[: m.start()] + "0xFFFFFFFFu" + body[m.end() :])
+    for m in re.finditer(r"(?<![A-Za-z0-9_])0xFFFFFFFFu\b", body):
+        emit("lit_suffix", body[: m.start()] + "~0u" + body[m.end() :])
+    for m in re.finditer(r"\b(\w+)\s*\*\s*(2|4|8)u?\b", masked_b):
+        sh = {"2": 1, "4": 2, "8": 3}[m.group(2)]
+        emit("shift_mul", body[: m.start()] + f"({m.group(1)} << {sh})" + body[m.end() :])
+    for m in re.finditer(r"\b(\w+)\s*<<\s*(1|2|3)u?\b", masked_b):
+        ml = {"1": 2, "2": 4, "3": 8}[m.group(2)]
+        emit("shift_mul", body[: m.start()] + f"({m.group(1)} * {ml}u)" + body[m.end() :])
+
+    # 9d9. Non-adjacent safe statement swap (up to 3 apart) in top block
+    for i in range(len(top_items)):
+        r1, k1 = top_items[i]
+        if k1 != "stmt" or re.match(r"^\s*(return|break|continue|goto)\b", r1):
+            continue
+        if _has_call_or_ptr(r1):
+            continue
+        ml1 = re.match(r"^\s*(\w+)\s*(?:[+\-*/%&|^]|<<|>>)?=(?!=)", r1)
+        if not ml1:
+            continue
+        w1 = ml1.group(1)
+        id1 = _idents(r1)
+        for j in range(i + 2, min(len(top_items), i + 4)):
+            rj, kj = top_items[j]
+            if kj != "stmt" or re.match(r"^\s*(return|break|continue|goto)\b", rj):
+                break
+            if _has_call_or_ptr(rj):
+                break
+            mlj = re.match(r"^\s*(\w+)\s*(?:[+\-*/%&|^]|<<|>>)?=(?!=)", rj)
+            if not mlj:
+                break
+            wj = mlj.group(1)
+            # Check no dependency against intervening items or each other
+            mid_ids = set().union(*(_idents(top_items[m_i][0]) for m_i in range(i + 1, j)))
+            if w1 in mid_ids or wj in mid_ids or w1 in _idents(rj) or wj in id1:
+                continue
+            ni = list(top_items)
+            ws1, c1 = _split_leading_ws(r1)
+            wsj, cj = _split_leading_ws(rj)
+            ni[i] = (ws1 + cj, kj)
+            ni[j] = (wsj + c1, k1)
+            emit("stmt_swap", "".join(x for x, _ in ni))
+
+    # 9e. Clean local integer type / width tweaks (`int` <-> `unsigned int`, `short`/`char` <-> `int`)
     if aggressive:
         for m in re.finditer(r"(?m)^(\s*)(unsigned\s+)?int\s+(\w+)(\s*(?:=[^;]+)?;\s*)$", body):
             ws, uns, var, tail = m.groups()
             new_ty = "int" if uns else "unsigned int"
             emit("local_type", body[: m.start()] + f"{ws}{new_ty} {var}{tail}" + body[m.end() :])
-        for m in re.finditer(r"(?m)^(\s*)(unsigned\s+)?short\s+(\w+)(\s*(?:=[^;]+)?;\s*)$", body):
-            ws, uns, var, tail = m.groups()
-            new_ty = "unsigned int" if uns else "int"
-            emit("local_type", body[: m.start()] + f"{ws}{new_ty} {var}{tail}" + body[m.end() :])
+        for m in re.finditer(r"(?m)^(\s*)(unsigned\s+)?(short|char)\s+(\w+)(\s*(?:=[^;]+)?;\s*)$", body):
+            ws, uns, base_ty, var, tail = m.groups()
+            for new_ty in (("unsigned int", "int") if uns else ("int", "unsigned int")):
+                emit("local_type", body[: m.start()] + f"{ws}{new_ty} {var}{tail}" + body[m.end() :])
 
     # 9f. Clean hoist of repeated simple read-only subexpressions (`arr[i]` or `ptr->f`)
     if aggressive:
@@ -1257,24 +1380,38 @@ def _cond_transforms(cond, aggressive=False):
 
 
 def _split_switch_arms(inner):
-    """Split switch body into (head, [(arm_text, is_closed)], tail)."""
+    """Split switch body into (head, [(arm_text, is_closed)], tail).
+
+    Bundles consecutive stacked fallthrough labels (e.g. `case 1003u:\\n case 1009u:`)
+    into a SINGLE arm so fallthrough labels are NEVER detached from their body!
+    """
     masked = mask_noncode(inner)
     positions = []
-    brace = 0
     for m in re.finditer(r"\b(case\b[^:]*:|default\s*:)", masked):
-        # ensure brace depth 0
         d = masked[: m.start()].count("{") - masked[: m.start()].count("}")
         if d == 0:
-            positions.append(m.start())
+            positions.append((m.start(), m.end()))
     if not positions:
         return inner, [], ""
-    head = inner[: positions[0]]
+    # Group consecutive labels whose intervening text is empty/whitespace/comments only.
+    groups = []
+    for s, e in positions:
+        if groups:
+            prev_s, prev_e = groups[-1]
+            if not masked[prev_e:s].strip():
+                groups[-1] = (prev_s, e)
+                continue
+        groups.append((s, e))
+    head = inner[: groups[0][0]]
     arms = []
-    for k, p in enumerate(positions):
-        q = positions[k + 1] if k + 1 < len(positions) else len(inner)
-        txt = inner[p:q]
+    for k, (gs, ge) in enumerate(groups):
+        q = groups[k + 1][0] if k + 1 < len(groups) else len(inner)
+        txt = inner[gs:q]
         mt = mask_noncode(txt).strip()
         closed = bool(re.search(r"\b(break|return|goto|continue)\s*[^;]*;\s*$", mt))
+        # Also mark unclosed if empty body (pure fallthrough to next group).
+        if not mask_noncode(inner[ge:q]).strip():
+            closed = False
         arms.append((txt, closed))
     return head, arms, ""
 
@@ -1441,47 +1578,57 @@ def run_one(func_name, rom, gcc, args, out_dir):
                 vf = verify_full(nb)
                 if vf and vf[0] == 0:
                     best_cost, best_info, best_body, best_tags = 0, vf[1], nb, list(tags)
+                    if args.save_dir:
+                        args.save_dir.mkdir(parents=True, exist_ok=True)
+                        (args.save_dir / f"{func_name}.c").write_text(best_body)
                     found_match = True
                     break
             elif cost < best_cost:
                 vf = verify_full(nb)
                 if vf and vf[0] < best_cost:
                     best_cost, best_info, best_body, best_tags = vf[0], vf[1], nb, list(tags)
+                    if args.save_dir:
+                        args.save_dir.mkdir(parents=True, exist_ok=True)
+                        (args.save_dir / f"{func_name}.c").write_text(best_body)
                     if vf[0] == 0:
                         found_match = True
                         break
-        # Seed beam with best diverse states from phase 1.
+        # Seed beam with best diverse states from phase 1 (wide window to cross plateaus).
+        window = max(400, base_cost // 2)
         for cost, info, tags, nb in res_list:
             if len(beam) >= args.beam:
                 break
-            if cost <= base_cost + 80:
+            if cost <= base_cost + window:
                 beam.append((cost, nb, tags))
         beam.sort(key=lambda x: x[0])
         beam = beam[: args.beam]
 
-        # Phase 2: Parallel beam / hill-climb with multi-step transforms.
-        # Stops cleanly as soon as the reachable neighborhood is exhausted.
+        # Phase 2: Deep parallel beam / simulated-annealing search with multi-step chains.
+        # Stops cleanly on exact match (cost == 0) OR when the reachable neighborhood is exhausted.
         gen_cache = {}
         dead_bodies = set()
         rounds = 0
+        max_chain = args.depth
         while not found_match and time.monotonic() < deadline:
             rounds += 1
             batch = []
-            # Build candidate pool from unexhausted beam parents.
-            active_idxs = [i for i, (_, pb, ptags) in enumerate(beam) if pb not in dead_bodies and len(ptags) < 8]
+            active_idxs = [i for i, (_, pb, ptags) in enumerate(beam) if pb not in dead_bodies and len(ptags) < max_chain]
             if not active_idxs:
                 break
             target_batch = args.jobs * 4
             attempts = 0
             while len(batch) < target_batch and active_idxs and attempts < target_batch * 8:
                 attempts += 1
-                pick = min(len(active_idxs) - 1, int(rng.expovariate(0.4)))
-                idx_p = active_idxs[pick]
+                # 75% bias toward top of beam, 25% uniform across beam to escape local minima.
+                if rng.random() < 0.25:
+                    idx_p = rng.choice(active_idxs)
+                else:
+                    pick = min(len(active_idxs) - 1, int(rng.expovariate(0.28)))
+                    idx_p = active_idxs[pick]
                 pcost, pbody, ptags = beam[idx_p]
                 if pbody not in gen_cache:
                     gen_cache[pbody] = gen_transforms(pbody, aggressive=args.aggressive)
                 moves = gen_cache[pbody]
-                # Filter moves lazily against `seen` so we stop immediately when exhausted.
                 avail = [(t, nb) for t, nb in moves if body_hash(nb) not in seen]
                 gen_cache[pbody] = avail
                 if not avail:
@@ -1495,17 +1642,25 @@ def run_one(func_name, rom, gcc, args, out_dir):
             res_list = eval_batch(batch, ex)
             if not res_list:
                 continue
+            window = max(400, best_cost // 2)
             for cost, info, tags, nb in res_list:
                 if cost < best_cost:
                     vf = verify_full(nb)
                     if vf and vf[0] < best_cost:
                         best_cost, best_info, best_body, best_tags = vf[0], vf[1], nb, list(tags)
+                        if args.save_dir:
+                            args.save_dir.mkdir(parents=True, exist_ok=True)
+                            (args.save_dir / f"{func_name}.c").write_text(best_body)
+                        if args.verbose or vf[0] == 0:
+                            print(f"    [live {time.monotonic()-t0:4.1f}s #{eval_count}] cost={best_cost} "
+                                  f"ratio={best_info['ratio']*100:.1f}% ({' -> '.join(best_tags)})"
+                                  f"{'  *** MATCH ***' if vf[0] == 0 else ''}", flush=True)
                         if vf[0] == 0:
                             found_match = True
                             break
-                if cost <= best_cost + 120:
+                if cost <= best_cost + window:
                     beam.append((cost, nb, tags))
-            # Keep diverse top beam entries.
+            # Keep diverse top beam entries + reserve 25% slots for non-top explorers.
             beam.sort(key=lambda x: (x[0], len(x[2])))
             uniq = []
             bh = set()
@@ -1514,9 +1669,16 @@ def run_one(func_name, rom, gcc, args, out_dir):
                 if h not in bh:
                     bh.add(h)
                     uniq.append(item)
-                    if len(uniq) >= args.beam:
-                        break
-            beam = uniq
+            top_k = max(4, (args.beam * 3) // 4)
+            rest_k = max(0, args.beam - top_k)
+            if len(uniq) > args.beam and rest_k > 0:
+                beam = uniq[:top_k] + rng.sample(uniq[top_k:], min(rest_k, len(uniq) - top_k))
+            else:
+                beam = uniq[: args.beam]
+            # Evict dead_bodies cache entries from gen_cache if huge.
+            if len(gen_cache) > 500:
+                live = {pb for _, pb, _ in beam}
+                gen_cache = {k: v for k, v in gen_cache.items() if k in live}
 
     dt = time.monotonic() - t0
     rate = eval_count / max(dt, 1e-3)
@@ -1560,7 +1722,8 @@ def main():
     ap.add_argument("funcs", nargs="+", help="Function name(s) from decomp/names.tsv")
     ap.add_argument("-t", "--time", type=float, default=12.0, help="Seconds per function (default: 12)")
     ap.add_argument("-j", "--jobs", type=int, default=min(10, os.cpu_count() or 4), help="Parallel GCC jobs")
-    ap.add_argument("--beam", type=int, default=16, help="Beam width (default: 16)")
+    ap.add_argument("--beam", type=int, default=40, help="Beam width (default: 40)")
+    ap.add_argument("--depth", type=int, default=12, help="Max transform chain depth (default: 12)")
     ap.add_argument("--seed", type=int, default=1, help="RNG seed")
     ap.add_argument("--aggressive", action="store_true", help="Also allow [CHECK] transforms (local types, loose swaps, hoist)")
     ap.add_argument("--diag", action="store_true", help="Run diagnostic compiler-pass ablations if not matched")

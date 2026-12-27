@@ -800,8 +800,8 @@ void mmu_init_sdram_tables(void)
 /* 0x0000E09C: download partition image over XMODEM, erase partition, and flash. */
 int boot_xmodem_download(unsigned int part, const char *name, int check_batt, int (*abort_cb)(void))
 {
+    int received;
     unsigned char *buf = (unsigned char *)0x10000000u;
-    int received = 0;
     int ok;
 
     if (part == 0u) {
@@ -815,17 +815,16 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
     }
     console_printf("\n\rReady to download %s software...\n\n\r", name);
     console_printf("Begin XMODEM file transfer.\n\r");
+    received = 0;
     {
         unsigned int part_sz = drv24_get_u32_3eb(part);
         int err = (int)(unsigned char)xmodem_recv_stream(buf, (int)(part_sz + 1024u), &received, abort_cb);
-        if (err != 0) {
-            console_printf("Download error: %d", err);
-            console_printf("\n\rHalting due to download error.\n\r");
-            memset(buf, 0, drv24_get_u32_3eb(part));
-            ok = 0;
-        } else {
+        if (err == 0) {
             TCC_Task_Sleep(20u);
-            if (check_batt == 0 || batt_is_ok() != 0) {
+            if (check_batt != 0 && batt_is_ok() == 0) {
+                console_printf("batteries are low - NAND not programmed.");
+                ok = 0;
+            } else {
                 console_printf("Erasing %s partition.\n\r", name);
                 ok = drv_call_11e90(part);
                 if (ok != 0) {
@@ -840,10 +839,12 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
                 } else {
                     console_printf("Fatal error erasing %s partition", name);
                 }
-            } else {
-                console_printf("batteries are low - NAND not programmed.");
-                ok = 0;
             }
+        } else {
+            console_printf("Download error: %d", err);
+            console_printf("\n\rHalting due to download error.\n\r");
+            memset(buf, 0, drv24_get_u32_3eb(part));
+            ok = 0;
         }
     }
     if (part == 0u)

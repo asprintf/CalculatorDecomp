@@ -130,8 +130,8 @@ int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
     } else {
         unsigned char slot = g_nu_fc20[vec];
         if (slot) {
-            *old_out = g_nu_fb9c[slot];
             g_nu_fc20[vec] = 0u;
+            *old_out = g_nu_fb9c[slot];
             g_nu_fb9c[slot] = 0u;
         } else {
             rc = -37;

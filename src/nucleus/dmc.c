@@ -103,10 +103,10 @@ int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int si
         struct NuDynBlk *next;
 
         if (pool->min_alloc + 16u + req > avail) {
+            pool->available -= avail;
             next = cur->next_free;
             next->prev_free = cur->prev_free;
             cur->prev_free->next_free = next;
-            pool->available -= avail;
         } else {
             next = (struct NuDynBlk *)((unsigned char *)cur + req + 16u);
             next->next_free = cur->next_free;

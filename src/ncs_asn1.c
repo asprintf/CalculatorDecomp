@@ -487,36 +487,33 @@ err:
 }
 
 /* 0x00019CE8: encode ASN.1 INTEGER value bytes (two's complement if negative). */
-unsigned int asn1_i2c_int(const unsigned int *obj, unsigned char **pp)
+unsigned int asn1_i2c_int(const unsigned int *a_raw, unsigned char **pp)
 {
-    int pad = 0, ret, i, neg;
-    unsigned char *p, pb = 0;
-    const unsigned char *n;
-    const unsigned char *data;
-    int len;
+    const struct Asn1Int *a = (const struct Asn1Int *)a_raw;
+    unsigned int pad = 0, ret;
+    int i, neg;
+    unsigned char *p, *n, pb = 0;
 
-    if (!obj || !obj[2])
-        return 0u;
-    data = (const unsigned char *)obj[2];
-    len = (int)obj[0];
-    neg = (int)(obj[1] & 0x100u);
-    if (len == 0) {
+    if ((a == 0) || (a->data == 0))
+        return 0;
+    neg = a->type & 0x100;
+    if (a->length == 0) {
         ret = 1;
     } else {
-        ret = len;
-        i = data[0];
+        ret = (unsigned int)a->length;
+        i = a->data[0];
         if (!neg && (i > 127)) {
             pad = 1;
             pb = 0;
         } else if (neg) {
             if (i > 128) {
                 pad = 1;
-                pb = 0xFFu;
+                pb = 0xFF;
             } else if (i == 128) {
-                for (i = 1; i < len; i++) {
-                    if (data[i]) {
+                for (i = 1; i < a->length; i++) {
+                    if (a->data[i]) {
                         pad = 1;
-                        pb = 0xFFu;
+                        pb = 0xFF;
                         break;
                     }
                 }
@@ -524,31 +521,31 @@ unsigned int asn1_i2c_int(const unsigned int *obj, unsigned char **pp)
         }
         ret += pad;
     }
-    if (!pp)
-        return (unsigned int)ret;
+    if (pp == 0)
+        return ret;
     p = *pp;
     if (pad)
-        *p++ = pb;
-    if (len == 0) {
-        *p++ = 0;
+        *(p++) = pb;
+    if (a->length == 0) {
+        *(p++) = 0;
     } else if (!neg) {
-        memcpy_thunk(p, data, (unsigned int)len);
+        memcpy_thunk(p, a->data, (unsigned int)a->length);
     } else {
-        n = data + len - 1;
-        p += len - 1;
-        i = len;
+        n = a->data + a->length - 1;
+        p += a->length - 1;
+        i = a->length;
         while (!*n) {
-            *p-- = 0;
+            *(p--) = 0;
             n--;
             i--;
         }
-        *p-- = (unsigned char)(((*n--) ^ 0xFFu) + 1u);
+        *(p--) = (unsigned char)(((*(n--)) ^ 0xFF) + 1);
         i--;
         for (; i > 0; i--)
-            *p-- = (unsigned char)(*n-- ^ 0xFFu);
+            *(p--) = (unsigned char)(*(n--) ^ 0xFF);
     }
     *pp += ret;
-    return (unsigned int)ret;
+    return ret;
 }
 
 /* 0x00019A48: DER-decode ASN.1 INTEGER (two's complement) into NCS object. */

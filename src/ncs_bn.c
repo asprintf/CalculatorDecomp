@@ -872,7 +872,10 @@ int bn_sub(unsigned int *r_raw, unsigned int *a_raw, unsigned int *b_raw)
         r->neg = neg;
         return 1;
     }
-    max = (a->top > b->top) ? a->top : b->top;
+    if (a->top > b->top)
+        max = a->top;
+    else
+        max = b->top;
     if (max > r->dmax && !bn_expand2(r_raw, (unsigned int)max))
         return 0;
     if (bn_ucmp((const unsigned int *)a, (const unsigned int *)b) < 0) {

@@ -1672,7 +1672,8 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xF0FFFFFFu) | 0x04000000u;
         *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0x0FFFFFFFu) | 0x40000000u;
         break;
-    case 7u:
+    case 102u:
+        vic_enable_irq(16);
         break;
     case 100u:
         vic_save_state();
@@ -1686,8 +1687,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         vic_disable_irq(16);
         vic_set_intenable(*(unsigned int *)(ctx + 56));
         break;
-    case 102u:
-        vic_enable_irq(16);
+    case 7u:
         break;
     case 103u:
         TCT_Protect((void *)(wrap + 28u));

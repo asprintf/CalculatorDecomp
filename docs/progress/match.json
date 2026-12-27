@@ -921,7 +921,7 @@
   "000069BC": {
    "name": "pmu_drv_ioctl",
    "status": "differs",
-   "score": 0.801
+   "score": 0.968
   },
   "00006F48": {
    "name": "pmu_get_table_6f48",
@@ -1616,7 +1616,7 @@
   "0000A360": {
    "name": "DMC_Allocate_Memory",
    "status": "differs",
-   "score": 0.619
+   "score": 0.709
   },
   "0000A570": {
    "name": "CSC_Place_On_List",
@@ -1651,7 +1651,7 @@
   "0000A840": {
    "name": "TCC_Register_LISR",
    "status": "differs",
-   "score": 0.671
+   "score": 0.712
   },
   "0000A970": {
    "name": "TCC_Dispatch_LISR",
@@ -1891,7 +1891,7 @@
   "0000E09C": {
    "name": "boot_xmodem_download",
    "status": "differs",
-   "score": 0.57
+   "score": 0.777
   },
   "0000E24C": {
    "name": "popcount_u32",
@@ -2051,7 +2051,7 @@
   "0000F048": {
    "name": "bit_acc_feed_byte",
    "status": "differs",
-   "score": 0.585
+   "score": 0.61
   },
   "0000F0F0": {
    "name": "bit_acc_push_f0f0",
@@ -3635,8 +3635,8 @@
   },
   "00019CE8": {
    "name": "asn1_i2c_int",
-   "status": "differs",
-   "score": 0.324
+   "status": "match",
+   "score": 1.0
   },
   "00019E44": {
    "name": "asn1_i2d_int",
@@ -3876,7 +3876,7 @@
   "0001BF58": {
    "name": "bn_sub",
    "status": "differs",
-   "score": 0.557
+   "score": 0.574
   },
   "0001C050": {
    "name": "bn_add",

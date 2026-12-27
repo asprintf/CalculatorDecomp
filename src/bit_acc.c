@@ -42,10 +42,10 @@ void bit_acc_feed_byte(struct BitAcc *s, unsigned char byte)
 {
     if (s->phase != 0u) {
         unsigned short *slot = &s->lut[s->idx];
-        *slot = (unsigned short)((*slot << 8) + byte);
         s->bcnt++;
+        *slot = (unsigned short)((*slot << 8) + byte);
         if (s->bcnt == 2u) {
-            unsigned short v = *slot;
+            unsigned int v = *slot;
             *slot = (unsigned short)((v >> 8) | (v << 8));
             s->bcnt = 0u;
             s->idx++;
