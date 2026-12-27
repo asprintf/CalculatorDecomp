@@ -227,9 +227,9 @@ int asn1_get_bit_1a128(unsigned int **bs, int bit)
 /* 0x0001A740: lazily allocate 10 lock handles in g_ncs_locks. */
 void ncs_init_locks(void)
 {
-    int i;
-    for (i = 0; i < 10; i++) {
-        if (!g_ncs_locks[i])
+    unsigned int i;
+    for (i = 0u; i < 10u; i++) {
+        if (g_ncs_locks[i] == 0u)
             g_ncs_locks[i] = Ncs_Create_Ssl_Sem(1u);
     }
 }
@@ -314,4 +314,39 @@ int ncs_add_lock(int *ptr, int delta, int type)
     ret = *ptr;
     ncs_lock(10, type);
     return ret;
+}
+
+/* 0x0000DEDC: seed PRNG from 64-bit hardware ID CRC32 + timer2 and return 32-bit random word. */
+extern void drv17_get_info_3e8(unsigned int *a, unsigned int *b, unsigned char *c);
+extern unsigned int crc32_update_byte(unsigned int crc, unsigned char b);
+extern unsigned int crc32_finish(unsigned int crc);
+extern unsigned int timer2_read_inv16_thunk(void);
+extern void srand(unsigned int seed);
+extern int rand(void);
+
+unsigned int boot_seed_rand_chip_id(void)
+{
+    unsigned int a;
+    unsigned int b;
+    unsigned int crc;
+    unsigned char c;
+
+    drv17_get_info_3e8(&a, &b, &c);
+    crc = 0x37A52D19u;
+    crc = crc32_update_byte(crc, (unsigned char)(a & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((a >> 8) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((a >> 16) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((a >> 24) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)(b & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 8) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 16) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 24) & 0xFFu));
+    crc = crc32_finish(crc);
+    srand(timer2_read_inv16_thunk() + crc);
+    {
+        unsigned int hi = (unsigned int)rand();
+        hi <<= 16;
+        hi |= (unsigned int)rand();
+        return hi;
+    }
 }

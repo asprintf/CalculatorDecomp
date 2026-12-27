@@ -192,12 +192,13 @@ def compare(rom, obj, name, addr):
 
     def _norm_sym_off(toks_m, toks_r, raw_lits):
         out_m = []
-        for idx, (tm, tr) in enumerate(zip(toks_m, toks_r)):
+        for (idx, (tm, tr)) in enumerate(zip(toks_m, toks_r)):
             if (isinstance(tm, tuple) and tm[0] == "LDR" and isinstance(tm[3], tuple)
                     and len(tm[3]) == 2 and tm[3][0] in DATA_SYMS
-                    and isinstance(tr, tuple) and tr[0] == "LDR" and tr[3] == "<rom-data>"
+                    and isinstance(tr, tuple) and tr[0] == "LDR"
+                    and (tr[3] == "<rom-data>" or isinstance(tr[3], int))
                     and raw_lits.get(idx) == DATA_SYMS[tm[3][0]] + tm[3][1]):
-                out_m.append((tm[0], tm[1], tm[2], "<rom-data>"))
+                out_m.append((tm[0], tm[1], tm[2], tr[3]))
             else:
                 out_m.append(tm)
         return out_m

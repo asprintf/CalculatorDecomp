@@ -25,9 +25,11 @@ extern unsigned int g_var_ec58[];
 unsigned int *fastboot_cache_get(void)
 {
     if (!g_fastboot_cache_loaded.loaded) {
-        unsigned int i;
-        for (i = 0; i < 64u; i++)
-            g_fastboot_cache_loaded.data[i] = g_fastboot_ram[i];
+        unsigned int *dst = g_fastboot_cache_loaded.data;
+        unsigned int off;
+        for (off = 0u; off < 256u; off += 4u)
+            *(unsigned int *)((unsigned char *)dst + off) =
+                *(volatile unsigned int *)((unsigned char *)g_fastboot_ram + off);
         g_fastboot_cache_loaded.loaded = 1;
     }
     return g_fastboot_cache;

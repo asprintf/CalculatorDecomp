@@ -351,11 +351,11 @@ void pmu_step_freq_down(unsigned int ctx)
     int band = pmu_find_freq_band(clock_calc_5e24(cur));
 
     if (cur != 0x04030003u) {
+        int i;
         *(unsigned int *)(ctx + 80) = cur;
-        while (band != 0) {
-            unsigned int val = g_pmu_freq_tbl[band].pad1;
+        for (i = band; i != 0; i--) {
+            unsigned int val = g_pmu_freq_tbl[i].pad1;
             sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
-            band--;
         }
         sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
     }

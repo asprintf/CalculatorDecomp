@@ -812,9 +812,9 @@ int Part_Allocate(unsigned char *pool_p, void **out, int suspend)
     } else if (suspend != 0) {
         struct NuPartSusp wait_rec;
         struct NuTask *cur;
+        wait_rec.pool = pool;
         wait_rec.link.next = 0;
         wait_rec.link.prev = 0;
-        wait_rec.pool = pool;
         pool->tasks_waiting++;
         cur = (struct NuTask *)rtos_get_cur_thread();
         wait_rec.task = cur;

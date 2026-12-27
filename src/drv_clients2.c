@@ -883,7 +883,7 @@ int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, 
     int rc;
 
     rc = sha256_reset_153c(ctx);
-    while (rc == 0 && len != 0u) {
+    while (len != 0u && rc == 0) {
         unsigned int chunk = len < 0x8000u ? len : 0x8000u;
         rc = sha256_update(ctx, data, chunk);
         data += chunk;
@@ -1398,30 +1398,33 @@ int nvlog_append_entry(void *cur_entry, const void *new_entry)
 /* 0x00007A50: dispatch ioctl requests (1, 7, 100..101, 1001..1004) for log driver. */
 void nvlog_drv_ioctl(const unsigned int *drv, unsigned int *req)
 {
-    unsigned int cmd = req[0];
     unsigned short *state = *(unsigned short **)(drv[7] + 76u);
     unsigned short *arg = (unsigned short *)req[4];
 
     req[2] = 0u;
-    if ((int)cmd > 101) {
-        if (cmd == 1002u) {
-            req[3] = (unsigned int)nvlog_append_entry(state, arg);
-        } else if (cmd == 1001u) {
-            req[3] = 0u;
-            memcpy_thunk(arg, state, 8u);
-        } else if (cmd == 1003u) {
-            req[3] = 0u;
-            *arg = *state;
-        } else if (cmd == 1004u) {
-            nvlog_read_last(state);
-        } else {
-            req[2] = (unsigned int)-6;
-        }
-    } else if ((int)cmd < 100) {
-        if (cmd == 1u)
-            nvlog_read_last(state);
-        else if (cmd != 7u)
-            req[2] = (unsigned int)-6;
+    switch ((int)req[0]) {
+    case 1:
+    case 1004:
+        nvlog_read_last(state);
+        break;
+    case 7:
+    case 100:
+    case 101:
+        break;
+    case 1001:
+        req[3] = 0u;
+        memcpy_thunk(arg, state, 8u);
+        break;
+    case 1002:
+        req[3] = (unsigned int)nvlog_append_entry(state, arg);
+        break;
+    case 1003:
+        req[3] = 0u;
+        *arg = *state;
+        break;
+    default:
+        req[2] = (unsigned int)-6;
+        break;
     }
 }
 
@@ -1504,8 +1507,9 @@ int nand_write_spare_pages(unsigned char *req, unsigned int flags)
     if (opt == 0u)
         req[20] = 0u;
     addr = nand_geom_page_align_down(addr);
+    i = 0u;
     rc = -51;
-    for (i = 0u; i < count; i++, addr += nand_geom_page_size()) {
+    for (; i < count; i++, addr += nand_geom_page_size()) {
         rc = spi_nand_write_spare_page(addr, spare, (int)flags, *(unsigned int *)req);
         if (rc != 0)
             break;

@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fno-strict-aliasing */
 /* UART register save/control helpers (0x0000888C..0x00008CAC). */
 
 extern void uart_set_loopback_en(void *ctx, int en);

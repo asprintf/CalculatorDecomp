@@ -258,7 +258,7 @@ int sdram_data_bus_test(int walk_ones)
 unsigned int sdram_addr_pattern(int bit, int set_bit)
 {
     unsigned int off = set_bit ? (1u << bit) : ~(1u << bit);
-    return 0x10000000u + (off & 0x00FFFFFEu);
+    return (off & 0x00FFFFFEu) | 0x10000000u;
 }
 
 /* 0x00011550: count 4-byte entries in init table [0xA4028BA8..0xA4028BDC). */
@@ -271,9 +271,10 @@ int get_init_table_count(void)
 int poll_until_timeout(int (*pred)(void *), void *arg, unsigned int timeout)
 {
     unsigned int t0 = timer2_read_inv16();
+    int r;
 
     while (timeout > (unsigned short)(timer2_read_inv16() - t0)) {
-        int r = pred(arg);
+        r = pred(arg);
         if (r != 0)
             return r;
     }
@@ -369,12 +370,11 @@ void init_table_run_callbacks(void)
 void *drv7_get_handle(unsigned int idx)
 {
     struct Drv7Slots { unsigned int flag; void *handles[2]; };
-    struct Drv7Slots *s = (struct Drv7Slots *)&g_flag_a402a72c;
 
     if (idx > 1u)
         return 0;
-    if (!s->handles[idx])
-        s->handles[idx] = drv_open(7, idx);
+    if (!((struct Drv7Slots *)&g_flag_a402a72c)->handles[idx])
+        ((struct Drv7Slots *)&g_flag_a402a72c)->handles[idx] = drv_open(7, idx);
     return ((struct Drv7Slots *)&g_flag_a402a72c)->handles[idx];
 }
 
@@ -403,13 +403,12 @@ void keypad_hisr_handler(void)
     volatile unsigned int *kp = (volatile unsigned int *)0x900E0000u;
 
     if (kp[2] & 1u) {
-        volatile unsigned short *regs = (volatile unsigned short *)0x900E0010u;
-        unsigned short *dst = (unsigned short *)g_keypad_state;
+        unsigned int i;
 
         rtos_protect(g_keypad_state + 0x18);
-        do {
-            *dst++ = *regs++;
-        } while (regs != (volatile unsigned short *)0x900E0022u);
+        for (i = 0u; i < 9u; i++)
+            ((unsigned short *)g_keypad_state)[i] =
+                ((volatile unsigned short *)0x900E0010u)[i];
         *(unsigned int *)(g_keypad_state + 0x78) = 1u;
         rtos_unprotect();
     }
@@ -485,7 +484,7 @@ void boot_keypad_init(void)
     kp[0] &= ~3u;
     kp[1] = 0xFFFF0B09u;
     for (i = 0u; i < 9u; i++)
-        ((unsigned short *)st)[i] = 0u;
+        *(unsigned short *)(st + i * 2u) = 0u;
     g_keypad_ptr = 0x00020F7Cu;
     kp[0x30 / 4] = 0x000FFFFFu;
     kp[0x34 / 4] = 0u;
@@ -551,14 +550,12 @@ int sdram_run_memtest(void)
 /* 0x0000F800: configure default console drv7 block (0x414, 0x414) and flush pending RX bytes. */
 void console_reset_and_flush(void)
 {
-    unsigned int pad;
-    unsigned int cfg[9];
     unsigned char ch;
+    unsigned int cfg[8];
 
-    (void)pad;
     drv7_get_config_32(get_flag_a402a72c(), cfg);
-    cfg[0] = 0x414u;
     cfg[1] = 0x414u;
+    cfg[0] = 0x414u;
     drv7_set_config_32(get_flag_a402a72c(), cfg);
     while (call_8138_flag())
         call_8194_flag(&ch);

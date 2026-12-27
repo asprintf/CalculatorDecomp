@@ -405,9 +405,9 @@ unsigned short read_u16_d958(void)
 unsigned char keypad_total_pressed(void)
 {
     unsigned char total = 0;
-    int i;
+    unsigned int i;
 
-    for (i = 0; i < 9; i++)
+    for (i = 0u; i < 9u; i++)
         total = (unsigned char)(total + popcount_u32(g_keypad_state[i]));
     return total;
 }
@@ -901,19 +901,16 @@ void nand_get_oob_wear_state(unsigned int unused, unsigned int addr, unsigned in
 /* 0x0000517C: scatter copy user bytes into NAND spare buffer layout. */
 void nand_spare_scatter(unsigned char *spare, const unsigned char *src, unsigned int len)
 {
+    unsigned char i;
     if (!src)
         return;
     if (nand_geom_get_10() == 64u) {
-        unsigned char i = 0;
-        spare += 4;
-        do {
+        for (i = 0u; i < 4u; i++) {
             unsigned char n = (unsigned char)(len < 4u ? len : 4u);
-            i++;
-            memcpy_thunk(spare, src, n);
-            len -= n;
+            memcpy_thunk(spare + 4 + i * 16, src, n);
             src += n;
-            spare += 16;
-        } while (i != 4u);
+            len -= n;
+        }
     } else {
         unsigned char n = (unsigned char)(len <= nand_geom_get_flag24() ? len : nand_geom_get_flag24());
         memcpy_thunk(spare + 32, src, n);
@@ -923,19 +920,16 @@ void nand_spare_scatter(unsigned char *spare, const unsigned char *src, unsigned
 /* 0x00005310: gather copy NAND spare buffer layout into user buffer. */
 void nand_spare_gather(const unsigned char *spare, unsigned char *dst, unsigned int len)
 {
+    unsigned char i;
     if (!dst)
         return;
     if (nand_geom_get_10() == 64u) {
-        unsigned char i = 0;
-        spare += 4;
-        do {
+        for (i = 0u; i < 4u; i++) {
             unsigned char n = (unsigned char)(len < 4u ? len : 4u);
-            i++;
-            memcpy_thunk(dst, spare, n);
-            len -= n;
+            memcpy_thunk(dst, spare + 4 + i * 16, n);
             dst += n;
-            spare += 16;
-        } while (i != 4u);
+            len -= n;
+        }
     } else {
         unsigned char n = (unsigned char)(len <= nand_geom_get_flag24() ? len : nand_geom_get_flag24());
         memcpy_thunk(dst, spare + 32, n);
@@ -1089,10 +1083,7 @@ unsigned int tlv_read_len(const unsigned char *p)
         return p[2];
     case 14u:
         memcpy_thunk(&h, p + 2, 2u);
-        {
-            unsigned short lo = (unsigned short)(h << 8);
-            return lo | (h >> 8);
-        }
+        return (((unsigned int)h << 8) & 0xFFFFu) | ((unsigned int)h >> 8);
     case 15u:
         memcpy_thunk(&w, p + 2, 4u);
         return (w >> 24) | ((w & 0x00FF0000u) >> 8) | ((w & 0x0000FF00u) << 8) | (w << 24);
@@ -1132,13 +1123,13 @@ void log_u32_hex(unsigned int ch, unsigned int val)
 {
     volatile unsigned int canary = g_var_ec00;
     char buf[9];
-    char *p = buf + 7;
+    int i;
 
     call_82c4_if_enabled(ch, "0x");
-    do {
-        *p-- = (char)hex_nibble(val & 0xFu);
+    for (i = 7; i >= 0; i--) {
+        buf[i] = (char)hex_nibble(val & 0xFu);
         val >>= 4;
-    } while (p >= buf);
+    }
     buf[8] = '\0';
     call_82c4_if_enabled(ch, buf);
     if (canary != g_var_ec00)
@@ -1436,22 +1427,6 @@ int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
         return 1;
     }
     return 0;
-}
-
-/* 0x0001389C: look up addr in g_range_tbl_ed80 and verify threshold min_val. */
-int pool_check_range_min(unsigned int addr, unsigned int min_val)
-{
-    int count = (int)g_range_tbl_ed80[0];
-    int i;
-
-    if (count == 0)
-        return -9601;
-    for (i = 0; i < count; i++) {
-        const unsigned int *ent = &g_range_tbl_ed80[2 + i * 5];
-        if (addr >= ent[0] && addr < ent[1])
-            return ent[3] < min_val ? -9603 : 0;
-    }
-    return -9602;
 }
 
 /* 0x000190CC: encode ASN.1 DER tag and length into *pp. */
@@ -2026,13 +2001,13 @@ extern const char g_boot_100_msg[];
 
 unsigned int nand_print_bad_blocks(unsigned int arg)
 {
-    unsigned int i;
     unsigned int count;
+    unsigned int i;
     unsigned int ch;
 
     call_82c4_if_enabled((unsigned int)drv_get_handle_8(), g_boot_100_msg);
-    i = 0u;
     call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "-- Bad Block list --\r\n");
+    i = 0u;
     count = 0u;
     while (i < nand_geom_get_18()) {
         if (nand_is_bad_block(0x20524157u, i * nand_geom_block_size(), arg) != 0) {
@@ -2122,7 +2097,7 @@ void bit_encode_stream(unsigned int *ctx, unsigned int pct_start, unsigned int p
 unsigned int boot_get_version_u32(void)
 {
     char *s = (char *)0x000217CAu;
-    unsigned int i = 0u;
+    unsigned int i;
     unsigned int val = 0u;
 
     for (i = 0u; i < strlen(s); i++) {
@@ -2153,10 +2128,7 @@ int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, 
     *(unsigned int *)(desc + 0) = a2;
     *(unsigned short *)(desc + 18) = 10u;
     desc[20] = 1u;
-    r = vtable89c4_call_fn2(desc);
-    if (r == 0)
-        return r;
-    return -1;
+    return -(vtable89c4_call_fn2(desc) != 0);
 }
 
 /* 0x00010108: advance past current TLV entry if it stays within bound len. */
@@ -2256,7 +2228,6 @@ void pmu_idle_measure_cb(void)
     static const unsigned char lut[2] = { 11u, 10u };
     unsigned int saved = rtos_control_interrupts((unsigned int)-1);
     unsigned int d = Drv_Query_Max_Cmd67();
-    unsigned int idx = d;
 
     if (d == 2u || drv15_get_u32_402() == 0u) {
         unsigned char mode;
@@ -2664,7 +2635,7 @@ const unsigned char *tlv_find_tag(const unsigned char *buf, unsigned int bound, 
     while (read_be16_mask_100d8(p) != target) {
         if (read_be16_mask_100d8(p) == 0xFFF0u)
             return 0;
-        p = tlv_next_entry(p, (unsigned int)(buf + bound - p));
+        p = tlv_next_entry(p, bound - (unsigned int)(p - buf));
         if (!p)
             return 0;
     }
@@ -2818,7 +2789,7 @@ void *device_id_get_tail(void *dst, unsigned int len)
     if (len <= 1u) {
         dst = 0;
     } else {
-        int n = (int)(signed char)device_id_format((char *)tmp, 53u);
+        int n = (int)(signed char)(unsigned char)device_id_format((char *)tmp, 53u);
         memset(dst, 0, len);
         memcpy_thunk(dst, tmp + (1 - (int)len + n), len - 1u);
     }
@@ -3097,63 +3068,6 @@ int tlv_init_header_desc(unsigned int data, unsigned int len, unsigned int *out)
         rc = 1;
     }
     return rc;
-}
-
-/* 0x000139B0: allocate from first matching pool in g_range_tbl_ed80. */
-unsigned int pool_alloc_from_ranges(unsigned int size)
-{
-    int count = (int)g_range_tbl_ed80[0];
-    int i;
-    unsigned int out;
-
-    if (count <= 0)
-        return 0u;
-    for (i = 0; i < count; i++) {
-        const unsigned int *ent = &g_range_tbl_ed80[1 + i * 5];
-        if (size <= ent[4] && Part_Allocate(ent[0], &out, 0u) == 0)
-            return out;
-    }
-    return 0u;
-}
-
-/* 0x0001379C: allocate bytes from pool table or fallback pool g_pool_8488. */
-unsigned int pool_alloc_or_fallback(int size)
-{
-    unsigned int p;
-    int r;
-
-    if (size <= 0)
-        return 0u;
-    p = pool_alloc_from_ranges((unsigned int)size);
-    if (p != 0u)
-        return p;
-    r = Dyn_Allocate(
-        g_pool_8488, &p, (unsigned int)size, 0u);
-    if (r == 0)
-        return p;
-    if (r == -22 || r == -32)
-        *get_var_cc5c_addr() = 12u;
-    else
-        fatal_error_handler(r);
-    return 0u;
-}
-
-/* 0x00013A30: look up addr in g_range_tbl_ed80 and invoke Part_Deallocate. */
-int pool_free_by_range(unsigned int addr)
-{
-    int count = (int)g_range_tbl_ed80[0];
-    int i;
-
-    if (count == 0)
-        return -9601;
-    for (i = 0; i < count; i++) {
-        const unsigned int *ent = &g_range_tbl_ed80[2 + i * 5];
-        if (ent[0] <= addr && addr < ent[1]) {
-            Part_Deallocate((void *)addr);
-            return 0;
-        }
-    }
-    return -9602;
 }
 
 /* 0x00018E70: release refcounted NCS object and its 8 child bigints. */
@@ -4821,34 +4735,6 @@ int bn_mont_ctx_set(unsigned int *mont, const unsigned int *mod, unsigned int *c
     return 1;
 err:
     return 0;
-}
-
-/* 0x0000DEDC: seed PRNG from 64-bit hardware ID CRC32 + timer2 and return 32-bit random word. */
-extern unsigned int timer2_read_inv16_thunk(void);
-extern void srand(unsigned int seed);
-extern int rand(void);
-
-unsigned int boot_seed_rand_chip_id(void)
-{
-    unsigned int a;
-    unsigned int b;
-    unsigned int crc;
-    unsigned char c;
-
-    drv17_get_info_3e8(&a, &b, &c);
-    crc = 0x37A52D19u;
-    crc = crc32_update_byte(crc, (unsigned char)(a & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((a >> 8) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((a >> 16) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((a >> 24) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)(b & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((b >> 8) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((b >> 16) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((b >> 24) & 0xFFu));
-    crc = crc32_finish(crc);
-    srand(timer2_read_inv16_thunk() + crc);
-    crc = (unsigned int)rand() << 16;
-    return crc | (unsigned int)rand();
 }
 
 /* 0x0000DA10: main boot stage (NAND check, wakeup, SDRAM memtest, load/install Boot Loader). */

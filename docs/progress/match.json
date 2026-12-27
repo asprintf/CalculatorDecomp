@@ -86,7 +86,7 @@
   "00001574": {
    "name": "sha256_hash_chunked",
    "status": "differs",
-   "score": 0.542
+   "score": 0.604
   },
   "00001638": {
    "name": "drv_get_handle_17",
@@ -546,7 +546,7 @@
   "0000517C": {
    "name": "nand_spare_scatter",
    "status": "differs",
-   "score": 0.457
+   "score": 0.778
   },
   "0000520C": {
    "name": "nand_write_pages_spare",
@@ -556,7 +556,7 @@
   "00005310": {
    "name": "nand_spare_gather",
    "status": "differs",
-   "score": 0.457
+   "score": 0.778
   },
   "000053A0": {
    "name": "nand_read_spare_pages",
@@ -880,8 +880,8 @@
   },
   "00006750": {
    "name": "pmu_step_freq_down",
-   "status": "differs",
-   "score": 0.971
+   "status": "match",
+   "score": 1.0
   },
   "000067E8": {
    "name": "pmu_step_freq_up",
@@ -1165,8 +1165,8 @@
   },
   "00007A50": {
    "name": "nvlog_drv_ioctl",
-   "status": "differs",
-   "score": 0.521
+   "status": "match",
+   "score": 1.0
   },
   "00007B1C": {
    "name": "serial_drv_ioctl",
@@ -1455,8 +1455,8 @@
   },
   "00008DFC": {
    "name": "uart_configure_line_fifo",
-   "status": "differs",
-   "score": 0.965
+   "status": "match",
+   "score": 1.0
   },
   "00008F50": {
    "name": "uart_configure_and_read_28",
@@ -1716,7 +1716,7 @@
   "0000D2E0": {
    "name": "fastboot_cache_get",
    "status": "differs",
-   "score": 0.688
+   "score": 0.875
   },
   "0000D32C": {
    "name": "fastboot_cache_clear",
@@ -1875,8 +1875,8 @@
   },
   "0000DEDC": {
    "name": "boot_seed_rand_chip_id",
-   "status": "differs",
-   "score": 0.909
+   "status": "match",
+   "score": 1.0
   },
   "0000DF6C": {
    "name": "stub_zero_df6c",
@@ -2175,8 +2175,8 @@
   },
   "0000F800": {
    "name": "console_reset_and_flush",
-   "status": "differs",
-   "score": 0.8
+   "status": "match",
+   "score": 1.0
   },
   "0000F854": {
    "name": "nop_f854",
@@ -2305,8 +2305,8 @@
   },
   "0000FF44": {
    "name": "crypto_dispatch_desc21",
-   "status": "differs",
-   "score": 0.947
+   "status": "match",
+   "score": 1.0
   },
   "0000FF90": {
    "name": "crypto_verify_sig_sizes",
@@ -2315,8 +2315,8 @@
   },
   "0000FFD4": {
    "name": "tlv_read_len",
-   "status": "differs",
-   "score": 0.976
+   "status": "match",
+   "score": 1.0
   },
   "0001007C": {
    "name": "asn1_hdr_len_1007c",
@@ -2340,8 +2340,8 @@
   },
   "00010178": {
    "name": "tlv_find_tag",
-   "status": "differs",
-   "score": 0.542
+   "status": "match",
+   "score": 1.0
   },
   "000101DC": {
    "name": "tlv_find_subtag_2a0",
@@ -3035,13 +3035,13 @@
   },
   "000135A8": {
    "name": "irq_table_set_handler",
-   "status": "differs",
-   "score": 0.6
+   "status": "match",
+   "score": 1.0
   },
   "000135C0": {
    "name": "irq_table_get_handler",
-   "status": "differs",
-   "score": 0.762
+   "status": "match",
+   "score": 1.0
   },
   "00013704": {
    "name": "isdigit",
@@ -3066,22 +3066,22 @@
   "0001379C": {
    "name": "pool_alloc_or_fallback",
    "status": "differs",
-   "score": 0.407
+   "score": 0.903
   },
   "0001389C": {
    "name": "pool_check_range_min",
-   "status": "differs",
-   "score": 0.217
+   "status": "match",
+   "score": 1.0
   },
   "000139B0": {
    "name": "pool_alloc_from_ranges",
    "status": "differs",
-   "score": 0.222
+   "score": 0.419
   },
   "00013A30": {
    "name": "pool_free_by_range",
-   "status": "differs",
-   "score": 0.314
+   "status": "match",
+   "score": 1.0
   },
   "00013AF8": {
    "name": "snprintf_wrapper",
@@ -3301,7 +3301,7 @@
   "00016FB8": {
    "name": "Part_Allocate",
    "status": "differs",
-   "score": 0.968
+   "score": 0.984
   },
   "00017198": {
    "name": "nu_init_17198",
@@ -3870,8 +3870,8 @@
   },
   "0001BD10": {
    "name": "bn_usub",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.988
   },
   "0001BE50": {
    "name": "bn_uadd",

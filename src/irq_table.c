@@ -24,7 +24,7 @@ unsigned int irq_table_get_default(unsigned int idx)
 void irq_table_set_handler(unsigned int idx, unsigned int fn)
 {
     if (idx <= 37U)
-        g_irq_table.handlers[idx] = fn;
+        (*(struct IrqTable *)((unsigned char *)&g_irq_table + idx * 4U)).handlers[0] = fn;
 }
 
 unsigned int irq_table_get_handler(unsigned int idx, unsigned int fallback)
@@ -32,7 +32,7 @@ unsigned int irq_table_get_handler(unsigned int idx, unsigned int fallback)
     unsigned int fn = 0;
 
     if (idx <= 37U)
-        fn = g_irq_table.handlers[idx];
+        fn = (*(struct IrqTable *)((unsigned char *)&g_irq_table + idx * 4U)).handlers[0];
     if (fn == 0 && fallback <= 1U)
         fn = g_irq_table.defaults[fallback];
     return fn;
