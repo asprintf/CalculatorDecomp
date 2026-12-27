@@ -3,12 +3,14 @@
 
 /* Clean-room NCS (OpenSSL 0.9.7m) multi-precision bigint prototypes. */
 
+struct NcsBn;
+
 void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb);
 unsigned int bn_num_bits(unsigned int **bn);
 void zero_3x20_1d700(unsigned char *p);
 int bn_num_bits_word(unsigned int x);
 int bn_get_word_signed(unsigned int **bn);
-int *ncs_bn_ctx_get(void *s);
+struct NcsBn *ncs_bn_ctx_get(void *s);
 int bn_bn2bin(const unsigned int *bn_raw, unsigned char *out);
 int bn_ucmp(const unsigned int *a_raw, const unsigned int *b_raw);
 int bn_cmp(const unsigned int *a_raw, const unsigned int *b_raw);

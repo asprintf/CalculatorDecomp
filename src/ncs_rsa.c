@@ -62,6 +62,27 @@ struct NcsRsa {
     struct NcsMont *mont_q;
 };
 
+struct Asn1Int {
+    int length;
+    int type;
+    unsigned char *data;
+    long flags;
+};
+
+struct Asn1Ctx {
+    const unsigned char *p;
+    int eos;
+    int error;
+    int inf;
+    int tag;
+    int xclass;
+    long slen;
+    const unsigned char *max;
+    const unsigned char *q;
+    const unsigned char **pp;
+    int line;
+};
+
 int rsa_size(unsigned int *obj);
 int rsa_pad_none_right_align(unsigned char *dst, int dst_len, const void *src, int src_len, unsigned int err_val);
 int rsa_pub_encrypt_vt(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4);
@@ -397,40 +418,38 @@ free_key:
 /* 0x00018654: measure and DER-encode a 2-bigint SEQUENCE (p, q). */
 int rsa_i2d_pub_key_seq(const unsigned int *obj, unsigned char **pp)
 {
-    unsigned int *pair[2];
-    int i, max_len = 0, body_len = 0, total;
+    struct NcsBn *bs[2];
+    int i, len = 0, max_len = 0, ret;
 
     if (!obj)
         return 0;
-    pair[0] = (unsigned int *)obj[3];
-    pair[1] = (unsigned int *)obj[4];
+    bs[0] = (struct NcsBn *)obj[3];
+    bs[1] = (struct NcsBn *)obj[4];
     for (i = 0; i < 2; i++) {
-        int bits = bn_num_bits(pair[i]);
+        int bits = (int)bn_num_bits((unsigned int **)bs[i]);
         int bytes = bits ? (bits / 8 + 1) : 0;
-        int tag = pair[i][3] ? 258 : 2;
         if (bytes > max_len)
             max_len = bytes;
-        body_len += asn1_object_size(0u, (unsigned int)bytes, (unsigned int)tag);
+        len += asn1_object_size(0, bytes, bs[i]->neg ? 0x102 : 2);
     }
-    total = asn1_object_size(1u, (unsigned int)body_len, 16u);
+    ret = asn1_object_size(1, len, 16);
     if (pp) {
-        unsigned char *cur = *pp;
-        unsigned char *tmp = 0;
-        unsigned int item[2];
-        asn1_put_object(&cur, 1, body_len, 16, 0);
-        item[1] = 2u;
+        unsigned char *p = *pp;
+        struct Asn1Int a;
+        asn1_put_object(&p, 1, len, 16, 0);
+        a.type = 2;
         if (DMC_Allocate_Memory(
-                g_ncs_fe40, &tmp, (unsigned int)(max_len + 4), 0u) != 0)
+                g_ncs_fe40, &a.data, (unsigned int)(max_len + 4), 0u) != 0)
             return -1;
-        item[0] = (unsigned int)bn_bn2bin(pair[0], tmp);
-        asn1_i2d_int(item, 0);
-        item[0] = (unsigned int)bn_bn2bin(pair[1], tmp);
-        asn1_i2d_int(item, 0);
-        if (DMC_Deallocate_Memory((void *)(tmp)) != 0)
+        for (i = 0; i < 2; i++) {
+            a.length = bn_bn2bin((const unsigned int *)bs[i], a.data);
+            asn1_i2d_int(&a, &p);
+        }
+        if (DMC_Deallocate_Memory(a.data) != 0)
             g_ncs_fe44 = 2u;
-        *pp = cur;
+        *pp = p;
     }
-    return total;
+    return ret;
 }
 
 /* 0x0001BBA4: RSA-OAEP encode message into em[0..em_len-1]. */
@@ -566,91 +585,106 @@ free_key:
 /* 0x00018488: measure and DER-encode an RSA private key SEQUENCE (version + 8 bigints). */
 int rsa_i2d_priv_key(const unsigned int *obj, unsigned char **pp)
 {
-    unsigned int *fields[8];
-    unsigned int item[2];
+    const struct NcsRsa *rsa = (const struct NcsRsa *)obj;
+    struct NcsBn *bs[8];
+    struct Asn1Int a;
     unsigned char ver;
-    int i, max_len = 0, body_len, total;
+    int i, max_len = 0, len, ret;
 
-    if (!obj)
+    if (!rsa)
         return 0;
-    for (i = 0; i < 8; i++)
-        fields[i] = (unsigned int *)obj[3 + i];
-    ver = (unsigned char)(obj[1] & 0x7Fu);
-    item[0] = 1u;
-    item[1] = 2u;
-    body_len = (int)asn1_i2d_int(item, 0);
+    bs[0] = rsa->n;
+    bs[1] = rsa->e;
+    bs[2] = rsa->d;
+    bs[3] = rsa->p;
+    bs[4] = rsa->q;
+    bs[5] = rsa->dmp1;
+    bs[6] = rsa->dmq1;
+    bs[7] = rsa->iqmp;
+    a.length = 1;
+    a.type = 2;
+    a.data = &ver;
+    ver = (unsigned char)(rsa->version & 0x7Fu);
+    len = (int)asn1_i2d_int(&a, 0);
     for (i = 0; i < 8; i++) {
-        int bits = bn_num_bits(fields[i]);
+        int bits = (int)bn_num_bits((unsigned int **)bs[i]);
         int bytes = bits ? (bits / 8 + 1) : 0;
-        int tag = fields[i][3] ? 258 : 2;
         if (bytes > max_len)
             max_len = bytes;
-        body_len += asn1_object_size(0u, (unsigned int)bytes, (unsigned int)tag);
+        len += asn1_object_size(0, bytes, bs[i]->neg ? 0x102 : 2);
     }
-    total = asn1_object_size(1u, (unsigned int)body_len, 16u);
+    ret = asn1_object_size(1, len, 16);
     if (pp) {
-        unsigned char *cur = *pp;
-        unsigned char *tmp = (unsigned char *)&ver;
-        asn1_put_object(&cur, 1, body_len, 16, 0);
-        asn1_i2d_int(item, 0);
+        unsigned char *p = *pp;
+        asn1_put_object(&p, 1, len, 16, 0);
+        asn1_i2d_int(&a, &p);
         if (DMC_Allocate_Memory(
-                g_ncs_fe40, &tmp, (unsigned int)(max_len + 4), 0u) != 0)
+                g_ncs_fe40, &a.data, (unsigned int)(max_len + 4), 0u) != 0)
             return -1;
         for (i = 0; i < 8; i++) {
-            item[0] = (unsigned int)bn_bn2bin(fields[i], tmp);
-            asn1_i2d_int(item, 0);
+            a.length = bn_bn2bin((const unsigned int *)bs[i], a.data);
+            asn1_i2d_int(&a, &p);
         }
-        if (DMC_Deallocate_Memory((void *)(tmp)) != 0)
+        if (DMC_Deallocate_Memory(a.data) != 0)
             g_ncs_fe44 = 2u;
-        *pp = cur;
+        *pp = p;
     }
-    return total;
+    return ret;
 }
 
 /* 0x00018C1C: DER-decode RSA public key (n, e) SEQUENCE. */
-unsigned int *rsa_d2i_pub_key(unsigned int **out_pp, const unsigned char **pp, int max_len)
+unsigned int *rsa_d2i_pub_key(unsigned int **out_pp, const unsigned char **pp, int length)
 {
     unsigned int *rsa;
-    int ctx[8];
+    struct Asn1Ctx c;
     unsigned int *os = 0;
-    int rem = max_len;
-    const unsigned char *start;
 
-    ctx[2] = -1;
-    ctx[6] = (int)(*pp + max_len);
-    ctx[0] = (int)*pp;
-    ctx[4] = 0;
+    c.q = *pp;
+    c.error = -1;
+    c.pp = pp;
     if (!out_pp || !(rsa = *out_pp)) {
         rsa = rsa_new();
-        if (!rsa)
-            return 0;
+        if (!rsa) {
+            c.line = 154;
+            goto err;
+        }
     }
-    if (!asn1_get_sequence_hdr(ctx, &rem))
+    c.p = *pp;
+    c.max = (length == 0) ? 0 : (c.p + length);
+    if (!asn1_get_sequence_hdr((int *)&c, &length)) {
+        c.line = 157;
         goto err;
-    start = (const unsigned char *)ctx[0];
-    if (!asn1_d2i_int(&os, (const char **)&ctx[0], (unsigned int)ctx[6]))
+    }
+    c.q = c.p;
+    if (!asn1_d2i_int(&os, (const char **)&c.p, (unsigned int)c.slen)) {
+        c.line = 158;
         goto err;
-    ctx[6] = (int)((start + ctx[6]) - (const unsigned char *)ctx[0]);
+    }
+    c.slen -= (c.p - c.q);
     rsa[3] = (unsigned int)bn_bin2bn((const unsigned char *)os[2], (int)os[0], (unsigned int *)rsa[3]);
     if (!rsa[3])
         goto err;
-    start = (const unsigned char *)ctx[0];
-    if (!asn1_d2i_int(&os, (const char **)&ctx[0], (unsigned int)ctx[6]))
+    c.q = c.p;
+    if (!asn1_d2i_int(&os, (const char **)&c.p, (unsigned int)c.slen)) {
+        c.line = 164;
         goto err;
-    ctx[6] = (int)((start + ctx[6]) - (const unsigned char *)ctx[0]);
+    }
+    c.slen -= (c.p - c.q);
     rsa[4] = (unsigned int)bn_bin2bn((const unsigned char *)os[2], (int)os[0], (unsigned int *)rsa[4]);
     if (!rsa[4])
         goto err;
     nu_free_pair_192d4((void **)os);
     os = 0;
-    if (!asn1_const_check_len(ctx))
+    if (!asn1_const_check_len((int *)&c)) {
+        c.line = 174;
         goto err;
-    *pp = (const unsigned char *)ctx[0];
+    }
+    *pp = c.p;
     if (out_pp)
         *out_pp = rsa;
     return rsa;
 err:
-    if (!out_pp || *out_pp != rsa)
+    if (rsa && (!out_pp || *out_pp != rsa))
         rsa_free(rsa);
     if (os)
         nu_free_pair_192d4((void **)os);
@@ -1053,52 +1087,126 @@ out:
     return ok;
 }
 
-unsigned int *rsa_d2i_priv_key(unsigned int **out, const unsigned char **pp, int len)
+/* 0x000187C4: DER-decode RSA private key (version + 8 bigints) SEQUENCE. */
+unsigned int *rsa_d2i_priv_key(unsigned int **out_pp, const unsigned char **pp, int length)
 {
-    unsigned int *obj;
-    unsigned int *tmp = 0;
-    int ctx[8];
-    int rem = len;
-    const unsigned char *start;
-    int i;
+    unsigned int *rsa;
+    struct Asn1Ctx c;
+    unsigned int *os = 0;
 
-    if (out == 0 || (obj = *out) == 0) {
-        obj = rsa_new();
-        if (obj == 0)
-            return 0;
-    }
-    ctx[0] = (int)*pp;
-    ctx[2] = -1;
-    ctx[7] = (len != 0) ? ((int)*pp + len) : 0;
-    if (asn1_get_sequence_hdr(ctx, &rem) == 0)
-        goto err;
-    start = (const unsigned char *)ctx[0];
-    if (asn1_d2i_int((void **)&tmp, (const char **)&ctx[0], (unsigned int)ctx[6]) == 0)
-        goto err;
-    ctx[6] = (int)(start + ctx[6] - (const unsigned char *)ctx[0]);
-    obj[1] = (tmp[0] != 0u) ? ((unsigned char *)tmp[2])[0] : 0u;
-    for (i = 3; i <= 10; i++) {
-        start = (const unsigned char *)ctx[0];
-        if (asn1_d2i_int((void **)&tmp, (const char **)&ctx[0], (unsigned int)ctx[6]) == 0)
+    c.q = *pp;
+    c.error = -1;
+    c.pp = pp;
+    if (!out_pp || !(rsa = *out_pp)) {
+        rsa = rsa_new();
+        if (!rsa) {
+            c.line = 219;
             goto err;
-        ctx[6] = (int)(start + ctx[6] - (const unsigned char *)ctx[0]);
-        obj[i] = (unsigned int)bn_bin2bn((const unsigned char *)tmp[2], tmp[0], (unsigned int *)obj[i]);
-        if (obj[i] == 0u)
-            goto err;
+        }
     }
-    nu_free_pair_192d4((void **)tmp);
-    tmp = 0;
-    if (asn1_const_check_len(ctx) == 0)
+    c.p = *pp;
+    c.max = (length == 0) ? 0 : (c.p + length);
+    if (!asn1_get_sequence_hdr((int *)&c, &length)) {
+        c.line = 222;
         goto err;
-    *pp = (const unsigned char *)ctx[0];
-    if (out != 0)
-        *out = obj;
-    return obj;
+    }
+    c.q = c.p;
+    if (!asn1_d2i_int(&os, (const char **)&c.p, (unsigned int)c.slen)) {
+        c.line = 223;
+        goto err;
+    }
+    c.slen -= (c.p - c.q);
+    if (os[0] == 0u)
+        rsa[1] = 0u;
+    else
+        rsa[1] = ((unsigned char *)os[2])[0];
+    c.q = c.p;
+    if (!asn1_d2i_int(&os, (const char **)&c.p, (unsigned int)c.slen)) {
+        c.line = 232;
+        goto err;
+    }
+    c.slen -= (c.p - c.q);
+    rsa[3] = (unsigned int)bn_bin2bn((const unsigned char *)os[2], (int)os[0], (unsigned int *)rsa[3]);
+    if (!rsa[3])
+        goto err;
+    c.q = c.p;
+    if (!asn1_d2i_int(&os, (const char **)&c.p, (unsigned int)c.slen)) {
+        c.line = 238;
+        goto err;
+    }
+    c.slen -= (c.p - c.q);
+    rsa[4] = (unsigned int)bn_bin2bn((const unsigned char *)os[2], (int)os[0], (unsigned int *)rsa[4]);
+    if (!rsa[4])
+        goto err;
+    c.q = c.p;
+    if (!asn1_d2i_int(&os, (const char **)&c.p, (unsigned int)c.slen)) {
+        c.line = 244;
+        goto err;
+    }
+    c.slen -= (c.p - c.q);
+    rsa[5] = (unsigned int)bn_bin2bn((const unsigned char *)os[2], (int)os[0], (unsigned int *)rsa[5]);
+    if (!rsa[5])
+        goto err;
+    c.q = c.p;
+    if (!asn1_d2i_int(&os, (const char **)&c.p, (unsigned int)c.slen)) {
+        c.line = 250;
+        goto err;
+    }
+    c.slen -= (c.p - c.q);
+    rsa[6] = (unsigned int)bn_bin2bn((const unsigned char *)os[2], (int)os[0], (unsigned int *)rsa[6]);
+    if (!rsa[6])
+        goto err;
+    c.q = c.p;
+    if (!asn1_d2i_int(&os, (const char **)&c.p, (unsigned int)c.slen)) {
+        c.line = 256;
+        goto err;
+    }
+    c.slen -= (c.p - c.q);
+    rsa[7] = (unsigned int)bn_bin2bn((const unsigned char *)os[2], (int)os[0], (unsigned int *)rsa[7]);
+    if (!rsa[7])
+        goto err;
+    c.q = c.p;
+    if (!asn1_d2i_int(&os, (const char **)&c.p, (unsigned int)c.slen)) {
+        c.line = 262;
+        goto err;
+    }
+    c.slen -= (c.p - c.q);
+    rsa[8] = (unsigned int)bn_bin2bn((const unsigned char *)os[2], (int)os[0], (unsigned int *)rsa[8]);
+    if (!rsa[8])
+        goto err;
+    c.q = c.p;
+    if (!asn1_d2i_int(&os, (const char **)&c.p, (unsigned int)c.slen)) {
+        c.line = 268;
+        goto err;
+    }
+    c.slen -= (c.p - c.q);
+    rsa[9] = (unsigned int)bn_bin2bn((const unsigned char *)os[2], (int)os[0], (unsigned int *)rsa[9]);
+    if (!rsa[9])
+        goto err;
+    c.q = c.p;
+    if (!asn1_d2i_int(&os, (const char **)&c.p, (unsigned int)c.slen)) {
+        c.line = 274;
+        goto err;
+    }
+    c.slen -= (c.p - c.q);
+    rsa[10] = (unsigned int)bn_bin2bn((const unsigned char *)os[2], (int)os[0], (unsigned int *)rsa[10]);
+    if (!rsa[10])
+        goto err;
+    nu_free_pair_192d4((void **)os);
+    os = 0;
+    if (!asn1_const_check_len((int *)&c)) {
+        c.line = 284;
+        goto err;
+    }
+    *pp = c.p;
+    if (out_pp)
+        *out_pp = rsa;
+    return rsa;
 err:
-    if (out == 0 || *out != obj)
-        rsa_free(obj);
-    if (tmp != 0)
-        nu_free_pair_192d4((void **)tmp);
+    if (rsa && (!out_pp || *out_pp != rsa))
+        rsa_free(rsa);
+    if (os)
+        nu_free_pair_192d4((void **)os);
     return 0;
 }
 

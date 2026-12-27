@@ -192,6 +192,43 @@ void asn1_put_object(unsigned char **pp, int constructed, int len, int tag, int 
     *pp = p;
 }
 
+static int asn1_get_length(unsigned char **pp, int *inf, int *rl, int max)
+{
+    unsigned char *p = *pp;
+    unsigned int ret = 0;
+    int i;
+
+    if (max-- < 1)
+        return 0;
+    if (*p == 0x80) {
+        *inf = 1;
+        ret = 0;
+        p++;
+    } else {
+        *inf = 0;
+        i = *p & 0x7F;
+        if (*(p++) & 0x80) {
+            if (i > 4)
+                return 0;
+            if (max-- == 0)
+                return 0;
+            while (i-- > 0) {
+                ret <<= 8;
+                ret |= *(p++);
+                if (max-- == 0)
+                    return 0;
+            }
+        } else {
+            ret = (unsigned int)i;
+        }
+    }
+    if ((int)ret < 0)
+        return 0;
+    *pp = p;
+    *rl = (int)ret;
+    return 1;
+}
+
 /* 0x00019368: decode ASN.1 DER tag and length from *pp (bounded by max_len). */
 int asn1_get_object(unsigned char **pp, int *out_len, int *out_tag, int *out_class, int max_len)
 {
@@ -207,9 +244,9 @@ int asn1_get_object(unsigned char **pp, int *out_len, int *out_tag, int *out_cla
     xclass = *p & 0xC0;
     i = *p & 0x1F;
     if (i == 0x1F) {
-        p++;
         if (--max == 0)
             goto err;
+        p++;
         l = 0;
         while (*p & 0x80) {
             l <<= 7;
@@ -220,8 +257,6 @@ int asn1_get_object(unsigned char **pp, int *out_len, int *out_tag, int *out_cla
         l <<= 7;
         l |= *(p++) & 0x7F;
         tag = l;
-        if (--max == 0)
-            goto err;
     } else {
         tag = i;
         p++;
@@ -230,34 +265,8 @@ int asn1_get_object(unsigned char **pp, int *out_len, int *out_tag, int *out_cla
     }
     *out_tag = tag;
     *out_class = xclass;
-    if (*p == 0x80) {
-        inf = 1;
-        l = 0;
-        p++;
-    } else {
-        inf = 0;
-        i = *p & 0x7F;
-        if (*p & 0x80) {
-            if (i > 4)
-                goto err;
-            if (max-- == 0)
-                goto err;
-            p++;
-            l = 0;
-            while (i-- > 0) {
-                if (max-- == 0)
-                    goto err;
-                l <<= 8;
-                l |= *(p++);
-            }
-            if (l < 0)
-                goto err;
-        } else {
-            l = i;
-            p++;
-        }
-    }
-    *out_len = l;
+    if (!asn1_get_length(&p, &inf, out_len, max))
+        goto err;
     *pp = p;
     return ret | inf;
 err:
@@ -386,7 +395,7 @@ unsigned int *asn1_int_to_bn(unsigned int *ctx, unsigned int key)
 }
 
 /* 0x00019E44: compute ASN.1 encoded size and optionally encode obj into out. */
-unsigned int asn1_i2d_int(const void *obj, unsigned char *out)
+unsigned int asn1_i2d_int(const void *obj, unsigned char **out)
 {
     unsigned int len;
     unsigned int total;
@@ -396,8 +405,8 @@ unsigned int asn1_i2d_int(const void *obj, unsigned char *out)
     len = asn1_i2c_int(obj, 0);
     total = (unsigned int)asn1_object_size(0u, len, 2u);
     if (out) {
-        asn1_put_object(out, 0u, len, 2u, 0u);
-        asn1_i2c_int(obj, (unsigned char **)out);
+        asn1_put_object(out, 0, (int)len, 2, 0);
+        asn1_i2c_int(obj, out);
     }
     return total;
 }
@@ -553,10 +562,10 @@ void *asn1_c2i_int(void *out_v, const char **pp, unsigned int len_u)
 {
     unsigned int **out = (unsigned int **)out_v;
     unsigned int *ret = 0;
-    const unsigned char *p, *pend;
-    unsigned char *to, *s;
-    int len = (int)len_u;
     int i;
+    unsigned char *to, *s;
+    int len;
+    const unsigned char *p, *pend;
 
     if ((out == 0) || (*out == 0)) {
         if ((ret = (unsigned int *)asn1_string_new_type(2)) == 0)
@@ -566,20 +575,23 @@ void *asn1_c2i_int(void *out_v, const char **pp, unsigned int len_u)
         ret = *out;
     }
     p = (const unsigned char *)*pp;
-    pend = p + len;
-    s = (unsigned char *)ncs_crypto_malloc((unsigned int)(len + 1));
+    pend = p + len_u;
+    s = (unsigned char *)ncs_crypto_malloc(len_u + 1u);
     if (s == 0) {
         i = 33;
         goto err;
     }
     to = s;
-    if (!len) {
+    if (!len_u) {
         ret[1] = 2u;
+        len = (int)len_u;
     } else if (*p & 0x80) {
         ret[1] = 0x102u;
-        if ((*p == 0xFF) && (len != 1)) {
+        if ((len_u != 1u) & (*p == 0xFF)) {
             p++;
-            len--;
+            len = (int)len_u - 1;
+        } else {
+            len = (int)len_u;
         }
         i = len;
         p += i - 1;
@@ -601,9 +613,11 @@ void *asn1_c2i_int(void *out_v, const char **pp, unsigned int len_u)
         }
     } else {
         ret[1] = 2u;
-        if ((*p == 0) && (len != 1)) {
+        if ((len_u != 1u) & (*p == 0)) {
             p++;
-            len--;
+            len = (int)len_u - 1;
+        } else {
+            len = (int)len_u;
         }
         memcpy_thunk(s, p, (unsigned int)len);
     }

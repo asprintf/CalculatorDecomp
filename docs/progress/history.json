@@ -81,22 +81,22 @@
  },
  {
   "day": "2026-12-27",
-  "sha": "ad5321af82",
+  "sha": "34da900841",
   "tested": 920,
-  "reconstructed": 18,
+  "reconstructed": 19,
   "named": 0,
   "unidentified": 0,
-  "total": 938,
+  "total": 939,
   "omitted": 15,
   "bytes": {
-   "tested": 109740,
-   "reconstructed": 2932,
+   "tested": 109808,
+   "reconstructed": 2936,
    "named": 0,
    "unidentified": 0,
-   "total": 112672,
+   "total": 112744,
    "omitted": 968,
-   "matched": 70392
+   "matched": 72176
   },
-  "matched": 813
+  "matched": 815
  }
 ]

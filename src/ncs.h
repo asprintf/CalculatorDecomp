@@ -17,7 +17,7 @@ int asn1_get_sequence_hdr(int *ctx, int *rem);
 int *asn1_string_dup(const int *src);
 int *bn_to_asn1_int(const unsigned int *bn, int *dst);
 unsigned int *asn1_int_to_bn(unsigned int *ctx, unsigned int key);
-unsigned int asn1_i2d_int(const void *obj, unsigned char *out);
+unsigned int asn1_i2d_int(const void *obj, unsigned char **out);
 void *asn1_d2i_int(void *out, const char **pp, unsigned int max);
 unsigned int *asn1_d2i_int_str(unsigned int **out_pp, char **pp, int max_len);
 unsigned int asn1_i2c_int(const unsigned int *obj, unsigned char **pp);

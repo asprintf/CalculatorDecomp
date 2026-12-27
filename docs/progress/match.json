@@ -3506,22 +3506,22 @@
   "00018488": {
    "name": "rsa_i2d_priv_key",
    "status": "differs",
-   "score": 0.242
+   "score": 0.427
   },
   "00018654": {
    "name": "rsa_i2d_pub_key_seq",
-   "status": "differs",
-   "score": 0.339
+   "status": "match",
+   "score": 1.0
   },
   "000187C4": {
    "name": "rsa_d2i_priv_key",
    "status": "differs",
-   "score": 0.17
+   "score": 0.971
   },
   "00018C1C": {
    "name": "rsa_d2i_pub_key",
-   "status": "differs",
-   "score": 0.4
+   "status": "match",
+   "score": 1.0
   },
   "00018DE0": {
    "name": "rsa_pub_encrypt_vt",
@@ -3590,8 +3590,8 @@
   },
   "00019368": {
    "name": "asn1_get_object",
-   "status": "differs",
-   "score": 0.295
+   "status": "match",
+   "score": 1.0
   },
   "000194A0": {
    "name": "asn1_get_sequence_hdr",
@@ -3631,7 +3631,7 @@
   "00019A48": {
    "name": "asn1_c2i_int",
    "status": "differs",
-   "score": 0.775
+   "score": 0.969
   },
   "00019C50": {
    "name": "asn1_d2i_int",
@@ -4055,8 +4055,8 @@
   },
   "0001E6B4": {
    "name": "bn_mod_inverse",
-   "status": "differs",
-   "score": 0.476
+   "status": "match",
+   "score": 1.0
   },
   "0001ECDC": {
    "name": "bn_gcd_binary",
@@ -4066,7 +4066,7 @@
   "0001EE20": {
    "name": "bn_gcd",
    "status": "differs",
-   "score": 0.846
+   "score": 0.885
   },
   "0001EEF0": {
    "name": "TCI_Initialize",

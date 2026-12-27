@@ -166,7 +166,7 @@ void ncs_stream_push(struct NcsStream *s)
 }
 
 /* 0x0001C74C: reserve the next 20-byte stream slot (val <= 31, count <= 12). */
-int *ncs_bn_ctx_get(void *s_raw)
+struct NcsBn *ncs_bn_ctx_get(void *s_raw)
 {
     struct Stream8 *s = (struct Stream8 *)s_raw;
     if (s->count > 12 || s->val > 31) {
@@ -177,7 +177,7 @@ int *ncs_bn_ctx_get(void *s_raw)
     {
         char *r = (char *)s + (s->val * 20);
         s->val = s->val + 1;
-        return (int *)(r + 4);
+        return (struct NcsBn *)(r + 4);
     }
 }
 
@@ -720,7 +720,7 @@ int bn_mod_mul(unsigned int *r, int a, int b, unsigned int *m, unsigned int *ctx
     int ok = 0;
 
     ncs_stream_push((struct NcsStream *)ctx);
-    tmp = ncs_bn_ctx_get((struct Stream8 *)ctx);
+    tmp = (int *)ncs_bn_ctx_get((struct Stream8 *)ctx);
     if (tmp) {
         int step;
         if (a == b)
@@ -743,7 +743,7 @@ int bn_mod_mul_montgomery(unsigned int *r, int a, int b, unsigned int *m, unsign
     int ok = 0;
 
     ncs_stream_push((struct NcsStream *)ctx);
-    tmp = ncs_bn_ctx_get((struct Stream8 *)ctx);
+    tmp = (int *)ncs_bn_ctx_get((struct Stream8 *)ctx);
     if (tmp) {
         int step;
         if (a == b)
@@ -959,8 +959,8 @@ int bn_gcd(unsigned int *r_raw, const unsigned int *a_in, const unsigned int *b_
     int ret = 0;
 
     ncs_stream_push((struct NcsStream *)ctx);
-    a = (struct NcsBn *)ncs_bn_ctx_get(ctx);
-    b = (struct NcsBn *)ncs_bn_ctx_get(ctx);
+    a = ncs_bn_ctx_get(ctx);
+    b = ncs_bn_ctx_get(ctx);
     if (a == 0 || b == 0)
         goto err;
     if (bn_copy(a, a_in) == 0)
@@ -1684,21 +1684,22 @@ int bn_mod_inverse(unsigned int *out, const unsigned int *a, const unsigned int 
     int sign;
 
     ncs_stream_push((struct NcsStream *)ctx);
-    A = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
-    B = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
-    X = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
-    D = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
-    M = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
-    Y = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
-    T = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx);
+    A = ncs_bn_ctx_get((struct Stream8 *)ctx);
+    B = ncs_bn_ctx_get((struct Stream8 *)ctx);
+    X = ncs_bn_ctx_get((struct Stream8 *)ctx);
+    D = ncs_bn_ctx_get((struct Stream8 *)ctx);
+    M = ncs_bn_ctx_get((struct Stream8 *)ctx);
+    Y = ncs_bn_ctx_get((struct Stream8 *)ctx);
+    T = ncs_bn_ctx_get((struct Stream8 *)ctx);
     if (T == 0)
         goto err;
-    if (out == 0)
-        R = (struct NcsBn *)bn_new();
-    else
+    if (out != 0)
         R = (struct NcsBn *)out;
-    if (R == 0)
-        goto err;
+    else {
+        R = (struct NcsBn *)bn_new();
+        if (R == 0)
+            goto err;
+    }
     if (!bn_set_word((unsigned int *)X, 1u))
         goto err;
     if (!bn_set_word((unsigned int *)Y, 0u))
