@@ -146,18 +146,19 @@ unsigned int tlv_read_len(const unsigned char *p)
     }
 }
 
-/* 0x0000FD64: parse ROM build number string at 0x000217CA into (5 << 24) | num. */
+/* 0x0000FD64: parse ROM build number string ("42" at 0x000217CA) into (5 << 24) | num. */
 unsigned int boot_get_version_u32(void)
 {
-    char *s = (char *)0x000217CAu;
-    unsigned int i;
+    char *s = (char *)"42";
+    unsigned int i = 0u;
     unsigned int val = 0u;
 
-    for (i = 0u; i < strlen(s); i++) {
+    while (i < strlen(s)) {
         if (!isdigit((unsigned char)s[i])) {
             s[i] = '\0';
             break;
         }
+        i++;
     }
     if (strlen(s) != 0u)
         val = (unsigned int)atoi_simple(s);
@@ -352,22 +353,27 @@ unsigned int version_parse_dotted(const char *s, unsigned int len)
 }
 
 /* 0x00010C30: collect hex u16 entries for all TLV tags 0x8010 into out[104..]. */
-int tlv_collect_tags_8010(const unsigned char *buf, unsigned int bound, unsigned char *out)
+struct Tlv8010 {
+    unsigned char pad[100];
+    unsigned int count;
+    unsigned short tags[1];
+};
+
+int tlv_collect_tags_8010(const unsigned char *buf, unsigned int bound, unsigned char *out_p)
 {
+    struct Tlv8010 *out = (struct Tlv8010 *)out_p;
     const unsigned char *p = buf;
     unsigned int rem = bound;
+    const unsigned char *found;
 
-    *(unsigned int *)(out + 100) = 0u;
-    for (;;) {
-        const unsigned char *found = tlv_find_tag(p, rem, 0x8010u);
-        unsigned int idx;
-        if (!found)
-            break;
-        rem = (unsigned int)(buf + bound - found);
-        idx = *(unsigned int *)(out + 100);
-        *(unsigned short *)(out + 104 + idx * 2u) =
-            hex_str_to_u16(asn1_skip_hdr_100c0((unsigned char *)found), tlv_read_len(found));
-        *(unsigned int *)(out + 100) = idx + 1u;
+    out->count = 0u;
+    while ((found = tlv_find_tag(p, rem, 0x8010u)) != 0) {
+        unsigned char *val;
+        unsigned int len;
+        rem = (unsigned int)((buf - found) + bound);
+        val = asn1_skip_hdr_100c0((unsigned char *)found);
+        len = tlv_read_len(found);
+        out->tags[out->count++] = hex_str_to_u16(val, len);
         p = tlv_next_entry(found, rem);
         if (!p)
             break;

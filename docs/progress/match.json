@@ -2270,8 +2270,8 @@
   },
   "0000FD64": {
    "name": "boot_get_version_u32",
-   "status": "differs",
-   "score": 0.56
+   "status": "match",
+   "score": 1.0
   },
   "0000FDCC": {
    "name": "thunk_fd64",
@@ -2410,8 +2410,8 @@
   },
   "00010C30": {
    "name": "tlv_collect_tags_8010",
-   "status": "differs",
-   "score": 0.235
+   "status": "match",
+   "score": 1.0
   },
   "00010CBC": {
    "name": "tlv_init_header_desc",
