@@ -19,6 +19,13 @@ def main(argv=None):
     if not tc:
         sys.exit("link_test: GCC 4.4.1 not found (set GCC441_BIN or unpack to /tmp/cs441)")
     objs = build.compile_c(tc, out_dir / "obj")
+    memcpy_s = ROOT / "src/memcpy.S"
+    if memcpy_s.is_file():
+        memcpy_o = out_dir / "obj/memcpy.o"
+        subprocess.check_call(
+            [str(tc / "arm-none-eabi-as"), "-mcpu=arm926ej-s", "-EL", "-o", str(memcpy_o), str(memcpy_s)]
+        )
+        objs["src/memcpy.S"] = memcpy_o
     nm = tc / "arm-none-eabi-nm"
     defined = set()
     undefined = set()

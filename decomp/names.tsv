@@ -526,7 +526,7 @@ addr	name	evidence
 0x00015498	memset	GCC 4.4.1 -O2 -funroll-loops --param max-unroll-times=2
 0x000155FC	strlen	10/10 exact match GCC 4.4.1
 0x00015624	strncpy	8 strb unroll-by-2 copy + zero-fill GCC 4.4.1
-0x000156FC	memcpy	word/block copy called via 0x15494
+0x000156FC	memcpy	src/memcpy.S: hand-written ARM word/block copy called via 0x15494
 0x000157D0	isspace	c == ' ' || (unsigned)(c - '\t') <= 4
 0x000157E8	reverse_bytes	src/libc_ext.c
 0x00015BD4	va_arg_double_abs	src/misc_leaf4.c: read 8-byte aligned double from varargs cursor, negating if negative

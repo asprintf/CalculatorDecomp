@@ -3143,11 +3143,6 @@
    "status": "differs",
    "score": 0.734
   },
-  "000156FC": {
-   "name": "memcpy",
-   "status": "differs",
-   "score": 0.042
-  },
   "000157D0": {
    "name": "isspace",
    "status": "match",

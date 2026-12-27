@@ -126,64 +126,7 @@ void strcpy_inline(char *dst, const char *src)
     } while (c != 0);
 }
 
-/* 0x000156FC: aligned word/block copy. */
-void *memcpy(void *dst, const void *src, unsigned int n)
-{
-    unsigned char *d = (unsigned char *)dst;
-    const unsigned char *s = (const unsigned char *)src;
-    int rem = (int)n;
-
-    if ((((unsigned int)s ^ (unsigned int)d) & 3u) == 0u) {
-        unsigned int mis = (unsigned int)d & 3u;
-        if (mis != 0u) {
-            if (rem < 5)
-                goto tail;
-            unsigned int lead = 4u - mis;
-            rem -= (int)lead;
-            while (lead-- != 0u)
-                *d++ = *s++;
-        }
-        if (rem >= 4) {
-            while (rem >= 32) {
-                unsigned int *dw = (unsigned int *)d;
-                const unsigned int *sw = (const unsigned int *)s;
-                dw[0] = sw[0]; dw[1] = sw[1]; dw[2] = sw[2]; dw[3] = sw[3];
-                dw[4] = sw[4]; dw[5] = sw[5]; dw[6] = sw[6]; dw[7] = sw[7];
-                d += 32;
-                s += 32;
-                rem -= 32;
-            }
-            if (rem >= 16) {
-                unsigned int *dw = (unsigned int *)d;
-                const unsigned int *sw = (const unsigned int *)s;
-                dw[0] = sw[0]; dw[1] = sw[1]; dw[2] = sw[2]; dw[3] = sw[3];
-                d += 16;
-                s += 16;
-                rem -= 16;
-            }
-            if (rem >= 8) {
-                unsigned int *dw = (unsigned int *)d;
-                const unsigned int *sw = (const unsigned int *)s;
-                dw[0] = sw[0]; dw[1] = sw[1];
-                d += 8;
-                s += 8;
-                rem -= 8;
-            }
-            if (rem >= 4) {
-                *(unsigned int *)d = *(const unsigned int *)s;
-                d += 4;
-                s += 4;
-                rem -= 4;
-            }
-        }
-    }
-tail:
-    while (rem != 0) {
-        *d++ = *s++;
-        rem--;
-    }
-    return dst;
-}
+/* 0x000156FC moved to src/memcpy.S (hand-written ARM assembly, 212 B). */
 
 /* 0x00015494: trampoline to memcpy. */
 void *memcpy_thunk(void *dst, const void *src, unsigned int n)
