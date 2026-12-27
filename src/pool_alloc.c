@@ -22,20 +22,21 @@ extern unsigned int *get_var_cc5c_addr(void);
 extern void fatal_error_handler(int code);
 
 /* 0x000139B0: allocate from first matching pool in g_range_tbl_ed80. */
-unsigned int pool_alloc_from_ranges(unsigned int size)
+void *pool_alloc_from_ranges(unsigned int size)
 {
+    unsigned int s = size;
     int i;
     unsigned int out;
 
     if (g_range_tbl_ed80.count == 0)
-        return 0u;
+        return (void *)0;
     for (i = 0; i < g_range_tbl_ed80.count; i++) {
-        if (g_range_tbl_ed80.entries[i].limit >= size) {
+        if (s <= g_range_tbl_ed80.entries[i].limit) {
             if (Part_Allocate(g_range_tbl_ed80.entries[i].pool, &out, 0u) == 0)
-                return out;
+                return (void *)out;
         }
     }
-    return 0u;
+    return (void *)0;
 }
 
 /* 0x0001379C: allocate bytes from pool table or fallback pool g_pool_8488. */
@@ -47,19 +48,25 @@ unsigned int pool_alloc_or_fallback(int size)
 
     if (size <= 0)
         return 0u;
-    p = pool_alloc_from_ranges((unsigned int)size);
+    p = (unsigned int)pool_alloc_from_ranges((unsigned int)size);
     if (p != 0u)
         return p;
     r = Dyn_Allocate(g_pool_8488, &out, (unsigned int)size, 0u);
-    if (r != 0) {
-        if (r == -22 || r == 0 || r == -32) {
-            *get_var_cc5c_addr() = 12u;
-            return 0u;
-        }
+    if (r == 0)
+        return out;
+    switch (r) {
+    case -22:
+        *get_var_cc5c_addr() = 12u;
+        return 0u;
+    case 0:
+        return 0u;
+    case -32:
+        *get_var_cc5c_addr() = 12u;
+        return 0u;
+    default:
         fatal_error_handler(r);
         return 0u;
     }
-    return out;
 }
 
 /* 0x0001389C: look up addr in g_range_tbl_ed80 and verify threshold min_val. */

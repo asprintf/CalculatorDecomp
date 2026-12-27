@@ -3,7 +3,7 @@
 
 extern unsigned char g_sdram_base[];
 extern unsigned char g_sdram_end[];
-extern int bit_length_u32(unsigned int x);
+extern unsigned char bit_length_u32(unsigned int x);
 extern void *memcpy_thunk(void *dst, const void *src, unsigned int n);
 extern int memcmp(const void *a, const void *b, unsigned int n);
 extern unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry);
@@ -35,20 +35,17 @@ unsigned int sdram_addr_pattern(int bit, int set_bit)
 /* 0x0000EC8C: SDRAM address-line walking test across 16 MB power-of-two offsets. */
 int sdram_addr_bus_test(unsigned int base)
 {
-    unsigned char bits = (unsigned char)bit_length_u32(0x01000000u);
+    unsigned char bits = bit_length_u32(0x01000000u);
     unsigned short i, j;
-    unsigned short fill;
 
     for (i = 0; (unsigned char)i < bits; i++)
         *(volatile unsigned short *)sdram_addr_pattern(i, base) = i;
-    fill = 0xFFFFu;
     for (i = 0; i < bits; i++) {
-        *(volatile unsigned short *)sdram_addr_pattern(i, base) = fill;
+        *(volatile unsigned short *)sdram_addr_pattern(i, base) = (unsigned short)(~i);
         for (j = 0; (unsigned char)j < bits; j++) {
             if (j != i && *(volatile unsigned short *)sdram_addr_pattern(j, base) != j)
                 return 0;
         }
-        fill--;
         *(volatile unsigned short *)sdram_addr_pattern(i, base) = i;
     }
     return 1;

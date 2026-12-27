@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 804/938 functions byte-matched (85.7%), 60.2% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 811/938 functions byte-matched (86.5%), 60.9% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">804</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">134</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">811</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">127</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 nand_read_units, 328 bytes, tested</title></rect>
@@ -23,8 +23,8 @@
 <rect class="f0 sep1" x="89.4" y="131.4" width="16.6" height="19.2"><title>0001317C wdog_sp805_init, 156 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="106.0" y="131.4" width="14.4" height="19.2"><title>00012004 nand_write_skip_bad, 136 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="120.4" y="131.4" width="14.0" height="19.2"><title>000134BC nand_find_erased_page, 132 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="43.1" y="150.6" width="14.6" height="17.9"><title>0001379C pool_alloc_or_fallback, 128 bytes, tested</title></rect>
-<rect class="f1 sep1" x="43.1" y="168.5" width="14.6" height="17.3"><title>000139B0 pool_alloc_from_ranges, 124 bytes, tested</title></rect>
+<rect class="f0 sep1" x="43.1" y="150.6" width="14.6" height="17.9"><title>0001379C pool_alloc_or_fallback, 128 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="43.1" y="168.5" width="14.6" height="17.3"><title>000139B0 pool_alloc_from_ranges, 124 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="43.1" y="185.9" width="14.6" height="14.5"><title>000124D0 drv8_init_info_3e8, 104 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="43.1" y="200.4" width="14.6" height="12.9"><title>00012284 drv8_cmd_3f2, 92 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="43.1" y="213.3" width="14.6" height="12.9"><title>000122E4 drv8_cmd_3f1, 92 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -595,8 +595,8 @@
 <rect class="f1 sep1" x="406.8" y="355.4" width="32.9" height="27.6"><title>000091C8 uart_drv_ioctl, 468 bytes, tested</title></rect>
 <rect class="f0 sep1" x="406.8" y="383.0" width="32.9" height="20.0"><title>00008DFC uart_configure_line_fifo, 340 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="439.7" y="311.3" width="19.2" height="24.2"><title>00008540 uart_slot_init_irq, 240 bytes, tested</title></rect>
-<rect class="f1 sep1" x="439.7" y="335.6" width="19.2" height="23.4"><title>00008FD0 uart_write_words_fifo, 232 bytes, tested</title></rect>
-<rect class="f1 sep1" x="439.7" y="359.0" width="19.2" height="23.4"><title>000090E0 uart_read_words_fifo, 232 bytes, tested</title></rect>
+<rect class="f0 sep1" x="439.7" y="335.6" width="19.2" height="23.4"><title>00008FD0 uart_write_words_fifo, 232 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="439.7" y="359.0" width="19.2" height="23.4"><title>000090E0 uart_read_words_fifo, 232 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="439.7" y="382.4" width="19.2" height="20.6"><title>000099FC Sem_Obtain, 204 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="458.9" y="311.3" width="18.4" height="20.6"><title>00009AD0 Sem_Delete, 196 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="458.9" y="331.9" width="18.4" height="20.2"><title>0000992C Sem_Create, 192 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -654,9 +654,9 @@
 <rect class="f0 sep1" x="541.9" y="372.6" width="5.8" height="8.0"><title>000087AC uart_has_44, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="547.7" y="372.6" width="5.8" height="8.0"><title>00009478 timer2_read_inv16, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="529.3" y="380.6" width="6.2" height="7.5"><title>000096B4 nu_elapsed_ticks, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="529.3" y="388.1" width="6.2" height="7.5"><title>000097A4 fatal_set_hook0, 24 bytes, tested</title></rect>
-<rect class="f1 sep1" x="529.3" y="395.5" width="6.2" height="7.5"><title>000097C0 fatal_set_hook1, 24 bytes, tested</title></rect>
-<rect class="f1 sep1" x="535.6" y="380.6" width="6.3" height="7.3"><title>000097DC fatal_set_mode, 24 bytes, tested</title></rect>
+<rect class="f0 sep1" x="529.3" y="388.1" width="6.2" height="7.5"><title>000097A4 fatal_set_hook0, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="529.3" y="395.5" width="6.2" height="7.5"><title>000097C0 fatal_set_hook1, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="535.6" y="380.6" width="6.3" height="7.3"><title>000097DC fatal_set_mode, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="541.9" y="380.6" width="6.3" height="7.3"><title>000097F8 fatal_get_mode, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="548.3" y="380.6" width="5.3" height="7.3"><title>000087C4 uart_not_has_44, 20 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="535.6" y="387.9" width="6.7" height="5.8"><title>00008B64 serial_status_bit1, 20 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>

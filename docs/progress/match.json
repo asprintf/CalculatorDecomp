@@ -1470,8 +1470,8 @@
   },
   "00008FD0": {
    "name": "uart_write_words_fifo",
-   "status": "differs",
-   "score": 0.862
+   "status": "match",
+   "score": 1.0
   },
   "000090B8": {
    "name": "uart_wait_rx_ready",
@@ -1480,8 +1480,8 @@
   },
   "000090E0": {
    "name": "uart_read_words_fifo",
-   "status": "differs",
-   "score": 0.862
+   "status": "match",
+   "score": 1.0
   },
   "000091C8": {
    "name": "uart_drv_ioctl",
@@ -1550,18 +1550,18 @@
   },
   "000097A4": {
    "name": "fatal_set_hook0",
-   "status": "differs",
-   "score": 0.833
+   "status": "match",
+   "score": 1.0
   },
   "000097C0": {
    "name": "fatal_set_hook1",
-   "status": "differs",
-   "score": 0.833
+   "status": "match",
+   "score": 1.0
   },
   "000097DC": {
    "name": "fatal_set_mode",
-   "status": "differs",
-   "score": 0.833
+   "status": "match",
+   "score": 1.0
   },
   "000097F8": {
    "name": "fatal_get_mode",
@@ -2021,7 +2021,7 @@
   "0000EC8C": {
    "name": "sdram_addr_bus_test",
    "status": "differs",
-   "score": 0.836
+   "score": 0.891
   },
   "0000ED6C": {
    "name": "boot_clear_sdram",
@@ -3065,8 +3065,8 @@
   },
   "0001379C": {
    "name": "pool_alloc_or_fallback",
-   "status": "differs",
-   "score": 0.903
+   "status": "match",
+   "score": 1.0
   },
   "0001389C": {
    "name": "pool_check_range_min",
@@ -3075,8 +3075,8 @@
   },
   "000139B0": {
    "name": "pool_alloc_from_ranges",
-   "status": "differs",
-   "score": 0.419
+   "status": "match",
+   "score": 1.0
   },
   "00013A30": {
    "name": "pool_free_by_range",

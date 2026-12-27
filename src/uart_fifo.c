@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-schedule-insns */
+/* CFLAGS: -Os -fno-sched-interblock */
 /* UART/SPI word-FIFO transfer helpers (0x00008FD0, 0x000090E0). */
 
 struct UartLineCfg {
@@ -18,12 +18,12 @@ extern int uart_wait_reg9_bit0(unsigned int *ctx, unsigned int flag);
 int uart_write_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int *buf,
                  unsigned int count, unsigned int flag)
 {
-    int rem = (int)count;
+    unsigned int rem = count;
     int rc;
 
     uart_configure_line_fifo(ctx, cfg, 0u);
     rc = -50;
-    while (rem > 0) {
+    while ((int)rem > 0) {
         unsigned int fifo;
         unsigned int chunk;
         unsigned int n;
@@ -51,12 +51,12 @@ int uart_write_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned in
 int uart_read_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int *buf,
                  unsigned int count, unsigned int flag)
 {
-    int rem = (int)count;
+    unsigned int rem = count;
     int rc;
 
     uart_configure_line_fifo(ctx, cfg, 0u);
     rc = -50;
-    while (rem > 0) {
+    while ((int)rem > 0) {
         unsigned int fifo;
         unsigned int chunk;
         unsigned int n;

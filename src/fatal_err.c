@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 -fno-omit-frame-pointer -mapcs-frame -fno-reorder-blocks */
+/* CFLAGS: -O2 -fno-omit-frame-pointer -mapcs-frame -fno-reorder-blocks -fno-strict-aliasing */
 /* Fatal error hook registration and reset handler (0x000097A4..0x00009880). */
 
 extern unsigned int g_nu_caa8[];
