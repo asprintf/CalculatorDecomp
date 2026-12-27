@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 */
+/* CFLAGS: -O2 -funroll-loops --param max-unroll-times=2 -fno-strict-aliasing */
 /* Floating-point printf formatting helpers (0x00015878..0x00016734). */
 
 #include "libc.h"
@@ -72,38 +72,36 @@ char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int pr
 /* 0x00015ACC: format floating-point scientific notation exponent suffix. */
 void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags)
 {
-    char *p = buf;
     char *end = buf + 78;
 
     fmt_decimal_digits(buf, (const char *)a1, 0, a3, a4, flags);
-    while (*p != '\0')
-        p++;
-    if (p < end) {
-        *p++ = (flags & 2) ? 'E' : 'e';
-        if (p < end) {
-            if (exp >= 0) {
-                *p = '+';
-            } else {
-                exp = -exp;
-                *p = '-';
-            }
-            p++;
-        }
+    while (*buf != '\0')
+        buf++;
+    if (buf >= end)
+        goto done;
+    *buf++ = (flags & 2) ? 'E' : 'e';
+    if (buf >= end)
+        goto done;
+    if (exp >= 0) {
+        *buf++ = '+';
+    } else {
+        exp = -exp;
+        *buf++ = '-';
     }
     if (exp > 99 || (flags & 4)) {
-        if (p >= end)
+        if (buf >= end)
             goto done;
-        *p++ = (char)(exp / 100 + '0');
+        *buf++ = (char)(exp / 100 + '0');
         exp %= 100;
     }
-    if (p < end) {
-        int q = exp / 10;
-        *p++ = (char)(q + '0');
-        if (p < end)
-            *p++ = (char)(exp - q * 10 + '0');
-    }
+    if (buf >= end)
+        goto done;
+    *buf++ = (char)(exp / 10 + '0');
+    if (buf >= end)
+        goto done;
+    *buf++ = (char)(exp % 10 + '0');
 done:
-    *p = '\0';
+    *buf = '\0';
 }
 
 /* 0x00015C2C: format double for printf specifiers 'e', 'f', 'g'. */
@@ -176,38 +174,41 @@ unsigned int fmt_double_efg(int spec, char *buf, const double *valp, int prec, i
 /* 0x00015F9C: normalize positive/negative double into [1.0, 10.0) using base-10 power tables. */
 double double_normalize_pow10(double x, int *exp)
 {
-    const double *pos = get_var_8830_addr();
-    const double *neg = get_var_8878_addr();
-    int e = 0;
+    const double *pos = (const double *)get_var_8830_addr();
+    const double *neg = (const double *)get_var_8878_addr();
+    int is_neg;
+    int i;
 
     *exp = 0;
     if (x == 0.0)
         return 0.0;
-    if (x < 0.0)
+    if (x < 0.0) {
+        is_neg = 1;
         x = -x;
-    if (x < 1.0) {
-        if (x < neg[8]) { x *= pos[8]; e -= 256; }
-        if (x < neg[7]) { x *= pos[7]; e -= 128; }
-        if (x < neg[6]) { x *= pos[6]; e -= 64; }
-        if (x < neg[5]) { x *= pos[5]; e -= 32; }
-        if (x < neg[4]) { x *= pos[4]; e -= 16; }
-        if (x < neg[3]) { x *= pos[3]; e -= 8; }
-        if (x < neg[2]) { x *= pos[2]; e -= 4; }
-        if (x < neg[1]) { x *= pos[1]; e -= 2; }
-        if (neg[0] > x) { x *= pos[0]; e -= 1; }
     } else {
-        if (x >= pos[8]) { x /= pos[8]; e += 256; }
-        if (x >= pos[7]) { x /= pos[7]; e += 128; }
-        if (x >= pos[6]) { x /= pos[6]; e += 64; }
-        if (x >= pos[5]) { x /= pos[5]; e += 32; }
-        if (x >= pos[4]) { x /= pos[4]; e += 16; }
-        if (x >= pos[3]) { x /= pos[3]; e += 8; }
-        if (x >= pos[2]) { x /= pos[2]; e += 4; }
-        if (x >= pos[1]) { x /= pos[1]; e += 2; }
-        if (pos[0] <= x) { x /= pos[0]; e += 1; }
-        if (x >= 1.0)    { x /= 10.0;   e += 1; }
+        is_neg = 0;
     }
-    *exp = e;
+    if (x < 1.0) {
+        for (i = 8; i >= 0; i--) {
+            if (x < neg[i]) {
+                x *= pos[i];
+                *exp -= (1 << i);
+            }
+        }
+    } else {
+        for (i = 8; i >= 0; i--) {
+            if (x >= pos[i]) {
+                x /= pos[i];
+                *exp += (1 << i);
+            }
+        }
+        if (x >= 1.0) {
+            x /= 10.0;
+            *exp += 1;
+        }
+    }
+    if (is_neg)
+        x = -x;
     return x;
 }
 

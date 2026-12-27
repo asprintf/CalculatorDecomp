@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 807/938 functions byte-matched (86.0%), 60.6% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 808/938 functions byte-matched (86.1%), 61.9% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">807</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">131</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">808</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">130</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 nand_read_units, 328 bytes, tested</title></rect>
@@ -141,7 +141,7 @@
 </g>
 <g><title>0x014000: 19 of 19 functions reconstructed</title>
 <rect class="f1 sep1" x="136.4" y="88.0" width="108.8" height="66.6"><title>000144D4 vsnprintf_bounded, 3548 bytes, tested</title></rect>
-<rect class="f1 sep1" x="136.4" y="154.6" width="51.1" height="56.6"><title>00015F9C double_normalize_pow10, 1416 bytes, tested</title></rect>
+<rect class="f0 sep1" x="136.4" y="154.6" width="51.1" height="56.6"><title>00015F9C double_normalize_pow10, 1416 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="136.4" y="211.2" width="51.1" height="28.8"><title>00015C2C fmt_double_efg, 720 bytes, tested</title></rect>
 <rect class="f1 sep1" x="187.5" y="154.6" width="36.1" height="33.5"><title>00015878 fmt_decimal_digits, 592 bytes, tested</title></rect>
 <rect class="f1 sep1" x="223.6" y="154.6" width="21.7" height="33.5"><title>00015498 memset, 356 bytes, tested</title></rect>
@@ -1001,16 +1001,16 @@
 <rect class="f0 sep1" x="796.3" y="391.7" width="2.7" height="11.3"><title>000239CC pwr_ddr_self_refresh_enter, 16 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 </g>
 <text x="20" y="430" font-size="13" font-weight="600">Largest functions not yet byte-matched (bytes, GCC match score)</text>
-<text class="m" font-size="11" x="20" y="457">000144D4</text><text font-size="11" x="86" y="457">vsnprintf_bounded</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">3548, 0%</text>
-<text class="m" font-size="11" x="20" y="474">00013B50</text><text font-size="11" x="86" y="474">vsprintf_ext</text><rect class="f1" x="250" y="465" width="285.5" height="9" rx="2"/><text font-size="11" x="541.5" y="474">2412, 0%</text>
+<text class="m" font-size="11" x="20" y="457">000144D4</text><text font-size="11" x="86" y="457">vsnprintf_bounded</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">3548, 4%</text>
+<text class="m" font-size="11" x="20" y="474">00013B50</text><text font-size="11" x="86" y="474">vsprintf_ext</text><rect class="f1" x="250" y="465" width="285.5" height="9" rx="2"/><text font-size="11" x="541.5" y="474">2412, 11%</text>
 <text class="m" font-size="11" x="20" y="491">0001E6B4</text><text font-size="11" x="86" y="491">bn_mod_inverse</text><rect class="f1" x="250" y="482" width="186.6" height="9" rx="2"/><text font-size="11" x="442.6" y="491">1576, 48%</text>
-<text class="m" font-size="11" x="20" y="508">00015F9C</text><text font-size="11" x="86" y="508">double_normalize_pow10</text><rect class="f1" x="250" y="499" width="167.6" height="9" rx="2"/><text font-size="11" x="423.6" y="508">1416, 45%</text>
-<text class="m" font-size="11" x="20" y="525">000069BC</text><text font-size="11" x="86" y="525">pmu_drv_ioctl</text><rect class="f1" x="250" y="516" width="160.5" height="9" rx="2"/><text font-size="11" x="416.5" y="525">1356, 80%</text>
-<text class="m" font-size="11" x="20" y="542">0001C888</text><text font-size="11" x="86" y="542">bn_div</text><rect class="f1" x="250" y="533" width="151.5" height="9" rx="2"/><text font-size="11" x="407.5" y="542">1280, 44%</text>
-<text class="m" font-size="11" x="20" y="559">000187C4</text><text font-size="11" x="86" y="559">rsa_d2i_priv_key</text><rect class="f1" x="250" y="550" width="130.7" height="9" rx="2"/><text font-size="11" x="386.7" y="559">1104, 17%</text>
-<text class="m" font-size="11" x="20" y="576">0001CD88</text><text font-size="11" x="86" y="576">bn_mod_exp_mont</text><rect class="f1" x="250" y="567" width="129.7" height="9" rx="2"/><text font-size="11" x="385.7" y="576">1096, 50%</text>
-<text class="m" font-size="11" x="20" y="593">0001D1DC</text><text font-size="11" x="86" y="593">bn_mod_exp_simple</text><rect class="f1" x="250" y="584" width="109.4" height="9" rx="2"/><text font-size="11" x="365.4" y="593">924, 40%</text>
-<text class="m" font-size="11" x="20" y="610">000040FC</text><text font-size="11" x="86" y="610">nand_drv_ioctl</text><rect class="f1" x="250" y="601" width="102.3" height="9" rx="2"/><text font-size="11" x="358.3" y="610">864, 62%</text>
-<text class="m" font-size="11" x="20" y="627">00007B1C</text><text font-size="11" x="86" y="627">serial_drv_ioctl</text><rect class="f1" x="250" y="618" width="99.0" height="9" rx="2"/><text font-size="11" x="355.0" y="627">836, 36%</text>
-<text class="m" font-size="11" x="20" y="644">00003430</text><text font-size="11" x="86" y="644">tlv_parse_fw_header</text><rect class="f1" x="250" y="635" width="96.6" height="9" rx="2"/><text font-size="11" x="352.6" y="644">816, 14%</text>
+<text class="m" font-size="11" x="20" y="508">000069BC</text><text font-size="11" x="86" y="508">pmu_drv_ioctl</text><rect class="f1" x="250" y="499" width="160.5" height="9" rx="2"/><text font-size="11" x="416.5" y="508">1356, 80%</text>
+<text class="m" font-size="11" x="20" y="525">0001C888</text><text font-size="11" x="86" y="525">bn_div</text><rect class="f1" x="250" y="516" width="151.5" height="9" rx="2"/><text font-size="11" x="407.5" y="525">1280, 44%</text>
+<text class="m" font-size="11" x="20" y="542">000187C4</text><text font-size="11" x="86" y="542">rsa_d2i_priv_key</text><rect class="f1" x="250" y="533" width="130.7" height="9" rx="2"/><text font-size="11" x="386.7" y="542">1104, 17%</text>
+<text class="m" font-size="11" x="20" y="559">0001CD88</text><text font-size="11" x="86" y="559">bn_mod_exp_mont</text><rect class="f1" x="250" y="550" width="129.7" height="9" rx="2"/><text font-size="11" x="385.7" y="559">1096, 50%</text>
+<text class="m" font-size="11" x="20" y="576">0001D1DC</text><text font-size="11" x="86" y="576">bn_mod_exp_simple</text><rect class="f1" x="250" y="567" width="109.4" height="9" rx="2"/><text font-size="11" x="365.4" y="576">924, 40%</text>
+<text class="m" font-size="11" x="20" y="593">000040FC</text><text font-size="11" x="86" y="593">nand_drv_ioctl</text><rect class="f1" x="250" y="584" width="102.3" height="9" rx="2"/><text font-size="11" x="358.3" y="593">864, 62%</text>
+<text class="m" font-size="11" x="20" y="610">00007B1C</text><text font-size="11" x="86" y="610">serial_drv_ioctl</text><rect class="f1" x="250" y="601" width="99.0" height="9" rx="2"/><text font-size="11" x="355.0" y="610">836, 36%</text>
+<text class="m" font-size="11" x="20" y="627">00003430</text><text font-size="11" x="86" y="627">tlv_parse_fw_header</text><rect class="f1" x="250" y="618" width="96.6" height="9" rx="2"/><text font-size="11" x="352.6" y="627">816, 14%</text>
+<text class="m" font-size="11" x="20" y="644">000176D8</text><text font-size="11" x="86" y="644">Dyn_Allocate_Aligned</text><rect class="f1" x="250" y="635" width="90.4" height="9" rx="2"/><text font-size="11" x="346.4" y="644">764, 62%</text>
 </svg>

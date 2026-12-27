@@ -3096,12 +3096,12 @@
   "00013B50": {
    "name": "vsprintf_ext",
    "status": "differs",
-   "score": 0.003
+   "score": 0.109
   },
   "000144D4": {
    "name": "vsnprintf_bounded",
    "status": "differs",
-   "score": 0.002
+   "score": 0.044
   },
   "000152C8": {
    "name": "atoi_simple",
@@ -3161,7 +3161,7 @@
   "00015ACC": {
    "name": "fmt_scientific_exp",
    "status": "differs",
-   "score": 0.323
+   "score": 0.766
   },
   "00015BD4": {
    "name": "va_arg_double_abs",
@@ -3185,8 +3185,8 @@
   },
   "00015F9C": {
    "name": "double_normalize_pow10",
-   "status": "differs",
-   "score": 0.454
+   "status": "match",
+   "score": 1.0
   },
   "0001652C": {
    "name": "get_var_8830_addr",
