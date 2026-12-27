@@ -78,5 +78,25 @@
    "matched": 58428
   },
   "matched": 760
+ },
+ {
+  "day": "2026-12-27",
+  "sha": "defa9396ed",
+  "tested": 920,
+  "reconstructed": 18,
+  "named": 0,
+  "unidentified": 0,
+  "total": 938,
+  "omitted": 15,
+  "bytes": {
+   "tested": 109740,
+   "reconstructed": 2932,
+   "named": 0,
+   "unidentified": 0,
+   "total": 112672,
+   "omitted": 968,
+   "matched": 59848
+  },
+  "matched": 771
  }
 ]

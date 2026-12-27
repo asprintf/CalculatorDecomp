@@ -25,12 +25,20 @@ extern int serial_status_bit0(void *ctx);
 extern int serial_reg9_bit0(void *ctx);
 extern unsigned int keypad_get_78(void);
 extern int keypad_total_pressed(void);
-extern int keypad_match_chord(const unsigned char *pairs);
+struct KeyPair { unsigned char row, col; };
+extern int keypad_match_chord(const struct KeyPair *pairs);
 extern unsigned int vic_get_irq_bit(int idx);
 extern void vic_disable_irq(int idx);
 extern void dma_hisr_create(void);
 extern unsigned char g_keypad_hisr[];
-extern unsigned char g_irq_slots_a738[];
+struct IrqSlotA738 {
+    unsigned char irq;
+    unsigned char pad0[3];
+    unsigned char hisr[12];
+    unsigned int active;
+    unsigned char pad1[332];
+};
+extern struct IrqSlotA738 g_irq_slots_a738[];
 extern int is_model_101(void);
 extern void *drv_open(int cls, unsigned int idx);
 extern int keypad_total_pressed(void);
@@ -135,17 +143,14 @@ void uart_set_loopback_en(struct UartCtx *ctx, int en)
 /* 0x00008B98 */
 void uart_read_status_regs(struct UartCtx *ctx, struct UartStatus *out)
 {
-    unsigned int v;
-
     out->reg50 = ctx->regs[0x50 / 4];
-    v = ctx->regs[0x54 / 4];
-    out->b31 = v >> 31;
-    out->b29 = (v >> 29) & 1u;
-    out->b24 = (v >> 24) & 1u;
-    out->b30 = (v >> 30) & 1u;
-    out->b25 = (v >> 25) & 1u;
-    out->byte1 = (v >> 8) & 0xFFu;
-    out->byte0 = v & 0xFFu;
+    out->b31 = ctx->regs[0x54 / 4] >> 31;
+    out->b29 = (ctx->regs[0x54 / 4] >> 29) & 1u;
+    out->b24 = (ctx->regs[0x54 / 4] >> 24) & 1u;
+    out->b30 = (ctx->regs[0x54 / 4] >> 30) & 1u;
+    out->b25 = (ctx->regs[0x54 / 4] >> 25) & 1u;
+    out->byte1 = (ctx->regs[0x54 / 4] >> 8) & 0xFFu;
+    out->byte0 = ctx->regs[0x54 / 4] & 0xFFu;
 }
 
 /* 0x00008C2C */
@@ -196,19 +201,19 @@ void boot_set_delay_d4a8(int val)
 /* 0x0000E348 */
 void keypad_get_4e(void)
 {
-    keypad_match_chord(g_keypad_ptr + 0x4Eu);
+    keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x4Eu));
 }
 
 /* 0x0000E35C */
 void keypad_get_46(void)
 {
-    keypad_match_chord(g_keypad_ptr + 0x46u);
+    keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x46u));
 }
 
 /* 0x0000E384 */
 void keypad_get_56(void)
 {
-    keypad_match_chord(g_keypad_ptr + 0x56u);
+    keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x56u));
 }
 
 /* 0x0000E48C */
@@ -237,29 +242,10 @@ void call_fn_ptr(void (*fn)(void))
     fn();
 }
 
-/* 0x0000EBE4: 16-bit walking-1 / walking-0 SDRAM data bus test at 0x10000000. */
-int sdram_data_bus_test(int walk_ones)
-{
-    volatile unsigned short *p = (volatile unsigned short *)0x10000000u;
-    unsigned int bit = 1;
-    int i;
-
-    for (i = 0; i < 16; i++) {
-        unsigned short pat = walk_ones ? (unsigned short)bit : (unsigned short)(~bit);
-        *p = pat;
-        if (*p != pat)
-            return 0;
-        bit <<= 1;
-    }
-    return 1;
-}
-
-/* 0x0000EC40: compute SDRAM address-line test address. */
-unsigned int sdram_addr_pattern(int bit, int set_bit)
-{
-    unsigned int off = set_bit ? (1u << bit) : ~(1u << bit);
-    return (off & 0x00FFFFFEu) | 0x10000000u;
-}
+extern int sdram_data_bus_test(int walk_ones);
+extern int sdram_addr_bus_test(unsigned int base);
+extern unsigned int sdram_write_pattern(int stride_mult);
+extern int sdram_verify_pattern(unsigned int step_units);
 
 /* 0x00011550: count 4-byte entries in init table [0xA4028BA8..0xA4028BDC). */
 int get_init_table_count(void)
@@ -309,13 +295,10 @@ void uart_irq_dispatch(unsigned int irq_bit)
     int i;
 
     for (i = 0; i < 2; i++) {
-        unsigned char *entry = g_irq_slots_a738 + 352 * i;
-        unsigned int idx = entry[0];
-
-        if (irq_bit == vic_get_irq_bit((int)idx)) {
-            vic_disable_irq((int)idx);
-            if (*(unsigned int *)(entry + 16) != 0)
-                rtos_activate_hisr(entry + 4);
+        if (irq_bit == vic_get_irq_bit(g_irq_slots_a738[i].irq)) {
+            vic_disable_irq(g_irq_slots_a738[i].irq);
+            if (g_irq_slots_a738[i].active)
+                rtos_activate_hisr(g_irq_slots_a738[i].hisr);
         }
     }
 }
@@ -333,23 +316,7 @@ int uart_wait_reg9_bit0(struct UartCtx *ctx, unsigned int ms)
     return -50;
 }
 
-/* 0x0000EDC4: copy 514-byte SDRAM pattern across [0x10000000..0x11000000) with stride. */
-unsigned int sdram_write_pattern(int stride_mult)
-{
-    unsigned int addr = 0x10000000u;
-    unsigned int step = (unsigned int)(514 * stride_mult);
-    unsigned int chunk = 514u;
-    unsigned int rem = 0x01000000u;
-
-    while (addr < 0x11000000u) {
-        if (chunk > rem)
-            chunk = rem;
-        memcpy_thunk((void *)addr, (const void *)0x00021088u, chunk);
-        rem -= chunk;
-        addr += step;
-    }
-    return addr;
-}
+/* sdram_write_pattern moved to src/sdram_test.c. */
 
 /* 0x00011D90: invoke active init-table callbacks, then create DMA HISR. */
 void init_table_run_callbacks(void)
@@ -379,22 +346,21 @@ void *drv7_get_handle(unsigned int idx)
 }
 
 /* 0x0000E2C8: check whether keypad matches exact chord of (row, col) pairs terminated by 0xFF. */
-int keypad_match_chord(const unsigned char *pairs)
+int keypad_match_chord(const struct KeyPair *pairs)
 {
-    unsigned int count = 0;
-    unsigned int i;
+    unsigned char i = 0u;
 
     if (!keypad_total_pressed())
         return 0;
-    for (i = 0; i < 4u; i++) {
-        unsigned char row = pairs[i * 2u];
-        if (row == 0xFFu)
+    while (i < 4u) {
+        unsigned char r = pairs[i].row;
+        if (r == 0xFFu)
             break;
-        if (!keypad_is_key_pressed(row, pairs[i * 2u + 1u]))
+        if (!keypad_is_key_pressed(r, pairs[i].col))
             return 0;
-        count++;
+        i++;
     }
-    return keypad_total_pressed() == (int)count ? 1 : 0;
+    return keypad_total_pressed() == i;
 }
 
 /* 0x0000E5CC: keypad IRQ handler — snapshot scan registers and re-enable IRQ 17. */
@@ -416,43 +382,7 @@ void keypad_hisr_handler(void)
     vic_enable_irq(17);
 }
 
-/* 0x0000EC8C: SDRAM address-line walking test across 16 MB power-of-two offsets. */
-int sdram_addr_bus_test(unsigned int base)
-{
-    unsigned int bits = (unsigned int)bit_length_u32(0x01000000u);
-    unsigned int i, j;
-
-    for (i = 0; i < bits; i++)
-        *(volatile unsigned short *)sdram_addr_pattern(i, base) = (unsigned short)i;
-    for (i = 0; i < bits; i++) {
-        *(volatile unsigned short *)sdram_addr_pattern(i, base) = 0xFFFFu;
-        for (j = 0; j < bits; j++) {
-            if (j != i && *(volatile unsigned short *)sdram_addr_pattern(j, base) != (unsigned short)j)
-                return 0;
-        }
-        *(volatile unsigned short *)sdram_addr_pattern(i, base) = (unsigned short)i;
-    }
-    return 1;
-}
-
-/* 0x0000EE20: verify 0x10000000..0x11000000 against ROM pattern at 0x00021088. */
-int sdram_verify_pattern(unsigned int step_units)
-{
-    unsigned int addr = 0x10000000u;
-    unsigned int step = step_units * 514u;
-    unsigned int chunk = 514u;
-    unsigned int rem = 0x01000000u;
-
-    while (addr < 0x11000000u) {
-        if (chunk > rem)
-            chunk = rem;
-        if (memcmp((const void *)addr, (const void *)0x00021088u, chunk) != 0)
-            return 0;
-        rem -= chunk;
-        addr += step;
-    }
-    return 1;
-}
+/* sdram_addr_bus_test / sdram_verify_pattern moved to src/sdram_test.c. */
 
 /* 0x00011344: replace MMU L1 section entry for va with clean/inv cache and TLB flush. */
 unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry)
@@ -506,46 +436,7 @@ void boot_keypad_init(void)
     *(unsigned int *)(st + 120) = 0u;
 }
 
-/* 0x0000EE90: run SDRAM bus, address-line, and pattern tests across 16 MB with temp MMU remap. */
-int sdram_run_memtest(void)
-{
-    unsigned int saved[16];
-    unsigned int base = 0x10000000u;
-    unsigned int i;
-    int rc = 0;
-
-    for (i = 0u; i < 16u; i++) {
-        unsigned int va = base + (i << 20);
-        saved[i] = mmu_set_l1_section(va, va | 0xC12u);
-    }
-    rtos_get_clock();
-    if (!sdram_data_bus_test(1)) {
-        rc = -1;
-    } else if (!sdram_data_bus_test(0)) {
-        rc = -2;
-    } else {
-        rtos_get_clock();
-        rtos_get_clock();
-        if (!sdram_addr_bus_test(1u)) {
-            rc = -3;
-        } else if (!sdram_addr_bus_test(0u)) {
-            rc = -4;
-        } else {
-            rtos_get_clock();
-            rtos_get_clock();
-            sdram_write_pattern(19u);
-            rtos_get_clock();
-            rtos_get_clock();
-            if (!sdram_verify_pattern(19u))
-                rc = -5;
-            else
-                rtos_get_clock();
-        }
-    }
-    for (i = 0u; i < 16u; i++)
-        mmu_set_l1_section(base + (i << 20), saved[i]);
-    return rc;
-}
+/* sdram_run_memtest moved to src/sdram_test.c. */
 
 /* 0x0000F800: configure default console drv7 block (0x414, 0x414) and flush pending RX bytes. */
 void console_reset_and_flush(void)
@@ -629,53 +520,7 @@ struct IsrMgr {
 
 extern void hisr_2d7c_trigger(void);
 
-/* 0x00002B5C: tear down IRQ slot manager, disable IRQ 8, delete semaphore. */
-int isrmgr_deinit(void)
-{
-    int r = (int)g_isrmgr.init;
-    unsigned int prev = 0u;
-
-    if (!r)
-        return 0;
-    r = Lisr_Register((int)vic_get_irq_bit(8), 0u, &prev);
-    if (r == 0) {
-        nu_delete_obj_b478(g_isrmgr.hisr);
-        vic_disable_irq(8);
-        r = Sem_Obtain(g_isrmgr.sema, -1);
-        if (r == 0) {
-            int i;
-            for (i = 0; i < 33; i++) {
-                g_isrmgr.slots[i].cb = 0u;
-                g_isrmgr.slots[i].id = 255u;
-            }
-            r = Sem_Release(g_isrmgr.sema);
-            if (r == 0)
-                r = Sem_Delete(g_isrmgr.sema);
-            g_isrmgr.init = 0u;
-        }
-    }
-    return r;
-}
-
-/* 0x00002C00: register handler in IRQ slot table under semaphore lock. */
-int isrmgr_register_slot(unsigned int slot, unsigned int handler, unsigned int *old_out)
-{
-    int r;
-
-    if (g_isrmgr.init == 0u)
-        return -110;
-    if (slot > 32u)
-        return -112;
-    r = Sem_Obtain(g_isrmgr.sema, -1);
-    if (r == 0) {
-        if (old_out)
-            *old_out = g_isrmgr.slots[slot].cb;
-        g_isrmgr.slots[slot].cb = handler;
-        g_isrmgr.slots[slot].id = drv18_cmd_3f5(slot);
-        return Sem_Release(g_isrmgr.sema);
-    }
-    return r;
-}
+/* isrmgr_deinit / isrmgr_register_slot moved to src/isrmgr.c. */
 
 /* 0x00003124: read image payload via 0x11EF0 with word-bswap or plain memcpy. */
 int boot_read_image_payload(const unsigned int *desc, unsigned char *dst)
@@ -744,12 +589,10 @@ void boot_enter_recovery(void)
 void boot_run_drv23_exec(void)
 {
     unsigned int sz = drv23_get_u32_3fd();
-    void *buf = 0;
+    void *buf;
 
     if (sz != 0u) {
-        unsigned int pool = irq_table_get_handler(3u, 0u);
-        if (Dyn_Allocate(
-                pool, &buf, sz, 0u) == 0) {
+        if (Dyn_Allocate(irq_table_get_handler(3u, 0u), &buf, sz, 0u) == 0) {
             if (drv23_cmd_3fe(buf) == 0)
                 call_fn_ptr((void (*)(void))buf);
             Dyn_Deallocate((void *)(buf));
@@ -1016,7 +859,7 @@ int uart_slot_init_irq(unsigned int ch, unsigned int irq)
     int rc;
 
     if (ch <= 1u) {
-        unsigned char *slot = g_irq_slots_a738 + 352u * ch;
+        unsigned char *slot = (unsigned char *)&g_irq_slots_a738[ch];
         if (*(unsigned int *)(slot + 348) != 0u) {
             rc = 0;
         } else {
@@ -1096,41 +939,7 @@ extern void fill_64k_pages(void *tbl, unsigned int idx, unsigned int val);
 extern unsigned int get_cached_clamp127(void);
 extern void mmu_unmap_ap0_sections(void);
 
-/* 0x00002C7C: initialize ISRMGR HISR, semaphore, IRQ 8 handler, and slot table. */
-int isrmgr_init(void)
-{
-    int rc;
-    unsigned int prev;
-
-    if (g_isrmgr.init != 0u)
-        return -111;
-    rc = Hisr_Create(g_isrmgr.hisr, "ioHISR", isrmgr_hisr_handler,
-                      g_isrmgr.prio, g_isrmgr.stack, 4096u);
-    if (rc != 0)
-        return rc;
-    rc = Sem_Create(g_isrmgr.sema, "ISRMGR", 1u, 6u);
-    if (rc != 0) {
-        nu_delete_obj_b478(g_isrmgr.hisr);
-        return rc;
-    }
-    rc = Lisr_Register((int)vic_get_irq_bit(8), (unsigned int)hisr_2d7c_trigger, &prev);
-    if (rc != 0) {
-        nu_delete_obj_b478(g_isrmgr.hisr);
-        Sem_Delete(g_isrmgr.sema);
-        return rc;
-    }
-    {
-        int i;
-        for (i = 0; i < 33; i++) {
-            g_isrmgr.slots[i].cb = 0u;
-            g_isrmgr.slots[i].id = 255u;
-        }
-    }
-    vic_select_irq(8);
-    vic_enable_irq(8);
-    g_isrmgr.init = 1u;
-    return 0;
-}
+/* isrmgr_init moved to src/isrmgr.c. */
 
 /* 0x0000F548: receive a single XMODEM 128B or 1024B packet with checksum verification. */
 int xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void))

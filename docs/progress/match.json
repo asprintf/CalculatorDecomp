@@ -105,23 +105,23 @@
   },
   "0000175C": {
    "name": "gpio_save_row_bytes",
-   "status": "differs",
-   "score": 0.158
+   "status": "match",
+   "score": 1.0
   },
   "000017C8": {
    "name": "gpio_restore_row_bytes",
-   "status": "differs",
-   "score": 0.128
+   "status": "match",
+   "score": 1.0
   },
   "00001828": {
    "name": "gpio_snapshot_rows",
-   "status": "differs",
-   "score": 0.036
+   "status": "match",
+   "score": 1.0
   },
   "00001A58": {
    "name": "gpio_hw_init_isrmgr",
-   "status": "differs",
-   "score": 0.206
+   "status": "match",
+   "score": 1.0
   },
   "00001B1C": {
    "name": "thunk_2b5c",
@@ -130,8 +130,8 @@
   },
   "00001B20": {
    "name": "gpio_drv_ioctl",
-   "status": "differs",
-   "score": 0.039
+   "status": "match",
+   "score": 1.0
   },
   "0000266C": {
    "name": "drv_get_handle_18",
@@ -231,7 +231,7 @@
   "00002D98": {
    "name": "isrmgr_hisr_handler",
    "status": "differs",
-   "score": 0.627
+   "score": 0.692
   },
   "00002E08": {
    "name": "drv_get_handle_23",
@@ -575,8 +575,8 @@
   },
   "00005634": {
    "name": "nand_print_bad_blocks",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.946
   },
   "000056D8": {
    "name": "nand_erase_block",
@@ -1265,8 +1265,8 @@
   },
   "000083A0": {
    "name": "uart_irq_dispatch",
-   "status": "differs",
-   "score": 0.279
+   "status": "match",
+   "score": 1.0
   },
   "00008404": {
    "name": "uart_rx_drain_fifo",
@@ -1425,8 +1425,8 @@
   },
   "00008B98": {
    "name": "uart_read_status_regs",
-   "status": "differs",
-   "score": 0.222
+   "status": "match",
+   "score": 1.0
   },
   "00008C2C": {
    "name": "uart_trigger_reg10_bit8",
@@ -1471,7 +1471,7 @@
   "00008FD0": {
    "name": "uart_write_words_fifo",
    "status": "differs",
-   "score": 0.564
+   "score": 0.862
   },
   "000090B8": {
    "name": "uart_wait_rx_ready",
@@ -1481,7 +1481,7 @@
   "000090E0": {
    "name": "uart_read_words_fifo",
    "status": "differs",
-   "score": 0.564
+   "score": 0.862
   },
   "000091C8": {
    "name": "uart_drv_ioctl",
@@ -1785,8 +1785,8 @@
   },
   "0000D624": {
    "name": "boot_run_drv23_exec",
-   "status": "differs",
-   "score": 0.426
+   "status": "match",
+   "score": 1.0
   },
   "0000D67C": {
    "name": "fastboot_header_valid",
@@ -1910,8 +1910,8 @@
   },
   "0000E2C8": {
    "name": "keypad_match_chord",
-   "status": "differs",
-   "score": 0.415
+   "status": "match",
+   "score": 1.0
   },
   "0000E348": {
    "name": "keypad_get_4e",
@@ -2021,7 +2021,7 @@
   "0000EC8C": {
    "name": "sdram_addr_bus_test",
    "status": "differs",
-   "score": 0.466
+   "score": 0.35
   },
   "0000ED6C": {
    "name": "boot_clear_sdram",
@@ -2046,17 +2046,17 @@
   "0000EF94": {
    "name": "bit_acc_flush_u16",
    "status": "differs",
-   "score": 0.051
+   "score": 0.127
   },
   "0000F048": {
    "name": "bit_acc_feed_byte",
    "status": "differs",
-   "score": 0.625
+   "score": 0.585
   },
   "0000F0F0": {
    "name": "bit_acc_push_f0f0",
    "status": "differs",
-   "score": 0.917
+   "score": 0.667
   },
   "0000F120": {
    "name": "nop_f120",
@@ -2385,8 +2385,8 @@
   },
   "00010620": {
    "name": "tlv_parse_version_flags",
-   "status": "differs",
-   "score": 0.908
+   "status": "match",
+   "score": 1.0
   },
   "0001072C": {
    "name": "ascii_parse_uint_bounded",
@@ -2916,7 +2916,7 @@
   "00012F20": {
    "name": "pmu_idle_measure_cb",
    "status": "differs",
-   "score": 0.919
+   "score": 0.732
   },
   "00013030": {
    "name": "gpio_pin28_set",
@@ -3870,8 +3870,8 @@
   },
   "0001BD10": {
    "name": "bn_usub",
-   "status": "differs",
-   "score": 0.988
+   "status": "match",
+   "score": 1.0
   },
   "0001BE50": {
    "name": "bn_uadd",
@@ -3910,8 +3910,8 @@
   },
   "0001C618": {
    "name": "bn_div_words",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.985
   },
   "0001C728": {
    "name": "ncs_stream_push",

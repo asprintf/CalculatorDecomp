@@ -255,25 +255,9 @@ extern void call_7780_10(void);
 extern unsigned int model_init_3e34(void);
 extern int warn_121cc(unsigned int arg);
 
-/* 0x0000153C: SHA-256 reset and state clear. */
-int sha256_reset_153c(unsigned char *ctx)
-{
-    volatile unsigned int *sha = (volatile unsigned int *)0xCC000000u;
-    call_7780_10();
-    sha[0] = 16u;
-    sha[0] = 0u;
-    ctx[0x40] = 1u;
-    *(unsigned int *)(ctx + 0x44) = 0u;
-    ctx[0x41] = 0u;
-    return 0;
-}
+/* sha256_reset_153c moved to src/sha256.c. */
 
-/* 0x00002D7C: mask IRQ 8 and activate HISR at 0xA4029570. */
-void hisr_2d7c_trigger(void)
-{
-    vic_disable_irq(8);
-    rtos_activate_hisr(&g_hisr_9570);
-}
+/* hisr_2d7c_trigger moved to src/isrmgr.c. */
 
 /* 0x00003100: copy 52-byte descriptor and set state byte to 2. */
 void desc_copy_3100(void **d)
@@ -441,17 +425,7 @@ void nand_print_info_eba8(void)
     console_printf((const char *)0x0002106Bu, f28, ((total >> 10) * count) >> 10);
 }
 
-/* 0x0000F0F0: push byte into bit accumulator struct and flush via 0xEF94. */
-void bit_acc_push_f0f0(unsigned char *ctx, unsigned int byte)
-{
-    unsigned short bits = (unsigned short)(*(unsigned short *)(ctx + 0x9A) + 8u);
-    unsigned int cnt = *(unsigned int *)(ctx + 4) + 1u;
-    unsigned int val = (*(unsigned int *)(ctx + 0x9C) << 8) + byte;
-    *(unsigned int *)(ctx + 4) = cnt;
-    *(unsigned short *)(ctx + 0x9A) = bits;
-    *(unsigned int *)(ctx + 0x9C) = val;
-    bit_acc_flush_u16(ctx);
-}
+/* bit_acc_push_f0f0 moved to src/bit_acc.c. */
 
 /* 0x0000FAD8: pack two nibble readings from 0xFAD0 and 0xFAD4. */
 unsigned short pack_nibbles_fad8(void)
@@ -558,20 +532,7 @@ void zero_3x20_1d700(unsigned char *p)
     *(unsigned int *)(p + 0x40) = 0u;
 }
 
-/* 0x000011AC: byte-swap 8 SHA-256 digest words from 0xCC000060..0xCC00007C into dst. */
-void sha256_hw_read_digest(unsigned char *dst)
-{
-    volatile unsigned int *src = (volatile unsigned int *)0xCC000060u;
-
-    while (src < (volatile unsigned int *)0xCC000080u) {
-        unsigned int v = (*src >> 24)
-                       | ((*src & 0xFF0000u) >> 8)
-                       | ((*src & 0xFF00u) << 8)
-                       | (*src << 24);
-        *(unsigned int *)(dst + ((unsigned int)src - 0xCC000060u)) = v;
-        src++;
-    }
-}
+/* sha256_hw_read_digest moved to src/sha256.c. */
 
 /* 0x00019088: consume a two-zero-byte "empty" marker from *pp when n > 1. */
 int asn1_check_eoc(unsigned char **pp, int n)
@@ -659,29 +620,7 @@ int *ncs_bn_ctx_get(struct Stream8 *s)
 
 extern void ncs_bn_ctx_end(struct Stream8 *s);
 
-/* 0x000017C8: copy 5 low bytes from g_arr_9420 into dst[8 + {0,64,128,192,320}]. */
-unsigned char *gpio_restore_row_bytes(unsigned char *dst)
-{
-    unsigned int v1 = 0;
-    unsigned int off = 0;
-
-    for (;;) {
-        unsigned char b = (unsigned char)g_arr_9420[v1 >> 3];
-        v1 = (unsigned short)(v1 + 8u);
-        dst[8 + off] = b;
-        if (v1 == 40u)
-            break;
-        if (v1 <= 15u)
-            off = 64u;
-        else if (v1 <= 23u)
-            off = 128u;
-        else if (v1 <= 31u)
-            off = 192u;
-        else
-            off = 320u;
-    }
-    return dst;
-}
+/* gpio_restore_row_bytes moved to src/gpio.c. */
 
 /* 0x00005994: walk blocks skipping bad ones while accumulating skipped size in stats[idx2]. */
 unsigned int nand_skip_bad_blocks_stat(int idx1, int idx2)
@@ -727,53 +666,9 @@ int rsa_pad_none_right_align(unsigned char *dst, int dst_len, const void *src, i
     return dst_len;
 }
 
-/* 0x0000175C: snapshot 5 spaced bytes from base+8 into g_arr_9420[0..4]. */
-void gpio_save_row_bytes(const unsigned char *base)
-{
-    unsigned int i;
+/* gpio_save_row_bytes / gpio_hw_init_isrmgr moved to src/gpio.c. */
 
-    for (i = 0; i < 5u; i++) {
-        unsigned int off = (i == 4u) ? 320u : (i * 64u);
-        g_arr_9420[i] = base[8u + off];
-    }
-}
-
-/* 0x00001A58: call optional callback, mark 5 spaced entries at +4/+12 with 0xFF, init ISRMGR. */
-void gpio_hw_init_isrmgr(unsigned int *obj)
-{
-    void (*cb)(void) = (void (*)(void))obj[2];
-    unsigned char *base = (unsigned char *)obj[1];
-    unsigned int i;
-
-    if (cb)
-        cb();
-    for (i = 0; i < 5u; i++) {
-        unsigned int off = (i == 4u) ? 320u : (i * 64u);
-        base[12u + off] = 0xFFu;
-        base[4u + off] = 0xFFu;
-    }
-    isrmgr_init();
-}
-
-/* 0x00002D98: run active IRQ slot handlers (0..32) and enable VIC IRQ 8. */
-void isrmgr_hisr_handler(void)
-{
-    unsigned int i;
-
-    for (i = 0u; i < 33u; i++) {
-        unsigned char idx = (unsigned char)i;
-        if (drv18_cmd_3f0(idx) == 1) {
-            void (*cb)(unsigned int) = (void (*)(unsigned int))g_irq_tbl_9438[2u * idx + 2u];
-            if (cb) {
-                cb(idx);
-            } else {
-                drv18_cmd_3f4(idx);
-                drv18_cmd_3f2(idx);
-            }
-        }
-    }
-    vic_enable_irq(8);
-}
+/* isrmgr_hisr_handler moved to src/isrmgr.c. */
 
 /* 0x00003B24: replay SDRAM init pairs from g_sdram_init_a618 and poll reg4 bit 8. */
 void sdram_replay_init_table(int mode)
@@ -898,43 +793,7 @@ void nand_get_oob_wear_state(unsigned int unused, unsigned int addr, unsigned in
     *out = 0;
 }
 
-/* 0x0000517C: scatter copy user bytes into NAND spare buffer layout. */
-void nand_spare_scatter(unsigned char *spare, const unsigned char *src, unsigned int len)
-{
-    unsigned char i;
-    if (!src)
-        return;
-    if (nand_geom_get_10() == 64u) {
-        for (i = 0u; i < 4u; i++) {
-            unsigned char n = (unsigned char)(len < 4u ? len : 4u);
-            memcpy_thunk(spare + 4 + i * 16, src, n);
-            src += n;
-            len -= n;
-        }
-    } else {
-        unsigned char n = (unsigned char)(len <= nand_geom_get_flag24() ? len : nand_geom_get_flag24());
-        memcpy_thunk(spare + 32, src, n);
-    }
-}
-
-/* 0x00005310: gather copy NAND spare buffer layout into user buffer. */
-void nand_spare_gather(const unsigned char *spare, unsigned char *dst, unsigned int len)
-{
-    unsigned char i;
-    if (!dst)
-        return;
-    if (nand_geom_get_10() == 64u) {
-        for (i = 0u; i < 4u; i++) {
-            unsigned char n = (unsigned char)(len < 4u ? len : 4u);
-            memcpy_thunk(dst, spare + 4 + i * 16, n);
-            dst += n;
-            len -= n;
-        }
-    } else {
-        unsigned char n = (unsigned char)(len <= nand_geom_get_flag24() ? len : nand_geom_get_flag24());
-        memcpy_thunk(dst, spare + 32, n);
-    }
-}
+/* nand_spare_scatter / nand_spare_gather moved to src/nand_rw.c. */
 
 /* 0x000055A4: check NAND bad-block marker byte at page 0, page 1, and last page. */
 int nand_is_bad_block(unsigned int unused, unsigned int addr, unsigned int arg2)
@@ -1321,68 +1180,7 @@ int bn_ucmp(const unsigned int *a_raw, const unsigned int *b_raw)
     return 0;
 }
 
-/* 0x0000EF94: flush bit accumulator in state struct into u16 output stream. */
-void bit_acc_flush_u16(unsigned char *s)
-{
-    for (;;) {
-        unsigned short bits = *(unsigned short *)(s + 154);
-        unsigned int acc = *(unsigned int *)(s + 156);
-        unsigned int top_zero = (((acc >> (bits - 1u)) ^ 1u) & 1u);
-
-        if (top_zero && bits > 6u) {
-            unsigned int nbits = (bits - 7u) & 0xFFu;
-            unsigned int idx = (acc >> nbits) & 0x3Fu;
-            unsigned short *out = *(unsigned short **)(s + 136);
-            *(unsigned short *)(s + 154) = (unsigned short)(bits - 7u);
-            *out++ = *(const unsigned short *)(s + 8u + idx * 2u);
-            *(unsigned short **)(s + 136) = out;
-            continue;
-        }
-        if (bits > 16u) {
-            unsigned int nbits = (bits - 17u) & 0xFFu;
-            unsigned int val = ((acc >> nbits) & 0xFFFFu);
-            unsigned short swapped = (unsigned short)((val >> 8) | (val << 8));
-            unsigned short *out = *(unsigned short **)(s + 136);
-            *(unsigned short *)(s + 154) = (unsigned short)(bits - 17u);
-            *out++ = swapped;
-            *(unsigned short **)(s + 136) = out;
-            continue;
-        }
-        break;
-    }
-}
-
-/* 0x0000F048: feed one byte into 4-byte header then 64-entry u16 block buffer. */
-void bit_acc_feed_byte(unsigned char *s, unsigned char byte)
-{
-    unsigned int phase = *(unsigned int *)(s + 144);
-    unsigned int bcnt = *(unsigned int *)(s + 148);
-
-    if (phase != 0u) {
-        unsigned short idx = *(unsigned short *)(s + 152);
-        unsigned short *slot = (unsigned short *)(s + (idx + 4u) * 2u);
-        *slot = (unsigned short)((*slot << 8) + byte);
-        bcnt++;
-        *(unsigned int *)(s + 148) = bcnt;
-        if (bcnt == 2u) {
-            unsigned short v = *slot;
-            *slot = (unsigned short)((v >> 8) | (v << 8));
-            *(unsigned int *)(s + 148) = 0u;
-            idx = (unsigned short)(idx + 1u);
-            *(unsigned short *)(s + 152) = idx;
-            if (idx == 64u)
-                *(unsigned int *)(s + 140) = 1u;
-        }
-    } else {
-        *(unsigned int *)s = (*(unsigned int *)s << 8) + byte;
-        bcnt++;
-        *(unsigned int *)(s + 148) = bcnt;
-        if (bcnt == 4u) {
-            *(unsigned int *)(s + 148) = 0u;
-            *(unsigned int *)(s + 144) = 1u;
-        }
-    }
-}
+/* bit_acc_flush_u16 / bit_acc_feed_byte moved to src/bit_acc.c. */
 
 /* 0x0000F2C4: record boot mode, check battery/off condition, disable IRQs, call drv15. */
 unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
@@ -2384,39 +2182,7 @@ unsigned int bn_div_word(unsigned int *bn_raw, unsigned int w)
     return ret;
 }
 
-/* 0x000053A0: read NAND spare bytes for `count` pages and gather via nand_spare_gather. */
-int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
-{
-    volatile unsigned int canary = g_var_ec00;
-    unsigned char tmp[128];
-    unsigned char *spare = (unsigned char *)req[2];
-    unsigned int addr = nand_geom_page_align_down(req[1]);
-    unsigned char *dst = (unsigned char *)req[4];
-    unsigned short count = *(const unsigned short *)((const unsigned char *)req + 22);
-    unsigned short i;
-    int rc = -51;
-
-    if (!spare)
-        spare = tmp;
-    if (!dst)
-        ((unsigned char *)req)[20] = 0u;
-    for (i = 0u; i < count; i++) {
-        rc = nand_call_4a6c_page_off(addr, spare, 0u, (unsigned char)nand_geom_get_10(), arg1);
-        if (rc != 0)
-            break;
-        {
-            unsigned char n = ((const unsigned char *)req)[20];
-            nand_spare_gather(spare, dst + i * n, n);
-        }
-        if (spare != tmp)
-            spare += nand_geom_get_10();
-        addr += nand_geom_page_size();
-    }
-    *(unsigned short *)((unsigned char *)req + 22) = i;
-    if (canary != g_var_ec00)
-        panic_code_16();
-    return rc;
-}
+/* nand_read_spare_pages moved to src/nand_rw.c. */
 
 /* 0x000056D8: moved to src/drv_clients2.c (struct SpiDesc by value). */
 
@@ -3015,9 +2781,9 @@ int tlv_parse_u32_pair_8080(unsigned int data, unsigned int len, unsigned int *o
 }
 
 /* 0x00010620: parse version/flag/extra TLV tags 0x8020, 0x10, 0x8220. */
-int tlv_parse_version_flags(unsigned int data, unsigned int len, unsigned int *out)
+int tlv_parse_version_flags(const unsigned char *data, unsigned int len, unsigned int *out)
 {
-    const unsigned char *tag = tlv_find_tag((const unsigned char *)data, len, 0x8020u);
+    const unsigned char *tag = tlv_find_tag(data, len, 0x8020u);
     const unsigned char *next;
 
     if (tag) {
@@ -3026,9 +2792,9 @@ int tlv_parse_version_flags(unsigned int data, unsigned int len, unsigned int *o
         unsigned int v = version_parse_dotted(p, l);
         out[18] = v;
         out[19] = v;
-        next = tlv_next_entry(tag, len - ((unsigned int)tag - data));
+        next = tlv_next_entry(tag, len - (unsigned int)(tag - data));
         if (next) {
-            const unsigned char *tag2 = tlv_find_tag(next, len - ((unsigned int)next - data), 0x8020u);
+            const unsigned char *tag2 = tlv_find_tag(next, len - (unsigned int)(next - data), 0x8020u);
             if (tag2) {
                 const char *p2 = (const char *)asn1_skip_hdr_100c0((unsigned char *)tag2);
                 unsigned int l2 = tlv_read_len(tag2);
@@ -3036,13 +2802,13 @@ int tlv_parse_version_flags(unsigned int data, unsigned int len, unsigned int *o
             }
         }
     }
-    tag = tlv_find_tag((const unsigned char *)data, len, 0x10u);
+    tag = tlv_find_tag(data, len, 0x10u);
     if (tag) {
         int r = tlv_read_uint(tag, &out[20]);
         if (!r)
             return 0;
     }
-    tag = tlv_find_tag((const unsigned char *)data, len, 0x8220u);
+    tag = tlv_find_tag(data, len, 0x8220u);
     if (tag) {
         const char *p = (const char *)asn1_skip_hdr_100c0((unsigned char *)tag);
         unsigned int l = tlv_read_len(tag);
@@ -4841,27 +4607,7 @@ void boot_check_nand(void)
     thunk_d438();
 }
 
-/* 0x00001828: snapshot 5x9 bytes (skipping col 3) from strided register rows. */
-void gpio_snapshot_rows(const unsigned char *src, unsigned char *dst)
-{
-    static const unsigned short row_off[5] = { 0u, 64u, 128u, 192u, 320u };
-    int r;
-
-    for (r = 0; r < 5; r++) {
-        const unsigned char *row = src + row_off[r];
-
-        dst[0] = row[0];
-        dst[1] = row[4];
-        dst[2] = row[8];
-        dst[4] = row[16];
-        dst[5] = row[20];
-        dst[6] = row[24];
-        dst[7] = row[28];
-        dst[8] = row[32];
-        dst[9] = row[36];
-        dst += 10;
-    }
-}
+/* gpio_snapshot_rows moved to src/gpio.c. */
 
 /* 0x0000E8BC: verify and load signed firmware image into SDRAM. */
 struct ImgVerifyCtx {
