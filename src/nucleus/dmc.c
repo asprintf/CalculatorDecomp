@@ -64,10 +64,10 @@ int DMC_Create_Memory_Pool(unsigned char *pool_p, const unsigned char *name, uns
     tail->next_free = mem;
     tail->prev_free = mem;
     pool->protect[0] = 0u;
-    TCT_Protect(&g_nu_f728);
+    TCT_Protect(&DMD_List_Protect);
     pool->id = 0x44594E41u;
-    CSC_Place_On_List((struct NuNode **)&g_nu_f724, &pool->created);
-    g_nu_f720++;
+    CSC_Place_On_List((struct NuNode **)&DMD_Created_Pools_List, &pool->created);
+    DMD_Total_Pools++;
     TCT_Unprotect();
     return 0;
 }
@@ -143,8 +143,8 @@ int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int si
             node.link.priority = task->priority;
             CSC_Priority_Place_On_List(&pool->susp_list, &node.link);
         }
-        TCT_Protect(&g_nu_f77c);
-        ((struct NuTask *)g_nu_cur_thread)->susp_protect = pool->protect;
+        TCT_Protect(&TCD_System_Protect);
+        ((struct NuTask *)TCD_Current_Thread)->susp_protect = pool->protect;
         TCT_Unprotect_Specific(pool->protect);
         TCC_Suspend_Task(task, 9u, (unsigned int)DMC_Cleanup, (unsigned int)&node, suspend);
         status = node.status;
@@ -282,10 +282,10 @@ int DMC_Deallocate_Memory(void *mem)
         CSC_Remove_From_List(&pool->susp_list, &waiter->link);
         waiter->ret_ptr = (unsigned char *)cur + 16u;
         waiter->status = 0;
-        TCT_Protect(&g_nu_f77c);
+        TCT_Protect(&TCD_System_Protect);
         preempt |= TCC_Resume_Task(waiter->task, 9u);
         TCT_Set_Current_Protect(pool->protect);
-        TCT_Unprotect_Specific(&g_nu_f77c);
+        TCT_Unprotect_Specific(&TCD_System_Protect);
         waiter = (struct NuDynSusp *)pool->susp_list;
     }
     if (preempt != 0)

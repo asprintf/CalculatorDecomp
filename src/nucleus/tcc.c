@@ -6,7 +6,7 @@
 /* 0x0000A808: return current thread if its ID is "HISR", else NULL. */
 void *TCC_Current_HISR_Pointer(void)
 {
-    unsigned int *cur = (unsigned int *)g_nu_cur_thread;
+    unsigned int *cur = (unsigned int *)TCD_Current_Thread;
 
     if (!cur)
         return 0;
@@ -19,8 +19,8 @@ void *TCC_Current_HISR_Pointer(void)
 void TCC_Task_Sleep(unsigned int ticks)
 {
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_f77c);
-    TCC_Suspend_Task(g_nu_cur_thread, 2u, 0u, 0u, ticks);
+    TCT_Protect(&TCD_System_Protect);
+    TCC_Suspend_Task(TCD_Current_Thread, 2u, 0u, 0u, ticks);
     TCT_Unprotect();
 }
 
@@ -28,19 +28,19 @@ void TCC_Task_Sleep(unsigned int ticks)
 int TCC_Suspend_Service(void *task)
 {
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     TCC_Suspend_Task(task, 1u, 0u, 0u, 0xFFFFFFFFu);
     TCT_Unprotect();
     return 0;
 }
 
-/* 0x0000B478: remove object from Nucleus list g_nu_fb94 and clear created flag. */
+/* 0x0000B478: remove object from Nucleus list TCD_Created_HISRs_List and clear created flag. */
 int TCC_Delete_HISR(unsigned int *obj)
 {
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_f788);
-    CSC_Remove_From_List(&g_nu_fb94, (struct NuNode *)obj);
-    g_nu_f778--;
+    TCT_Protect(&TCD_HISR_Protect);
+    CSC_Remove_From_List(&TCD_Created_HISRs_List, (struct NuNode *)obj);
+    TCD_Total_HISRs--;
     obj[3] = 0;
     TCT_Unprotect();
     return 0;
@@ -52,7 +52,7 @@ void TCC_Time_Slice(unsigned char *task_p)
     struct NuTask *task = (struct NuTask *)task_p;
 
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     if (task->status == 0u && task->preempt != 0u) {
         struct NuTask *next = task->ready_next;
         if (task != next || task->priority != (unsigned char)g_nu_fc4c) {
@@ -88,10 +88,10 @@ int TCC_Create_HISR(unsigned char *hisr, const char *name, unsigned int entry,
     *(unsigned int *)(hisr + 60) = 0u;
     *(unsigned int *)(hisr + 56) = 0u;
     TCT_Build_HISR_Stack(hisr);
-    TCT_Protect(&g_nu_f788);
+    TCT_Protect(&TCD_HISR_Protect);
     *(unsigned int *)(hisr + 12) = 0x48495352u;
-    CSC_Place_On_List((struct NuNode **)&g_nu_fb94, (struct NuNode *)hisr);
-    g_nu_f778++;
+    CSC_Place_On_List((struct NuNode **)&TCD_Created_HISRs_List, (struct NuNode *)hisr);
+    TCD_Total_HISRs++;
     TCT_Unprotect();
     return 0;
 }
@@ -161,7 +161,7 @@ void TCC_Task_Shell(void)
     unsigned int *cur = (unsigned int *)g_nu_fc50;
 
     ((void (*)(unsigned int, unsigned int))cur[92 / 4])(cur[96 / 4], cur[100 / 4]);
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     TCC_Suspend_Task((void *)g_nu_fc50, 11u, 0u, 0u, (unsigned int)-1);
 }
 
@@ -173,7 +173,7 @@ void TCC_Task_Timeout(unsigned char *task_p)
     unsigned int state;
 
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     prot = task->susp_protect;
     if (task->signal_active)
         state = task->saved_status;
@@ -182,7 +182,7 @@ void TCC_Task_Timeout(unsigned char *task_p)
     TCT_Unprotect();
     if (prot)
         TCT_Protect(prot);
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     if ((task->status == state || (task->signal_active && task->saved_status == state))
         && task->timer_active != 0u
         && task->timer_link[1] == 0u) {
@@ -194,7 +194,7 @@ void TCC_Task_Timeout(unsigned char *task_p)
     }
     if (prot) {
         TCT_Set_Current_Protect(prot);
-        TCT_Unprotect_Specific(&g_nu_f77c);
+        TCT_Unprotect_Specific(&TCD_System_Protect);
     }
     TCT_Unprotect();
 }
@@ -206,11 +206,11 @@ int IOC_Suspend_Driver(unsigned int a0, unsigned int a1, unsigned int a2)
     void *cur;
 
     TCT_Check_Stack();
-    prot = (void *)((struct NuTask *)g_nu_cur_thread)->protect[0];
-    TCT_Protect(&g_nu_f77c);
+    prot = (void *)((struct NuTask *)TCD_Current_Thread)->protect[0];
+    TCT_Protect(&TCD_System_Protect);
     if (prot) {
         TCT_Unprotect_Specific(prot);
-        ((struct NuTask *)g_nu_cur_thread)->susp_protect = prot;
+        ((struct NuTask *)TCD_Current_Thread)->susp_protect = prot;
     }
     cur = TCT_Current_Thread();
     TCC_Suspend_Task(cur, 10u, a0, a1, a2);
@@ -224,11 +224,11 @@ int TCC_Terminate_Task(unsigned char *task_p)
     int status = 0;
 
     TCT_Check_Stack();
-    if (task == (struct NuTask *)g_nu_cur_thread) {
-        TCT_Protect(&g_nu_f77c);
+    if (task == (struct NuTask *)TCD_Current_Thread) {
+        TCT_Protect(&TCD_System_Protect);
         TCC_Suspend_Task(task, 12u, 0u, 0u, (unsigned int)-1);
     } else {
-        TCT_Protect(&g_nu_f77c);
+        TCT_Protect(&TCD_System_Protect);
         while (task->status != 11u && task->status != 12u) {
             void *prot;
             unsigned int st = task->status;
@@ -239,7 +239,7 @@ int TCC_Terminate_Task(unsigned char *task_p)
                 TCT_Unprotect();
                 if (prot)
                     TCT_Protect(prot);
-                TCT_Protect(&g_nu_f77c);
+                TCT_Protect(&TCD_System_Protect);
                 if (task->status == st && task->susp_protect == prot) {
                     if (task->cleanup)
                         task->cleanup(task->cleanup_info);
@@ -255,7 +255,7 @@ int TCC_Terminate_Task(unsigned char *task_p)
                 }
             }
             TCT_Unprotect();
-            TCT_Protect(&g_nu_f77c);
+            TCT_Protect(&TCD_System_Protect);
         }
         TCT_Unprotect();
     }
@@ -272,10 +272,10 @@ void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, u
         task->timer_active = 1u;
         thunk_172d4(task->timer_link, (int)ticks);
     }
-    while (task != (struct NuTask *)g_nu_cur_thread && task->protect[0] != 0u) {
+    while (task != (struct NuTask *)TCD_Current_Thread && task->protect[0] != 0u) {
         TCT_Unprotect();
         TCT_Protect_Switch(task);
-        TCT_Protect(&g_nu_f77c);
+        TCT_Protect(&TCD_System_Protect);
     }
     if (task->status != 0u) {
         if (reason == 1u)
@@ -325,7 +325,7 @@ void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, u
         else
             TCT_Set_Execute_Task((void *)g_nu_f794[g_nu_fc4c]);
     }
-    if (task == (struct NuTask *)g_nu_cur_thread)
+    if (task == (struct NuTask *)TCD_Current_Thread)
         TCT_Control_To_System();
 }
 
@@ -371,7 +371,7 @@ int TCC_Resume_Task(void *task_p, unsigned char reason)
                     if (g_nu_fc50) {
                         if (((struct NuTask *)g_nu_fc50)->preempt || g_nu_fcb4 == 1u) {
                             TCT_Set_Execute_Task(task);
-                            if (g_nu_cur_thread && ((struct NuTask *)g_nu_cur_thread)->id == 0x5441534Bu)
+                            if (TCD_Current_Thread && ((struct NuTask *)TCD_Current_Thread)->id == 0x5441534Bu)
                                 status = 1;
                         }
                     } else {
@@ -447,7 +447,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     g_nu_fc60++;
     TCT_Unprotect();
     if ((unsigned char)auto_start == 12u) {
-        TCT_Protect(&g_nu_f77c);
+        TCT_Protect(&TCD_System_Protect);
         if (TCC_Resume_Task(tcb, 1u) != 0)
             TCT_Control_To_System();
         else

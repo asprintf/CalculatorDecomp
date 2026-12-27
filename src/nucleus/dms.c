@@ -126,8 +126,8 @@ int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigne
             node.link.priority = task->priority;
             CSC_Priority_Place_On_List(&pool->susp_list, &node.link);
         }
-        TCT_Protect(&g_nu_f77c);
-        ((struct NuTask *)g_nu_cur_thread)->susp_protect = pool->protect;
+        TCT_Protect(&TCD_System_Protect);
+        ((struct NuTask *)TCD_Current_Thread)->susp_protect = pool->protect;
         TCT_Unprotect_Specific(pool->protect);
         TCC_Suspend_Task(task, 9u, (unsigned int)DMC_Cleanup, (unsigned int)&node, suspend);
         status = node.status;

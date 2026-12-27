@@ -7,22 +7,22 @@
 unsigned int DMF_Established_Memory_Pools(void)
 {
     TCT_Check_Stack();
-    return g_nu_f720;
+    return DMD_Total_Pools;
 }
 
-/* 0x0000A770: collect up to max pointers from circular list at g_nu_f724. */
+/* 0x0000A770: collect up to max pointers from circular list at DMD_Created_Pools_List. */
 unsigned int DMF_Memory_Pool_Pointers(unsigned int *out, unsigned int max)
 {
     unsigned int n = 0;
     unsigned int cur;
 
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_f728);
-    cur = g_nu_f724;
+    TCT_Protect(&DMD_List_Protect);
+    cur = DMD_Created_Pools_List;
     while (cur && n < max) {
         out[n++] = cur;
         cur = *(unsigned int *)(cur + 4);
-        if (cur == g_nu_f724)
+        if (cur == DMD_Created_Pools_List)
             cur = 0;
     }
     TCT_Unprotect();

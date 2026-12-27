@@ -22,7 +22,7 @@ int PMC_Allocate_Partition(unsigned char *pool_p, void **out, int suspend)
     int status;
 
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     avail = pool->available;
     if (avail != 0u) {
         unsigned int *blk = (unsigned int *)pool->available_list;

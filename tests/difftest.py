@@ -897,7 +897,7 @@ def main():
             STUB_OPEN_NO: open_no_code,
             STUB_IOCTL: ioctl_code,
             LOG_BUF: struct.pack("<7I", 0, 0, 0, 0, 0, status & 0xFFFFFFFF, arg0 & 0xFFFFFFFF),
-            0xA402F704: struct.pack("<I", 0),  # g_nu_cur_thread = NULL (check_stack no-op)
+            0xA402F704: struct.pack("<I", 0),  # TCD_Current_Thread = NULL (check_stack no-op)
         }
         buf = bytearray(0x90)
         struct.pack_into("<III", buf, 0x08, open_fn, nu_drv, is_open)

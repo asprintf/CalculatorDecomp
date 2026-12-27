@@ -15,7 +15,7 @@ int PMC_Deallocate_Partition(void *ptr)
 
     TCT_Check_Stack();
     pool = (struct NuPartPool *)hdr[1];
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     if (pool->tasks_waiting != 0u) {
         struct NuPartSusp *wait;
         pool->tasks_waiting--;

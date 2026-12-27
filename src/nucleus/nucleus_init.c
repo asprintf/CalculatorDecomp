@@ -5,44 +5,44 @@
 
 void IOI_Initialize(void)
 {
-    g_nu_fcb8 = 0;
-    g_nu_fcc4 = 0;
-    g_nu_fcc0 = 0;
+    IOD_List_Protect = 0;
+    IOD_Created_Drivers_List = 0;
+    IOD_Total_Drivers = 0;
 }
 
 void MBI_Initialize(void)
 {
-    g_nu_fd78 = 0;
+    MBD_List_Protect = 0;
     g_nu_fd70 = 0;
     g_nu_fd74 = 0;
 }
 
 void PII_Initialize(void)
 {
-    g_nu_fd84 = 0;
+    PID_List_Protect = 0;
     g_nu_fd80 = 0;
     g_nu_fd8c = 0;
 }
 
 void PMI_Initialize(void)
 {
-    g_nu_fcd0 = 0;
+    PMD_List_Protect = 0;
     g_nu_fccc = 0;
     g_nu_fcc8 = 0;
 }
 
 void QUI_Initialize(void)
 {
-    g_nu_fd98 = 0;
+    QUD_List_Protect = 0;
     g_nu_fd90 = 0;
     g_nu_fd94 = 0;
 }
 
 void SMI_Initialize(void)
 {
-    g_nu_f714 = 0;
-    g_nu_f710 = 0;
-    g_nu_f71c = 0;
+    SMD_List_Protect = 0;
+    SMD_Created_Semaphores_List = 0;
+    SMD_Total_Semaphores = 0;
 }
 
 void TMC_Init_Task_Timer(unsigned int *node, unsigned int arg)
@@ -55,26 +55,26 @@ void TMC_Init_Task_Timer(unsigned int *node, unsigned int arg)
 
 void DMI_Initialize(void)
 {
-    g_nu_f728 = 0;
-    g_nu_f724 = 0;
-    g_nu_f720 = 0;
+    DMD_List_Protect = 0;
+    DMD_Created_Pools_List = 0;
+    DMD_Total_Pools = 0;
 }
 
 void ERI_Initialize(void)
 {
-    g_nu_f70c = 0;
+    ERD_Error_Code = 0;
 }
 
 void EVI_Initialize(void)
 {
-    g_nu_fda4 = 0;
+    EVD_List_Protect = 0;
     g_nu_fdac = 0;
     g_nu_fda0 = 0;
 }
 
 void HII_Initialize(void)
 {
-    g_nu_fdbc = 0;
+    HID_History_Protect = 0;
     g_nu_fdb4 = 0;
     g_nu_fdb8 = 0;
     g_nu_fdc4 = 0;

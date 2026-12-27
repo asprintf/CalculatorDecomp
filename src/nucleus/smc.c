@@ -32,10 +32,10 @@ int SMC_Create_Semaphore(unsigned char *sem_p, const char *name, unsigned int in
     sem->tasks_waiting = 0u;
     sem->created.prev = 0;
     sem->created.next = 0;
-    TCT_Protect(&g_nu_f714);
+    TCT_Protect(&SMD_List_Protect);
     sem->id = 0x53454D41u;
-    CSC_Place_On_List((struct NuNode **)&g_nu_f710, &sem->created);
-    g_nu_f71c++;
+    CSC_Place_On_List((struct NuNode **)&SMD_Created_Semaphores_List, &sem->created);
+    SMD_Total_Semaphores++;
     TCT_Unprotect();
     return 0;
 }
@@ -46,7 +46,7 @@ int SMC_Release_Semaphore(unsigned int *sem_p)
     struct NuSem *sem = (struct NuSem *)sem_p;
 
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     if (sem->tasks_waiting) {
         struct NuSemSusp *node;
 
@@ -70,7 +70,7 @@ int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend)
     int status;
 
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     if (sem->instances != 0u) {
         sem->instances--;
         status = 0;
@@ -107,17 +107,17 @@ int SMC_Delete_Semaphore(unsigned int *sem_p)
     struct NuSemSusp *node;
 
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     sem->id = 0u;
     TCT_Unprotect();
-    TCT_Protect(&g_nu_f714);
-    CSC_Remove_From_List((struct NuNode **)&g_nu_f710, &sem->created);
-    g_nu_f71c--;
+    TCT_Protect(&SMD_List_Protect);
+    CSC_Remove_From_List((struct NuNode **)&SMD_Created_Semaphores_List, &sem->created);
+    SMD_Total_Semaphores--;
     node = (struct NuSemSusp *)sem->susp_list;
     if (node != 0) {
         do {
             struct NuSemSusp *next;
-            TCT_Protect(&g_nu_f77c);
+            TCT_Protect(&TCD_System_Protect);
             node->status = -48;
             next = (struct NuSemSusp *)node->link.next;
             preempt |= TCC_Resume_Task(node->task, 6u);
@@ -125,8 +125,8 @@ int SMC_Delete_Semaphore(unsigned int *sem_p)
                 node = 0;
             else
                 node = next;
-            TCT_Set_Current_Protect(&g_nu_f714);
-            TCT_Unprotect_Specific(&g_nu_f77c);
+            TCT_Set_Current_Protect(&SMD_List_Protect);
+            TCT_Unprotect_Specific(&TCD_System_Protect);
         } while (node != 0);
         if (preempt != 0)
             TCT_Control_To_System();

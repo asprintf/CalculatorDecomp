@@ -18,9 +18,9 @@ void TCI_Initialize(void)
     g_nu_fc4c = 256;
     g_nu_fc50 = 0u;
     g_nu_f748 = 0u;
-    g_nu_cur_thread = 0u;
-    g_nu_fb94 = 0u;
-    g_nu_f778 = 0u;
+    TCD_Current_Thread = 0u;
+    TCD_Created_HISRs_List = 0u;
+    TCD_Total_HISRs = 0u;
     for (i = 0; i < 3; i++) {
         g_nu_f730[i] = 0u;
         g_nu_f73c[i] = 0u;
@@ -32,9 +32,9 @@ void TCI_Initialize(void)
     g_nu_fc64 = 0u;
     g_nu_f76c = 0u;
     g_nu_f770 = 0u;
-    g_nu_f77c = 0u;
+    TCD_System_Protect = 0u;
     g_nu_fc54 = 0u;
-    g_nu_f788 = 0u;
+    TCD_HISR_Protect = 0u;
     g_nu_fc48 = 0u;
 }
 

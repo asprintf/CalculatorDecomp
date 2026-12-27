@@ -27,21 +27,21 @@ struct NcsStream {
 };
 
 /* Globals (addresses in decomp/data_syms.tsv) */
-extern unsigned int g_nu_fcb8, g_nu_fcc0;
-extern void *g_nu_fcc4;
-extern unsigned int g_nu_fd70, g_nu_fd74, g_nu_fd78;
-extern unsigned int g_nu_fd80, g_nu_fd84, g_nu_fd8c;
-extern unsigned int g_nu_fcc8, g_nu_fccc, g_nu_fcd0;
-extern unsigned int g_nu_fd90, g_nu_fd94, g_nu_fd98;
-extern unsigned int g_nu_f710, g_nu_f714, g_nu_f71c;
-extern unsigned int g_nu_f720, g_nu_f724, g_nu_f728;
-extern unsigned int g_nu_f70c;
-extern unsigned int g_nu_fda0, g_nu_fda4, g_nu_fdac;
-extern unsigned int g_nu_fdb0, g_nu_fdb4, g_nu_fdb8, g_nu_fdbc, g_nu_fdc4;
+extern unsigned int IOD_List_Protect, IOD_Total_Drivers;
+extern void *IOD_Created_Drivers_List;
+extern unsigned int g_nu_fd70, g_nu_fd74, MBD_List_Protect;
+extern unsigned int g_nu_fd80, PID_List_Protect, g_nu_fd8c;
+extern unsigned int g_nu_fcc8, g_nu_fccc, PMD_List_Protect;
+extern unsigned int g_nu_fd90, g_nu_fd94, QUD_List_Protect;
+extern unsigned int SMD_Created_Semaphores_List, SMD_List_Protect, SMD_Total_Semaphores;
+extern unsigned int DMD_Total_Pools, DMD_Created_Pools_List, DMD_List_Protect;
+extern unsigned int ERD_Error_Code;
+extern unsigned int g_nu_fda0, EVD_List_Protect, g_nu_fdac;
+extern unsigned int g_nu_fdb0, g_nu_fdb4, g_nu_fdb8, HID_History_Protect, g_nu_fdc4;
 extern unsigned int g_nu_ee4c[];
-extern unsigned int g_nu_f778, g_nu_f77c, g_nu_f788;
-extern struct NuNode *g_nu_fb94;
-extern void *g_nu_cur_thread;
+extern unsigned int TCD_Total_HISRs, TCD_System_Protect, TCD_HISR_Protect;
+extern struct NuNode *TCD_Created_HISRs_List;
+extern void *TCD_Current_Thread;
 extern unsigned int g_nu_tick_start;
 extern unsigned int g_dma_hisr_obj[];
 extern unsigned int g_ncs_fe44;

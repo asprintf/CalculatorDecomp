@@ -33,7 +33,7 @@ unsigned int fatal_get_mode(void)
 /* 0x00009814: record fatal error code, invoke hooks, spin or trigger reset. */
 void fatal_error_handler(int code)
 {
-    g_nu_f70c = (unsigned int)code;
+    ERD_Error_Code = (unsigned int)code;
     if ((int)g_nu_caa8[2] != 1 && code > 8)
         goto hang1;
     if (g_nu_caa8[0])

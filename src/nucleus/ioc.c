@@ -7,10 +7,10 @@
 int IOC_Delete_Driver(unsigned int *drv)
 {
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_fcb8);
+    TCT_Protect(&IOD_List_Protect);
     drv[8] = 0;
-    CSC_Remove_From_List((struct NuNode **)&g_nu_fcc4, (struct NuNode *)drv);
-    g_nu_fcc0--;
+    CSC_Remove_From_List((struct NuNode **)&IOD_Created_Drivers_List, (struct NuNode *)drv);
+    IOD_Total_Drivers--;
     TCT_Unprotect();
     return 0;
 }
@@ -25,10 +25,10 @@ int IOC_Create_Driver(unsigned char *drv, const char *name, unsigned int assign_
     for (i = 0; i < 8u; i++)
         drv[20u + i] = (unsigned char)name[i];
     *(unsigned int *)(drv + 36) = assign_fn;
-    TCT_Protect(&g_nu_fcb8);
+    TCT_Protect(&IOD_List_Protect);
     *(unsigned int *)(drv + 32) = 0x494F4452u;
-    CSC_Place_On_List((struct NuNode **)&g_nu_fcc4, (struct NuNode *)drv);
-    g_nu_fcc0++;
+    CSC_Place_On_List((struct NuNode **)&IOD_Created_Drivers_List, (struct NuNode *)drv);
+    IOD_Total_Drivers++;
     TCT_Unprotect();
     return 0;
 }

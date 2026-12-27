@@ -59,7 +59,7 @@ void TMC_Timer_Expiration(void)
 {
     unsigned int *head;
 
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     TMT_Disable_Timer();
     g_nu_fd48 = 1u;
     if (g_nu_fd50 != 0u) {
@@ -71,7 +71,7 @@ void TMC_Timer_Expiration(void)
     }
     TCT_Unprotect();
     for (;;) {
-        TCT_Protect(&g_nu_f77c);
+        TCT_Protect(&TCD_System_Protect);
         head = (unsigned int *)g_nu_fd50;
         if (!head || head[1] != 0u)
             break;
@@ -98,7 +98,7 @@ void TMC_Timer_Expiration(void)
         }
     }
     TCT_Unprotect();
-    TCT_Protect(&g_nu_f77c);
+    TCT_Protect(&TCD_System_Protect);
     g_nu_fd48 = 0u;
     if (g_nu_fd50 != 0u) {
         g_nu_fcec = ((unsigned int *)g_nu_fd50)[1];
