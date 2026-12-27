@@ -1540,8 +1540,8 @@
   },
   "000096D0": {
    "name": "Kern_App_Init",
-   "status": "differs",
-   "score": 0.632
+   "status": "match",
+   "score": 1.0
   },
   "0000977C": {
    "name": "boot_stage1_init",
@@ -1840,8 +1840,8 @@
   },
   "0000DCCC": {
    "name": "boot_maybe_start_wdog",
-   "status": "differs",
-   "score": 0.541
+   "status": "match",
+   "score": 1.0
   },
   "0000DD1C": {
    "name": "boot_print_pct_dd1c",
@@ -3210,8 +3210,8 @@
   },
   "00016758": {
    "name": "nu_set_pair_ee4c",
-   "status": "differs",
-   "score": 0.48
+   "status": "match",
+   "score": 1.0
   },
   "00016864": {
    "name": "dma_ch_irq_handler",

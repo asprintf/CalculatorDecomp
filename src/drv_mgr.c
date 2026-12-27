@@ -280,17 +280,21 @@ extern void fatal_error_handler(int code);
 /* 0x000096D0: record start tick and arg, configure fatal hooks, create Main task. */
 void Kern_App_Init(unsigned int arg)
 {
-    unsigned char *base = (unsigned char *)&g_nu_tick_start;
-    unsigned int t;
+    struct AppBase {
+        unsigned int tick;
+        unsigned char tcb[0xA8];
+        unsigned char stack[0x2000];
+        unsigned int arg;
+    };
+    struct AppBase *b = (struct AppBase *)&g_nu_tick_start;
     int r;
 
-    t = rtos_get_clock();
-    *(unsigned int *)(base + 0x20ACu) = arg;
-    *(unsigned int *)(base + 0u) = t;
+    b->tick = rtos_get_clock();
+    b->arg = arg;
     fatal_set_hook0(0x00009684u);
     fatal_set_mode(1u);
-    r = Task_Create(base + 4u, "Main", boot_stage1_init, 0u, 0,
-                     base + 0xACu, 0x2000u, 20u, 5u, 10u, 12u);
+    r = Task_Create(b->tcb, "Main", boot_stage1_init, 0u, 0,
+                    b->stack, 0x2000u, 20u, 5u, 10u, 12u);
     if (r != 0)
         fatal_error_handler(r);
 }

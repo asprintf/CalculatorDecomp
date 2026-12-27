@@ -16,9 +16,10 @@ void nu_nop_9684(void) {}
 /* 0x00016758: atomically store (a, b) into g_nu_ee4c under protection lock. */
 void nu_set_pair_ee4c(int idx, unsigned int a, unsigned int b)
 {
-    rtos_protect(&g_nu_ee4c[0x30 / 4]);
-    g_nu_ee4c[idx + 6] = b;
-    g_nu_ee4c[idx] = a;
+    volatile unsigned int *p = g_nu_ee4c;
+    rtos_protect((void *)(p + 12));
+    p[idx + 6] = b;
+    p[idx] = a;
     rtos_unprotect();
 }
 

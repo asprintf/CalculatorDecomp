@@ -1235,7 +1235,13 @@ int fastboot_verify_segments_crc(unsigned int *bad_idx)
 /* 0x0000DCCC: optionally start watchdog after boot timeout if CPU clock <= 60 MHz. */
 void boot_maybe_start_wdog(void)
 {
-    if (g_fastboot_cache_loaded[0x10C / 4])
+    struct FbCacheW {
+        unsigned int pad[0x10C / 4];
+        volatile unsigned int started;
+    };
+    struct FbCacheW *s = (struct FbCacheW *)g_fastboot_cache_loaded;
+
+    if (s->started)
         return;
     if (drv15_get_3fa_dispatch() <= 0x03938700u) {
         if (rtos_get_clock() <= 600u)
@@ -1243,7 +1249,7 @@ void boot_maybe_start_wdog(void)
         wdog_disable();
         wdog_sp805_init(2u);
     }
-    g_fastboot_cache_loaded[0x10C / 4] = 1u;
+    s->started = 1u;
 }
 
 /* 0x0000E6A4: print boot timing summary, sleep, mask IRQs, and jump to image. */
