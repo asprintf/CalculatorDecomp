@@ -3,11 +3,11 @@
 
 #include "libc.h"
 
-extern volatile unsigned int g_var_ec00;
+extern volatile unsigned int __stack_chk_guard;
 extern unsigned char g_rx_buf_d4e4[];
 extern const char g_boot_100_msg[];
 extern const char g_boot_f3a0_msg[];
-extern void panic_code_16(void) __attribute__((noreturn));
+extern void __stack_chk_fail(void) __attribute__((noreturn));
 extern void console_printf(const char *fmt, ...);
 extern void nu_sleep_task(unsigned int ticks);
 extern int rtos_control_interrupts(int mode);

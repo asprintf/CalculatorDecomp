@@ -43,8 +43,8 @@ extern const unsigned int g_crc32_table[];
 extern char g_ver_buf_8320[];
 extern void call_82c4_if_enabled(unsigned int ch, const char *s);
 extern unsigned char hex_nibble(unsigned int n);
-extern void panic_code_16(void) __attribute__((noreturn));
-extern volatile unsigned int g_var_ec00;
+extern void __stack_chk_fail(void) __attribute__((noreturn));
+extern volatile unsigned int __stack_chk_guard;
 extern unsigned int g_wdog_state_ec48[];
 extern unsigned int g_var_8390;
 extern unsigned int drv15_get_3fb_dispatch(void);
@@ -791,7 +791,7 @@ char *u32_to_dec_str(unsigned int val, char *dst)
 /* 0x000118D8: log 32-bit value formatted as "0xXXXXXXXX" with stack canary check. */
 void log_u32_hex(unsigned int ch, unsigned int val)
 {
-    volatile unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = __stack_chk_guard;
     char buf[9];
     int i;
 
@@ -802,8 +802,8 @@ void log_u32_hex(unsigned int ch, unsigned int val)
     }
     buf[8] = '\0';
     call_82c4_if_enabled(ch, buf);
-    if (canary != g_var_ec00)
-        panic_code_16();
+    if (canary != __stack_chk_guard)
+        __stack_chk_fail();
 }
 
 extern int wdog_sp805_init(unsigned char flag);
@@ -1070,12 +1070,12 @@ void bit_encode_stream(unsigned int *ctx, unsigned int pct_start, unsigned int p
 /* 0x00011888: log unsigned decimal integer with stack canary check. */
 void log_u32_dec(unsigned int ch, unsigned int val)
 {
-    volatile unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = __stack_chk_guard;
     char buf[32];
 
     call_82c4_if_enabled(ch, u32_to_dec_str(val, buf));
-    if (canary != g_var_ec00)
-        panic_code_16();
+    if (canary != __stack_chk_guard)
+        __stack_chk_fail();
 }
 
 /* 0x00012E24: CX II remap saved section VA to cacheable/bufferable L1 entry. */
@@ -1379,23 +1379,7 @@ extern int asn1_object_size(unsigned int a0, unsigned int len, unsigned int tag)
 extern unsigned int asn1_i2c_int(const unsigned int *obj, unsigned char **pp);
 extern void *bn_expand2(unsigned int *bn, unsigned int words);
 
-/* 0x0000FA40: format 53-byte output via 0x0000F99C and copy tail len-1 bytes into dst. */
-void *device_id_get_tail(void *dst, unsigned int len)
-{
-    volatile unsigned int canary = g_var_ec00;
-    unsigned char tmp[56];
-
-    if (len <= 1u) {
-        dst = 0;
-    } else {
-        int n = (int)(signed char)(unsigned char)device_id_format((char *)tmp, 53u);
-        memset(dst, 0, len);
-        memcpy_thunk(dst, tmp + (1 - (int)len + n), len - 1u);
-    }
-    if (canary != g_var_ec00)
-        panic_code_16();
-    return dst;
-}
+/* 0x0000FA40 moved to src/device_id.c (-fstack-protector). */
 
 /* 0x00013AF8 moved to src/printf_core.c (-O2). */
 

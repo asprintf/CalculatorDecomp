@@ -110,37 +110,6 @@ int wdog_disable(void)
     return 0;
 }
 
-/* 0x00016864: FTDMAC020 channel IRQ dispatcher (0xBC000000). */
-void dma_ch_irq_handler(unsigned int ch)
-{
-    volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
-    unsigned int *tbl = g_nu_ee4c;
-    void (*cb)(unsigned int, unsigned int);
-    unsigned int flags = 0;
-    unsigned int arg = 0;
-    unsigned int mask;
-
-    rtos_protect(tbl + 12);
-    cb = (void (*)(unsigned int, unsigned int))tbl[ch];
-    if (cb) {
-        unsigned int tc = dma[0x04 / 4];
-        unsigned int err_a = dma[0x0C / 4];
-        unsigned int err_b = dma[0x0C / 4];
-        flags = (((err_b >> ch) & 1u) << 16)
-              | ((tc >> ch) & 1u)
-              | (((err_a >> ch) >> 8) & 0x100u);
-        arg = tbl[ch + 6];
-        tbl[ch] = 0;
-    }
-    rtos_unprotect();
-    if (cb)
-        cb(flags, arg);
-    mask = 1u << ch;
-    dma[0x08 / 4] |= mask;
-    dma[0x10 / 4] |= mask << 16;
-    dma[0x10 / 4] |= mask;
-}
-
 /* 0x0001A8F8: free three optional pointer fields (+0x34/+0x38/+0x3C). */
 int obj_free_fields_1a8f8(unsigned int *obj)
 {

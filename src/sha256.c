@@ -1,8 +1,6 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* SHA-256 hardware engine wrapper (0x000011AC..0x00001574). */
 
-extern volatile unsigned int g_var_ec00;
-extern void panic_code_16(void) __attribute__((noreturn));
 extern int rtos_control_interrupts(int mode);
 extern void call_7780_10(void);
 extern int drv14_cmd_3ee(unsigned int ctx);
@@ -70,7 +68,7 @@ int sha256_update(struct Sha256Ctx *ctx, const unsigned char *data, unsigned int
 /* 0x00001420: pad and finalize SHA-256 hash into out (requires *out_len >= 32). */
 int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
 {
-    unsigned char tmp[32];
+    unsigned int tmp[8];
     unsigned int total;
     unsigned int bits_lo;
 
@@ -118,7 +116,6 @@ int sha256_reset_153c(struct Sha256Ctx *ctx)
 /* 0x00001574: one-shot SHA-256 hash over buffer in 32 KiB chunks with canary check. */
 int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, unsigned int out_len)
 {
-    volatile unsigned int canary = g_var_ec00;
     struct Sha256Ctx ctx;
     int rc;
 
@@ -135,7 +132,5 @@ int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, 
     } else {
         nop_12e7c();
     }
-    if (canary != g_var_ec00)
-        panic_code_16();
     return rc;
 }

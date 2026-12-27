@@ -50,7 +50,7 @@ extern const char g_boot_mfg_arg[];
 extern const char g_boot_pct_msg[];
 extern const char g_boot_100_msg[];
 extern const char g_boot_f3a0_msg[];
-extern unsigned int g_var_ec00;
+extern unsigned int __stack_chk_guard;
 extern int boot_seed_rand_chip_id(void);
 extern void misc_cache_chip_id(void);
 extern unsigned int g_misc_id;
@@ -340,13 +340,13 @@ unsigned int div_ceil_64k(unsigned int n) { return div_ceil_u32(n, 0x10000u); }
 unsigned int div_ceil_4k(unsigned int n) { return div_ceil_u32(n, 0x1000u); }
 
 /* 0x000113A8 */
-void panic_code_16(void) { fatal_error_handler(16); }
+void __stack_chk_fail(void) { fatal_error_handler(16); }
 
 /* 0x000113B0 */
 void init_ec00_once(void)
 {
-    if (!g_var_ec00)
-        g_var_ec00 = (unsigned int)boot_seed_rand_chip_id();
+    if (!__stack_chk_guard)
+        __stack_chk_guard = (unsigned int)boot_seed_rand_chip_id();
 }
 
 /* 0x00011708 */

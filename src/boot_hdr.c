@@ -3,10 +3,10 @@
 
 #include "libc.h"
 
-extern volatile unsigned int g_var_ec00;
+extern volatile unsigned int __stack_chk_guard;
 extern unsigned char g_nu_9544[];
 extern unsigned int g_drv_h_23;
-extern void panic_code_16(void) __attribute__((noreturn));
+extern void __stack_chk_fail(void) __attribute__((noreturn));
 extern void console_printf(const char *fmt, ...);
 extern int drv24_get_u32_3e9(unsigned int idx);
 extern int drv24_get_u32_3eb(unsigned int idx);
@@ -66,7 +66,7 @@ void desc_copy_3100(void **d)
 /* 0x000032B0: verify SHA-256 + RSA signature of a 0x5000-tagged block and wipe tail. */
 int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
 {
-    volatile unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = __stack_chk_guard;
     unsigned int hash_len = 32u;
     unsigned char hash[32];
     int ok = 0;
@@ -100,8 +100,8 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
             }
         }
     }
-    if (guard != g_var_ec00)
-        panic_code_16();
+    if (guard != __stack_chk_guard)
+        __stack_chk_fail();
     return ok;
 }
 

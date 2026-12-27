@@ -500,8 +500,8 @@ extern unsigned char pack_nibbles_fad8(void);
 extern int device_id_format_chip_hex(char *out, unsigned int max);
 extern unsigned int crc32_update_byte(unsigned int crc, unsigned char b);
 extern unsigned int crc32_finish(unsigned int crc);
-extern volatile unsigned int g_var_ec00;
-extern void panic_code_16(void) __attribute__((noreturn));
+extern volatile unsigned int __stack_chk_guard;
+extern void __stack_chk_fail(void) __attribute__((noreturn));
 extern void console_printf(const char *fmt, ...);
 
 struct IsrMgr {
@@ -666,7 +666,7 @@ int sys_create_mem_pools(void *sysmem_base)
 /* 0x0000E708: load partition header/image via e8bc, verify via e6a4, and jump. */
 void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int cb)
 {
-    volatile unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = __stack_chk_guard;
     unsigned int hdr[33];
 
     if (drv_call_e8bc(part, hdr, cb) != 0) {
@@ -679,20 +679,20 @@ void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int c
     } else {
         console_printf("Error reading/validating from %s partition\r\n", name);
     }
-    if (guard != g_var_ec00)
-        panic_code_16();
+    if (guard != __stack_chk_guard)
+        __stack_chk_fail();
 }
 
 /* 0x0000F144: format and print device ID string. */
 void boot_print_device_id(void)
 {
     char buf[53];
-    volatile unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = __stack_chk_guard;
 
     device_id_format(buf, 53u);
     console_printf("Device ID: %s\n", buf);
-    if (guard != g_var_ec00)
-        panic_code_16();
+    if (guard != __stack_chk_guard)
+        __stack_chk_fail();
 }
 
 /* 0x0000F99C: format device ID (3 hex nibbles + body + 8-hex CRC32). */
@@ -773,7 +773,7 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
 /* 0x00003F04: probe NAND OTP page 1 and populate g_nand_geom. */
 int nand_probe_otp_geom(void)
 {
-    volatile unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = __stack_chk_guard;
     unsigned char otp[104];
     int rc = spi_nand_read_otp_page1(otp);
     char *name_buf = (char *)&g_nand_geom[11];
@@ -805,15 +805,15 @@ int nand_probe_otp_geom(void)
     }
     ((unsigned char *)g_nand_geom)[36] = 15u;
     g_nand_geom[8] = 0u;
-    if (guard != g_var_ec00)
-        panic_code_16();
+    if (guard != __stack_chk_guard)
+        __stack_chk_fail();
     return rc;
 }
 
 /* 0x00008540: initialize UART channel slot HISR and register VIC IRQ handler. */
 int uart_slot_init_irq(unsigned int ch, unsigned int irq)
 {
-    volatile unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = __stack_chk_guard;
     int rc;
 
     if (ch <= 1u) {
@@ -836,8 +836,8 @@ int uart_slot_init_irq(unsigned int ch, unsigned int irq)
     } else {
         rc = -51;
     }
-    if (guard != g_var_ec00)
-        panic_code_16();
+    if (guard != __stack_chk_guard)
+        __stack_chk_fail();
     return rc;
 }
 

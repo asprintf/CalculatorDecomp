@@ -104,7 +104,13 @@ int asn1_const_check_len(int *node);
 int asn1_string_set(unsigned int *str, const char *src, int len);
 void asn1_put_object(unsigned char **pp, int constructed, int len, int tag, int tag_class);
 int asn1_get_object(unsigned char **pp, int *out_len, int *out_tag, int *out_class, int max_len);
-int asn1_int_set_long(int *obj, int val);
+struct Asn1Int {
+    int length;
+    int type;
+    unsigned char *data;
+};
+
+int asn1_int_set_long(struct Asn1Int *a, int v);
 int asn1_get_sequence_hdr(int *ctx, int *rem);
 int *asn1_string_dup(const int *src);
 int *bn_to_asn1_int(const unsigned int *bn, int *dst);
@@ -313,7 +319,7 @@ err:
 }
 
 /* 0x000197DC: assign signed 32-bit integer into ASN.1 INTEGER object. */
-int asn1_int_set_long(int *obj, int val)
+int asn1_int_set_long(struct Asn1Int *a, int v)
 {
     int j, k;
     unsigned int i;
@@ -321,24 +327,22 @@ int asn1_int_set_long(int *obj, int val)
     int d;
 
     buf[0] = 0;
-    obj[1] = 2;
-    if (obj[0] < 5) {
-        void *s;
-        if (obj[2])
-            ncs_crypto_free((void *)obj[2]);
-        s = (void *)ncs_crypto_malloc(5u);
-        obj[2] = (int)s;
-        if (s)
-            memset(s, 0, 5u);
+    a->type = 2;
+    if (a->length < 5) {
+        if (a->data != 0)
+            ncs_crypto_free(a->data);
+        a->data = (unsigned char *)ncs_crypto_malloc(5u);
+        if (a->data != 0)
+            memset(a->data, 0, 5u);
     }
-    if (!obj[2]) {
+    if (a->data == 0) {
         ncs_err_put_error(13, 111, 33, (int)"src/ncs_a_int.c", 0x1A9u);
         return 0;
     }
-    d = val;
+    d = v;
     if (d < 0) {
         d = -d;
-        obj[1] = 0x102;
+        a->type = 0x102;
     }
     for (i = 0; i < 4; i++) {
         if (d == 0)
@@ -347,12 +351,9 @@ int asn1_int_set_long(int *obj, int val)
         d >>= 8;
     }
     k = (int)i - 1;
-    {
-        unsigned char *dst = (unsigned char *)obj[2];
-        for (j = 0; j != (int)i; j++)
-            dst[j] = buf[k--];
-    }
-    obj[0] = j;
+    for (j = 0; j != (int)i; j++)
+        a->data[j] = buf[k--];
+    a->length = j;
     return 1;
 }
 

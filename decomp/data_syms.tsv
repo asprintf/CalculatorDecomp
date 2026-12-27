@@ -61,7 +61,7 @@ addr	name
 0xA402CC60	g_keypad_state
 0xA402CC80	g_keypad_hisr
 0xA402DC00	g_var_dc00
-0xA402EC00	g_var_ec00
+0xA402EC00	__stack_chk_guard
 0xA402EC04	g_misc_id
 0xA402EC10	g_drv_h_8
 0xA402EC18	g_drv_h_16

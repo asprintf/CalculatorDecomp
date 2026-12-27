@@ -1,8 +1,8 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
 /* NAND page/spare read-write helpers (0x00005050..0x00005480). */
 
-extern volatile unsigned int g_var_ec00;
-extern void panic_code_16(void) __attribute__((noreturn));
+extern volatile unsigned int __stack_chk_guard;
+extern void __stack_chk_fail(void) __attribute__((noreturn));
 extern void *memset(void *dst, int c, unsigned int n);
 extern void *memcpy_thunk(void *dst, const void *src, unsigned int n);
 extern unsigned int nand_geom_page_size(void);
@@ -78,7 +78,7 @@ int nand_write_pages_spare(unsigned int flags, unsigned int addr, const unsigned
                  const unsigned char *spare, unsigned int spare_stride,
                  unsigned short *count_io, unsigned int arg6)
 {
-    volatile unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = __stack_chk_guard;
     unsigned int cur = nand_geom_page_align_down(addr);
     unsigned short i;
     int rc = (int)0x80000001u;
@@ -100,8 +100,8 @@ int nand_write_pages_spare(unsigned int flags, unsigned int addr, const unsigned
         cur += nand_geom_page_size();
     }
     *count_io = i;
-    if (guard != g_var_ec00)
-        panic_code_16();
+    if (guard != __stack_chk_guard)
+        __stack_chk_fail();
     return rc;
 }
 
@@ -127,7 +127,7 @@ void nand_spare_gather(const unsigned char *spare, unsigned char *dst, unsigned 
 /* 0x000053A0: read NAND spare bytes for `count` pages and gather via nand_spare_gather. */
 int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
 {
-    volatile unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = __stack_chk_guard;
     unsigned char tmp[128];
     unsigned char *spare = (unsigned char *)req[2];
     unsigned int addr = nand_geom_page_align_down(req[1]);
@@ -153,8 +153,8 @@ int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
         addr += nand_geom_page_size();
     }
     *(unsigned short *)((unsigned char *)req + 22) = i;
-    if (canary != g_var_ec00)
-        panic_code_16();
+    if (canary != __stack_chk_guard)
+        __stack_chk_fail();
     return rc;
 }
 

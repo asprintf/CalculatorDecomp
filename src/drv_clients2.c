@@ -14,8 +14,8 @@ extern unsigned int g_drv8_info_init_ec14;
 extern int sha256_reset_153c(unsigned char *ctx);
 extern int sha256_update(unsigned char *ctx, const unsigned char *data, unsigned int len);
 extern int sha256_final(unsigned char *ctx, void *out, unsigned int *out_len);
-extern void panic_code_16(void) __attribute__((noreturn));
-extern volatile unsigned int g_var_ec00;
+extern void __stack_chk_fail(void) __attribute__((noreturn));
+extern volatile unsigned int __stack_chk_guard;
 extern void *drv7_get_handle(unsigned int idx);
 extern void set_var_8360(int val);
 extern int spi_nand_wait_ready(unsigned int timeout);
@@ -797,14 +797,14 @@ void drv8_init_info_3e8(void)
 /* 0x00003240: simple one-shot SHA-256 hash with canary check. */
 void sha256_hash(const unsigned char *data, unsigned int len, void *out, unsigned int *out_len)
 {
-    volatile unsigned int canary = g_var_ec00;
+    volatile unsigned int canary = __stack_chk_guard;
     unsigned char ctx[72];
 
     sha256_reset_153c(ctx);
     sha256_update(ctx, data, len);
     sha256_final(ctx, out, out_len);
-    if (canary != g_var_ec00)
-        panic_code_16();
+    if (canary != __stack_chk_guard)
+        __stack_chk_fail();
 }
 
 /* 0x00008018: update 32-byte key/config in drv7 handle and invoke lifecycle callbacks. */
@@ -1366,8 +1366,8 @@ int nand_write_skip_bad(const unsigned char *buf, unsigned int len, unsigned int
     return len == 0u;
 }
 
-extern volatile unsigned int g_var_ec00;
-extern void panic_code_16(void) __attribute__((noreturn));
+extern volatile unsigned int __stack_chk_guard;
+extern void __stack_chk_fail(void) __attribute__((noreturn));
 extern void *memset(void *s, int c, unsigned int n);
 extern unsigned int nand_geom_page_align_down(unsigned int addr);
 extern int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *oob, unsigned int magic, int mode);
@@ -1382,7 +1382,7 @@ extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 /* 0x00004980: program spare data across consecutive NAND pages. */
 int nand_write_spare_pages(unsigned char *req, unsigned int flags)
 {
-    volatile unsigned int guard = g_var_ec00;
+    volatile unsigned int guard = __stack_chk_guard;
     unsigned char *spare = *(unsigned char **)(req + 8);
     unsigned int addr;
     unsigned int count;
@@ -1413,8 +1413,8 @@ int nand_write_spare_pages(unsigned char *req, unsigned int flags)
             memset(spare, 0xFF, 128u);
     }
     *(unsigned short *)(req + 22) = (unsigned short)i;
-    if (guard != g_var_ec00)
-        panic_code_16();
+    if (guard != __stack_chk_guard)
+        __stack_chk_fail();
     return rc;
 }
 

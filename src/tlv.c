@@ -1,13 +1,11 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing -fstack-protector */
 /* Boot version strings and TLV certificate/image verification (0x0000FC30..0x00010D74). */
 
 #include "libc.h"
 
 extern char g_ver_buf_8320[];
 extern const char g_boot_100_msg[];
-extern volatile unsigned int g_var_ec00;
 extern const char g_build_date_str[];
-extern void panic_code_16(void) __attribute__((noreturn));
 extern void console_printf(const char *fmt, ...);
 extern unsigned int pmu_get_clock_freq(unsigned int id);
 extern unsigned int model_init_3e34(void);
@@ -20,7 +18,7 @@ extern int vtable89c4_call_fn1(unsigned int a, unsigned int b, unsigned int c, u
 extern int auth_is_dev_mode(void);
 extern void *auth_get_root_table(void);
 extern void *auth_get_entry(unsigned int idx);
-extern unsigned short auth_entry_size(void);
+extern int auth_entry_size(void);
 extern int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, unsigned int out_len);
 extern unsigned int asn1_hdr_len_1007c(const unsigned char *p);
 extern unsigned int drv_get_u8_13(void);
@@ -56,7 +54,7 @@ int tlv_parse_version_flags(const unsigned char *data, unsigned int len, unsigne
 int tlv_init_header_desc(unsigned int data, unsigned int len, unsigned int *out);
 void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out);
 int tlv_parse_header_desc(unsigned int data, unsigned int len, unsigned int *out);
-int tlv_verify_cert_header(int expected_tag, unsigned int data, unsigned int len);
+int tlv_verify_cert_header(int expected_tag, const unsigned char *data, unsigned int len);
 int tlv_verify_signed_image(unsigned int a0, unsigned int a1, unsigned int data, unsigned int data_len, struct ImgVerifyCtx ctx);
 int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj);
 void boot_print_banner_info(void);
@@ -166,21 +164,31 @@ unsigned int boot_get_version_u32(void)
 }
 
 /* 0x0000FF44: build 21-byte descriptor on stack and dispatch vtable89c4_call_fn2. */
+struct Desc21 {
+    unsigned int a2;
+    unsigned int a4;
+    unsigned int a0;
+    unsigned short a3;
+    unsigned short a5;
+    unsigned short a1;
+    unsigned short c10;
+    unsigned char c1;
+};
+
 int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
                  unsigned int a4, unsigned short a5)
 {
-    unsigned char desc[24];
-    int r;
+    struct Desc21 desc;
 
-    *(unsigned short *)(desc + 16) = a1;
-    *(unsigned int *)(desc + 4) = a4;
-    *(unsigned int *)(desc + 8) = a0;
-    *(unsigned short *)(desc + 12) = a3;
-    *(unsigned short *)(desc + 14) = a5;
-    *(unsigned int *)(desc + 0) = a2;
-    *(unsigned short *)(desc + 18) = 10u;
-    desc[20] = 1u;
-    return -(vtable89c4_call_fn2(desc) != 0);
+    desc.a1 = a1;
+    desc.a4 = a4;
+    desc.a0 = a0;
+    desc.a3 = a3;
+    desc.a5 = a5;
+    desc.a2 = a2;
+    desc.c10 = 10u;
+    desc.c1 = 1u;
+    return -(vtable89c4_call_fn2((unsigned int)&desc) != 0);
 }
 
 /* 0x00010108: advance past current TLV entry if it stays within bound len. */
@@ -233,7 +241,6 @@ int tlv_read_uint(const unsigned char *p, unsigned int *out)
 /* 0x0001072C: parse bounded ASCII decimal integer (len <= 99) with canary check. */
 int ascii_parse_uint_bounded(const char *s, unsigned int len)
 {
-    volatile unsigned int canary = g_var_ec00;
     char buf[100];
     int val;
 
@@ -244,8 +251,6 @@ int ascii_parse_uint_bounded(const char *s, unsigned int len)
         memcpy_thunk(buf, s, len);
         val = atoi_simple(buf);
     }
-    if (canary != g_var_ec00)
-        panic_code_16();
     return val;
 }
 
@@ -322,7 +327,6 @@ int tlv_read_tag_80e0(const unsigned char *buf, unsigned int bound, unsigned cha
 /* 0x00010538: parse dotted version string "a.b.c" into (a<<24)|(b<<16)|c. */
 unsigned int version_parse_dotted(const char *s, unsigned int len)
 {
-    volatile unsigned int canary = g_var_ec00;
     char buf[100];
     char *dot1, *dot2;
     unsigned int v = 0u;
@@ -347,8 +351,6 @@ unsigned int version_parse_dotted(const char *s, unsigned int len)
             }
         }
     }
-    if (canary != g_var_ec00)
-        panic_code_16();
     return v;
 }
 
@@ -533,27 +535,27 @@ int tlv_parse_header_desc(unsigned int data, unsigned int len, unsigned int *out
 }
 
 /* 0x000107A4: verify signed TLV certificate/header with SHA-256 and RSA key table. */
-int tlv_verify_cert_header(int expected_tag, unsigned int data, unsigned int len)
+int tlv_verify_cert_header(int expected_tag, const unsigned char *data, unsigned int len)
 {
-    volatile unsigned int guard = g_var_ec00;
     unsigned int hash_len = 32u;
     unsigned char ctx[72];
     unsigned char hash[32];
     int ok = 0;
-    int tag_val = (int)read_be16_mask_100d8((const unsigned char *)data);
+    int tag_val = (int)read_be16_mask_100d8(data);
 
     if (tag_val == expected_tag) {
-        if (tlv_next_entry((const unsigned char *)data, len)) {
-            const unsigned char *end = tlv_next_entry((const unsigned char *)data, len);
-            const unsigned char *sig_tlv = tlv_find_tag((const unsigned char *)data, len, 656u);
+        if (tlv_next_entry(data, len)) {
+            const unsigned char *end = tlv_next_entry(data, len);
+            const unsigned char *sig_tlv = tlv_find_tag(data, len, 656u);
             if (sig_tlv) {
                 unsigned short sig_len = (unsigned short)tlv_read_len(sig_tlv);
-                if (tlv_next_entry(sig_tlv, len - ((unsigned int)sig_tlv - data)) != 0) {
+                unsigned int off = (unsigned int)(sig_tlv - data);
+                if (tlv_next_entry(sig_tlv, len - off) != 0) {
                     const unsigned char *sig = asn1_skip_hdr_100c0((unsigned char *)sig_tlv);
                     const unsigned char *key;
                     if (stub_zero_df6c() == 0 && tag_val == 832) {
                         const unsigned char *inner = asn1_skip_hdr_100c0((unsigned char *)data);
-                        unsigned short inner_len = (unsigned short)tlv_read_len((const unsigned char *)data);
+                        unsigned short inner_len = (unsigned short)tlv_read_len(data);
                         const unsigned char *idx_tlv = tlv_find_tag(inner, inner_len, 624u);
                         unsigned int idx = 0u;
                         if (idx_tlv && tlv_read_len(idx_tlv) == 1u)
@@ -565,9 +567,9 @@ int tlv_verify_cert_header(int expected_tag, unsigned int data, unsigned int len
                         key = auth_get_root_table();
                     }
                     {
-                        unsigned short key_len = auth_entry_size();
+                        unsigned short key_len = (unsigned short)auth_entry_size();
                         sha256_reset_153c(ctx);
-                        sha256_update(ctx, (const unsigned char *)data, (unsigned int)end - data);
+                        sha256_update(ctx, (const unsigned char *)data, (unsigned int)end - (unsigned int)data);
                         sha256_final(ctx, hash, &hash_len);
                         ok = ((signed char)crypto_verify_sig_sizes((unsigned int)hash, (unsigned short)hash_len, (unsigned int)sig, sig_len, (unsigned int)key, key_len) >= 0);
                     }
@@ -576,15 +578,12 @@ int tlv_verify_cert_header(int expected_tag, unsigned int data, unsigned int len
         }
     }
 done:
-    if (guard != g_var_ec00)
-        panic_code_16();
     return ok;
 }
 
 /* 0x00010958: verify signed firmware image hash and RSA signature against TLV table. */
 int tlv_verify_signed_image(unsigned int a0, unsigned int a1, unsigned int data, unsigned int data_len, struct ImgVerifyCtx ctx)
 {
-    volatile unsigned int guard = g_var_ec00;
     unsigned int hash_len = 32u;
     unsigned char sha_ctx[72];
     unsigned char hash[32];
@@ -656,8 +655,6 @@ int tlv_verify_signed_image(unsigned int a0, unsigned int a1, unsigned int data,
             rc = ((int)crypto_verify_sig_sizes((unsigned char *)hash, (unsigned short)hash_len, (unsigned char *)sig_ptr, sig_len, (unsigned char *)use_key, use_key_len) >= 0);
     }
 out:
-    if (guard != g_var_ec00)
-        panic_code_16();
     return rc;
 }
 

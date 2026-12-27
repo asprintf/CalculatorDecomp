@@ -86,7 +86,7 @@
   "00001574": {
    "name": "sha256_hash_chunked",
    "status": "differs",
-   "score": 0.604
+   "score": 0.75
   },
   "00001638": {
    "name": "drv_get_handle_17",
@@ -2225,8 +2225,8 @@
   },
   "0000FA40": {
    "name": "device_id_get_tail",
-   "status": "differs",
-   "score": 0.914
+   "status": "match",
+   "score": 1.0
   },
   "0000FAD0": {
    "name": "thunk_30ac",
@@ -2395,13 +2395,13 @@
   },
   "000107A4": {
    "name": "tlv_verify_cert_header",
-   "status": "differs",
-   "score": 0.822
+   "status": "match",
+   "score": 1.0
   },
   "00010958": {
    "name": "tlv_verify_signed_image",
    "status": "differs",
-   "score": 0.338
+   "score": 0.4
   },
   "00010BEC": {
    "name": "hex_str_to_u16",
@@ -2489,7 +2489,7 @@
    "score": 1.0
   },
   "000113A8": {
-   "name": "panic_code_16",
+   "name": "__stack_chk_fail",
    "status": "match",
    "score": 1.0
   },
@@ -3215,8 +3215,8 @@
   },
   "00016864": {
    "name": "dma_ch_irq_handler",
-   "status": "differs",
-   "score": 0.43
+   "status": "match",
+   "score": 1.0
   },
   "00016924": {
    "name": "dma_hisr_create",
@@ -3620,8 +3620,8 @@
   },
   "000197DC": {
    "name": "asn1_int_set_long",
-   "status": "differs",
-   "score": 0.953
+   "status": "match",
+   "score": 1.0
   },
   "000198E8": {
    "name": "asn1_d2i_int_str",
