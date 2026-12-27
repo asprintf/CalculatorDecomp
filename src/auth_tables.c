@@ -1,6 +1,7 @@
 /* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Authentication table slot selection (0x00001000..0x000010FC, 0x00001130). */
 
+#include "drv.h"
 struct AuthTables {
     int use_dev;
     int mode;
@@ -30,7 +31,6 @@ void auth_set_dev_tables(void *root, void *entries)
         g_auth.dev_entries = entries;
 }
 
-extern void *auth_get_root_table(void);
 
 unsigned char *auth_get_entry(unsigned int idx)
 {

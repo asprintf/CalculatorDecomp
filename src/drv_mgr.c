@@ -3,7 +3,11 @@
 
 #include "drv.h"
 #include "fatal_err.h"
+#include "libc.h"
+#include "pmu.h"
+#include "tlv.h"
 #include "nucleus/nucleus.h"
+#include "rom_misc.h"
 
 /* 0x00011578 */
 struct DrvObj *drv_open(unsigned int id, unsigned int sub_id)
@@ -117,9 +121,6 @@ int drv_close(struct DrvObj *drv)
     return 0;
 }
 
-extern void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask);
-extern void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask);
-
 /* 0x000064FC */
 void pmu_setup_8_c00(void)
 {
@@ -136,8 +137,6 @@ void pmu_setup_8_3000(void)
     mmio_orr_locked(reg, 0x01000000u);
 }
 
-extern int stub_zero_df6c(void);
-extern int boot_get_version_u32(void);
 
 /* 0x0000FDD0 */
 int call_fd64_if_5(void)
@@ -213,9 +212,6 @@ int RingBuf_Push(unsigned int *rb, unsigned char byte)
     return rc;
 }
 
-extern unsigned int nu_check_stack_get_fcc0(void);
-extern unsigned int Drv_List_Pointers(unsigned int *out, unsigned int max);
-extern void *memcpy_thunk(void *dst, const void *src, unsigned int n);
 
 /* 0x00011CB0: broadcast 40-byte request to all registered drivers (forward or reverse). */
 void Drv_Broadcast_Request(const void *req_in, int reverse)
@@ -265,13 +261,6 @@ unsigned int Drv_Query_Max_Cmd67(void)
     return max;
 }
 
-extern void boot_stage1_init(unsigned int argc, void *argv);
-extern int Task_Create(unsigned char *task_p, const char *name,
-                       void (*entry)(unsigned int, void *),
-                       unsigned int argc, void *argv,
-                       unsigned char *stack, unsigned int stack_size,
-                       unsigned int prio, unsigned int slice,
-                       unsigned int preempt, unsigned int auto_start);
 
 /* 0x000096D0: record start tick and arg, configure fatal hooks, create Main task. */
 void Kern_App_Init(unsigned int arg)

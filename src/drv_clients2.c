@@ -4,29 +4,16 @@
 #include "drv.h"
 #include "libc.h"
 #include "nand_geom.h"
+#include "pmu.h"
+#include "tlv.h"
 #include "vic.h"
 #include "vic_fastboot.h"
 #include "nucleus/nucleus.h"
+#include "nand.h"
+#include "rom_misc.h"
 
-extern void Drv_Broadcast_Request(struct DrvReq *req, int flag);
-extern int is_valid_slot_32(unsigned int slot);
-extern void drv14_cmd_3ee(unsigned int arg);
-extern void drv14_cmd_3ef(unsigned int arg);
-extern void nop_12e7c(void);
 extern unsigned int g_drv8_info_init_ec14;
-extern int sha256_reset_153c(unsigned char *ctx);
-extern int sha256_update(unsigned char *ctx, const unsigned char *data, unsigned int len);
-extern int sha256_final(unsigned char *ctx, void *out, unsigned int *out_len);
-extern void __stack_chk_fail(void) __attribute__((noreturn));
 extern volatile unsigned int __stack_chk_guard;
-extern void *drv7_get_handle(unsigned int idx);
-extern void set_var_8360(int val);
-extern int spi_nand_wait_ready(unsigned int timeout);
-extern unsigned int nand_div_page_size(unsigned int addr);
-extern unsigned int nand_block_parity_4096(unsigned int addr);
-extern void spi_nand_build_cmd(unsigned char *desc, unsigned char op, unsigned int arg0, unsigned int arg2);
-extern unsigned int spi_nand_read_status_ecc(void);
-extern void log_if_enabled_11974(void *h, const char *fmt, ...);
 
 /* 0x00001350 */
 void drv14_cmd_3ee(unsigned int arg)
@@ -214,12 +201,12 @@ void drv15_set_40b(unsigned int a, unsigned int b)
 }
 
 /* 0x00007238 */
-void drv15_cmd_40d_409(void)
+unsigned int drv15_cmd_40d_409(void)
 {
     struct DrvReq req;
     drv15_cmd_40d();
     req.cmd = 0x409u;
-    drv_ioctl(drv_get_handle_15(), &req);
+    return (unsigned int)drv_ioctl(drv_get_handle_15(), &req);
 }
 
 /* 0x00007308 */
@@ -971,14 +958,6 @@ int spi_nand_read_page_ecc(unsigned int addr, void *buf, unsigned int unused, in
     return rc == 0 ? 1 : 0;
 }
 
-extern unsigned int drv24_get_u32_3e9(unsigned int idx);
-extern void rtos_protect(void *p);
-extern void rtos_unprotect(void);
-extern int Sem_Obtain(void *p, int timeout);
-extern int is_model_cx2(void);
-extern int drv18_cmd_3ea(unsigned int slot, unsigned int arg);
-extern int drv18_cmd_3ee(unsigned int slot, unsigned int arg);
-extern void delay_ms_thunk(unsigned int ms);
 
 /* 0x000031F4: wrapper calling 0x00011EF0 with drv24 offset + base. */
 int boot_read_drv24_image(unsigned int *ctx, unsigned int arg)
@@ -1008,7 +987,6 @@ void nand_drv_lock(unsigned char *drv)
 }
 
 /* 0x00004474: one-time CX2 hardware probe via GPIO slot 29 and 0x00003F04. */
-extern int nand_probe_otp_geom(void);
 
 unsigned int cx2_nand_hw_probe(unsigned char *drv)
 {
@@ -1025,7 +1003,6 @@ unsigned int cx2_nand_hw_probe(unsigned char *drv)
     return ctx[1];
 }
 
-extern int nand_is_bad_block(unsigned int tag, unsigned int blk, unsigned int arg2);
 
 /* 0x000056D8: erase one NAND block (skipping bad-block check when tag == "XFF "). */
 int nand_erase_block(unsigned int tag, unsigned int addr, unsigned int arg2)
@@ -1126,7 +1103,6 @@ int spi_nand_unlock_blocks(void)
 }
 
 /* 0x0000585C: issue SPI NAND reset command (0xFF), sleep 2 ticks, wait ready. */
-extern void nu_sleep_task(unsigned int ticks);
 int spi_nand_reset(void)
 {
     struct SpiDesc desc;
@@ -1145,7 +1121,6 @@ int spi_nand_reset(void)
 }
 
 /* 0x0000476C: poll SPI NAND status register 0xC0 until OIP bit clears or timeout. */
-extern unsigned int rtos_get_clock(void);
 int spi_nand_wait_ready(unsigned int timeout)
 {
     unsigned int start = rtos_get_clock();
@@ -1201,26 +1176,6 @@ out:
     return rc;
 }
 
-extern int memcmp(const void *a, const void *b, unsigned int n);
-extern unsigned int drv24_get_u32_3e9(unsigned int idx);
-extern unsigned int drv_align_down_12564(unsigned int addr);
-extern unsigned int drv_get_shift_size(void);
-extern unsigned int drv_get_total_size(void);
-extern int warn_121cc(unsigned int addr);
-extern int warn_12248(unsigned int addr);
-extern void zero_pair_struct(void *p);
-extern int Dyn_Deallocate(void *p);
-extern int Dyn_Allocate(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
-extern unsigned int pool_alloc_or_fallback(int size);
-extern void call_9e48_if_ready(void *p);
-extern int nand_write_units(unsigned int addr, const void *buf, unsigned int len);
-extern int nand_read_units(unsigned int addr, void *buf, unsigned int len);
-extern void init_ec58_once(void);
-extern void dma_hisr_init(void);
-extern unsigned int irq_table_get_handler(unsigned int idx, unsigned int fallback);
-extern void drv_11cb0_cmd_82(unsigned int arg);
-extern void boot_print_clocks(void);
-extern void call_82c4_if_8360(const char *s);
 extern unsigned int g_var_8360;
 
 /* 0x000134BC: scan block from addr for first erased page (*buf == ~0U). */
@@ -1368,12 +1323,6 @@ int nand_write_skip_bad(const unsigned char *buf, unsigned int len, unsigned int
 }
 
 extern volatile unsigned int __stack_chk_guard;
-extern void __stack_chk_fail(void) __attribute__((noreturn));
-extern int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *oob, unsigned int magic, int mode);
-extern void nand_spare_scatter(void *dst, const void *src, unsigned int len);
-extern void nand_spare_gather(const void *src, void *dst, unsigned int len);
-extern unsigned int drv_align_down_12540(unsigned int addr);
-extern unsigned int drv_span_units(unsigned int addr);
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 
 /* 0x00004980: program spare data across consecutive NAND pages. */
@@ -1489,7 +1438,6 @@ int nand_write_units(unsigned int addr, const void *src, unsigned int len)
     return rc != 0 ? -1 : (int)len;
 }
 
-extern int drv8_cmd_3e9(unsigned int cmd, unsigned int arg1, unsigned int buf, unsigned int arg3, unsigned short arg4, unsigned short *count);
 
 /* 0x00012868: read NAND units, buffering unaligned or sub-unit reads. */
 int nand_read_units(unsigned int addr, void *dst, unsigned int len)
@@ -1527,7 +1475,6 @@ int nand_read_units(unsigned int addr, void *dst, unsigned int len)
 }
 
 /* 0x00004DB8: write NAND page and OOB area with retries and status check. */
-extern void log_if_enabled_11974(void *drv, const char *fmt, ...);
 
 int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *oob, unsigned int magic, int mode)
 {
@@ -1590,16 +1537,6 @@ out:
 }
 
 /* 0x000040FC: NAND driver ioctl dispatcher (cmds 1, 7, 100..103, 130, 1000..1014). */
-extern int nand_read_spare_pages(unsigned int arg, unsigned int cs);
-extern int nand_erase_blocks(unsigned int a, unsigned int b, unsigned int c, unsigned int cs);
-extern int nand_erase_block(unsigned int a, unsigned int b, unsigned int cs);
-extern int nand_is_bad_block(unsigned int a, unsigned int b, unsigned int cs);
-extern int nand_print_bad_blocks(unsigned int cs);
-extern int nand_get_oob_wear_state(unsigned int a, unsigned int b, unsigned int *c, unsigned int cs);
-extern void drv_release_40b8(unsigned int wrap);
-extern unsigned int drv23_get_u32_3fc(void);
-extern void thunk_add16_9ad0(void *ctx);
-extern int obj_init_402c(void *ctx);
 
 void nand_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
@@ -1706,39 +1643,6 @@ void nand_drv_ioctl(unsigned int *drv, unsigned int *req)
 }
 
 /* 0x000069BC: PMU driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1038). */
-extern void pmu_prepare_sleep_6320(void);
-extern void pmu_enable_wakeup_mask_bit(void *ctx, unsigned char arg);
-extern unsigned int pmu_find_wakeup_bit(void *ctx);
-extern void pmu_clear_wakeup_mask_bit(void *ctx, unsigned char arg);
-extern void pmu_set_wakeup_mask_bit(void *ctx, unsigned char arg);
-extern void pmu_clear_wakeup(void);
-extern int pmu_set_rail_state(void *ctx, unsigned char rail, unsigned char state);
-extern int pmu_get_tbl_byte_56(void *ctx, unsigned char idx);
-extern unsigned int pmu_install_sleep_stub(void *dst, unsigned int unused, unsigned int len);
-extern void pmu_idle_measure_cb(void);
-extern void gpio_pin28_enable_if_flag(void);
-extern void rtos_set_idle_cb(void (*cb)(void));
-extern void rtos_set_switch_cb(void (*cb)(void));
-extern void pmu_periph_disable_bit(void *ctx, unsigned char bit);
-extern int pmu_pair_6954(void *ctx, unsigned char arg);
-extern unsigned int pmu_is_periph_disabled(void *ctx, unsigned char bit);
-extern void pmu_periph_enable_bit(void *ctx, unsigned char bit);
-extern int pmu_check_flags_56_57(void *ctx);
-extern void pmu_check_clk_685c(void *ctx);
-extern unsigned int pmu_get_clock_freq(int id);
-extern void pmu_mode_654c(void *ctx, unsigned char mode);
-extern void pmu_set_818_bit4(void *ctx, unsigned char arg);
-extern unsigned int pmu_apply_pending_freq(void *ctx);
-extern unsigned int pmu_enter_sleep_mode(void *ctx, unsigned char arg);
-extern unsigned int pmu_get_810_bit0(void);
-extern void pmu_set_804_bit8(void);
-extern void pmu_clear_804_bit8(void);
-extern void pmu_set_830_834_field(void *ctx, unsigned char idx, unsigned char *val);
-extern unsigned int pmu_get_810_bit8(void);
-extern void pmu_set_800_mode(unsigned char mode);
-extern void pmu_clr_800_mode(unsigned char mode);
-extern void rtos_protect(void *lock);
-extern void rtos_unprotect(void);
 
 void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
@@ -1800,7 +1704,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[3] = pmu_is_periph_disabled(ctx, (unsigned char)req[3]);
         break;
     case 1004u:
-        pmu_pair_6954(ctx, (unsigned char)req[3]);
+        pmu_pair_6954((unsigned char)req[3]);
         break;
     case 1005u:
         pmu_enable_wakeup_mask_bit(ctx, (unsigned char)req[3]);

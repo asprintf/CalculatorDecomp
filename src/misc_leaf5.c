@@ -4,29 +4,16 @@
 #include "drv.h"
 #include "libc.h"
 #include "nand_geom.h"
+#include "ncs_bn.h"
+#include "tlv.h"
 #include "vic.h"
 #include "nucleus/nucleus.h"
+#include "rom_misc.h"
 
 extern void *g_ncs_locks[10];
 extern unsigned int g_ncs_fe40;
 
-extern unsigned int drv_align_down_12540(unsigned int addr);
-extern unsigned int drv_align_down_12564(unsigned int addr);
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
-extern unsigned int div_ceil_4k(unsigned int n);
-extern void keypad_wait_ready(void);
-extern unsigned char keypad_total_pressed(void);
-extern void spi_nand_read_page_bytes(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e);
-extern unsigned int Dyn_Allocate(unsigned int a, unsigned int *out, unsigned int n, unsigned int z);
-extern void Lisr_Register(unsigned int bit, unsigned int flag, unsigned int *out);
-extern int serial_rx_read_byte_timeout(unsigned char *out, unsigned int flag);
-extern int tlv_find_tag(const void *a, const void *b, unsigned int tag);
-extern int tlv_read_uint(int r, unsigned int *out);
-extern int nand_find_erased_page(void);
-extern void *Ncs_Create_Ssl_Sem(unsigned int kind);
-extern void sram_veneer_1fc40(void);
-extern void sram_veneer_1fc68(void);
-extern void drv8_init_info_3e8(void);
 
 /* 0x00002A94: drv18 ioctl 0x3E9 with non-NULL ptr check. */
 int drv18_cmd_3e9(unsigned int a, void *ptr)
@@ -42,11 +29,11 @@ int drv18_cmd_3e9(unsigned int a, void *ptr)
 }
 
 /* 0x00004B3C: call 0x4A6C with c offset by page_size. */
-void nand_call_4a6c_page_off(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e)
+int nand_call_4a6c_page_off(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e)
 {
     unsigned int pg = nand_geom_page_size();
     unsigned short c2 = (unsigned short)(c + pg);
-    spi_nand_read_page_bytes(a, b, c2, d, e);
+    return spi_nand_read_page_bytes(a, b, c2, d, e);
 }
 
 /* 0x00005CF4: drv24 ioctl 0x3ED with arg0/arg3. */
@@ -145,7 +132,7 @@ unsigned int drv_span_units(unsigned int addr)
 /* 0x00013540: compute offset using 0x134BC or fallback total_size + arg. */
 unsigned int drv_calc_offset_13540(unsigned int arg)
 {
-    int r = nand_find_erased_page();
+    int r = nand_find_erased_page(arg);
     if (r == -1)
         return (drv_get_total_size() + arg) - drv_get_shift_size();
     return (unsigned int)r - drv_get_shift_size();
@@ -162,7 +149,6 @@ void dma_hisr_create(void)
 }
 
 /* 0x000169E4: DMA IRQ dispatch — handle active channels 0..5, re-enable IRQ 3. */
-extern void dma_ch_irq_handler(unsigned char ch);
 void dma_irq_dispatch(void)
 {
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
@@ -221,17 +207,7 @@ void ncs_lock(int mode, int type)
         nu_wrap_98b4(g_ncs_locks[type]);
 }
 
-extern void call_8264_flag(const char *s);
-extern const char *boot_stage_banner(void);
-extern char *boot_get_version_str(void);
-extern const char *boot_print_banner(void);
-extern const char *get_build_date_str(void);
-extern int auth_is_dev_mode(void);
 extern const char g_boot_100_msg[];
-
-
-extern unsigned int bn_mul_words(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
-extern unsigned int bn_mul_add_words(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
 
 
 /* 0x0001A7C4: locked integer increment via ncs_lock callback. */
@@ -246,12 +222,6 @@ int ncs_add_lock(int *ptr, int delta, int type)
 }
 
 /* 0x0000DEDC: seed PRNG from 64-bit hardware ID CRC32 + timer2 and return 32-bit random word. */
-extern void drv17_get_info_3e8(unsigned int *a, unsigned int *b, unsigned char *c);
-extern unsigned int crc32_update_byte(unsigned int crc, unsigned char b);
-extern unsigned int crc32_finish(unsigned int crc);
-extern unsigned int timer2_read_inv16_thunk(void);
-extern void srand(unsigned int seed);
-extern int rand(void);
 
 unsigned int boot_seed_rand_chip_id(void)
 {

@@ -231,7 +231,7 @@
   "00002D98": {
    "name": "isrmgr_hisr_handler",
    "status": "differs",
-   "score": 0.692
+   "score": 0.627
   },
   "00002E08": {
    "name": "drv_get_handle_23",
@@ -311,7 +311,7 @@
   "000032B0": {
    "name": "boot_verify_signed_block",
    "status": "differs",
-   "score": 0.702
+   "score": 0.688
   },
   "00003430": {
    "name": "tlv_parse_fw_header",
@@ -345,8 +345,8 @@
   },
   "00003B24": {
    "name": "sdram_replay_init_table",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.957
   },
   "00003BC0": {
    "name": "sdram_drv_ioctl",
@@ -501,7 +501,7 @@
   "00004980": {
    "name": "nand_write_spare_pages",
    "status": "differs",
-   "score": 0.948
+   "score": 0.828
   },
   "00004A6C": {
    "name": "spi_nand_read_page_bytes",
@@ -515,8 +515,8 @@
   },
   "00004B7C": {
    "name": "nand_get_oob_wear_state",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.827
   },
   "00004C10": {
    "name": "spi_nand_read_full_page",
@@ -546,27 +546,27 @@
   "0000517C": {
    "name": "nand_spare_scatter",
    "status": "differs",
-   "score": 0.778
+   "score": 0.75
   },
   "0000520C": {
    "name": "nand_write_pages_spare",
    "status": "differs",
-   "score": 0.635
+   "score": 0.551
   },
   "00005310": {
    "name": "nand_spare_gather",
    "status": "differs",
-   "score": 0.778
+   "score": 0.75
   },
   "000053A0": {
    "name": "nand_read_spare_pages",
    "status": "differs",
-   "score": 0.513
+   "score": 0.46
   },
   "00005480": {
    "name": "nand_read_pages_spare_retry",
    "status": "differs",
-   "score": 0.356
+   "score": 0.338
   },
   "000055A4": {
    "name": "nand_is_bad_block",
@@ -921,7 +921,7 @@
   "000069BC": {
    "name": "pmu_drv_ioctl",
    "status": "differs",
-   "score": 0.782
+   "score": 0.801
   },
   "00006F48": {
    "name": "pmu_get_table_6f48",
@@ -1215,8 +1215,8 @@
   },
   "000080E4": {
    "name": "drv_7fcc_cmd_3ee",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.909
   },
   "00008138": {
    "name": "drv7_cmd_3ed_check",
@@ -1486,7 +1486,7 @@
   "000091C8": {
    "name": "uart_drv_ioctl",
    "status": "differs",
-   "score": 0.233
+   "score": 0.369
   },
   "00009478": {
    "name": "timer2_read_inv16",
@@ -1820,8 +1820,8 @@
   },
   "0000D990": {
    "name": "boot_d990",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.889
   },
   "0000D9A0": {
    "name": "boot_xmodem_update_or_reboot",
@@ -1836,7 +1836,7 @@
   "0000DA10": {
    "name": "boot_check_nand",
    "status": "differs",
-   "score": 0.825
+   "score": 0.877
   },
   "0000DCCC": {
    "name": "boot_maybe_start_wdog",
@@ -1870,8 +1870,8 @@
   },
   "0000DED8": {
    "name": "nop_ded8",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.5
   },
   "0000DEDC": {
    "name": "boot_seed_rand_chip_id",
@@ -1976,7 +1976,7 @@
   "0000E7C0": {
    "name": "bit_encode_stream",
    "status": "differs",
-   "score": 0.556
+   "score": 0.326
   },
   "0000E8BC": {
    "name": "boot_load_nand_image",
@@ -1995,8 +1995,8 @@
   },
   "0000EB84": {
    "name": "drv_call_11e90",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.947
   },
   "0000EBA8": {
    "name": "nand_print_info_eba8",
@@ -2401,7 +2401,7 @@
   "00010958": {
    "name": "tlv_verify_signed_image",
    "status": "differs",
-   "score": 0.4
+   "score": 0.363
   },
   "00010BEC": {
    "name": "hex_str_to_u16",
@@ -2466,7 +2466,7 @@
   "000110A4": {
    "name": "mmu_init_sdram_tables",
    "status": "differs",
-   "score": 0.377
+   "score": 0.347
   },
   "000112A4": {
    "name": "mmu_get_l1_entry",
@@ -3225,8 +3225,8 @@
   },
   "000169E4": {
    "name": "dma_irq_dispatch",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.933
   },
   "00016A20": {
    "name": "dma_hisr_trigger",
@@ -3905,8 +3905,8 @@
   },
   "0001C618": {
    "name": "bn_div_words",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.985
   },
   "0001C728": {
    "name": "ncs_stream_push",
@@ -3946,7 +3946,7 @@
   "0001CD88": {
    "name": "bn_mod_exp_mont",
    "status": "differs",
-   "score": 0.629
+   "score": 0.504
   },
   "0001D1DC": {
    "name": "bn_mod_exp_simple",

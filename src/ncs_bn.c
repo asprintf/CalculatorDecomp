@@ -2,27 +2,15 @@
 /* NCS multi-precision big-integer library (0x00019EE8..0x0001EE20). */
 
 #include "libc.h"
+#include "ncs_bn.h"
+#include "nucleus/nucleus.h"
+#include "rom_misc.h"
 
 extern unsigned int g_ncs_fe40;
 extern unsigned int g_ncs_fe44;
 extern unsigned int g_ncs_fe48[];
 extern unsigned int g_ncs_sem3_fdc8[];
-extern int Sem_Obtain(void *sem, int suspend);
-extern int Sem_Release(void *sem);
-extern int Dyn_Allocate(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
-extern int Dyn_Deallocate(void *block);
-extern void *ncs_crypto_malloc(unsigned int size);
-extern void ncs_crypto_free(void *ptr);
-extern void ncs_err_put_error(int lib, int func, int reason, int file, unsigned int line);
-extern void zero_20_bytes(void *p);
-extern void zero_704_bytes(void *p);
-extern void ncs_bn_ctx_end(void *ctx);
 void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb);
-extern int highest_bit_u8_19ec0(int x);
-extern int ncs_bn_recp_ctx_set_stub(void);
-extern int ncs_bn_mod_mul_recp_stub(void);
-extern int asn1_get_bit_1a128(const unsigned int *bn, int bit);
-extern void *get_var_89f4_addr(void);
 
 struct NcsBn {
     unsigned int *d;
@@ -41,12 +29,7 @@ struct NcsMont {
     int ri;
 };
 
-struct NcsStream {
-    int val;
-    unsigned char pad[0x284];
-    int count;
-    int hist[12];
-};
+/* NcsStream is defined in nucleus/nucleus.h */
 
 struct Stream8 {
     int val;
@@ -115,58 +98,7 @@ struct Stream8 {
 #define NCS_BN_EXPAND(a, bits) (((((((bits) + 32) - 1) / 32)) <= (a)->dmax) ? (void *)(a) : bn_expand2((unsigned int *)(a), (unsigned int)(((bits) / 32) + 1)))
 #define NCS_BN_WEXPAND(a, words) (((words) <= (a)->dmax) ? (void *)(a) : bn_expand2((unsigned int *)(a), (unsigned int)(words)))
 
-unsigned int bn_num_bits(unsigned int **bn);
-void zero_3x20_1d700(unsigned char *p);
-int bn_num_bits_word(unsigned int x);
-int bn_get_word_signed(unsigned int **bn);
 void ncs_stream_push(struct NcsStream *s);
-int *ncs_bn_ctx_get(struct Stream8 *s);
-int bn_bn2bin(const unsigned int *bn_raw, unsigned char *out);
-int bn_ucmp(const unsigned int *a_raw, const unsigned int *b_raw);
-int bn_cmp(const unsigned int *a_raw, const unsigned int *b_raw);
-unsigned int bn_mul_add_words(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
-unsigned int bn_mul_words(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
-void bn_sqr_words(unsigned int *rp, const unsigned int *ap, int num);
-unsigned int bn_add_words(unsigned int *rp, const unsigned int *ap, const unsigned int *bp, int num);
-unsigned int bn_div_words(unsigned int h, unsigned int l, unsigned int d);
-void bn_sqr_normal(unsigned int *r, const unsigned int *a, int n, unsigned int *tmp);
-unsigned int bn_div_word(unsigned int *bn_raw, unsigned int w);
-void bn_free(unsigned int *bn);
-unsigned int *bn_new(void);
-void *bn_expand_clone(unsigned int *bn_raw, int words);
-int bn_set_word(unsigned int *bn, unsigned int val);
-unsigned int *bn_copy(unsigned int *dst_raw, const unsigned int *src_raw);
-void bn_clear_free(unsigned int *bn);
-void *bn_expand2(unsigned int *bn_raw, unsigned int words);
-int bn_add(unsigned int *r_raw, unsigned int *a_raw, unsigned int *b_raw);
-void ncs_bn_ctx_free(unsigned int *ctx);
-int bn_mod_norm(unsigned int *r, unsigned int *a, unsigned int *m, unsigned int *ctx);
-void bn_mont_ctx_free(unsigned int *ctx);
-int bn_mul_word(unsigned int *bn, unsigned int w);
-int bn_mod_word_via_div(unsigned int *a, unsigned int w);
-int bn_set_bit(unsigned int *bn_raw, int bit_idx);
-int bn_mod_mul(unsigned int *r, int a, int b, unsigned int *m, unsigned int *ctx);
-int bn_mod_mul_montgomery(unsigned int *r, int a, int b, unsigned int *m, unsigned int *ctx);
-unsigned int *bn_bin2bn(const unsigned char *s, int len, unsigned int *ret);
-int bn_uadd(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *b_raw);
-int bn_sub(unsigned int *r_raw, unsigned int *a_raw, unsigned int *b_raw);
-int bn_add_word(unsigned int *bn_raw, unsigned int w);
-int bn_sub_word(unsigned int *bn_raw, unsigned int w);
-int bn_gcd(unsigned int *r_raw, const unsigned int *a_in, const unsigned int *b_in, struct Stream8 *ctx);
-int bn_usub(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *b_raw);
-int bn_mul(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *b_raw, struct Stream8 *ctx);
-int bn_rshift(unsigned int *r_raw, const unsigned int *a_raw, int n);
-int bn_lshift(unsigned int *r_raw, const unsigned int *a_raw, int n);
-int bn_sqr(unsigned int *r_raw, const unsigned int *a_raw, struct Stream8 *ctx);
-int bn_gcd_binary(unsigned int *a, unsigned int *b);
-int bn_mont_ctx_set(unsigned int *mont, const unsigned int *mod, unsigned int *ctx);
-int bn_from_montgomery(unsigned int *dst_raw, int src_addr, unsigned int *mont_raw, unsigned int *ctx);
-int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p, const unsigned int *m_raw, unsigned int *ctx);
-int bn_div(void *dv_v, unsigned int *rem_raw, unsigned int *num_raw, unsigned int *div_raw, unsigned int *ctx);
-int bn_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int *p, unsigned int *m_raw, unsigned int *ctx, unsigned int *mont_in_raw);
-int bn_mod_inverse(unsigned int *out, const unsigned int *a, const unsigned int *n, unsigned int *ctx);
-unsigned int *Ncs_BnCtx_New(void);
-void *Ncs_MontCtx_New(void);
 
 /* 0x00019F3C: bit length of bignum array. */
 unsigned int bn_num_bits(unsigned int **bn)
@@ -228,8 +160,9 @@ void ncs_stream_push(struct NcsStream *s)
 }
 
 /* 0x0001C74C: reserve the next 20-byte stream slot (val <= 31, count <= 12). */
-int *ncs_bn_ctx_get(struct Stream8 *s)
+int *ncs_bn_ctx_get(void *s_raw)
 {
+    struct Stream8 *s = (struct Stream8 *)s_raw;
     if (s->count > 12 || s->val > 31) {
         if (s->overflow == 0)
             s->overflow = 1;
@@ -1011,7 +944,7 @@ int bn_sub_word(unsigned int *bn_raw, unsigned int w)
 }
 
 /* 0x0001EE20: compute GCD of two NCS bigints via bn_gcd_binary. */
-int bn_gcd(unsigned int *r_raw, const unsigned int *a_in, const unsigned int *b_in, struct Stream8 *ctx)
+int bn_gcd(unsigned int *r_raw, const unsigned int *a_in, const unsigned int *b_in, void *ctx)
 {
     struct NcsBn *a, *b, *t;
     int ret = 0;
@@ -1044,8 +977,9 @@ err:
 /* 0x0001BD10: moved to src/ncs_bn_add.c. */
 
 /* 0x0001DD48: signed NCS bigint multiplication (r = a * b). */
-int bn_mul(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *b_raw, struct Stream8 *ctx)
+int bn_mul(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *b_raw, void *ctx_raw)
 {
+    struct Stream8 *ctx = (struct Stream8 *)ctx_raw;
     const struct NcsBn *a = (const struct NcsBn *)a_raw;
     const struct NcsBn *b = (const struct NcsBn *)b_raw;
     struct NcsBn *rr;
@@ -1163,8 +1097,9 @@ int bn_lshift(unsigned int *r_raw, const unsigned int *a_raw, int n)
 }
 
 /* 0x0001E21C: square NCS bigint (r = a^2). */
-int bn_sqr(unsigned int *r_raw, const unsigned int *a_raw, struct Stream8 *ctx)
+int bn_sqr(unsigned int *r_raw, const unsigned int *a_raw, void *ctx_raw)
 {
+    struct Stream8 *ctx = (struct Stream8 *)ctx_raw;
     struct NcsBn *r = (struct NcsBn *)r_raw;
     const struct NcsBn *a = (const struct NcsBn *)a_raw;
     int max, al;

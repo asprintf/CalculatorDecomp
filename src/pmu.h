@@ -88,4 +88,13 @@ unsigned int pmu_step_clk_div(unsigned int ctx, int up);
 void pmu_step_freq_down(unsigned int ctx);
 void pmu_transition_band(unsigned int ctx, int idx);
 
+
+unsigned char TI_PMU_wakeupStatus(void);
+int pmu_apply_pending_freq(unsigned int ctx);
+void pmu_clear_wakeup_mask_bit(unsigned int base, int a2);
+void pmu_enable_wakeup_mask_bit(unsigned int base, int idx);
+unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode);
+unsigned int pmu_get_clock_freq(unsigned int sel);
+void pmu_step_freq_up(unsigned int ctx);
+
 #endif /* PMU_H */

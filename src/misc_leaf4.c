@@ -6,10 +6,15 @@
 #include "fatal_err.h"
 #include "libc.h"
 #include "nand_geom.h"
+#include "ncs.h"
 #include "pmu.h"
+#include "tlv.h"
 #include "vic.h"
 #include "vic_fastboot.h"
 #include "nucleus/nucleus.h"
+#include "ncs_bn.h"
+#include "nand.h"
+#include "rom_misc.h"
 
 extern unsigned int g_hisr_9570;
 extern unsigned int g_var_89f4;
@@ -26,159 +31,34 @@ extern unsigned int g_arr_9420[];
 extern unsigned int g_irq_tbl_9438[];
 extern unsigned int g_sdram_init_a618[];
 extern unsigned int g_nand_map[];
-extern void isrmgr_init(void);
-extern int drv18_cmd_3f0(unsigned int idx);
-extern void drv18_cmd_3f4(unsigned int idx);
-extern void drv18_cmd_3f2(unsigned int idx);
-extern int sdram_get_reg4_bit8(void *unused);
-extern int nand_call_4a6c_page_off(unsigned int addr, void *buf, unsigned int off, unsigned int len, unsigned int arg);
-extern void nand_stats_flush(int a, int b);
-extern unsigned int nand_stats_get(int idx);
-extern unsigned int drv_align_down_12564(unsigned int addr);
-extern int warn_12248(unsigned int addr);
 extern const unsigned int g_crc32_table[];
 extern char g_ver_buf_8320[];
-extern void call_82c4_if_enabled(unsigned int ch, const char *s);
-extern unsigned char hex_nibble(unsigned int n);
-extern void __stack_chk_fail(void) __attribute__((noreturn));
 extern volatile unsigned int __stack_chk_guard;
 extern unsigned int g_wdog_state_ec48[];
 extern unsigned int g_var_8390;
-extern unsigned int drv15_get_3fb_dispatch(void);
-extern void drv15_set_u32_3ea(unsigned int val);
-extern int isspace(int c);
-extern int isdigit(int c);
 extern unsigned int g_err_tbl_8490[];
 extern unsigned int g_vtable_89c4[];
-extern void *Dyn_Reallocate(void *ptr, unsigned int new_size);
-extern int drv17_get_info_3e8(unsigned int *hi, unsigned int *lo, unsigned char *flag);
-extern void thunk_13138_a(void);
-extern void nu_sleep_task(unsigned int ticks);
-extern int batt_is_low(void);
-extern int stub_zero_df6c(void);
-extern void boot_power_off(void);
-extern unsigned int drv15_cmd_40d_409(unsigned int a);
-extern unsigned char call_8184_u8(void);
-extern unsigned char call_81e0_u8(void);
 extern unsigned int g_rx_buf_d4e4[];
 extern unsigned int g_range_tbl_ed80[];
 extern int drv16_cmd_3eb(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
                         unsigned int a5, unsigned char *a6, unsigned int a7);
 extern int drv16_cmd_3ec(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
                         unsigned int a5, unsigned int a6, unsigned int a7, unsigned int a8);
-extern int nand_is_bad_block(unsigned int unused, unsigned int addr, unsigned int arg2);
-extern void log_u32_hex(unsigned int ch, unsigned int val);
-extern unsigned int nand_map_scaled(int idx);
-extern void nand_stats_update_13(void);
-extern void nand_stats_latch(void);
-extern void zero_160_set_88(void *s, unsigned int val);
-extern void bit_acc_feed_byte(unsigned char *s, unsigned char byte);
-extern void bit_acc_push_f0f0(unsigned char *ctx, unsigned int byte);
-extern void nop_f120(void);
 extern unsigned int g_enc_cnt_d4dc[];
-extern int atoi_simple(const char *s);
-extern char *boot_get_version_str(void);
-extern const char *boot_stage_banner(void);
-extern const char *boot_print_banner(void);
-extern const char *get_build_date_str(void);
-extern int auth_is_dev_mode(void);
-extern void call_8264_flag(const char *s);
-extern int vtable89c4_call_fn2(unsigned char *d);
-extern void nand_map_set(int idx, unsigned int val);
-extern unsigned int asn1_hdr_len_1007c(const unsigned char *p);
-extern unsigned int read_be16_mask_100d8(const void *p);
-extern unsigned int tlv_read_len(const unsigned char *p);
-extern char *u32_to_dec_str(unsigned int val, char *dst);
-extern int drv15_is_zero_407(void);
-extern void drv16_cmd_3ed(void);
-extern unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry);
-extern unsigned int Drv_Query_Max_Cmd67(void);
-extern unsigned int drv15_get_u32_402(void);
-extern void gpio_pin28_clr(void);
-extern void gpio_pin27_set(void);
-extern void gpio_pin27_clr(void);
-extern unsigned int timer2_read_inv16_thunk(void);
-extern unsigned int drv15_xfer_u8_403(unsigned char val);
 extern unsigned char g_var_ec1c;
 extern unsigned long long g_stat_ec30;
 extern unsigned long long g_stat_ec38;
 extern unsigned long long g_stat_ec40;
-extern int asn1_get_object(unsigned char **pp, int *out_len, int *out_tag, int *out_class, int max_len);
-extern int asn1_string_set(unsigned int *str, const char *src, int len);
-extern int bn_bn2bin(const unsigned int *bn, unsigned char *out);
-extern unsigned int bn_mul_add_words(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
-extern unsigned int bn_mul_words(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
-extern void bn_sqr_words(unsigned int *rp, const unsigned int *ap, int num);
-extern unsigned int bn_add_words(unsigned int *rp, const unsigned int *ap, const unsigned int *bp, int num);
-extern unsigned int bn_div_words(unsigned int h, unsigned int l, unsigned int d);
-extern void console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap);
-extern unsigned int get_flag_a402a72c(void);
 extern int drv16_cmd_3e9(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
                         unsigned int a5, unsigned int a6);
-extern void log_if_enabled_11974(void *h, const char *fmt, ...);
-extern void boot_f3a0(const char *msg, const char *file);
-extern void drv18_cmd_3ea(unsigned int pin, unsigned int val);
-extern void drv18_cmd_3ee(unsigned int pin, unsigned int val);
 extern unsigned int g_fastboot_cache_loaded[];
-extern unsigned int drv15_get_3fa_dispatch(void);
-extern unsigned int drv15_get_3fc_dispatch(void);
-extern void wdog_disable(void);
-extern int wdog_sp805_init(unsigned char flag);
-extern unsigned int keypad_get_56(void);
-extern unsigned int keypad_get_46(void);
-extern unsigned int keypad_get_4e(void);
-extern unsigned int nand_div_page_size(unsigned int addr);
-extern unsigned int crc32_buf_strided(const unsigned char *buf, unsigned int len, unsigned int stride);
 extern unsigned int g_var_8360;
 extern unsigned int g_misc_id[];
-extern void record_elapsed_f858(void);
-extern void nop_f854(void);
-extern void thunk_13138_b(void);
-extern int batt_is_ok(void);
-extern void boot_d3d8(void);
-extern void wait_pmu_flag_7180(void);
-extern void drv15_set_u32_3ed(unsigned int val);
-extern void drv_11cb0_cmd_64(void);
-extern void gpio_pin28_reset_12(void);
-extern unsigned int crc32_init(void);
-extern unsigned int crc32_finish(unsigned int crc);
-extern int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
-                        unsigned int a4, unsigned short a5);
-extern unsigned short hex_str_to_u16(const unsigned char *s, unsigned int len);
-extern int Drv_Create(unsigned char *drv, const char *name, unsigned int assign_fn);
-extern void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req);
-extern int nu_invoke_cb_16aa0(unsigned int *obj, unsigned int arg);
-extern int nu_delete_driver_16bbc(unsigned int *drv);
-extern void call_82c4_if_8360(const char *s);
 extern unsigned int g_nu_tick_start;
 extern unsigned int g_var_cc5c;
 extern const char g_boot_d98c_msg[];
 extern const char g_boot_ebdc_msg[];
 
-extern unsigned int irq_table_get_handler(unsigned int idx, unsigned int fallback);
-extern unsigned int get_table_3a40(unsigned int idx);
-extern unsigned int nand_map_get(int idx);
-extern int is_model_101(void);
-extern int is_model_cx2(void);
-extern int stub_zero_ded0(void);
-extern int spi_nand_unlock_blocks(void);
-extern unsigned int drv24_get_u32_3ea(void);
-extern unsigned int drv24_get_u32_3e9(unsigned int a);
-extern void pmu_step_freq_up(unsigned int ctx);
-extern void pmu_set_rail_state(unsigned int a, unsigned int b, unsigned int c);
-extern int drv25_read_u16_3eb(unsigned short *out);
-extern void console_printf(const char *fmt, ...);
-extern unsigned int poll_until_timeout(volatile unsigned int *reg, unsigned int val, unsigned int mask);
-extern int Sem_Create(void *obj, const void *name, unsigned int a, unsigned int b);
-extern int Dyn_Deallocate(void *p);
-extern int Dyn_Allocate(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
-extern int Sem_Obtain(void *sem, int timeout);
-extern int Sem_Release(void *sem);
-extern int sys_create_mem_pools(void *p);
-extern int boot_load_nand_image(unsigned int a, unsigned int *b, unsigned int c);
-extern void bit_acc_flush_u16(unsigned char *s);
-extern unsigned int ncs_crypto_malloc(unsigned int size);
-extern int bn_num_bits_word(unsigned int x);
 
 struct NcsBn {
     unsigned int *d;
@@ -235,22 +115,6 @@ struct Stream8 {
 };
 
 /* Prototypes for functions moved to src/ncs_bn.c. */
-extern int bn_add(unsigned int *r_raw, unsigned int *a_raw, unsigned int *b_raw);
-extern unsigned int *bn_bin2bn(const unsigned char *s, int len, unsigned int *ret_raw);
-extern void bn_mont_ctx_free(unsigned int *ctx);
-extern unsigned int bn_num_bits(unsigned int **bn);
-extern void ncs_bn_ctx_free(unsigned int *ctx);
-extern int nand_check_erase_blocks(unsigned int a, unsigned int b);
-extern void nand_write_skip_bad(unsigned int a, unsigned int b, unsigned int c);
-extern int pool_free_by_range(unsigned int addr);
-extern int Ncs_Init_Sems(unsigned int h);
-extern void zero_20_bytes(void *p);
-extern unsigned short thunk_30ac(void);
-extern unsigned short thunk_3078(void);
-extern unsigned int pmu_get_clock_freq(unsigned int id);
-extern void call_7780_10(void);
-extern unsigned int model_init_3e34(void);
-extern int warn_121cc(unsigned int arg);
 
 /* sha256_reset_153c moved to src/sha256.c. */
 
@@ -388,23 +252,23 @@ unsigned char keypad_total_pressed(void)
 }
 
 /* 0x0000EB3C */
-void drv_call_e8bc(unsigned int a, unsigned int b, unsigned int c)
+int drv_call_e8bc(unsigned int a, unsigned int b, unsigned int c)
 {
-    boot_load_nand_image(drv24_get_u32_3e9(a), b, c);
+    return boot_load_nand_image(drv24_get_u32_3e9(a), (unsigned int *)b, c);
 }
 
 /* 0x0000EB5C */
-void drv_call_12004(unsigned int a, unsigned int b, unsigned int c)
+int drv_call_12004(unsigned int a, unsigned int b, unsigned int c)
 {
     unsigned int v = drv24_get_u32_3e9(a);
-    nand_write_skip_bad(b, c, v);
+    return nand_write_skip_bad((const unsigned char *)b, c, v);
 }
 
 /* 0x0000EB84 */
-void drv_call_11e90(unsigned int a)
+int drv_call_11e90(unsigned int a)
 {
-    unsigned int v = drv24_get_u32_3ea();
-    nand_check_erase_blocks(drv24_get_u32_3e9(a), v);
+    unsigned int v = drv24_get_u32_3ea(0u);
+    return nand_check_erase_blocks(drv24_get_u32_3e9(a), v);
 }
 
 /* 0x0000EBA8: print NAND geometry info. */
@@ -434,7 +298,6 @@ int irq4_dispatch_ff2c(void)
 
 
 
-extern unsigned int get_cached_clamp127(void);
 
 /* 0x00013480: one-time CX II pointer setup in g_var_ec58. */
 void init_ec58_once(void)
@@ -454,9 +317,6 @@ void call_9e48_if_ready(void *p)
 }
 
 /* 0x000183C8, 0x000183E4, 0x000183E8: moved to src/misc_leaf2.c to prevent inlining. */
-extern void ncs_x509_sig_free_nop(void *p);
-extern void ncs_bn_recp_ctx_init_nop(void);
-extern void ncs_bn_recp_ctx_free_nop(void);
 
 /* 0x00018E50: rounded-up byte count from ASN.1 bit length. */
 unsigned int bn_num_bits(unsigned int **bn);
@@ -474,7 +334,6 @@ void nu_free_pair_192d4(void **obj)
 }
 
 /* 0x00019EB4: moved to src/misc_leaf2.c to prevent inlining. */
-extern void *get_var_89f4_addr(void);
 
 /* 0x00019EC0: highest set bit index (1..8) of byte, or 0. */
 int highest_bit_u8_19ec0(int x)
@@ -497,7 +356,6 @@ int highest_bit_u8_19ec0(int x)
 
 
 
-extern void ncs_bn_ctx_end(struct Stream8 *s);
 
 /* gpio_restore_row_bytes moved to src/gpio.c. */
 
@@ -534,7 +392,7 @@ void sdram_replay_init_table(int mode)
 
     if (!count || !g_sdram_init_a618[0])
         return;
-    if (sdram_get_reg4_bit8(0))
+    if (sdram_get_reg4_bit8())
         return;
     do {
         unsigned int *pair = (unsigned int *)g_sdram_init_a618[0];
@@ -620,7 +478,7 @@ void spi_nand_build_cmd(unsigned char *desc, unsigned char op, unsigned int arg0
 }
 
 /* 0x00004B7C: inspect NAND OOB status byte at offset 55 and classify wear/state. */
-void nand_get_oob_wear_state(unsigned int unused, unsigned int addr, unsigned int *out, unsigned int arg3)
+int nand_get_oob_wear_state(unsigned int unused, unsigned int addr, unsigned int *out, unsigned int arg3)
 {
     unsigned char b;
     unsigned int aligned = nand_geom_page_align_down(addr);
@@ -630,23 +488,24 @@ void nand_get_oob_wear_state(unsigned int unused, unsigned int addr, unsigned in
     rc = nand_call_4a6c_page_off(aligned, &b, 55u, 1u, arg3);
     if (rc != 0) {
         *out = 0;
-        return;
+        return rc;
     }
     {
         unsigned int d = b ^ 0x0Fu;
         if (b == 0x0Fu || (d & (0u - d)) == d) {
             *out = 2;
-            return;
+            return 0;
         }
     }
     {
         unsigned int d = (~b) & 0xFFu;
         if (b == 0xFFu || (d & (0u - d)) == d) {
             *out = 4;
-            return;
+            return 0;
         }
     }
     *out = 0;
+    return 0;
 }
 
 /* nand_spare_scatter / nand_spare_gather moved to src/nand_rw.c. */
@@ -796,7 +655,6 @@ void log_u32_hex(unsigned int ch, unsigned int val)
         __stack_chk_fail();
 }
 
-extern int wdog_sp805_init(unsigned char flag);
 
 /* 0x000152C8: standard atoi (skip whitespace, optional +/- sign, decimal digits). */
 int atoi_simple(const char *s)
@@ -1069,17 +927,17 @@ void log_u32_dec(unsigned int ch, unsigned int val)
 }
 
 /* 0x00012E24: CX II remap saved section VA to cacheable/bufferable L1 entry. */
-void cx2_mmu_remap_cached(void)
+unsigned int cx2_mmu_remap_cached(void)
 {
     unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
     unsigned int va = *(const unsigned int *)(base + 56u);
 
     if (!is_model_cx2())
-        return;
+        return 0;
     if (drv15_is_zero_407())
         drv16_cmd_3ed();
     va &= ~0xFFFFFu;
-    mmu_set_l1_section(va, va | 0x812u);
+    return mmu_set_l1_section(va, va | 0x812u);
 }
 
 /* 0x00012F20: measure GPIO/drv15 transition timing into 64-bit counters ec30/ec38/ec40. */
@@ -1127,7 +985,6 @@ void pmu_idle_measure_cb(void)
 
 
 /* 0x0001DC74: moved to src/misc_leaf5.c (same CFLAGS, avoids UID shift). */
-extern void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb);
 
 
 
@@ -1136,7 +993,6 @@ extern void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const 
 /* 0x000056D8: moved to src/drv_clients2.c (struct SpiDesc by value). */
 
 /* 0x00005804: erase `count` consecutive NAND blocks via nand_erase_block. */
-extern int nand_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3);
 
 /* 0x0000585C: moved to src/drv_clients2.c (struct SpiDesc by value). */
 
@@ -1202,7 +1058,6 @@ done:
     console_printf(g_boot_100_msg);
 }
 
-extern unsigned int fastboot_header_valid(void);
 
 /* 0x0000D6F8: verify CRC-32 for each fastboot segment descriptor. */
 int fastboot_verify_segments_crc(unsigned int *bad_idx)
@@ -1365,46 +1220,14 @@ int drv_register_and_init(unsigned int *drv, unsigned int arg1, unsigned int arg
 
 extern unsigned int g_ncs_fe40;
 extern unsigned int g_ncs_fe44;
-extern int asn1_object_size(unsigned int a0, unsigned int len, unsigned int tag);
-extern unsigned int asn1_i2c_int(const unsigned int *obj, unsigned char **pp);
-extern void *bn_expand2(unsigned int *bn, unsigned int words);
 
 /* 0x0000FA40 moved to src/device_id.c (-fstack-protector). */
 
 /* 0x00013AF8 moved to src/printf_core.c (-O2). */
 
-/* 0x000196C8: look up NCS entry via 0x0001A444 and mark flag if type == 0x102. */
-unsigned int *bn_bin2bn(const unsigned char *s, int len, unsigned int *ret);
-
-
-
-
-
-
-
-
-
 extern unsigned int g_nu_caa8[];
 extern unsigned int g_nu_f70c;
 extern unsigned int g_pool_8488;
-extern void run_init_array(void);
-extern void drv_init_all(void);
-extern void init_ec00_once(void);
-extern void boot_check_nand(void);
-extern void bn_free(unsigned int *bn);
-extern unsigned int *Ncs_BnCtx_New(void);
-extern int bn_div(void *unused, unsigned int *r, unsigned int *a, unsigned int *b, unsigned int *ctx);
-extern int bn_sub(unsigned int *r, unsigned int *a, unsigned int *b);
-extern int bn_uadd(unsigned int *r, const unsigned int *a, const unsigned int *b);
-extern int bn_usub(unsigned int *r, const unsigned int *a, const unsigned int *b);
-extern int bn_ucmp(const unsigned int *a, const unsigned int *b);
-extern int ncs_add_lock(int *cnt, int delta, int mode);
-extern int asn1_decode_80a0(unsigned int data, unsigned int len, void *out);
-extern void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out);
-extern int Part_Allocate(unsigned int pool, unsigned int *out, unsigned int flags);
-extern int Part_Deallocate(void *ptr);
-extern volatile unsigned int *get_var_cc5c_addr(void);
-extern void *bn_expand2(unsigned int *bn, unsigned int words);
 
 /* 0x0000977C: run init array, IRQ init, driver init, and boot NAND check. */
 void boot_stage1_init(void)
@@ -1449,26 +1272,6 @@ void sdram_set_init_table(const unsigned int *ctx, unsigned int count, const voi
 
 
 
-extern void *asn1_c2i_int(void *out, const char **p, unsigned int len);
-extern int bn_mul(unsigned int *r, const unsigned int *a, const unsigned int *b, struct Stream8 *ctx);
-extern int bn_sqr(unsigned int *r, const unsigned int *a, struct Stream8 *ctx);
-extern int bn_from_montgomery(unsigned int *r, int a, unsigned int *m, unsigned int *ctx);
-
-
-
-
-
-
-extern int bn_ucmp(const unsigned int *a, const unsigned int *b);
-extern int bn_cmp(const unsigned int *a, const unsigned int *b);
-extern unsigned int bn_add_words(unsigned int *rp, const unsigned int *ap, const unsigned int *bp, int num);
-extern int bn_usub(unsigned int *r, const unsigned int *a, const unsigned int *b);
-extern int bn_gcd_binary(unsigned int *a, unsigned int *b);
-extern unsigned int *rsa_d2i_priv_key(unsigned int **out, const unsigned char **pp, int len);
-extern void rsa_free(unsigned int *obj);
-extern int bn_sub_word(unsigned int *bn, unsigned int w);
-
-
 #define NCS_BN_FIX_TOP(a) do { \
     unsigned int *ftl; \
     if ((a)->top > 0) { \
@@ -1485,44 +1288,15 @@ extern int bn_sub_word(unsigned int *bn, unsigned int w);
 
 
 
-extern unsigned int asn1_hdr_len_1007c(const unsigned char *p);
-extern void ncs_crypto_free(void *p);
-extern int ncs_sha1_stub(const unsigned char *d, unsigned int n, unsigned char *md);
-extern int ncs_rand_bytes_stub(unsigned char *buf, int num);
-extern int bn_rshift(unsigned int *r, const unsigned int *a, int n);
-extern int bn_lshift(unsigned int *r, const unsigned int *a, int n);
 
-
-
-
-
-
-
-
-
-
-
-
-extern int sha256_hash(const void *data, unsigned int len, void *out, unsigned int *out_len);
 extern unsigned char *(*g_cb_a5dc)(unsigned int data, unsigned int len);
 extern unsigned char *(*g_cb_a5e0)(unsigned int data, unsigned int len);
-extern int tlv_verify_cert_header(int expected_tag, unsigned int data, unsigned int len);
-extern const unsigned char *auth_get_root_table(void);
-extern const unsigned char *auth_get_entry(unsigned int idx);
-extern unsigned short auth_entry_size(void);
-extern int sha256_reset_153c(unsigned char *ctx);
-extern int sha256_update(unsigned char *ctx, const unsigned char *data, unsigned int len);
-extern int sha256_final(unsigned char *ctx, void *out, unsigned int *out_len);
-extern unsigned int *rsa_d2i_pub_key(unsigned int **out_pp, const unsigned char **pp, int max_len);
-extern int memcmp(const void *a, const void *b, unsigned int n);
-
 
 extern unsigned char g_ncs_init_f6e0;
 extern unsigned int g_ncs_sem1_fdf0;
 extern unsigned char g_ncs_sem2_fe18[];
 extern unsigned int g_ncs_sem3_fdc8[];
 extern unsigned int g_nu_fc68;
-extern int Dyn_Allocate_Aligned(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
 
 /* 0x00017B80: initialize NCS allocator handle and create NCS_SEM1..3 once. */
 int Ncs_Init_Sems(unsigned int alloc_handle)
@@ -1574,43 +1348,8 @@ void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
 
 
 extern unsigned int g_ncs_sem1_fdf0;
-extern void *Ncs_MontCtx_New(void);
-extern int bn_mod_inverse(unsigned int *r, const unsigned int *a, const unsigned int *m, unsigned int *ctx);
-extern int bn_mont_ctx_set(unsigned int *mont, const unsigned int *mod, unsigned int *ctx);
-extern int oaep_unpad(unsigned char *to, int tlen, const unsigned char *from, int flen, int num,
-                      const unsigned char *param, int plen);
-
-
-
-
-
 
 /* 0x0000DA10: main boot stage (NAND check, wakeup, SDRAM memtest, load/install Boot Loader). */
-extern void boot_set_delay_d4a8(int val);
-extern void boot_keypad_init(void);
-extern unsigned int thunk_fd64(void);
-extern unsigned int drv15_get_u32_40a(void);
-extern void boot_wrap_0298(unsigned int a, unsigned int b, unsigned int c);
-extern void mmu_remap_12ddc(void);
-extern void nand_print_info_eba8(void);
-extern void boot_print_device_id(void);
-extern void keypad_wait_release(void);
-extern void boot_print_option(void);
-extern void boot_enter_recovery(void);
-extern int drv23_get_u8_3fa(void);
-extern void boot_mfg_install_msg(void);
-extern void keypad_copy_state(void *dst);
-extern void boot_run_drv23_exec(void);
-extern unsigned int TI_PMU_wakeupStatus(void);
-extern void boot_init_dram_table(void);
-extern void boot_fastboot_resume(void);
-extern int boot_sdram_memtest(void);
-extern void boot_f3a0(const char *msg, const char *file);
-extern void boot_d990(void);
-extern void boot_load_and_exec_part(int part, const char *name, void (*cb)(int));
-extern void boot_print_pct_dd1c(int pct);
-extern void boot_xmodem_update_or_reboot(int part, const char *name);
-extern void thunk_d438(void);
 
 void boot_check_nand(void)
 {
@@ -1633,9 +1372,11 @@ void boot_check_nand(void)
     boot_set_delay_d4a8(15);
     old_irq = rtos_control_interrupts(-1);
     call_7780_10();
-    cx2_mmu_remap_cached();
-    boot_wrap_0298(9u, 0u, 0u);
-    mmu_remap_12ddc();
+    {
+        unsigned int prev = cx2_mmu_remap_cached();
+        boot_wrap_0298(9u, 0u, 0u);
+        mmu_remap_12ddc(prev);
+    }
     rtos_control_interrupts(old_irq);
     boot_set_delay_d4a8(20);
     console_printf("Checking for NAND: ");
@@ -1690,16 +1431,6 @@ void boot_check_nand(void)
 /* gpio_snapshot_rows moved to src/gpio.c. */
 
 /* 0x0000E8BC: verify and load signed firmware image into SDRAM. */
-struct ImgVerifyCtx {
-    unsigned int w[32];
-};
-
-extern int nand_read_skip_bad(unsigned int dst, unsigned int len, unsigned int src,
-                        unsigned int pct_start, unsigned int pct_end,
-                        unsigned int progress_cb);
-extern int tlv_parse_header_desc(unsigned int buf, unsigned int len, unsigned int *hdr);
-extern int stub_zero_df6c(void);
-extern int tlv_verify_signed_image(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, struct ImgVerifyCtx ctx);
 
 int boot_load_nand_image(unsigned int src, unsigned int *hdr, unsigned int cb)
 {
@@ -1730,7 +1461,7 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr, unsigned int cb)
         return 0;
     if (hdr[1] > 0x4000u)
         return 0;
-    if (tlv_match_model_id(hdr) == 0)
+    if (tlv_match_model_id((const unsigned char *)hdr) == 0)
         return 0;
     hdr[12] = hdr[3] + 0x10000000u;
     hdr[13] = 2048u;
@@ -1771,45 +1502,27 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr, unsigned int cb)
 
 
 /* 0x0001B120: RSA private encrypt / sign with padding mode 1 or 3. */
-extern int pkcs1_add_type1(unsigned char *out, int out_len, const unsigned char *in, int in_len);
-extern int copy_if_len_eq(unsigned char *out, int out_len, const unsigned char *in, int in_len);
-extern int bn_ucmp(const unsigned int *a, const unsigned int *b);
-extern int bn_bn2bin(const unsigned int *bn, unsigned char *out);
-extern void bn_clear_free(unsigned int *bn);
 
 
 /* 0x0001B33C: RSA public encrypt with padding mode 1 (PKCS#1 type-2), 3 (raw), or 4 (OAEP). */
-extern int pkcs1_add_type2(unsigned char *out, int out_len, const unsigned char *in, int in_len);
 
 
 /* 0x0001D984: Montgomery reduction of bigint a using precomputed Montgomery context. */
-extern unsigned int bn_mul_add_words(unsigned int *rp, const unsigned int *ap, int n, unsigned int w);
-extern int bn_rshift(unsigned int *dst, const unsigned int *src, int bits);
-extern int bn_usub(unsigned int *dst, const unsigned int *a, const unsigned int *b);
 
 
 
 /* 0x0001A938: RSA CRT modular exponentiation using p, q, dmp1, dmq1, iqmp. */
-extern int bn_cmp(const unsigned int *a, const unsigned int *b);
 
 
 /* 0x0001D1DC: sliding-window modular exponentiation (NCS bigint). */
 extern unsigned int g_ncs_sem3_fdc8[];
 extern unsigned int g_ncs_fe48[];
-extern int ncs_bn_recp_ctx_set_stub(void);
-extern int ncs_bn_mod_mul_recp_stub(void);
-extern int asn1_get_bit_1a128(const unsigned int *bn, int bit);
 
 
 /* 0x000187C4: DER-decode 8-bigint RSA private key into NCS object. */
-extern unsigned int *rsa_new(void);
-extern int asn1_get_sequence_hdr(int *ctx, int *rem);
-extern int asn1_const_check_len(int *ctx);
 
 
 /* 0x0001C888: multi-precision bigint division and remainder (Knuth Algorithm D). */
-extern unsigned int bn_mul_words(unsigned int *rp, const unsigned int *ap, int num, unsigned int w);
-extern unsigned int bn_div_words(unsigned int h, unsigned int l, unsigned int d);
 
 
 
@@ -1819,12 +1532,6 @@ extern unsigned int bn_div_words(unsigned int h, unsigned int l, unsigned int d)
  * -------------------------------------------------------------------------- */
 extern unsigned int g_dma_hisr_obj[];
 extern unsigned char g_dma_hisr_stack_eedc[];
-extern void dma_irq_dispatch(void);
-extern void dma_hisr_trigger(void);
-extern void zero_704_bytes(void *p);
-extern int Lisr_Register(int vec, unsigned int fn, unsigned int *old);
-extern int Hisr_Create(unsigned char *hisr, const char *name, unsigned int entry,
-                        unsigned char prio, unsigned int stack, unsigned int stack_size);
 
 /* 0x000096B4 */
 unsigned int nu_elapsed_ticks(void)

@@ -4,16 +4,10 @@
 #include "drv.h"
 #include "libc.h"
 #include "nand_geom.h"
+#include "nucleus/nucleus.h"
+#include "rom_misc.h"
 
 extern volatile unsigned int __stack_chk_guard;
-extern void __stack_chk_fail(void) __attribute__((noreturn));
-extern int Dyn_Allocate(unsigned int pool, unsigned char **out, unsigned int size, unsigned int suspend);
-extern int Dyn_Deallocate(void *block);
-extern int spi_nand_read_full_page(unsigned int addr, unsigned char *buf, int flag);
-extern int spi_nand_read_page_ecc(unsigned int addr, unsigned char *buf, unsigned int flags, int arg3);
-extern int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *spare, unsigned int flags, int arg4);
-extern int nand_call_4a6c_page_off(unsigned int addr, unsigned char *buf, unsigned int off, unsigned char len, unsigned int arg4);
-extern void log_if_enabled_11974(void *drv, const char *fmt, ...);
 
 /* 0x00005050: read pages and optional spare data with up to 5 retries per page. */
 int nand_read_pages_retry(unsigned int addr, unsigned char *data_out, unsigned char *spare_out,

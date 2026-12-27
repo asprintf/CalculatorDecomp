@@ -4,22 +4,13 @@
 #include "libc.h"
 #include "vic.h"
 #include "nucleus/nucleus.h"
+#include "drv.h"
+#include "rom_misc.h"
 
 extern volatile unsigned int __stack_chk_guard;
 extern unsigned char g_rx_buf_d4e4[];
 extern const char g_boot_100_msg[];
 extern const char g_boot_f3a0_msg[];
-extern void __stack_chk_fail(void) __attribute__((noreturn));
-extern void console_printf(const char *fmt, ...);
-extern unsigned int get_flag_a402a72c(void);
-extern int drv7_cmd_3ed_check(unsigned char flag);
-extern void drv7_cmd_3ec_read(unsigned char flag, void *p);
-extern void drv7_cmd_3ea_write_str(unsigned char flag, void *p);
-extern unsigned short crc16_ccitt_update(unsigned short crc, unsigned char byte);
-extern int drv18_cmd_3e9(unsigned int a, void *ptr);
-extern int wdog_disable(void);
-extern int call_8194_flag(unsigned char *out);
-extern void call_825c_flag(unsigned char ch);
 
 unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt);
 int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units);
@@ -38,7 +29,8 @@ unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
     nu_sleep_task(10u);
     if ((check_batt && batt_is_low()) || (mode == 1u && stub_zero_df6c()))
         boot_power_off();
-    return drv15_cmd_40d_409(rtos_control_interrupts((unsigned int)-1));
+    rtos_control_interrupts((unsigned int)-1);
+    return drv15_cmd_40d_409();
 }
 
 /* 0x0000F43C: read one byte from buffered serial RX or poll with timeout. */

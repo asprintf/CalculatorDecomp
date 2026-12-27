@@ -23,6 +23,7 @@ struct NcsStream {
     unsigned int pad[161];   /* +0x004..0x287 */
     int count;               /* +0x288 */
     unsigned int hist[12];   /* +0x28C..0x2BB */
+    unsigned int overflow;   /* +0x2BC */
 };
 
 /* Globals (addresses in decomp/data_syms.tsv) */
@@ -108,5 +109,26 @@ unsigned int ncs_obj_nid2obj_stub(int nid);
 int ncs_obj_obj2nid_stub(void *obj);
 void ncs_err_put_error(int a, int b, int c, int d, unsigned int val);
 void ncs_stream_push(struct NcsStream *s);
+
+
+int Drv_Create(unsigned char *drv, const char *name, unsigned int assign_fn);
+unsigned int Drv_List_Pointers(unsigned int *out, unsigned int max);
+int Dyn_Allocate(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int suspend);
+int Dyn_Allocate_Aligned(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
+int Dyn_Create_Pool(unsigned char *pool_p, const unsigned char *name, unsigned int *mem_p, unsigned int size, unsigned int min_alloc, unsigned char suspend_type);
+int Dyn_Deallocate(void *mem);
+void *Dyn_Reallocate(void *ptr, unsigned int new_size);
+int Hisr_Create(unsigned char *hisr, const char *name, unsigned int entry, unsigned int prio, unsigned int stack_addr, unsigned int stack_size);
+int Lisr_Register(int vec, unsigned int handler, unsigned int *old_out);
+int Part_Allocate(unsigned char *pool_p, void **out, int suspend);
+int Part_Deallocate(void *ptr);
+int Sem_Create(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type);
+int Sem_Delete(unsigned int *sem_p);
+int Sem_Obtain(unsigned int *sem_p, unsigned int suspend);
+int Sem_Release(unsigned int *sem_p);
+int Task_Create(void *tcb_p, const char *name, void (*entry)(void), unsigned int argc, void *argv, void *stack, unsigned int stack_size, unsigned int prio, unsigned int slice, unsigned int preempt, unsigned int auto_start);
+int Timer_Insert(unsigned int *node, unsigned int time);
+void rtos_set_idle_cb(void (*cb)(void));
+void rtos_set_switch_cb(void (*cb)(void));
 
 #endif /* NUCLEUS_H */

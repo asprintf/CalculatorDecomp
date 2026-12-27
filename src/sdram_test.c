@@ -3,10 +3,10 @@
 
 #include "libc.h"
 #include "nucleus/nucleus.h"
+#include "rom_misc.h"
 
 extern unsigned char g_sdram_base[];
 extern unsigned char g_sdram_end[];
-extern unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry);
 
 /* 0x0000EBE4: 16-bit walking-1 / walking-0 SDRAM data bus test at 0x10000000. */
 int sdram_data_bus_test(int walk_ones)

@@ -5,19 +5,12 @@
 #include <stdarg.h>
 
 #include "drv.h"
+#include "ncs_bn.h"
 #include "nucleus/nucleus.h"
+#include "rom_misc.h"
 
 extern unsigned char g_flag_a402a72c;
 
-extern void *drv7_get_handle(unsigned int id);
-extern void console_vprintf_ch(unsigned char flag, const char *fmt, va_list ap);
-extern void Sem_Release(void *p);
-extern void mmu_set_l1_section(unsigned int va, unsigned int val);
-extern void bn_mont_ctx_free(void *p);
-extern unsigned char get_flag_a402a72c(void);
-extern unsigned char hex_char_to_nibble(int c);
-extern unsigned int mmu_get_l1_entry(unsigned int va);
-extern void drv15_set_u32_3e9(unsigned int val);
 
 /* 0x000040B8: decrement refcount under lock, clearing flag on 0 or notifying. */
 void drv_release_40b8(unsigned char *drv)
@@ -68,7 +61,6 @@ int thunk_8250(unsigned char arg)
     return call_81f4_flag(arg);
 }
 
-extern unsigned short hex_str_to_u16(const char *s, unsigned int len);
 
 /* 0x00011060: unmap all L1 MMU section entries with AP == 0. */
 void mmu_unmap_ap0_sections(void)

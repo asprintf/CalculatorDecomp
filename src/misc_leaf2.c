@@ -2,6 +2,8 @@
 /* Additional small leaf functions across drivers, MMU, and libc. */
 
 #include "vic_fastboot.h"
+#include "nucleus/nucleus.h"
+#include "rom_misc.h"
 
 extern unsigned int g_var_a70c;
 extern unsigned int g_var_cc5c;
@@ -28,7 +30,7 @@ unsigned int *get_var_cc5c_addr(void)
     return &g_var_cc5c;
 }
 
-int stub_zero_de80(void) { return 0; }
+int stub_zero_de80(int a) { (void)a; return 0; }
 int stub_zero_ded0(void) { return 0; }
 int stub_zero_df6c(void) { return 0; }
 
@@ -91,7 +93,6 @@ unsigned int *get_var_8878_addr(void)
     return &g_var_8878;
 }
 
-extern unsigned int timer2_read_inv16(void);
 extern unsigned int __aeabi_uidiv(unsigned int num, unsigned int den);
 
 /* 0x00009498: busy-wait delay using 32.768 kHz SP804 timer2. */
@@ -106,7 +107,6 @@ void delay_ms(unsigned int ms)
 }
 
 extern unsigned int g_fastboot_cache_loaded[];
-extern unsigned int crc32_buf_strided(const unsigned char *buf, unsigned int len, unsigned int stride);
 
 /* 0x0000D67C: validate fastboot header magic/version/CRC once and cache result. */
 unsigned int fastboot_header_valid(void)
@@ -128,15 +128,6 @@ unsigned int fastboot_header_valid(void)
     }
     return g_fastboot_cache_loaded[0x108 / 4];
 }
-
-struct NcsStream {
-    unsigned int val;
-    unsigned char pad0[0x284];
-    unsigned int count;
-    unsigned int hist[12];
-    unsigned int overflow;
-};
-extern void ncs_stream_push(struct NcsStream *s);
 
 /* 0x0001C798: pop the last pushed stream value back into val, clearing overflow. */
 void ncs_bn_ctx_end(struct NcsStream *s)

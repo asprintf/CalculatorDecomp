@@ -2,15 +2,11 @@
 /* Lazy driver handle getters and fixed-code ioctl request wrappers. */
 
 #include "drv.h"
+#include "rom_misc.h"
 
 extern unsigned int volatile g_var_a70c[];
 extern unsigned int volatile g_arr_9420[];
 
-extern void Drv_Broadcast_Request(struct DrvReq *req, int flag);
-extern void drv8_init_info_3e8(void);
-extern unsigned int clk_get_3(void);
-extern unsigned int clk_get_2(void);
-extern unsigned int clk_get_1(void);
 
 /* 0x0000131C */
 void *drv_get_handle_14(void)
@@ -622,7 +618,6 @@ int drv_11cb0_cmd_64(void)
 }
 
 extern unsigned int g_var_dc00;
-extern unsigned int model_init_3e34(void);
 
 /* 0x00010FD4: cache model_init_3e34() clamped to 127 in g_var_dc00. */
 unsigned int get_cached_clamp127(void)
@@ -638,7 +633,6 @@ unsigned int get_cached_clamp127(void)
 
 extern unsigned int g_wdog_state_ec48[];
 extern unsigned int g_var_8390;
-extern unsigned int irq_table_get_handler(unsigned int irq, unsigned int is_fiq);
 
 /* 0x0001317C: initialize SP805 watchdog timer (0x90060000) and IRQ handlers. */
 int wdog_sp805_init(unsigned char flag)

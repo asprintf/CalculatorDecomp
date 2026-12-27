@@ -2,6 +2,7 @@
 /* NCS bigint unsigned subtraction (0x0001BD10). */
 
 #include "libc.h"
+#include "ncs_bn.h"
 
 struct NcsBn {
     unsigned int *d;
@@ -18,8 +19,6 @@ struct NcsBn {
             if (*(ftl--) != 0u) break; \
     } \
 } while (0)
-
-extern void *bn_expand2(unsigned int *bn, unsigned int words);
 
 /* 0x0001BD10: unsigned NCS bigint subtraction (r = a - b, requires |a| >= |b|). */
 int bn_usub(unsigned int *r_raw, const unsigned int *a_raw, const unsigned int *b_raw)

@@ -2,11 +2,10 @@
 /* Floating-point printf formatting helpers (0x00015878..0x00016734). */
 
 #include "libc.h"
+#include "rom_misc.h"
 
 extern unsigned int g_var_fcb0;
 extern const unsigned int g_err_tbl_8490[];
-extern const double *get_var_8830_addr(void);
-extern const double *get_var_8878_addr(void);
 
 /* 0x00015F14: look up key in g_err_tbl_8490 (12-byte entries) and copy string to dst. */
 unsigned int err_tbl_lookup_str(unsigned int key, char *dst)

@@ -1,6 +1,8 @@
 /* Range-based partition pool wrappers with dynamic fallback (0x0001379C..0x00013A30). */
 
 #include "fatal_err.h"
+#include "nucleus/nucleus.h"
+#include "rom_misc.h"
 
 struct PoolRange {
     unsigned int pool;
@@ -17,10 +19,6 @@ struct PoolRangeTable {
 
 extern struct PoolRangeTable g_range_tbl_ed80;
 extern unsigned int g_pool_8488;
-extern int Part_Allocate(unsigned char *pool_p, void **out, int suspend);
-extern int Part_Deallocate(void *ptr);
-extern int Dyn_Allocate(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int suspend);
-extern unsigned int *get_var_cc5c_addr(void);
 
 /* 0x000139B0: allocate from first matching pool in g_range_tbl_ed80. */
 void *pool_alloc_from_ranges(unsigned int size)

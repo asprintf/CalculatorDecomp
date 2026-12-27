@@ -3,9 +3,9 @@
 
 #include <stdarg.h>
 
-extern int vsnprintf_bounded(char *dst, const char *fmt, va_list ap, int max_len);
 
 /* 0x00013AF8: wrapper forwarding buffer + length to 0x000144D4. */
+#include "rom_misc.h"
 int snprintf_wrapper(char *dst, unsigned int len, const char *fmt, ...)
 {
     char tmp;

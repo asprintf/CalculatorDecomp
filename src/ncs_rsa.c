@@ -1,88 +1,22 @@
 /* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 #include "libc.h"
+#include "ncs.h"
+#include "nucleus/nucleus.h"
+#include "rom_misc.h"
 /* NCS RSA operations and PKCS#1/OAEP padding (0x00017EF8..0x0001BBA4). */
 
 typedef int (*Vt5Fn)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
 extern unsigned int g_ncs_fe40;
-extern unsigned int g_ncs_fe44;
 extern unsigned int g_ncs_fe48[];
 extern unsigned int g_ncs_sem1_fdf0;
 extern unsigned int g_ncs_sem3_fdc8[];
-extern int Sem_Obtain(void *sem, int suspend);
-extern int Sem_Release(void *sem);
-extern int ncs_add_lock(int *cnt, int delta, int mode);
-extern int ncs_sha1_init_stub(void *ctx);
-extern int ncs_sha1_update_stub(void *ctx, const void *data, unsigned int len);
-extern int ncs_sha1_final_stub(unsigned char *md, void *ctx);
-extern void *ncs_d2i_x509_sig_stub(void *a, const unsigned char **pp, int len);
-extern int ncs_obj_obj2nid_stub(const void *obj);
-extern void ncs_x509_sig_free_nop(void *p);
-extern void *ncs_obj_nid2obj_stub(int nid);
-extern int ncs_i2d_x509_sig_stub(const void *sig, unsigned char **pp);
-extern int bn_cmp(const unsigned int *a, const unsigned int *b);
 extern const unsigned char g_asn1_len_lut[];
 extern unsigned int g_var_22408[];
-extern int Dyn_Allocate(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
-extern int Dyn_Deallocate(void *block);
-extern void *ncs_crypto_malloc(unsigned int size);
-extern void ncs_crypto_free(void *ptr);
-extern void ncs_err_put_error(int lib, int func, int reason, int file, unsigned int line);
-extern void zero_20_bytes(void *p);
 extern void *nu_alloc_zero_8(unsigned int size);
-extern void nu_free_pair_192d4(void **p);
-extern int ncs_sha1_stub(const unsigned char *d, unsigned int n, unsigned char *md);
-extern int ncs_rand_bytes_stub(unsigned char *buf, int num);
-extern int copy_if_len_eq(unsigned char *out, int out_len, const unsigned char *in, int in_len);
-extern void ncs_lock(int mode, int type);
 extern void *ncs_default_rsa_meth_get(void);
 extern int ncs_rsa_meth_init(void *rsa);
 extern int ncs_rsa_meth_finish(void *rsa);
 extern int ncs_bn_ctx_get_stub(void);
-extern void ncs_bn_ctx_end(void *ctx);
-extern unsigned int *Ncs_BnCtx_New(void);
-extern void ncs_bn_ctx_free(unsigned int *ctx);
-extern void ncs_stream_push(void *s);
-extern int *ncs_bn_ctx_get(void *s);
-extern unsigned int *bn_new(void);
-extern void bn_free(unsigned int *bn);
-extern void bn_clear_free(unsigned int *bn);
-extern unsigned int bn_num_bits(unsigned int **bn);
-extern int bn_bn2bin(const unsigned int *bn, unsigned char *to);
-extern unsigned int *bn_bin2bn(const unsigned char *s, int len, unsigned int *ret);
-extern int bn_ucmp(const unsigned int *a, const unsigned int *b);
-extern int bn_copy(unsigned int *a, const unsigned int *b);
-extern int bn_add(unsigned int *r, unsigned int *a, unsigned int *b);
-extern int bn_sub(unsigned int *r, unsigned int *a, unsigned int *b);
-extern int bn_mul(unsigned int *r, const unsigned int *a, const unsigned int *b, void *ctx);
-extern int bn_div(void *dv, unsigned int *rm, unsigned int *num, unsigned int *div, unsigned int *ctx);
-extern int bn_mod_mul(unsigned int *r, unsigned int *a, unsigned int *b, unsigned int *m, unsigned int *ctx);
-extern int bn_mod_norm(unsigned int *r, unsigned int *a, unsigned int *m, unsigned int *ctx);
-extern int bn_mod_mul_montgomery(unsigned int *r, unsigned int *a, unsigned int *b, unsigned int *mont, unsigned int *ctx);
-extern int bn_from_montgomery(unsigned int *dst, int src, unsigned int *mont, unsigned int *ctx);
-extern int bn_mont_ctx_set(unsigned int *mont, const unsigned int *mod, unsigned int *ctx);
-extern void bn_mont_ctx_free(unsigned int *ctx);
-extern void *Ncs_MontCtx_New(void);
-extern unsigned int *bn_mod_inverse(unsigned int *out, const unsigned int *a, const unsigned int *n, unsigned int *ctx);
-extern int bn_get_word_signed(unsigned int **bn);
-extern int bn_sub_word(unsigned int *bn, unsigned int w);
-extern int bn_set_word(unsigned int *bn, unsigned int w);
-extern int asn1_object_size(unsigned int a0, unsigned int len, unsigned int tag);
-extern unsigned int asn1_i2c_int(const unsigned int *obj, unsigned char **pp);
-extern int asn1_c2i_int(unsigned int **a, const unsigned char **pp, int length);
-extern int asn1_d2i_int(unsigned int **a, const unsigned char **pp, int length);
-extern int asn1_i2d_int(const unsigned int *a, unsigned char **pp);
-extern int asn1_d2i_int_str(unsigned int *a, const unsigned char **pp, int length);
-extern int asn1_put_object(unsigned char **pp, int constructed, int length, int tag, int xclass);
-extern int asn1_get_object(const unsigned char **pp, int *plength, int *ptag, int *pclass, int omax);
-extern int asn1_get_sequence_hdr(int *ctx, int *rem);
-extern int asn1_check_eoc(unsigned char **pp, int n);
-extern int asn1_const_check_len(int *node);
-extern int asn1_string_set(unsigned int *str, const void *data, int len);
-extern unsigned int *asn1_string_new_type(int type);
-extern unsigned int *asn1_string_dup(const unsigned int *str);
-extern int bn_to_asn1_int(const unsigned int *bn, unsigned int *ai);
-extern unsigned int *asn1_int_to_bn(unsigned int *ctx, unsigned int key);
-extern int asn1_int_set_long(int *obj, int val);
 
 struct NcsBn {
     unsigned int *d;

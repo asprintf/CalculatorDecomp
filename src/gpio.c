@@ -1,10 +1,8 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
 /* GPIO controller save/restore/init/ioctl helpers (0x0000175C..0x00002668). */
 
+#include "rom_misc.h"
 extern unsigned int g_arr_9420[];
-extern int isrmgr_init(void);
-extern int isrmgr_register_slot(unsigned int pin, void *cb, unsigned int *old_out);
-extern int thunk_2b5c(void);
 
 #define GPIO_BANK_OFF(pin) \
     ((pin) <= 7 ? 0x00u : (pin) <= 15 ? 0x40u : (pin) <= 23 ? 0x80u : (pin) <= 31 ? 0xC0u : 0x140u)

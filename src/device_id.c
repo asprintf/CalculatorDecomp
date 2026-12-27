@@ -2,8 +2,8 @@
 /* Device ID tail formatter (0x0000FA40). */
 
 #include "libc.h"
+#include "rom_misc.h"
 
-extern signed char device_id_format(char *out, unsigned int max);
 
 /* 0x0000FA40: format 53-byte output via 0x0000F99C and copy tail len-1 bytes into dst. */
 void *device_id_get_tail(void *dst, unsigned int len)

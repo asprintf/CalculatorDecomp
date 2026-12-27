@@ -2,7 +2,10 @@
 /* Clean-room libc and utility leaf helpers reconstructed from disassembly. */
 
 #include "libc.h"
+#include <stdarg.h>
 #include "nand_geom.h"
+#include "drv.h"
+#include "rom_misc.h"
 
 /* 0x0000E24C: count set bits in a 32-bit integer. */
 unsigned char popcount_u32(unsigned int x)
@@ -26,7 +29,6 @@ unsigned char bit_length_u32(unsigned int x)
     return n;
 }
 
-extern int nand_erase_block(unsigned int tag, unsigned int blk, unsigned int arg3);
 
 /* 0x00005804: verify count consecutive NAND blocks via nand_erase_block. */
 int nand_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3)
@@ -90,7 +92,6 @@ int u32_to_hex_str(unsigned int val, char *out, unsigned int width)
     return val == 0;
 }
 
-extern unsigned char hex_char_to_nibble(int c);
 
 /* 0x00010BEC: parse len hex characters into a 16-bit unsigned integer. */
 unsigned short hex_str_to_u16(const char *s, unsigned int len)
@@ -136,8 +137,6 @@ void *memcpy_thunk(void *dst, const void *src, unsigned int n)
 /* Floating-point printf helpers (0x15878..0x16544) moved to src/printf_fmt.c (-O2 -fno-strict-aliasing). */
 
 /* Shared helper for 0x13B50 (vsprintf) and 0x144D4 (vsnprintf). */
-extern int va_arg_double_abs(unsigned int **ap, double *out);
-extern unsigned int err_tbl_lookup_str(unsigned int key, char *dst);
 
 static int fmt_uint(char *out, unsigned int v, unsigned int base, int upper)
 {
@@ -406,7 +405,7 @@ int vsprintf_ext(char *dst, const char *fmt, unsigned int *ap, int (*ext_cb)(int
 }
 
 /* 0x000144D4: vsnprintf-style bounded formatter (max 256 bytes output when unbounded). */
-int vsnprintf_bounded(char *dst, const char *fmt, unsigned int *ap, int max_len)
+int vsnprintf_bounded(char *dst, const char *fmt, va_list ap, int max_len)
 {
-    return vsprintf_core(dst, fmt, ap, 0, max_len, 1);
+    return vsprintf_core(dst, fmt, *(unsigned int **)&ap, 0, max_len, 1);
 }

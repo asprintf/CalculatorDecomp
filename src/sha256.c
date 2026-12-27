@@ -1,12 +1,11 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* SHA-256 hardware engine wrapper (0x000011AC..0x00001574). */
 
-extern int rtos_control_interrupts(int mode);
-extern void call_7780_10(void);
-extern int drv14_cmd_3ee(unsigned int ctx);
-extern int drv14_cmd_3ef(unsigned int out);
-extern void nop_12e7c(void);
-extern void *memcpy_thunk(void *dst, const void *src, unsigned int n);
+#include "libc.h"
+#include "nucleus/nucleus.h"
+#include "drv.h"
+#include "rom_misc.h"
+
 
 /* 0x000011AC: byte-swap 8 SHA-256 digest words from 0xCC000060..0xCC00007C into dst. */
 void sha256_hw_read_digest(unsigned char *dst)

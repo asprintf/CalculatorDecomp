@@ -2,19 +2,11 @@
 /* UART register save/control helpers (0x0000888C..0x00008CAC). */
 
 #include "vic.h"
+#include "uart.h"
 #include "nucleus/nucleus.h"
+#include "drv.h"
+#include "rom_misc.h"
 
-extern void uart_set_loopback_en(void *ctx, int en);
-extern void uart_trigger_reg10_bit8(void *ctx);
-extern int uart_wait_reg9_bit0(void *ctx, unsigned int flag);
-extern int RingBuf_Pop(unsigned int *rb, unsigned char *out);
-extern int RingBuf_Push(unsigned int *rb, unsigned char byte);
-extern int Sem_Create(unsigned char *sem, const char *name, unsigned int init_count, int suspend_type);
-extern void uart_irq_enable(void *ctx);
-extern void *drv7_get_handle(unsigned int idx);
-extern int thunk_add8_99fc_neg1(void *ctx);
-extern void thunk_add8_98b4(void *ctx);
-extern void nu_sleep_task(unsigned int ticks);
 
 /* UART divisor context: regs pointer at +0x00, baud divisor at +0x8C. */
 struct UartDivCtx {
@@ -96,23 +88,6 @@ int uart_hw_configure(unsigned int *ctx)
     rtos_control_interrupts(saved);
     return 0;
 }
-
-struct UartLineCfg {
-    unsigned int a1;
-    unsigned char a2_0;
-    unsigned char a2_1;
-    unsigned char a2_2;
-    unsigned char a2_3;
-    unsigned int a3;
-    unsigned char a4_0;
-    unsigned char a4_1;
-    unsigned char a4_2;
-    unsigned char a4_3;
-    unsigned char a5_0;
-    unsigned char a5_1;
-    unsigned char a5_2;
-    unsigned char a5_3;
-};
 
 /* 0x00008DFC: configure UART line/FIFO parameters, invoke ctx->fn_0c, optionally wait. */
 int uart_configure_line_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int wait_flag)

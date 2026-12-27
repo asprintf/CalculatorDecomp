@@ -3,6 +3,8 @@
 
 #include "vic.h"
 #include "nucleus/nucleus.h"
+#include "drv.h"
+#include "rom_misc.h"
 
 struct IsrMgr {
     unsigned int init;
@@ -21,17 +23,6 @@ extern unsigned int g_irq_tbl_9438[];
 extern unsigned char g_hisr_9570[];
 #define g_isrmgr (*(struct IsrMgr *)g_irq_tbl_9438)
 
-extern int Hisr_Create(void *hisr, const char *name, void (*entry)(void),
-                       unsigned int prio, void *stack, unsigned int stack_size);
-extern int Sem_Create(void *sem, const char *name, unsigned int init_val, unsigned int susp_type);
-extern int Sem_Obtain(void *sem, int suspend);
-extern int Sem_Release(void *sem);
-extern int Sem_Delete(void *sem);
-extern int Lisr_Register(int vec, unsigned int entry, unsigned int *old_out);
-extern int drv18_cmd_3f0(unsigned char idx);
-extern void drv18_cmd_3f2(unsigned char idx);
-extern void drv18_cmd_3f4(unsigned char idx);
-extern unsigned int drv18_cmd_3f5(unsigned int slot);
 
 void hisr_2d7c_trigger(void);
 void isrmgr_hisr_handler(void);

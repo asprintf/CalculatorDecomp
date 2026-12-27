@@ -2,29 +2,15 @@
 /* Boot image header parsing, signed block verify, and MF loader (0x00003100..0x00003768). */
 
 #include "libc.h"
+#include "tlv.h"
+#include "drv.h"
+#include "nucleus/nucleus.h"
+#include "rom_misc.h"
 
 extern volatile unsigned int __stack_chk_guard;
 extern unsigned char g_nu_9544[];
-extern unsigned int g_drv_h_23;
-extern void __stack_chk_fail(void) __attribute__((noreturn));
-extern void console_printf(const char *fmt, ...);
-extern int drv24_get_u32_3e9(unsigned int idx);
-extern int drv24_get_u32_3eb(unsigned int idx);
-extern int nand_read_skip_bad(void *dst, int len, unsigned int src, unsigned int p0, unsigned int p1, void *cb);
-extern int Dyn_Allocate(unsigned int pool, void *out, unsigned int size, unsigned int suspend);
-extern int Dyn_Deallocate(void *block);
-extern int irq_table_get_handler(unsigned int idx, unsigned int def);
-extern int sha256_hash(const void *data, unsigned int len, void *out, unsigned int *out_len);
 extern unsigned char *(*g_cb_a5dc)(unsigned int data, unsigned int len);
 extern unsigned char *(*g_cb_a5e0)(unsigned int data, unsigned int len);
-extern unsigned int read_be16_mask_100d8(const void *p);
-extern unsigned int asn1_hdr_len_1007c(const unsigned char *p);
-extern unsigned int tlv_read_len(const unsigned char *p);
-extern int tlv_verify_cert_header(int expected_tag, unsigned int data, unsigned int len);
-extern unsigned char *asn1_skip_hdr_100c0(unsigned char *p);
-extern const unsigned char *tlv_find_subtag_2a0(const unsigned char *buf, unsigned short bound, unsigned short *out_len);
-extern int crypto_verify_sig_sizes(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned short a5);
-extern const unsigned char *tlv_next_entry(const unsigned char *p, unsigned int bound);
 static unsigned int read_be32_trunc(unsigned int src, unsigned int len, void *dst)
 {
     unsigned char *b;
@@ -38,17 +24,6 @@ static unsigned int read_be32_trunc(unsigned int src, unsigned int len, void *ds
     *(unsigned int *)dst = v;
     return v;
 }
-extern int tlv_parse_header_desc(unsigned int data, unsigned int len, unsigned int *out);
-extern int tlv_verify_signed_image(unsigned int a, unsigned int b, unsigned int c, unsigned int d, unsigned int e);
-extern int tlv_find_tag(const unsigned char *buf, unsigned int bound, unsigned int tag);
-extern int tlv_read_uint(int r, unsigned int *out);
-extern int drv23_get_u32_3fc(void);
-extern int drv23_get_u32_3fd(void);
-extern int auth_is_dev_mode(void);
-extern void *auth_get_root_table(void);
-extern unsigned int drv_get_u8_13(void);
-extern int vtable89c4_call_fn1(unsigned int a, unsigned int b, unsigned int c, unsigned int d, unsigned int e, unsigned int f);
-extern int boot_read_drv24_image(void *dst, unsigned int len, unsigned int src, unsigned int p0, unsigned int p1, void *cb);
 
 void desc_copy_3100(void **d);
 int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io);

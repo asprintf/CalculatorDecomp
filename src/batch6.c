@@ -3,27 +3,15 @@
 
 #include "drv.h"
 #include "libc.h"
+#include "ncs_bn.h"
 #include "pmu.h"
 #include "vic.h"
 #include "nucleus/nucleus.h"
+#include "rom_misc.h"
 
 extern const unsigned int g_asn1_len_lut[3];
 
-extern int is_valid_slot_32(unsigned int slot);
-extern int is_model_101(void);
-extern int is_model_cx2(void);
-extern unsigned int timer2_read_inv16(void);
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
-extern unsigned int pmu_wait_c00_68f4(void);
-extern unsigned int pmu_wait_3000_6924(void);
-extern void *drv7_get_handle(void);
-extern unsigned int cx2_mmu_remap_cached(void);
-extern void boot_wrap_0298(unsigned int a, unsigned int b, unsigned int c);
-extern void mmu_set_l1_section(unsigned int addr, unsigned int val);
-extern void *bn_new(void);
-extern void *bn_copy(void *dst, const void *src);
-extern void bn_free(void *p);
-extern void bn_mont_ctx_free(void *p);
 
 struct UartIrqCtx {
     volatile unsigned int * volatile regs;
@@ -189,7 +177,7 @@ int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c, unsigned
 int drv_7fcc_cmd_3ee(void)
 {
     struct DrvReq req;
-    void *h = drv7_get_handle();
+    void *h = drv7_get_handle(0u);
     if (!h)
         return -6;
     req.cmd = 0x3EEu;
@@ -219,7 +207,6 @@ void uart_irq_enable(struct UartIrqCtx *u)
     rtos_control_interrupts(old);
 }
 
-extern void delay_ms(unsigned int ms);
 
 /* 0x00012DDC: remap CX II MMU region from model-specific SRAM+0x38. */
 void mmu_remap_12ddc(unsigned int val)
@@ -342,15 +329,19 @@ int asn1_object_size(int constructed, int length, int tag)
 /* 0x0001A630: allocate and copy object via 0x1A274/0x1A5BC, freeing on failure. */
 void *obj_dup_1a630(const void *src)
 {
-    void *dst;
-    void *res = 0;
-    if (!src)
-        return 0;
-    dst = bn_new();
-    if (dst) {
-        res = bn_copy(dst, src);
-        if (!res)
-            bn_free(dst);
+    unsigned int *dst;
+    unsigned int *res;
+    if (!src) {
+        res = 0;
+    } else {
+        dst = bn_new();
+        if (!dst) {
+            res = 0;
+        } else {
+            res = bn_copy(dst, (const unsigned int *)src);
+            if (!res)
+                bn_free(dst);
+        }
     }
     return res;
 }

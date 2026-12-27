@@ -4,13 +4,8 @@
 #include "drv.h"
 #include "nucleus/nucleus.h"
 #include "pmu.h"
+#include "rom_misc.h"
 
-extern unsigned int clock_calc_5e24(unsigned int cfg);
-extern unsigned int pmu_pll_idx_to_code(int idx);
-extern int sram_veneer_1fc48(unsigned int cfg, unsigned int code);
-extern int sram_veneer_1fc50(int a, int b);
-extern int sram_veneer_1fc58(void);
-extern int sram_veneer_1fc60(void);
 
 /* 0x00005F10: check if peripheral bit described by map[idx] is disabled (1=disabled/none). */
 int pmu_is_periph_disabled(const unsigned char *map, int idx)
@@ -368,8 +363,6 @@ void pmu_step_freq_up(unsigned int ctx)
 }
 
 /* 0x000075B8: TI_PMU_wakeupStatus — query drv15 cmd 0x3EF and return wakeup byte. */
-extern void nop_ded8(const char *file, unsigned int line, unsigned int tag, unsigned int lvl,
-                     const char *fmt, const char *func, unsigned int arg);
 unsigned char TI_PMU_wakeupStatus(void)
 {
     unsigned int req[10];
