@@ -1334,8 +1334,8 @@ int nand_write_spare_pages(unsigned char *req, unsigned int flags)
     unsigned int count;
     unsigned int opt;
     unsigned char tmp[128];
-    int rc;
     unsigned int i;
+    int rc;
 
     addr = *(unsigned int *)(req + 4);
     count = *(unsigned short *)(req + 22);

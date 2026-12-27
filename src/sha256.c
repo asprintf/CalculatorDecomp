@@ -122,8 +122,8 @@ int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, 
     while (len != 0u && rc == 0) {
         unsigned int chunk = len < 0x8000u ? len : 0x8000u;
         rc = sha256_update(&ctx, data, chunk);
-        data += chunk;
         len -= chunk;
+        data += chunk;
     }
     if (rc == 0) {
         unsigned int olen = out_len;

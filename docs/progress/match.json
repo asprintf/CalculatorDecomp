@@ -501,7 +501,7 @@
   "00004980": {
    "name": "nand_write_spare_pages",
    "status": "differs",
-   "score": 0.828
+   "score": 0.845
   },
   "00004A6C": {
    "name": "spi_nand_read_page_bytes",
@@ -3266,7 +3266,7 @@
   "00016CCC": {
    "name": "IOF_Driver_Pointers",
    "status": "differs",
-   "score": 0.773
+   "score": 0.818
   },
   "00016D2C": {
    "name": "IOI_Initialize",

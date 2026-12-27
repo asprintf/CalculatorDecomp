@@ -14,15 +14,15 @@ unsigned int IOF_Established_Drivers(void)
 unsigned int IOF_Driver_Pointers(unsigned int *out, unsigned int max)
 {
     unsigned int n = 0;
-    unsigned int cur;
+    unsigned int *cur;
 
     TCT_Check_Stack();
     TCT_Protect(&g_nu_fcb8);
-    cur = (unsigned int)g_nu_fcc4;
+    cur = (unsigned int *)g_nu_fcc4;
     while (cur && n < max) {
-        out[n++] = cur;
-        cur = *(unsigned int *)(cur + 4);
-        if (cur == (unsigned int)g_nu_fcc4)
+        out[n++] = (unsigned int)cur;
+        cur = (unsigned int *)cur[1];
+        if (cur == (unsigned int *)g_nu_fcc4)
             cur = 0;
     }
     TCT_Unprotect();
