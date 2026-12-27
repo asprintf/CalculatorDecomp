@@ -7,6 +7,10 @@
 #include "pmu.h"
 #include "tlv.h"
 #include "nucleus/nucleus.h"
+
+extern unsigned int g_var_8360;
+extern unsigned int g_misc_id[];
+extern const char g_boot_100_msg[];
 #include "rom_misc.h"
 
 /* 0x00011578 */
@@ -355,3 +359,43 @@ void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req)
         ((void (*)(unsigned int *, unsigned int *))ctx[0x70 / 4])(drv, req);
     }
 }
+
+/* 0x00011B28: register and initialize a driver descriptor, logging OK/FAIL. */
+int drv_register_and_init(unsigned int *drv, unsigned int arg1, unsigned int arg2)
+{
+    unsigned int req[10];
+    int rc;
+
+    if (!drv)
+        return -4;
+    if (!drv[0x6C / 4] || !drv[0x70 / 4])
+        return -6;
+    if (drv[3] != 0u)
+        return 0;
+    rc = Drv_Create((unsigned char *)(drv + 9), (const char *)drv[0x6C / 4],
+                      (unsigned int)Drv_Common_Ioctl);
+    if (rc != 0)
+        return rc;
+    drv[0x40 / 4] = (unsigned int)drv;
+    drv[5] = arg1;
+    drv[6] = arg2;
+    drv[0x50 / 4] = g_var_8360;
+    drv[0x58 / 4] = g_misc_id[2];
+    req[1] = 0u;
+    req[7] = arg1;
+    req[0] = 1u;
+    req[4] = arg2;
+    nu_invoke_cb_16aa0(drv + 9, (unsigned int)req);
+    rc = (int)req[2];
+    if (rc == 0) {
+        drv[3] = 1u;
+        call_82c4_if_8360("  OK         ");
+    } else {
+        nu_delete_driver_16bbc(drv + 9);
+        call_82c4_if_8360("  FAIL       ");
+    }
+    call_82c4_if_8360((const char *)drv[0x6C / 4]);
+    call_82c4_if_8360(g_boot_100_msg);
+    return rc;
+}
+

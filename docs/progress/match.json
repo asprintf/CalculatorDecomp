@@ -450,8 +450,8 @@
   },
   "000040B8": {
    "name": "drv_release_40b8",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.667
   },
   "000040FC": {
    "name": "nand_drv_ioctl",
@@ -566,7 +566,7 @@
   "00005480": {
    "name": "nand_read_pages_spare_retry",
    "status": "differs",
-   "score": 0.338
+   "score": 0.356
   },
   "000055A4": {
    "name": "nand_is_bad_block",
@@ -2030,8 +2030,8 @@
   },
   "0000EDC4": {
    "name": "sdram_write_pattern",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.526
   },
   "0000EE20": {
    "name": "sdram_verify_pattern",
@@ -2125,8 +2125,8 @@
   },
   "0000F3C8": {
    "name": "sum8_checksum",
-   "status": "match",
-   "score": 1.0
+   "status": "differs",
+   "score": 0.25
   },
   "0000F3FC": {
    "name": "call_8184_u8",
@@ -3905,8 +3905,8 @@
   },
   "0001C618": {
    "name": "bn_div_words",
-   "status": "differs",
-   "score": 0.985
+   "status": "match",
+   "score": 1.0
   },
   "0001C728": {
    "name": "ncs_stream_push",

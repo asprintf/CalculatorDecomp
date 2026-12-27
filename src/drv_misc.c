@@ -1,17 +1,75 @@
 /* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
-/* Clean-room batch: PMU clock/drv24, drv18/drv25/drv8/drv20, UART IRQ, delay_ms, ASN.1, NCS. */
 
+#include <stdarg.h>
 #include "drv.h"
+#include "fatal_err.h"
 #include "libc.h"
-#include "ncs_bn.h"
+#include "nand.h"
+#include "nand_geom.h"
+#include "ncs.h"
 #include "pmu.h"
-#include "vic.h"
-#include "nucleus/nucleus.h"
 #include "rom_misc.h"
+#include "tlv.h"
+#include "uart.h"
+#include "vic.h"
+#include "vic_fastboot.h"
+#include "nucleus/nucleus.h"
 
-extern const unsigned int g_asn1_len_lut[3];
+extern unsigned char g_flag_a402a72c;
+extern unsigned int g_var_a70c;
+extern unsigned int g_var_cc5c;
+extern unsigned int g_var_8ba8;
+extern unsigned int g_var_8360;
+extern unsigned int g_var_89f4;
+extern unsigned int g_var_8830;
+extern unsigned int g_var_8878;
 
-extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
+struct NamedObj {
+    unsigned char pad0[0x24];  /* +0x00..0x23 */
+    unsigned char inline_name[0x50]; /* +0x24..0x73 */
+    unsigned int use_ptr;      /* +0x74 */
+    unsigned int pad1[2];      /* +0x78..0x7F */
+    unsigned char *name_ptr;   /* +0x80 */
+};
+
+/* 0x000040B8: decrement refcount under lock, clearing flag on 0 or notifying. */
+void drv_release_40b8(unsigned char *drv)
+{
+    unsigned char *ctx = *(unsigned char **)(drv + 0x4C);
+    unsigned int count;
+
+    rtos_protect(drv + 0x1C);
+    count = *(unsigned int *)(ctx + 0x38);
+    if (count != 0) {
+        *(unsigned int *)(ctx + 0x38) = count - 1;
+        count = 1;
+    } else {
+        *(unsigned int *)(ctx + 0x0C) = 0;
+    }
+    rtos_unprotect();
+    if (count)
+        Sem_Release(ctx + 0x10);
+}
+
+void set_var_a70c(unsigned int val) { g_var_a70c = val; }
+unsigned int *get_var_cc5c_addr(void) { return &g_var_cc5c; }
+int stub_zero_de80(int a) { (void)a; return 0; }
+int stub_zero_ded0(void) { return 0; }
+int stub_zero_df6c(void) { return 0; }
+struct DrvObj **get_var_8ba8_addr(void) { return (struct DrvObj **)&g_var_8ba8; }
+void set_var_8360(unsigned int val) { g_var_8360 = val; }
+void *obj_get_name(struct DrvObj *drv)
+{
+    struct NamedObj *o = (struct NamedObj *)drv;
+    if (!o)
+        return 0;
+    if (o->use_ptr)
+        return o->name_ptr;
+    return o->inline_name;
+}
+void *get_var_89f4_addr(void) { return &g_var_89f4; }
+unsigned int *get_var_8830_addr(void) { return &g_var_8830; }
+unsigned int *get_var_8878_addr(void) { return &g_var_8878; }
 
 struct UartIrqCtx {
     volatile unsigned int * volatile regs;
@@ -31,6 +89,7 @@ int drv18_cmd_3f4(unsigned int slot)
     return drv_ioctl_18(&req);
 }
 
+
 /* 0x000027A0 */
 int drv18_cmd_3f3(unsigned int slot)
 {
@@ -44,6 +103,7 @@ int drv18_cmd_3f3(unsigned int slot)
     return drv_ioctl_18(&req);
 }
 
+
 /* 0x000027E8 */
 int drv18_cmd_3f2(unsigned int slot)
 {
@@ -56,6 +116,7 @@ int drv18_cmd_3f2(unsigned int slot)
     req.arg1 = 0;
     return drv_ioctl_18(&req);
 }
+
 
 /* 0x00005D64 */
 unsigned int drv24_get_u32_3ea(unsigned int arg)
@@ -72,6 +133,7 @@ unsigned int drv24_get_u32_3ea(unsigned int arg)
     }
 }
 
+
 /* 0x00005DA4 */
 unsigned int drv24_get_u32_3eb(unsigned int arg)
 {
@@ -86,6 +148,7 @@ unsigned int drv24_get_u32_3eb(unsigned int arg)
         return req.arg0;
     }
 }
+
 
 /* 0x00005DE4 */
 unsigned int drv24_get_u32_3e9(unsigned int arg)
@@ -102,40 +165,6 @@ unsigned int drv24_get_u32_3e9(unsigned int arg)
     }
 }
 
-/* 0x000060A8: compute PLL frequency code from table at 0x205CC+0x48. */
-unsigned int pmu_pll_idx_to_code(int idx)
-{
-    const unsigned char *e = (const unsigned char *)g_pmu_freq_tbl + idx * 20;
-    unsigned int bypass = *(const unsigned int *)(e + 0x58);
-    if (bypass)
-        return pmu_freq_to_code(0x016E3600u);
-    {
-        unsigned int div = *(const unsigned int *)(e + 0x50);
-        unsigned int mul = *(const unsigned int *)(e + 0x4C);
-        return pmu_freq_to_code(mul * (0x016E3600u / div));
-    }
-}
-
-/* 0x00006954: toggle PMU rail state byte and invoke c00/3000 helper. */
-void pmu_set_rail_state(unsigned char *obj, unsigned int rail, unsigned int state)
-{
-    if (rail > 1u)
-        return;
-    if (state > 2u)
-        return;
-    obj[rail + 0x56] = (unsigned char)state;
-    if (state == 0) {
-        if (rail != 1u)
-            pmu_wait_c00_68f4();
-        else
-            pmu_wait_3000_6924();
-    } else {
-        if (rail != 1u)
-            pmu_setup_8_c00();
-        else
-            pmu_setup_8_3000();
-    }
-}
 
 /* 0x00007848: drv25 read u16 (cmd 0x3EB). */
 int drv25_read_u16_3eb(unsigned short *out)
@@ -153,6 +182,7 @@ int drv25_read_u16_3eb(unsigned short *out)
     *out = tmp.a;
     return req.arg0;
 }
+
 
 /* 0x00007890: drv25 write {u16 a, u16 b, u32 c} using caller cmd. */
 int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c, unsigned int cmd)
@@ -173,6 +203,7 @@ int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c, unsigned
     return req.arg0;
 }
 
+
 /* 0x000080E4: send cmd 0x3EE with in1=0 to handle from 0x7FCC. */
 int drv_7fcc_cmd_3ee(void)
 {
@@ -187,6 +218,7 @@ int drv_7fcc_cmd_3ee(void)
     return req.status;
 }
 
+
 /* 0x00008A98: disable UART IRQ and clear interrupt mask/status regs. */
 void uart_irq_disable(struct UartIrqCtx *u)
 {
@@ -196,6 +228,7 @@ void uart_irq_disable(struct UartIrqCtx *u)
     u->regs[0x44 / 4] = 0x7FFu;
     rtos_control_interrupts(old);
 }
+
 
 /* 0x00008ADC: clear UART IRQ status, enable interrupt mask, enable VIC IRQ. */
 void uart_irq_enable(struct UartIrqCtx *u)
@@ -207,37 +240,6 @@ void uart_irq_enable(struct UartIrqCtx *u)
     rtos_control_interrupts(old);
 }
 
-
-/* 0x00012DDC: remap CX II MMU region from model-specific SRAM+0x38. */
-void mmu_remap_12ddc(unsigned int val)
-{
-    unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    unsigned int addr = *(unsigned int *)((unsigned char *)base + 0x38);
-    if (is_model_cx2())
-        mmu_set_l1_section((addr >> 20) << 20, val);
-}
-
-/* 0x0000D4D8: update region 8 mapping under IRQ lock. */
-void boot_d4d8(unsigned int arg)
-{
-    unsigned int old = rtos_control_interrupts(~0u);
-    unsigned int prev = cx2_mmu_remap_cached();
-    boot_wrap_0298(8u, arg, 0u);
-    mmu_remap_12ddc(prev);
-    rtos_control_interrupts(old);
-}
-
-/* 0x0001007C: lookup ASN.1 header length delta for tag codes 13..15. */
-unsigned int asn1_hdr_len_1007c(const void *p)
-{
-    unsigned short v;
-    unsigned short code;
-    memcpy_thunk(&v, p, 2u);
-    code = (unsigned short)(((v >> 8) & 0xFu) - 13u);
-    if (code <= 2u)
-        return g_asn1_len_lut[code];
-    return 0;
-}
 
 /* 0x00012184: drv8 ioctl 0x3F3 with 3-word buffer, returning status and *out. */
 int drv8_cmd_3f3(unsigned int a, unsigned int b, unsigned int *out)
@@ -253,6 +255,7 @@ int drv8_cmd_3f3(unsigned int a, unsigned int b, unsigned int *out)
     return req.status;
 }
 
+
 /* 0x000129EC: drv20 ioctl 0x406. */
 int drv20_cmd_406(unsigned int idx, unsigned int in1, unsigned int *io)
 {
@@ -264,6 +267,7 @@ int drv20_cmd_406(unsigned int idx, unsigned int in1, unsigned int *io)
     *io = req.out0;
     return req.status;
 }
+
 
 /* 0x00012AC0: drv20 ioctl 0x3F2. */
 int drv20_cmd_3f2(unsigned int idx, unsigned int a, unsigned int in1, unsigned int *io)
@@ -278,6 +282,7 @@ int drv20_cmd_3f2(unsigned int idx, unsigned int a, unsigned int in1, unsigned i
     return req.status;
 }
 
+
 /* 0x00012B08: drv20 ioctl 0x3E9. */
 int drv20_cmd_3e9(unsigned int idx, unsigned int a, unsigned int in1, unsigned int *io)
 {
@@ -290,6 +295,7 @@ int drv20_cmd_3e9(unsigned int idx, unsigned int a, unsigned int in1, unsigned i
     *io = req.out0;
     return req.status;
 }
+
 
 /* 0x00012B50: drv20 ioctl 0x3E8. */
 int drv20_cmd_3e8(unsigned int idx, unsigned int a, unsigned int in1, unsigned int *io)
@@ -304,44 +310,125 @@ int drv20_cmd_3e8(unsigned int idx, unsigned int a, unsigned int in1, unsigned i
     return req.status;
 }
 
-/* 0x000191D8: compute DER/ASN.1 object encoded size. */
-int asn1_object_size(int constructed, int length, int tag)
+
+/* 0x000081F4: send ioctl 0x3EB with byte argument to handle from 0x7FCC(id). */
+int drv_7fcc_cmd_3eb(unsigned int id, unsigned char arg)
 {
-    int ret = length + 1;
-    if (tag > 30) {
-        do {
-            ret++;
-            tag >>= 7;
-        } while (tag != 0);
-    }
-    if (constructed == 2 && length == 0)
-        ret += 2;
-    ret++;
-    if (length > 127) {
-        do {
-            ret++;
-            length >>= 8;
-        } while (length != 0);
-    }
-    return ret;
+    struct DrvReq req;
+    void *h;
+
+    if (arg == 0)
+        return 0;
+    h = drv7_get_handle(id);
+    if (!h)
+        return -6;
+    req.cmd = 0x3EBu;
+    req.flags = 0;
+    req.in1 = (unsigned int)&arg;
+    drv_ioctl(h, &req);
+    return req.status;
 }
 
-/* 0x0001A630: allocate and copy object via 0x1A274/0x1A5BC, freeing on failure. */
-void *obj_dup_1a630(const void *src)
+
+/* 0x00008250: call drv_7fcc_cmd_3eb using cached flag g_flag_a402a72c. */
+int call_81f4_flag(unsigned char arg)
 {
-    unsigned int *dst;
-    unsigned int *res;
-    if (!src) {
-        res = 0;
-    } else {
-        dst = bn_new();
-        if (!dst) {
-            res = 0;
-        } else {
-            res = bn_copy(dst, (const unsigned int *)src);
-            if (!res)
-                bn_free(dst);
-        }
-    }
+    return drv_7fcc_cmd_3eb(g_flag_a402a72c, arg);
+}
+
+
+/* 0x0000F40C: tail-call thunk to call_81f4_flag. */
+int thunk_8250(unsigned char arg)
+{
+    return call_81f4_flag(arg);
+}
+
+
+/* 0x00007F3C: compare lock-protected counters at +0x0C and +0x18. */
+int nu_cmp_counts_7f3c(unsigned int *obj)
+{
+    unsigned int a, b;
+    int res = 0;
+
+    rtos_protect(obj);
+    b = obj[6];
+    a = obj[3];
+    if (b == a)
+        res = 2;
+    else if (b != 0)
+        res = 1;
+    rtos_unprotect();
     return res;
 }
+
+
+/* 0x00008360: store flag byte and mirror to model-specific SRAM+0x68. */
+void set_flag_8360(unsigned int val)
+{
+    unsigned int *base;
+
+    if (val > 1u)
+        return;
+    g_flag_a402a72c = (unsigned char)val;
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    *(unsigned int *)((unsigned char *)base + 0x68) = val;
+}
+
+
+/* 0x00013764: call 0x9E48(p) if p and 0x13A30(p) are non-zero. */
+void call_9e48_if_ready(void *p)
+{
+    if (p && pool_free_by_range((unsigned int)p))
+        Dyn_Deallocate(p);
+}
+
+
+/* 0x000096B4 */
+unsigned int nu_elapsed_ticks(void)
+{
+    return rtos_get_clock() - g_nu_tick_start;
+}
+
+
+/* 0x00002A94: drv18 ioctl 0x3E9 with non-NULL ptr check. */
+int drv18_cmd_3e9(unsigned int a, void *ptr)
+{
+    struct DrvReq req;
+    if (!ptr)
+        return -15;
+    req.cmd = 0x3E9u;
+    req.flags = 0;
+    req.arg0 = a;
+    req.arg1 = (unsigned int)ptr;
+    return drv_ioctl_18(&req);
+}
+
+
+/* 0x00005CF4: drv24 ioctl 0x3ED with arg0/arg3. */
+void drv24_cmd_3ed(unsigned int a, unsigned int b)
+{
+    void *h = drv_get_handle_24();
+    if (h) {
+        struct DrvReq req;
+        req.cmd = 0x3EDu;
+        req.arg0 = a;
+        req.arg3 = b;
+        drv_ioctl(h, &req);
+    }
+}
+
+
+/* 0x00012208: drv8 ioctl 0x3EE with 3-word stack arg. */
+int drv8_cmd_3ee(unsigned int a, unsigned int b, unsigned int c)
+{
+    struct DrvReq req;
+    unsigned int args[3];
+    args[0] = a;
+    args[1] = b;
+    args[2] = c;
+    req.cmd = 0x3EEu;
+    req.arg1 = (unsigned int)args;
+    drv_ioctl(drv_get_handle_8(), &req);
+    return req.status;
+}
+

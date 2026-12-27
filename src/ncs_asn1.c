@@ -8,7 +8,7 @@
 extern unsigned int g_ncs_fe40;
 extern unsigned int g_ncs_fe48[];
 extern unsigned int g_ncs_sem3_fdc8[];
-extern const unsigned char g_asn1_len_lut[];
+extern const unsigned int g_asn1_len_lut[3];
 extern unsigned int g_var_22408[];
 extern void *nu_alloc_zero_8(unsigned int size);
 extern void *ncs_default_rsa_meth_get(void);
@@ -627,5 +627,53 @@ err:
         nu_free_pair_192d4((void **)ret);
     ret = 0;
     return ret;
+}
+
+/* 0x0001007C: lookup ASN.1 header length delta for tag codes 13..15. */
+unsigned int asn1_hdr_len_1007c(const void *p)
+{
+    unsigned short v;
+    unsigned short code;
+    memcpy_thunk(&v, p, 2u);
+    code = (unsigned short)(((v >> 8) & 0xFu) - 13u);
+    if (code <= 2u)
+        return g_asn1_len_lut[code];
+    return 0;
+}
+
+
+/* 0x000191D8: compute DER/ASN.1 object encoded size. */
+int asn1_object_size(int constructed, int length, int tag)
+{
+    int ret = length + 1;
+    if (tag > 30) {
+        do {
+            ret++;
+            tag >>= 7;
+        } while (tag != 0);
+    }
+    if (constructed == 2 && length == 0)
+        ret += 2;
+    ret++;
+    if (length > 127) {
+        do {
+            ret++;
+            length >>= 8;
+        } while (length != 0);
+    }
+    return ret;
+}
+
+
+/* 0x0001A128: get bit n from bitstring (returns 0 if out of range). */
+int asn1_get_bit_1a128(unsigned int **bs, int bit)
+{
+    int word_idx;
+    if (bit < 0)
+        return 0;
+    word_idx = bit >> 5;
+    if ((int)bs[1] <= word_idx)
+        return 0;
+    return (int)((bs[0][word_idx] >> (bit & 31)) & 1u);
 }
 

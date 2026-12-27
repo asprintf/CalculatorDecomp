@@ -6,6 +6,12 @@
 #include "nucleus/nucleus.h"
 #include "rom_misc.h"
 
+extern unsigned char g_ncs_init_f6e0;
+extern unsigned int g_ncs_sem1_fdf0;
+extern unsigned char g_ncs_sem2_fe18[];
+extern unsigned int g_nu_fc68;
+extern void *g_ncs_locks[10];
+
 extern unsigned int g_ncs_fe40;
 extern unsigned int g_ncs_fe44;
 extern unsigned int g_ncs_fe48[];
@@ -1875,3 +1881,181 @@ void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigne
         b += 4;
     }
 }
+
+/* 0x0001A630: allocate and copy object via 0x1A274/0x1A5BC, freeing on failure. */
+void *obj_dup_1a630(const void *src)
+{
+    unsigned int *dst;
+    unsigned int *res;
+    if (!src) {
+        res = 0;
+    } else {
+        dst = bn_new();
+        if (!dst) {
+            res = 0;
+        } else {
+            res = bn_copy(dst, (const unsigned int *)src);
+            if (!res)
+                bn_free(dst);
+        }
+    }
+    return res;
+}
+
+
+/* 0x0001A8F8: free three optional pointer fields (+0x34/+0x38/+0x3C). */
+int obj_free_fields_1a8f8(unsigned int *obj)
+{
+    if (obj[0x34 / 4])
+        bn_mont_ctx_free((void *)obj[0x34 / 4]);
+    if (obj[0x38 / 4])
+        bn_mont_ctx_free((void *)obj[0x38 / 4]);
+    if (obj[0x3C / 4])
+        bn_mont_ctx_free((void *)obj[0x3C / 4]);
+    return 1;
+}
+
+
+void ncs_x509_sig_free_nop(void *p) { (void)p; }
+
+
+void ncs_bn_recp_ctx_init_nop(void) {}
+
+
+void ncs_bn_recp_ctx_free_nop(void) {}
+
+
+/* 0x0001C798: pop the last pushed stream value back into val, clearing overflow. */
+void ncs_bn_ctx_end(struct NcsStream *s)
+{
+    if (s) {
+        int nv;
+        if (s->count == 0)
+            ncs_stream_push(s);
+        nv = (int)s->count - 1;
+        s->overflow = 0;
+        s->count = (unsigned int)nv;
+        if (nv <= 11)
+            s->val = s->hist[nv];
+    }
+}
+
+
+/* 0x000192D4: free child at +8 (if any) then free obj via 0x17A90. */
+void nu_free_pair_192d4(void **obj)
+{
+    if (!obj)
+        return;
+    if (obj[2])
+        ncs_crypto_free(obj[2]);
+    obj[2] = 0;
+    ncs_crypto_free(obj);
+}
+
+
+/* 0x00019EC0: highest set bit index (1..8) of byte, or 0. */
+int highest_bit_u8_19ec0(int x)
+{
+    int i;
+    for (i = 7; i >= 0; i--) {
+        if ((x >> i) & 1)
+            return i + 1;
+    }
+    return 0;
+}
+
+
+/* 0x00017B80: initialize NCS allocator handle and create NCS_SEM1..3 once. */
+int Ncs_Init_Sems(unsigned int alloc_handle)
+{
+    int rc;
+
+    if (g_ncs_init_f6e0 == 1u)
+        return 0;
+    if (alloc_handle == 0u)
+        return -5251;
+    g_ncs_fe40 = alloc_handle;
+    rc = Sem_Create(&g_ncs_sem1_fdf0, "NCS_SEM1", 1u, 6);
+    if (rc == 0) {
+        rc = Sem_Create(g_ncs_sem2_fe18, "NCS_SEM2", 1u, 6);
+        if (rc == 0)
+            rc = Sem_Create(g_ncs_sem3_fdc8, "NCS_SEM3", 1u, 6);
+    }
+    g_ncs_init_f6e0 = 1u;
+    return rc;
+}
+
+
+/* 0x0001A890: allocate and create an "SSL" semaphore with initial count. */
+void *Ncs_Create_Ssl_Sem(unsigned int init_count)
+{
+    unsigned char *sem = (unsigned char *)ncs_crypto_malloc(40u);
+    void *ret = 0;
+
+    if (sem) {
+        memset(sem, 0, 40u);
+        if (Sem_Create(sem, "SSL", init_count, 6) == 0)
+            ret = sem;
+    }
+    return ret;
+}
+
+
+/* 0x000112DC: allocate aligned count u32 words (no suspend) from pool g_nu_fc68 and zero them. */
+void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
+{
+    void *p;
+
+    if (Dyn_Allocate_Aligned(&g_nu_fc68, (unsigned int *)&p, count << 2, align, 0u) != 0)
+        return 0;
+    zero_u32_array(p, count);
+    return p;
+}
+
+
+/* 0x00017AF0: allocate/query word via 0xA360, setting g_ncs_fe44 on failure. */
+unsigned int ncs_crypto_malloc(unsigned int size)
+{
+    unsigned int out;
+    if (Dyn_Allocate(g_ncs_fe40, &out, size, 0) != 0) {
+        g_ncs_fe44 = 1u;
+        out = 0;
+    }
+    return out;
+}
+
+
+/* 0x0001A740: lazily allocate 10 lock handles in g_ncs_locks. */
+void ncs_init_locks(void)
+{
+    unsigned int i;
+    for (i = 0u; i < 10u; i++) {
+        if (g_ncs_locks[i] == 0u)
+            g_ncs_locks[i] = Ncs_Create_Ssl_Sem(1u);
+    }
+}
+
+
+/* 0x0001A778: lock/unlock NCS mutex slot type (mode & 1 locks, else unlocks). */
+void ncs_lock(int mode, int type)
+{
+    if (!g_ncs_locks[type])
+        ncs_init_locks();
+    if (mode & 1)
+        nu_wrap_99fc(g_ncs_locks[type], -1);
+    else
+        nu_wrap_98b4(g_ncs_locks[type]);
+}
+
+
+/* 0x0001A7C4: locked integer increment via ncs_lock callback. */
+int ncs_add_lock(int *ptr, int delta, int type)
+{
+    int ret;
+    ncs_lock(9, type);
+    *ptr += delta;
+    ret = *ptr;
+    ncs_lock(10, type);
+    return ret;
+}
+

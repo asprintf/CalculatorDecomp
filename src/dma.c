@@ -1,8 +1,12 @@
 /* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing -fno-tree-ter -fno-tree-reassoc */
 /* FTDMAC020 DMA channel IRQ dispatcher (0x00016864). */
 
+#include "rom_misc.h"
 #include "drv.h"
 #include "nucleus/nucleus.h"
+
+extern unsigned char g_dma_hisr_stack_eedc[];
+extern unsigned int g_dma_hisr_obj[];
 
 struct DmaTbl {
     void (*cb[6])(unsigned int, unsigned int);
@@ -40,3 +44,50 @@ void dma_ch_irq_handler(unsigned int ch)
     dma[0x10 / 4] = (mask << 16) | dma[0x10 / 4];
     dma[0x10 / 4] = mask | dma[0x10 / 4];
 }
+
+/* 0x0001695C: create DMA_HISR, register DMA LISR on IRQ 3, and unmask controller. */
+int dma_hisr_init(void)
+{
+    unsigned int old;
+    int rc;
+
+    rc = Hisr_Create((unsigned char *)g_dma_hisr_obj, "DMA_HISR", (unsigned int)dma_irq_dispatch,
+                      1u, (unsigned int)g_dma_hisr_stack_eedc, 2048u);
+    if (rc != 0)
+        return rc;
+    rc = Lisr_Register((int)vic_get_irq_bit(3), (unsigned int)dma_hisr_trigger, &old);
+    if (rc != 0)
+        return rc;
+    vic_select_irq(3);
+    vic_enable_irq(3);
+    *(volatile unsigned int *)0xBC000024u = 1u;
+    return 0;
+}
+
+
+/* 0x00016924: DMA HISR init — disable DMA INT, create HISR, register IRQ 3. */
+void dma_hisr_create(void)
+{
+    volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
+    unsigned int dummy;
+    dma[0x24 / 4] &= ~1u;
+    nu_delete_obj_b478(g_dma_hisr_obj);
+    Lisr_Register(vic_get_irq_bit(3u), 0, &dummy);
+}
+
+
+/* 0x000169E4: DMA IRQ dispatch — handle active channels 0..5, re-enable IRQ 3. */
+void dma_irq_dispatch(void)
+{
+    volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
+    unsigned int status = dma[0];
+    unsigned int ch;
+
+    for (ch = 0; ch < 6; ch++) {
+        unsigned int mask = 1u << ch;
+        if (status & mask)
+            dma_ch_irq_handler((unsigned char)ch);
+    }
+    vic_enable_irq(3u);
+}
+

@@ -1,6 +1,10 @@
 /* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* Bit accumulator / 16-bit stream codec (0x0000EF94..0x0000F0F0). */
 
+#include "rom_misc.h"
+
+extern unsigned int g_enc_cnt_d4dc[];
+
 struct BitAcc {
     unsigned int hdr;          /* +0x00 */
     unsigned int pushed;       /* +0x04 */
@@ -65,4 +69,35 @@ void bit_acc_push_f0f0(struct BitAcc *s, unsigned int byte)
     s->acc = (s->acc << 8) + byte;
     s->pushed++;
     bit_acc_flush_u16(s);
+}
+
+/* 0x0000E7C0: compress/encode stream using bit_acc_feed_byte + bit_acc_push_f0f0 with progress cb. */
+void bit_encode_stream(unsigned int *ctx, unsigned int pct_start, unsigned int pct_end,
+                  void (*progress_cb)(unsigned short))
+{
+    unsigned char state[160];
+    const unsigned char *p = (const unsigned char *)ctx[2];
+    const unsigned char *end = p + ctx[3];
+
+    zero_160_set_88(state, ctx[8]);
+    while (*(const unsigned int *)(state + 140) == 0u) {
+        bit_acc_feed_byte(state, *p++);
+        g_enc_cnt_d4dc[0]++;
+    }
+    while (p < end) {
+        bit_acc_push_f0f0(state, *p++);
+        if (progress_cb) {
+            g_enc_cnt_d4dc[1]++;
+            g_enc_cnt_d4dc[0]++;
+            if (g_enc_cnt_d4dc[1] > 16384u) {
+                unsigned int pct = pct_start + (g_enc_cnt_d4dc[0] * (pct_end - pct_start)) / ctx[3];
+                progress_cb((unsigned short)pct);
+                g_enc_cnt_d4dc[1] = 0u;
+            }
+        }
+    }
+    nop_f120();
+    ctx[4] = *(const unsigned int *)state;
+    if (progress_cb)
+        progress_cb((unsigned short)pct_end);
 }
