@@ -2271,7 +2271,7 @@
   "0000FC30": {
    "name": "boot_get_version_str",
    "status": "differs",
-   "score": 0.245
+   "score": 0.717
   },
   "0000FD64": {
    "name": "boot_get_version_u32",
@@ -3945,8 +3945,8 @@
   },
   "0001C888": {
    "name": "bn_div",
-   "status": "differs",
-   "score": 0.984
+   "status": "match",
+   "score": 1.0
   },
   "0001CD88": {
    "name": "bn_mod_exp_mont",

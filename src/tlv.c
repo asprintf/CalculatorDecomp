@@ -42,33 +42,28 @@ int tlv_match_model_id(const unsigned char *ctx)
 /* 0x0000FC30: lazily format boot version string "5.0.0.42" into g_ver_buf_8320. */
 char *boot_get_version_str(void)
 {
-    static const char major[] = "5";
-    static const char minor[] = "00";
-    static const char build[] = "42";
-    char *dst = g_ver_buf_8320;
     unsigned int pos = 0;
-    unsigned int i, mlen;
+    unsigned int i;
 
-    if (dst[0] != '\0')
-        return dst;
-    for (i = 0; i < strlen(major); i++)
-        dst[pos++] = major[i];
-    dst[pos++] = '.';
-    mlen = strlen(minor);
-    if (mlen <= 1u) {
-        dst[pos++] = '0';
-        i = 0;
-    } else {
-        for (i = 0; i < mlen - 1u; i++)
-            dst[pos++] = minor[i];
+    if (g_ver_buf_8320[0] == '\0') {
+        for (i = 0; i < strlen("5"); i++)
+            g_ver_buf_8320[pos++] = "5"[i];
+        g_ver_buf_8320[pos++] = '.';
+        if (strlen("00") <= 1u) {
+            g_ver_buf_8320[pos++] = '0';
+            i = 0;
+        } else {
+            for (i = 0; i < strlen("00") - 1u; i++)
+                g_ver_buf_8320[pos++] = "00"[i];
+        }
+        g_ver_buf_8320[pos++] = '.';
+        g_ver_buf_8320[pos++] = "00"[i];
+        g_ver_buf_8320[pos++] = '.';
+        for (i = 0; i < strlen("42"); i++)
+            g_ver_buf_8320[pos++] = "42"[i];
+        g_ver_buf_8320[pos] = '\0';
     }
-    dst[pos++] = '.';
-    dst[pos++] = minor[i];
-    dst[pos++] = '.';
-    for (i = 0; i < strlen(build); i++)
-        dst[pos++] = build[i];
-    dst[pos] = '\0';
-    return dst;
+    return g_ver_buf_8320;
 }
 
 /* 0x0000FFD4: decode big-endian tag/length integer (13=u8, 14=u16, 15=u32). */
