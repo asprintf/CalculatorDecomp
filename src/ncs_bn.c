@@ -462,12 +462,12 @@ void bn_free(unsigned int *bn)
     if (!bn)
         return;
     if (bn[0] != 0u && !(bn[4] & 2u)) {
-        if (Dyn_Deallocate((void *)bn[0]) != 0)
+        if (DMC_Deallocate_Memory((void *)bn[0]) != 0)
             g_ncs_fe44 = 2u;
     }
     bn[4] |= 0x8000u;
     if (bn[4] & 1u) {
-        if (Dyn_Deallocate(bn) != 0)
+        if (DMC_Deallocate_Memory(bn) != 0)
             g_ncs_fe44 = 2u;
     }
 }
@@ -477,7 +477,7 @@ unsigned int *bn_new(void)
 {
     unsigned int *p = 0;
 
-    if (Dyn_Allocate(g_ncs_fe40, &p, 20u, 0u) == 0) {
+    if (DMC_Allocate_Memory(g_ncs_fe40, &p, 20u, 0u) == 0) {
         p[4] = 1u;
         p[1] = 0u;
         p[3] = 0u;
@@ -497,7 +497,7 @@ void *bn_expand_clone(unsigned int *bn_raw, int words)
 
     if (words < 0x1000000 && !(bn->flags & 2)) {
         bytes = (unsigned int)(words + 1) << 2;
-        if (Dyn_Allocate(g_ncs_fe40, &p, bytes, 0u) == 0) {
+        if (DMC_Allocate_Memory(g_ncs_fe40, &p, bytes, 0u) == 0) {
             res = p;
             memset(res, 0, bytes);
             memcpy_thunk(p, bn->d, (unsigned int)bn->top << 2);
@@ -549,14 +549,14 @@ void bn_clear_free(unsigned int *bn)
     if (bn[0] != 0u) {
         memset((void *)bn[0], 0, bn[2] << 2);
         if (!(bn[4] & 2u)) {
-            if (Dyn_Deallocate((void *)bn[0]) != 0)
+            if (DMC_Deallocate_Memory((void *)bn[0]) != 0)
                 g_ncs_fe44 = 2u;
         }
     }
     dyn = bn[4] & 1u;
     memset(bn, 0, 20u);
     if (dyn) {
-        if (Dyn_Deallocate(bn) != 0)
+        if (DMC_Deallocate_Memory(bn) != 0)
             g_ncs_fe44 = 2u;
     }
 }
@@ -567,7 +567,7 @@ void *bn_expand2(unsigned int *bn_raw, unsigned int words)
     if ((int)words > (int)((struct NcsBn *)bn_raw)->dmax) {
         void *np = bn_expand_clone(bn_raw, (int)words);
         if (np) {
-            if (((struct NcsBn *)bn_raw)->d != 0 && Dyn_Deallocate(((struct NcsBn *)bn_raw)->d) != 0)
+            if (((struct NcsBn *)bn_raw)->d != 0 && DMC_Deallocate_Memory(((struct NcsBn *)bn_raw)->d) != 0)
                 g_ncs_fe44 = 2u;
             ((struct NcsBn *)bn_raw)->d = (unsigned int *)np;
             ((struct NcsBn *)bn_raw)->dmax = (int)words;
@@ -621,7 +621,7 @@ void ncs_bn_ctx_free(unsigned int *ctx)
     for (i = 0; i < 32; i++)
         bn_clear_free((unsigned int *)((unsigned char *)ctx + i * 20 + 4));
     if (ctx[161] & 1u) {
-        if (Dyn_Deallocate(ctx) != 0)
+        if (DMC_Deallocate_Memory(ctx) != 0)
             g_ncs_fe44 = 2u;
     }
 }
@@ -647,7 +647,7 @@ void bn_mont_ctx_free(unsigned int *ctx)
     bn_free(&ctx[5]);
     bn_free(&ctx[10]);
     if (ctx[16] & 1u) {
-        if (Dyn_Deallocate((void *)(ctx)) != 0)
+        if (DMC_Deallocate_Memory((void *)(ctx)) != 0)
             g_ncs_fe44 = 2u;
     }
 }
@@ -1314,7 +1314,7 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
         if (ncs_bn_recp_ctx_set_stub() <= 0)
             goto err_unlock;
     }
-    if (Sem_Obtain(&g_ncs_sem3_fdc8, -1) != 0) {
+    if (SMC_Obtain_Semaphore(&g_ncs_sem3_fdc8, -1) != 0) {
         g_ncs_fe44 = 2u;
         goto err_unlock;
     }
@@ -1396,7 +1396,7 @@ err:
     ncs_bn_ctx_end((struct Stream8 *)ctx);
     for (i = 0; i < ts; i++)
         bn_clear_free((unsigned int *)&val[i]);
-    if (Sem_Release(&g_ncs_sem3_fdc8) != 0)
+    if (SMC_Release_Semaphore(&g_ncs_sem3_fdc8) != 0)
         g_ncs_fe44 = 2u;
     return ret;
 err_unlock:
@@ -1575,7 +1575,7 @@ int bn_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
         if (!bn_mont_ctx_set((unsigned int *)mont, (unsigned int *)m, ctx))
             goto err;
     }
-    if (Sem_Obtain(&g_ncs_sem3_fdc8, -1) != 0) {
+    if (SMC_Obtain_Semaphore(&g_ncs_sem3_fdc8, -1) != 0) {
         g_ncs_fe44 = 2u;
         goto err;
     }
@@ -1668,7 +1668,7 @@ err:
     ncs_bn_ctx_end((struct Stream8 *)ctx);
     for (i = 0; i < ts; i++)
         bn_clear_free((unsigned int *)&val[i]);
-    if (Sem_Release(&g_ncs_sem3_fdc8) != 0)
+    if (SMC_Release_Semaphore(&g_ncs_sem3_fdc8) != 0)
         g_ncs_fe44 = 2u;
     return ret;
 }
@@ -1832,7 +1832,7 @@ unsigned int *Ncs_BnCtx_New(void)
 {
     unsigned int *p = 0;
 
-    if (Dyn_Allocate(g_ncs_fe40, &p, 704u, 0u) == 0) {
+    if (DMC_Allocate_Memory(g_ncs_fe40, &p, 704u, 0u) == 0) {
         zero_704_bytes(p);
         *(unsigned int *)((unsigned char *)p + 644) = 1u;
     }
@@ -1844,7 +1844,7 @@ void *Ncs_MontCtx_New(void)
 {
     void *p = 0;
 
-    if (Dyn_Allocate(g_ncs_fe40, &p, 72u, 0u) == 0) {
+    if (DMC_Allocate_Memory(g_ncs_fe40, &p, 72u, 0u) == 0) {
         zero_3x20_1d700((unsigned char *)p);
         *(unsigned int *)((unsigned char *)p + 64) = 1u;
     }
@@ -1975,11 +1975,11 @@ int Ncs_Init_Sems(unsigned int alloc_handle)
     if (alloc_handle == 0u)
         return -5251;
     g_ncs_fe40 = alloc_handle;
-    rc = Sem_Create(&g_ncs_sem1_fdf0, "NCS_SEM1", 1u, 6);
+    rc = SMC_Create_Semaphore(&g_ncs_sem1_fdf0, "NCS_SEM1", 1u, 6);
     if (rc == 0) {
-        rc = Sem_Create(g_ncs_sem2_fe18, "NCS_SEM2", 1u, 6);
+        rc = SMC_Create_Semaphore(g_ncs_sem2_fe18, "NCS_SEM2", 1u, 6);
         if (rc == 0)
-            rc = Sem_Create(g_ncs_sem3_fdc8, "NCS_SEM3", 1u, 6);
+            rc = SMC_Create_Semaphore(g_ncs_sem3_fdc8, "NCS_SEM3", 1u, 6);
     }
     g_ncs_init_f6e0 = 1u;
     return rc;
@@ -1994,7 +1994,7 @@ void *Ncs_Create_Ssl_Sem(unsigned int init_count)
 
     if (sem) {
         memset(sem, 0, 40u);
-        if (Sem_Create(sem, "SSL", init_count, 6) == 0)
+        if (SMC_Create_Semaphore(sem, "SSL", init_count, 6) == 0)
             ret = sem;
     }
     return ret;
@@ -2006,7 +2006,7 @@ void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
 {
     void *p;
 
-    if (Dyn_Allocate_Aligned(&g_nu_fc68, (unsigned int *)&p, count << 2, align, 0u) != 0)
+    if (DMS_Allocate_Aligned_Memory(&g_nu_fc68, (unsigned int *)&p, count << 2, align, 0u) != 0)
         return 0;
     zero_u32_array(p, count);
     return p;
@@ -2017,7 +2017,7 @@ void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
 unsigned int ncs_crypto_malloc(unsigned int size)
 {
     unsigned int out;
-    if (Dyn_Allocate(g_ncs_fe40, &out, size, 0) != 0) {
+    if (DMC_Allocate_Memory(g_ncs_fe40, &out, size, 0) != 0) {
         g_ncs_fe44 = 1u;
         out = 0;
     }

@@ -17,23 +17,23 @@ void nu_nop_9684(void) {}
 void nu_set_pair_ee4c(int idx, unsigned int a, unsigned int b)
 {
     volatile unsigned int *p = g_nu_ee4c;
-    rtos_protect((void *)(p + 12));
+    TCT_Protect((void *)(p + 12));
     p[idx + 6] = b;
     p[idx] = a;
-    rtos_unprotect();
+    TCT_Unprotect();
 }
 
 /* 0x00016A20: mask DMA IRQ 3 and activate DMA_HISR. */
 void dma_hisr_trigger(void)
 {
     vic_disable_irq(3);
-    rtos_activate_hisr(g_dma_hisr_obj);
+    TCT_Activate_HISR(g_dma_hisr_obj);
 }
 
 /* 0x00016AA0: check stack then invoke obj->cb(obj, arg). */
-int nu_invoke_cb_16aa0(unsigned int *obj, unsigned int arg)
+int IOC_Request_Driver(unsigned int *obj, unsigned int arg)
 {
-    rtos_check_stack();
+    TCT_Check_Stack();
     ((int (*)(unsigned int *, unsigned int))obj[9])(obj, arg);
     return 0;
 }
@@ -45,20 +45,20 @@ int nu_invoke_cb_16aa0(unsigned int *obj, unsigned int arg)
 /* 0x00017A90 */
 void ncs_crypto_free(void *p)
 {
-    if (Dyn_Deallocate(p))
+    if (DMC_Deallocate_Memory(p))
         g_ncs_fe44 = 3;
 }
 
 /* 0x0001A834 */
 int nu_wrap_98b4(void *p)
 {
-    return Sem_Release(p) ? -1 : 0;
+    return SMC_Release_Semaphore(p) ? -1 : 0;
 }
 
 /* 0x0001A848 */
 int nu_wrap_99fc(void *p, int val)
 {
-    int r = Sem_Obtain(p, (unsigned int)val);
+    int r = SMC_Obtain_Semaphore(p, (unsigned int)val);
     if (r == 0) return 0;
     if (r == -50) return 1;
     return -1;
@@ -67,7 +67,7 @@ int nu_wrap_99fc(void *p, int val)
 /* 0x0001A868 */
 int nu_wrap_9ad0_free(void *p)
 {
-    int r = Sem_Delete(p);
+    int r = SMC_Delete_Semaphore(p);
     if (r != 0)
         return -1;
     ncs_crypto_free(p);

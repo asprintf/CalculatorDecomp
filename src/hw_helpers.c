@@ -58,7 +58,7 @@ void uart_reset_stats_save(unsigned char *ctx)
 /* 0x00008778 */
 void uart_unlock_8778(unsigned char *ctx)
 {
-    Sem_Delete(ctx + 8);
+    SMC_Delete_Semaphore(ctx + 8);
     uart_irq_disable(ctx);
 }
 
@@ -193,7 +193,7 @@ void keypad_copy_state(void *dst)
 void keypad_irq_activate(void)
 {
     vic_disable_irq(17);
-    rtos_activate_hisr(g_keypad_hisr);
+    TCT_Activate_HISR(g_keypad_hisr);
 }
 
 /* 0x0000E64C */
@@ -237,7 +237,7 @@ unsigned int pmu_install_sleep_stub(void *dst, unsigned int unused, unsigned int
 
     (void)unused;
     memcpy_thunk(dst, (const void *)0x00023718u, len);
-    old = rtos_control_interrupts(~0u);
+    old = TCT_Control_Interrupts(~0u);
     __asm__ volatile (
         "1: mrc p15, 0, r15, c7, c10, 3\n"
         "   bne 1b\n"
@@ -249,7 +249,7 @@ unsigned int pmu_install_sleep_stub(void *dst, unsigned int unused, unsigned int
         "   mcr p15, 0, r0, c7, c5, 0\n"
         :: "r"(&g_init_tbl_end) : "r0", "cc", "memory"
     );
-    return rtos_control_interrupts(old);
+    return TCT_Control_Interrupts(old);
 }
 
 /* 0x000083A0: mask matching IRQ slot and activate its HISR if armed. */
@@ -261,7 +261,7 @@ void uart_irq_dispatch(unsigned int irq_bit)
         if (irq_bit == vic_get_irq_bit(g_irq_slots_a738[i].irq)) {
             vic_disable_irq(g_irq_slots_a738[i].irq);
             if (g_irq_slots_a738[i].active)
-                rtos_activate_hisr(g_irq_slots_a738[i].hisr);
+                TCT_Activate_HISR(g_irq_slots_a738[i].hisr);
         }
     }
 }
@@ -332,12 +332,12 @@ void keypad_hisr_handler(void)
     if (kp[2] & 1u) {
         unsigned int i;
 
-        rtos_protect(g_keypad_state + 0x18);
+        TCT_Protect(g_keypad_state + 0x18);
         for (i = 0u; i < 9u; i++)
             ((unsigned short *)g_keypad_state)[i] =
                 ((volatile unsigned short *)0x900E0010u)[i];
         *(unsigned int *)(g_keypad_state + 0x78) = 1u;
-        rtos_unprotect();
+        TCT_Unprotect();
     }
     kp[2] = 7u;
     vic_enable_irq(17);
@@ -353,14 +353,14 @@ unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry)
     int saved;
 
     g_mmu_l1_table[idx] = entry;
-    saved = (int)rtos_control_interrupts(-1);
+    saved = (int)TCT_Control_Interrupts(-1);
     cache_clean_inv_drain_b();
     mmu_tlb_inv_mva(va);
     __asm__ volatile(
         "nop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\t"
         ::: "memory"
     );
-    rtos_control_interrupts((unsigned int)saved);
+    TCT_Control_Interrupts((unsigned int)saved);
     return old;
 }
 
@@ -369,6 +369,7 @@ void boot_keypad_init(void)
 {
     volatile unsigned int *kp = (volatile unsigned int *)0x900E0000u;
     unsigned char *st = g_keypad_state;
+    unsigned int *flag = (unsigned int *)(st + 120);
     unsigned int i;
     unsigned int old;
 
@@ -381,9 +382,9 @@ void boot_keypad_init(void)
     kp[0x34 / 4] = 0u;
     kp[0x3C / 4] = 0x000FFFFFu;
     kp[0x40 / 4] = 0u;
-    if (Hisr_Create(st + 32, "keypadH", (unsigned int)keypad_hisr_handler,
+    if (TCC_Create_HISR(st + 32, "keypadH", (unsigned int)keypad_hisr_handler,
                      st[20], (unsigned int)(st + 124), 2048u) == 0) {
-        if (Lisr_Register((int)vic_get_irq_bit(17), (unsigned int)keypad_irq_activate, &old) == 0) {
+        if (TCC_Register_LISR((int)vic_get_irq_bit(17), (unsigned int)keypad_irq_activate, &old) == 0) {
             kp[3] = 1u;
             kp[0] = ~0xC000u;
             memset(st + 24, 0, 8u);
@@ -391,10 +392,10 @@ void boot_keypad_init(void)
             vic_select_irq(17);
             vic_enable_irq(17);
         } else {
-            nu_delete_obj_b478(st + 32);
+            TCC_Delete_HISR(st + 32);
         }
     }
-    *(unsigned int *)(st + 120) = 0u;
+    *flag = 0u;
 }
 
 /* sdram_run_memtest moved to src/sdram_test.c. */
@@ -447,7 +448,7 @@ void boot_enter_recovery(void)
     wdog_disable();
     while (i-- != 0u) {
         console_printf("Waiting to connect...\r\n");
-        nu_sleep_task(100u);
+        TCC_Task_Sleep(100u);
     }
     wdog_sp805_init(2u);
     thunk_d438();
@@ -460,10 +461,10 @@ void boot_run_drv23_exec(void)
     void *buf;
 
     if (sz != 0u) {
-        if (Dyn_Allocate(irq_table_get_handler(3u, 0u), &buf, sz, 0u) == 0) {
+        if (DMC_Allocate_Memory(irq_table_get_handler(3u, 0u), &buf, sz, 0u) == 0) {
             if (drv23_cmd_3fe(buf) == 0)
                 call_fn_ptr((void (*)(void))buf);
-            Dyn_Deallocate((void *)(buf));
+            DMC_Deallocate_Memory((void *)(buf));
         }
     }
 }
@@ -478,11 +479,11 @@ void boot_init_dram_table(void)
 
     if (bytes != 0u) {
         unsigned int pool = irq_table_get_handler(3u, 0u);
-        if (Dyn_Allocate(
+        if (DMC_Allocate_Memory(
                 pool, &buf, bytes, 0u) == 0) {
             if (drv23_cmd_3ed(buf) == 0)
                 drv22_set_pair_3e9(count, buf);
-            Dyn_Deallocate((void *)(buf));
+            DMC_Deallocate_Memory((void *)(buf));
             buf = 0;
         }
     }
@@ -523,9 +524,9 @@ int boot_sdram_memtest(void)
     int rc;
 
     console_printf("SDRAM memory test:   ");
-    rtos_get_clock();
+    TMT_Retrieve_Clock();
     rc = (int)(signed char)(unsigned char)sdram_run_memtest();
-    rtos_get_clock();
+    TMT_Retrieve_Clock();
     if (rc == 0) {
         console_printf("Pass");
         console_printf("\n\r");
@@ -561,10 +562,10 @@ extern unsigned char g_sdram_pool_size[];
 /* 0x0000DD50: create SYSMEM/DPRMEM pools, register in IRQ table, clear SDRAM tail. */
 int sys_create_mem_pools(void *sysmem_base)
 {
-    int r = Dyn_Create_Pool(g_nu_fc68, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
+    int r = DMC_Create_Memory_Pool(g_nu_fc68, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
 
     if (r == 0)
-        r = Dyn_Create_Pool(g_nu_cc18, "DPRMEM", g_sdram_pool_base, (unsigned int)g_sdram_pool_size, 50u, 6u);
+        r = DMC_Create_Memory_Pool(g_nu_cc18, "DPRMEM", g_sdram_pool_base, (unsigned int)g_sdram_pool_size, 50u, 6u);
     irq_table_set_default(0u, g_nu_fc68);
     irq_table_set_default(1u, g_nu_fc68);
     irq_table_set_handler(3u, g_nu_cc18);
@@ -656,13 +657,13 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
         }
     } else if (cmd == 7u) {
         if (g_sdram_init_a618[0]) {
-            Dyn_Deallocate((void *)(g_sdram_init_a618[0]));
+            DMC_Deallocate_Memory((void *)(g_sdram_init_a618[0]));
             g_sdram_init_a618[0] = 0u;
         }
     } else if (cmd == 1u) {
         g_sdram_init_a618[1] = 0u;
         if (g_sdram_init_a618[0]) {
-            Dyn_Deallocate((void *)(g_sdram_init_a618[0]));
+            DMC_Deallocate_Memory((void *)(g_sdram_init_a618[0]));
             g_sdram_init_a618[0] = 0u;
         }
     } else if (cmd != 100u && cmd != 101u) {
@@ -721,17 +722,17 @@ int uart_slot_init_irq(unsigned int ch, unsigned int irq)
         if (*(unsigned int *)(slot + 348) != 0u) {
             rc = 0;
         } else {
-            int old_int = rtos_control_interrupts(-1);
+            int old_int = TCT_Control_Interrupts(-1);
             unsigned int prev;
             char name[8];
             *(unsigned int *)slot = irq;
             *(unsigned int *)(slot + 88) = ch;
             snprintf_wrapper(name, 8u, "uart_%d", ch + 1u);
-            Hisr_Create(slot + 4, name, (void (*)(void))uart_hisr_handler, 2u, slot + 92, 256u);
+            TCC_Create_HISR(slot + 4, name, (void (*)(void))uart_hisr_handler, 2u, slot + 92, 256u);
             vic_select_irq((unsigned char)irq);
-            rc = Lisr_Register((int)vic_get_irq_bit((unsigned char)irq), (unsigned int)uart_irq_dispatch, &prev);
+            rc = TCC_Register_LISR((int)vic_get_irq_bit((unsigned char)irq), (unsigned int)uart_irq_dispatch, &prev);
             *(unsigned int *)(slot + 348) = 1u;
-            rtos_control_interrupts(old_int);
+            TCT_Control_Interrupts(old_int);
         }
     } else {
         rc = -51;
@@ -806,7 +807,7 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
     if (part == 0u) {
         unsigned int pool = irq_table_get_handler(3u, 0u);
         unsigned int sz = drv24_get_u32_3eb(0u);
-        if (Dyn_Allocate(
+        if (DMC_Allocate_Memory(
                 pool, &buf, sz, 0u) != 0) {
             console_printf("Could not allocate buffer for download. Abort transfer.\r\n");
             return 0;
@@ -823,7 +824,7 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
             memset(buf, 0, drv24_get_u32_3eb(part));
             ok = 0;
         } else {
-            nu_sleep_task(20u);
+            TCC_Task_Sleep(20u);
             if (check_batt == 0 || batt_is_ok() != 0) {
                 console_printf("Erasing %s partition.\n\r", name);
                 ok = drv_call_11e90(part);
@@ -846,7 +847,7 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
         }
     }
     if (part == 0u)
-        Dyn_Deallocate((void *)(buf));
+        DMC_Deallocate_Memory((void *)(buf));
     return ok;
 }
 
@@ -862,7 +863,7 @@ int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap)
         return -6;
     req[0] = 1002u;
     req[1] = 0u;
-    if (Dyn_Allocate(*(unsigned int *)((unsigned char *)dev + 20), &buf, 1024u, 0u) != 0)
+    if (DMC_Allocate_Memory(*(unsigned int *)((unsigned char *)dev + 20), &buf, 1024u, 0u) != 0)
         buf = 0;
     if (buf != 0) {
         thunk_13b50_0((int)buf, (int)fmt, *(int *)&ap);
@@ -872,7 +873,7 @@ int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap)
     }
     drv_ioctl(dev, req);
     if (buf != 0)
-        Dyn_Deallocate(buf);
+        DMC_Deallocate_Memory(buf);
     return (int)req[2];
 }
 
@@ -914,10 +915,10 @@ int boot_wait_on_key_reset(void)
 
     wdog_disable();
     while (i-- != 0u)
-        nu_sleep_task(100u);
+        TCC_Task_Sleep(100u);
     boot_set_ship_mode(1);
     while (pmu_flag_7180_is_zero() == 0)
-        nu_sleep_task(5u);
+        TCC_Task_Sleep(5u);
     console_printf("On key pressed!\r\n");
     boot_set_ship_mode(0);
     return boot_reboot_or_poweroff(0, 0);
@@ -1036,11 +1037,11 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
         if (*(unsigned int *)(wrap + 12) == 0u) {
             unsigned int pool = req[7];
 
-            Dyn_Allocate(pool, &g_uart_rx_buf_a724, ctx[31], 0u);
+            DMC_Allocate_Memory(pool, &g_uart_rx_buf_a724, ctx[31], 0u);
             if (g_uart_rx_buf_a724 == 0u) {
                 g_uart_err_a720 = 3u;
             } else {
-                Dyn_Allocate(pool, &g_uart_tx_buf_a728, ctx[32], 0u);
+                DMC_Allocate_Memory(pool, &g_uart_tx_buf_a728, ctx[32], 0u);
                 if (g_uart_tx_buf_a728 == 0u) {
                     g_uart_err_a720 = 3u;
                 } else {
@@ -1078,11 +1079,11 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
             while (uart_has_60((unsigned char *)ctx) == 0)
                 ;
             if (g_uart_rx_buf_a724 != 0u) {
-                Dyn_Deallocate((void *)g_uart_rx_buf_a724);
+                DMC_Deallocate_Memory((void *)g_uart_rx_buf_a724);
                 g_uart_rx_buf_a724 = 0u;
             }
             if (g_uart_tx_buf_a728 != 0u) {
-                Dyn_Deallocate((void *)g_uart_tx_buf_a728);
+                DMC_Deallocate_Memory((void *)g_uart_tx_buf_a728);
                 g_uart_tx_buf_a728 = 0u;
             }
             uart_unlock_8778((unsigned char *)ctx);

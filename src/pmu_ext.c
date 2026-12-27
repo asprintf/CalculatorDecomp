@@ -150,17 +150,17 @@ unsigned int pmu_get_table_6f48(unsigned int idx)
 /* 0x00006F74: atomically clear mask bits in *reg under RTOS IRQ lock. */
 void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask)
 {
-    unsigned int old = rtos_control_interrupts(~0u);
+    unsigned int old = TCT_Control_Interrupts(~0u);
     *reg &= ~mask;
-    rtos_control_interrupts(old);
+    TCT_Control_Interrupts(old);
 }
 
 /* 0x00006F9C: atomically set mask bits in *reg under RTOS IRQ lock. */
 void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask)
 {
-    unsigned int old = rtos_control_interrupts(~0u);
+    unsigned int old = TCT_Control_Interrupts(~0u);
     *reg |= mask;
-    rtos_control_interrupts(old);
+    TCT_Control_Interrupts(old);
 }
 
 /* 0x0000638C: clear mapped peripheral disable bit atomically. */

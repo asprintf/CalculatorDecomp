@@ -5,19 +5,19 @@
 #include "nucleus.h"
 #include "../vic.h"
 
-extern void Task_Suspend(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
-extern int Dyn_Deallocate(void *p);
-extern void Timer_Unlink(unsigned int *tmr);
+extern void TCC_Suspend_Task(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
+extern int DMC_Deallocate_Memory(void *p);
+extern void TMC_Stop_Timer(unsigned int *tmr);
 extern void *ncs_crypto_malloc(unsigned int size);
 extern void memcpy_thunk(void *dst, const void *src, unsigned int len);
-extern unsigned int nu_check_stack_get_fcc0(void);
-extern int nu_invoke_cb_16aa0(unsigned int *obj, unsigned int arg);
-extern void rtos_build_hisr_frame(void *hisr);
-extern void rtos_set_cur_hisr(void *hisr);
-extern void rtos_expire_timer(void *timer);
-extern int Sem_Release();
-extern int Sem_Obtain(unsigned int *sem_p, unsigned int suspend);
-extern int Sem_Delete();
+extern unsigned int IOF_Established_Drivers(void);
+extern int IOC_Request_Driver(unsigned int *obj, unsigned int arg);
+extern void TCT_Build_HISR_Stack(void *hisr);
+extern void TCT_Set_Execute_Task(void *hisr);
+extern void TMT_Disable_Timer(void *timer);
+extern int SMC_Release_Semaphore();
+extern int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend);
+extern int SMC_Delete_Semaphore();
 extern unsigned int g_nu_f794[];
 extern int g_nu_fc4c;
 extern unsigned int g_nu_fd50;
@@ -167,12 +167,12 @@ struct NuTask {
 
 #include "../fatal_err.h"
 
-extern const char *nucleus_banner_ref(void);
-extern int Dyn_Allocate(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int suspend);
-extern int Dyn_Allocate_Aligned(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
-extern void Timer_Init(void);
-extern void Kern_App_Init(unsigned int arg);
-extern void Timer_Process_Expired(void);
+extern const char *RLC_Release_Information(void);
+extern int DMC_Allocate_Memory(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int suspend);
+extern int DMS_Allocate_Aligned_Memory(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
+extern void TMI_Initialize(void);
+extern void Application_Initialize(unsigned int arg);
+extern void TMC_Timer_Expiration(void);
 extern unsigned int g_nu_f77c;
 extern unsigned int g_nu_f784;
 extern unsigned int g_nu_fc68;
@@ -181,42 +181,42 @@ extern unsigned int g_nu_fd68;
 extern unsigned int g_nu_fcd8;
 extern unsigned int g_nu_fd54;
 extern void zero_u32_array(void *p, unsigned int count);
-extern void nu_init_16d2c(void);
-extern void nu_init_16d58(void);
-extern void nu_init_16d84(void);
-extern void nu_init_17198(void);
-extern void nu_init_171c4(void);
-extern void nu_init_171fc(void);
-extern void nu_init_179e0(void);
-extern void nu_init_17a0c(void);
-extern void nu_init_17a20(void);
-extern void nu_init_17a4c(void);
-extern unsigned int rtos_get_active_timer(void);
-extern void rtos_schedule(void);
+extern void IOI_Initialize(void);
+extern void MBI_Initialize(void);
+extern void PII_Initialize(void);
+extern void PMI_Initialize(void);
+extern void QUI_Initialize(void);
+extern void SMI_Initialize(void);
+extern void DMI_Initialize(void);
+extern void ERI_Initialize(void);
+extern void EVI_Initialize(void);
+extern void HII_Initialize(void);
+extern unsigned int TMT_Retrieve_TS_Task(void);
+extern void TCT_Schedule(void);
 extern int sys_create_mem_pools(void *p);
 extern unsigned int g_nu_tick_start;
 extern void boot_stage1_init(void);
-extern int Task_Create(void *tcb, const char *name, void (*entry)(void),
+extern int TCC_Create_Task(void *tcb, const char *name, void (*entry)(void),
                        unsigned int argc, void *argv, void *stack,
                        unsigned int stack_size, unsigned int prio,
                        unsigned int slice, unsigned int preempt, unsigned int auto_start);
-extern int Task_Resume(void *task, unsigned char reason);
-extern void rtos_relinquish(void);
-extern void rtos_release_protect(void *p);
-extern void rtos_set_protect_ptr(void *p);
-extern void *rtos_get_cur_thread(void);
+extern int TCC_Resume_Task(void *task, unsigned char reason);
+extern void TCT_Control_To_System(void);
+extern void TCT_Unprotect_Specific(void *p);
+extern void TCT_Set_Current_Protect(void *p);
+extern void *TCT_Current_Thread(void);
 extern unsigned int g_nu_fd48;
 extern unsigned int g_nu_fcec;
-extern void rtos_start_timer(unsigned int ticks);
-extern int Timer_Insert(unsigned int *tmr, unsigned int time);
+extern void TMT_Enable_Timer(unsigned int ticks);
+extern int TMC_Start_Timer(unsigned int *tmr, unsigned int time);
 extern unsigned int g_nu_f720;
 extern unsigned int g_nu_f724;
 extern unsigned int g_nu_f728;
-extern unsigned int rtos_get_timer_val(void);
-extern void rtos_update_timer_min(unsigned int val);
+extern unsigned int TMT_Read_Timer(void);
+extern void TMT_Adjust_Timer(unsigned int val);
 extern unsigned char g_nu_prio_lut_8168[];
-extern void rtos_build_task_frame(void *task);
-extern void rtos_force_protect(void *task);
+extern void TCT_Build_Task_Stack(void *task);
+extern void TCT_Protect_Switch(void *task);
 extern void thunk_172d4(void *tmr, int timeout);
 extern unsigned int g_nu_fce0;
 extern unsigned int g_nu_fce4;
@@ -228,10 +228,10 @@ extern unsigned char g_nu_fd5c;
 extern unsigned int g_nu_fd60;
 extern unsigned int g_nu_fd64;
 extern unsigned int g_nu_fd6c;
-extern void Timer_Hisr_Entry(void);
-extern void Task_Time_Slice(unsigned char *task_p);
-extern void Task_Timeout(unsigned char *task_p);
-extern int Hisr_Create(unsigned char *hisr, const char *name, unsigned int entry,
+extern void TMC_Timer_HISR(void);
+extern void TCC_Time_Slice(unsigned char *task_p);
+extern void TCC_Task_Timeout(unsigned char *task_p);
+extern int TCC_Create_HISR(unsigned char *hisr, const char *name, unsigned int entry,
                        unsigned int prio, unsigned int stack_addr, unsigned int stack_size);
 
 #endif

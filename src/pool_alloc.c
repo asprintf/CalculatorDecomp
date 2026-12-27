@@ -31,7 +31,7 @@ void *pool_alloc_from_ranges(unsigned int size)
         return (void *)0;
     for (i = 0; i < g_range_tbl_ed80.count; i++) {
         if (s <= g_range_tbl_ed80.entries[i].limit) {
-            if (Part_Allocate((unsigned char *)g_range_tbl_ed80.entries[i].pool, &out, 0) == 0)
+            if (PMC_Allocate_Partition((unsigned char *)g_range_tbl_ed80.entries[i].pool, &out, 0) == 0)
                 return out;
         }
     }
@@ -50,7 +50,7 @@ unsigned int pool_alloc_or_fallback(int size)
     p = (unsigned int)pool_alloc_from_ranges((unsigned int)size);
     if (p != 0u)
         return p;
-    r = Dyn_Allocate((unsigned int *)g_pool_8488, &out, (unsigned int)size, 0u);
+    r = DMC_Allocate_Memory((unsigned int *)g_pool_8488, &out, (unsigned int)size, 0u);
     if (r == 0)
         return out;
     switch (r) {
@@ -84,7 +84,7 @@ int pool_check_range_min(unsigned int addr, unsigned int min_val)
     return -9602;
 }
 
-/* 0x00013A30: look up addr in g_range_tbl_ed80 and invoke Part_Deallocate. */
+/* 0x00013A30: look up addr in g_range_tbl_ed80 and invoke PMC_Deallocate_Partition. */
 int pool_free_by_range(unsigned int addr)
 {
     int count = g_range_tbl_ed80.count;
@@ -95,7 +95,7 @@ int pool_free_by_range(unsigned int addr)
     for (i = 0; i < count; i++) {
         if (g_range_tbl_ed80.entries[i].start <= addr
             && addr < g_range_tbl_ed80.entries[i].end) {
-            Part_Deallocate((void *)addr);
+            PMC_Deallocate_Partition((void *)addr);
             return 0;
         }
     }

@@ -21,7 +21,7 @@ int nand_read_pages_retry(unsigned int addr, unsigned char *data_out, unsigned c
     unsigned int i;
     int rc = -1;
 
-    if (Dyn_Allocate(*(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
+    if (DMC_Allocate_Memory(*(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
         return -1;
     for (i = 0u; i < *count_io; i++) {
         int tries;
@@ -41,7 +41,7 @@ int nand_read_pages_retry(unsigned int addr, unsigned char *data_out, unsigned c
         cur += nand_geom_page_size();
     }
     *count_io = (unsigned short)i;
-    Dyn_Deallocate((void *)(buf));
+    DMC_Deallocate_Memory((void *)(buf));
     return rc;
 }
 
@@ -164,7 +164,7 @@ int nand_read_pages_spare_retry(unsigned int flags, unsigned int addr, unsigned 
 
     if (!spare_out)
         spare_stride = 0u;
-    if (Dyn_Allocate(*(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
+    if (DMC_Allocate_Memory(*(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
         return 0;
     for (i = 0u; i < *count_io; i++) {
         int tries;
@@ -180,7 +180,7 @@ int nand_read_pages_spare_retry(unsigned int flags, unsigned int addr, unsigned 
         nand_spare_gather(buf + nand_geom_page_size(), spare_out + spare_stride * i, spare_stride);
         cur += nand_geom_page_size();
     }
-    Dyn_Deallocate((void *)(buf));
+    DMC_Deallocate_Memory((void *)(buf));
     *count_io = i;
     return ok;
 }

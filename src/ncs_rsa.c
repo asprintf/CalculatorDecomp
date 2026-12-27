@@ -319,10 +319,10 @@ void rsa_free(unsigned int *obj)
     if (obj[9]) bn_clear_free((unsigned int *)obj[9]);
     if (obj[10]) bn_clear_free((unsigned int *)obj[10]);
     if (obj[16]) {
-        if (Dyn_Deallocate((void *)(obj[16])) != 0)
+        if (DMC_Deallocate_Memory((void *)(obj[16])) != 0)
             g_ncs_fe44 = 2u;
     }
-    if (Dyn_Deallocate((void *)(obj)) != 0)
+    if (DMC_Deallocate_Memory((void *)(obj)) != 0)
         g_ncs_fe44 = 2u;
 }
 
@@ -332,7 +332,7 @@ unsigned int *rsa_new(void)
     unsigned int *obj = 0;
     int (*init)(unsigned int *);
 
-    if (Dyn_Allocate(
+    if (DMC_Allocate_Memory(
             g_ncs_fe40, &obj, 68u, 0u) == 0) {
         obj[2] = 0x00022310u;
         obj[0] = 0u;
@@ -353,7 +353,7 @@ unsigned int *rsa_new(void)
         obj[12] = *(const unsigned int *)(obj[2] + 32u);
         init = *(int (**)(unsigned int *))(obj[2] + 24u);
         if (init && init(obj) == 0) {
-            if (Dyn_Deallocate((void *)(obj)) != 0)
+            if (DMC_Deallocate_Memory((void *)(obj)) != 0)
                 g_ncs_fe44 = 2u;
             obj = 0;
         }
@@ -373,7 +373,7 @@ int rsa_priv_op_with_key(unsigned int err, unsigned int a1, unsigned int a2,
     rsa_d2i_priv_key((unsigned int **)&key, (const unsigned char **)&key_data, (int)key_len);
     if (key) {
         unsigned int sz = (unsigned int)rsa_size((unsigned int *)key) + 1u;
-        rc = Dyn_Allocate(
+        rc = DMC_Allocate_Memory(
             g_ncs_fe40, &buf, sz, 0u);
         if (rc == 0) {
             int n = rsa_priv_encrypt_vt(a2, a1, (unsigned int)buf, (unsigned int *)key, 1u);
@@ -386,7 +386,7 @@ int rsa_priv_op_with_key(unsigned int err, unsigned int a1, unsigned int a2,
     } else {
         rc = -5255;
     }
-    if (buf && Dyn_Deallocate((void *)(buf)) != 0)
+    if (buf && DMC_Deallocate_Memory((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
 free_key:
     if (key)
@@ -419,14 +419,14 @@ int rsa_i2d_pub_key_seq(const unsigned int *obj, unsigned char **pp)
         unsigned int item[2];
         asn1_put_object(&cur, 1, body_len, 16, 0);
         item[1] = 2u;
-        if (Dyn_Allocate(
+        if (DMC_Allocate_Memory(
                 g_ncs_fe40, &tmp, (unsigned int)(max_len + 4), 0u) != 0)
             return -1;
         item[0] = (unsigned int)bn_bn2bin(pair[0], tmp);
         asn1_i2d_int(item, 0);
         item[0] = (unsigned int)bn_bn2bin(pair[1], tmp);
         asn1_i2d_int(item, 0);
-        if (Dyn_Deallocate((void *)(tmp)) != 0)
+        if (DMC_Deallocate_Memory((void *)(tmp)) != 0)
             g_ncs_fe44 = 2u;
         *pp = cur;
     }
@@ -445,7 +445,7 @@ int oaep_pad(unsigned char *to, int tlen, const unsigned char *from, int flen,
         return 0;
     if (emlen < 41)
         return 0;
-    if (Dyn_Allocate(g_ncs_fe40, &dbmask, (unsigned int)(emlen - 20), 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_fe40, &dbmask, (unsigned int)(emlen - 20), 0u) != 0)
         return 0;
     to[0] = 0;
     seed = to + 1;
@@ -463,7 +463,7 @@ int oaep_pad(unsigned char *to, int tlen, const unsigned char *from, int flen,
     oaep_mgf1(seedmask, 20, db, emlen - 20);
     for (i = 0; i < 20; i++)
         seed[i] ^= seedmask[i];
-    if (Dyn_Deallocate(dbmask) != 0)
+    if (DMC_Deallocate_Memory(dbmask) != 0)
         g_ncs_fe44 = 2u;
     return 1;
 }
@@ -480,7 +480,7 @@ int rsa_verify_pkcs1_digest(int nid, const unsigned char *digest, int digest_len
 
     rsa_d2i_pub_key((unsigned int **)&key, (const unsigned char **)&key_data, (int)key_len);
     if (key && sig_len == (unsigned int)rsa_size((unsigned int *)key)
-        && Dyn_Allocate(
+        && DMC_Allocate_Memory(
                g_ncs_fe40, &buf, sig_len, 0u) == 0) {
         int n = rsa_pub_decrypt_vt(sig_len, sig, (unsigned int)buf, (unsigned int *)key, 1u);
         if (n > 0) {
@@ -504,7 +504,7 @@ int rsa_verify_pkcs1_digest(int nid, const unsigned char *digest, int digest_len
         }
     }
 done:
-    if (buf && Dyn_Deallocate((void *)(buf)) != 0)
+    if (buf && DMC_Deallocate_Memory((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
     if (key)
         rsa_free((unsigned int *)key);
@@ -541,7 +541,7 @@ int rsa_sign_digest_info(int nid, const void *digest, int digest_len,
             der_len = ncs_i2d_x509_sig_stub(di, 0);
             ksz = rsa_size((unsigned int *)key);
             if (ksz - 10 > der_len) {
-                rc = Dyn_Allocate(
+                rc = DMC_Allocate_Memory(
                     g_ncs_fe40, &buf, (unsigned int)(ksz + 1), 0u);
                 if (rc == 0) {
                     unsigned char *p = buf;
@@ -557,7 +557,7 @@ int rsa_sign_digest_info(int nid, const void *digest, int digest_len,
             }
         }
     }
-    if (buf && Dyn_Deallocate((void *)(buf)) != 0)
+    if (buf && DMC_Deallocate_Memory((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
     if (key)
         rsa_free((unsigned int *)key);
@@ -594,14 +594,14 @@ int rsa_i2d_priv_key(const unsigned int *obj, unsigned char **pp)
         unsigned char *tmp = (unsigned char *)&ver;
         asn1_put_object(&cur, 1, body_len, 16, 0);
         asn1_i2d_int(item, 0);
-        if (Dyn_Allocate(
+        if (DMC_Allocate_Memory(
                 g_ncs_fe40, &tmp, (unsigned int)(max_len + 4), 0u) != 0)
             return -1;
         for (i = 0; i < 8; i++) {
             item[0] = (unsigned int)bn_bn2bin(fields[i], tmp);
             asn1_i2d_int(item, 0);
         }
-        if (Dyn_Deallocate((void *)(tmp)) != 0)
+        if (DMC_Deallocate_Memory((void *)(tmp)) != 0)
             g_ncs_fe44 = 2u;
         *pp = cur;
     }
@@ -672,7 +672,7 @@ int rsa_pub_decrypt(int flen, const unsigned char *from, unsigned char *to, unsi
     if (!ctx)
         goto done;
     ksz = ((int)bn_num_bits((unsigned int **)rsa[3]) + 7) / 8;
-    if (Dyn_Allocate(
+    if (DMC_Allocate_Memory(
             g_ncs_fe40, &buf, (unsigned int)ksz, 0u) != 0)
         goto cleanup;
     if (flen > ksz || !bn_bin2bn(from, flen, bn_in))
@@ -688,13 +688,13 @@ int rsa_pub_decrypt(int flen, const unsigned char *from, unsigned char *to, unsi
             goto cleanup;
         }
         if (rsa[13] == 0u) {
-            if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
+            if (SMC_Obtain_Semaphore(&g_ncs_sem1_fdf0, -1) != 0)
                 return -1;
             if (rsa[13] == 0u) {
                 rsa[13] = (unsigned int)mont;
                 mont = 0;
             }
-            if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
+            if (SMC_Release_Semaphore(&g_ncs_sem1_fdf0) != 0)
                 return -1;
         }
         if (mont)
@@ -724,7 +724,7 @@ cleanup:
 done:
     bn_clear_free(bn_in);
     bn_clear_free(bn_out);
-    if (buf && Dyn_Deallocate((void *)(buf)) != 0)
+    if (buf && DMC_Deallocate_Memory((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
     return rc;
 }
@@ -743,7 +743,7 @@ int rsa_priv_decrypt(int flen, const unsigned char *from, unsigned char *to, uns
     if (!ctx)
         goto done;
     ksz = ((int)bn_num_bits((unsigned int **)rsa[3]) + 7) / 8;
-    if (Dyn_Allocate(
+    if (DMC_Allocate_Memory(
             g_ncs_fe40, &buf, (unsigned int)ksz, 0u) != 0)
         goto cleanup;
     if (flen > ksz || !bn_bin2bn(from, flen, bn_in))
@@ -775,7 +775,7 @@ cleanup:
 done:
     bn_clear_free(bn_in);
     bn_clear_free(bn_out);
-    if (buf && Dyn_Deallocate((void *)(buf)) != 0)
+    if (buf && DMC_Deallocate_Memory((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
     return rc;
 }
@@ -799,7 +799,7 @@ int oaep_unpad(unsigned char *out, int out_len, const unsigned char *em, int em_
     }
     maskeddb = em - lzero + 20;
     dblen = num - 20;
-    if (Dyn_Allocate(g_ncs_fe40, &db, (unsigned int)dblen, 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_fe40, &db, (unsigned int)dblen, 0u) != 0)
         return -1;
     oaep_mgf1(seed, 20, maskeddb, dblen);
     for (i = lzero; i < 20; i++)
@@ -826,11 +826,11 @@ int oaep_unpad(unsigned char *out, int out_len, const unsigned char *em, int em_
                 memcpy_thunk(out, db + i, (unsigned int)mlen);
         }
     }
-    if (Dyn_Deallocate(db) != 0)
+    if (DMC_Deallocate_Memory(db) != 0)
         g_ncs_fe44 = 2u;
     return mlen;
 decoding_err:
-    if (db && Dyn_Deallocate(db) != 0)
+    if (db && DMC_Deallocate_Memory(db) != 0)
         g_ncs_fe44 = 2u;
     return -1;
 }
@@ -851,7 +851,7 @@ int rsa_priv_encrypt(int in_len, const unsigned char *in, unsigned char *out, un
         int ok;
 
         mod_len = ((int)bn_num_bits((unsigned int **)rsa[3]) + 7) / 8;
-        if (Dyn_Allocate(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
+        if (DMC_Allocate_Memory(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
             goto err;
         switch (pad) {
         case 1:
@@ -888,7 +888,7 @@ int rsa_priv_encrypt(int in_len, const unsigned char *in, unsigned char *out, un
     }
     bn_clear_free(r);
     bn_clear_free(f);
-    if (buf != 0 && Dyn_Deallocate(buf) != 0)
+    if (buf != 0 && DMC_Deallocate_Memory(buf) != 0)
         g_ncs_fe44 = 2u;
     return mod_len;
 }
@@ -907,7 +907,7 @@ int rsa_pub_encrypt(int in_len, const unsigned char *in, unsigned char *out, uns
     if (ctx == 0)
         goto err;
     mod_len = ((int)bn_num_bits((unsigned int **)rsa[3]) + 7) / 8;
-    if (Dyn_Allocate(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
         goto err;
     switch (pad) {
     case 1:
@@ -934,13 +934,13 @@ int rsa_pub_encrypt(int in_len, const unsigned char *in, unsigned char *out, uns
             goto err;
         }
         if (rsa[13] == 0u) {
-            if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
+            if (SMC_Obtain_Semaphore(&g_ncs_sem1_fdf0, -1) != 0)
                 return -1;
             if (rsa[13] == 0u) {
                 rsa[13] = (unsigned int)mont;
                 mont = 0;
             }
-            if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
+            if (SMC_Release_Semaphore(&g_ncs_sem1_fdf0) != 0)
                 return -1;
         }
         if (mont != 0)
@@ -959,7 +959,7 @@ err:
         ncs_bn_ctx_free(ctx);
     bn_clear_free(f);
     bn_clear_free(r);
-    if (buf != 0 && Dyn_Deallocate(buf) != 0)
+    if (buf != 0 && DMC_Deallocate_Memory(buf) != 0)
         g_ncs_fe44 = 2u;
     return ret;
 }
@@ -992,13 +992,13 @@ int rsa_crt_mod_exp(unsigned int *out_raw, unsigned int *in_raw, unsigned int *r
                 goto out;
             }
             if (rsa->mont_p == 0) {
-                if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
+                if (SMC_Obtain_Semaphore(&g_ncs_sem1_fdf0, -1) != 0)
                     return 0;
                 if (rsa->mont_p == 0) {
                     rsa->mont_p = mont;
                     mont = 0;
                 }
-                if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
+                if (SMC_Release_Semaphore(&g_ncs_sem1_fdf0) != 0)
                     return 0;
             }
             if (mont != 0)
@@ -1014,13 +1014,13 @@ int rsa_crt_mod_exp(unsigned int *out_raw, unsigned int *in_raw, unsigned int *r
                 goto out;
             }
             if (rsa->mont_q == 0) {
-                if (Sem_Obtain(&g_ncs_sem1_fdf0, -1) != 0)
+                if (SMC_Obtain_Semaphore(&g_ncs_sem1_fdf0, -1) != 0)
                     return 0;
                 if (rsa->mont_q == 0) {
                     rsa->mont_q = mont;
                     mont = 0;
                 }
-                if (Sem_Release(&g_ncs_sem1_fdf0) != 0)
+                if (SMC_Release_Semaphore(&g_ncs_sem1_fdf0) != 0)
                     return 0;
             }
             if (mont != 0)

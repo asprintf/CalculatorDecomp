@@ -35,20 +35,20 @@ int isrmgr_deinit(void)
 
     if (!r)
         return 0;
-    r = Lisr_Register((int)vic_get_irq_bit(8), 0u, &prev);
+    r = TCC_Register_LISR((int)vic_get_irq_bit(8), 0u, &prev);
     if (r == 0) {
-        nu_delete_obj_b478(g_isrmgr.hisr);
+        TCC_Delete_HISR(g_isrmgr.hisr);
         vic_disable_irq(8);
-        r = Sem_Obtain(g_isrmgr.sema, -1);
+        r = SMC_Obtain_Semaphore(g_isrmgr.sema, -1);
         if (r == 0) {
             int i;
             for (i = 0; i < 33; i++) {
                 g_isrmgr.slots[i].cb = 0u;
                 g_isrmgr.slots[i].id = 255u;
             }
-            r = Sem_Release(g_isrmgr.sema);
+            r = SMC_Release_Semaphore(g_isrmgr.sema);
             if (r == 0)
-                r = Sem_Delete(g_isrmgr.sema);
+                r = SMC_Delete_Semaphore(g_isrmgr.sema);
             g_isrmgr.init = 0u;
         }
     }
@@ -64,13 +64,13 @@ int isrmgr_register_slot(unsigned int slot, unsigned int handler, unsigned int *
         return -110;
     if (slot > 32u)
         return -112;
-    r = Sem_Obtain(g_isrmgr.sema, -1);
+    r = SMC_Obtain_Semaphore(g_isrmgr.sema, -1);
     if (r == 0) {
         if (old_out)
             *old_out = g_isrmgr.slots[slot].cb;
         g_isrmgr.slots[slot].cb = handler;
         g_isrmgr.slots[slot].id = drv18_cmd_3f5(slot);
-        return Sem_Release(g_isrmgr.sema);
+        return SMC_Release_Semaphore(g_isrmgr.sema);
     }
     return r;
 }
@@ -83,19 +83,19 @@ int isrmgr_init(void)
 
     if (g_isrmgr.init != 0u)
         return -111;
-    rc = Hisr_Create(g_isrmgr.hisr, "ioHISR", isrmgr_hisr_handler,
+    rc = TCC_Create_HISR(g_isrmgr.hisr, "ioHISR", isrmgr_hisr_handler,
                       g_isrmgr.prio, g_isrmgr.stack, 4096u);
     if (rc != 0)
         return rc;
-    rc = Sem_Create(g_isrmgr.sema, "ISRMGR", 1u, 6u);
+    rc = SMC_Create_Semaphore(g_isrmgr.sema, "ISRMGR", 1u, 6u);
     if (rc != 0) {
-        nu_delete_obj_b478(g_isrmgr.hisr);
+        TCC_Delete_HISR(g_isrmgr.hisr);
         return rc;
     }
-    rc = Lisr_Register((int)vic_get_irq_bit(8), (unsigned int)hisr_2d7c_trigger, &prev);
+    rc = TCC_Register_LISR((int)vic_get_irq_bit(8), (unsigned int)hisr_2d7c_trigger, &prev);
     if (rc != 0) {
-        nu_delete_obj_b478(g_isrmgr.hisr);
-        Sem_Delete(g_isrmgr.sema);
+        TCC_Delete_HISR(g_isrmgr.hisr);
+        SMC_Delete_Semaphore(g_isrmgr.sema);
         return rc;
     }
     {
@@ -115,7 +115,7 @@ int isrmgr_init(void)
 void hisr_2d7c_trigger(void)
 {
     vic_disable_irq(8);
-    rtos_activate_hisr(&g_hisr_9570);
+    TCT_Activate_HISR(&g_hisr_9570);
 }
 
 /* 0x00002D98: run active IRQ slot handlers (0..32) and enable VIC IRQ 8. */

@@ -4,20 +4,20 @@
 #include "nu_internal.h"
 
 /* 0x0000A64C */
-unsigned int nu_check_stack_get_f720(void)
+unsigned int DMF_Established_Memory_Pools(void)
 {
-    rtos_check_stack();
+    TCT_Check_Stack();
     return g_nu_f720;
 }
 
 /* 0x0000A770: collect up to max pointers from circular list at g_nu_f724. */
-unsigned int Dyn_List_Pointers(unsigned int *out, unsigned int max)
+unsigned int DMF_Memory_Pool_Pointers(unsigned int *out, unsigned int max)
 {
     unsigned int n = 0;
     unsigned int cur;
 
-    rtos_check_stack();
-    rtos_protect(&g_nu_f728);
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_f728);
     cur = g_nu_f724;
     while (cur && n < max) {
         out[n++] = cur;
@@ -25,7 +25,7 @@ unsigned int Dyn_List_Pointers(unsigned int *out, unsigned int max)
         if (cur == g_nu_f724)
             cur = 0;
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     return n;
 }
 

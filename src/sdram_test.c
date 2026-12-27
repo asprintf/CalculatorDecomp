@@ -97,28 +97,28 @@ signed char sdram_run_memtest(void)
         saved[i] = mmu_set_l1_section(va, ((va >> 20) << 20) | 0xC12u);
         va += 0x100000u;
     }
-    rtos_get_clock();
+    TMT_Retrieve_Clock();
     if (!sdram_data_bus_test(1)) {
         rc = -1;
     } else if (!sdram_data_bus_test(0)) {
         rc = -2;
     } else {
-        rtos_get_clock();
-        rtos_get_clock();
+        TMT_Retrieve_Clock();
+        TMT_Retrieve_Clock();
         if (!sdram_addr_bus_test(1u)) {
             rc = -3;
         } else if (!sdram_addr_bus_test(0u)) {
             rc = -4;
         } else {
-            rtos_get_clock();
-            rtos_get_clock();
+            TMT_Retrieve_Clock();
+            TMT_Retrieve_Clock();
             sdram_write_pattern(19);
-            rtos_get_clock();
-            rtos_get_clock();
+            TMT_Retrieve_Clock();
+            TMT_Retrieve_Clock();
             if (!sdram_verify_pattern(19u))
                 rc = -5;
             else
-                rtos_get_clock();
+                TMT_Retrieve_Clock();
         }
     }
     va = (unsigned int)g_sdram_base;

@@ -114,7 +114,7 @@ unsigned int clk_get_1(void) { return pmu_get_clock_freq(1); }
 void pmu_idle_measure_cb(void)
 {
     static const unsigned char lut[2] = { 11u, 10u };
-    unsigned int saved = rtos_control_interrupts((unsigned int)-1);
+    unsigned int saved = TCT_Control_Interrupts((unsigned int)-1);
     unsigned int d = Drv_Query_Max_Cmd67();
 
     if (d == 2u || drv15_get_u32_402() == 0u) {
@@ -148,7 +148,7 @@ void pmu_idle_measure_cb(void)
             }
         }
     }
-    rtos_control_interrupts(saved);
+    TCT_Control_Interrupts(saved);
 }
 
 
@@ -165,7 +165,7 @@ void pmu_mode_654c(unsigned char *obj, unsigned char mode)
     case 0: case 1: case 2: case 3: case 4:
     case 5: case 6: case 7: case 8:
         obj[0x55] = mode;
-        nu_sleep_task(10);
+        TCC_Task_Sleep(10);
         break;
     }
 }

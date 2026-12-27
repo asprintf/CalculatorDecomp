@@ -25,7 +25,7 @@ void sha256_hw_read_digest(unsigned char *dst)
 /* 0x00001218: submit 64-byte block to SHA-256 hardware engine (0xCC000000). */
 int sha256_hw_process_block(unsigned char *ctx)
 {
-    int saved = rtos_control_interrupts(-1);
+    int saved = TCT_Control_Interrupts(-1);
     unsigned int cmd = ctx[0x40] ? 10u : 14u;
     volatile unsigned int *hw = (volatile unsigned int *)0xCC000010u;
     unsigned int i;
@@ -39,7 +39,7 @@ int sha256_hw_process_block(unsigned char *ctx)
         ;
     ctx[0x41] = 0;
     ctx[0x40] = 0;
-    return rtos_control_interrupts(saved);
+    return TCT_Control_Interrupts(saved);
 }
 
 struct Sha256Ctx {

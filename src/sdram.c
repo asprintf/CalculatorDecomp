@@ -59,13 +59,13 @@ void sdram_replay_init_table(int mode)
 void sdram_set_init_table(const unsigned int *ctx, unsigned int count, const void *src)
 {
     if (g_sdram_init_a618[0] != 0u) {
-        Dyn_Deallocate((void *)(g_sdram_init_a618[0]));
+        DMC_Deallocate_Memory((void *)(g_sdram_init_a618[0]));
         g_sdram_init_a618[0] = 0u;
     }
     g_sdram_init_a618[1] = 0u;
     if (count != 0u) {
         unsigned int bytes = count << 3;
-        Dyn_Allocate(
+        DMC_Allocate_Memory(
             ctx[5], &g_sdram_init_a618[0], bytes, 0u);
         if (g_sdram_init_a618[0] != 0u) {
             g_sdram_init_a618[1] = count;

@@ -3,7 +3,7 @@
 
 #include "nu_internal.h"
 
-void Timer_Init(void)
+void TMI_Initialize(void)
 {
     g_nu_fce0 = 0u;
     g_nu_fd4c = 0u;
@@ -17,7 +17,7 @@ void Timer_Init(void)
     g_nu_fcd8 = 1u;
     g_nu_fce4 = 0u;
     g_nu_fcf0[3] = 0u;
-    if (Hisr_Create((unsigned char *)g_nu_fcf0, "SYSTEM H", (unsigned int)Timer_Hisr_Entry, g_nu_fd5c, g_nu_fd60, g_nu_fd6c) != 0)
+    if (TCC_Create_HISR((unsigned char *)g_nu_fcf0, "SYSTEM H", (unsigned int)TMC_Timer_HISR, g_nu_fd5c, g_nu_fd60, g_nu_fd6c) != 0)
         fatal_error_handler(1);
 }
 

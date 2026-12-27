@@ -325,8 +325,8 @@ def iter_fuzz_cases(seed=20261225):
         for i in range(cnt):
             mem[nodes[i]] = struct.pack("<2I", nodes[(i - 1) % cnt], nodes[(i + 1) % cnt])
         head = nodes[0] if cnt else 0
-        yield ("Dyn_List_Pointers", ROM_BASE + 0x0000A770, (B, mx), {**mem, 0xA402F724: struct.pack("<I", head)}, ((B, 24),), True)
-        yield ("Drv_List_Pointers", ROM_BASE + 0x00016CCC, (B, mx), {**mem, 0xA402FCC4: struct.pack("<I", head)}, ((B, 24),), True)
+        yield ("DMF_Memory_Pool_Pointers", ROM_BASE + 0x0000A770, (B, mx), {**mem, 0xA402F724: struct.pack("<I", head)}, ((B, 24),), True)
+        yield ("IOF_Driver_Pointers", ROM_BASE + 0x00016CCC, (B, mx), {**mem, 0xA402FCC4: struct.pack("<I", head)}, ((B, 24),), True)
 
     # --- Invalid/boundary slot checks + valid ioctl paths for drv18 ---
     for name, off, two_args in (

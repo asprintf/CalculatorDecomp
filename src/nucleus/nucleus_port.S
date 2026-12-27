@@ -18,36 +18,36 @@
     .global rtos_set_fatal_cb
     .global rtos_set_idle_cb
     .global rtos_set_switch_cb
-    .global rtos_control_interrupts
-    .global rtos_restore_interrupts
-    .global rtos_build_task_frame
-    .global rtos_build_hisr_frame
-    .global rtos_build_signal_frame
-    .global rtos_check_stack
-    .global rtos_schedule
-    .global rtos_relinquish
-    .global rtos_reset_task
-    .global rtos_get_cur_thread
-    .global rtos_set_cur_hisr
-    .global rtos_protect
-    .global rtos_unprotect
-    .global rtos_release_protect
-    .global rtos_set_protect_ptr
-    .global rtos_force_protect
-    .global rtos_save_solicited
-    .global rtos_enter_isr
-    .global rtos_exit_isr
-    .global rtos_activate_hisr
-    .global rtos_hisr_shell
-    .global rtos_set_clock
-    .global rtos_get_clock
-    .global rtos_get_timer_val
-    .global rtos_start_timer
-    .global rtos_update_timer_min
-    .global rtos_expire_timer
-    .global rtos_get_active_timer
+    .global TCT_Control_Interrupts
+    .global TCT_Restore_Interrupts
+    .global TCT_Build_Task_Stack
+    .global TCT_Build_HISR_Stack
+    .global TCT_Build_Signal_Frame
+    .global TCT_Check_Stack
+    .global TCT_Schedule
+    .global TCT_Control_To_System
+    .global TCT_Signal_Exit
+    .global TCT_Current_Thread
+    .global TCT_Set_Execute_Task
+    .global TCT_Protect
+    .global TCT_Unprotect
+    .global TCT_Unprotect_Specific
+    .global TCT_Set_Current_Protect
+    .global TCT_Protect_Switch
+    .global TCT_Schedule_Protected
+    .global TCT_Interrupt_Context_Save
+    .global TCT_Interrupt_Context_Restore
+    .global TCT_Activate_HISR
+    .global TCT_HISR_Shell
+    .global TMT_Set_Clock
+    .global TMT_Retrieve_Clock
+    .global TMT_Read_Timer
+    .global TMT_Enable_Timer
+    .global TMT_Adjust_Timer
+    .global TMT_Disable_Timer
+    .global TMT_Retrieve_TS_Task
     .global rtos_set_tick_cb
-    .global rtos_tick_isr
+    .global TMT_Timer_Interrupt
 
 /* 0x0000C680 */
 .L_fatal_cb:         .word 0xA402830C
@@ -56,7 +56,7 @@ rtos_set_fatal_cb:
     ldr     r1, .L_fatal_cb
     str     r0, [r1]
     pop1    1  /* r1 */
-    b       rtos_relinquish
+    b       TCT_Control_To_System
 
 /* 0x0000C698 */
 .L_idle_cb:          .word 0xA4028310
@@ -93,7 +93,7 @@ rtos_set_switch_cb:
 .L_hisr_shell_addr:  .word 0x0000CF20
 
 /* 0x0000C700 */
-rtos_control_interrupts:
+TCT_Control_Interrupts:
     mrs     r3, cpsr
     and     r1, r0, #0xC0
     bic     r2, r3, #0xC0
@@ -105,7 +105,7 @@ rtos_control_interrupts:
     bx      lr
 
 /* 0x0000C724 */
-rtos_restore_interrupts:
+TCT_Restore_Interrupts:
     mrs     r2, cpsr
     orr     r1, r2, #0xC0
     msr     cpsr_fsxc, r1
@@ -117,7 +117,7 @@ rtos_restore_interrupts:
     bx      lr
 
 /* 0x0000C748 */
-rtos_build_task_frame:
+TCT_Build_Task_Stack:
     ldr     r2, [r0, #0x24]
     ldr     r1, [r0, #0x30]
     add     r3, r1, r2
@@ -163,7 +163,7 @@ rtos_build_task_frame:
     bx      lr
 
 /* 0x0000C7F4 */
-rtos_build_hisr_frame:
+TCT_Build_HISR_Stack:
     ldr     r2, [r0, #0x24]
     ldr     r1, [r0, #0x30]
     add     r3, r1, r2
@@ -197,7 +197,7 @@ rtos_build_hisr_frame:
     bx      lr
 
 /* 0x0000C870 */
-rtos_build_signal_frame:
+TCT_Build_Signal_Frame:
     ldr     r3, [r0, #0x2C]
     sub     r3, r3, #8
     ldr     r2, .L_sig_shell_addr
@@ -228,7 +228,7 @@ rtos_build_signal_frame:
     bx      lr
 
 /* 0x0000C8E0 */
-rtos_check_stack:
+TCT_Check_Stack:
     ldr     r0, .L_cur_thread
     ldr     r0, [r0]
     cmp     r0, #0
@@ -254,7 +254,7 @@ rtos_check_stack:
     bx      lr
 
 /* 0x0000C93C: scheduler loop and context restore. */
-rtos_schedule:
+TCT_Schedule:
     ldr     r1, .L_irq_level_mask
     ldr     r1, [r1]
     mrs     r0, cpsr
@@ -315,7 +315,7 @@ rtos_schedule:
     ldmia   sp, {r0-r15}^
 
 /* 0x0000CA20 */
-rtos_relinquish:
+TCT_Control_To_System:
     mrs     r0, cpsr
     orr     r1, r0, #0xC0
     msr     cpsr_fsxc, r1
@@ -345,10 +345,10 @@ rtos_relinquish:
     ldr     r2, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r2]
-    b       rtos_schedule
+    b       TCT_Schedule
 
 /* 0x0000CA98 */
-rtos_reset_task:
+TCT_Signal_Exit:
     mrs     r3, cpsr
     orr     r3, r3, #0xC0
     msr     cpsr_fsxc, r3
@@ -374,22 +374,22 @@ rtos_reset_task:
     ldr     r2, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r2]
-    b       rtos_schedule
+    b       TCT_Schedule
 
 /* 0x0000CB00 */
-rtos_get_cur_thread:
+TCT_Current_Thread:
     ldr     r0, .L_cur_thread
     ldr     r0, [r0]
     bx      lr
 
 /* 0x0000CB0C */
-rtos_set_cur_hisr:
+TCT_Set_Execute_Task:
     ldr     r1, .L_exec_hisr
     str     r0, [r1]
     bx      lr
 
 /* 0x0000CB18 */
-rtos_protect:
+TCT_Protect:
     ldr     r1, .L_cur_thread
     ldr     r1, [r1]
     cmp     r1, #0
@@ -405,7 +405,7 @@ rtos_protect:
     str     r3, [r0, #4]
     stmdb   sp!, {r0, r1, lr}
     mov     r0, r2
-    bl      rtos_save_solicited
+    bl      TCT_Schedule_Protected
     ldmia   sp!, {r0, r1, lr}
     mrs     r2, cpsr
     b       1b
@@ -418,7 +418,7 @@ rtos_protect:
 3:  bx      lr
 
 /* 0x0000CB80 */
-rtos_unprotect:
+TCT_Unprotect:
     ldr     r1, .L_cur_thread
     ldr     r1, [r1]
     cmp     r1, #0
@@ -434,7 +434,7 @@ rtos_unprotect:
     cmp     r2, #0
     beq     1f
     push1   14  /* lr */
-    bl      rtos_relinquish
+    bl      TCT_Control_To_System
     pop1    14  /* lr */
     b       2f
 1:  mov     r2, #0
@@ -445,7 +445,7 @@ rtos_unprotect:
 3:  bx      lr
 
 /* 0x0000CBE0 */
-rtos_release_protect:
+TCT_Unprotect_Specific:
     ldr     r1, .L_cur_thread
     ldr     r3, [r1]
     cmp     r3, #0
@@ -480,12 +480,12 @@ rtos_release_protect:
     ldr     r2, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r2]
-    b       rtos_schedule
+    b       TCT_Schedule
 2:  msr     cpsr_fsxc, r3
 3:  bx      lr
 
 /* 0x0000CC74 */
-rtos_set_protect_ptr:
+TCT_Set_Current_Protect:
     ldr     r1, .L_cur_thread
     ldr     r1, [r1]
     cmp     r1, #0
@@ -493,7 +493,7 @@ rtos_set_protect_ptr:
     bx      lr
 
 /* 0x0000CC88 */
-rtos_force_protect:
+TCT_Protect_Switch:
     mrs     r1, cpsr
     push1   1  /* r1 */
 1:  orr     r1, r1, #0xC0
@@ -505,7 +505,7 @@ rtos_force_protect:
     str     r2, [r1, #4]
     stmdb   sp!, {r0, lr}
     ldr     r0, [r1]
-    bl      rtos_save_solicited
+    bl      TCT_Schedule_Protected
     ldmia   sp!, {r0, lr}
     mrs     r1, cpsr
     b       1b
@@ -514,7 +514,7 @@ rtos_force_protect:
     bx      lr
 
 /* 0x0000CCD0 */
-rtos_save_solicited:
+TCT_Schedule_Protected:
     stmdb   sp!, {r4-r12, lr}
     mrs     r1, cpsr
     tst     lr, #1
@@ -541,7 +541,7 @@ rtos_save_solicited:
     b       .L_sched_resume
 
 /* 0x0000CD30: save interrupted context on entry to an ISR. */
-rtos_enter_isr:
+TCT_Interrupt_Context_Save:
     ldr     r1, .L_int_count
     ldr     r2, [r1]
     add     r2, r2, #1
@@ -613,7 +613,7 @@ rtos_enter_isr:
     bx      r2
 
 /* 0x0000CE44: leave ISR, restoring nested frame or entering scheduler. */
-rtos_exit_isr:
+TCT_Interrupt_Context_Restore:
     ldr     r1, .L_int_count
     ldr     r2, [r1]
     sub     r2, r2, #1
@@ -632,10 +632,10 @@ rtos_exit_isr:
     ldr     r2, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r2]
-    b       rtos_schedule
+    b       TCT_Schedule
 
 /* 0x0000CE90: enqueue a high-level interrupt service routine (HISR). */
-rtos_activate_hisr:
+TCT_Activate_HISR:
     str     r4, [sp, #-4]!
     mrs     r4, cpsr
     orr     r1, r4, #0xC0
@@ -674,7 +674,7 @@ rtos_activate_hisr:
     bx      lr
 
 /* 0x0000CF20: HISR dispatch shell. */
-rtos_hisr_shell:
+TCT_HISR_Shell:
     ldr     r0, .L_cur_thread
     ldr     r5, [r0]
 1:  ldr     r2, .L_irq_level_mask
@@ -730,7 +730,7 @@ rtos_hisr_shell:
     ldr     r2, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r2]
-    b       rtos_schedule
+    b       TCT_Schedule
 
 /* 0x0000D000: timer state literal pool. */
 .L_hisr_shell_ref:   .word 0x0000CF20
@@ -745,25 +745,25 @@ rtos_hisr_shell:
                      .word 0xA4028270
 
 /* 0x0000D028 */
-rtos_set_clock:
+TMT_Set_Clock:
     ldr     r1, .L_tick_clock
     str     r0, [r1]
     bx      lr
 
 /* 0x0000D034 */
-rtos_get_clock:
+TMT_Retrieve_Clock:
     ldr     r0, .L_tick_clock
     ldr     r0, [r0]
     bx      lr
 
 /* 0x0000D040 */
-rtos_get_timer_val:
+TMT_Read_Timer:
     ldr     r0, .L_timer_val
     ldr     r0, [r0]
     bx      lr
 
 /* 0x0000D04C */
-rtos_start_timer:
+TMT_Enable_Timer:
     ldr     r1, .L_timer_val
     str     r0, [r1]
     mov     r0, #0
@@ -772,7 +772,7 @@ rtos_start_timer:
     bx      lr
 
 /* 0x0000D064 */
-rtos_update_timer_min:
+TMT_Adjust_Timer:
     mrs     r3, cpsr
     orr     r2, r3, #0xC0
     msr     cpsr_fsxc, r2
@@ -784,14 +784,14 @@ rtos_update_timer_min:
     bx      lr
 
 /* 0x0000D088 */
-rtos_expire_timer:
+TMT_Disable_Timer:
     mov     r1, #1
     ldr     r0, .L_timer_state
     str     r1, [r0]
     bx      lr
 
 /* 0x0000D098 */
-rtos_get_active_timer:
+TMT_Retrieve_TS_Task:
     ldr     r1, .L_active_timer
     ldr     r0, [r1]
     bx      lr
@@ -806,7 +806,7 @@ rtos_set_tick_cb:
     bx      lr
 
 /* 0x0000D0BC: system tick timer ISR (SP804 timer2 + VIC EOI). */
-rtos_tick_isr:
+TMT_Timer_Interrupt:
     ldr     r0, .L_tick_clock
     ldr     r1, [r0]
     add     r1, r1, #1
@@ -855,9 +855,9 @@ rtos_tick_isr:
     cmpne   r0, #2
     bne     5f
     mov     r4, lr
-    bl      rtos_enter_isr
+    bl      TCT_Interrupt_Context_Save
     ldr     r0, .L_timer_hisr
-    bl      rtos_activate_hisr
+    bl      TCT_Activate_HISR
     ldr     r3, .L_tick_tmr2
     mov     r0, #1
     str     r0, [r3, #0x0C]
@@ -865,7 +865,7 @@ rtos_tick_isr:
     mov     r0, #0xDC000000
     str     r0, [r0, #0x30]
     pop1    0  /* r0 */
-    b       rtos_exit_isr
+    b       TCT_Interrupt_Context_Restore
 5:  ldr     r3, .L_tick_tmr2
     mov     r0, #1
     str     r0, [r3, #0x0C]

@@ -49,7 +49,7 @@ unsigned int model_init_3e34(void)
 }
 
 /* 0x00004064 */
-void thunk_add16_9ad0(unsigned char *p) { Sem_Delete(p + 16); }
+void thunk_add16_9ad0(unsigned char *p) { SMC_Delete_Semaphore(p + 16); }
 
 /* 0x00004620 */
 unsigned int nand_div_page_size(unsigned int n)
@@ -100,10 +100,10 @@ unsigned int clock_calc_5e24(unsigned int cfg)
 }
 
 /* 0x000087D8 */
-void thunk_add8_98b4(unsigned char *p) { Sem_Release(p + 8); }
+void thunk_add8_98b4(unsigned char *p) { SMC_Release_Semaphore(p + 8); }
 
 /* 0x000087E0 */
-int thunk_add8_99fc_neg1(unsigned char *p) { return Sem_Obtain((unsigned int *)(p + 8), (unsigned int)-1); }
+int thunk_add8_99fc_neg1(unsigned char *p) { return SMC_Obtain_Semaphore((unsigned int *)(p + 8), (unsigned int)-1); }
 
 /* 0x000087EC */
 int thunk_89bc(unsigned int *ctx, const unsigned char *buf, unsigned int len) { return uart_tx_write_buf(ctx, buf, len); }
@@ -415,7 +415,7 @@ void gpio_pin28_reset_12(void)
 void thunk_13b50_0(int a, int b, int c) { vsprintf_ext(a, b, c, 0); }
 
 /* 0x000175D0 */
-int thunk_172d4(unsigned int *node, unsigned int time) { return Timer_Insert(node, time); }
+int thunk_172d4(unsigned int *node, unsigned int time) { return TMC_Start_Timer(node, time); }
 
 /* 0x0001A670 */
 void zero_20_bytes(void *p) { memset(p, 0, 20); }

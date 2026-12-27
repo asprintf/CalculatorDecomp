@@ -26,10 +26,10 @@ unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
 
     *(volatile unsigned short *)(base + 52u) = mode;
     thunk_13138_a();
-    nu_sleep_task(10u);
+    TCC_Task_Sleep(10u);
     if ((check_batt && batt_is_low()) || (mode == 1u && stub_zero_df6c()))
         boot_power_off();
-    rtos_control_interrupts((unsigned int)-1);
+    TCT_Control_Interrupts((unsigned int)-1);
     return drv15_cmd_40d_409();
 }
 
@@ -46,10 +46,10 @@ int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
         hdr[0] = (unsigned short)(hdr[0] + 1u);
         return 1;
     }
-    start = rtos_get_clock();
-    while ((rtos_get_clock() - start) < limit) {
+    start = TMT_Retrieve_Clock();
+    while ((TMT_Retrieve_Clock() - start) < limit) {
         if (!call_8184_u8()) {
-            nu_sleep_task(1u);
+            TCC_Task_Sleep(1u);
             continue;
         }
         *out = call_81e0_u8();
@@ -72,7 +72,7 @@ unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int 
     while (secs != 0u) {
         console_printf("\rRestarting in %d  ", secs);
         secs--;
-        nu_sleep_task(100u);
+        TCC_Task_Sleep(100u);
     }
     console_printf("\rRestarting now.                           \r\n");
     return boot_reboot_or_poweroff(mode, check_batt);

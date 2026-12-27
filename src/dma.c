@@ -24,7 +24,7 @@ void dma_ch_irq_handler(unsigned int ch)
     unsigned int arg = 0;
     unsigned int mask;
 
-    rtos_protect(&tbl->lock);
+    TCT_Protect(&tbl->lock);
     cb = tbl->cb[ch];
     if (cb) {
         unsigned int tc = dma[0x04 / 4];
@@ -36,7 +36,7 @@ void dma_ch_irq_handler(unsigned int ch)
         arg = tbl->arg[ch];
         tbl->cb[ch] = 0;
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     if (cb)
         cb(flags, arg);
     mask = 1u << ch;
@@ -51,11 +51,11 @@ int dma_hisr_init(void)
     unsigned int old;
     int rc;
 
-    rc = Hisr_Create((unsigned char *)g_dma_hisr_obj, "DMA_HISR", (unsigned int)dma_irq_dispatch,
+    rc = TCC_Create_HISR((unsigned char *)g_dma_hisr_obj, "DMA_HISR", (unsigned int)dma_irq_dispatch,
                       1u, (unsigned int)g_dma_hisr_stack_eedc, 2048u);
     if (rc != 0)
         return rc;
-    rc = Lisr_Register((int)vic_get_irq_bit(3), (unsigned int)dma_hisr_trigger, &old);
+    rc = TCC_Register_LISR((int)vic_get_irq_bit(3), (unsigned int)dma_hisr_trigger, &old);
     if (rc != 0)
         return rc;
     vic_select_irq(3);
@@ -71,8 +71,8 @@ void dma_hisr_create(void)
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
     unsigned int dummy;
     dma[0x24 / 4] &= ~1u;
-    nu_delete_obj_b478(g_dma_hisr_obj);
-    Lisr_Register(vic_get_irq_bit(3u), 0, &dummy);
+    TCC_Delete_HISR(g_dma_hisr_obj);
+    TCC_Register_LISR(vic_get_irq_bit(3u), 0, &dummy);
 }
 
 
@@ -86,7 +86,7 @@ void dma_irq_dispatch(void)
     for (ch = 0; ch < 6; ch++) {
         unsigned int mask = 1u << ch;
         if (status & mask)
-            dma_ch_irq_handler((unsigned char)ch);
+            dma_ch_irq_handler(ch & 0xFFu);
     }
     vic_enable_irq(3u);
 }

@@ -1539,7 +1539,7 @@
    "score": 1.0
   },
   "000096D0": {
-   "name": "Kern_App_Init",
+   "name": "Application_Initialize",
    "status": "match",
    "score": 1.0
   },
@@ -1574,47 +1574,47 @@
    "score": 0.815
   },
   "0000988C": {
-   "name": "nu_cleanup_wait_988c",
+   "name": "SMC_Cleanup",
    "status": "match",
    "score": 1.0
   },
   "000098B4": {
-   "name": "Sem_Release",
+   "name": "SMC_Release_Semaphore",
    "status": "match",
    "score": 1.0
   },
   "0000992C": {
-   "name": "Sem_Create",
+   "name": "SMC_Create_Semaphore",
    "status": "match",
    "score": 1.0
   },
   "000099FC": {
-   "name": "Sem_Obtain",
+   "name": "SMC_Obtain_Semaphore",
    "status": "match",
    "score": 1.0
   },
   "00009AD0": {
-   "name": "Sem_Delete",
+   "name": "SMC_Delete_Semaphore",
    "status": "match",
    "score": 1.0
   },
   "00009E18": {
-   "name": "nu_cleanup_wait_9e18",
+   "name": "DMC_Cleanup",
    "status": "match",
    "score": 1.0
   },
   "00009E48": {
-   "name": "Dyn_Deallocate",
+   "name": "DMC_Deallocate_Memory",
    "status": "differs",
    "score": 0.174
   },
   "0000A214": {
-   "name": "Dyn_Create_Pool",
+   "name": "DMC_Create_Memory_Pool",
    "status": "differs",
    "score": 0.497
   },
   "0000A360": {
-   "name": "Dyn_Allocate",
+   "name": "DMC_Allocate_Memory",
    "status": "differs",
    "score": 0.619
   },
@@ -1634,82 +1634,82 @@
    "score": 1.0
   },
   "0000A64C": {
-   "name": "nu_check_stack_get_f720",
+   "name": "DMF_Established_Memory_Pools",
    "status": "match",
    "score": 1.0
   },
   "0000A770": {
-   "name": "Dyn_List_Pointers",
+   "name": "DMF_Memory_Pool_Pointers",
    "status": "differs",
    "score": 0.818
   },
   "0000A808": {
-   "name": "nu_current_hisr",
+   "name": "TCC_Current_HISR_Pointer",
    "status": "match",
    "score": 1.0
   },
   "0000A840": {
-   "name": "Lisr_Register",
+   "name": "TCC_Register_LISR",
    "status": "differs",
    "score": 0.528
   },
   "0000A970": {
-   "name": "Lisr_Dispatch",
+   "name": "TCC_Dispatch_LISR",
    "status": "differs",
    "score": 0.485
   },
   "0000A9C0": {
-   "name": "Task_Time_Slice",
+   "name": "TCC_Time_Slice",
    "status": "match",
    "score": 1.0
   },
   "0000AC8C": {
-   "name": "Task_Suspend",
+   "name": "TCC_Suspend_Task",
    "status": "differs",
    "score": 0.468
   },
   "0000AEB0": {
-   "name": "Task_Shell_Exit",
+   "name": "TCC_Task_Shell",
    "status": "match",
    "score": 1.0
   },
   "0000AF04": {
-   "name": "nu_sleep_task",
+   "name": "TCC_Task_Sleep",
    "status": "match",
    "score": 1.0
   },
   "0000AF4C": {
-   "name": "nu_terminate_task",
+   "name": "TCC_Suspend_Service",
    "status": "match",
    "score": 1.0
   },
   "0000AF94": {
-   "name": "Task_Resume",
+   "name": "TCC_Resume_Task",
    "status": "match",
    "score": 1.0
   },
   "0000B158": {
-   "name": "Task_Timeout",
+   "name": "TCC_Task_Timeout",
    "status": "match",
    "score": 1.0
   },
   "0000B29C": {
-   "name": "Task_Terminate",
+   "name": "TCC_Terminate_Task",
    "status": "differs",
    "score": 0.977
   },
   "0000B478": {
-   "name": "nu_delete_obj_b478",
+   "name": "TCC_Delete_HISR",
    "status": "match",
    "score": 1.0
   },
   "0000B518": {
-   "name": "Hisr_Create",
+   "name": "TCC_Create_HISR",
    "status": "differs",
    "score": 0.643
   },
   "0000B608": {
-   "name": "Task_Create",
+   "name": "TCC_Create_Task",
    "status": "differs",
    "score": 0.253
   },
@@ -1941,7 +1941,7 @@
   "0000E49C": {
    "name": "boot_keypad_init",
    "status": "differs",
-   "score": 0.95
+   "score": 0.983
   },
   "0000E5B0": {
    "name": "keypad_irq_activate",
@@ -3161,7 +3161,7 @@
   "00015ACC": {
    "name": "fmt_scientific_exp",
    "status": "differs",
-   "score": 0.766
+   "score": 0.797
   },
   "00015BD4": {
    "name": "va_arg_double_abs",
@@ -3225,8 +3225,8 @@
   },
   "000169E4": {
    "name": "dma_irq_dispatch",
-   "status": "differs",
-   "score": 0.933
+   "status": "match",
+   "score": 1.0
   },
   "00016A20": {
    "name": "dma_hisr_trigger",
@@ -3234,117 +3234,117 @@
    "score": 1.0
   },
   "00016A3C": {
-   "name": "Kern_System_Init",
+   "name": "INC_Initialize",
    "status": "match",
    "score": 1.0
   },
   "00016AA0": {
-   "name": "nu_invoke_cb_16aa0",
+   "name": "IOC_Request_Driver",
    "status": "match",
    "score": 1.0
   },
   "00016AC8": {
-   "name": "Task_Wait_Protect",
+   "name": "IOC_Suspend_Driver",
    "status": "differs",
    "score": 0.692
   },
   "00016BBC": {
-   "name": "nu_delete_driver_16bbc",
+   "name": "IOC_Delete_Driver",
    "status": "match",
    "score": 1.0
   },
   "00016C0C": {
-   "name": "Drv_Create",
+   "name": "IOC_Create_Driver",
    "status": "match",
    "score": 1.0
   },
   "00016CB4": {
-   "name": "nu_check_stack_get_fcc0",
+   "name": "IOF_Established_Drivers",
    "status": "match",
    "score": 1.0
   },
   "00016CCC": {
-   "name": "Drv_List_Pointers",
+   "name": "IOF_Driver_Pointers",
    "status": "differs",
    "score": 0.773
   },
   "00016D2C": {
-   "name": "nu_init_16d2c",
+   "name": "IOI_Initialize",
    "status": "match",
    "score": 1.0
   },
   "00016D58": {
-   "name": "nu_init_16d58",
+   "name": "MBI_Initialize",
    "status": "match",
    "score": 1.0
   },
   "00016D84": {
-   "name": "nu_init_16d84",
+   "name": "PII_Initialize",
    "status": "match",
    "score": 1.0
   },
   "00016DB0": {
-   "name": "nu_cleanup_wait_16db0",
+   "name": "PMC_Cleanup",
    "status": "match",
    "score": 1.0
   },
   "00016DE0": {
-   "name": "Part_Deallocate",
+   "name": "PMC_Deallocate_Partition",
    "status": "match",
    "score": 1.0
   },
   "00016FB8": {
-   "name": "Part_Allocate",
+   "name": "PMC_Allocate_Partition",
    "status": "differs",
    "score": 0.984
   },
   "00017198": {
-   "name": "nu_init_17198",
+   "name": "PMI_Initialize",
    "status": "match",
    "score": 1.0
   },
   "000171C4": {
-   "name": "nu_init_171c4",
+   "name": "QUI_Initialize",
    "status": "match",
    "score": 1.0
   },
   "000171F0": {
-   "name": "nucleus_banner_ref",
+   "name": "RLC_Release_Information",
    "status": "match",
    "score": 1.0
   },
   "000171FC": {
-   "name": "nu_init_171fc",
+   "name": "SMI_Initialize",
    "status": "match",
    "score": 1.0
   },
   "00017228": {
-   "name": "nu_list_node_init",
+   "name": "TMC_Init_Task_Timer",
    "status": "match",
    "score": 1.0
   },
   "00017240": {
-   "name": "Timer_Unlink",
+   "name": "TMC_Stop_Timer",
    "status": "differs",
    "score": 0.258
   },
   "000172C4": {
-   "name": "nu_call_17240_if_linked",
+   "name": "TMC_Stop_Task_Timer",
    "status": "match",
    "score": 1.0
   },
   "000172D4": {
-   "name": "Timer_Insert",
+   "name": "TMC_Start_Timer",
    "status": "differs",
    "score": 0.4
   },
   "00017430": {
-   "name": "Timer_Process_Expired",
+   "name": "TMC_Timer_Expiration",
    "status": "differs",
    "score": 0.605
   },
   "00017570": {
-   "name": "Timer_Hisr_Entry",
+   "name": "TMC_Timer_HISR",
    "status": "match",
    "score": 1.0
   },
@@ -3354,32 +3354,32 @@
    "score": 1.0
   },
   "000175D4": {
-   "name": "Timer_Init",
+   "name": "TMI_Initialize",
    "status": "match",
    "score": 1.0
   },
   "000176D8": {
-   "name": "Dyn_Allocate_Aligned",
+   "name": "DMS_Allocate_Aligned_Memory",
    "status": "differs",
    "score": 0.62
   },
   "000179E0": {
-   "name": "nu_init_179e0",
+   "name": "DMI_Initialize",
    "status": "match",
    "score": 1.0
   },
   "00017A0C": {
-   "name": "nu_init_17a0c",
+   "name": "ERI_Initialize",
    "status": "match",
    "score": 1.0
   },
   "00017A20": {
-   "name": "nu_init_17a20",
+   "name": "EVI_Initialize",
    "status": "match",
    "score": 1.0
   },
   "00017A4C": {
-   "name": "nu_init_17a4c",
+   "name": "HII_Initialize",
    "status": "match",
    "score": 1.0
   },
@@ -4064,7 +4064,7 @@
    "score": 0.846
   },
   "0001EEF0": {
-   "name": "Kern_Init_Globals",
+   "name": "TCI_Initialize",
    "status": "match",
    "score": 1.0
   },

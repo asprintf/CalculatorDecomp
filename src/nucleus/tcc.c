@@ -4,7 +4,7 @@
 #include "nu_internal.h"
 
 /* 0x0000A808: return current thread if its ID is "HISR", else NULL. */
-void *nu_current_hisr(void)
+void *TCC_Current_HISR_Pointer(void)
 {
     unsigned int *cur = (unsigned int *)g_nu_cur_thread;
 
@@ -16,61 +16,61 @@ void *nu_current_hisr(void)
 }
 
 /* 0x0000AF04: sleep current Nucleus task for the given tick count. */
-void nu_sleep_task(unsigned int ticks)
+void TCC_Task_Sleep(unsigned int ticks)
 {
-    rtos_check_stack();
-    rtos_protect(&g_nu_f77c);
-    Task_Suspend(g_nu_cur_thread, 2u, 0u, 0u, ticks);
-    rtos_unprotect();
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_f77c);
+    TCC_Suspend_Task(g_nu_cur_thread, 2u, 0u, 0u, ticks);
+    TCT_Unprotect();
 }
 
 /* 0x0000AF4C: terminate Nucleus task unconditionally. */
-int nu_terminate_task(void *task)
+int TCC_Suspend_Service(void *task)
 {
-    rtos_check_stack();
-    rtos_protect(&g_nu_f77c);
-    Task_Suspend(task, 1u, 0u, 0u, 0xFFFFFFFFu);
-    rtos_unprotect();
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_f77c);
+    TCC_Suspend_Task(task, 1u, 0u, 0u, 0xFFFFFFFFu);
+    TCT_Unprotect();
     return 0;
 }
 
 /* 0x0000B478: remove object from Nucleus list g_nu_fb94 and clear created flag. */
-int nu_delete_obj_b478(unsigned int *obj)
+int TCC_Delete_HISR(unsigned int *obj)
 {
-    rtos_check_stack();
-    rtos_protect(&g_nu_f788);
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_f788);
     CSC_Remove_From_List(&g_nu_fb94, (struct NuNode *)obj);
     g_nu_f778--;
     obj[3] = 0;
-    rtos_unprotect();
+    TCT_Unprotect();
     return 0;
 }
 
 /* 0x0000A9C0: rotate task ready list on time-slice expiration and reset slice. */
-void Task_Time_Slice(unsigned char *task_p)
+void TCC_Time_Slice(unsigned char *task_p)
 {
     struct NuTask *task = (struct NuTask *)task_p;
 
-    rtos_check_stack();
-    rtos_protect(&g_nu_f77c);
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_f77c);
     if (task->status == 0u && task->preempt != 0u) {
         struct NuTask *next = task->ready_next;
         if (task != next || task->priority != (unsigned char)g_nu_fc4c) {
             *task->prio_head = next;
-            rtos_set_cur_hisr((void *)g_nu_f794[g_nu_fc4c]);
+            TCT_Set_Execute_Task((void *)g_nu_f794[g_nu_fc4c]);
         }
     }
     task->cur_slice = task->time_slice;
-    rtos_unprotect();
+    TCT_Unprotect();
 }
 
 /* 0x0000B518: clean-room HISR control block init and list registration. */
-int Hisr_Create(unsigned char *hisr, const char *name, unsigned int entry,
+int TCC_Create_HISR(unsigned char *hisr, const char *name, unsigned int entry,
                  unsigned int prio, unsigned int stack_addr, unsigned int stack_size)
 {
     unsigned int i;
 
-    rtos_check_stack();
+    TCT_Check_Stack();
     *(unsigned int *)(hisr + 12) = 0u;
     for (i = 0; i < 8u; i++)
         hisr[16u + i] = (unsigned char)name[i];
@@ -87,24 +87,24 @@ int Hisr_Create(unsigned char *hisr, const char *name, unsigned int entry,
     *(unsigned int *)(hisr + 4) = 0u;
     *(unsigned int *)(hisr + 60) = 0u;
     *(unsigned int *)(hisr + 56) = 0u;
-    rtos_build_hisr_frame(hisr);
-    rtos_protect(&g_nu_f788);
+    TCT_Build_HISR_Stack(hisr);
+    TCT_Protect(&g_nu_f788);
     *(unsigned int *)(hisr + 12) = 0x48495352u;
     CSC_Place_On_List((struct NuNode **)&g_nu_fb94, (struct NuNode *)hisr);
     g_nu_f778++;
-    rtos_unprotect();
+    TCT_Unprotect();
     return 0;
 }
 
 /* 0x0000A840: clean-room LISR registration / unregistration. */
-int Lisr_Register(int vec, unsigned int handler, unsigned int *old_out)
+int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
 {
     int rc = 0;
 
-    rtos_check_stack();
+    TCT_Check_Stack();
     if (vec > 32)
         return -27;
-    rtos_protect(&g_nu_fc54);
+    TCT_Protect(&g_nu_fc54);
     if (!handler) {
         unsigned char slot = g_nu_fc20[vec];
         if (slot) {
@@ -137,12 +137,12 @@ int Lisr_Register(int vec, unsigned int handler, unsigned int *old_out)
             }
         }
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     return rc;
 }
 
 /* 0x0000A970: dispatch IRQ vector handler or call default handler 0x00009814. */
-void Lisr_Dispatch(unsigned int irq)
+void TCC_Dispatch_LISR(unsigned int irq)
 {
     unsigned char idx = g_nu_fc20[irq];
 
@@ -156,33 +156,33 @@ void Lisr_Dispatch(unsigned int irq)
 }
 
 /* 0x0000AEB0: clean up current thread callback and suspend with status 11. */
-void Task_Shell_Exit(void)
+void TCC_Task_Shell(void)
 {
     unsigned int *cur = (unsigned int *)g_nu_fc50;
 
     ((void (*)(unsigned int, unsigned int))cur[92 / 4])(cur[96 / 4], cur[100 / 4]);
-    rtos_protect(&g_nu_f77c);
-    Task_Suspend((void *)g_nu_fc50, 11u, 0u, 0u, (unsigned int)-1);
+    TCT_Protect(&g_nu_f77c);
+    TCC_Suspend_Task((void *)g_nu_fc50, 11u, 0u, 0u, (unsigned int)-1);
 }
 
 /* 0x0000B158: expire task/timer notification and resume waiting task. */
-void Task_Timeout(unsigned char *task_p)
+void TCC_Task_Timeout(unsigned char *task_p)
 {
     struct NuTask *task = (struct NuTask *)task_p;
     void *prot;
     unsigned int state;
 
-    rtos_check_stack();
-    rtos_protect(&g_nu_f77c);
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_f77c);
     prot = task->susp_protect;
     if (task->signal_active)
         state = task->saved_status;
     else
         state = task->status;
-    rtos_unprotect();
+    TCT_Unprotect();
     if (prot)
-        rtos_protect(prot);
-    rtos_protect(&g_nu_f77c);
+        TCT_Protect(prot);
+    TCT_Protect(&g_nu_f77c);
     if ((task->status == state || (task->signal_active && task->saved_status == state))
         && task->timer_active != 0u
         && task->timer_link[1] == 0u) {
@@ -190,92 +190,92 @@ void Task_Timeout(unsigned char *task_p)
         task->timer_active = 0u;
         if (cb)
             cb(task->cleanup_info);
-        Task_Resume(task, state);
+        TCC_Resume_Task(task, state);
     }
     if (prot) {
-        rtos_set_protect_ptr(prot);
-        rtos_release_protect(&g_nu_f77c);
+        TCT_Set_Current_Protect(prot);
+        TCT_Unprotect_Specific(&g_nu_f77c);
     }
-    rtos_unprotect();
+    TCT_Unprotect();
 }
 
 /* 0x00016AC8: release active protection and suspend current task with reason 10. */
-int Task_Wait_Protect(unsigned int a0, unsigned int a1, unsigned int a2)
+int IOC_Suspend_Driver(unsigned int a0, unsigned int a1, unsigned int a2)
 {
     void *prot;
     void *cur;
 
-    rtos_check_stack();
+    TCT_Check_Stack();
     prot = (void *)((struct NuTask *)g_nu_cur_thread)->protect[0];
-    rtos_protect(&g_nu_f77c);
+    TCT_Protect(&g_nu_f77c);
     if (prot) {
-        rtos_release_protect(prot);
+        TCT_Unprotect_Specific(prot);
         ((struct NuTask *)g_nu_cur_thread)->susp_protect = prot;
     }
-    cur = rtos_get_cur_thread();
-    Task_Suspend(cur, 10u, a0, a1, a2);
+    cur = TCT_Current_Thread();
+    TCC_Suspend_Task(cur, 10u, a0, a1, a2);
     return 0;
 }
 
 /* 0x0000B29C: terminate a task control block and remove any active timer. */
-int Task_Terminate(unsigned char *task_p)
+int TCC_Terminate_Task(unsigned char *task_p)
 {
     struct NuTask *task = (struct NuTask *)task_p;
     int status = 0;
 
-    rtos_check_stack();
+    TCT_Check_Stack();
     if (task == (struct NuTask *)g_nu_cur_thread) {
-        rtos_protect(&g_nu_f77c);
-        Task_Suspend(task, 12u, 0u, 0u, (unsigned int)-1);
+        TCT_Protect(&g_nu_f77c);
+        TCC_Suspend_Task(task, 12u, 0u, 0u, (unsigned int)-1);
     } else {
-        rtos_protect(&g_nu_f77c);
+        TCT_Protect(&g_nu_f77c);
         while (task->status != 11u && task->status != 12u) {
             void *prot;
             unsigned int st = task->status;
             if (st == 0u) {
-                Task_Suspend(task, 12u, 0u, 0u, (unsigned int)-1);
+                TCC_Suspend_Task(task, 12u, 0u, 0u, (unsigned int)-1);
             } else {
                 prot = task->susp_protect;
-                rtos_unprotect();
+                TCT_Unprotect();
                 if (prot)
-                    rtos_protect(prot);
-                rtos_protect(&g_nu_f77c);
+                    TCT_Protect(prot);
+                TCT_Protect(&g_nu_f77c);
                 if (task->status == st && task->susp_protect == prot) {
                     if (task->cleanup)
                         task->cleanup(task->cleanup_info);
                     task->status = 12u;
                     if (task->timer_active) {
-                        nu_call_17240_if_linked(task->timer_link);
+                        TMC_Stop_Task_Timer(task->timer_link);
                         task->timer_active = 0u;
                     }
                 }
                 if (prot) {
-                    rtos_release_protect(prot);
+                    TCT_Unprotect_Specific(prot);
                     task->susp_protect = 0;
                 }
             }
-            rtos_unprotect();
-            rtos_protect(&g_nu_f77c);
+            TCT_Unprotect();
+            TCT_Protect(&g_nu_f77c);
         }
-        rtos_unprotect();
+        TCT_Unprotect();
     }
     return status;
 }
 
 /* 0x0000AC8C: suspend task control block with reason, cleanup callback, and optional timeout. */
-void Task_Suspend(void *task_p, unsigned int reason, unsigned int cleanup, unsigned int info, unsigned int ticks)
+void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, unsigned int info, unsigned int ticks)
 {
     struct NuTask *task = (struct NuTask *)task_p;
 
-    rtos_check_stack();
+    TCT_Check_Stack();
     if (ticks != (unsigned int)-1) {
         task->timer_active = 1u;
         thunk_172d4(task->timer_link, (int)ticks);
     }
     while (task != (struct NuTask *)g_nu_cur_thread && task->protect[0] != 0u) {
-        rtos_unprotect();
-        rtos_force_protect(task);
-        rtos_protect(&g_nu_f77c);
+        TCT_Unprotect();
+        TCT_Protect_Switch(task);
+        TCT_Protect(&g_nu_f77c);
     }
     if (task->status != 0u) {
         if (reason == 1u)
@@ -321,21 +321,21 @@ void Task_Suspend(void *task_p, unsigned int reason, unsigned int cleanup, unsig
     }
     if (task == (struct NuTask *)g_nu_fc50) {
         if (g_nu_fc4c > 255u)
-            rtos_set_cur_hisr(0);
+            TCT_Set_Execute_Task(0);
         else
-            rtos_set_cur_hisr((void *)g_nu_f794[g_nu_fc4c]);
+            TCT_Set_Execute_Task((void *)g_nu_f794[g_nu_fc4c]);
     }
     if (task == (struct NuTask *)g_nu_cur_thread)
-        rtos_relinquish();
+        TCT_Control_To_System();
 }
 
 /* 0x0000AF94: resume a suspended task control block and return whether preemption is needed. */
-int Task_Resume(void *task_p, unsigned char reason)
+int TCC_Resume_Task(void *task_p, unsigned char reason)
 {
     struct NuTask *task = (struct NuTask *)task_p;
     int status = 0;
 
-    rtos_check_stack();
+    TCT_Check_Stack();
     if (task->status == reason) {
         if (!task->signal_active) {
             task->susp_protect = 0;
@@ -343,7 +343,7 @@ int Task_Resume(void *task_p, unsigned char reason)
             task->cleanup_info = 0u;
         }
         if (task->timer_active && !task->signal_active) {
-            nu_call_17240_if_linked(task->timer_link);
+            TMC_Stop_Task_Timer(task->timer_link);
             task->timer_active = 0u;
         }
         if (task->delayed_susp) {
@@ -370,12 +370,12 @@ int Task_Resume(void *task_p, unsigned char reason)
                     g_nu_fc4c = (int)task->priority;
                     if (g_nu_fc50) {
                         if (((struct NuTask *)g_nu_fc50)->preempt || g_nu_fcb4 == 1u) {
-                            rtos_set_cur_hisr(task);
+                            TCT_Set_Execute_Task(task);
                             if (g_nu_cur_thread && ((struct NuTask *)g_nu_cur_thread)->id == 0x5441534Bu)
                                 status = 1;
                         }
                     } else {
-                        rtos_set_cur_hisr(task);
+                        TCT_Set_Execute_Task(task);
                     }
                 }
             }
@@ -386,7 +386,7 @@ int Task_Resume(void *task_p, unsigned char reason)
         if (task->saved_status == reason && task->signal_active) {
             task->saved_status = 0u;
             if (task->timer_active) {
-                nu_call_17240_if_linked(task->timer_link);
+                TMC_Stop_Task_Timer(task->timer_link);
                 task->timer_active = 0u;
             }
         }
@@ -395,7 +395,7 @@ int Task_Resume(void *task_p, unsigned char reason)
 }
 
 /* 0x0000B608: create and optionally start a Nucleus task control block. */
-int Task_Create(void *tcb_p, const char *name, void (*entry)(void),
+int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
                  unsigned int argc, void *argv, void *stack,
                  unsigned int stack_size, unsigned int prio,
                  unsigned int slice, unsigned int preempt, unsigned int auto_start)
@@ -404,7 +404,7 @@ int Task_Create(void *tcb_p, const char *name, void (*entry)(void),
     unsigned char p = (unsigned char)prio;
     int i;
 
-    rtos_check_stack();
+    TCT_Check_Stack();
     tcb->id = 0u;
     for (i = 0; i < 8; i++)
         tcb->name[i] = name[i];
@@ -434,24 +434,24 @@ int Task_Create(void *tcb_p, const char *name, void (*entry)(void),
     tcb->created.next = 0;
     tcb->ready_prev = 0;
     tcb->ready_next = 0;
-    rtos_build_task_frame(tcb);
+    TCT_Build_Task_Stack(tcb);
     tcb->timer_active = 0u;
     tcb->sig_8c[0] = 0u;
     tcb->sig_8c[1] = 0u;
     tcb->sig_8c[2] = 0u;
     tcb->signal_active = 0u;
-    nu_list_node_init(tcb->timer_link, (unsigned int)tcb);
-    rtos_protect(&g_nu_f770);
+    TMC_Init_Task_Timer(tcb->timer_link, (unsigned int)tcb);
+    TCT_Protect(&g_nu_f770);
     tcb->id = 0x5441534Bu;
     CSC_Place_On_List((struct NuNode **)&g_nu_f790, &tcb->created);
     g_nu_fc60++;
-    rtos_unprotect();
+    TCT_Unprotect();
     if ((unsigned char)auto_start == 12u) {
-        rtos_protect(&g_nu_f77c);
-        if (Task_Resume(tcb, 1u) != 0)
-            rtos_relinquish();
+        TCT_Protect(&g_nu_f77c);
+        if (TCC_Resume_Task(tcb, 1u) != 0)
+            TCT_Control_To_System();
         else
-            rtos_unprotect();
+            TCT_Unprotect();
     }
     return 0;
 }

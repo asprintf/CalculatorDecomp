@@ -58,7 +58,7 @@ int drv_ioctl(struct DrvObj *drv, struct DrvReq *req)
         return -15;
     if (!drv->nu_drv)
         return -51;
-    return nu_invoke_cb_16aa0((unsigned int *)obj_get_name(drv), (unsigned int)req);
+    return IOC_Request_Driver((unsigned int *)obj_get_name(drv), (unsigned int)req);
 }
 
 /* 0x000119F4 */
@@ -119,8 +119,8 @@ int drv_close(struct DrvObj *drv)
     if (!drv->nu_drv)
         return 0;
     req.cmd = 7u;
-    nu_invoke_cb_16aa0((unsigned int *)obj_get_name(drv), (unsigned int)&req);
-    nu_delete_driver_16bbc((unsigned int *)obj_get_name(drv));
+    IOC_Request_Driver((unsigned int *)obj_get_name(drv), (unsigned int)&req);
+    IOC_Delete_Driver((unsigned int *)obj_get_name(drv));
     drv->nu_drv = 0;
     return 0;
 }
@@ -170,22 +170,22 @@ int RingBuf_Init(unsigned int *obj, unsigned int a2, unsigned int a3)
 {
     if (!a2 || !a3)
         return -11;
-    rtos_protect(obj);
+    TCT_Protect(obj);
     obj[2] = a2;
     obj[3] = a3;
     obj[4] = 0;
     obj[5] = 0;
     obj[6] = 0;
-    rtos_unprotect();
+    TCT_Unprotect();
     return 0;
 }
 
-/* 0x00007E7C: pop one byte from ring buffer under rtos_protect. */
+/* 0x00007E7C: pop one byte from ring buffer under TCT_Protect. */
 int RingBuf_Pop(unsigned int *rb, unsigned char *out)
 {
     int rc;
 
-    rtos_protect(rb);
+    TCT_Protect(rb);
     if ((int)rb[6] > 0) {
         rc = 0;
         *out = ((const unsigned char *)rb[2])[rb[4]];
@@ -194,16 +194,16 @@ int RingBuf_Pop(unsigned int *rb, unsigned char *out)
     } else {
         rc = -51;
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     return rc;
 }
 
-/* 0x00007EDC: push one byte into ring buffer under rtos_protect. */
+/* 0x00007EDC: push one byte into ring buffer under TCT_Protect. */
 int RingBuf_Push(unsigned int *rb, unsigned char byte)
 {
     int rc;
 
-    rtos_protect(rb);
+    TCT_Protect(rb);
     if (rb[6] < rb[3]) {
         rc = 0;
         ((unsigned char *)rb[2])[rb[5]] = byte;
@@ -212,7 +212,7 @@ int RingBuf_Push(unsigned int *rb, unsigned char byte)
     } else {
         rc = -51;
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     return rc;
 }
 
@@ -222,17 +222,17 @@ void Drv_Broadcast_Request(const void *req_in, int reverse)
 {
     unsigned int *ptrs[50];
     unsigned int req[10];
-    unsigned int n = nu_check_stack_get_fcc0();
+    unsigned int n = IOF_Established_Drivers();
     unsigned int i;
     int idx;
 
     if (n > 50u)
         n = 50u;
-    n = Drv_List_Pointers((unsigned int *)ptrs, n);
+    n = IOF_Driver_Pointers((unsigned int *)ptrs, n);
     idx = reverse ? (int)(n - 1u) : 0;
     for (i = 0; i < n; i++) {
         memcpy_thunk(req, req_in, 40u);
-        nu_invoke_cb_16aa0(ptrs[idx], (unsigned int)req);
+        IOC_Request_Driver(ptrs[idx], (unsigned int)req);
         if (!reverse)
             idx++;
         else
@@ -245,20 +245,20 @@ unsigned int Drv_Query_Max_Cmd67(void)
 {
     unsigned int *ptrs[50];
     unsigned int req[10];
-    unsigned int n = nu_check_stack_get_fcc0();
+    unsigned int n = IOF_Established_Drivers();
     unsigned int max = 0;
     unsigned int i;
 
     if (n > 50u)
         n = 50u;
-    n = Drv_List_Pointers((unsigned int *)ptrs, n);
+    n = IOF_Driver_Pointers((unsigned int *)ptrs, n);
     for (i = 0; i < n; i++) {
         unsigned int *drv = ptrs[i];
         unsigned int *vt = (unsigned int *)drv[7];
         if (vt[0x5C / 4]) {
             req[3] = 0u;
             req[0] = 0x67u;
-            if (nu_invoke_cb_16aa0(drv, (unsigned int)req) == 0 && req[3] > max)
+            if (IOC_Request_Driver(drv, (unsigned int)req) == 0 && req[3] > max)
                 max = req[3] & 0xFFu;
         }
     }
@@ -267,7 +267,7 @@ unsigned int Drv_Query_Max_Cmd67(void)
 
 
 /* 0x000096D0: record start tick and arg, configure fatal hooks, create Main task. */
-void Kern_App_Init(unsigned int arg)
+void Application_Initialize(unsigned int arg)
 {
     struct AppBase {
         unsigned int tick;
@@ -278,11 +278,11 @@ void Kern_App_Init(unsigned int arg)
     struct AppBase *b = (struct AppBase *)&g_nu_tick_start;
     int r;
 
-    b->tick = rtos_get_clock();
+    b->tick = TMT_Retrieve_Clock();
     b->arg = arg;
     fatal_set_hook0(0x00009684u);
     fatal_set_mode(1u);
-    r = Task_Create(b->tcb, "Main", boot_stage1_init, 0u, 0,
+    r = TCC_Create_Task(b->tcb, "Main", boot_stage1_init, 0u, 0,
                     b->stack, 0x2000u, 20u, 5u, 10u, 12u);
     if (r != 0)
         fatal_error_handler(r);
@@ -372,7 +372,7 @@ int drv_register_and_init(unsigned int *drv, unsigned int arg1, unsigned int arg
         return -6;
     if (drv[3] != 0u)
         return 0;
-    rc = Drv_Create((unsigned char *)(drv + 9), (const char *)drv[0x6C / 4],
+    rc = IOC_Create_Driver((unsigned char *)(drv + 9), (const char *)drv[0x6C / 4],
                       (unsigned int)Drv_Common_Ioctl);
     if (rc != 0)
         return rc;
@@ -385,13 +385,13 @@ int drv_register_and_init(unsigned int *drv, unsigned int arg1, unsigned int arg
     req[7] = arg1;
     req[0] = 1u;
     req[4] = arg2;
-    nu_invoke_cb_16aa0(drv + 9, (unsigned int)req);
+    IOC_Request_Driver(drv + 9, (unsigned int)req);
     rc = (int)req[2];
     if (rc == 0) {
         drv[3] = 1u;
         call_82c4_if_8360("  OK         ");
     } else {
-        nu_delete_driver_16bbc(drv + 9);
+        IOC_Delete_Driver(drv + 9);
         call_82c4_if_8360("  FAIL       ");
     }
     call_82c4_if_8360((const char *)drv[0x6C / 4]);

@@ -159,21 +159,21 @@ irq_dispatch_nested:
     mrs     r2, cpsr
     orr     r2, r2, #0xC0
     msr     cpsr_fsxc, r2
-    bl      rtos_enter_isr
+    bl      TCT_Interrupt_Context_Save
     mrs     r2, cpsr
     bic     r2, r2, #0x40
     msr     cpsr_fsxc, r2
-    bl      Lisr_Dispatch
+    bl      TCC_Dispatch_LISR
     push1   0  /* r0 */
     mov     r0, #0xDC000000
     str     r0, [r0, #0x30]
     pop1    0  /* r0 */
-    b       rtos_exit_isr
+    b       TCT_Interrupt_Context_Restore
 
 /* 0x0000B968 */
 irq_dispatch_tail:
     stmdb   sp!, {ip, lr}
-    bl      Lisr_Dispatch
+    bl      TCC_Dispatch_LISR
     ldmia   sp!, {ip, lr}
     ldr     r0, .L_sched_ptr_1
     ldr     r0, [r0]
@@ -184,12 +184,12 @@ irq_dispatch_tail:
     cmp     r0, r1
     beq     1f
     mov     r4, lr
-    bl      rtos_enter_isr
+    bl      TCT_Interrupt_Context_Save
     push1   0  /* r0 */
     mov     r0, #0xDC000000
     str     r0, [r0, #0x30]
     pop1    0  /* r0 */
-    b       rtos_exit_isr
+    b       TCT_Interrupt_Context_Restore
 1:  push1   0  /* r0 */
     mov     r0, #0xDC000000
     str     r0, [r0, #0x30]
@@ -343,7 +343,7 @@ fiq_entry:
     mrs     r0, cpsr
     orr     r0, r0, #0xC0
     msr     cpsr_fsxc, r0
-    b       rtos_tick_isr
+    b       TMT_Timer_Interrupt
 
 /* 0x0000BBAC */
 vic_init_vectors:

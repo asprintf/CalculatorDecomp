@@ -37,11 +37,11 @@ struct MiscIdCache {
 /* 0x0000D4D8: update region 8 mapping under IRQ lock. */
 void boot_d4d8(unsigned int arg)
 {
-    unsigned int old = rtos_control_interrupts(~0u);
+    unsigned int old = TCT_Control_Interrupts(~0u);
     unsigned int prev = cx2_mmu_remap_cached();
     boot_wrap_0298(8u, arg, 0u);
     mmu_remap_12ddc(prev);
-    rtos_control_interrupts(old);
+    TCT_Control_Interrupts(old);
 }
 
 
@@ -292,7 +292,7 @@ void boot_maybe_start_wdog(void)
     if (s->started)
         return;
     if (drv15_get_3fa_dispatch() <= 0x03938700u) {
-        if (rtos_get_clock() <= 600u)
+        if (TMT_Retrieve_Clock() <= 600u)
             return;
         wdog_disable();
         wdog_sp805_init(2u);
@@ -312,8 +312,8 @@ void boot_jump_to_image(const char *hdr)
     }
     record_elapsed_f858();
     nop_f854();
-    nu_sleep_task(10u);
-    rtos_control_interrupts((unsigned int)-1);
+    TCC_Task_Sleep(10u);
+    TCT_Control_Interrupts((unsigned int)-1);
     thunk_13138_b();
 }
 
@@ -325,12 +325,12 @@ unsigned int boot_clear_sdram(unsigned int *start, unsigned int *end, unsigned i
     unsigned int t1;
 
     console_printf("Clearing SDRAM...");
-    t0 = rtos_get_clock();
+    t0 = TMT_Retrieve_Clock();
     while (start < end) {
         *start = 0u;
         start += word_stride;
     }
-    t1 = rtos_get_clock();
+    t1 = TMT_Retrieve_Clock();
     console_printf("Done.\r\n");
     return t1 - t0;
 }
@@ -343,7 +343,7 @@ void boot_check_battery(void)
     if (!batt_is_ok()) {
         console_printf("Battery is low - need to charge.\r\n");
         while (!batt_is_ok())
-            nu_sleep_task(100u);
+            TCC_Task_Sleep(100u);
     }
     console_printf("Battery level is OK.\r\n");
 }
@@ -357,7 +357,7 @@ void boot_power_off(void)
     wait_pmu_flag_7180();
     drv15_set_u32_3ed(15u);
     drv15_set_u32_3ed(6u);
-    rtos_control_interrupts((unsigned int)-1);
+    TCT_Control_Interrupts((unsigned int)-1);
     drv_11cb0_cmd_64();
     vic_clear_all_irqs();
     vic_select_irq(16);
@@ -398,14 +398,14 @@ void boot_check_nand(void)
     base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
     base[14] = 0x100u;
     boot_set_delay_d4a8(15);
-    old_irq = rtos_control_interrupts(-1);
+    old_irq = TCT_Control_Interrupts(-1);
     call_7780_10();
     {
         unsigned int prev = cx2_mmu_remap_cached();
         boot_wrap_0298(9u, 0u, 0u);
         mmu_remap_12ddc(prev);
     }
-    rtos_control_interrupts(old_irq);
+    TCT_Control_Interrupts(old_irq);
     boot_set_delay_d4a8(20);
     console_printf("Checking for NAND: ");
     nand_print_info_eba8();

@@ -976,14 +976,14 @@ void nand_drv_lock(unsigned char *drv)
     unsigned int *ctx = *(unsigned int **)(drv + 76);
     unsigned int wait;
 
-    rtos_protect(drv + 28);
+    TCT_Protect(drv + 28);
     if (ctx[3] != 0u)
         ctx[56 / 4]++;
     wait = ctx[56 / 4];
     ctx[3] = 1u;
-    rtos_unprotect();
+    TCT_Unprotect();
     if (wait != 0u)
-        Sem_Obtain(ctx + 4, -1);
+        SMC_Obtain_Semaphore(ctx + 4, -1);
 }
 
 /* 0x00004474: one-time CX2 hardware probe via GPIO slot 29 and 0x00003F04. */
@@ -1110,7 +1110,7 @@ int spi_nand_reset(void)
 
     spi_nand_build_cmd((unsigned char *)&desc, 0xFFu, 0u, 0u);
     rc = drv16_cmd_3e9(desc, 100u);
-    nu_sleep_task(2u);
+    TCC_Task_Sleep(2u);
     if (rc == 0) {
         rc = spi_nand_wait_ready(100u);
         if (rc == 0)
@@ -1123,7 +1123,7 @@ int spi_nand_reset(void)
 /* 0x0000476C: poll SPI NAND status register 0xC0 until OIP bit clears or timeout. */
 int spi_nand_wait_ready(unsigned int timeout)
 {
-    unsigned int start = rtos_get_clock();
+    unsigned int start = TMT_Retrieve_Clock();
     struct SpiDesc desc;
     unsigned char st;
     int err;
@@ -1134,7 +1134,7 @@ int spi_nand_wait_ready(unsigned int timeout)
             err = -5;
             break;
         }
-        if ((rtos_get_clock() - start) > timeout) {
+        if ((TMT_Retrieve_Clock() - start) > timeout) {
             err = -50;
             break;
         }
@@ -1424,7 +1424,7 @@ int nand_write_units(unsigned int addr, const void *src, unsigned int len)
     } else {
         unsigned char *h = (unsigned char *)drv_get_handle_8();
         unsigned int unit = drv_get_shift_size();
-        if (Dyn_Allocate(
+        if (DMC_Allocate_Memory(
                 *(unsigned int *)(h + 20), &tmp, unit, 0u) != 0)
             return -1;
         memset(tmp, 0xFF, drv_get_shift_size());
@@ -1434,7 +1434,7 @@ int nand_write_units(unsigned int addr, const void *src, unsigned int len)
     }
     rc = drv8_cmd_3ea(0x20525757u, aligned, (unsigned int)wbuf, 0u, 0u, &count);
     if (tmp)
-        Dyn_Deallocate((void *)(tmp));
+        DMC_Deallocate_Memory((void *)(tmp));
     return rc != 0 ? -1 : (int)len;
 }
 
@@ -1451,7 +1451,7 @@ int nand_read_units(unsigned int addr, void *dst, unsigned int len)
 
     if (off != 0u || len < unit) {
         unsigned char *h = (unsigned char *)drv_get_handle_8();
-        if (Dyn_Allocate(
+        if (DMC_Allocate_Memory(
                 *(unsigned int *)(h + 20), &tmp, unit, 0u) != 0)
             return -1;
         count = 1u;
@@ -1469,7 +1469,7 @@ int nand_read_units(unsigned int addr, void *dst, unsigned int len)
     rc = drv8_cmd_3e9(0x20525757u, addr, rbuf, 0u, 0u, &count);
     if (tmp) {
         memcpy_thunk(dst, (const unsigned char *)tmp + off, len);
-        Dyn_Deallocate((void *)(tmp));
+        DMC_Deallocate_Memory((void *)(tmp));
     }
     return rc != 0 ? -1 : (int)len;
 }
@@ -1690,9 +1690,9 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         vic_enable_irq(16);
         break;
     case 103u:
-        rtos_protect((void *)(wrap + 28u));
+        TCT_Protect((void *)(wrap + 28u));
         req[3] = (unsigned int)pmu_check_flags_56_57(ctx);
-        rtos_unprotect();
+        TCT_Unprotect();
         break;
     case 1001u:
         pmu_periph_enable_bit(ctx, (unsigned char)req[3]);
@@ -1790,14 +1790,14 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
             pmu_clr_800_mode((unsigned char)req[3]);
         break;
     case 1013u:
-        rtos_protect((void *)(wrap + 28u));
+        TCT_Protect((void *)(wrap + 28u));
         pmu_set_rail_state(ctx, (unsigned char)req[3], (unsigned char)req[4]);
-        rtos_unprotect();
+        TCT_Unprotect();
         break;
     case 1014u:
-        rtos_protect((void *)(wrap + 28u));
+        TCT_Protect((void *)(wrap + 28u));
         req[3] = (unsigned int)pmu_get_tbl_byte_56(ctx, (unsigned char)req[3]);
-        rtos_unprotect();
+        TCT_Unprotect();
         break;
     case 1038u:
         pmu_set_830_834_field(ctx, (unsigned char)req[3], (unsigned char *)req[4]);

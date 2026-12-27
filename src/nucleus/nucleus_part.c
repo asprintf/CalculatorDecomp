@@ -8,14 +8,14 @@
 
 
 /* 0x00016DE0: deallocate block to fixed-size partition pool and wake first waiter. */
-int Part_Deallocate(void *ptr)
+int PMC_Deallocate_Partition(void *ptr)
 {
     unsigned int *hdr = (unsigned int *)((unsigned char *)ptr - 8u);
     struct NuPartPool *pool;
 
-    rtos_check_stack();
+    TCT_Check_Stack();
     pool = (struct NuPartPool *)hdr[1];
-    rtos_protect(&g_nu_f77c);
+    TCT_Protect(&g_nu_f77c);
     if (pool->tasks_waiting != 0u) {
         struct NuPartSusp *wait;
         pool->tasks_waiting--;
@@ -23,14 +23,14 @@ int Part_Deallocate(void *ptr)
         CSC_Remove_From_List(&pool->susp_list, &wait->link);
         wait->status = 0;
         wait->ret_ptr = ptr;
-        if (Task_Resume(wait->task, 8u) != 0)
-            rtos_relinquish();
+        if (TCC_Resume_Task(wait->task, 8u) != 0)
+            TCT_Control_To_System();
     } else {
         pool->available++;
         pool->allocated--;
         hdr[0] = (unsigned int)pool->available_list;
         pool->available_list = hdr;
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     return 0;
 }

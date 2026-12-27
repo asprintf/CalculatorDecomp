@@ -4,7 +4,7 @@
 #include "nu_internal.h"
 
 /* 0x0001EEF0: zero-initialize Nucleus task/HISR/LISR scheduler globals. */
-void Kern_Init_Globals(void)
+void TCI_Initialize(void)
 {
     int i;
 
@@ -39,24 +39,24 @@ void Kern_Init_Globals(void)
 }
 
 /* 0x00016A3C: run Nucleus subsystem initialization sequence and enter scheduler. */
-void Kern_System_Init(unsigned int arg)
+void INC_Initialize(unsigned int arg)
 {
     g_nu_fcb4 = 1u;
-    nucleus_banner_ref();
-    nu_init_17a0c();
-    nu_init_17a4c();
-    Kern_Init_Globals();
-    nu_init_16d58();
-    nu_init_171c4();
-    nu_init_16d84();
-    nu_init_171fc();
-    nu_init_17a20();
-    nu_init_17198();
-    nu_init_179e0();
-    Timer_Init();
-    nu_init_16d2c();
-    Kern_App_Init(arg);
+    RLC_Release_Information();
+    ERI_Initialize();
+    HII_Initialize();
+    TCI_Initialize();
+    MBI_Initialize();
+    QUI_Initialize();
+    PII_Initialize();
+    SMI_Initialize();
+    EVI_Initialize();
+    PMI_Initialize();
+    DMI_Initialize();
+    TMI_Initialize();
+    IOI_Initialize();
+    Application_Initialize(arg);
     g_nu_fcb4 = 2u;
-    rtos_schedule();
+    TCT_Schedule();
 }
 

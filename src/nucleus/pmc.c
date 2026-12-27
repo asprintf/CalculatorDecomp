@@ -4,7 +4,7 @@
 #include "nu_internal.h"
 
 /* 0x00016DB0: remove suspended node from owner's wait list at +0x38. */
-void nu_cleanup_wait_16db0(struct NuWaitNode *n)
+void PMC_Cleanup(struct NuWaitNode *n)
 {
     struct NuPartSusp *s = (struct NuPartSusp *)n;
     struct NuPartPool *pool = s->pool;
@@ -15,14 +15,14 @@ void nu_cleanup_wait_16db0(struct NuWaitNode *n)
 }
 
 /* 0x00016FB8: allocate block from fixed-size partition pool, optionally suspending. */
-int Part_Allocate(unsigned char *pool_p, void **out, int suspend)
+int PMC_Allocate_Partition(unsigned char *pool_p, void **out, int suspend)
 {
     struct NuPartPool *pool = (struct NuPartPool *)pool_p;
     unsigned int avail;
     int status;
 
-    rtos_check_stack();
-    rtos_protect(&g_nu_f77c);
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_f77c);
     avail = pool->available;
     if (avail != 0u) {
         unsigned int *blk = (unsigned int *)pool->available_list;
@@ -39,7 +39,7 @@ int Part_Allocate(unsigned char *pool_p, void **out, int suspend)
         wait_rec.link.next = 0;
         wait_rec.link.prev = 0;
         pool->tasks_waiting++;
-        cur = (struct NuTask *)rtos_get_cur_thread();
+        cur = (struct NuTask *)TCT_Current_Thread();
         wait_rec.task = cur;
         if (pool->fifo_suspend != 0u) {
             CSC_Place_On_List(&pool->susp_list, &wait_rec.link);
@@ -47,13 +47,13 @@ int Part_Allocate(unsigned char *pool_p, void **out, int suspend)
             wait_rec.link.priority = cur->priority;
             CSC_Priority_Place_On_List(&pool->susp_list, &wait_rec.link);
         }
-        Task_Suspend(cur, 8u, 0x00016DB0u, (unsigned int)&wait_rec, (unsigned int)suspend);
+        TCC_Suspend_Task(cur, 8u, 0x00016DB0u, (unsigned int)&wait_rec, (unsigned int)suspend);
         status = wait_rec.status;
         *out = wait_rec.ret_ptr;
     } else {
         status = -34;
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     return status;
 }
 

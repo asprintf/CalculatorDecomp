@@ -4,20 +4,20 @@
 #include "nu_internal.h"
 
 /* 0x00016CB4 */
-unsigned int nu_check_stack_get_fcc0(void)
+unsigned int IOF_Established_Drivers(void)
 {
-    rtos_check_stack();
+    TCT_Check_Stack();
     return g_nu_fcc0;
 }
 
 /* 0x00016CCC: collect up to max pointers from circular list at g_nu_fcc4. */
-unsigned int Drv_List_Pointers(unsigned int *out, unsigned int max)
+unsigned int IOF_Driver_Pointers(unsigned int *out, unsigned int max)
 {
     unsigned int n = 0;
     unsigned int cur;
 
-    rtos_check_stack();
-    rtos_protect(&g_nu_fcb8);
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_fcb8);
     cur = (unsigned int)g_nu_fcc4;
     while (cur && n < max) {
         out[n++] = cur;
@@ -25,7 +25,7 @@ unsigned int Drv_List_Pointers(unsigned int *out, unsigned int max)
         if (cur == (unsigned int)g_nu_fcc4)
             cur = 0;
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     return n;
 }
 

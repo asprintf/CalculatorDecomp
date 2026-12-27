@@ -4,7 +4,7 @@
 #include "nu_internal.h"
 
 /* 0x000176D8: allocate aligned block from Nucleus dynamic pool (DMCE_Allocate_Aligned_Memory). */
-int Dyn_Allocate_Aligned(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend)
+int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend)
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;
     unsigned int req;
@@ -15,11 +15,11 @@ int Dyn_Allocate_Aligned(unsigned int *pool_p, unsigned int *out, unsigned int s
     unsigned int pad = 0u;
     int status;
 
-    rtos_check_stack();
+    TCT_Check_Stack();
     req = pool->min_alloc;
     if (req <= size)
         req = (size + 3u) & ~3u;
-    rtos_protect(pool->protect);
+    TCT_Protect(pool->protect);
     start = pool->search_ptr;
     al = (align + 3u) & ~3u;
     cur = start;
@@ -118,7 +118,7 @@ int Dyn_Allocate_Aligned(unsigned int *pool_p, unsigned int *out, unsigned int s
         node.link.next = 0;
         node.pool = pool;
         node.req_size = req;
-        task = (struct NuTask *)rtos_get_cur_thread();
+        task = (struct NuTask *)TCT_Current_Thread();
         node.task = task;
         if (pool->fifo_suspend != 0u) {
             CSC_Place_On_List(&pool->susp_list, &node.link);
@@ -126,17 +126,17 @@ int Dyn_Allocate_Aligned(unsigned int *pool_p, unsigned int *out, unsigned int s
             node.link.priority = task->priority;
             CSC_Priority_Place_On_List(&pool->susp_list, &node.link);
         }
-        rtos_protect(&g_nu_f77c);
+        TCT_Protect(&g_nu_f77c);
         ((struct NuTask *)g_nu_cur_thread)->susp_protect = pool->protect;
-        rtos_release_protect(pool->protect);
-        Task_Suspend(task, 9u, (unsigned int)nu_cleanup_wait_9e18, (unsigned int)&node, suspend);
+        TCT_Unprotect_Specific(pool->protect);
+        TCC_Suspend_Task(task, 9u, (unsigned int)DMC_Cleanup, (unsigned int)&node, suspend);
         status = node.status;
         *out = (unsigned int)node.ret_ptr;
     } else {
         *out = 0u;
         status = -32;
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     return status;
 }
 

@@ -30,7 +30,7 @@ unsigned int nand_geom_block_size(void)
 /* 0x0000402C: init object at +0x10 and clear +0x38. */
 int obj_init_402c(unsigned char *obj)
 {
-    int r = Sem_Create(obj + 0x10, (const void *)0x0002045Bu, 0, 11);
+    int r = SMC_Create_Semaphore(obj + 0x10, (const void *)0x0002045Bu, 0, 11);
     *(unsigned int *)(obj + 0x38) = 0;
     spi_nand_unlock_blocks();
     return r;

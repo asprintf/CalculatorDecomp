@@ -3,49 +3,49 @@
 
 #include "nucleus.h"
 
-void nu_init_16d2c(void)
+void IOI_Initialize(void)
 {
     g_nu_fcb8 = 0;
     g_nu_fcc4 = 0;
     g_nu_fcc0 = 0;
 }
 
-void nu_init_16d58(void)
+void MBI_Initialize(void)
 {
     g_nu_fd78 = 0;
     g_nu_fd70 = 0;
     g_nu_fd74 = 0;
 }
 
-void nu_init_16d84(void)
+void PII_Initialize(void)
 {
     g_nu_fd84 = 0;
     g_nu_fd80 = 0;
     g_nu_fd8c = 0;
 }
 
-void nu_init_17198(void)
+void PMI_Initialize(void)
 {
     g_nu_fcd0 = 0;
     g_nu_fccc = 0;
     g_nu_fcc8 = 0;
 }
 
-void nu_init_171c4(void)
+void QUI_Initialize(void)
 {
     g_nu_fd98 = 0;
     g_nu_fd90 = 0;
     g_nu_fd94 = 0;
 }
 
-void nu_init_171fc(void)
+void SMI_Initialize(void)
 {
     g_nu_f714 = 0;
     g_nu_f710 = 0;
     g_nu_f71c = 0;
 }
 
-void nu_list_node_init(unsigned int *node, unsigned int arg)
+void TMC_Init_Task_Timer(unsigned int *node, unsigned int arg)
 {
     node[4] = 0;
     node[2] = arg;
@@ -53,26 +53,26 @@ void nu_list_node_init(unsigned int *node, unsigned int arg)
     node[3] = 0;
 }
 
-void nu_init_179e0(void)
+void DMI_Initialize(void)
 {
     g_nu_f728 = 0;
     g_nu_f724 = 0;
     g_nu_f720 = 0;
 }
 
-void nu_init_17a0c(void)
+void ERI_Initialize(void)
 {
     g_nu_f70c = 0;
 }
 
-void nu_init_17a20(void)
+void EVI_Initialize(void)
 {
     g_nu_fda4 = 0;
     g_nu_fdac = 0;
     g_nu_fda0 = 0;
 }
 
-void nu_init_17a4c(void)
+void HII_Initialize(void)
 {
     g_nu_fdbc = 0;
     g_nu_fdb4 = 0;
@@ -103,7 +103,7 @@ void ncs_err_put_error(int a, int b, int c, int d, unsigned int val)
 }
 
 /* 0x000171F0: return pointer to Nucleus PLUS banner string. */
-const char *nucleus_banner_ref(void)
+const char *RLC_Release_Information(void)
 {
     return (const char *)0x00022248u;
 }

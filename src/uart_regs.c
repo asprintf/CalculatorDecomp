@@ -77,7 +77,7 @@ int uart_reset_after_loopback(void *ctx)
 /* 0x00008A1C: configure UART baud/line/FIFO registers and enable TX/RX under IRQ lock. */
 int uart_hw_configure(unsigned int *ctx)
 {
-    int saved = rtos_control_interrupts(-1);
+    int saved = TCT_Control_Interrupts(-1);
 
     uart_set_baud_divisor((struct UartDivCtx *)ctx);
     ((volatile unsigned int *)ctx[0])[0x2C / 4] = ctx[0x84 / 4] | ctx[0x90 / 4] | ctx[0x94 / 4] | 0x10u;
@@ -85,7 +85,7 @@ int uart_hw_configure(unsigned int *ctx)
     ((volatile unsigned int *)ctx[0])[0x34 / 4] = 18u;
     ((volatile unsigned int *)ctx[0])[0x00 / 4] = 0u;
     ((volatile unsigned int *)ctx[0])[0x30 / 4] = 0x301u;
-    rtos_control_interrupts(saved);
+    TCT_Control_Interrupts(saved);
     return 0;
 }
 
@@ -136,7 +136,7 @@ void uart_rx_drain_fifo(unsigned int *ctx)
 /* 0x0000848C: pump UART TX ringbuf at ctx+0x60 into hardware FIFO under IRQ lock. */
 void uart_tx_pump_fifo(unsigned int *ctx)
 {
-    int saved = rtos_control_interrupts(-1);
+    int saved = TCT_Control_Interrupts(-1);
     unsigned int *rb = ctx + (0x60 / 4);
 
     while ((((volatile unsigned int *)ctx[0])[0x18 / 4] & 0x20u) == 0u) {
@@ -145,7 +145,7 @@ void uart_tx_pump_fifo(unsigned int *ctx)
             break;
         ((volatile unsigned int *)ctx[0])[0] = ch;
     }
-    rtos_control_interrupts(saved);
+    TCT_Control_Interrupts(saved);
 }
 
 /* 0x0000883C: initialize uart_tx semaphore, configure regs, and enable IRQ. */
@@ -153,7 +153,7 @@ int uart_tx_task(unsigned char *ctx)
 {
     int rc;
 
-    if (Sem_Create(ctx + 8, "uart_tx", 1u, 6) != 0)
+    if (SMC_Create_Semaphore(ctx + 8, "uart_tx", 1u, 6) != 0)
         return -1;
     rc = uart_hw_configure((unsigned int *)ctx);
     if (rc != 0)
@@ -172,10 +172,10 @@ int uart_tx_enqueue_byte(unsigned int *ctx, unsigned char ch)
     if ((regs[0x18 / 4] & 0x20u) == 0u) {
         int saved;
         RingBuf_Pop(rb, &ch);
-        saved = rtos_control_interrupts(-1);
+        saved = TCT_Control_Interrupts(-1);
         regs = (volatile unsigned int *)ctx[0];
         regs[0] = ch;
-        rtos_control_interrupts(saved);
+        TCT_Control_Interrupts(saved);
     }
     return rc;
 }
@@ -195,7 +195,7 @@ int uart_configure_and_read_28(unsigned int *ctx, struct UartLineCfg cfg, unsign
 /* 0x000084E4: UART HISR handler — service RX/TX FIFOs and re-enable VIC IRQ. */
 void uart_hisr_handler(void)
 {
-    unsigned char *hisr = (unsigned char *)nu_current_hisr();
+    unsigned char *hisr = (unsigned char *)TCC_Current_HISR_Pointer();
     unsigned int *h = (unsigned int *)drv7_get_handle(hisr[84]);
     unsigned int *ctx;
     volatile unsigned int *regs;
@@ -226,7 +226,7 @@ int uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int 
         return rc;
     for (i = 0u; i < len; i++) {
         while (uart_tx_enqueue_byte(ctx, buf[i]) != 0)
-            nu_sleep_task(1u);
+            TCC_Task_Sleep(1u);
     }
     thunk_add8_98b4(ctx);
     return 0;

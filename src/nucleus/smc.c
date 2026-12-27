@@ -4,7 +4,7 @@
 #include "nu_internal.h"
 
 /* 0x0000988C: remove suspended node from owner's wait list at +0x24. */
-void nu_cleanup_wait_988c(struct NuWaitNode *n)
+void SMC_Cleanup(struct NuWaitNode *n)
 {
     struct NuSemSusp *s = (struct NuSemSusp *)n;
     struct NuSem *sem = s->sem;
@@ -14,12 +14,12 @@ void nu_cleanup_wait_988c(struct NuWaitNode *n)
 }
 
 /* 0x0000992C: clean-room semaphore control block init and list registration. */
-int Sem_Create(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type)
+int SMC_Create_Semaphore(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
     int i;
 
-    rtos_check_stack();
+    TCT_Check_Stack();
     sem->id = 0u;
     for (i = 0; i < 8; i++)
         sem->name[i] = name[i];
@@ -32,21 +32,21 @@ int Sem_Create(unsigned char *sem_p, const char *name, unsigned int init_count, 
     sem->tasks_waiting = 0u;
     sem->created.prev = 0;
     sem->created.next = 0;
-    rtos_protect(&g_nu_f714);
+    TCT_Protect(&g_nu_f714);
     sem->id = 0x53454D41u;
     CSC_Place_On_List((struct NuNode **)&g_nu_f710, &sem->created);
     g_nu_f71c++;
-    rtos_unprotect();
+    TCT_Unprotect();
     return 0;
 }
 
 /* 0x000098B4: release Nucleus semaphore (SMCE_Release_Semaphore). */
-int Sem_Release(unsigned int *sem_p)
+int SMC_Release_Semaphore(unsigned int *sem_p)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
 
-    rtos_check_stack();
-    rtos_protect(&g_nu_f77c);
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_f77c);
     if (sem->tasks_waiting) {
         struct NuSemSusp *node;
 
@@ -54,23 +54,23 @@ int Sem_Release(unsigned int *sem_p)
         node = (struct NuSemSusp *)sem->susp_list;
         CSC_Remove_From_List(&sem->susp_list, &node->link);
         node->status = 0;
-        if (Task_Resume(node->task, 6u))
-            rtos_relinquish();
+        if (TCC_Resume_Task(node->task, 6u))
+            TCT_Control_To_System();
     } else {
         sem->instances++;
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     return 0;
 }
 
 /* 0x000099FC: obtain Nucleus semaphore (SMCE_Obtain_Semaphore). */
-int Sem_Obtain(unsigned int *sem_p, unsigned int suspend)
+int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
     int status;
 
-    rtos_check_stack();
-    rtos_protect(&g_nu_f77c);
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_f77c);
     if (sem->instances != 0u) {
         sem->instances--;
         status = 0;
@@ -82,7 +82,7 @@ int Sem_Obtain(unsigned int *sem_p, unsigned int suspend)
         sem->tasks_waiting++;
         node.link.prev = 0;
         node.sem = sem;
-        task = (struct NuTask *)rtos_get_cur_thread();
+        task = (struct NuTask *)TCT_Current_Thread();
         node.task = task;
         if (sem->fifo_suspend != 0u) {
             CSC_Place_On_List(&sem->susp_list, &node.link);
@@ -90,48 +90,48 @@ int Sem_Obtain(unsigned int *sem_p, unsigned int suspend)
             node.link.priority = task->priority;
             CSC_Priority_Place_On_List(&sem->susp_list, &node.link);
         }
-        Task_Suspend(task, 6u, (unsigned int)nu_cleanup_wait_988c, (unsigned int)&node, suspend);
+        TCC_Suspend_Task(task, 6u, (unsigned int)SMC_Cleanup, (unsigned int)&node, suspend);
         status = node.status;
     } else {
         status = -51;
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     return status;
 }
 
 /* 0x00009AD0: delete Nucleus semaphore (SMCE_Delete_Semaphore). */
-int Sem_Delete(unsigned int *sem_p)
+int SMC_Delete_Semaphore(unsigned int *sem_p)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
     int preempt = 0;
     struct NuSemSusp *node;
 
-    rtos_check_stack();
-    rtos_protect(&g_nu_f77c);
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_f77c);
     sem->id = 0u;
-    rtos_unprotect();
-    rtos_protect(&g_nu_f714);
+    TCT_Unprotect();
+    TCT_Protect(&g_nu_f714);
     CSC_Remove_From_List((struct NuNode **)&g_nu_f710, &sem->created);
     g_nu_f71c--;
     node = (struct NuSemSusp *)sem->susp_list;
     if (node != 0) {
         do {
             struct NuSemSusp *next;
-            rtos_protect(&g_nu_f77c);
+            TCT_Protect(&g_nu_f77c);
             node->status = -48;
             next = (struct NuSemSusp *)node->link.next;
-            preempt |= Task_Resume(node->task, 6u);
+            preempt |= TCC_Resume_Task(node->task, 6u);
             if ((struct NuSemSusp *)sem->susp_list == next)
                 node = 0;
             else
                 node = next;
-            rtos_set_protect_ptr(&g_nu_f714);
-            rtos_release_protect(&g_nu_f77c);
+            TCT_Set_Current_Protect(&g_nu_f714);
+            TCT_Unprotect_Specific(&g_nu_f77c);
         } while (node != 0);
         if (preempt != 0)
-            rtos_relinquish();
+            TCT_Control_To_System();
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     return 0;
 }
 

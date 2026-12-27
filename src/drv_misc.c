@@ -38,16 +38,16 @@ void drv_release_40b8(unsigned char *drv)
     unsigned char *ctx = *(unsigned char **)(drv + 0x4C);
     int notify = 0;
 
-    rtos_protect(drv + 0x1C);
+    TCT_Protect(drv + 0x1C);
     if (*(unsigned int *)(ctx + 0x38) != 0) {
         (*(unsigned int *)(ctx + 0x38))--;
         notify = 1;
     } else {
         *(unsigned int *)(ctx + 0x0C) = 0;
     }
-    rtos_unprotect();
+    TCT_Unprotect();
     if (notify)
-        Sem_Release(ctx + 0x10);
+        SMC_Release_Semaphore(ctx + 0x10);
 }
 
 void set_var_a70c(unsigned int val) { g_var_a70c = val; }
@@ -221,22 +221,22 @@ int drv_7fcc_cmd_3ee(void)
 /* 0x00008A98: disable UART IRQ and clear interrupt mask/status regs. */
 void uart_irq_disable(struct UartIrqCtx *u)
 {
-    unsigned int old = rtos_control_interrupts(~0u);
+    unsigned int old = TCT_Control_Interrupts(~0u);
     vic_disable_irq(u->irq);
     u->regs[0x38 / 4] = 0u;
     u->regs[0x44 / 4] = 0x7FFu;
-    rtos_control_interrupts(old);
+    TCT_Control_Interrupts(old);
 }
 
 
 /* 0x00008ADC: clear UART IRQ status, enable interrupt mask, enable VIC IRQ. */
 void uart_irq_enable(struct UartIrqCtx *u)
 {
-    unsigned int old = rtos_control_interrupts(~0u);
+    unsigned int old = TCT_Control_Interrupts(~0u);
     u->regs[0x44 / 4] = 0x7FFu;
     u->regs[0x38 / 4] = 0x7F0u;
     vic_enable_irq(u->irq);
-    rtos_control_interrupts(old);
+    TCT_Control_Interrupts(old);
 }
 
 
@@ -349,14 +349,14 @@ int nu_cmp_counts_7f3c(unsigned int *obj)
     unsigned int a, b;
     int res = 0;
 
-    rtos_protect(obj);
+    TCT_Protect(obj);
     b = obj[6];
     a = obj[3];
     if (b == a)
         res = 2;
     else if (b != 0)
         res = 1;
-    rtos_unprotect();
+    TCT_Unprotect();
     return res;
 }
 
@@ -378,14 +378,14 @@ void set_flag_8360(unsigned int val)
 void call_9e48_if_ready(void *p)
 {
     if (p && pool_free_by_range((unsigned int)p))
-        Dyn_Deallocate(p);
+        DMC_Deallocate_Memory(p);
 }
 
 
 /* 0x000096B4 */
 unsigned int nu_elapsed_ticks(void)
 {
-    return rtos_get_clock() - g_nu_tick_start;
+    return TMT_Retrieve_Clock() - g_nu_tick_start;
 }
 
 

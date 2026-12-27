@@ -250,17 +250,17 @@ addr	name	evidence
 0x00009684	nu_nop_9684	src/nucleus/nucleus_helpers.c
 0x0000968C	probe_table_968c	src/misc_leaf4.c
 0x000096B4	nu_elapsed_ticks	src/nucleus/nucleus_helpers.c
-0x0000988C	nu_cleanup_wait_988c	src/nucleus/nucleus_helpers.c
-0x00009E18	nu_cleanup_wait_9e18	src/nucleus/nucleus_helpers.c
+0x0000988C	SMC_Cleanup	src/nucleus/nucleus_helpers.c
+0x00009E18	DMC_Cleanup	src/nucleus/nucleus_helpers.c
 0x0000A570	CSC_Place_On_List	src/nucleus/csc.c: circular doubly-linked list insert (tail / before head)
 0x0000A5A0	CSC_Priority_Place_On_List	src/nucleus/csc.c: circular doubly-linked list priority insert (inferred name)
 0x0000A618	CSC_Remove_From_List	src/nucleus/csc.c: circular doubly-linked list remove
-0x0000A64C	nu_check_stack_get_f720	src/nucleus/nucleus_helpers.c
-0x0000A770	Dyn_List_Pointers	src/nucleus/nucleus_helpers.c: collect up to max pointers from circular dynamic memory pool list g_nu_f724
-0x0000A808	nu_current_hisr	src/nucleus/nucleus_helpers.c
-0x0000AF04	nu_sleep_task	src/nucleus/nucleus_helpers.c
-0x0000AF4C	nu_terminate_task	src/nucleus/nucleus_helpers.c
-0x0000B478	nu_delete_obj_b478	src/nucleus/nucleus_helpers.c
+0x0000A64C	DMF_Established_Memory_Pools	src/nucleus/nucleus_helpers.c
+0x0000A770	DMF_Memory_Pool_Pointers	src/nucleus/nucleus_helpers.c: collect up to max pointers from circular dynamic memory pool list g_nu_f724
+0x0000A808	TCC_Current_HISR_Pointer	src/nucleus/nucleus_helpers.c
+0x0000AF04	TCC_Task_Sleep	src/nucleus/nucleus_helpers.c
+0x0000AF4C	TCC_Suspend_Service	src/nucleus/nucleus_helpers.c
+0x0000B478	TCC_Delete_HISR	src/nucleus/nucleus_helpers.c
 0x0000B870	reset_entry	vector table @ 0x20
 0x0000B8D4	startup_get_boot_flag	src/startup.S: reads boot flag at 0xA4028268
 0x0000B8E0	vic_set_handler	src/startup.S: sets IRQ vector table slot
@@ -292,31 +292,31 @@ addr	name	evidence
 0x0000C62C	soc_init_timer_v2	src/startup.S: delegates to soc_init_timer_v1
 0x0000C69C	rtos_set_idle_cb	src/nucleus/nucleus_port.S: registers idle callback
 0x0000C6B4	rtos_set_switch_cb	src/nucleus/nucleus_port.S: registers context-switch callback
-0x0000C700	rtos_control_interrupts	src/nucleus/nucleus_port.S: sets/returns CPSR I/F lock bits
-0x0000C748	rtos_build_task_frame	src/nucleus/nucleus_port.S: builds initial task stack frame
-0x0000C7F4	rtos_build_hisr_frame	src/nucleus/nucleus_port.S: builds initial HISR stack frame
-0x0000C8E0	rtos_check_stack	src/nucleus/nucleus_port.S: checks thread stack bounds
-0x0000C93C	rtos_schedule	src/nucleus/nucleus_port.S: scheduler loop and context restore
-0x0000CA20	rtos_relinquish	src/nucleus/nucleus_port.S: saves context and yields to scheduler
-0x0000CA98	rtos_reset_task	src/nucleus/nucleus_port.S: resets task SP and yields
-0x0000CB00	rtos_get_cur_thread	src/nucleus/nucleus_port.S: returns current thread pointer
-0x0000CB0C	rtos_set_cur_hisr	src/nucleus/nucleus_port.S: sets pending HISR pointer
-0x0000CB18	rtos_protect	src/nucleus/nucleus_port.S: acquires RTOS protection lock
-0x0000CB80	rtos_unprotect	src/nucleus/nucleus_port.S: releases RTOS protection lock
-0x0000CBE0	rtos_release_protect	src/nucleus/nucleus_port.S: releases protection lock and reschedules
-0x0000CC74	rtos_set_protect_ptr	src/nucleus/nucleus_port.S: stores protection ptr on thread
-0x0000CC88	rtos_force_protect	src/nucleus/nucleus_port.S: waits for target thread protection release
-0x0000CCD0	rtos_save_solicited	src/nucleus/nucleus_port.S: saves solicited context and resumes
-0x0000CD30	rtos_enter_isr	src/nucleus/nucleus_port.S: ISR entry context save
-0x0000CE90	rtos_activate_hisr	src/nucleus/nucleus_port.S: enqueues HISR on ready list
-0x0000CF20	rtos_hisr_shell	src/nucleus/nucleus_port.S: HISR dispatch wrapper
-0x0000D034	rtos_get_clock	src/nucleus/nucleus_port.S: returns system tick count
-0x0000D040	rtos_get_timer_val	src/nucleus/nucleus_port.S: returns timer countdown
-0x0000D04C	rtos_start_timer	src/nucleus/nucleus_port.S: starts timer countdown
-0x0000D064	rtos_update_timer_min	src/nucleus/nucleus_port.S: lowers timer countdown under IRQ lock
-0x0000D088	rtos_expire_timer	src/nucleus/nucleus_port.S: marks timer state expired
-0x0000D098	rtos_get_active_timer	src/nucleus/nucleus_port.S: returns active time-sliced thread
-0x0000D0BC	rtos_tick_isr	src/nucleus/nucleus_port.S: SP804 timer2 tick ISR
+0x0000C700	TCT_Control_Interrupts	src/nucleus/nucleus_port.S: sets/returns CPSR I/F lock bits
+0x0000C748	TCT_Build_Task_Stack	src/nucleus/nucleus_port.S: builds initial task stack frame
+0x0000C7F4	TCT_Build_HISR_Stack	src/nucleus/nucleus_port.S: builds initial HISR stack frame
+0x0000C8E0	TCT_Check_Stack	src/nucleus/nucleus_port.S: checks thread stack bounds
+0x0000C93C	TCT_Schedule	src/nucleus/nucleus_port.S: scheduler loop and context restore
+0x0000CA20	TCT_Control_To_System	src/nucleus/nucleus_port.S: saves context and yields to scheduler
+0x0000CA98	TCT_Signal_Exit	src/nucleus/nucleus_port.S: resets task SP and yields
+0x0000CB00	TCT_Current_Thread	src/nucleus/nucleus_port.S: returns current thread pointer
+0x0000CB0C	TCT_Set_Execute_Task	src/nucleus/nucleus_port.S: sets pending HISR pointer
+0x0000CB18	TCT_Protect	src/nucleus/nucleus_port.S: acquires RTOS protection lock
+0x0000CB80	TCT_Unprotect	src/nucleus/nucleus_port.S: releases RTOS protection lock
+0x0000CBE0	TCT_Unprotect_Specific	src/nucleus/nucleus_port.S: releases protection lock and reschedules
+0x0000CC74	TCT_Set_Current_Protect	src/nucleus/nucleus_port.S: stores protection ptr on thread
+0x0000CC88	TCT_Protect_Switch	src/nucleus/nucleus_port.S: waits for target thread protection release
+0x0000CCD0	TCT_Schedule_Protected	src/nucleus/nucleus_port.S: saves solicited context and resumes
+0x0000CD30	TCT_Interrupt_Context_Save	src/nucleus/nucleus_port.S: ISR entry context save
+0x0000CE90	TCT_Activate_HISR	src/nucleus/nucleus_port.S: enqueues HISR on ready list
+0x0000CF20	TCT_HISR_Shell	src/nucleus/nucleus_port.S: HISR dispatch wrapper
+0x0000D034	TMT_Retrieve_Clock	src/nucleus/nucleus_port.S: returns system tick count
+0x0000D040	TMT_Read_Timer	src/nucleus/nucleus_port.S: returns timer countdown
+0x0000D04C	TMT_Enable_Timer	src/nucleus/nucleus_port.S: starts timer countdown
+0x0000D064	TMT_Adjust_Timer	src/nucleus/nucleus_port.S: lowers timer countdown under IRQ lock
+0x0000D088	TMT_Disable_Timer	src/nucleus/nucleus_port.S: marks timer state expired
+0x0000D098	TMT_Retrieve_TS_Task	src/nucleus/nucleus_port.S: returns active time-sliced thread
+0x0000D0BC	TMT_Timer_Interrupt	src/nucleus/nucleus_port.S: SP804 timer2 tick ISR
 0x0000D2E0	fastboot_cache_get	src/hw_helpers.c
 0x0000D32C	fastboot_cache_clear	src/hw_helpers.c
 0x0000D364	nop_d364	src/misc_leaf3.c
@@ -539,25 +539,25 @@ addr	name	evidence
 0x0001695C	dma_hisr_init	xref 'DMA_HISR' @ 0x2223f
 0x000169E4	dma_irq_dispatch	src/misc_leaf5.c
 0x00016A20	dma_hisr_trigger	src/nucleus/nucleus_helpers.c
-0x00016AA0	nu_invoke_cb_16aa0	src/nucleus/nucleus_helpers.c
-0x00016BBC	nu_delete_driver_16bbc	src/nucleus/nucleus_helpers.c
-0x00016CB4	nu_check_stack_get_fcc0	src/nucleus/nucleus_helpers.c
-0x00016CCC	Drv_List_Pointers	src/nucleus/nucleus_helpers.c: collect up to max pointers from circular registered driver list g_nu_fcc4
-0x00016D2C	nu_init_16d2c	Nucleus PLUS zero-init triple (fcb8,fcc4,fcc0)
-0x00016D58	nu_init_16d58	Nucleus PLUS zero-init triple (fd78,fd70,fd74)
-0x00016D84	nu_init_16d84	Nucleus PLUS zero-init triple (fd84,fd80,fd8c)
-0x00016DB0	nu_cleanup_wait_16db0	src/nucleus/nucleus_helpers.c
-0x00017198	nu_init_17198	Nucleus PLUS zero-init triple (fcd0,fccc,fcc8)
-0x000171C4	nu_init_171c4	Nucleus PLUS zero-init triple (fd98,fd90,fd94)
-0x000171F0	nucleus_banner_ref	xref 'Copyright MGC 2005 - Nucleus PLUS - v. 1.15'
-0x000171FC	nu_init_171fc	Nucleus PLUS zero-init triple (f714,f710,f71c)
-0x00017228	nu_list_node_init	zeros node[0,3,4], sets node[2]=arg
-0x000172C4	nu_call_17240_if_linked	src/nucleus/nucleus_helpers.c
+0x00016AA0	IOC_Request_Driver	src/nucleus/nucleus_helpers.c
+0x00016BBC	IOC_Delete_Driver	src/nucleus/nucleus_helpers.c
+0x00016CB4	IOF_Established_Drivers	src/nucleus/nucleus_helpers.c
+0x00016CCC	IOF_Driver_Pointers	src/nucleus/nucleus_helpers.c: collect up to max pointers from circular registered driver list g_nu_fcc4
+0x00016D2C	IOI_Initialize	Nucleus PLUS zero-init triple (fcb8,fcc4,fcc0)
+0x00016D58	MBI_Initialize	Nucleus PLUS zero-init triple (fd78,fd70,fd74)
+0x00016D84	PII_Initialize	Nucleus PLUS zero-init triple (fd84,fd80,fd8c)
+0x00016DB0	PMC_Cleanup	src/nucleus/nucleus_helpers.c
+0x00017198	PMI_Initialize	Nucleus PLUS zero-init triple (fcd0,fccc,fcc8)
+0x000171C4	QUI_Initialize	Nucleus PLUS zero-init triple (fd98,fd90,fd94)
+0x000171F0	RLC_Release_Information	xref 'Copyright MGC 2005 - Nucleus PLUS - v. 1.15'
+0x000171FC	SMI_Initialize	Nucleus PLUS zero-init triple (f714,f710,f71c)
+0x00017228	TMC_Init_Task_Timer	zeros node[0,3,4], sets node[2]=arg
+0x000172C4	TMC_Stop_Task_Timer	src/nucleus/nucleus_helpers.c
 0x000175D0	thunk_172d4	src/misc_leaf3.c
-0x000179E0	nu_init_179e0	Nucleus PLUS zero-init triple (f728,f724,f720)
-0x00017A0C	nu_init_17a0c	Nucleus PLUS zero-init (f70c)
-0x00017A20	nu_init_17a20	Nucleus PLUS zero-init triple (fda4,fdac,fda0)
-0x00017A4C	nu_init_17a4c	Nucleus PLUS zero-init 5 globals (fdb0..fdc4)
+0x000179E0	DMI_Initialize	Nucleus PLUS zero-init triple (f728,f724,f720)
+0x00017A0C	ERI_Initialize	Nucleus PLUS zero-init (f70c)
+0x00017A20	EVI_Initialize	Nucleus PLUS zero-init triple (fda4,fdac,fda0)
+0x00017A4C	HII_Initialize	Nucleus PLUS zero-init 5 globals (fdb0..fdc4)
 0x00017A90	ncs_crypto_free	src/nucleus/nucleus_helpers.c
 0x00017AF0	ncs_crypto_malloc	src/misc_leaf5.c
 0x00017B34	Dyn_Reallocate	src/nucleus/nucleus_helpers.c: reallocate dynamic memory block, copying up to min(old_size, new_size) bytes
@@ -656,13 +656,13 @@ addr	name	evidence
 0x000123E0	drv8_cmd_3ea	src/drv_clients2.c: drv8 cmd 0x3EA
 0x00012440	drv8_cmd_3e9	src/drv_clients2.c: drv8 cmd 0x3E9
 0x000124D0	drv8_init_info_3e8	src/drv_clients2.c: lazily fetch drv8 info into g_drv_info_8364
-0x00007E7C	RingBuf_Pop	src/nucleus/nucleus_helpers.c: ring buffer pop under rtos_protect
-0x00007EDC	RingBuf_Push	src/nucleus/nucleus_helpers.c: ring buffer push under rtos_protect
+0x00007E7C	RingBuf_Pop	src/nucleus/nucleus_helpers.c: ring buffer pop under TCT_Protect
+0x00007EDC	RingBuf_Push	src/nucleus/nucleus_helpers.c: ring buffer push under TCT_Protect
 0x00007FCC	drv7_get_handle	src/hw_helpers.c: lazy drv_open(7, idx) handle cache
 0x00008A1C	uart_hw_configure	src/uart_regs.c: configure UART regs and enable TX/RX
-0x0000992C	Sem_Create	src/nucleus/nucleus_helpers.c: clean-room NU_Create_Semaphore
-0x0000A9C0	Task_Time_Slice	src/nucleus/nucleus_helpers.c: rotate task ready list on time-slice expiration
-0x0000B518	Hisr_Create	src/nucleus/nucleus_helpers.c: clean-room NU_Create_HISR
+0x0000992C	SMC_Create_Semaphore	src/nucleus/nucleus_helpers.c: clean-room NU_Create_Semaphore
+0x0000A9C0	TCC_Time_Slice	src/nucleus/nucleus_helpers.c: rotate task ready list on time-slice expiration
+0x0000B518	TCC_Create_HISR	src/nucleus/nucleus_helpers.c: clean-room NU_Create_HISR
 0x0000E2C8	keypad_match_chord	src/hw_helpers.c: match keypad chord pairs
 0x0000E5CC	keypad_hisr_handler	src/hw_helpers.c: keypad IRQ handler
 0x0000EC8C	sdram_addr_bus_test	src/hw_helpers.c: SDRAM address-line walking test
@@ -676,8 +676,8 @@ addr	name	evidence
 0x0001317C	wdog_sp805_init	src/misc_leaf4.c: initialize SP805 watchdog timer
 0x000152C8	atoi_simple	src/misc_leaf4.c: atoi
 0x00015F14	err_tbl_lookup_str	src/misc_leaf4.c: lookup key in g_err_tbl_8490
-0x00016C0C	Drv_Create	src/nucleus/nucleus_helpers.c: clean-room NU_Create_Driver
-0x00017240	Timer_Unlink	src/nucleus/nucleus_helpers.c: unlink timer from delta list
+0x00016C0C	IOC_Create_Driver	src/nucleus/nucleus_helpers.c: clean-room NU_Create_Driver
+0x00017240	TMC_Stop_Timer	src/nucleus/nucleus_helpers.c: unlink timer from delta list
 0x00017CAC	vtable89c4_call_fn1	src/misc_leaf4.c: validate descriptor and dispatch fn1
 0x00017D44	vtable89c4_call_fn2	src/misc_leaf4.c: validate descriptor and dispatch fn2
 0x00018DE0	rsa_pub_encrypt_vt	src/misc_leaf4.c: vtable dispatch slot 0
@@ -689,7 +689,7 @@ addr	name	evidence
 0x00019FAC	bn_bn2bin	src/misc_leaf4.c: serialize bignum to BE bytes
 0x0001A008	bn_ucmp	src/misc_leaf4.c: compare multi-precision unsigned ints
 0x00008DFC	uart_configure_line_fifo	src/uart_regs.c: full UART line/FIFO/baud configuration
-0x0000A840	Lisr_Register	src/nucleus/nucleus_helpers.c: clean-room NU_Register_LISR
+0x0000A840	TCC_Register_LISR	src/nucleus/nucleus_helpers.c: clean-room NU_Register_LISR
 0x0000EF94	bit_acc_flush_u16	src/misc_leaf4.c: flush bit accumulator to u16 stream
 0x0000F048	bit_acc_feed_byte	src/misc_leaf4.c: feed byte into header and u16 block buffer
 0x0000F2C4	boot_reboot_or_poweroff	src/misc_leaf4.c: boot mode shutdown/reset sequence
@@ -711,7 +711,7 @@ addr	name	evidence
 0x0001C414	bn_sqr_words	src/misc_leaf4.c: bignum sqr_words
 0x0001C528	bn_add_words	src/misc_leaf4.c: bignum add_words
 0x0001C618	bn_div_words	src/misc_leaf4.c: 64-by-32 Knuth division
-0x0001EEF0	Kern_Init_Globals	src/nucleus/nucleus_helpers.c: zero Nucleus scheduler globals
+0x0001EEF0	TCI_Initialize	src/nucleus/nucleus_helpers.c: zero Nucleus scheduler globals
 0x00001574	sha256_hash_chunked	src/drv_clients2.c: one-shot SHA-256 hash in 32 KiB chunks
 0x00003240	sha256_hash	src/drv_clients2.c: simple one-shot SHA-256 hash
 0x0000463C	spi_nand_read_status_ecc	src/misc_leaf4.c: read SPI NAND feature reg 0xC0 status
@@ -785,11 +785,11 @@ addr	name	evidence
 0x00004C58	spi_nand_read_otp_page1	src/drv_clients2.c: read 100B from NAND OTP page 1
 0x00008FD0	uart_write_words_fifo	src/uart_regs.c: configure and write count words via cb1
 0x000090E0	uart_read_words_fifo	src/uart_regs.c: configure and read count words via cb2
-0x0000A970	Lisr_Dispatch	src/nucleus/nucleus_helpers.c: dispatch IRQ vector or default handler
-0x0000AEB0	Task_Shell_Exit	src/nucleus/nucleus_helpers.c: cleanup current thread and suspend
+0x0000A970	TCC_Dispatch_LISR	src/nucleus/nucleus_helpers.c: dispatch IRQ vector or default handler
+0x0000AEB0	TCC_Task_Shell	src/nucleus/nucleus_helpers.c: cleanup current thread and suspend
 0x000112DC	Dyn_Alloc_Zero_Words	src/nucleus/nucleus_helpers.c: alloc and zero u32 array from pool
-0x00016A3C	Kern_System_Init	src/nucleus/nucleus_helpers.c: Nucleus subsystem init and schedule
-0x00017570	Timer_Hisr_Entry	src/nucleus/nucleus_helpers.c: check timer expiry and trigger HISR
+0x00016A3C	INC_Initialize	src/nucleus/nucleus_helpers.c: Nucleus subsystem init and schedule
+0x00017570	TMC_Timer_HISR	src/nucleus/nucleus_helpers.c: check timer expiry and trigger HISR
 0x0000FA40	device_id_get_tail	src/device_id.c: format 53B output and copy tail bytes
 0x00013AF8	snprintf_wrapper	src/misc_leaf4.c: wrapper forwarding buffer to 0x144D4
 0x000196C8	asn1_int_to_bn	src/misc_leaf4.c: NCS entry lookup wrapper
@@ -822,10 +822,10 @@ addr	name	evidence
 0x0001D8F0	bn_mont_ctx_free	src/misc_leaf4.c: free 3 NCS bigints and struct
 0x0001E350	bn_mul_word	src/misc_leaf4.c: multiply NCS bigint by u32 word
 0x0001E610	bn_mod_word_via_div	src/misc_leaf4.c: NCS modular helper returning bitlen
-0x000096D0	Kern_App_Init	src/nucleus/nucleus_helpers.c: init hooks and create Main task
-0x0000B158	Task_Timeout	src/nucleus/nucleus_helpers.c: expire task timer and resume
-0x00016AC8	Task_Wait_Protect	src/nucleus/nucleus_helpers.c: release protect and suspend task
-0x00016DE0	Part_Deallocate	src/nucleus/nucleus_helpers.c: deallocate fixed-size partition block
+0x000096D0	Application_Initialize	src/nucleus/nucleus_helpers.c: init hooks and create Main task
+0x0000B158	TCC_Task_Timeout	src/nucleus/nucleus_helpers.c: expire task timer and resume
+0x00016AC8	IOC_Suspend_Driver	src/nucleus/nucleus_helpers.c: release protect and suspend task
+0x00016DE0	PMC_Deallocate_Partition	src/nucleus/nucleus_helpers.c: deallocate fixed-size partition block
 0x00007968	nvlog_read_last	src/drv_clients2.c: read last 8B log entry or zero
 0x000079D0	nvlog_append_entry	src/drv_clients2.c: append 8B log entry if changed
 0x00007A50	nvlog_drv_ioctl	src/drv_clients2.c: log driver ioctl dispatch
@@ -855,8 +855,8 @@ addr	name	evidence
 0x0001E3D4	bn_add_word	src/misc_leaf4.c: add u32 word to NCS bigint
 0x0001E4A8	bn_sub_word	src/misc_leaf4.c: subtract u32 word from NCS bigint
 0x0001EE20	bn_gcd	src/misc_leaf4.c: compute GCD of two NCS bigints
-0x00016FB8	Part_Allocate	src/nucleus/nucleus_helpers.c: allocate fixed-size partition block
-0x00017430	Timer_Process_Expired	src/nucleus/nucleus_helpers.c: process expired timers and reschedule
+0x00016FB8	PMC_Allocate_Partition	src/nucleus/nucleus_helpers.c: allocate fixed-size partition block
+0x00017430	TMC_Timer_Expiration	src/nucleus/nucleus_helpers.c: process expired timers and reschedule
 0x00004980	nand_write_spare_pages	src/drv_clients2.c: program spare across NAND pages
 0x00005050	nand_read_pages_retry	src/drv_clients2.c: read NAND pages and spare with retries
 0x0000520C	nand_write_pages_spare	src/drv_clients2.c: write NAND pages and spare
@@ -879,9 +879,9 @@ addr	name	evidence
 0x0001DFE0	bn_lshift	src/misc_leaf4.c: left-shift NCS bigint
 0x0001E21C	bn_sqr	src/misc_leaf4.c: square NCS bigint
 0x0001ECDC	bn_gcd_binary	src/misc_leaf4.c: binary GCD of two NCS bigints
-0x0000A214	Dyn_Create_Pool	src/nucleus/nucleus_helpers.c: init dynamic memory pool
-0x0000B29C	Task_Terminate	src/nucleus/nucleus_helpers.c: terminate task control block
-0x000172D4	Timer_Insert	src/nucleus/nucleus_helpers.c: insert timer node into delta list
+0x0000A214	DMC_Create_Memory_Pool	src/nucleus/nucleus_helpers.c: init dynamic memory pool
+0x0000B29C	TCC_Terminate_Task	src/nucleus/nucleus_helpers.c: terminate task control block
+0x000172D4	TMC_Start_Timer	src/nucleus/nucleus_helpers.c: insert timer node into delta list
 0x00012868	nand_read_units	src/drv_clients2.c: read NAND units with unaligned buffering
 0x0000F548	xmodem_recv_packet	src/hw_helpers.c: receive single XMODEM packet
 0x000110A4	mmu_init_sdram_tables	src/hw_helpers.c: build L2 page tables and map SDRAM
@@ -890,9 +890,9 @@ addr	name	evidence
 0x00017EF8	rsa_verify_pkcs1_digest	src/misc_leaf4.c: verify RSA PKCS#1 v1.5 signature
 0x00018160	rsa_sign_digest_info	src/misc_leaf4.c: sign DigestInfo with RSA private key
 0x00018488	rsa_i2d_priv_key	src/misc_leaf4.c: DER-encode 8-bigint RSA private key
-0x0000AC8C	Task_Suspend	src/nucleus/nucleus_helpers.c: suspend task control block
-0x0000AF94	Task_Resume	src/nucleus/nucleus_helpers.c: resume suspended task control block
-0x0000B608	Task_Create	src/nucleus/nucleus_helpers.c: create Nucleus task control block
+0x0000AC8C	TCC_Suspend_Task	src/nucleus/nucleus_helpers.c: suspend task control block
+0x0000AF94	TCC_Resume_Task	src/nucleus/nucleus_helpers.c: resume suspended task control block
+0x0000B608	TCC_Create_Task	src/nucleus/nucleus_helpers.c: create Nucleus task control block
 0x00018C1C	rsa_d2i_pub_key	src/misc_leaf4.c: DER-decode RSA public key
 0x0001ACC4	rsa_pub_decrypt	src/misc_leaf4.c: RSA public encrypt/pad
 0x0001AEF0	rsa_priv_decrypt	src/misc_leaf4.c: RSA private decrypt/unpad
@@ -903,15 +903,15 @@ addr	name	evidence
 0x000094DC	timer_save_sp804_all	src/hw_helpers.c: snapshot SP804 timers and clear enable
 0x0000D438	boot_wait_on_key_reset	src/hw_helpers.c: wait for ON key and exit ship mode
 0x0000DEDC	boot_seed_rand_chip_id	src/misc_leaf4.c: seed PRNG from hardware ID CRC32 and timer2
-0x000098B4	Sem_Release	src/nucleus/nucleus_helpers.c: release Nucleus semaphore
-0x000099FC	Sem_Obtain	src/nucleus/nucleus_helpers.c: obtain Nucleus semaphore
-0x00009AD0	Sem_Delete	src/nucleus/nucleus_helpers.c: delete Nucleus semaphore
-0x000175D4	Timer_Init	src/nucleus/nucleus_helpers.c: initialize Nucleus timer subsystem
+0x000098B4	SMC_Release_Semaphore	src/nucleus/nucleus_helpers.c: release Nucleus semaphore
+0x000099FC	SMC_Obtain_Semaphore	src/nucleus/nucleus_helpers.c: obtain Nucleus semaphore
+0x00009AD0	SMC_Delete_Semaphore	src/nucleus/nucleus_helpers.c: delete Nucleus semaphore
+0x000175D4	TMI_Initialize	src/nucleus/nucleus_helpers.c: initialize Nucleus timer subsystem
 0x000091C8	uart_drv_ioctl	src/hw_helpers.c: UART driver ioctl dispatcher
 0x00004DB8	spi_nand_program_page	src/drv_clients2.c: write NAND page and OOB with status check
 0x00015878	fmt_decimal_digits	src/libc_ext.c: format decimal digit string with exponent
 0x00016544	double_extract_frac_digits	src/libc_ext.c: extract rounded fractional decimal digits from double
-0x0000A360	Dyn_Allocate	src/nucleus/nucleus_helpers.c: allocate Nucleus dynamic memory pool block
+0x0000A360	DMC_Allocate_Memory	src/nucleus/nucleus_helpers.c: allocate Nucleus dynamic memory pool block
 0x00001828	gpio_snapshot_rows	src/misc_leaf4.c: snapshot 5x9 bytes from strided register rows
 0x0000E8BC	boot_load_nand_image	src/misc_leaf4.c: verify and load signed firmware image into SDRAM
 0x00019A48	asn1_c2i_int	src/misc_leaf4.c: DER-decode ASN.1 INTEGER into NCS object
@@ -922,8 +922,8 @@ addr	name	evidence
 0x00007B1C	serial_drv_ioctl	src/hw_helpers.c: UART/serial driver ioctl dispatcher
 0x000040FC	nand_drv_ioctl	src/drv_clients2.c: NAND driver ioctl dispatcher
 0x00015C2C	fmt_double_efg	src/libc_ext.c: format double for printf e/f/g
-0x00009E48	Dyn_Deallocate	src/nucleus/nucleus_helpers.c: free block to Nucleus dynamic memory pool
-0x000176D8	Dyn_Allocate_Aligned	src/nucleus/nucleus_helpers.c: allocate aligned Nucleus dynamic memory block
+0x00009E48	DMC_Deallocate_Memory	src/nucleus/nucleus_helpers.c: free block to Nucleus dynamic memory pool
+0x000176D8	DMS_Allocate_Aligned_Memory	src/nucleus/nucleus_helpers.c: allocate aligned Nucleus dynamic memory block
 0x00010958	tlv_verify_signed_image	src/misc_leaf4.c: verify signed firmware image hash and RSA signature
 0x0001A938	rsa_crt_mod_exp	src/misc_leaf4.c: RSA CRT modular exponentiation
 0x0001D1DC	bn_mod_exp_simple	src/misc_leaf4.c: sliding-window modular exponentiation

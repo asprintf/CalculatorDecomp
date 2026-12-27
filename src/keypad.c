@@ -37,7 +37,7 @@ void keypad_wait_release(void)
     keypad_wait_ready();
     while (keypad_total_pressed() > 4u && i < 20u) {
         i++;
-        nu_sleep_task(10);
+        TCC_Task_Sleep(10);
         keypad_wait_ready();
     }
 }

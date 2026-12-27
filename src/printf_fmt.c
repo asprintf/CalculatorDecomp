@@ -82,11 +82,11 @@ void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags)
     *buf++ = (flags & 2) ? 'E' : 'e';
     if (buf >= end)
         goto done;
-    if (exp >= 0) {
-        *buf++ = '+';
-    } else {
+    if (exp < 0) {
         exp = -exp;
         *buf++ = '-';
+    } else {
+        *buf++ = '+';
     }
     if (exp > 99 || (flags & 4)) {
         if (buf >= end)

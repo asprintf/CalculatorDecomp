@@ -113,7 +113,7 @@ void boot_load_mf_data(unsigned int *ctx)
     unsigned int len = drv24_get_u32_3eb(0u);
     void *buf = 0;
 
-    if (Dyn_Allocate(
+    if (DMC_Allocate_Memory(
             ctx[5], &buf, len, 0u) == 0) {
         unsigned int base = drv24_get_u32_3e9(0u);
         if ((unsigned char)nand_read_skip_bad(buf, len, base, 0u, 0u, 0) != 0u
@@ -125,7 +125,7 @@ void boot_load_mf_data(unsigned int *ctx)
         }
     }
     if (buf)
-        Dyn_Deallocate((void *)(buf));
+        DMC_Deallocate_Memory((void *)(buf));
 }
 
 void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg)
