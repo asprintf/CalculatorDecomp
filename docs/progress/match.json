@@ -3875,18 +3875,18 @@
   },
   "0001BE50": {
    "name": "bn_uadd",
-   "status": "differs",
-   "score": 0.733
+   "status": "match",
+   "score": 1.0
   },
   "0001BF58": {
    "name": "bn_sub",
-   "status": "differs",
-   "score": 0.574
+   "status": "match",
+   "score": 1.0
   },
   "0001C050": {
    "name": "bn_add",
-   "status": "differs",
-   "score": 0.549
+   "status": "match",
+   "score": 1.0
   },
   "0001C108": {
    "name": "bn_mul_add_words",
@@ -3930,8 +3930,8 @@
   },
   "0001C7DC": {
    "name": "ncs_bn_ctx_free",
-   "status": "differs",
-   "score": 0.333
+   "status": "match",
+   "score": 1.0
   },
   "0001C834": {
    "name": "zero_704_bytes",
@@ -3946,7 +3946,7 @@
   "0001C888": {
    "name": "bn_div",
    "status": "differs",
-   "score": 0.445
+   "score": 0.984
   },
   "0001CD88": {
    "name": "bn_mod_exp_mont",
@@ -3956,7 +3956,7 @@
   "0001D1DC": {
    "name": "bn_mod_exp_simple",
    "status": "differs",
-   "score": 0.4
+   "score": 0.404
   },
   "0001D5EC": {
    "name": "bn_mod_norm",
@@ -4065,8 +4065,8 @@
   },
   "0001EE20": {
    "name": "bn_gcd",
-   "status": "differs",
-   "score": 0.885
+   "status": "match",
+   "score": 1.0
   },
   "0001EEF0": {
    "name": "TCI_Initialize",

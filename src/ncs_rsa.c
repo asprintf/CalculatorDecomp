@@ -1002,15 +1002,15 @@ int rsa_crt_mod_exp(unsigned int *out_raw, unsigned int *in_raw, unsigned int *r
     struct NcsBn *out = (struct NcsBn *)out_raw;
     struct NcsBn *in = (struct NcsBn *)in_raw;
     struct NcsRsa *rsa = (struct NcsRsa *)rsa_raw;
-    unsigned int r1[5];
-    unsigned int m1[5];
-    unsigned int prf[5];
+    struct NcsBn r1;
+    struct NcsBn m1;
+    struct NcsBn prf;
     unsigned int *ctx;
     int ok = 0;
 
-    zero_20_bytes(m1);
-    zero_20_bytes(r1);
-    zero_20_bytes(prf);
+    zero_20_bytes(&m1);
+    zero_20_bytes(&r1);
+    zero_20_bytes(&prf);
     ctx = Ncs_BnCtx_New();
     if (ctx == 0)
         goto out;
@@ -1060,30 +1060,30 @@ int rsa_crt_mod_exp(unsigned int *out_raw, unsigned int *in_raw, unsigned int *r
                 bn_mont_ctx_free((unsigned int *)mont);
         }
     }
-    if (bn_div(0, r1, (unsigned int *)in, (unsigned int *)rsa->q, ctx) != 0 &&
-        rsa->meth->bn_mod_exp((struct NcsBn *)m1, (struct NcsBn *)r1, rsa->dmq1, rsa->q, ctx, rsa->mont_q) != 0 &&
-        bn_div(0, r1, (unsigned int *)in, (unsigned int *)rsa->p, ctx) != 0 &&
-        rsa->meth->bn_mod_exp(out, (struct NcsBn *)r1, rsa->dmp1, rsa->p, ctx, rsa->mont_p) != 0 &&
-        bn_sub((unsigned int *)out, (unsigned int *)out, m1) != 0 &&
-        (out->neg == 0 || bn_add((unsigned int *)out, (const unsigned int *)out, (const unsigned int *)rsa->p) != 0) &&
-        bn_mul(r1, (const unsigned int *)out, (const unsigned int *)rsa->iqmp, (struct Stream8 *)ctx) != 0 &&
-        bn_div(0, (unsigned int *)out, r1, (unsigned int *)rsa->p, ctx) != 0 &&
-        (out->neg == 0 || bn_add((unsigned int *)out, (const unsigned int *)out, (const unsigned int *)rsa->p) != 0) &&
-        bn_mul(r1, (const unsigned int *)out, (const unsigned int *)rsa->q, (struct Stream8 *)ctx) != 0 &&
-        bn_add((unsigned int *)out, r1, m1) != 0) {
+    if (bn_div(0, &r1, in, rsa->q, ctx) != 0 &&
+        rsa->meth->bn_mod_exp(&m1, &r1, rsa->dmq1, rsa->q, ctx, rsa->mont_q) != 0 &&
+        bn_div(0, &r1, in, rsa->p, ctx) != 0 &&
+        rsa->meth->bn_mod_exp(out, &r1, rsa->dmp1, rsa->p, ctx, rsa->mont_p) != 0 &&
+        bn_sub(out, out, &m1) != 0 &&
+        (out->neg == 0 || bn_add(out, out, rsa->p) != 0) &&
+        bn_mul(&r1, out, rsa->iqmp, ctx) != 0 &&
+        bn_div(0, out, &r1, rsa->p, ctx) != 0 &&
+        (out->neg == 0 || bn_add(out, out, rsa->p) != 0) &&
+        bn_mul(&r1, out, rsa->q, ctx) != 0 &&
+        bn_add(out, &r1, &m1) != 0) {
         if (rsa->e == 0 || rsa->n == 0) {
             ok = 1;
-        } else if (rsa->meth->bn_mod_exp((struct NcsBn *)prf, out, rsa->e, rsa->n, ctx, 0) != 0) {
-            if (bn_cmp((const unsigned int *)in, prf) == 0 ||
+        } else if (rsa->meth->bn_mod_exp(&prf, out, rsa->e, rsa->n, ctx, 0) != 0) {
+            if (bn_cmp(in, &prf) == 0 ||
                 rsa->meth->bn_mod_exp(out, in, rsa->d, rsa->n, ctx, 0) != 0)
                 ok = 1;
         }
     }
 out:
-    bn_clear_free(m1);
-    bn_clear_free(r1);
-    bn_clear_free(prf);
-    ncs_bn_ctx_free(ctx);
+    bn_clear_free(&m1);
+    bn_clear_free(&r1);
+    bn_clear_free(&prf);
+    ncs_bn_ctx_free((struct NcsBnCtx *)ctx);
     return ok;
 }
 

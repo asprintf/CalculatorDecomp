@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 819/939 functions byte-matched (87.2%), 66.4% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 824/939 functions byte-matched (87.8%), 67.3% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">939/939 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">819</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">119</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">824</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">114</tspan></text>
 <rect class="f2" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">written, untested <tspan class="m">1</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
@@ -125,11 +125,11 @@
 <rect class="f0 sep1" x="59.0" y="352.8" width="20.6" height="26.5"><title>0001C618 bn_div_words, 268 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="59.0" y="379.3" width="20.6" height="23.7"><title>0001C528 bn_add_words, 240 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="79.6" y="352.8" width="22.1" height="19.6"><title>0001DC74 bn_mul_normal, 212 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="79.6" y="372.4" width="22.1" height="17.0"><title>0001C050 bn_add, 184 bytes, tested</title></rect>
+<rect class="f0 sep1" x="79.6" y="372.4" width="22.1" height="17.0"><title>0001C050 bn_add, 184 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="79.6" y="389.4" width="22.1" height="13.6"><title>0001D66C bn_mod_mul, 148 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="101.7" y="352.8" width="17.5" height="17.2"><title>0001DBE0 bn_mod_mul_montgomery, 148 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="119.2" y="352.8" width="15.1" height="17.2"><title>0001D5EC bn_mod_norm, 128 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="101.7" y="370.1" width="11.8" height="14.5"><title>0001C7DC ncs_bn_ctx_free, 84 bytes, tested</title></rect>
+<rect class="f0 sep1" x="101.7" y="370.1" width="11.8" height="14.5"><title>0001C7DC ncs_bn_ctx_free, 84 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="113.5" y="370.1" width="10.7" height="14.5"><title>0001C74C ncs_bn_ctx_get, 76 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="124.2" y="370.1" width="10.1" height="14.5"><title>0001D8F0 bn_mont_ctx_free, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="101.7" y="384.5" width="15.0" height="9.2"><title>0001C798 ncs_bn_ctx_end, 68 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -235,8 +235,8 @@
 <rect class="f0 sep1" x="319.6" y="88.0" width="31.7" height="21.9"><title>0001BBA4 oaep_pad, 356 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="351.3" y="88.0" width="28.5" height="21.9"><title>0001BD10 bn_usub, 320 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="379.8" y="88.0" width="25.3" height="21.9"><title>0001A444 bn_bin2bn, 284 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="319.6" y="109.9" width="23.4" height="22.1"><title>0001BE50 bn_uadd, 264 bytes, tested</title></rect>
-<rect class="f1 sep1" x="319.6" y="132.0" width="23.4" height="20.7"><title>0001BF58 bn_sub, 248 bytes, tested</title></rect>
+<rect class="f0 sep1" x="319.6" y="109.9" width="23.4" height="22.1"><title>0001BE50 bn_uadd, 264 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="319.6" y="132.0" width="23.4" height="20.7"><title>0001BF58 bn_sub, 248 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="319.6" y="152.7" width="23.4" height="16.7"><title>0001B908 oaep_mgf1, 200 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="319.6" y="169.5" width="23.4" height="16.1"><title>0001A068 bn_cmp, 192 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="342.9" y="109.9" width="21.4" height="15.7"><title>0001B798 pkcs1_add_type2, 172 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -688,7 +688,7 @@
 <rect class="f0 sep1" x="624.8" y="117.2" width="18.8" height="23.4"><title>0001E4A8 bn_sub_word, 224 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="643.5" y="117.2" width="18.1" height="23.4"><title>0001E144 bn_sqr_normal, 216 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="661.6" y="117.2" width="17.8" height="23.4"><title>0001E3D4 bn_add_word, 212 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="624.8" y="140.7" width="20.1" height="20.3"><title>0001EE20 bn_gcd, 208 bytes, tested</title></rect>
+<rect class="f0 sep1" x="624.8" y="140.7" width="20.1" height="20.3"><title>0001EE20 bn_gcd, 208 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="624.8" y="161.0" width="20.1" height="16.0"><title>0001E610 bn_mod_word_via_div, 164 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="624.8" y="177.0" width="20.1" height="14.9"><title>0001F7FC sub_0001F7FC, 152 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="644.9" y="140.7" width="17.3" height="15.5"><title>0001E588 bn_div_word, 136 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1005,7 +1005,7 @@
 <text x="20" y="430" font-size="13" font-weight="600">Largest functions not yet byte-matched (bytes, GCC match score)</text>
 <text class="m" font-size="11" x="20" y="457">000144D4</text><text font-size="11" x="86" y="457">vsnprintf_bounded</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">3548, 4%</text>
 <text class="m" font-size="11" x="20" y="474">00013B50</text><text font-size="11" x="86" y="474">vsprintf_ext</text><rect class="f1" x="250" y="465" width="285.5" height="9" rx="2"/><text font-size="11" x="541.5" y="474">2412, 11%</text>
-<text class="m" font-size="11" x="20" y="491">0001C888</text><text font-size="11" x="86" y="491">bn_div</text><rect class="f1" x="250" y="482" width="151.5" height="9" rx="2"/><text font-size="11" x="407.5" y="491">1280, 44%</text>
+<text class="m" font-size="11" x="20" y="491">0001C888</text><text font-size="11" x="86" y="491">bn_div</text><rect class="f1" x="250" y="482" width="151.5" height="9" rx="2"/><text font-size="11" x="407.5" y="491">1280, 98%</text>
 <text class="m" font-size="11" x="20" y="508">000187C4</text><text font-size="11" x="86" y="508">rsa_d2i_priv_key</text><rect class="f1" x="250" y="499" width="130.7" height="9" rx="2"/><text font-size="11" x="386.7" y="508">1104, 97%</text>
 <text class="m" font-size="11" x="20" y="525">0001CD88</text><text font-size="11" x="86" y="525">bn_mod_exp_mont</text><rect class="f1" x="250" y="516" width="129.7" height="9" rx="2"/><text font-size="11" x="385.7" y="525">1096, 50%</text>
 <text class="m" font-size="11" x="20" y="542">0001D1DC</text><text font-size="11" x="86" y="542">bn_mod_exp_simple</text><rect class="f1" x="250" y="533" width="109.4" height="9" rx="2"/><text font-size="11" x="365.4" y="542">924, 40%</text>
