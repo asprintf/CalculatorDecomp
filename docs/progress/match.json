@@ -575,8 +575,8 @@
   },
   "00005634": {
    "name": "nand_print_bad_blocks",
-   "status": "differs",
-   "score": 0.946
+   "status": "match",
+   "score": 1.0
   },
   "000056D8": {
    "name": "nand_erase_block",
@@ -1850,8 +1850,8 @@
   },
   "0000DD50": {
    "name": "sys_create_mem_pools",
-   "status": "differs",
-   "score": 0.876
+   "status": "match",
+   "score": 1.0
   },
   "0000DE48": {
    "name": "get_var_cc5c_addr",
@@ -2005,13 +2005,13 @@
   },
   "0000EBE4": {
    "name": "sdram_data_bus_test",
-   "status": "differs",
-   "score": 0.093
+   "status": "match",
+   "score": 1.0
   },
   "0000EC40": {
    "name": "sdram_addr_pattern",
-   "status": "differs",
-   "score": 0.842
+   "status": "match",
+   "score": 1.0
   },
   "0000EC6C": {
    "name": "bit_length_u32",
@@ -2021,7 +2021,7 @@
   "0000EC8C": {
    "name": "sdram_addr_bus_test",
    "status": "differs",
-   "score": 0.35
+   "score": 0.836
   },
   "0000ED6C": {
    "name": "boot_clear_sdram",
@@ -2030,18 +2030,18 @@
   },
   "0000EDC4": {
    "name": "sdram_write_pattern",
-   "status": "differs",
-   "score": 0.324
+   "status": "match",
+   "score": 1.0
   },
   "0000EE20": {
    "name": "sdram_verify_pattern",
-   "status": "differs",
-   "score": 0.348
+   "status": "match",
+   "score": 1.0
   },
   "0000EE90": {
    "name": "sdram_run_memtest",
-   "status": "differs",
-   "score": 0.488
+   "status": "match",
+   "score": 1.0
   },
   "0000EF94": {
    "name": "bit_acc_flush_u16",
@@ -2535,8 +2535,8 @@
   },
   "000116D0": {
    "name": "misc_cache_chip_id",
-   "status": "differs",
-   "score": 0.833
+   "status": "match",
+   "score": 1.0
   },
   "00011708": {
    "name": "is_model_cx2",
@@ -3910,8 +3910,8 @@
   },
   "0001C618": {
    "name": "bn_div_words",
-   "status": "differs",
-   "score": 0.985
+   "status": "match",
+   "score": 1.0
   },
   "0001C728": {
    "name": "ncs_stream_push",

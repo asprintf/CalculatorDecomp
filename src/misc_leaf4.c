@@ -1739,8 +1739,8 @@ unsigned int bn_add_words(unsigned int *rp, const unsigned int *ap, const unsign
 /* 0x0001C618: 64-by-32 unsigned division (Knuth normalized 16-bit limbs). */
 unsigned int bn_div_words(unsigned int h, unsigned int l, unsigned int d)
 {
+    int count = 2, i;
     unsigned int dh, dl, q, ret = 0u, th, tl, t;
-    int i, count = 2;
 
     if (d == 0u)
         return 0xFFFFFFFFu;
@@ -1799,8 +1799,8 @@ extern const char g_boot_100_msg[];
 
 unsigned int nand_print_bad_blocks(unsigned int arg)
 {
-    unsigned int count;
     unsigned int i;
+    unsigned int count;
     unsigned int ch;
 
     call_82c4_if_enabled((unsigned int)drv_get_handle_8(), g_boot_100_msg);

@@ -686,13 +686,17 @@ void boot_xmodem_update_or_reboot(unsigned int a0, unsigned int a1)
         thunk_d438();
 }
 
+extern unsigned char g_sram_base[];
+extern unsigned char g_sdram_pool_base[];
+extern unsigned char g_sdram_pool_size[];
+
 /* 0x0000DD50: create SYSMEM/DPRMEM pools, register in IRQ table, clear SDRAM tail. */
 int sys_create_mem_pools(void *sysmem_base)
 {
     int r = Dyn_Create_Pool(g_nu_fc68, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
 
     if (r == 0)
-        r = Dyn_Create_Pool(g_nu_cc18, "DPRMEM", (void *)0xA8000000u, 153600u, 50u, 6u);
+        r = Dyn_Create_Pool(g_nu_cc18, "DPRMEM", g_sdram_pool_base, (unsigned int)g_sdram_pool_size, 50u, 6u);
     irq_table_set_default(0u, g_nu_fc68);
     irq_table_set_default(1u, g_nu_fc68);
     irq_table_set_handler(3u, g_nu_cc18);
@@ -701,7 +705,7 @@ int sys_create_mem_pools(void *sysmem_base)
         r = wdog_sp805_init(2u);
         set_var_a70c(0u);
     }
-    mmu_set_l1_section(0xA4000000u, ((0xA4000000u >> 20) << 20) | 0xC1Au);
+    mmu_set_l1_section((unsigned int)g_sram_base, (((unsigned int)g_sram_base >> 20) << 20) | 0xC1Au);
     return r;
 }
 

@@ -12,11 +12,15 @@ addr	name
 0x0002178E	g_build_date_str
 0x000217FE	g_boot_100_msg
 0x0002183C	g_asn1_len_lut
+0x00025800	g_sdram_pool_size
+0x10000000	g_sdram_base
+0x11000000	g_sdram_end
 0x90030000	g_fastboot_ram
 0x900A0000	g_mmio_misc
 0x900D0000	g_timer2
 0x90120000	g_sdram_ctrl
 0x90140000	g_pmu
+0xA4000000	g_sram_base
 0xA4027BA0	g_nand_map
 0xA402831C	g_keypad_ptr
 0xA4028360	g_var_8360
@@ -43,6 +47,7 @@ addr	name
 0xA402A6CC	g_nand_stats
 0xA402A708	g_drv_h_24
 0xA402A70C	g_var_a70c
+0xA8000000	g_sdram_pool_base
 0xA402A710	g_drv_h_15
 0xA402A714	g_drv_h_25
 0xA402A72C	g_flag_a402a72c

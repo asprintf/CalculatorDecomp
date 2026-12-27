@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-schedule-insns */
+/* CFLAGS: -Os */
 /* Additional small leaf functions across drivers, MMU, and libc. */
 
 extern unsigned int g_var_a70c;
@@ -66,8 +66,8 @@ void misc_cache_chip_id(void)
 {
     if (g_misc_id.id)
         return;
-    g_misc_id.tag = (unsigned char)(g_mmio_misc >> 24);
     g_misc_id.id = g_mmio_misc & 0x00FFFFFFU;
+    g_misc_id.tag = (unsigned char)(g_mmio_misc >> 24);
 }
 
 /* 0x0000D364 */
