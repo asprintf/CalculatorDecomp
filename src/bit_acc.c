@@ -61,8 +61,8 @@ void bit_acc_feed_byte(struct BitAcc *s, unsigned char byte)
 /* 0x0000F0F0: push byte into bit accumulator struct and flush via 0xEF94. */
 void bit_acc_push_f0f0(struct BitAcc *s, unsigned int byte)
 {
-    s->pushed++;
     s->bits = (unsigned short)(s->bits + 8u);
     s->acc = (s->acc << 8) + byte;
+    s->pushed++;
     bit_acc_flush_u16(s);
 }

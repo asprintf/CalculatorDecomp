@@ -45,64 +45,56 @@ int sha256_hw_process_block(unsigned char *ctx)
     return rtos_control_interrupts(saved);
 }
 
+struct Sha256Ctx {
+    unsigned char buf[64];
+    unsigned char is_first;
+    unsigned char pos;
+    unsigned char pad[2];
+    unsigned int total_len;
+};
+
 /* 0x00001388: append bytes to SHA-256 staging buffer, flushing full 64-byte blocks. */
-int sha256_update(unsigned char *ctx, const unsigned char *data, unsigned int len)
+int sha256_update(struct Sha256Ctx *ctx, const unsigned char *data, unsigned int len)
 {
     unsigned int i;
 
-    *(unsigned int *)(ctx + 0x44) += len;
+    ctx->total_len += len;
     for (i = 0; i < len; i++) {
-        unsigned int idx = ctx[0x41];
-        unsigned char b = data[i];
-        ctx[idx] = b;
-        ctx[0x41] = (unsigned char)(idx + 1u);
-        if (ctx[0x41] == 64u)
+        ctx->buf[ctx->pos++] = data[i];
+        if (ctx->pos == 64u)
             drv14_cmd_3ee((unsigned int)ctx);
     }
     return 0;
 }
 
 /* 0x00001420: pad and finalize SHA-256 hash into out (requires *out_len >= 32). */
-int sha256_final(unsigned char *ctx, void *out, unsigned int *out_len)
+int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
 {
     unsigned char tmp[32];
     unsigned int total;
     unsigned int bits_lo;
-    unsigned char idx;
 
     if (*out_len < 32u) {
         nop_12e7c();
         return 0xFF;
     }
     *out_len = 32u;
-    total = *(const unsigned int *)(ctx + 0x44);
-    idx = ctx[0x41];
-    ctx[idx] = 0x80u;
-    idx++;
-    ctx[0x41] = idx;
+    total = ctx->total_len;
+    ctx->buf[ctx->pos++] = 0x80u;
     bits_lo = total << 3;
-    if (idx > 56u) {
-        idx = ctx[0x41];
-        while (idx <= 63u) {
-            ctx[idx] = 0;
-            idx++;
-        }
-        ctx[0x41] = idx;
+    if (ctx->pos > 56u) {
+        while (ctx->pos <= 63u)
+            ctx->buf[ctx->pos++] = 0;
         drv14_cmd_3ee((unsigned int)ctx);
     }
-    idx = ctx[0x41];
-    while (idx <= 55u) {
-        ctx[idx] = 0;
-        idx++;
-    }
-    ctx[0x41] = idx;
-    *(unsigned int *)(ctx + idx) = (total >> 29) << 24;
-    idx = (unsigned char)(ctx[0x41] + 4u);
-    ctx[0x41] = idx;
-    *(unsigned int *)(ctx + idx) =
+    while (ctx->pos <= 55u)
+        ctx->buf[ctx->pos++] = 0;
+    *(unsigned int *)(ctx->buf + ctx->pos) = (total >> 29) << 24;
+    ctx->pos += 4u;
+    *(unsigned int *)(ctx->buf + ctx->pos) =
         (bits_lo >> 24) | (bits_lo << 24) |
         ((bits_lo & 0x00FF0000u) >> 8) | ((bits_lo & 0x0000FF00u) << 8);
-    ctx[0x41] += 4u;
+    ctx->pos += 4u;
     drv14_cmd_3ee((unsigned int)ctx);
     drv14_cmd_3ef((unsigned int)tmp);
     memcpy_thunk(out, tmp, 32u);
@@ -111,15 +103,15 @@ int sha256_final(unsigned char *ctx, void *out, unsigned int *out_len)
 }
 
 /* 0x0000153C: SHA-256 reset and state clear. */
-int sha256_reset_153c(unsigned char *ctx)
+int sha256_reset_153c(struct Sha256Ctx *ctx)
 {
     volatile unsigned int *sha = (volatile unsigned int *)0xCC000000u;
     call_7780_10();
     sha[0] = 16u;
     sha[0] = 0u;
-    ctx[0x40] = 1u;
-    *(unsigned int *)(ctx + 0x44) = 0u;
-    ctx[0x41] = 0u;
+    ctx->is_first = 1u;
+    ctx->total_len = 0u;
+    ctx->pos = 0u;
     return 0;
 }
 
@@ -127,19 +119,19 @@ int sha256_reset_153c(unsigned char *ctx)
 int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, unsigned int out_len)
 {
     volatile unsigned int canary = g_var_ec00;
-    unsigned char ctx[72];
+    struct Sha256Ctx ctx;
     int rc;
 
-    rc = sha256_reset_153c(ctx);
+    rc = sha256_reset_153c(&ctx);
     while (len != 0u && rc == 0) {
         unsigned int chunk = len < 0x8000u ? len : 0x8000u;
-        rc = sha256_update(ctx, data, chunk);
+        rc = sha256_update(&ctx, data, chunk);
         data += chunk;
         len -= chunk;
     }
     if (rc == 0) {
         unsigned int olen = out_len;
-        rc = sha256_final(ctx, out, &olen);
+        rc = sha256_final(&ctx, out, &olen);
     } else {
         nop_12e7c();
     }

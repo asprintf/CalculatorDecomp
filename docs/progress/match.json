@@ -65,8 +65,8 @@
   },
   "00001388": {
    "name": "sha256_update",
-   "status": "differs",
-   "score": 0.958
+   "status": "match",
+   "score": 1.0
   },
   "000013E8": {
    "name": "drv14_cmd_3ef",
@@ -75,8 +75,8 @@
   },
   "00001420": {
    "name": "sha256_final",
-   "status": "differs",
-   "score": 0.986
+   "status": "match",
+   "score": 1.0
   },
   "0000153C": {
    "name": "sha256_reset_153c",
@@ -705,8 +705,8 @@
   },
   "00005F10": {
    "name": "pmu_is_periph_disabled",
-   "status": "differs",
-   "score": 0.829
+   "status": "match",
+   "score": 1.0
   },
   "00005F68": {
    "name": "pmu_check_bits_2_3",
@@ -820,8 +820,8 @@
   },
   "000063C4": {
    "name": "pmu_clear_wakeup_mask_bit",
-   "status": "differs",
-   "score": 0.8
+   "status": "match",
+   "score": 1.0
   },
   "0000641C": {
    "name": "pmu_periph_disable_bit",
@@ -2055,8 +2055,8 @@
   },
   "0000F0F0": {
    "name": "bit_acc_push_f0f0",
-   "status": "differs",
-   "score": 0.667
+   "status": "match",
+   "score": 1.0
   },
   "0000F120": {
    "name": "nop_f120",
@@ -3870,8 +3870,8 @@
   },
   "0001BD10": {
    "name": "bn_usub",
-   "status": "differs",
-   "score": 0.988
+   "status": "match",
+   "score": 1.0
   },
   "0001BE50": {
    "name": "bn_uadd",
@@ -3951,7 +3951,7 @@
   "0001CD88": {
    "name": "bn_mod_exp_mont",
    "status": "differs",
-   "score": 0.504
+   "score": 0.629
   },
   "0001D1DC": {
    "name": "bn_mod_exp_simple",

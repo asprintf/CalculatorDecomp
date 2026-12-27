@@ -26,12 +26,12 @@ int pmu_is_periph_disabled(const unsigned char *map, int idx)
         return 1;
     if (b & 0x80u) {
         unsigned int mask = 1u << (b & ~0x80u);
-        if ((g_pmu.periph_disable & mask) == 0)
+        if ((*(volatile unsigned int *)0x90140050u & mask) == 0)
             return 1;
         return 0;
     } else {
         unsigned int mask = 1u << b;
-        if ((g_pmu.periph_dis2 & mask) == 0)
+        if ((*(volatile unsigned int *)0x90140060u & mask) == 0)
             return 1;
         return 0;
     }
@@ -245,12 +245,11 @@ unsigned int pmu_encode_clk_freq_code(unsigned int cfg)
  * clear PMU+0x08 bit 3 (mode 6) or bit 5 (mode 7) under IRQ lock. */
 void pmu_clear_wakeup_mask_bit(unsigned int base, int a2)
 {
-    unsigned int b = *(const unsigned char *)(base + a2 + 29);
-    unsigned int w = *(const unsigned short *)(base + 62);
-    unsigned int mask = ~(1u << b);
-    unsigned int v = mask & (w << 16);
+    unsigned int *p = (unsigned int *)(base + 60);
+    unsigned int bit = *(const unsigned char *)(base + a2 + 29);
+    unsigned int v = (*p & ~(1u << bit)) & 0xFFFF0000u;
 
-    *(unsigned int *)(base + 60) = v;
+    *p = v;
     g_pmu.pad0[0] = v;
     switch (a2) {
     case 6:
