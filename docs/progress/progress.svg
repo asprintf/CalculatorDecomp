@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 789/938 functions byte-matched (84.1%), 58.1% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 788/938 functions byte-matched (84.0%), 57.8% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">938/938 reconstructed, 920 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">789</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">149</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">788</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">150</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="113.4" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f1 sep1" x="21.0" y="131.4" width="22.1" height="30.3"><title>00012868 nand_read_units, 328 bytes, tested</title></rect>
@@ -232,7 +232,7 @@
 <rect class="f0 sep1" x="288.8" y="122.7" width="30.7" height="33.9"><title>0001B120 rsa_priv_encrypt, 532 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="288.8" y="156.6" width="30.7" height="29.3"><title>0001B9D0 oaep_unpad, 460 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="319.5" y="88.0" width="31.6" height="22.0"><title>0001BBA4 oaep_pad, 356 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="351.2" y="88.0" width="28.4" height="22.0"><title>0001BD10 bn_usub, 320 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f1 sep1" x="351.2" y="88.0" width="28.4" height="22.0"><title>0001BD10 bn_usub, 320 bytes, tested</title></rect>
 <rect class="f0 sep1" x="379.6" y="88.0" width="25.2" height="22.0"><title>0001A444 bn_bin2bn, 284 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="319.5" y="110.0" width="23.3" height="22.2"><title>0001BE50 bn_uadd, 264 bytes, tested</title></rect>
 <rect class="f1 sep1" x="319.5" y="132.2" width="23.3" height="20.8"><title>0001BF58 bn_sub, 248 bytes, tested</title></rect>
