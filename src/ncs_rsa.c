@@ -519,46 +519,45 @@ int rsa_sign_digest_info(int nid, const void *digest, int digest_len,
                  void **out_buf, int *out_len, const void *key_data, unsigned short key_len)
 {
     void *key = 0;
-    unsigned char *buf = 0;
+    unsigned char *p, *buf = 0;
     int rc = -5255;
 
     rsa_d2i_priv_key((unsigned int **)&key, (const unsigned char **)&key_data, (int)key_len);
     if (key) {
-        unsigned int alg_info[4];
-        unsigned int os[4];
-        unsigned int param[2];
-        unsigned int di[2];
-        di[0] = (unsigned int)alg_info;
-        alg_info[0] = ncs_obj_nid2obj_stub(nid);
-        if (*(unsigned int *)di[0] && *(unsigned int *)(*(unsigned int *)di[0] + 12u) != 0u) {
-            int der_len, ksz;
-            param[0] = 5u;
-            param[1] = 0u;
-            *(unsigned int *)(alg_info[0] + 4u) = (unsigned int)param;
-            di[1] = (unsigned int)os;
-            os[0] = (unsigned int)digest_len;
-            os[2] = (unsigned int)digest;
-            der_len = ncs_i2d_x509_sig_stub(di, 0);
-            ksz = rsa_size((unsigned int *)key);
-            if (ksz - 10 > der_len) {
-                rc = DMC_Allocate_Memory(
-                    g_ncs_fe40, &buf, (unsigned int)(ksz + 1), 0u);
+        struct { struct { void *algorithm; void *parameter; } *algor; void *digest; } sig;
+        struct { int type; void *ptr; } parameter;
+        int i, j;
+        struct { void *algorithm; void *parameter; } algor;
+        struct { int length; int type; unsigned char *data; int flags; } md;
+        sig.algor = &algor;
+        sig.algor->algorithm = (void *)ncs_obj_nid2obj_stub(nid);
+        if (sig.algor->algorithm != 0 && *(unsigned int *)((unsigned char *)sig.algor->algorithm + 12) != 0u) {
+            parameter.type = 5;
+            parameter.ptr = 0;
+            sig.algor->parameter = &parameter;
+            sig.digest = &md;
+            md.data = (unsigned char *)digest;
+            md.length = digest_len;
+            i = ncs_i2d_x509_sig_stub(&sig, 0);
+            j = rsa_size((unsigned int *)key);
+            if (j - 10 > i) {
+                rc = DMC_Allocate_Memory(g_ncs_fe40, &buf, (unsigned int)j + 1u, 0u);
                 if (rc == 0) {
-                    unsigned char *p = buf;
-                    int n;
-                    ncs_i2d_x509_sig_stub(di, &p);
-                    n = rsa_priv_encrypt_vt((unsigned int)der_len, (unsigned int)buf, (unsigned int)buf, (unsigned int *)key, 1u);
-                    if (n > 0) {
+                    p = buf;
+                    ncs_i2d_x509_sig_stub(&sig, &p);
+                    i = rsa_priv_encrypt_vt((unsigned int)i, (unsigned int)buf, (unsigned int)buf, (unsigned int *)key, 1u);
+                    if (i > 0) {
                         *out_buf = buf;
-                        *out_len = n;
-                        buf = 0;
+                        *out_len = i;
                     }
+                    goto free_key;
                 }
             }
         }
     }
     if (buf && DMC_Deallocate_Memory((void *)(buf)) != 0)
         g_ncs_fe44 = 2u;
+free_key:
     if (key)
         rsa_free((unsigned int *)key);
     return rc;

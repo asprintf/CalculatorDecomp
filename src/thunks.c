@@ -293,6 +293,12 @@ unsigned int div_ceil_u32(unsigned int n, unsigned int d)
     return q;
 }
 
+/* 0x00006FC4: compute sleep stub length (end - dst) and fall through to pmu_install_sleep_stub. */
+void pmu_install_sleep_stub_range(void *dst, void *end)
+{
+    pmu_install_sleep_stub(dst, 0u, (unsigned int)end - (unsigned int)dst);
+}
+
 /* 0x00010F88 */
 unsigned int div_ceil_64k(unsigned int n) { return div_ceil_u32(n, 0x10000u); }
 

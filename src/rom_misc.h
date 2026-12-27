@@ -203,7 +203,7 @@ int pmu_flag_7180_is_zero(void);
 void pmu_idle_measure_cb(void);
 unsigned int pmu_install_sleep_stub(void *dst, unsigned int unused, unsigned int len);
 void pmu_mode_654c(unsigned char *obj, unsigned char mode);
-void pmu_pair_6954(unsigned int a);
+void pmu_pair_6954(unsigned char *ctx);
 unsigned int pmu_pll_idx_to_code(int idx);
 void pmu_set_rail_state(unsigned char *obj, unsigned int rail, unsigned int state);
 unsigned int pmu_wait_3000_6924(void);

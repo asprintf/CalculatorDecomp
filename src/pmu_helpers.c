@@ -91,10 +91,10 @@ unsigned int pmu_wait_3000_6924(void)
 
 
 /* 0x00006994 */
-void pmu_pair_6954(unsigned int a)
+void pmu_pair_6954(unsigned char *ctx)
 {
-    pmu_set_rail_state(a, 0, 2);
-    pmu_set_rail_state(a, 1, 2);
+    pmu_set_rail_state(ctx, 0, 2);
+    pmu_set_rail_state(ctx, 1, 2);
 }
 
 

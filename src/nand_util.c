@@ -84,23 +84,10 @@ void spi_nand_build_cmd(unsigned char *desc, unsigned char op, unsigned int arg0
     desc[12] = 0;
     desc[15] = 0;
     switch (op) {
-    case 0x02:
-    case 0x84:
-        desc[12] = 1;
-        *(unsigned int *)(desc + 8) = arg2;
-        desc[4] = 2;
-        *(unsigned int *)desc = arg0;
-        break;
     case 0x04:
     case 0x06:
     case 0xFF:
         desc[12] = 1;
-        break;
-    case 0x0B:
-        desc[5] = 8;
-        desc[4] = 2;
-        *(unsigned int *)(desc + 8) = arg2;
-        *(unsigned int *)desc = arg0;
         break;
     case 0x0F:
         desc[14] = 1;
@@ -108,12 +95,12 @@ void spi_nand_build_cmd(unsigned char *desc, unsigned char op, unsigned int arg0
         desc[4] = 1;
         desc[13] = 1;
         break;
-    case 0x10:
-    case 0x13:
-    case 0xD8:
-        desc[4] = 3;
-        *(unsigned int *)desc = arg0;
+    case 0x02:
+    case 0x84:
         desc[12] = 1;
+        *(unsigned int *)(desc + 8) = arg2;
+        desc[4] = 2;
+        *(unsigned int *)desc = arg0;
         break;
     case 0x1F:
         *(unsigned int *)(desc + 8) = arg2;
@@ -135,6 +122,19 @@ void spi_nand_build_cmd(unsigned char *desc, unsigned char op, unsigned int arg0
         desc[4] = 2;
         *(unsigned int *)(desc + 8) = arg2;
         *(unsigned int *)desc = arg0;
+        break;
+    case 0x0B:
+        desc[5] = 8;
+        desc[4] = 2;
+        *(unsigned int *)(desc + 8) = arg2;
+        *(unsigned int *)desc = arg0;
+        break;
+    case 0x10:
+    case 0x13:
+    case 0xD8:
+        desc[4] = 3;
+        *(unsigned int *)desc = arg0;
+        desc[12] = 1;
         break;
     default:
         break;

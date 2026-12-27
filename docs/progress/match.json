@@ -456,7 +456,7 @@
   "000040FC": {
    "name": "nand_drv_ioctl",
    "status": "differs",
-   "score": 0.624
+   "score": 0.711
   },
   "00004474": {
    "name": "cx2_nand_hw_probe",
@@ -466,7 +466,7 @@
   "000044D4": {
    "name": "spi_nand_build_cmd",
    "status": "differs",
-   "score": 0.536
+   "score": 0.611
   },
   "00004620": {
    "name": "nand_div_page_size",
@@ -920,8 +920,8 @@
   },
   "000069BC": {
    "name": "pmu_drv_ioctl",
-   "status": "differs",
-   "score": 0.968
+   "status": "match",
+   "score": 1.0
   },
   "00006F48": {
    "name": "pmu_get_table_6f48",
@@ -942,6 +942,11 @@
    "name": "mmio_orr_locked",
    "status": "match",
    "score": 1.0
+  },
+  "00006FC4": {
+   "name": "pmu_install_sleep_stub_range",
+   "status": "differs",
+   "score": 0.5
   },
   "00006FC8": {
    "name": "pmu_install_sleep_stub",
@@ -3425,8 +3430,8 @@
   },
   "00018160": {
    "name": "rsa_sign_digest_info",
-   "status": "differs",
-   "score": 0.541
+   "status": "match",
+   "score": 1.0
   },
   "00018368": {
    "name": "ncs_sha1_init_stub",

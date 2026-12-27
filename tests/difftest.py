@@ -6389,6 +6389,7 @@ def main():
              0x90140030: struct.pack("<I", 0x10 if flag else 0),
              0x90140810: struct.pack("<I", 0x111 if flag else 0),
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
+             0x00006FC4: STUB_BX_LR, syms["pmu_install_sleep_stub_range"]: STUB_BX_LR,
              0x00006FC8: STUB_BX_LR, syms["pmu_install_sleep_stub"]: STUB_BX_LR,
              0x00006954: STUB_RET0, syms["pmu_set_rail_state"]: STUB_RET0,
              0x00006320: STUB_BX_LR, syms["pmu_prepare_sleep_6320"]: STUB_BX_LR,

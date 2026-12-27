@@ -97,4 +97,6 @@ unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode);
 unsigned int pmu_get_clock_freq(unsigned int sel);
 void pmu_step_freq_up(unsigned int ctx);
 
+void pmu_install_sleep_stub_range(void *dst, void *end);
+
 #endif /* PMU_H */

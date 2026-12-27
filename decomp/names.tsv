@@ -147,6 +147,7 @@ addr	name	evidence
 0x00006F64	set_var_a70c	sets g_var_a70c = val
 0x00006F74	mmio_bic_locked	src/pmu_ext.c
 0x00006F9C	mmio_orr_locked	src/pmu_ext.c
+0x00006FC4	pmu_install_sleep_stub_range	src/thunks.c: compute sleep stub length (end - dst) and fall through to pmu_install_sleep_stub
 0x00006FC8	pmu_install_sleep_stub	src/hw_helpers.c: copy sleep stub from 0x00023718, clean D-cache, drain WB, and invalidate I-cache
 0x00007018	clk_get_3	src/misc_leaf4.c
 0x00007020	clk_get_2	src/misc_leaf4.c
