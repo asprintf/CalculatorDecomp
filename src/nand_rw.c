@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* NAND page/spare read-write helpers (0x00005050..0x00005480). */
 
 #include "drv.h"

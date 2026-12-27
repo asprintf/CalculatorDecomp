@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* VIC interrupt controller helpers (0x00013308..0x00013424). */
 
 #include "vic.h"

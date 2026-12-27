@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fno-tree-dominator-opts */
+/* CFLAGS: -Os */
 /* Clean-room libc and utility leaf helpers reconstructed from disassembly. */
 
 #include "libc.h"
@@ -6,6 +6,17 @@
 #include "nand_geom.h"
 #include "drv.h"
 #include "rom_misc.h"
+
+/* 0x0000F3C8: 8-bit additive checksum over buf[0..len-1]. */
+unsigned char sum8_checksum(const unsigned char *buf, unsigned short len)
+{
+    unsigned char sum = 0;
+    unsigned int i;
+
+    for (i = 0; (unsigned short)i < len; i++)
+        sum = (unsigned char)(sum + buf[i]);
+    return sum;
+}
 
 /* 0x0000E24C: count set bits in a 32-bit integer. */
 unsigned char popcount_u32(unsigned int x)
@@ -42,17 +53,6 @@ int nand_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count, u
         blk += nand_geom_block_size();
     }
     return 1;
-}
-
-/* 0x0000F3C8: 8-bit additive checksum over buf[0..len-1]. */
-unsigned char sum8_checksum(const unsigned char *buf, unsigned short len)
-{
-    unsigned char sum = 0;
-    unsigned int i;
-
-    for (i = 0; (unsigned short)i < len; i++)
-        sum = (unsigned char)(sum + buf[i]);
-    return sum;
 }
 
 /* 0x0000F898: single-byte CRC32 update step. */

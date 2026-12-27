@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Device ID tail formatter (0x0000FA40). */
 
 #include "libc.h"

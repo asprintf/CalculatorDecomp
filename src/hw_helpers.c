@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fno-tree-dominator-opts */
+/* CFLAGS: -Os -fno-strict-aliasing */
 /* Hardware helpers: UART, Fastboot RAM cache, Keypad, SDRAM bus test, PL190 VIC save/restore. */
 
 #include <stdarg.h>
@@ -16,7 +16,8 @@ extern unsigned int g_init_tbl_end;
 extern unsigned char g_keypad_state[];
 extern unsigned int g_keypad_ptr;
 extern unsigned int g_uart_ctx_8360;
-extern unsigned char g_flag_a402a72c;
+struct Drv7Slots { unsigned int flag; void *handles[2]; };
+extern struct Drv7Slots g_flag_a402a72c;
 extern unsigned int g_var_a70c;
 struct KeyPair { unsigned char row, col; };
 extern unsigned char g_keypad_hisr[];
@@ -142,19 +143,19 @@ int uart_wait_rx_ready(void *ctx)
 /* 0x00008184 */
 int call_8138_flag(void)
 {
-    return drv7_cmd_3ed_check(g_flag_a402a72c);
+    return drv7_cmd_3ed_check((unsigned char)g_flag_a402a72c.flag);
 }
 
 /* 0x000081E0 */
 void call_8194_flag(void *p)
 {
-    drv7_cmd_3ec_read(g_flag_a402a72c, p);
+    drv7_cmd_3ec_read((unsigned char)g_flag_a402a72c.flag, p);
 }
 
 /* 0x000082C4 */
 void call_8264_flag(void *p)
 {
-    drv7_cmd_3ea_write_str(g_flag_a402a72c, p);
+    drv7_cmd_3ea_write_str((unsigned char)g_flag_a402a72c.flag, p);
 }
 
 /* 0x0000D4A8 */
@@ -298,13 +299,11 @@ void init_table_run_callbacks(void)
 /* 0x00007FCC: lazily open and return driver class-7 handle for index 0 or 1. */
 void *drv7_get_handle(unsigned int idx)
 {
-    struct Drv7Slots { unsigned int flag; void *handles[2]; };
-
     if (idx > 1u)
         return 0;
-    if (!((struct Drv7Slots *)&g_flag_a402a72c)->handles[idx])
-        ((struct Drv7Slots *)&g_flag_a402a72c)->handles[idx] = drv_open(7, idx);
-    return ((struct Drv7Slots *)&g_flag_a402a72c)->handles[idx];
+    if (!g_flag_a402a72c.handles[idx])
+        g_flag_a402a72c.handles[idx] = drv_open(7, idx);
+    return g_flag_a402a72c.handles[idx];
 }
 
 /* 0x0000E2C8: check whether keypad matches exact chord of (row, col) pairs terminated by 0xFF. */

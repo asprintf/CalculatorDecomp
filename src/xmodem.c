@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fno-tree-dominator-opts */
+/* CFLAGS: -Os */
 /* Boot reboot countdown and XMODEM-1K/CRC receiver (0x0000F2C4..0x0000F708). */
 
 #include "libc.h"

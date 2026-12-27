@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 -fno-tree-ter -fno-strict-aliasing */
+/* CFLAGS: -O2 -fno-tree-ter */
 /* Remaining clean-room Nucleus PLUS wrapper stubs. */
 
 #include "nu_internal.h"

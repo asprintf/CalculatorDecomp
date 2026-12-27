@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* SDRAM bus, address-line, and pattern tests (0x0000EBE4..0x0000EE90). */
 
 #include "libc.h"

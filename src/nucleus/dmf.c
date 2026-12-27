@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 -fno-tree-ter -fno-strict-aliasing */
+/* CFLAGS: -O2 */
 /* Clean-room Nucleus PLUS v1.15 dmf.c reconstructed from disassembly. */
 
 #include "nu_internal.h"

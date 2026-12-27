@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* PL190 VIC register save/restore and Fastboot RAM (0x90030000) cache helpers. */
 
 #include "rom_misc.h"

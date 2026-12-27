@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* Boot image header parsing, signed block verify, and MF loader (0x00003100..0x00003768). */
 
 #include "libc.h"

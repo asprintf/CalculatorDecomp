@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os -fno-strict-aliasing */
 
 #include <stdarg.h>
 #include "drv.h"
@@ -36,18 +36,17 @@ struct NamedObj {
 void drv_release_40b8(unsigned char *drv)
 {
     unsigned char *ctx = *(unsigned char **)(drv + 0x4C);
-    unsigned int count;
+    int notify = 0;
 
     rtos_protect(drv + 0x1C);
-    count = *(unsigned int *)(ctx + 0x38);
-    if (count != 0) {
-        *(unsigned int *)(ctx + 0x38) = count - 1;
-        count = 1;
+    if (*(unsigned int *)(ctx + 0x38) != 0) {
+        (*(unsigned int *)(ctx + 0x38))--;
+        notify = 1;
     } else {
         *(unsigned int *)(ctx + 0x0C) = 0;
     }
     rtos_unprotect();
-    if (count)
+    if (notify)
         Sem_Release(ctx + 0x10);
 }
 

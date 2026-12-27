@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 -funroll-loops --param max-unroll-times=2 -fno-strict-aliasing */
+/* CFLAGS: -O2 -fno-strict-aliasing */
 /* Minimal C string/memory helpers (0x00015498..0x000156F8). */
 
 #include "libc.h"

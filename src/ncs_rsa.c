@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os -fno-strict-aliasing */
 #include "libc.h"
 #include "ncs.h"
 #include "nucleus/nucleus.h"

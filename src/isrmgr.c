@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fno-tree-dominator-opts */
+/* CFLAGS: -Os */
 /* IRQ slot manager (ISRMGR, 0x00002B5C..0x00002D98). */
 
 #include "vic.h"
@@ -19,9 +19,9 @@ struct IsrMgr {
     unsigned char stack[4096];
 };
 
-extern unsigned int g_irq_tbl_9438[];
+extern struct IsrMgr g_irq_tbl_9438;
 extern unsigned char g_hisr_9570[];
-#define g_isrmgr (*(struct IsrMgr *)g_irq_tbl_9438)
+#define g_isrmgr g_irq_tbl_9438
 
 
 void hisr_2d7c_trigger(void);

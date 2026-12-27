@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* Bit accumulator / 16-bit stream codec (0x0000EF94..0x0000F0F0). */
 
 #include "rom_misc.h"

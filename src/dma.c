@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing -fno-tree-ter -fno-tree-reassoc */
+/* CFLAGS: -Os -fno-strict-aliasing -fno-tree-ter -fno-tree-reassoc */
 /* FTDMAC020 DMA channel IRQ dispatcher (0x00016864). */
 
 #include "rom_misc.h"

@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os -fno-strict-aliasing */
 /* NCS multi-precision big-integer library (0x00019EE8..0x0001EE20). */
 
 #include "libc.h"

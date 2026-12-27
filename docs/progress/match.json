@@ -211,17 +211,17 @@
   "00002B5C": {
    "name": "isrmgr_deinit",
    "status": "differs",
-   "score": 0.519
+   "score": 0.651
   },
   "00002C00": {
    "name": "isrmgr_register_slot",
-   "status": "differs",
-   "score": 0.746
+   "status": "match",
+   "score": 1.0
   },
   "00002C7C": {
    "name": "isrmgr_init",
    "status": "differs",
-   "score": 0.862
+   "score": 0.932
   },
   "00002D7C": {
    "name": "hisr_2d7c_trigger",
@@ -450,8 +450,8 @@
   },
   "000040B8": {
    "name": "drv_release_40b8",
-   "status": "differs",
-   "score": 0.667
+   "status": "match",
+   "score": 1.0
   },
   "000040FC": {
    "name": "nand_drv_ioctl",
@@ -1200,8 +1200,8 @@
   },
   "00007FCC": {
    "name": "drv7_get_handle",
-   "status": "differs",
-   "score": 0.571
+   "status": "match",
+   "score": 1.0
   },
   "00008018": {
    "name": "drv7_set_config_32",
@@ -1820,8 +1820,8 @@
   },
   "0000D990": {
    "name": "boot_d990",
-   "status": "differs",
-   "score": 0.889
+   "status": "match",
+   "score": 1.0
   },
   "0000D9A0": {
    "name": "boot_xmodem_update_or_reboot",
@@ -1995,8 +1995,8 @@
   },
   "0000EB84": {
    "name": "drv_call_11e90",
-   "status": "differs",
-   "score": 0.947
+   "status": "match",
+   "score": 1.0
   },
   "0000EBA8": {
    "name": "nand_print_info_eba8",
@@ -2046,7 +2046,7 @@
   "0000EF94": {
    "name": "bit_acc_flush_u16",
    "status": "differs",
-   "score": 0.127
+   "score": 0.128
   },
   "0000F048": {
    "name": "bit_acc_feed_byte",
@@ -2125,8 +2125,8 @@
   },
   "0000F3C8": {
    "name": "sum8_checksum",
-   "status": "differs",
-   "score": 0.25
+   "status": "match",
+   "score": 1.0
   },
   "0000F3FC": {
    "name": "call_8184_u8",

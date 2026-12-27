@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* NCS bigint unsigned subtraction (0x0001BD10). */
 
 #include "libc.h"

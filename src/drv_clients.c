@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-gcse -fno-strict-aliasing */
+/* CFLAGS: -Os -fno-strict-aliasing */
 /* Lazy driver handle getters and fixed-code ioctl request wrappers. */
 
 #include "drv.h"

@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing -fno-peephole2 */
+/* CFLAGS: -Os */
 /* Small thunks, lookup stubs, and empty hooks across the BootROM. */
 
 #include "drv.h"
@@ -135,8 +135,7 @@ void boot_d3d8(void)
 /* 0x0000D990 */
 void boot_d990(void)
 {
-    read_u16_d958();
-    boot_d4d8(0u);
+    boot_d4d8(read_u16_d958());
 }
 
 /* 0x0000D9E8 */

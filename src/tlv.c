@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Boot version strings and TLV certificate/image verification (0x0000FC30..0x00010D74). */
 
 #include "libc.h"

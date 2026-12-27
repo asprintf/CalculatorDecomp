@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
+/* CFLAGS: -Os */
 
 #include <stdarg.h>
 #include "drv.h"
@@ -116,7 +116,7 @@ int drv_call_12004(unsigned int a, unsigned int b, unsigned int c)
 /* 0x0000EB84 */
 int drv_call_11e90(unsigned int a)
 {
-    unsigned int v = drv24_get_u32_3ea(0u);
+    unsigned int v = drv24_get_u32_3ea(a);
     return nand_check_erase_blocks(drv24_get_u32_3e9(a), v);
 }
 
