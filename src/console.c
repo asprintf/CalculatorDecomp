@@ -39,7 +39,7 @@ char *u32_to_dec_str(unsigned int val, char *dst)
     unsigned int div = 1000000000u;
     unsigned int started = 0;
     char *p = dst;
-    unsigned int i;
+    int i;
 
     if (val == 0u) {
         dst[0] = '0';

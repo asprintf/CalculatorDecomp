@@ -65,18 +65,7 @@ int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigne
         } else {
             blk = cur;
         }
-        if (pool->min_alloc + 16u + req > avail) {
-            pool->available -= avail;
-            if (cur == blk) {
-                struct NuDynBlk *prv = blk->prev_free;
-                struct NuDynBlk *nxt = blk->next_free;
-
-                prv->next_free = nxt;
-                nxt->prev_free = prv;
-                if (start == blk)
-                    pool->search_ptr = nxt;
-            }
-        } else {
+        if (pool->min_alloc + 16u + req <= avail) {
             struct NuDynBlk *cnxt = blk->next;
             struct NuDynBlk *split = (struct NuDynBlk *)((unsigned char *)blk + req + 16u);
 
@@ -104,6 +93,17 @@ int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigne
                 split->next_free = nxt;
                 nxt->prev_free = split;
                 cur->next_free = split;
+            }
+        } else {
+            pool->available -= avail;
+            if (cur == blk) {
+                struct NuDynBlk *prv = blk->prev_free;
+                struct NuDynBlk *nxt = blk->next_free;
+
+                prv->next_free = nxt;
+                nxt->prev_free = prv;
+                if (start == blk)
+                    pool->search_ptr = nxt;
             }
         }
         blk->free = 0u;

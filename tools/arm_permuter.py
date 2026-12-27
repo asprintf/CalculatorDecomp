@@ -1588,9 +1588,10 @@ def main():
 
     if len(results) > 1:
         print("\n=== SUMMARY ===")
-        matched = [r for r in results if r.get("matched")]
+        matched = [r for r in results if r.get("matched") and not r.get("already")]
+        already = [r for r in results if r.get("already")]
         improved = [r for r in results if not r.get("matched") and r.get("best_cost", 0) < r.get("base_cost", 0)]
-        print(f"  matched: {len(matched)}/{len(results)} | improved: {len(improved)}/{len(results)}")
+        print(f"  matched: {len(matched)}/{len(results)} (+{len(already)} already) | improved: {len(improved)}/{len(results)}")
         for r in matched:
             print(f"  MATCH    {r['func']:<28s} {r['base_ratio']*100:5.1f}% -> 100.0%  [{', '.join(r['tags'])}]")
         for r in improved:

@@ -105,22 +105,9 @@ int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
     if (vec > 32)
         return -27;
     TCT_Protect(&g_nu_fc54);
-    if (!handler) {
+    if (handler) {
         unsigned char slot = g_nu_fc20[vec];
-        if (slot) {
-            *old_out = g_nu_fb9c[slot];
-            g_nu_fc20[vec] = 0u;
-            g_nu_fb9c[slot] = 0u;
-        } else {
-            rc = -37;
-        }
-    } else {
-        unsigned char slot = g_nu_fc20[vec];
-        if (slot) {
-            *old_out = g_nu_fb9c[slot];
-            g_nu_fc20[vec] = slot;
-            g_nu_fb9c[slot] = handler;
-        } else {
+        if (!slot) {
             unsigned int i;
             for (i = 1u; i < 33u; i++) {
                 if (g_nu_fb9c[i] == 0u)
@@ -135,6 +122,19 @@ int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
                 if (!startup_get_boot_flag())
                     vic_set_handler(vec, vic_get_handler(vec));
             }
+        } else {
+            *old_out = g_nu_fb9c[slot];
+            g_nu_fc20[vec] = slot;
+            g_nu_fb9c[slot] = handler;
+        }
+    } else {
+        unsigned char slot = g_nu_fc20[vec];
+        if (slot) {
+            *old_out = g_nu_fb9c[slot];
+            g_nu_fc20[vec] = 0u;
+            g_nu_fb9c[slot] = 0u;
+        } else {
+            rc = -37;
         }
     }
     TCT_Unprotect();

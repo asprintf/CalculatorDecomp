@@ -22,7 +22,7 @@ void TMC_Stop_Timer(unsigned int *tmr)
     }
     if (tmr == head) {
         g_nu_fd50 = 0u;
-        TMT_Disable_Timer(tmr);
+        TMT_Disable_Timer();
     } else {
         unsigned int *prev = (unsigned int *)tmr[4];
         prev[3] = (unsigned int)head;
@@ -60,7 +60,7 @@ void TMC_Timer_Expiration(void)
     unsigned int *head;
 
     TCT_Protect(&g_nu_f77c);
-    TMT_Disable_Timer(0);
+    TMT_Disable_Timer();
     g_nu_fd48 = 1u;
     if (g_nu_fd50 != 0u) {
         unsigned int *t = (unsigned int *)g_nu_fd50;

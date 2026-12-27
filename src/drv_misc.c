@@ -204,10 +204,10 @@ int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c, unsigned
 
 
 /* 0x000080E4: send cmd 0x3EE with in1=0 to handle from 0x7FCC. */
-int drv_7fcc_cmd_3ee(void)
+int drv_7fcc_cmd_3ee(unsigned int idx)
 {
     struct DrvReq req;
-    void *h = drv7_get_handle(0u);
+    void *h = drv7_get_handle(idx);
     if (!h)
         return -6;
     req.cmd = 0x3EEu;

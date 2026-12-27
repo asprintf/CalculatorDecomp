@@ -121,10 +121,10 @@ int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
     volatile unsigned int canary = __stack_chk_guard;
     unsigned char tmp[128];
     unsigned char *spare = (unsigned char *)req[2];
-    unsigned int addr = nand_geom_page_align_down(req[1]);
     unsigned char *dst = (unsigned char *)req[4];
+    unsigned int addr = nand_geom_page_align_down(req[1]);
     unsigned short count = *(const unsigned short *)((const unsigned char *)req + 22);
-    unsigned short i;
+    unsigned int i;
     int rc = -51;
 
     if (!spare)
@@ -143,8 +143,8 @@ int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
             spare += nand_geom_get_10();
         addr += nand_geom_page_size();
     }
-    *(unsigned short *)((unsigned char *)req + 22) = i;
-    if (canary != __stack_chk_guard)
+    *(unsigned short *)((unsigned char *)req + 22) = (unsigned short)i;
+    if (__stack_chk_guard != canary)
         __stack_chk_fail();
     return rc;
 }

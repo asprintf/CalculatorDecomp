@@ -37,7 +37,7 @@ void sdram_replay_init_table(int mode)
 
     if (!count || !g_sdram_init_a618[0])
         return;
-    if (sdram_get_reg4_bit8())
+    if (sdram_get_reg4_bit8(0))
         return;
     do {
         unsigned int *pair = (unsigned int *)g_sdram_init_a618[0];
@@ -51,7 +51,7 @@ void sdram_replay_init_table(int mode)
         i++;
     } while (i != count);
     *(volatile unsigned int *)0x90120004u = mode ? 1u : 0x01000000u;
-    poll_until_timeout((volatile unsigned int *)sdram_get_reg4_bit8, 0u, 0x147u);
+    poll_until_timeout(sdram_get_reg4_bit8, 0, 0x147u);
 }
 
 

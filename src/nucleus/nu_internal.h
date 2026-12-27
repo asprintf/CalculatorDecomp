@@ -14,7 +14,7 @@ extern unsigned int IOF_Established_Drivers(void);
 extern int IOC_Request_Driver(unsigned int *obj, unsigned int arg);
 extern void TCT_Build_HISR_Stack(void *hisr);
 extern void TCT_Set_Execute_Task(void *hisr);
-extern void TMT_Disable_Timer(void *timer);
+extern void TMT_Disable_Timer(void);
 extern int SMC_Release_Semaphore();
 extern int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend);
 extern int SMC_Delete_Semaphore();

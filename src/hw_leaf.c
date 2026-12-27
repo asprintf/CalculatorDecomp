@@ -16,9 +16,10 @@ int is_valid_slot_32(unsigned int slot)
     return slot <= 32U;
 }
 
-unsigned int sdram_get_reg4_bit8(void)
+int sdram_get_reg4_bit8(void *unused)
 {
-    return (g_sdram_ctrl[1] & 0x100U) >> 8;
+    (void)unused;
+    return (int)((g_sdram_ctrl[1] & 0x100U) >> 8);
 }
 
 void zero_pair_struct(unsigned int *p)

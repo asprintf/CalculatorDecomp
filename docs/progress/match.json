@@ -345,8 +345,8 @@
   },
   "00003B24": {
    "name": "sdram_replay_init_table",
-   "status": "differs",
-   "score": 0.957
+   "status": "match",
+   "score": 1.0
   },
   "00003BC0": {
    "name": "sdram_drv_ioctl",
@@ -561,7 +561,7 @@
   "000053A0": {
    "name": "nand_read_spare_pages",
    "status": "differs",
-   "score": 0.46
+   "score": 0.752
   },
   "00005480": {
    "name": "nand_read_pages_spare_retry",
@@ -1215,8 +1215,8 @@
   },
   "000080E4": {
    "name": "drv_7fcc_cmd_3ee",
-   "status": "differs",
-   "score": 0.909
+   "status": "match",
+   "score": 1.0
   },
   "00008138": {
    "name": "drv7_cmd_3ed_check",
@@ -1651,7 +1651,7 @@
   "0000A840": {
    "name": "TCC_Register_LISR",
    "status": "differs",
-   "score": 0.528
+   "score": 0.671
   },
   "0000A970": {
    "name": "TCC_Dispatch_LISR",
@@ -2030,8 +2030,8 @@
   },
   "0000EDC4": {
    "name": "sdram_write_pattern",
-   "status": "differs",
-   "score": 0.526
+   "status": "match",
+   "score": 1.0
   },
   "0000EE20": {
    "name": "sdram_verify_pattern",
@@ -2561,7 +2561,7 @@
   "000117E4": {
    "name": "u32_to_dec_str",
    "status": "differs",
-   "score": 0.657
+   "score": 0.848
   },
   "0001186C": {
    "name": "call_82c4_if_enabled",
@@ -3326,7 +3326,7 @@
   "00017240": {
    "name": "TMC_Stop_Timer",
    "status": "differs",
-   "score": 0.258
+   "score": 0.438
   },
   "000172C4": {
    "name": "TMC_Stop_Task_Timer",
@@ -3341,7 +3341,7 @@
   "00017430": {
    "name": "TMC_Timer_Expiration",
    "status": "differs",
-   "score": 0.605
+   "score": 0.57
   },
   "00017570": {
    "name": "TMC_Timer_HISR",
@@ -3361,7 +3361,7 @@
   "000176D8": {
    "name": "DMS_Allocate_Aligned_Memory",
    "status": "differs",
-   "score": 0.62
+   "score": 0.829
   },
   "000179E0": {
    "name": "DMI_Initialize",
