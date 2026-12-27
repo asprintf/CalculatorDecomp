@@ -1,17 +1,17 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
 /* UART register save/control helpers (0x0000888C..0x00008CAC). */
 
+#include "vic.h"
+#include "nucleus/nucleus.h"
+
 extern void uart_set_loopback_en(void *ctx, int en);
 extern void uart_trigger_reg10_bit8(void *ctx);
-extern int rtos_control_interrupts(int mask);
 extern int uart_wait_reg9_bit0(void *ctx, unsigned int flag);
 extern int RingBuf_Pop(unsigned int *rb, unsigned char *out);
 extern int RingBuf_Push(unsigned int *rb, unsigned char byte);
 extern int Sem_Create(unsigned char *sem, const char *name, unsigned int init_count, int suspend_type);
 extern void uart_irq_enable(void *ctx);
-extern void *nu_current_hisr(void);
 extern void *drv7_get_handle(unsigned int idx);
-extern void vic_enable_irq(int idx);
 extern int thunk_add8_99fc_neg1(void *ctx);
 extern void thunk_add8_98b4(void *ctx);
 extern void nu_sleep_task(unsigned int ticks);

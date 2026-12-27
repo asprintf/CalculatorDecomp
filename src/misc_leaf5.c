@@ -3,18 +3,17 @@
 
 #include "drv.h"
 #include "libc.h"
+#include "nand_geom.h"
+#include "vic.h"
 #include "nucleus/nucleus.h"
 
 extern void *g_ncs_locks[10];
 extern unsigned int g_ncs_fe40;
 
-extern unsigned int vic_get_irq_bit(unsigned int idx);
-extern void vic_enable_irq(unsigned int idx);
 extern unsigned int drv_align_down_12540(unsigned int addr);
 extern unsigned int drv_align_down_12564(unsigned int addr);
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 extern unsigned int div_ceil_4k(unsigned int n);
-extern unsigned int nand_geom_page_size(void);
 extern void keypad_wait_ready(void);
 extern unsigned char keypad_total_pressed(void);
 extern void spi_nand_read_page_bytes(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e);

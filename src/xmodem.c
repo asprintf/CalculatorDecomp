@@ -2,6 +2,8 @@
 /* Boot reboot countdown and XMODEM-1K/CRC receiver (0x0000F2C4..0x0000F708). */
 
 #include "libc.h"
+#include "vic.h"
+#include "nucleus/nucleus.h"
 
 extern volatile unsigned int __stack_chk_guard;
 extern unsigned char g_rx_buf_d4e4[];
@@ -9,8 +11,6 @@ extern const char g_boot_100_msg[];
 extern const char g_boot_f3a0_msg[];
 extern void __stack_chk_fail(void) __attribute__((noreturn));
 extern void console_printf(const char *fmt, ...);
-extern void nu_sleep_task(unsigned int ticks);
-extern int rtos_control_interrupts(int mode);
 extern unsigned int get_flag_a402a72c(void);
 extern int drv7_cmd_3ed_check(unsigned char flag);
 extern void drv7_cmd_3ec_read(unsigned char flag, void *p);
@@ -18,7 +18,6 @@ extern void drv7_cmd_3ea_write_str(unsigned char flag, void *p);
 extern unsigned short crc16_ccitt_update(unsigned short crc, unsigned char byte);
 extern int drv18_cmd_3e9(unsigned int a, void *ptr);
 extern int wdog_disable(void);
-extern void vic_clear_all_irqs(void);
 extern int call_8194_flag(unsigned char *out);
 extern void call_825c_flag(unsigned char ch);
 

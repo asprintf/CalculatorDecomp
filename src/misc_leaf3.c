@@ -4,6 +4,7 @@
 #include "drv.h"
 #include "fatal_err.h"
 #include "libc.h"
+#include "nand_geom.h"
 #include "nucleus/nucleus.h"
 
 extern const unsigned int g_table_3a40[6];
@@ -58,8 +59,6 @@ extern unsigned int g_var_a70c;
 extern int drv18_cmd_3ea(int pin, int val);
 extern unsigned char g_var_ec1c;
 extern void drv15_set_u32_401(int v);
-extern unsigned int nand_geom_page_size(void);
-extern unsigned int nand_geom_block_size(void);
 extern unsigned int g_nand_map[];
 extern unsigned int g_nand_stats[];
 extern unsigned int nand_stats_get(int idx);

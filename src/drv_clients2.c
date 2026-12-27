@@ -2,13 +2,16 @@
 /* Additional driver client ioctl wrappers (drv8, drv14, drv15, drv18, drv20, drv22, drv23, 0x11CB0). */
 
 #include "drv.h"
+#include "libc.h"
+#include "nand_geom.h"
+#include "vic.h"
+#include "vic_fastboot.h"
+#include "nucleus/nucleus.h"
 
 extern void Drv_Broadcast_Request(struct DrvReq *req, int flag);
 extern int is_valid_slot_32(unsigned int slot);
-extern int rtos_control_interrupts(int mask);
 extern void drv14_cmd_3ee(unsigned int arg);
 extern void drv14_cmd_3ef(unsigned int arg);
-extern void *memcpy_thunk(void *dst, const void *src, unsigned int len);
 extern void nop_12e7c(void);
 extern unsigned int g_drv8_info_init_ec14;
 extern int sha256_reset_153c(unsigned char *ctx);
@@ -22,8 +25,6 @@ extern int spi_nand_wait_ready(unsigned int timeout);
 extern unsigned int nand_div_page_size(unsigned int addr);
 extern unsigned int nand_block_parity_4096(unsigned int addr);
 extern void spi_nand_build_cmd(unsigned char *desc, unsigned char op, unsigned int arg0, unsigned int arg2);
-extern unsigned int nand_geom_page_size(void);
-extern unsigned int nand_geom_get_10(void);
 extern unsigned int spi_nand_read_status_ecc(void);
 extern void log_if_enabled_11974(void *h, const char *fmt, ...);
 
@@ -1368,14 +1369,10 @@ int nand_write_skip_bad(const unsigned char *buf, unsigned int len, unsigned int
 
 extern volatile unsigned int __stack_chk_guard;
 extern void __stack_chk_fail(void) __attribute__((noreturn));
-extern void *memset(void *s, int c, unsigned int n);
-extern unsigned int nand_geom_page_align_down(unsigned int addr);
 extern int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *oob, unsigned int magic, int mode);
 extern void nand_spare_scatter(void *dst, const void *src, unsigned int len);
 extern void nand_spare_gather(const void *src, void *dst, unsigned int len);
-extern void *drv_get_handle_8(void);
 extern unsigned int drv_align_down_12540(unsigned int addr);
-extern unsigned int drv_get_info_18(void);
 extern unsigned int drv_span_units(unsigned int addr);
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 
@@ -1600,7 +1597,6 @@ extern int nand_is_bad_block(unsigned int a, unsigned int b, unsigned int cs);
 extern int nand_print_bad_blocks(unsigned int cs);
 extern int nand_get_oob_wear_state(unsigned int a, unsigned int b, unsigned int *c, unsigned int cs);
 extern void drv_release_40b8(unsigned int wrap);
-extern const void *nand_geom_get(void);
 extern unsigned int drv23_get_u32_3fc(void);
 extern void thunk_add16_9ad0(void *ctx);
 extern int obj_init_402c(void *ctx);
@@ -1723,14 +1719,6 @@ extern void pmu_idle_measure_cb(void);
 extern void gpio_pin28_enable_if_flag(void);
 extern void rtos_set_idle_cb(void (*cb)(void));
 extern void rtos_set_switch_cb(void (*cb)(void));
-extern void vic_restore_state(void);
-extern void vic_disable_irq(int irq);
-extern void vic_set_intenable(unsigned int mask);
-extern unsigned int vic_save_state(void);
-extern unsigned int vic_get_intenable(unsigned int st);
-extern void vic_clear_all_irqs(void);
-extern void vic_select_irq(int irq);
-extern void vic_enable_irq(int irq);
 extern void pmu_periph_disable_bit(void *ctx, unsigned char bit);
 extern int pmu_pair_6954(void *ctx, unsigned char arg);
 extern unsigned int pmu_is_periph_disabled(void *ctx, unsigned char bit);
@@ -1783,7 +1771,8 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
     case 7u:
         break;
     case 100u:
-        *(unsigned int *)(ctx + 56) = vic_get_intenable(vic_save_state());
+        vic_save_state();
+        *(unsigned int *)(ctx + 56) = vic_get_intenable();
         vic_clear_all_irqs();
         vic_select_irq(16);
         vic_enable_irq(16);

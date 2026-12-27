@@ -2,6 +2,7 @@
 /* Clean-room libc and utility leaf helpers reconstructed from disassembly. */
 
 #include "libc.h"
+#include "nand_geom.h"
 
 /* 0x0000E24C: count set bits in a 32-bit integer. */
 unsigned char popcount_u32(unsigned int x)
@@ -25,8 +26,6 @@ unsigned char bit_length_u32(unsigned int x)
     return n;
 }
 
-extern unsigned int nand_geom_align_down_block(unsigned int addr);
-extern unsigned int nand_geom_block_size(void);
 extern int nand_erase_block(unsigned int tag, unsigned int blk, unsigned int arg3);
 
 /* 0x00005804: verify count consecutive NAND blocks via nand_erase_block. */

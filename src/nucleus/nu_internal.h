@@ -3,8 +3,8 @@
 #define NU_INTERNAL_H
 
 #include "nucleus.h"
+#include "../vic.h"
 
-extern void vic_disable_irq(int idx);
 extern void Task_Suspend(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
 extern int Dyn_Deallocate(void *p);
 extern void Timer_Unlink(unsigned int *tmr);
@@ -43,9 +43,6 @@ extern unsigned char g_dma_hisr_stack_eedc[];
 extern unsigned int g_ncs_fe40;
 extern void dma_irq_dispatch(void);
 extern void dma_hisr_trigger(void);
-extern unsigned int vic_get_irq_bit(int idx);
-extern void vic_select_irq(int idx);
-extern void vic_enable_irq(int idx);
 extern unsigned char g_ncs_init_f6e0;
 extern unsigned char g_ncs_sem1_fdf0[];
 extern unsigned char g_ncs_sem2_fe18[];

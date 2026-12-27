@@ -1,6 +1,8 @@
 /* CFLAGS: -Os -fschedule-insns -fno-strict-aliasing */
 /* VIC interrupt controller helpers (0x00013308..0x00013424). */
 
+#include "vic.h"
+
 #define VIC_BASE       0xDC000000U
 #define VIC_INTSELECT  (*(volatile unsigned int *)(VIC_BASE + 0x0CU))
 #define VIC_INTENABLE  (*(volatile unsigned int *)(VIC_BASE + 0x10U))

@@ -5,7 +5,9 @@
 #include "drv.h"
 #include "fatal_err.h"
 #include "libc.h"
+#include "nand_geom.h"
 #include "pmu.h"
+#include "vic.h"
 #include "vic_fastboot.h"
 #include "nucleus/nucleus.h"
 
@@ -28,17 +30,10 @@ extern void isrmgr_init(void);
 extern int drv18_cmd_3f0(unsigned int idx);
 extern void drv18_cmd_3f4(unsigned int idx);
 extern void drv18_cmd_3f2(unsigned int idx);
-extern void vic_enable_irq(int idx);
 extern int sdram_get_reg4_bit8(void *unused);
-extern unsigned int nand_geom_page_align_down(unsigned int addr);
-extern unsigned int nand_geom_align_down_block(unsigned int addr);
-extern unsigned int nand_geom_block_size(void);
-extern unsigned int nand_geom_get_10(void);
-extern unsigned int nand_geom_get_flag24(void);
 extern int nand_call_4a6c_page_off(unsigned int addr, void *buf, unsigned int off, unsigned int len, unsigned int arg);
 extern void nand_stats_flush(int a, int b);
 extern unsigned int nand_stats_get(int idx);
-extern unsigned int drv_get_info_18(void);
 extern unsigned int drv_align_down_12564(unsigned int addr);
 extern int warn_12248(unsigned int addr);
 extern const unsigned int g_crc32_table[];
@@ -71,7 +66,6 @@ extern int drv16_cmd_3eb(unsigned int a1, unsigned int a2, unsigned int a3, unsi
                         unsigned int a5, unsigned char *a6, unsigned int a7);
 extern int drv16_cmd_3ec(unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4,
                         unsigned int a5, unsigned int a6, unsigned int a7, unsigned int a8);
-extern unsigned int nand_geom_get_18(void);
 extern int nand_is_bad_block(unsigned int unused, unsigned int addr, unsigned int arg2);
 extern void log_u32_hex(unsigned int ch, unsigned int val);
 extern unsigned int nand_map_scaled(int idx);
@@ -135,7 +129,6 @@ extern unsigned int keypad_get_46(void);
 extern unsigned int keypad_get_4e(void);
 extern unsigned int nand_div_page_size(unsigned int addr);
 extern unsigned int crc32_buf_strided(const unsigned char *buf, unsigned int len, unsigned int stride);
-extern void vic_clear_all_irqs(void);
 extern unsigned int g_var_8360;
 extern unsigned int g_misc_id[];
 extern void record_elapsed_f858(void);
@@ -146,7 +139,6 @@ extern void boot_d3d8(void);
 extern void wait_pmu_flag_7180(void);
 extern void drv15_set_u32_3ed(unsigned int val);
 extern void drv_11cb0_cmd_64(void);
-extern void vic_select_irq(int idx);
 extern void gpio_pin28_reset_12(void);
 extern unsigned int crc32_init(void);
 extern unsigned int crc32_finish(unsigned int crc);
@@ -163,10 +155,8 @@ extern unsigned int g_var_cc5c;
 extern const char g_boot_d98c_msg[];
 extern const char g_boot_ebdc_msg[];
 
-extern void vic_disable_irq(int idx);
 extern unsigned int irq_table_get_handler(unsigned int idx, unsigned int fallback);
 extern unsigned int get_table_3a40(unsigned int idx);
-extern unsigned int nand_geom_page_size(void);
 extern unsigned int nand_map_get(int idx);
 extern int is_model_101(void);
 extern int is_model_cx2(void);
@@ -1831,8 +1821,6 @@ extern unsigned int g_dma_hisr_obj[];
 extern unsigned char g_dma_hisr_stack_eedc[];
 extern void dma_irq_dispatch(void);
 extern void dma_hisr_trigger(void);
-extern unsigned int vic_get_irq_bit(int irq);
-extern void vic_enable_irq(int irq);
 extern void zero_704_bytes(void *p);
 extern int Lisr_Register(int vec, unsigned int fn, unsigned int *old);
 extern int Hisr_Create(unsigned char *hisr, const char *name, unsigned int entry,

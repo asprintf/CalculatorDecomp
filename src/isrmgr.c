@@ -1,6 +1,9 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fno-tree-dominator-opts */
 /* IRQ slot manager (ISRMGR, 0x00002B5C..0x00002D98). */
 
+#include "vic.h"
+#include "nucleus/nucleus.h"
+
 struct IsrMgr {
     unsigned int init;
     struct {
@@ -25,12 +28,6 @@ extern int Sem_Obtain(void *sem, int suspend);
 extern int Sem_Release(void *sem);
 extern int Sem_Delete(void *sem);
 extern int Lisr_Register(int vec, unsigned int entry, unsigned int *old_out);
-extern int nu_delete_obj_b478(void *obj);
-extern unsigned int vic_get_irq_bit(int irq);
-extern void vic_select_irq(int irq);
-extern void vic_enable_irq(int irq);
-extern void vic_disable_irq(int irq);
-extern void rtos_activate_hisr(void *hisr);
 extern int drv18_cmd_3f0(unsigned char idx);
 extern void drv18_cmd_3f2(unsigned char idx);
 extern void drv18_cmd_3f4(unsigned char idx);

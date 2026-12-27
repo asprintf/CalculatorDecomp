@@ -1,15 +1,12 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
 /* NAND page/spare read-write helpers (0x00005050..0x00005480). */
 
+#include "drv.h"
+#include "libc.h"
+#include "nand_geom.h"
+
 extern volatile unsigned int __stack_chk_guard;
 extern void __stack_chk_fail(void) __attribute__((noreturn));
-extern void *memset(void *dst, int c, unsigned int n);
-extern void *memcpy_thunk(void *dst, const void *src, unsigned int n);
-extern unsigned int nand_geom_page_size(void);
-extern unsigned int nand_geom_get_10(void);
-extern unsigned int nand_geom_get_flag24(void);
-extern unsigned int nand_geom_page_align_down(unsigned int addr);
-extern void *drv_get_handle_8(void);
 extern int Dyn_Allocate(unsigned int pool, unsigned char **out, unsigned int size, unsigned int suspend);
 extern int Dyn_Deallocate(void *block);
 extern int spi_nand_read_full_page(unsigned int addr, unsigned char *buf, int flag);

@@ -4,6 +4,7 @@
 #include "drv.h"
 #include "libc.h"
 #include "pmu.h"
+#include "vic.h"
 #include "nucleus/nucleus.h"
 
 extern const unsigned int g_asn1_len_lut[3];
@@ -13,13 +14,8 @@ extern int is_model_101(void);
 extern int is_model_cx2(void);
 extern unsigned int timer2_read_inv16(void);
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
-extern void vic_enable_irq(unsigned int idx);
-extern void vic_disable_irq(unsigned int idx);
-extern unsigned int pmu_freq_to_code(unsigned int freq);
 extern unsigned int pmu_wait_c00_68f4(void);
 extern unsigned int pmu_wait_3000_6924(void);
-extern void pmu_setup_8_c00(void);
-extern void pmu_setup_8_3000(void);
 extern void *drv7_get_handle(void);
 extern unsigned int cx2_mmu_remap_cached(void);
 extern void boot_wrap_0298(unsigned int a, unsigned int b, unsigned int c);
