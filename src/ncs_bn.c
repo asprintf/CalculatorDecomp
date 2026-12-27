@@ -17,7 +17,7 @@ extern void ncs_err_put_error(int lib, int func, int reason, int file, unsigned 
 extern void zero_20_bytes(void *p);
 extern void zero_704_bytes(void *p);
 extern void ncs_bn_ctx_end(void *ctx);
-extern int bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb);
+void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb);
 extern int highest_bit_u8_19ec0(int x);
 extern int ncs_bn_recp_ctx_set_stub(void);
 extern int ncs_bn_mod_mul_recp_stub(void);
@@ -1958,3 +1958,33 @@ void *Ncs_MontCtx_New(void)
     return p;
 }
 
+
+/* 0x0001DC74: schoolbook multi-precision multiply (r = a[0..na-1] * b[0..nb-1]). */
+void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb)
+{
+    unsigned int *rr;
+
+    if (na < nb) {
+        int itmp = na;
+        const unsigned int *ltmp = a;
+        na = nb;
+        a = b;
+        nb = itmp;
+        b = ltmp;
+    }
+    rr = &r[na];
+    rr[0] = bn_mul_words(r, a, na, b[0]);
+    for (;;) {
+        if (--nb <= 0) return;
+        rr[1] = bn_mul_add_words(&r[1], a, na, b[1]);
+        if (--nb <= 0) return;
+        rr[2] = bn_mul_add_words(&r[2], a, na, b[2]);
+        if (--nb <= 0) return;
+        rr[3] = bn_mul_add_words(&r[3], a, na, b[3]);
+        if (--nb <= 0) return;
+        rr[4] = bn_mul_add_words(&r[4], a, na, b[4]);
+        rr += 4;
+        r += 4;
+        b += 4;
+    }
+}

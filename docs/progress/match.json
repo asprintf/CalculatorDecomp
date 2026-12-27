@@ -2156,7 +2156,7 @@
   "0000F43C": {
    "name": "serial_rx_read_byte_timeout",
    "status": "differs",
-   "score": 0.308
+   "score": 0.152
   },
   "0000F510": {
    "name": "poll_f43c_5120",

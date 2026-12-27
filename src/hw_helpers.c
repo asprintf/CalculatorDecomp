@@ -522,53 +522,7 @@ extern void hisr_2d7c_trigger(void);
 
 /* isrmgr_deinit / isrmgr_register_slot moved to src/isrmgr.c. */
 
-/* 0x00003124: read image payload via 0x11EF0 with word-bswap or plain memcpy. */
-int boot_read_image_payload(const unsigned int *desc, unsigned char *dst)
-{
-    const unsigned int *dst_ent = (const unsigned int *)desc[1];
-    const unsigned int *src_ent = (const unsigned int *)desc[0];
 
-    if (src_ent[8] != dst_ent[8] && ((const unsigned char *)desc)[8] == 3u) {
-        unsigned int len = src_ent[7];
-        unsigned int base = drv24_get_u32_3e9(0u);
-        if ((unsigned char)nand_read_skip_bad(dst, len, base + src_ent[8], 0u, 0u, 0) != 0u) {
-            unsigned int aligned = len & 0x3FFFCu;
-            unsigned int i;
-            for (i = 0u; i != aligned; i += 4u) {
-                unsigned int v = *(unsigned int *)(dst + i);
-                *(unsigned int *)(dst + i) =
-                    (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
-            }
-        } else {
-            memcpy_thunk(dst, (const void *)dst_ent[8], dst_ent[7]);
-            return -104;
-        }
-    } else {
-        memcpy_thunk(dst, (const void *)dst_ent[8], dst_ent[7]);
-    }
-    return 0;
-}
-
-/* 0x00003768: load, validate, and process mf-data partition. */
-void boot_load_mf_data(unsigned int *ctx)
-{
-    unsigned int len = drv24_get_u32_3eb(0u);
-    void *buf = 0;
-
-    if (Dyn_Allocate(
-            ctx[5], &buf, len, 0u) == 0) {
-        unsigned int base = drv24_get_u32_3e9(0u);
-        if ((unsigned char)nand_read_skip_bad(buf, len, base, 0u, 0u, 0) != 0u
-            && boot_verify_signed_block(buf, &len) != 0) {
-            ctx[27] = (unsigned int)"mf-data{validated}";
-            tlv_parse_fw_header(buf, len, 0u);
-        } else {
-            memset(buf, 0, len);
-        }
-    }
-    if (buf)
-        Dyn_Deallocate((void *)(buf));
-}
 
 /* 0x0000D5DC: print recovery banner, wait 60x100ms, enter recovery mode. */
 void boot_enter_recovery(void)
@@ -887,45 +841,6 @@ int uart_slot_init_irq(unsigned int ch, unsigned int irq)
     return rc;
 }
 
-/* 0x0000F708: XMODEM receive loop reading 128/1024-byte packets. */
-signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, int (*abort_cb)(void))
-{
-    unsigned char *cur = buf;
-    unsigned char pkt = 1u;
-    signed short r;
-
-    *received = 0;
-    poll_f43c_5120();
-    call_f40c_21();
-    for (;;) {
-        if (abort_cb && abort_cb())
-            return -5;
-        r = (signed short)xmodem_recv_packet(cur, max_len - *received, pkt, abort_cb);
-        switch (r) {
-        case -2:
-        case -4:
-            continue;
-        case -3:
-            return -3;
-        case 128:
-            cur += 128;
-            *received += 128;
-            break;
-        case 1024:
-            cur += 1024;
-            *received += 1024;
-            break;
-        case 1:
-            return 0;
-        default:
-            poll_f43c_5120();
-            call_f40c_24();
-            call_f40c_24();
-            return (signed char)r;
-        }
-        pkt = (unsigned char)(pkt + 1u);
-    }
-}
 
 extern unsigned char g_isrmgr_prio_956c;
 extern unsigned char g_isrmgr_stack_95c8[];
@@ -945,80 +860,6 @@ extern void mmu_unmap_ap0_sections(void);
 
 /* isrmgr_init moved to src/isrmgr.c. */
 
-/* 0x0000F548: receive a single XMODEM 128B or 1024B packet with checksum verification. */
-int xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void))
-{
-    unsigned char hdr[4];
-    unsigned short pkt_len, i;
-    signed short rc;
-
-    if (avail < 1024u) {
-        poll_f43c_5120();
-        return -3;
-    }
-    for (;;) {
-        int retries = 0;
-        for (;;) {
-            if (abort_cb && abort_cb())
-                return -5;
-            if (serial_rx_read_byte_timeout(&hdr[3], 10u) != 0)
-                break;
-            retries++;
-            poll_f43c_5120();
-            call_f40c_21();
-            if (retries == 5) {
-                rc = -1;
-                goto err_out;
-            }
-        }
-        if (hdr[3] == 4u) {
-            call_f40c_6();
-            return 1;
-        }
-        if (hdr[3] != 1u && hdr[3] != 2u) {
-            rc = -2;
-            goto err_out;
-        }
-        pkt_len = (hdr[3] == 2u) ? 1024u : 128u;
-        if (!serial_rx_read_byte_timeout(&hdr[2], 2u) || !serial_rx_read_byte_timeout(&hdr[1], 2u)) {
-            rc = -4;
-            goto err_out;
-        }
-        if (hdr[2] != (unsigned char)(~hdr[1])) {
-            rc = -2;
-            goto err_out;
-        }
-        for (i = 0u; i < pkt_len; i++) {
-            if (!serial_rx_read_byte_timeout(&dst[i], 2u)) {
-                rc = -4;
-                goto err_out;
-            }
-        }
-        if (!serial_rx_read_byte_timeout(&hdr[0], 2u)) {
-            rc = -4;
-            goto err_out;
-        }
-        if (hdr[0] != sum8_checksum(dst, pkt_len)) {
-            rc = -2;
-            goto err_out;
-        }
-        if (hdr[2] == exp_pkt) {
-            call_f40c_6();
-            return (signed short)pkt_len;
-        }
-        if (hdr[2] == (unsigned char)(exp_pkt - 1u)) {
-            call_f40c_6();
-            continue;
-        }
-        rc = -2;
-        goto err_out;
-    }
-err_out:
-    poll_f43c_5120();
-    if (rc != -3)
-        call_f40c_21();
-    return rc;
-}
 
 /* 0x000110A4: build L2 page tables and map SDRAM top/bottom sections in L1 MMU table. */
 void mmu_init_sdram_tables(void)
@@ -1271,77 +1112,7 @@ extern unsigned int read_be16_mask_100d8(unsigned int p);
 extern unsigned int tlv_read_len(unsigned int p);
 extern unsigned int asn1_skip_hdr_100c0(unsigned int p);
 
-static unsigned int read_be32_trunc(unsigned int src, unsigned int len, void *dst)
-{
-    unsigned char *b;
-    unsigned int v;
-    unsigned int n = (len >= 4u) ? 4u : len;
 
-    memcpy_thunk(dst, (const void *)src, n);
-    b = (unsigned char *)dst;
-    v = ((unsigned int)b[0] << 24) | ((unsigned int)b[1] << 16) |
-        ((unsigned int)b[2] << 8) | (unsigned int)b[3];
-    *(unsigned int *)dst = v;
-    return v;
-}
-
-void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg)
-{
-    unsigned int buf = (unsigned int)buf_p;
-    unsigned int *out = (unsigned int *)arg;
-    unsigned char *info = (unsigned char *)out[0];
-    unsigned int p = tlv_next_entry(buf, len);
-
-    while (p != 0u) {
-        unsigned int tag = read_be16_mask_100d8(p);
-        unsigned int flen = tlv_read_len(p);
-        unsigned int val = asn1_skip_hdr_100c0(p);
-
-        if (tag == 0x5600u) {
-            unsigned char tmp[4];
-
-            memcpy_thunk(tmp, (const void *)val, 4u);
-            *(unsigned int *)(info + 16) =
-                ((unsigned int)tmp[0] << 24) | ((unsigned int)tmp[1] << 16) |
-                ((unsigned int)tmp[2] << 8) | (unsigned int)tmp[3];
-        } else if (tag > 0x5600u) {
-            if (tag == 0x5720u) {
-                read_be32_trunc(val, flen, info + 40);
-            } else if (tag == 0x5730u) {
-                read_be32_trunc(val, flen, info + 48);
-            } else if (tag == 0x5700u) {
-                read_be32_trunc(val, flen, info + 44);
-            } else if (tag == 0x5710u) {
-                read_be32_trunc(val, flen, info + 36);
-            } else if (tag == 0x5900u) {
-                *(unsigned int *)(info + 20) = flen;
-                *(unsigned int *)(info + 24) = val - buf;
-            }
-        } else if (tag == 0x5300u) {
-            memset(info + 4, 0, 8u);
-            memcpy_thunk(info + 4, (const void *)val, (flen >= 7u) ? 7u : flen);
-        } else if (tag == 0x5400u) {
-            read_be32_trunc(val, flen, info + 12);
-        } else if (tag == 0x5500u) {
-            *(unsigned int *)(info + 28) = flen;
-            *(unsigned int *)(info + 32) = val - buf;
-        } else if (tag == 0x5100u) {
-            unsigned short v;
-
-            memcpy_thunk(info, (const void *)val, (flen >= 2u) ? 2u : flen);
-            v = *(unsigned short *)info;
-            *(unsigned short *)info = (unsigned short)((v >> 8) | (v << 8));
-        } else if (tag == 0x5200u) {
-            unsigned short v;
-
-            memcpy_thunk(info + 2, (const void *)val, (flen >= 2u) ? 2u : flen);
-            v = *(unsigned short *)(info + 2);
-            *(unsigned short *)(info + 2) = (unsigned short)((v >> 8) | (v << 8));
-        }
-        p = tlv_next_entry(p, buf + len - p);
-    }
-    ((unsigned char *)out)[8] = 3u;
-}
 
 /* 0x00007B1C: UART/serial driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1006). */
 extern unsigned char g_uart_err_a720;
