@@ -184,7 +184,7 @@ const char *boot_print_banner(void)
 /* 0x00017CAC: validate descriptor and dispatch g_vtable_89c4[ch].fn1. */
 int vtable89c4_call_fn1(unsigned char *d)
 {
-    unsigned short out_len;
+    unsigned int out_len;
     unsigned char ch;
     int rc;
 
@@ -199,12 +199,12 @@ int vtable89c4_call_fn1(unsigned char *d)
     {
         typedef int (*Fn1)(unsigned int, unsigned int, unsigned int, void *,
                            void *, unsigned int, unsigned int);
-        Fn1 fn = (Fn1)g_vtable_89c4[ch * 3u + 1u];
+        Fn1 fn = (Fn1)((unsigned int (*)[3])g_vtable_89c4)[ch][1];
         rc = fn(*(unsigned short *)(d + 18), *(unsigned int *)(d + 8),
                 *(unsigned short *)(d + 16), d,
                 &out_len, *(unsigned int *)(d + 4), *(unsigned short *)(d + 14));
     }
-    *(unsigned short *)(d + 12) = out_len;
+    *(unsigned short *)(d + 12) = (unsigned short)out_len;
     return rc;
 }
 

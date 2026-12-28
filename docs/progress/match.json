@@ -375,8 +375,8 @@
   },
   "00003768": {
    "name": "boot_load_mf_data",
-   "status": "differs",
-   "score": 0.468
+   "status": "match",
+   "score": 1.0
   },
   "0000382C": {
    "name": "mf_data_drv_ioctl_382c",
@@ -1685,8 +1685,8 @@
   },
   "00009688": {
    "name": "init_mem_pools_9688",
-   "status": "differs",
-   "score": 0.632
+   "status": "match",
+   "score": 1.0
   },
   "0000968C": {
    "name": "probe_table_968c",
@@ -2826,7 +2826,7 @@
   "00011EF0": {
    "name": "nand_read_skip_bad",
    "status": "differs",
-   "score": 0.482
+   "score": 0.841
   },
   "00012004": {
    "name": "nand_write_skip_bad",
@@ -3600,8 +3600,8 @@
   },
   "00017CAC": {
    "name": "vtable89c4_call_fn1",
-   "status": "differs",
-   "score": 0.384
+   "status": "match",
+   "score": 1.0
   },
   "00017D44": {
    "name": "vtable89c4_call_fn2",

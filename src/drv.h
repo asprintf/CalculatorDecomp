@@ -148,7 +148,7 @@ void drv_init_all(void);
 unsigned int get_cached_clamp127(void);
 int nand_erase_block(unsigned int tag, unsigned int addr, unsigned int arg2);
 int nand_find_erased_page(unsigned int addr);
-int nand_read_skip_bad(unsigned char *dst, int len, unsigned int addr, unsigned int pct_start, unsigned int pct_end, void (*progress_cb)(unsigned short));
+int nand_read_skip_bad(unsigned char *dst, int len, unsigned int addr, unsigned int pct_start, unsigned char pct_end, void (*progress_cb)(unsigned short));
 int nand_read_units(unsigned int addr, void *dst, unsigned int len);
 int nand_write_skip_bad(const unsigned char *buf, unsigned int len, unsigned int addr);
 int nand_write_units(unsigned int addr, const void *src, unsigned int len);

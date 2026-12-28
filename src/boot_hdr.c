@@ -101,22 +101,27 @@ int boot_read_image_payload(const unsigned int *desc, unsigned char *dst)
 /* 0x00003768: load, validate, and process mf-data partition. */
 void boot_load_mf_data(unsigned int *ctx, unsigned int out)
 {
-    unsigned int len = drv24_get_u32_3eb(0u);
     void *buf = 0;
+    unsigned int len = drv24_get_u32_3eb(0u);
+    int st;
 
-    if (DMC_Allocate_Memory(
-            ctx[5], &buf, len, 0u) == 0) {
-        unsigned int base = drv24_get_u32_3e9(0u);
-        if ((unsigned char)nand_read_skip_bad(buf, len, base, 0u, 0u, 0) != 0u
-            && boot_verify_signed_block(buf, &len) != 0) {
-            ctx[27] = (unsigned int)"mf-data{validated}";
-            tlv_parse_fw_header(buf, len, out);
+    st = DMC_Allocate_Memory(ctx[5], &buf, len, 0u);
+    if (st == 0) {
+        st = (unsigned char)nand_read_skip_bad(buf, len, drv24_get_u32_3e9(0u), 0u, 0u, 0);
+        if (st != 0) {
+            st = boot_verify_signed_block(buf, &len);
+            if (st != 0) {
+                ctx[27] = (unsigned int)"mf-data{validated}";
+                tlv_parse_fw_header(buf, len, out);
+            } else {
+                memset(buf, st, len);
+            }
         } else {
-            memset(buf, 0, len);
+            memset(buf, st, len);
         }
     }
     if (buf)
-        DMC_Deallocate_Memory((void *)(buf));
+        DMC_Deallocate_Memory(buf);
 }
 
 void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg)

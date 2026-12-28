@@ -305,9 +305,16 @@ void timer_drv_ioctl_93a8(unsigned int *drv, unsigned int *req)
 }
 
 /* 0x00009688 */
+struct MemPoolBase {
+    unsigned char pad[0x20AC];
+    void *ptr;
+};
+
+/* 0x00009688 */
 void init_mem_pools_9688(void)
 {
-    int r = sys_create_mem_pools((void *)((unsigned int *)&g_nu_tick_start)[0x20AC / 4]);
+    struct MemPoolBase *b = (struct MemPoolBase *)&g_nu_tick_start;
+    int r = sys_create_mem_pools(b->ptr);
     if (r != 0)
         fatal_error_handler(r);
 }

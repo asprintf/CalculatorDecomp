@@ -1364,10 +1364,11 @@ int nand_write_spare_pages(unsigned char *req, unsigned int flags)
 
 /* 0x00011EF0: read across NAND blocks skipping bad blocks with progress callback. */
 int nand_read_skip_bad(unsigned char *dst, int len, unsigned int addr,
-                 unsigned int pct_start, unsigned int pct_end,
+                 unsigned int pct_start, unsigned char pct_end,
                  void (*progress_cb)(unsigned short))
 {
-    unsigned int end = drv_get_total_size() * drv_get_info_18() - 1u;
+    unsigned int n_blks = drv_get_info_18();
+    unsigned int end = drv_get_total_size() * n_blks - 1u;
     unsigned int acc = 0u;
     int rem = len;
 
