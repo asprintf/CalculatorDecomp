@@ -8,7 +8,7 @@
 #include "tlv.h"
 #include "nucleus/nucleus.h"
 
-extern unsigned int g_var_8360;
+extern unsigned int g_verbose_log;
 extern unsigned int g_misc_id[];
 extern const char g_boot_100_msg[];
 #include "rom_misc.h"
@@ -379,7 +379,7 @@ int drv_register_and_init(unsigned int *drv, unsigned int arg1, unsigned int arg
     drv[0x40 / 4] = (unsigned int)drv;
     drv[5] = arg1;
     drv[6] = arg2;
-    drv[0x50 / 4] = g_var_8360;
+    drv[0x50 / 4] = g_verbose_log;
     drv[0x58 / 4] = g_misc_id[2];
     req[1] = 0u;
     req[7] = arg1;

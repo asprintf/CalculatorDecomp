@@ -39,7 +39,7 @@ extern unsigned int g_nu_f770;
 extern int startup_get_boot_flag(void);
 extern unsigned int vic_get_handler(int vec);
 extern void vic_set_handler(int vec, unsigned int h);
-extern unsigned char g_dma_hisr_stack_eedc[];
+extern unsigned char g_dma_hisr_stack[];
 extern unsigned int g_ncs_fe40;
 extern void dma_irq_dispatch(void);
 extern void dma_hisr_trigger(void);

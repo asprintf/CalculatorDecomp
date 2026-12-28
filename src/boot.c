@@ -24,7 +24,7 @@ extern const char g_boot_100_msg[];
 extern const char g_boot_d98c_msg[];
 extern const char g_boot_ebdc_msg[];
 extern unsigned int g_fastboot_cache_loaded[];
-extern unsigned int g_wdog_state_ec48[];
+extern unsigned int g_wdog_state[];
 extern unsigned int g_var_dc00;
 extern volatile unsigned int __stack_chk_guard;
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);

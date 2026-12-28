@@ -8,7 +8,7 @@
 #include "rom_misc.h"
 
 extern unsigned char g_nu_9544[];
-extern unsigned char *(*g_tlv_cbs_a5cc[6])(unsigned int data, unsigned int len);
+extern unsigned char *(*g_tlv_cbs[6])(unsigned int data, unsigned int len);
 #define READ_BE32_TRUNC(src, len, dst)                                      \
     do {                                                                    \
         unsigned int _v;                                                    \
@@ -45,9 +45,9 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
         if (total <= *len_io) {
             sha256_hash(buf, total, hash, &hash_len);
             {
-                unsigned char *sig_tlv = g_tlv_cbs_a5cc[4]((unsigned int)buf, *len_io);
+                unsigned char *sig_tlv = g_tlv_cbs[4]((unsigned int)buf, *len_io);
                 if (sig_tlv) {
-                    unsigned char *cert = g_tlv_cbs_a5cc[5]((unsigned int)buf, *len_io);
+                    unsigned char *cert = g_tlv_cbs[5]((unsigned int)buf, *len_io);
                     if (cert) {
                         unsigned int cert_rem = *len_io + (unsigned int)(buf - cert);
                         if (tlv_verify_cert_header(832, cert, cert_rem) != 0) {

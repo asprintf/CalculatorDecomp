@@ -8,7 +8,7 @@
 #include "rom_misc.h"
 
 extern volatile unsigned int __stack_chk_guard;
-extern unsigned char g_rx_buf_d4e4[];
+extern unsigned char g_serial_rx_buf[];
 extern const char g_boot_100_msg[];
 extern const char g_boot_f3a0_msg[];
 
@@ -36,8 +36,8 @@ unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
 /* 0x0000F43C: read one byte from buffered serial RX or poll with timeout. */
 int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
 {
-    unsigned short *hdr = (unsigned short *)g_rx_buf_d4e4;
-    unsigned char *buf = (unsigned char *)g_rx_buf_d4e4 + 4;
+    unsigned short *hdr = (unsigned short *)g_serial_rx_buf;
+    unsigned char *buf = (unsigned char *)g_serial_rx_buf + 4;
     unsigned int start;
     unsigned int limit = timeout_units * 100u;
 

@@ -7,7 +7,7 @@
 #include "pmu.h"
 #include "rom_misc.h"
 
-extern char g_ver_buf_8320[];
+extern char g_ver_str_buf[];
 extern const char g_boot_100_msg[];
 extern const char g_build_date_str[];
 
@@ -39,31 +39,31 @@ int tlv_match_model_id(const unsigned char *ctx)
     return 0;
 }
 
-/* 0x0000FC30: lazily format boot version string "5.0.0.42" into g_ver_buf_8320. */
+/* 0x0000FC30: lazily format boot version string "5.0.0.42" into g_ver_str_buf. */
 char *boot_get_version_str(void)
 {
     unsigned int pos = 0;
     unsigned int i;
 
-    if (g_ver_buf_8320[0] == '\0') {
+    if (g_ver_str_buf[0] == '\0') {
         for (i = 0; i < strlen("5"); i++)
-            g_ver_buf_8320[pos++] = "5"[i];
-        g_ver_buf_8320[pos++] = '.';
+            g_ver_str_buf[pos++] = "5"[i];
+        g_ver_str_buf[pos++] = '.';
         if (strlen("00") <= 1u) {
-            g_ver_buf_8320[pos++] = '0';
+            g_ver_str_buf[pos++] = '0';
             i = 0;
         } else {
             for (i = 0; i < strlen("00") - 1u; i++)
-                g_ver_buf_8320[pos++] = "00"[i];
+                g_ver_str_buf[pos++] = "00"[i];
         }
-        g_ver_buf_8320[pos++] = '.';
-        g_ver_buf_8320[pos++] = "00"[i];
-        g_ver_buf_8320[pos++] = '.';
+        g_ver_str_buf[pos++] = '.';
+        g_ver_str_buf[pos++] = "00"[i];
+        g_ver_str_buf[pos++] = '.';
         for (i = 0; i < strlen("42"); i++)
-            g_ver_buf_8320[pos++] = "42"[i];
-        g_ver_buf_8320[pos] = '\0';
+            g_ver_str_buf[pos++] = "42"[i];
+        g_ver_str_buf[pos] = '\0';
     }
-    return g_ver_buf_8320;
+    return g_ver_str_buf;
 }
 
 /* 0x0000FFD4: decode big-endian tag/length integer (13=u8, 14=u16, 15=u32). */

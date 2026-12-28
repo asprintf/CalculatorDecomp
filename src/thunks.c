@@ -15,7 +15,7 @@
 extern const unsigned int g_table_3a40[6];
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 extern unsigned int __aeabi_uidivmod(unsigned int n, unsigned int d);
-extern unsigned int g_var_8360;
+extern unsigned int g_verbose_log;
 extern const char g_build_date_str[];
 extern const char g_boot_mfg_msg[];
 extern const char g_boot_mfg_arg[];
@@ -345,7 +345,7 @@ void console_puts_if_enabled(const unsigned char *obj, void *arg)
 /* 0x0001195C */
 void console_puts_if_verbose(void *arg)
 {
-    if (g_var_8360)
+    if (g_verbose_log)
         console_puts(arg);
 }
 

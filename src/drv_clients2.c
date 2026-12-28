@@ -12,7 +12,7 @@
 #include "nand.h"
 #include "rom_misc.h"
 
-extern unsigned int g_drv8_info_init_ec14;
+extern unsigned int g_drv8_info_initialized;
 extern volatile unsigned int __stack_chk_guard;
 
 /* 0x00001350 */
@@ -771,7 +771,7 @@ void drv8_init_info_3e8(void)
     struct DrvReq req;
     unsigned int buf[11];
 
-    if (g_drv8_info_init_ec14)
+    if (g_drv8_info_initialized)
         return;
     req.status = (int)0x80000001u;
     req.cmd = 0x3E8u;
@@ -779,7 +779,7 @@ void drv8_init_info_3e8(void)
     drv_ioctl(drv_get_handle_8(), &req);
     if (req.status == 0) {
         memcpy_thunk(&g_drv_info_8364, buf, 44u);
-        g_drv8_info_init_ec14 = 1u;
+        g_drv8_info_initialized = 1u;
     }
 }
 
@@ -1176,7 +1176,7 @@ out:
     return rc;
 }
 
-extern unsigned int g_var_8360;
+extern unsigned int g_verbose_log;
 
 /* 0x000134BC: scan block from addr for first erased page (*buf == ~0U). */
 int nand_find_erased_page(unsigned int addr)
@@ -1297,7 +1297,7 @@ void drv_init_all(void)
             drv_11cb0_cmd_82(*(unsigned int *)(drv + 100));
         }
     }
-    if (g_var_8360 != 0u)
+    if (g_verbose_log != 0u)
         boot_print_clocks();
     console_puts_if_verbose("Driver initialization complete.\r\n");
 }

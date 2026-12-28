@@ -16,7 +16,7 @@
 #include "nucleus/nucleus.h"
 
 extern const unsigned int g_crc32_table[];
-extern unsigned int g_err_tbl_8490[];
+extern unsigned int g_err_msg_table[];
 extern unsigned int g_enc_cnt_d4dc[];
 
 /* 0x00011974: variadic log call gated on obj->field_50. */

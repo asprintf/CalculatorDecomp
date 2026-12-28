@@ -19,7 +19,7 @@ extern unsigned char g_flag_a402a72c;
 extern unsigned int g_var_a70c;
 extern unsigned int g_var_cc5c;
 extern unsigned int g_var_8ba8;
-extern unsigned int g_var_8360;
+extern unsigned int g_verbose_log;
 extern unsigned int g_var_89f4;
 extern unsigned int g_var_8830;
 extern unsigned int g_var_8878;
@@ -62,8 +62,8 @@ int stub_zero_ded0(void) { return 0; }
 int stub_zero_df6c(void) { return 0; }
 /* 0x0001156C: return address of driver list head pointer g_var_8ba8. */
 struct DrvObj **get_var_8ba8_addr(void) { return (struct DrvObj **)&g_var_8ba8; }
-/* 0x00011694: store value into g_var_8360 (logging/debug enable flag). */
-void set_var_8360(unsigned int val) { g_var_8360 = val; }
+/* 0x00011694: store value into g_verbose_log (logging/debug enable flag). */
+void set_var_8360(unsigned int val) { g_verbose_log = val; }
 /* 0x000116B4: return object inline name or external name pointer. */
 void *obj_get_name(struct DrvObj *drv)
 {

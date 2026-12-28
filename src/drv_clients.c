@@ -631,7 +631,7 @@ unsigned int get_cached_clamp127(void)
     return g_var_dc00;
 }
 
-extern unsigned int g_wdog_state_ec48[];
+extern unsigned int g_wdog_state[];
 extern unsigned int g_var_8390;
 
 /* 0x0001317C: initialize SP805 watchdog timer (0x90060000) and IRQ handlers. */
@@ -639,14 +639,14 @@ int wdog_sp805_init(unsigned char flag)
 {
     volatile unsigned int *wdog = (volatile unsigned int *)0x90060000u;
 
-    g_wdog_state_ec48[0] = irq_table_get_handler(7u, 0u);
-    g_wdog_state_ec48[1] = irq_table_get_handler(8u, 1u);
-    ((unsigned char *)g_wdog_state_ec48)[8] = flag;
-    if (g_wdog_state_ec48[3] != 0u) {
+    g_wdog_state[0] = irq_table_get_handler(7u, 0u);
+    g_wdog_state[1] = irq_table_get_handler(8u, 1u);
+    ((unsigned char *)g_wdog_state)[8] = flag;
+    if (g_wdog_state[3] != 0u) {
         g_var_8390 = 0u;
-        ((unsigned char *)g_wdog_state_ec48)[8] = 0u;
+        ((unsigned char *)g_wdog_state)[8] = 0u;
     }
-    if (!g_wdog_state_ec48[0])
+    if (!g_wdog_state[0])
         return -11;
     drv15_set_u32_3ea(13u);
     wdog[0xC00 / 4] = 0x1ACCE551u;

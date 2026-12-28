@@ -622,7 +622,7 @@ signed char device_id_format(char *out, unsigned int max)
     return (signed char)(n + 8);
 }
 
-extern unsigned int g_sdram_init_a618[];
+extern unsigned int g_sdram_init_table[];
 extern unsigned int g_nand_geom[];
 
 /* 0x00003BC0: SDRAM init driver ioctl dispatch (1, 7, 100..101, 1001..1005). */
@@ -634,16 +634,16 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
     req[2] = 0u;
     switch ((int)cmd) {
     case 1u:
-        g_sdram_init_a618[1] = 0u;
-        if (g_sdram_init_a618[0]) {
-            DMC_Deallocate_Memory((void *)(g_sdram_init_a618[0]));
-            g_sdram_init_a618[0] = 0u;
+        g_sdram_init_table[1] = 0u;
+        if (g_sdram_init_table[0]) {
+            DMC_Deallocate_Memory((void *)(g_sdram_init_table[0]));
+            g_sdram_init_table[0] = 0u;
         }
         break;
     case 7u:
-        if (g_sdram_init_a618[0]) {
-            DMC_Deallocate_Memory((void *)(g_sdram_init_a618[0]));
-            g_sdram_init_a618[0] = 0u;
+        if (g_sdram_init_table[0]) {
+            DMC_Deallocate_Memory((void *)(g_sdram_init_table[0]));
+            g_sdram_init_table[0] = 0u;
         }
         break;
     case 100u:
@@ -653,11 +653,11 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
         sdram_set_init_table(ctx, req[3], (const void *)req[4]);
         break;
     case 1002u:
-        req[3] = g_sdram_init_a618[1];
+        req[3] = g_sdram_init_table[1];
         break;
     case 1003u:
-        if (g_sdram_init_a618[0] && req[4])
-            memcpy_thunk((void *)req[4], (const void *)g_sdram_init_a618[0], g_sdram_init_a618[1] << 3);
+        if (g_sdram_init_table[0] && req[4])
+            memcpy_thunk((void *)req[4], (const void *)g_sdram_init_table[0], g_sdram_init_table[1] << 3);
         else
             req[2] = (unsigned int)-15;
         break;
@@ -740,11 +740,11 @@ int uart_slot_init_irq(unsigned int ch, unsigned int irq)
 }
 
 
-extern unsigned char g_isrmgr_prio_956c;
-extern unsigned char g_isrmgr_stack_95c8[];
-extern unsigned char g_l2_e000[];
-extern unsigned char g_l2_e400[];
-extern unsigned char g_l2_e800[];
+extern unsigned char g_isrmgr_prio;
+extern unsigned char g_isrmgr_stack[];
+extern unsigned char g_mmu_l2_table_0[];
+extern unsigned char g_mmu_l2_table_1[];
+extern unsigned char g_mmu_l2_table_2[];
 
 /* isrmgr_init moved to src/isrmgr.c. */
 
@@ -756,12 +756,12 @@ void mmu_init_sdram_tables(void)
     unsigned int pa = sdram_end - 0x10000u;
     unsigned int count, i, rem, cur_idx;
 
-    zero_u32_array((unsigned int *)g_l2_e000, 256u);
-    zero_u32_array((unsigned int *)g_l2_e400, 256u);
-    zero_u32_array((unsigned int *)g_l2_e800, 256u);
+    zero_u32_array((unsigned int *)g_mmu_l2_table_0, 256u);
+    zero_u32_array((unsigned int *)g_mmu_l2_table_1, 256u);
+    zero_u32_array((unsigned int *)g_mmu_l2_table_2, 256u);
     count = div_ceil_64k(0x100000u);
     for (i = count; i != 0u; i--) {
-        fill_64k_pages(g_l2_e400, i - 1u, (pa & 0xFFFF0000u) | 0xFF1u);
+        fill_64k_pages(g_mmu_l2_table_1, i - 1u, (pa & 0xFFFF0000u) | 0xFF1u);
         pa -= 0x10000u;
     }
     rem = div_ceil_64k(65024u);
@@ -771,7 +771,7 @@ void mmu_init_sdram_tables(void)
         unsigned int e0 = count;
         unsigned int n2 = rem;
         while (idx != 0u && n2 != 0u) {
-            fill_64k_pages(g_l2_e000, idx - 1u, (pa2 & 0xFFFF0000u) | 0xFF1u);
+            fill_64k_pages(g_mmu_l2_table_0, idx - 1u, (pa2 & 0xFFFF0000u) | 0xFF1u);
             pa2 -= 0x10000u;
             idx--;
             n2--;
@@ -781,19 +781,19 @@ void mmu_init_sdram_tables(void)
         pa2 -= (rem << 16);
         e0 = idx;
         while (e0 != 0u && cur_idx < count) {
-            fill_64k_pages(g_l2_e000, cur_idx, (pa2 & 0xFFFF0000u) | 0xFFDu);
+            fill_64k_pages(g_mmu_l2_table_0, cur_idx, (pa2 & 0xFFFF0000u) | 0xFFDu);
             cur_idx--;
             pa2 -= 0x10000u;
             e0--;
         }
     }
     for (i = rem; i != 0u; i--) {
-        fill_64k_pages(g_l2_e800, i - 1u, (pa & 0xFFFF0000u) | 0xFFDu);
+        fill_64k_pages(g_mmu_l2_table_2, i - 1u, (pa & 0xFFFF0000u) | 0xFFDu);
         pa -= 0x10000u;
     }
-    mmu_set_l1_section(0x18000000u, ((unsigned int)g_l2_e800 & 0xFFFFFC00u) | 0x11u);
-    mmu_set_l1_section(sdram_end - 0x100000u, ((unsigned int)g_l2_e400 & 0xFFFFFC00u) | 0x11u);
-    mmu_set_l1_section(sdram_end - 0x200000u, ((unsigned int)g_l2_e000 & 0xFFFFFC00u) | 0x11u);
+    mmu_set_l1_section(0x18000000u, ((unsigned int)g_mmu_l2_table_2 & 0xFFFFFC00u) | 0x11u);
+    mmu_set_l1_section(sdram_end - 0x100000u, ((unsigned int)g_mmu_l2_table_1 & 0xFFFFFC00u) | 0x11u);
+    mmu_set_l1_section(sdram_end - 0x200000u, ((unsigned int)g_mmu_l2_table_0 & 0xFFFFFC00u) | 0x11u);
     {
         unsigned int va = sdram_end - 0x300000u;
         while (va >= 0x11E00000u) {
@@ -1014,12 +1014,12 @@ void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
 
 /* 0x00007B1C: UART/serial driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1006). */
 struct SerialGlobalState {
-    unsigned char err;       /* +0x00: g_uart_err_a720 */
+    unsigned char err;       /* +0x00: g_uart_err */
     unsigned char pad[3];
-    unsigned int rx_buf;     /* +0x04: g_uart_rx_buf_a724 */
-    unsigned int tx_buf;     /* +0x08: g_uart_tx_buf_a728 */
+    unsigned int rx_buf;     /* +0x04: g_uart_rx_buf */
+    unsigned int tx_buf;     /* +0x08: g_uart_tx_buf */
 };
-extern struct SerialGlobalState g_uart_err_a720;
+extern struct SerialGlobalState g_uart_err;
 
 void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
@@ -1028,35 +1028,35 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
     unsigned int cmd = req[0];
     int rc = 0;
 
-    g_uart_err_a720.err = 0u;
+    g_uart_err.err = 0u;
     req[2] = 0u;
-    req[6] = (unsigned int)&g_uart_err_a720.err;
+    req[6] = (unsigned int)&g_uart_err.err;
 
     switch ((int)cmd) {
     case 1:
         if (*(unsigned int *)(wrap + 12) == 0u) {
             unsigned int pool = req[7];
 
-            DMC_Allocate_Memory(pool, &g_uart_err_a720.rx_buf, ctx[31], 0u);
-            if (g_uart_err_a720.rx_buf == 0u) {
-                g_uart_err_a720.err = 3u;
+            DMC_Allocate_Memory(pool, &g_uart_err.rx_buf, ctx[31], 0u);
+            if (g_uart_err.rx_buf == 0u) {
+                g_uart_err.err = 3u;
             } else {
-                DMC_Allocate_Memory(pool, &g_uart_err_a720.tx_buf, ctx[32], 0u);
-                if (g_uart_err_a720.tx_buf == 0u) {
-                    g_uart_err_a720.err = 3u;
+                DMC_Allocate_Memory(pool, &g_uart_err.tx_buf, ctx[32], 0u);
+                if (g_uart_err.tx_buf == 0u) {
+                    g_uart_err.err = 3u;
                 } else {
                     unsigned int base;
                     unsigned int flag;
 
-                    if (RingBuf_Init(ctx + 24, g_uart_err_a720.rx_buf, ctx[31]) != 0)
-                        g_uart_err_a720.err = 3u;
-                    if (RingBuf_Init(ctx + 17, g_uart_err_a720.tx_buf, ctx[32]) != 0)
-                        g_uart_err_a720.err = 3u;
+                    if (RingBuf_Init(ctx + 24, g_uart_err.rx_buf, ctx[31]) != 0)
+                        g_uart_err.err = 3u;
+                    if (RingBuf_Init(ctx + 17, g_uart_err.tx_buf, ctx[32]) != 0)
+                        g_uart_err.err = 3u;
                     clear_stats_48_64(ctx);
                     if (uart_slot_init_irq(*(unsigned char *)(wrap + 104), ctx[1]) != 0)
-                        g_uart_err_a720.err = 1u;
+                        g_uart_err.err = 1u;
                     if (uart_tx_task(ctx) != 0)
-                        g_uart_err_a720.err = 4u;
+                        g_uart_err.err = 4u;
                     base = !is_model_101() ? 0xA403F600u : 0xA4012EB0u;
                     flag = *(unsigned int *)(base + 104u);
                     if (flag == 1u) {
@@ -1079,13 +1079,13 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
         if (*(unsigned int *)(wrap + 12) != 0u) {
             while (uart_has_60((unsigned char *)ctx) == 0)
                 ;
-            if (g_uart_err_a720.rx_buf != 0u) {
-                DMC_Deallocate_Memory((void *)g_uart_err_a720.rx_buf);
-                g_uart_err_a720.rx_buf = 0u;
+            if (g_uart_err.rx_buf != 0u) {
+                DMC_Deallocate_Memory((void *)g_uart_err.rx_buf);
+                g_uart_err.rx_buf = 0u;
             }
-            if (g_uart_err_a720.tx_buf != 0u) {
-                DMC_Deallocate_Memory((void *)g_uart_err_a720.tx_buf);
-                g_uart_err_a720.tx_buf = 0u;
+            if (g_uart_err.tx_buf != 0u) {
+                DMC_Deallocate_Memory((void *)g_uart_err.tx_buf);
+                g_uart_err.tx_buf = 0u;
             }
             uart_unlock_8778((unsigned char *)ctx);
         }
@@ -1100,39 +1100,39 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
         if (req[9] != 0u && req[7] != 0u)
             rc = thunk_uart_tx_write_buf(ctx, (const void *)req[9], req[7]);
         if (rc != 0)
-            g_uart_err_a720.err = 5u;
+            g_uart_err.err = 5u;
         break;
     case 1002:
         if (req[9] != 0u)
             rc = uart_write_str(ctx, (const char *)req[9]);
         if (rc != 0)
-            g_uart_err_a720.err = 5u;
+            g_uart_err.err = 5u;
         break;
     case 1003:
         if (req[9] != 0u)
             rc = uart_write_byte(ctx, *(const unsigned char *)req[9]);
         if (rc != 0)
-            g_uart_err_a720.err = 5u;
+            g_uart_err.err = 5u;
         break;
     case 1004:
         if (req[9] == 0u)
-            g_uart_err_a720.err = 7u;
+            g_uart_err.err = 7u;
         else if (thunk_ringbuf_pop_add68(ctx, req[9]) != 0)
-            g_uart_err_a720.err = 6u;
+            g_uart_err.err = 6u;
         break;
     case 1005:
         if (uart_not_has_44((unsigned char *)ctx) == 0)
-            g_uart_err_a720.err = 8u;
+            g_uart_err.err = 8u;
         break;
     case 1006:
         clear_stats_48_64(ctx);
         break;
     default:
-        g_uart_err_a720.err = 1u;
+        g_uart_err.err = 1u;
         req[2] = (unsigned int)-6;
         return;
     }
 
-    if (g_uart_err_a720.err != 0u)
+    if (g_uart_err.err != 0u)
         req[2] = (unsigned int)-1;
 }

@@ -5,7 +5,7 @@
 #include "drv.h"
 #include "nucleus/nucleus.h"
 
-extern unsigned char g_dma_hisr_stack_eedc[];
+extern unsigned char g_dma_hisr_stack[];
 extern unsigned int g_dma_hisr_obj[];
 
 struct DmaTbl {
@@ -52,7 +52,7 @@ int dma_hisr_init(void)
     int rc;
 
     rc = TCC_Create_HISR((unsigned char *)g_dma_hisr_obj, "DMA_HISR", (unsigned int)dma_irq_dispatch,
-                      1u, (unsigned int)g_dma_hisr_stack_eedc, 2048u);
+                      1u, (unsigned int)g_dma_hisr_stack, 2048u);
     if (rc != 0)
         return rc;
     rc = TCC_Register_LISR((int)vic_get_irq_bit(3), (unsigned int)dma_hisr_trigger, &old);

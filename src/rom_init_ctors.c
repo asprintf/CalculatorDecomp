@@ -9,7 +9,7 @@
 
 extern void auth_set_dev_tables(void *root, void *entries);
 extern unsigned int g_nu_tick_start;
-extern void *g_tlv_cbs_a5cc[6];
+extern void *g_tlv_cbs[6];
 extern void sha256_hw_process_block(const void *block);
 extern void sha256_hw_read_digest(void *dst);
 extern int stub_zero_df6c(void);
@@ -105,11 +105,11 @@ void efuse_drv_ioctl_16f4(void *drv, unsigned int *req)
 void boot_set_tlv_cbs_30e0(int sel, void *cb1, void *cb2)
 {
     if (sel == 0) {
-        g_tlv_cbs_a5cc[0] = cb1;
-        g_tlv_cbs_a5cc[1] = cb2;
+        g_tlv_cbs[0] = cb1;
+        g_tlv_cbs[1] = cb2;
     } else {
-        g_tlv_cbs_a5cc[2] = cb1;
-        g_tlv_cbs_a5cc[3] = cb2;
+        g_tlv_cbs[2] = cb1;
+        g_tlv_cbs[3] = cb2;
     }
 }
 
@@ -151,19 +151,19 @@ void mf_data_drv_ioctl_382c(unsigned int *drv, unsigned int *req)
     case 1: {
         priv[27] = 0x00020416u;
         if (stub_zero_df6c() == 0) {
-            g_tlv_cbs_a5cc[4] = g_tlv_cbs_a5cc[0];
-            g_tlv_cbs_a5cc[5] = g_tlv_cbs_a5cc[1];
+            g_tlv_cbs[4] = g_tlv_cbs[0];
+            g_tlv_cbs[5] = g_tlv_cbs[1];
         } else {
-            g_tlv_cbs_a5cc[4] = g_tlv_cbs_a5cc[2];
-            g_tlv_cbs_a5cc[5] = g_tlv_cbs_a5cc[3];
+            g_tlv_cbs[4] = g_tlv_cbs[2];
+            g_tlv_cbs[5] = g_tlv_cbs[3];
         }
         desc_copy_3100(ctx);
         boot_load_mf_data(priv, (unsigned int)ctx);
         return;
     }
     case 7: {
-        g_tlv_cbs_a5cc[4] = 0;
-        g_tlv_cbs_a5cc[5] = 0;
+        g_tlv_cbs[4] = 0;
+        g_tlv_cbs[5] = 0;
         ((unsigned char *)ctx)[8] = 0u;
         return;
     }

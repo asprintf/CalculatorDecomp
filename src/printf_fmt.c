@@ -5,12 +5,12 @@
 #include "rom_misc.h"
 
 extern unsigned int g_var_fcb0;
-extern const unsigned int g_err_tbl_8490[];
+extern const unsigned int g_err_msg_table[];
 
-/* 0x00015F14: look up key in g_err_tbl_8490 (12-byte entries) and copy string to dst. */
+/* 0x00015F14: look up key in g_err_msg_table (12-byte entries) and copy string to dst. */
 unsigned int err_tbl_lookup_str(unsigned int key, char *dst)
 {
-    const unsigned int *ent = g_err_tbl_8490;
+    const unsigned int *ent = g_err_msg_table;
     const char *src;
     unsigned int i = 0;
 
