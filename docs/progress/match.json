@@ -1696,7 +1696,7 @@
   "0000A214": {
    "name": "DMC_Create_Memory_Pool",
    "status": "differs",
-   "score": 0.497
+   "score": 0.747
   },
   "0000A360": {
    "name": "DMC_Allocate_Memory",
