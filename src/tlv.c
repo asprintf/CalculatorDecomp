@@ -25,10 +25,10 @@ unsigned int read_be16_mask_100d8(const void *p)
     return (unsigned int)(((v >> 8) | (v << 8)) & 0xFFF0u);
 }
 
-/* 0x00010450: check whether thunk_30ac() matches any entry at ctx[104 + 2*i]. */
+/* 0x00010450: check whether thunk_drv23_get_u16_3ea() matches any entry at ctx[104 + 2*i]. */
 int tlv_match_model_id(const unsigned char *ctx)
 {
-    unsigned int v = thunk_30ac();
+    unsigned int v = thunk_drv23_get_u16_3ea();
     unsigned int count = *(const unsigned int *)(ctx + 100);
     unsigned int i;
 

@@ -154,7 +154,7 @@
    "score": 1.0
   },
   "00001B1C": {
-   "name": "thunk_2b5c",
+   "name": "thunk_isrmgr_deinit",
    "status": "match",
    "score": 1.0
   },
@@ -524,7 +524,7 @@
    "score": 1.0
   },
   "00004064": {
-   "name": "thunk_add16_9ad0",
+   "name": "thunk_delete_sem_add16",
    "status": "match",
    "score": 1.0
   },
@@ -1469,17 +1469,17 @@
    "score": 1.0
   },
   "000087D8": {
-   "name": "thunk_add8_98b4",
+   "name": "thunk_release_sem_add8",
    "status": "match",
    "score": 1.0
   },
   "000087E0": {
-   "name": "thunk_add8_99fc_neg1",
+   "name": "thunk_obtain_sem_add8",
    "status": "match",
    "score": 1.0
   },
   "000087EC": {
-   "name": "thunk_89bc",
+   "name": "thunk_uart_tx_write_buf",
    "status": "match",
    "score": 1.0
   },
@@ -1494,7 +1494,7 @@
    "score": 1.0
   },
   "00008834": {
-   "name": "thunk_add68_7e7c",
+   "name": "thunk_ringbuf_pop_add68",
    "status": "match",
    "score": 1.0
   },
@@ -1894,12 +1894,12 @@
    "score": 1.0
   },
   "0000D3C4": {
-   "name": "thunk_13138_a",
+   "name": "thunk_wdog_disable_a",
    "status": "match",
    "score": 1.0
   },
   "0000D3C8": {
-   "name": "thunk_13138_b",
+   "name": "thunk_wdog_disable_b",
    "status": "match",
    "score": 1.0
   },
@@ -2269,7 +2269,7 @@
    "score": 0.93
   },
   "0000F39C": {
-   "name": "thunk_d438",
+   "name": "thunk_wait_on_key_reset",
    "status": "match",
    "score": 1.0
   },
@@ -2384,12 +2384,12 @@
    "score": 1.0
   },
   "0000FAD0": {
-   "name": "thunk_30ac",
+   "name": "thunk_drv23_get_u16_3ea",
    "status": "match",
    "score": 1.0
   },
   "0000FAD4": {
-   "name": "thunk_3078",
+   "name": "thunk_drv23_get_u16_3eb",
    "status": "match",
    "score": 1.0
   },
@@ -2429,7 +2429,7 @@
    "score": 1.0
   },
   "0000FDCC": {
-   "name": "thunk_fd64",
+   "name": "thunk_boot_get_version_u32",
    "status": "match",
    "score": 1.0
   },
@@ -3544,7 +3544,7 @@
    "score": 1.0
   },
   "000175D0": {
-   "name": "thunk_172d4",
+   "name": "thunk_tmc_start_timer",
    "status": "match",
    "score": 1.0
   },
@@ -3964,17 +3964,17 @@
    "score": 1.0
   },
   "0001A834": {
-   "name": "nu_wrap_98b4",
+   "name": "nu_release_sem",
    "status": "match",
    "score": 1.0
   },
   "0001A848": {
-   "name": "nu_wrap_99fc",
+   "name": "nu_obtain_sem",
    "status": "match",
    "score": 1.0
   },
   "0001A868": {
-   "name": "nu_wrap_9ad0_free",
+   "name": "nu_delete_sem_and_free",
    "status": "match",
    "score": 1.0
   },

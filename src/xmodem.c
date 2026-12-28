@@ -25,7 +25,7 @@ unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
     unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
 
     *(volatile unsigned short *)(base + 52u) = mode;
-    thunk_13138_a();
+    thunk_wdog_disable_a();
     TCC_Task_Sleep(10u);
     if ((check_batt && batt_is_low()) || (mode == 1u && stub_zero_df6c()))
         boot_power_off();

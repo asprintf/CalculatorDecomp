@@ -39,7 +39,7 @@ void boot_d4d8(unsigned int arg)
 {
     unsigned int old = TCT_Control_Interrupts(~0u);
     unsigned int prev = cx2_mmu_remap_cached();
-    boot_wrap_0298(8u, arg, 0u);
+    sec_svc_call(8u, arg, 0u);
     mmu_remap_12ddc(prev);
     TCT_Control_Interrupts(old);
 }
@@ -124,8 +124,8 @@ int drv_call_11e90(unsigned int a)
 /* 0x0000FAD8: pack two nibble readings from 0xFAD0 and 0xFAD4. */
 unsigned short pack_nibbles_fad8(void)
 {
-    unsigned int hi = thunk_30ac();
-    unsigned int lo = thunk_3078() & 0xFu;
+    unsigned int hi = thunk_drv23_get_u16_3ea();
+    unsigned int lo = thunk_drv23_get_u16_3eb() & 0xFu;
     return (unsigned short)((hi << 4) + lo);
 }
 
@@ -314,7 +314,7 @@ void boot_jump_to_image(const char *hdr)
     nop_f854();
     TCC_Task_Sleep(10u);
     TCT_Control_Interrupts((unsigned int)-1);
-    thunk_13138_b();
+    thunk_wdog_disable_b();
 }
 
 
@@ -390,7 +390,7 @@ void boot_check_nand(void)
     boot_set_delay_d4a8(5);
     boot_keypad_init();
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    base[0] = thunk_fd64();
+    base[0] = thunk_boot_get_version_u32();
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[16] = drv15_get_u32_40a();
     boot_set_delay_d4a8(10);
@@ -402,7 +402,7 @@ void boot_check_nand(void)
     call_7780_10();
     {
         unsigned int prev = cx2_mmu_remap_cached();
-        boot_wrap_0298(9u, 0u, 0u);
+        sec_svc_call(9u, 0u, 0u);
         mmu_remap_12ddc(prev);
     }
     TCT_Control_Interrupts(old_irq);
@@ -453,7 +453,7 @@ void boot_check_nand(void)
     wdog_disable();
     console_printf("\n\rInstalling Boot Loader software...\n\n\r");
     boot_xmodem_update_or_reboot(1, "Boot Loader");
-    thunk_d438();
+    thunk_wait_on_key_reset();
 }
 
 

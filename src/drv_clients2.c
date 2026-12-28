@@ -1554,7 +1554,7 @@ void nand_drv_ioctl(unsigned int *drv, unsigned int *req)
         obj_init_402c(ctx);
         break;
     case 7u:
-        thunk_add16_9ad0(ctx);
+        thunk_delete_sem_add16(ctx);
         break;
     case 130u:
         if (req[3] == 23u)

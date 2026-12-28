@@ -1534,9 +1534,9 @@ void ncs_lock(int mode, int type)
     if (!g_ncs_locks[type])
         ncs_init_locks();
     if (mode & 1)
-        nu_wrap_99fc(g_ncs_locks[type], -1);
+        nu_obtain_sem(g_ncs_locks[type], -1);
     else
-        nu_wrap_98b4(g_ncs_locks[type]);
+        nu_release_sem(g_ncs_locks[type]);
 }
 
 

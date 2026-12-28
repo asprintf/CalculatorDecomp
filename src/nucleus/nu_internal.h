@@ -216,7 +216,7 @@ extern void TMT_Adjust_Timer(unsigned int val);
 extern unsigned char g_nu_prio_lut_8168[];
 extern void TCT_Build_Task_Stack(void *task);
 extern void TCT_Protect_Switch(void *task);
-extern void thunk_172d4(void *tmr, int timeout);
+extern void thunk_tmc_start_timer(void *tmr, int timeout);
 extern unsigned int g_nu_fce0;
 extern unsigned int g_nu_fce4;
 extern unsigned int g_nu_fcf0[];

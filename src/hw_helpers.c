@@ -83,14 +83,14 @@ int uart_not_has_44(unsigned char *ctx)
 /* 0x000087F0 */
 int uart_write_byte(void *ctx, unsigned char b)
 {
-    return thunk_89bc(ctx, &b, 1);
+    return thunk_uart_tx_write_buf(ctx, &b, 1);
 }
 
 /* 0x0000880C */
 int uart_write_str(void *ctx, const char *s)
 {
     unsigned int len = strlen(s);
-    return thunk_89bc(ctx, s, len);
+    return thunk_uart_tx_write_buf(ctx, s, len);
 }
 
 /* 0x00008B20 */
@@ -451,7 +451,7 @@ void boot_enter_recovery(void)
         TCC_Task_Sleep(100u);
     }
     wdog_sp805_init(2u);
-    thunk_d438();
+    thunk_wait_on_key_reset();
 }
 
 /* 0x0000D624: allocate buffer from pool 3, run drv23 cmd 0x3FE, invoke handler. */
@@ -552,7 +552,7 @@ void boot_xmodem_update_or_reboot(unsigned int a0, unsigned int a1)
     if (boot_xmodem_download(a0, a1, 0u, 0u) != 0)
         boot_countdown_reboot(5u, 3u, 0u);
     else
-        thunk_d438();
+        thunk_wait_on_key_reset();
 }
 
 extern unsigned char g_sram_base[];
@@ -1098,7 +1098,7 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
         break;
     case 1001:
         if (req[9] != 0u && req[7] != 0u)
-            rc = thunk_89bc(ctx, (const void *)req[9], req[7]);
+            rc = thunk_uart_tx_write_buf(ctx, (const void *)req[9], req[7]);
         if (rc != 0)
             g_uart_err_a720.err = 5u;
         break;
@@ -1117,7 +1117,7 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
     case 1004:
         if (req[9] == 0u)
             g_uart_err_a720.err = 7u;
-        else if (thunk_add68_7e7c(ctx, req[9]) != 0)
+        else if (thunk_ringbuf_pop_add68(ctx, req[9]) != 0)
             g_uart_err_a720.err = 6u;
         break;
     case 1005:

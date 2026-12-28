@@ -50,13 +50,13 @@ void ncs_crypto_free(void *p)
 }
 
 /* 0x0001A834 */
-int nu_wrap_98b4(void *p)
+int nu_release_sem(void *p)
 {
     return SMC_Release_Semaphore(p) ? -1 : 0;
 }
 
 /* 0x0001A848 */
-int nu_wrap_99fc(void *p, int val)
+int nu_obtain_sem(void *p, int val)
 {
     int r = SMC_Obtain_Semaphore(p, (unsigned int)val);
     if (r == 0) return 0;
@@ -65,7 +65,7 @@ int nu_wrap_99fc(void *p, int val)
 }
 
 /* 0x0001A868 */
-int nu_wrap_9ad0_free(void *p)
+int nu_delete_sem_and_free(void *p)
 {
     int r = SMC_Delete_Semaphore(p);
     if (r != 0)

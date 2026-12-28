@@ -111,7 +111,7 @@ void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[2] = (unsigned int)gpio_hw_init_isrmgr(ctx);
         break;
     case 7u:
-        req[2] = (unsigned int)thunk_2b5c();
+        req[2] = (unsigned int)thunk_isrmgr_deinit();
         break;
     case 100u:
         gpio_save_row_bytes((const unsigned char *)ctx[1]);

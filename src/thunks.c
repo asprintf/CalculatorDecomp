@@ -30,7 +30,7 @@ extern unsigned int g_nand_map[];
 extern unsigned int g_nand_stats[];
 
 /* 0x00001B1C */
-int thunk_2b5c(void) { return isrmgr_deinit(); }
+int thunk_isrmgr_deinit(void) { return isrmgr_deinit(); }
 
 /* 0x00003A40 */
 unsigned int get_table_3a40(unsigned int idx)
@@ -49,7 +49,7 @@ unsigned int model_init_3e34(void)
 }
 
 /* 0x00004064 */
-void thunk_add16_9ad0(unsigned char *p) { SMC_Delete_Semaphore(p + 16); }
+void thunk_delete_sem_add16(unsigned char *p) { SMC_Delete_Semaphore(p + 16); }
 
 /* 0x00004620 */
 unsigned int nand_div_page_size(unsigned int n)
@@ -100,16 +100,16 @@ unsigned int clock_calc_5e24(unsigned int cfg)
 }
 
 /* 0x000087D8 */
-void thunk_add8_98b4(unsigned char *p) { SMC_Release_Semaphore(p + 8); }
+void thunk_release_sem_add8(unsigned char *p) { SMC_Release_Semaphore(p + 8); }
 
 /* 0x000087E0 */
-int thunk_add8_99fc_neg1(unsigned char *p) { return SMC_Obtain_Semaphore((unsigned int *)(p + 8), (unsigned int)-1); }
+int thunk_obtain_sem_add8(unsigned char *p) { return SMC_Obtain_Semaphore((unsigned int *)(p + 8), (unsigned int)-1); }
 
 /* 0x000087EC */
-int thunk_89bc(unsigned int *ctx, const unsigned char *buf, unsigned int len) { return uart_tx_write_buf(ctx, buf, len); }
+int thunk_uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int len) { return uart_tx_write_buf(ctx, buf, len); }
 
 /* 0x00008834 */
-int thunk_add68_7e7c(unsigned char *p, unsigned char *out) { return RingBuf_Pop((unsigned int *)(p + 0x44), out); }
+int thunk_ringbuf_pop_add68(unsigned char *p, unsigned char *out) { return RingBuf_Pop((unsigned int *)(p + 0x44), out); }
 
 /* 0x00009494 */
 unsigned int timer2_read_inv16_thunk(void) { return timer2_read_inv16(); }
@@ -120,16 +120,16 @@ void delay_ms_thunk(unsigned int ms) { delay_ms(ms); }
 /* 0x0000D364 */
 
 /* 0x0000D3C4 */
-void thunk_13138_a(void) { wdog_disable(); }
+void thunk_wdog_disable_a(void) { wdog_disable(); }
 
 /* 0x0000D3C8 */
-void thunk_13138_b(void) { wdog_disable(); }
+void thunk_wdog_disable_b(void) { wdog_disable(); }
 
 /* 0x0000D3D8 */
 void boot_d3d8(void)
 {
     wdog_disable();
-    thunk_d438();
+    thunk_wait_on_key_reset();
 }
 
 /* 0x0000D990 */
@@ -199,14 +199,14 @@ void wait_pmu_flag_7180(void)
 }
 
 /* 0x0000F39C */
-void thunk_d438(void) { boot_wait_on_key_reset(); }
+void thunk_wait_on_key_reset(void) { boot_wait_on_key_reset(); }
 
 /* 0x0000F3A0 */
 void boot_f3a0(unsigned int a, unsigned int b)
 {
     console_printf(g_boot_f3a0_msg, a);
     nop_d364(b);
-    thunk_d438();
+    thunk_wait_on_key_reset();
 }
 
 /* 0x0000D364 moved to src/misc_leaf2.c so boot_f3a0 emits bl nop_d364. */
@@ -255,10 +255,10 @@ unsigned char call_166c_u8(void)
 }
 
 /* 0x0000FAD0 */
-unsigned short thunk_30ac(void) { return drv23_get_u16_3ea(); }
+unsigned short thunk_drv23_get_u16_3ea(void) { return drv23_get_u16_3ea(); }
 
 /* 0x0000FAD4 */
-unsigned short thunk_3078(void) { return drv23_get_u16_3eb(); }
+unsigned short thunk_drv23_get_u16_3eb(void) { return drv23_get_u16_3eb(); }
 
 /* 0x0000FAFC */
 unsigned char div10_u8(unsigned int x)
@@ -279,7 +279,7 @@ const char *get_build_date_str(void)
 }
 
 /* 0x0000FDCC */
-unsigned int thunk_fd64(void) { return boot_get_version_u32(); }
+unsigned int thunk_boot_get_version_u32(void) { return boot_get_version_u32(); }
 
 /* 0x0000FDD0 */
 
@@ -420,7 +420,7 @@ void gpio_pin28_reset_12(void)
 void thunk_13b50_0(int a, int b, int c) { vsprintf_ext(a, b, c, 0); }
 
 /* 0x000175D0 */
-void thunk_172d4(unsigned int *node, unsigned int time) { TMC_Start_Timer(node, time); }
+void thunk_tmc_start_timer(unsigned int *node, unsigned int time) { TMC_Start_Timer(node, time); }
 
 /* 0x0001A670 */
 void zero_20_bytes(void *p) { memset(p, 0, 20); }

@@ -270,7 +270,7 @@ void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, u
     TCT_Check_Stack();
     if (ticks != (unsigned int)-1) {
         task->timer_active = 1u;
-        thunk_172d4(task->timer_link, (int)ticks);
+        thunk_tmc_start_timer(task->timer_link, (int)ticks);
     }
     while (task != (struct NuTask *)TCD_Current_Thread && task->protect[0] != 0u) {
         TCT_Unprotect();

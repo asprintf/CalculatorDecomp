@@ -12,7 +12,7 @@
     .global cp15_get_c15
     .global cp15_orr_c15
     .global NU_SUPERVISOR_MODE
-    .global stub_neg1_838
+    .global return_neg1
 
 /* 0x000007D4 */
 cp15_nop_7d4:
@@ -61,6 +61,6 @@ NU_SUPERVISOR_MODE:
     bx      lr
 
 /* 0x00000838 */
-stub_neg1_838:
+return_neg1:
     mvn     r0, #0
     bx      lr
