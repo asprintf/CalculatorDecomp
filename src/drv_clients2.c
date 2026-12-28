@@ -1419,11 +1419,13 @@ int nand_write_units(unsigned int addr, const void *src, unsigned int len)
 
     if (len < drv_get_shift_size()) {
         unsigned int pool = *(unsigned int *)((unsigned char *)drv_get_handle_8() + 20);
-        if (DMC_Allocate_Memory(pool, &tmp, drv_get_shift_size(), 0u) != 0)
-            return -1;
-        memset(tmp, 0xFF, drv_get_shift_size());
-        memcpy_thunk(tmp, src, len);
+        if (DMC_Allocate_Memory(pool, &tmp, drv_get_shift_size(), 0u) != 0) {
+            len = (unsigned int)-1;
+            goto out;
+        }
         wbuf = tmp;
+        memset((void *)wbuf, 0xFF, drv_get_shift_size());
+        memcpy_thunk((void *)wbuf, src, len);
         count = 1u;
     } else {
         unsigned int unit = drv_get_shift_size();
@@ -1437,7 +1439,8 @@ int nand_write_units(unsigned int addr, const void *src, unsigned int len)
     if (tmp)
         DMC_Deallocate_Memory((void *)(tmp));
     if (rc != 0)
-        return -1;
+        len = (unsigned int)-1;
+out:
     return (int)len;
 }
 
@@ -1454,8 +1457,10 @@ int nand_read_units(unsigned int addr, void *dst, unsigned int len)
     off = (unsigned short)(addr % drv_get_shift_size());
     if (off != 0u || len < drv_get_shift_size()) {
         unsigned int pool = *(unsigned int *)((unsigned char *)drv_get_handle_8() + 20);
-        if (DMC_Allocate_Memory(pool, &tmp, drv_get_shift_size(), 0u) != 0)
-            return -1;
+        if (DMC_Allocate_Memory(pool, &tmp, drv_get_shift_size(), 0u) != 0) {
+            len = (unsigned int)-1;
+            goto out;
+        }
         count = 1u;
         rbuf = (unsigned int)tmp;
         if (off + len >= drv_get_shift_size())
@@ -1474,7 +1479,8 @@ int nand_read_units(unsigned int addr, void *dst, unsigned int len)
         DMC_Deallocate_Memory((void *)(tmp));
     }
     if (rc != 0)
-        return -1;
+        len = (unsigned int)-1;
+out:
     return (int)len;
 }
 
