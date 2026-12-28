@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fstack-protector */
 
 #include <stdarg.h>
 #include "drv.h"
@@ -15,7 +15,6 @@
 #include "vic_fastboot.h"
 #include "nucleus/nucleus.h"
 
-extern volatile unsigned int __stack_chk_guard;
 extern const unsigned int g_crc32_table[];
 extern unsigned int g_err_tbl_8490[];
 extern unsigned int g_enc_cnt_d4dc[];
@@ -63,19 +62,17 @@ char *u32_to_dec_str(unsigned int val, char *dst)
 /* 0x000118D8: log 32-bit value formatted as "0xXXXXXXXX" with stack canary check. */
 void log_u32_hex(unsigned int ch, unsigned int val)
 {
-    volatile unsigned int canary = __stack_chk_guard;
     char buf[9];
-    int i;
+    char *p;
 
     call_82c4_if_enabled(ch, "0x");
-    for (i = 7; i >= 0; i--) {
-        buf[i] = (char)hex_nibble(val & 0xFu);
+    p = buf + 7;
+    do {
+        *p-- = (char)hex_nibble(val & 0xFu);
         val >>= 4;
-    }
+    } while (p >= buf);
     buf[8] = '\0';
     call_82c4_if_enabled(ch, buf);
-    if (canary != __stack_chk_guard)
-        __stack_chk_fail();
 }
 
 
@@ -85,12 +82,9 @@ void log_u32_hex(unsigned int ch, unsigned int val)
 /* 0x00011888: log unsigned decimal integer with stack canary check. */
 void log_u32_dec(unsigned int ch, unsigned int val)
 {
-    volatile unsigned int canary = __stack_chk_guard;
     char buf[32];
 
     call_82c4_if_enabled(ch, u32_to_dec_str(val, buf));
-    if (canary != __stack_chk_guard)
-        __stack_chk_fail();
 }
 
 

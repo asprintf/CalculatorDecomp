@@ -31,7 +31,7 @@ void isrmgr_hisr_handler(void);
 int isrmgr_deinit(void)
 {
     int r = (int)g_isrmgr.init;
-    unsigned int prev = 0u;
+    unsigned int prev;
 
     if (!r)
         return 0;
@@ -43,8 +43,8 @@ int isrmgr_deinit(void)
         if (r == 0) {
             int i;
             for (i = 0; i < 33; i++) {
-                g_isrmgr.slots[i].cb = 0u;
                 g_isrmgr.slots[i].id = 255u;
+                g_isrmgr.slots[i].cb = 0u;
             }
             r = SMC_Release_Semaphore(g_isrmgr.sema);
             if (r == 0)
@@ -121,9 +121,9 @@ void hisr_2d7c_trigger(void)
 /* 0x00002D98: run active IRQ slot handlers (0..32) and enable VIC IRQ 8. */
 void isrmgr_hisr_handler(void)
 {
-    unsigned int i;
+    int i;
 
-    for (i = 0u; i < 33u; i++) {
+    for (i = 0; i < 33; i++) {
         unsigned char idx = (unsigned char)i;
         if (drv18_cmd_3f0(idx) == 1) {
             void (*cb)(unsigned int) = (void (*)(unsigned int))g_isrmgr.slots[idx].cb;

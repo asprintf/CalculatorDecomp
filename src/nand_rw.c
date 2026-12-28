@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fstack-protector */
 /* NAND page/spare read-write helpers (0x00005050..0x00005480). */
 
 #include "drv.h"
@@ -6,8 +6,6 @@
 #include "nand_geom.h"
 #include "nucleus/nucleus.h"
 #include "rom_misc.h"
-
-extern volatile unsigned int __stack_chk_guard;
 
 /* 0x00005050: read pages and optional spare data with up to 5 retries per page. */
 int nand_read_pages_retry(unsigned int addr, unsigned char *data_out, unsigned char *spare_out,
@@ -69,7 +67,6 @@ int nand_write_pages_spare(unsigned int flags, unsigned int addr, const unsigned
                  const unsigned char *spare, unsigned int spare_stride,
                  unsigned short *count_io, unsigned int arg6)
 {
-    volatile unsigned int guard = __stack_chk_guard;
     unsigned int cur = nand_geom_page_align_down(addr);
     unsigned short i;
     int rc = (int)0x80000001u;
@@ -91,8 +88,6 @@ int nand_write_pages_spare(unsigned int flags, unsigned int addr, const unsigned
         cur += nand_geom_page_size();
     }
     *count_io = i;
-    if (guard != __stack_chk_guard)
-        __stack_chk_fail();
     return rc;
 }
 
@@ -118,20 +113,23 @@ void nand_spare_gather(const unsigned char *spare, unsigned char *dst, unsigned 
 /* 0x000053A0: read NAND spare bytes for `count` pages and gather via nand_spare_gather. */
 int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
 {
-    volatile unsigned int canary = __stack_chk_guard;
     unsigned char tmp[128];
     unsigned char *spare = (unsigned char *)req[2];
     unsigned char *dst = (unsigned char *)req[4];
-    unsigned int addr = nand_geom_page_align_down(req[1]);
-    unsigned short count = *(const unsigned short *)((const unsigned char *)req + 22);
+    unsigned int addr;
+    unsigned short count;
     unsigned int i;
-    int rc = -51;
+    int rc;
 
     if (!spare)
         spare = tmp;
     if (!dst)
         ((unsigned char *)req)[20] = 0u;
-    for (i = 0u; i < count; i++) {
+    count = *(const unsigned short *)((const unsigned char *)req + 22);
+    addr = nand_geom_page_align_down(req[1]);
+    i = 0u;
+    rc = -51;
+    while (i < count) {
         rc = nand_call_4a6c_page_off(addr, spare, 0u, (unsigned char)nand_geom_get_10(), arg1);
         if (rc != 0)
             break;
@@ -142,10 +140,9 @@ int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
         if (spare != tmp)
             spare += nand_geom_get_10();
         addr += nand_geom_page_size();
+        i++;
     }
     *(unsigned short *)((unsigned char *)req + 22) = (unsigned short)i;
-    if (__stack_chk_guard != canary)
-        __stack_chk_fail();
     return rc;
 }
 

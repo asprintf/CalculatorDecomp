@@ -1,4 +1,4 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fstack-protector */
 /* Boot image header parsing, signed block verify, and MF loader (0x00003100..0x00003768). */
 
 #include "libc.h"
@@ -7,23 +7,18 @@
 #include "nucleus/nucleus.h"
 #include "rom_misc.h"
 
-extern volatile unsigned int __stack_chk_guard;
 extern unsigned char g_nu_9544[];
-extern unsigned char *(*g_cb_a5dc)(unsigned int data, unsigned int len);
-extern unsigned char *(*g_cb_a5e0)(unsigned int data, unsigned int len);
-static unsigned int read_be32_trunc(unsigned int src, unsigned int len, void *dst)
-{
-    unsigned char *b;
-    unsigned int v;
-    unsigned int n = (len >= 4u) ? 4u : len;
-
-    memcpy_thunk(dst, (const void *)src, n);
-    b = (unsigned char *)dst;
-    v = ((unsigned int)b[0] << 24) | ((unsigned int)b[1] << 16) |
-        ((unsigned int)b[2] << 8) | (unsigned int)b[3];
-    *(unsigned int *)dst = v;
-    return v;
-}
+extern unsigned char *(*g_tlv_cbs_a5cc[6])(unsigned int data, unsigned int len);
+#define READ_BE32_TRUNC(src, len, dst)                                      \
+    do {                                                                    \
+        unsigned int _v;                                                    \
+        unsigned int _n = ((len) >= 4u) ? 4u : (len);                       \
+        memcpy_thunk((dst), (const void *)(src), _n);                       \
+        _v = *(unsigned int *)(dst);                                        \
+        _v = (_v >> 24) | ((_v & 0x00FF0000u) >> 8) |                       \
+             ((_v & 0x0000FF00u) << 8) | (_v << 24);                        \
+        *(unsigned int *)(dst) = _v;                                        \
+    } while (0)
 
 void desc_copy_3100(void **d);
 int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io);
@@ -41,7 +36,6 @@ void desc_copy_3100(void **d)
 /* 0x000032B0: verify SHA-256 + RSA signature of a 0x5000-tagged block and wipe tail. */
 int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
 {
-    volatile unsigned int guard = __stack_chk_guard;
     unsigned int hash_len = 32u;
     unsigned char hash[32];
     int ok = 0;
@@ -51,16 +45,15 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
         if (total <= *len_io) {
             sha256_hash(buf, total, hash, &hash_len);
             {
-                unsigned char *sig_tlv = g_cb_a5dc((unsigned int)buf, *len_io);
+                unsigned char *sig_tlv = g_tlv_cbs_a5cc[4]((unsigned int)buf, *len_io);
                 if (sig_tlv) {
-                    unsigned char *cert = g_cb_a5e0((unsigned int)buf, *len_io);
+                    unsigned char *cert = g_tlv_cbs_a5cc[5]((unsigned int)buf, *len_io);
                     if (cert) {
-                        unsigned int rem = *len_io;
-                        unsigned int cert_rem = (unsigned int)buf - (unsigned int)cert + rem;
-                        if (tlv_verify_cert_header(832, (unsigned int)cert, cert_rem) != 0) {
+                        unsigned int cert_rem = *len_io - ((unsigned int)cert - (unsigned int)buf);
+                        if (tlv_verify_cert_header(832, cert, cert_rem) != 0) {
                             unsigned char *sig = asn1_skip_hdr_100c0(sig_tlv);
                             if (sig && tlv_read_len(sig_tlv) == 256u) {
-                                unsigned short key_len = 0u;
+                                unsigned short key_len;
                                 const unsigned char *key = tlv_find_subtag_2a0(cert, cert_rem, &key_len);
                                 if (key && (unsigned char)crypto_verify_sig_sizes((unsigned int)hash, (unsigned short)hash_len,
                                                                        (unsigned int)sig, 256u, (unsigned int)key, key_len) == 0u) {
@@ -75,8 +68,6 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
             }
         }
     }
-    if (guard != __stack_chk_guard)
-        __stack_chk_fail();
     return ok;
 }
 
@@ -140,46 +131,62 @@ void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg)
         unsigned int flen = tlv_read_len(p);
         unsigned int val = asn1_skip_hdr_100c0(p);
 
-        if (tag == 0x5600u) {
-            unsigned char tmp[4];
-
-            memcpy_thunk(tmp, (const void *)val, 4u);
-            *(unsigned int *)(info + 16) =
-                ((unsigned int)tmp[0] << 24) | ((unsigned int)tmp[1] << 16) |
-                ((unsigned int)tmp[2] << 8) | (unsigned int)tmp[3];
-        } else if (tag > 0x5600u) {
-            if (tag == 0x5720u) {
-                read_be32_trunc(val, flen, info + 40);
-            } else if (tag == 0x5730u) {
-                read_be32_trunc(val, flen, info + 48);
-            } else if (tag == 0x5700u) {
-                read_be32_trunc(val, flen, info + 44);
-            } else if (tag == 0x5710u) {
-                read_be32_trunc(val, flen, info + 36);
-            } else if (tag == 0x5900u) {
-                *(unsigned int *)(info + 20) = flen;
-                *(unsigned int *)(info + 24) = val - buf;
-            }
-        } else if (tag == 0x5300u) {
-            memset(info + 4, 0, 8u);
-            memcpy_thunk(info + 4, (const void *)val, (flen >= 7u) ? 7u : flen);
-        } else if (tag == 0x5400u) {
-            read_be32_trunc(val, flen, info + 12);
-        } else if (tag == 0x5500u) {
-            *(unsigned int *)(info + 28) = flen;
-            *(unsigned int *)(info + 32) = val - buf;
-        } else if (tag == 0x5100u) {
+        switch (tag) {
+        case 0x5100u: {
             unsigned short v;
 
             memcpy_thunk(info, (const void *)val, (flen >= 2u) ? 2u : flen);
             v = *(unsigned short *)info;
             *(unsigned short *)info = (unsigned short)((v >> 8) | (v << 8));
-        } else if (tag == 0x5200u) {
+            break;
+        }
+        case 0x5200u: {
             unsigned short v;
 
             memcpy_thunk(info + 2, (const void *)val, (flen >= 2u) ? 2u : flen);
             v = *(unsigned short *)(info + 2);
             *(unsigned short *)(info + 2) = (unsigned short)((v >> 8) | (v << 8));
+            break;
+        }
+        case 0x5300u:
+            memset(info + 4, 0, 8u);
+            memcpy_thunk(info + 4, (const void *)val, (flen >= 7u) ? 7u : flen);
+            break;
+        case 0x5400u:
+            READ_BE32_TRUNC(val, flen, info + 12);
+            break;
+        case 0x5500u:
+            *(unsigned int *)(info + 28) = flen;
+            *(unsigned int *)(info + 32) = val - buf;
+            break;
+        case 0x5600u: {
+            unsigned int tmp;
+            unsigned int v;
+
+            memcpy_thunk(&tmp, (const void *)val, 4u);
+            v = tmp;
+            *(unsigned int *)(info + 16) = (v >> 24) | ((v & 0x00FF0000u) >> 8) |
+                                           ((v & 0x0000FF00u) << 8) | (v << 24);
+            break;
+        }
+        case 0x5700u:
+            READ_BE32_TRUNC(val, flen, info + 44);
+            break;
+        case 0x5710u:
+            READ_BE32_TRUNC(val, flen, info + 36);
+            break;
+        case 0x5720u:
+            READ_BE32_TRUNC(val, flen, info + 40);
+            break;
+        case 0x5730u:
+            READ_BE32_TRUNC(val, flen, info + 48);
+            break;
+        case 0x5900u:
+            *(unsigned int *)(info + 20) = flen;
+            *(unsigned int *)(info + 24) = val - buf;
+            break;
+        default:
+            break;
         }
         p = tlv_next_entry(p, buf + len - p);
     }

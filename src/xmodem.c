@@ -17,7 +17,7 @@ int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units);
 unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int check_batt);
 unsigned int poll_f43c_5120(void);
 signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, int (*abort_cb)(void));
-int xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void));
+signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void));
 
 /* 0x0000F2C4: record boot mode, check battery/off condition, disable IRQs, call drv15. */
 unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
@@ -105,7 +105,7 @@ signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, i
     for (;;) {
         if (abort_cb && abort_cb())
             return -5;
-        r = (signed short)xmodem_recv_packet(cur, max_len - *received, pkt, abort_cb);
+        r = xmodem_recv_packet(cur, max_len - *received, pkt, abort_cb);
         switch (r) {
         case -2:
         case -4:
@@ -133,77 +133,86 @@ signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, i
 }
 
 /* 0x0000F548: receive a single XMODEM 128B or 1024B packet with checksum verification. */
-int xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void))
+signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void))
 {
-    unsigned char hdr[4];
-    unsigned short pkt_len, i;
+    unsigned char tag, pkt_num, pkt_inv, csum;
+    unsigned short pkt_len, i, retries;
     signed short rc;
 
     if (avail < 1024u) {
         poll_f43c_5120();
         return -3;
     }
+    retries = 0u;
     for (;;) {
-        int retries = 0;
         for (;;) {
-            if (abort_cb && abort_cb())
-                return -5;
-            if (serial_rx_read_byte_timeout(&hdr[3], 10u) != 0)
+            if (abort_cb && abort_cb()) {
+                rc = -5;
+                goto ret;
+            }
+            if (serial_rx_read_byte_timeout(&tag, 10u) != 0)
                 break;
             retries++;
             poll_f43c_5120();
             call_f40c_21();
-            if (retries == 5) {
+            if (retries == 5u) {
                 rc = -1;
-                goto err_out;
+                goto out;
             }
         }
-        if (hdr[3] == 4u) {
-            call_f40c_6();
-            return 1;
+        if (tag == 4u) {
+            rc = 1;
+            goto out;
         }
-        if (hdr[3] != 1u && hdr[3] != 2u) {
+        if (tag != 1u && tag != 2u) {
             rc = -2;
-            goto err_out;
+            goto out;
         }
-        pkt_len = (hdr[3] == 2u) ? 1024u : 128u;
-        if (!serial_rx_read_byte_timeout(&hdr[2], 2u) || !serial_rx_read_byte_timeout(&hdr[1], 2u)) {
+        pkt_len = (tag == 2u) ? 1024u : 128u;
+        if (!serial_rx_read_byte_timeout(&pkt_num, 2u) || !serial_rx_read_byte_timeout(&pkt_inv, 2u)) {
             rc = -4;
-            goto err_out;
+            goto out;
         }
-        if (hdr[2] != (unsigned char)(~hdr[1])) {
+        if (pkt_num != (unsigned char)(~pkt_inv)) {
             rc = -2;
-            goto err_out;
+            goto out;
         }
         for (i = 0u; i < pkt_len; i++) {
             if (!serial_rx_read_byte_timeout(&dst[i], 2u)) {
                 rc = -4;
-                goto err_out;
+                goto out;
             }
         }
-        if (!serial_rx_read_byte_timeout(&hdr[0], 2u)) {
+        if (!serial_rx_read_byte_timeout(&csum, 2u)) {
             rc = -4;
-            goto err_out;
+            goto out;
         }
-        if (hdr[0] != sum8_checksum(dst, pkt_len)) {
+        if (csum != sum8_checksum(dst, pkt_len)) {
             rc = -2;
-            goto err_out;
+            goto out;
         }
-        if (hdr[2] == exp_pkt) {
-            call_f40c_6();
-            return (signed short)pkt_len;
+        if (pkt_num == exp_pkt) {
+            rc = (signed short)pkt_len;
+            goto out;
         }
-        if (hdr[2] == (unsigned char)(exp_pkt - 1u)) {
+        if (pkt_num == exp_pkt - 1) {
             call_f40c_6();
+            retries = 0u;
             continue;
         }
         rc = -2;
-        goto err_out;
+        goto out;
     }
-err_out:
-    poll_f43c_5120();
-    if (rc != -3)
+out:
+    if (rc == 128 || rc == 1 || rc == 1024) {
+        call_f40c_6();
+    } else if (rc == -3) {
+        poll_f43c_5120();
+    } else {
+        poll_f43c_5120();
         call_f40c_21();
+    }
+ret:
     return rc;
 }
 

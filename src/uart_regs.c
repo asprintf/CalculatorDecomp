@@ -222,12 +222,12 @@ int uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int 
     int rc = thunk_add8_99fc_neg1(ctx);
     unsigned int i;
 
-    if (rc != 0)
-        return rc;
-    for (i = 0u; i < len; i++) {
-        while (uart_tx_enqueue_byte(ctx, buf[i]) != 0)
-            TCC_Task_Sleep(1u);
+    if (rc == 0) {
+        for (i = 0u; i < len; i++) {
+            while (uart_tx_enqueue_byte(ctx, buf[i]) != 0)
+                TCC_Task_Sleep(1u);
+        }
+        thunk_add8_98b4(ctx);
     }
-    thunk_add8_98b4(ctx);
-    return 0;
+    return rc;
 }

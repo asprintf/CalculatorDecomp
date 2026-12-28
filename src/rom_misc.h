@@ -281,7 +281,7 @@ void wait_pmu_flag_7180(void);
 int warn_121cc(unsigned int arg);
 int warn_12248(unsigned int arg);
 int wdog_disable(void);
-int xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void));
+signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void));
 void zero_160_set_88(unsigned int *p, unsigned int val);
 void zero_20_bytes(void *p);
 void zero_704_bytes(void *p);

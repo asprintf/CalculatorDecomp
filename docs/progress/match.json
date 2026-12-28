@@ -240,8 +240,8 @@
   },
   "00002B5C": {
    "name": "isrmgr_deinit",
-   "status": "differs",
-   "score": 0.651
+   "status": "match",
+   "score": 1.0
   },
   "00002C00": {
    "name": "isrmgr_register_slot",
@@ -346,12 +346,12 @@
   "000032B0": {
    "name": "boot_verify_signed_block",
    "status": "differs",
-   "score": 0.688
+   "score": 0.968
   },
   "00003430": {
    "name": "tlv_parse_fw_header",
    "status": "differs",
-   "score": 0.144
+   "score": 0.636
   },
   "00003768": {
    "name": "boot_load_mf_data",
@@ -606,7 +606,7 @@
   "0000520C": {
    "name": "nand_write_pages_spare",
    "status": "differs",
-   "score": 0.551
+   "score": 0.571
   },
   "00005310": {
    "name": "nand_spare_gather",
@@ -616,7 +616,7 @@
   "000053A0": {
    "name": "nand_read_spare_pages",
    "status": "differs",
-   "score": 0.752
+   "score": 0.771
   },
   "00005480": {
    "name": "nand_read_pages_spare_retry",
@@ -2251,7 +2251,7 @@
   "0000F548": {
    "name": "xmodem_recv_packet",
    "status": "differs",
-   "score": 0.603
+   "score": 0.972
   },
   "0000F708": {
    "name": "xmodem_recv_stream",
@@ -3421,7 +3421,7 @@
   "00017240": {
    "name": "TMC_Stop_Timer",
    "status": "differs",
-   "score": 0.469
+   "score": 0.523
   },
   "000172C4": {
    "name": "TMC_Stop_Task_Timer",

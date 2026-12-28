@@ -14,21 +14,18 @@ void TMC_Stop_Task_Timer(unsigned int *obj)
 void TMC_Stop_Timer(unsigned int *tmr)
 {
     unsigned int *next = (unsigned int *)tmr[3];
-    unsigned int *head = (unsigned int *)g_nu_fd50;
 
-    if (head != next) {
+    if (next != (unsigned int *)g_nu_fd50)
         next[1] += tmr[1];
-        head = next;
-    }
-    if (tmr == head) {
+    if (tmr == next) {
         g_nu_fd50 = 0u;
         TMT_Disable_Timer();
     } else {
         unsigned int *prev = (unsigned int *)tmr[4];
-        prev[3] = (unsigned int)head;
+        prev[3] = (unsigned int)next;
         next[4] = (unsigned int)prev;
-        if ((unsigned int *)g_nu_fd50 == tmr)
-            g_nu_fd50 = (unsigned int)next;
+        if (tmr == (unsigned int *)g_nu_fd50)
+            g_nu_fd50 = tmr[3];
     }
     tmr[4] = 0u;
     tmr[3] = 0u;
