@@ -893,13 +893,18 @@ int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap)
 /* 0x000094DC: snapshot 3 SP804 dual-timer blocks and clear enable bit 7. */
 void timer_save_sp804_all(unsigned int *out)
 {
+    static volatile unsigned int * const init_bases[3] = {
+        (volatile unsigned int *)0x90010000u,
+        (volatile unsigned int *)0x900C0000u,
+        (volatile unsigned int *)0x900D0000u,
+    };
     volatile unsigned int *bases[3];
     unsigned char i;
     unsigned char idx;
 
-    bases[0] = (volatile unsigned int *)0x90010000u;
-    bases[1] = (volatile unsigned int *)0x900C0000u;
-    bases[2] = (volatile unsigned int *)0x900D0000u;
+    bases[0] = init_bases[0];
+    bases[1] = init_bases[1];
+    bases[2] = init_bases[2];
     if (out == 0)
         return;
     idx = 0u;
@@ -909,12 +914,12 @@ void timer_save_sp804_all(unsigned int *out)
 
         out[12u + i] = b[0x80u / 4u];
         for (j = 0u; j < 2u; j++) {
-            unsigned int ctrl_off = (j != 0u) ? (0x28u / 4u) : (0x08u / 4u);
-            unsigned int load_off = (j != 0u) ? (0x20u / 4u) : 0u;
+            unsigned int ctrl_off = (j != 0u) ? 0x28u : 0x08u;
+            unsigned int load_off = (j != 0u) ? 0x20u : 0x00u;
 
-            out[idx] = b[ctrl_off];
-            out[idx + 6u] = b[load_off];
-            b[ctrl_off] &= ~0x80u;
+            out[idx] = *(volatile unsigned int *)((volatile unsigned char *)b + ctrl_off);
+            out[idx + 6u] = *(volatile unsigned int *)((volatile unsigned char *)b + load_off);
+            *(volatile unsigned int *)((volatile unsigned char *)b + ctrl_off) &= ~0x80u;
             idx = (unsigned char)(idx + 1u);
         }
     }

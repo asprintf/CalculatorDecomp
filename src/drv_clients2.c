@@ -725,10 +725,12 @@ int drv8_cmd_3f1(unsigned int a0, unsigned int a1, unsigned int a2, unsigned cha
 }
 
 /* 0x000123E0 */
-int drv8_cmd_3ea(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4, unsigned short *p)
+int drv8_cmd_3ea(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4, unsigned short *p, unsigned int a6)
 {
     struct DrvReq req;
     unsigned int args[7];
+
+    (void)a6;
 
     req.cmd = 0x3EAu;
     req.arg1 = (unsigned int)args;
@@ -744,10 +746,12 @@ int drv8_cmd_3ea(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int
 }
 
 /* 0x00012440 */
-int drv8_cmd_3e9(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4, unsigned short *p)
+int drv8_cmd_3e9(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4, unsigned short *p, unsigned int a6)
 {
     struct DrvReq req;
     unsigned int args[7];
+
+    (void)a6;
 
     req.cmd = 0x3E9u;
     req.arg1 = (unsigned int)args;
@@ -1407,71 +1411,71 @@ int nand_read_skip_bad(unsigned char *dst, int len, unsigned int addr,
 /* 0x0001273C: write NAND units, padding partial single-unit writes with 0xFF. */
 int nand_write_units(unsigned int addr, const void *src, unsigned int len)
 {
-    unsigned int aligned = drv_align_down_12540(addr);
     void *tmp = 0;
+    unsigned int aligned = drv_align_down_12540(addr);
     const void *wbuf;
     unsigned short count;
     int rc;
 
-    if (len >= drv_get_shift_size()) {
-        unsigned int unit = drv_get_shift_size();
-        unsigned int span = drv_span_units(aligned);
-        count = (unsigned short)__aeabi_uidiv(len, unit);
-        if (count > span)
-            count = (unsigned short)span;
-        wbuf = src;
-        len = drv_get_shift_size() * count;
-    } else {
-        unsigned char *h = (unsigned char *)drv_get_handle_8();
-        unsigned int unit = drv_get_shift_size();
-        if (DMC_Allocate_Memory(
-                *(unsigned int *)(h + 20), &tmp, unit, 0u) != 0)
+    if (len < drv_get_shift_size()) {
+        unsigned int pool = *(unsigned int *)((unsigned char *)drv_get_handle_8() + 20);
+        if (DMC_Allocate_Memory(pool, &tmp, drv_get_shift_size(), 0u) != 0)
             return -1;
         memset(tmp, 0xFF, drv_get_shift_size());
         memcpy_thunk(tmp, src, len);
         wbuf = tmp;
         count = 1u;
+    } else {
+        unsigned int unit = drv_get_shift_size();
+        count = (unsigned short)__aeabi_uidiv(len, unit);
+        if (count > drv_span_units(aligned))
+            count = (unsigned short)drv_span_units(aligned);
+        wbuf = src;
+        len = count * drv_get_shift_size();
     }
-    rc = drv8_cmd_3ea(0x20525757u, aligned, (unsigned int)wbuf, 0u, 0u, &count);
+    rc = drv8_cmd_3ea(0x20524157u, aligned, (unsigned int)wbuf, 0u, 0u, &count, 1u);
     if (tmp)
         DMC_Deallocate_Memory((void *)(tmp));
-    return rc != 0 ? -1 : (int)len;
+    if (rc != 0)
+        return -1;
+    return (int)len;
 }
 
 
 /* 0x00012868: read NAND units, buffering unaligned or sub-unit reads. */
 int nand_read_units(unsigned int addr, void *dst, unsigned int len)
 {
-    unsigned int unit = drv_get_shift_size();
-    unsigned int off = addr - __aeabi_uidiv(addr, unit) * unit;
     void *tmp = 0;
     unsigned int rbuf;
     unsigned short count;
+    unsigned short off;
     int rc;
 
-    if (off != 0u || len < unit) {
-        unsigned char *h = (unsigned char *)drv_get_handle_8();
-        if (DMC_Allocate_Memory(
-                *(unsigned int *)(h + 20), &tmp, unit, 0u) != 0)
+    off = (unsigned short)(addr % drv_get_shift_size());
+    if (off != 0u || len < drv_get_shift_size()) {
+        unsigned int pool = *(unsigned int *)((unsigned char *)drv_get_handle_8() + 20);
+        if (DMC_Allocate_Memory(pool, &tmp, drv_get_shift_size(), 0u) != 0)
             return -1;
         count = 1u;
         rbuf = (unsigned int)tmp;
-        if (off + len >= unit)
-            len = unit - off;
+        if (off + len >= drv_get_shift_size())
+            len = drv_get_shift_size() - off;
     } else {
-        unsigned int span = drv_span_units(addr);
+        unsigned int unit = drv_get_shift_size();
         count = (unsigned short)__aeabi_uidiv(len, unit);
-        if (count > span)
-            count = (unsigned short)span;
+        if (count > drv_span_units(addr))
+            count = (unsigned short)drv_span_units(addr);
         rbuf = (unsigned int)dst;
-        len = unit * count;
+        len = count * drv_get_shift_size();
     }
-    rc = drv8_cmd_3e9(0x20525757u, addr, rbuf, 0u, 0u, &count);
+    rc = drv8_cmd_3e9(0x20524157u, addr, rbuf, 0u, 0u, &count, 1u);
     if (tmp) {
         memcpy_thunk(dst, (const unsigned char *)tmp + off, len);
         DMC_Deallocate_Memory((void *)(tmp));
     }
-    return rc != 0 ? -1 : (int)len;
+    if (rc != 0)
+        return -1;
+    return (int)len;
 }
 
 /* 0x00004DB8: write NAND page and OOB area with retries and status check. */

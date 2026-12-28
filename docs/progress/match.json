@@ -2876,12 +2876,12 @@
   "0001273C": {
    "name": "nand_write_units",
    "status": "differs",
-   "score": 0.392
+   "score": 0.838
   },
   "00012868": {
    "name": "nand_read_units",
    "status": "differs",
-   "score": 0.066
+   "score": 0.951
   },
   "000129B4": {
    "name": "call_11578_20",

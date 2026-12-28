@@ -137,7 +137,7 @@ int drv7_cmd_3ec_read(unsigned int idx, void *out);
 int drv7_cmd_3ed_check(unsigned int idx);
 int drv7_get_config_32(unsigned int idx, void *dst);
 int drv7_set_config_32(unsigned int idx, const void *src);
-int drv8_cmd_3e9(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4, unsigned short *p);
+int drv8_cmd_3e9(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4, unsigned short *p, unsigned int a6);
 void drv8_init_info_3e8(void);
 int drv_11cb0_cmd_64(void);
 void drv_11cb0_cmd_82(unsigned int arg);
