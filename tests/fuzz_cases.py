@@ -39,7 +39,7 @@ def iter_fuzz_cases(seed=20261225):
         ("isspace", 0x000157D0),
         ("hex_nibble", 0x000117D0),
         ("hex_char_to_nibble", 0x00010F1C),
-        ("highest_bit_u8_19ec0", 0x00019EC0),
+        ("highest_bit_u8", 0x00019EC0),
         ("div10_u8", 0x0000FAFC),
         ("mod10_u8", 0x0000FB10),
     ):
@@ -59,7 +59,7 @@ def iter_fuzz_cases(seed=20261225):
         ("pmu_dec_floor_3", 0x00006184, 1500),
         ("pmu_find_freq_band", 0x00006020, 2000),
         ("pmu_freq_to_code", 0x00006054, 2000),
-        ("pmu_get_table_6f48", 0x00006F48, 1000),
+        ("pmu_get_table", 0x00006F48, 1000),
         ("div_ceil_64k", 0x00010F88, 2000),
         ("div_ceil_4k", 0x00010F90, 2000),
         ("drv_align_down_12540", 0x00012540, 2000),
@@ -75,7 +75,7 @@ def iter_fuzz_cases(seed=20261225):
                 x = i % 4
             elif name == "get_table_3a40":
                 x = i % 8
-            elif name == "pmu_get_table_6f48":
+            elif name == "pmu_get_table":
                 x = r.randint(0, 31) if r.random() < 0.8 else x
             elif name in ("pmu_find_freq_band", "pmu_freq_to_code") and r.random() < 0.5:
                 x = r.randint(0, 500_000_000)
@@ -221,8 +221,8 @@ def iter_fuzz_cases(seed=20261225):
 
     # --- ASN.1 / bignum / stream / double helpers ---
     for _ in range(2000):
-        yield ("asn1_hdr_len_1007c", ROM_BASE + 0x0001007C, (B,), {B: _rand_bytes(r, 8)}, (), True)
-        yield ("read_be16_mask_100d8", ROM_BASE + 0x000100D8, (B,), {B: _rand_bytes(r, 4)}, (), True)
+        yield ("asn1_hdr_len", ROM_BASE + 0x0001007C, (B,), {B: _rand_bytes(r, 8)}, (), True)
+        yield ("read_be16_mask", ROM_BASE + 0x000100D8, (B,), {B: _rand_bytes(r, 4)}, (), True)
 
     for _ in range(2000):
         n = r.randint(-2, 4)
@@ -239,7 +239,7 @@ def iter_fuzz_cases(seed=20261225):
         yield ("bn_get_word_signed", ROM_BASE + 0x00019F68, (B,), mem, (), True)
         if nwords > 0:
             bit = r.randint(-2, nwords * 32 + 2)
-            yield ("asn1_get_bit_1a128", ROM_BASE + 0x0001A128, (B, bit), mem, (), True)
+            yield ("asn1_get_bit", ROM_BASE + 0x0001A128, (B, bit), mem, (), True)
 
     for _ in range(1500):
         off = r.choice((0, 4, 8, 12, 16, 20, 24))

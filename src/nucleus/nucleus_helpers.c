@@ -5,7 +5,7 @@
 
 
 /* 0x00009684 */
-void nu_nop_9684(void) {}
+void nu_nop(void) {}
 
 /* 0x000096B4: moved to src/misc_leaf4.c (-Os). */
 

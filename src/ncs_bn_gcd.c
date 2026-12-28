@@ -135,7 +135,7 @@ struct NcsBn *bn_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const str
 
         while (!((B->top == 1 && B->d[0] == 0u) || B->top == 0)) {
             shift = 0;
-            while (!asn1_get_bit_1a128((unsigned int **)B, shift)) {
+            while (!asn1_get_bit((unsigned int **)B, shift)) {
                 shift++;
                 if (X->top > 0 && (X->d[0] & 1u)) {
                     if (!bn_uadd(X, X, n))
@@ -149,7 +149,7 @@ struct NcsBn *bn_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const str
                     goto err;
             }
             shift = 0;
-            while (!asn1_get_bit_1a128((unsigned int **)A, shift)) {
+            while (!asn1_get_bit((unsigned int **)A, shift)) {
                 shift++;
                 if (Y->top > 0 && (Y->d[0] & 1u)) {
                     if (!bn_uadd(Y, Y, n))

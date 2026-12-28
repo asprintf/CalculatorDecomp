@@ -66,7 +66,7 @@ void pmu_clear_804_bit8(void)
 }
 
 /* 0x00006320: unmask bit 27 on PMU reg 0x854 and set sleep ctrl bit 10. */
-void pmu_prepare_sleep_6320(void)
+void pmu_prepare_sleep(void)
 {
     g_pmu.reg_850 = 0xFFFFFFFFU;
     g_pmu.reg_854 = 0xFFFFFFFFU;

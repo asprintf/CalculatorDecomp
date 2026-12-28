@@ -18,7 +18,7 @@
 extern unsigned int g_mmu_l1_table[];
 
 /* 0x00012DDC: remap CX II MMU region from model-specific SRAM+0x38. */
-void mmu_remap_12ddc(unsigned int val)
+void mmu_remap(unsigned int val)
 {
     unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     unsigned int addr = *(unsigned int *)((unsigned char *)base + 0x38);

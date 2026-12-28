@@ -790,7 +790,7 @@ void sha256_hash(const unsigned char *data, unsigned int len, void *out, unsigne
 {
     unsigned char ctx[72];
 
-    sha256_reset_153c(ctx);
+    sha256_reset(ctx);
     sha256_update(ctx, data, len);
     sha256_final(ctx, out, out_len);
 }
@@ -810,9 +810,9 @@ int drv7_set_config_32(unsigned int idx, const void *src)
         return -1;
     ((void (*)(void *))h[1])(h);
     memcpy_thunk(ctx + 124, src, 32u);
-    set_var_8360(0);
+    set_verbose_log(0);
     ((void (*)(void *, unsigned int, unsigned int))h[0])(h, h[5], h[6]);
-    set_var_8360(1);
+    set_verbose_log(1);
     drv_cmd_6e_6f((struct DrvObj *)h, 1);
     return 0;
 }
@@ -950,9 +950,9 @@ int spi_nand_read_page_ecc(unsigned int addr, void *buf, unsigned int unused, in
     if (rc == 0) {
         rc = (int)spi_nand_read_status_ecc();
         if (rc != 0)
-            log_if_enabled_11974(drv_get_handle_8(), (const char *)0x000204B9u, addr);
+            log_if_enabled(drv_get_handle_8(), (const char *)0x000204B9u, addr);
     } else {
-        log_if_enabled_11974(drv_get_handle_8(),
+        log_if_enabled(drv_get_handle_8(),
                              "Read status error at location: 0x%x Error: %d\r\n", addr, rc);
     }
     return rc == 0 ? 1 : 0;
@@ -1116,7 +1116,7 @@ int spi_nand_reset(void)
         if (rc == 0)
             return 0;
     }
-    log_if_enabled_11974(drv_get_handle_8(), "Reset Device failed! Status: 0x%x\r\n", rc);
+    log_if_enabled(drv_get_handle_8(), "Reset Device failed! Status: 0x%x\r\n", rc);
     return rc;
 }
 
@@ -1514,10 +1514,10 @@ int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *o
         retries--;
         if (rc == 0) {
             if (retries != 4)
-                log_if_enabled_11974(drv_get_handle_8(), "Write Load: 0x%x Success!\r\n", addr);
+                log_if_enabled(drv_get_handle_8(), "Write Load: 0x%x Success!\r\n", addr);
             break;
         }
-        log_if_enabled_11974(drv_get_handle_8(), "Write Load: 0x%x Error: %d\r\n", addr, rc);
+        log_if_enabled(drv_get_handle_8(), "Write Load: 0x%x Error: %d\r\n", addr, rc);
     } while (retries != 0);
     if (rc != 0)
         goto out;
@@ -1663,7 +1663,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         pmu_set_rail_state(ctx, 1u, 2u);
         rtos_set_idle_cb(pmu_idle_measure_cb);
         rtos_set_switch_cb(gpio_pin28_enable_if_flag);
-        pmu_prepare_sleep_6320();
+        pmu_prepare_sleep();
         *(volatile unsigned int *)0x9014083Cu = (*(volatile unsigned int *)0x9014083Cu & 0xF0FFFFFFu) | 0x04000000u;
         *(volatile unsigned int *)0x9014083Cu = (*(volatile unsigned int *)0x9014083Cu & 0x0FFFFFFFu) | 0x40000000u;
         *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFFFFFFF0u) | 0x00000004u;
@@ -1806,7 +1806,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         pmu_set_830_834_field(ctx, (unsigned char)req[3], (unsigned char *)req[4]);
         break;
     case 1017u:
-        pmu_prepare_sleep_6320();
+        pmu_prepare_sleep();
         break;
     default:
         req[2] = (unsigned int)-6;

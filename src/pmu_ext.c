@@ -140,7 +140,7 @@ void pmu_set_830_834_field(int unused, int sel, const unsigned char *cfg)
 }
 
 /* 0x00006F48: lookup table string pointer or default string pointer. */
-unsigned int pmu_get_table_6f48(unsigned int idx)
+unsigned int pmu_get_table(unsigned int idx)
 {
     if (idx <= 16u)
         return g_pmu_lut_6f48[idx];
@@ -370,7 +370,7 @@ unsigned char TI_PMU_wakeupStatus(void)
 
     req[0] = 0x3EFu;
     drv_ioctl((struct DrvObj *)drv_get_handle_15(), (struct DrvReq *)req);
-    name = pmu_get_table_6f48(((unsigned char *)req)[12]);
+    name = pmu_get_table(((unsigned char *)req)[12]);
     nop_ded8("../device/pmu/src/pmu.c", 171u, 0x0A000001u, 2u,
              "%s(): Woke up with %s.\r\n", "TI_PMU_wakeupStatus", name);
     return ((unsigned char *)req)[12];

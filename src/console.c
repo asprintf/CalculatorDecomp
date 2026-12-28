@@ -20,7 +20,7 @@ extern unsigned int g_err_msg_table[];
 extern unsigned int g_enc_cnt_d4dc[];
 
 /* 0x00011974: variadic log call gated on obj->field_50. */
-void log_if_enabled_11974(const unsigned char *obj, const char *fmt, ...)
+void log_if_enabled(const unsigned char *obj, const char *fmt, ...)
 {
     va_list ap;
 

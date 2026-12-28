@@ -100,7 +100,7 @@ int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
 }
 
 /* 0x0000153C: SHA-256 reset and state clear. */
-int sha256_reset_153c(struct Sha256Ctx *ctx)
+int sha256_reset(struct Sha256Ctx *ctx)
 {
     volatile unsigned int *sha = (volatile unsigned int *)0xCC000000u;
     drv15_enable_10();
@@ -118,7 +118,7 @@ int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, 
     struct Sha256Ctx ctx;
     int rc;
 
-    rc = sha256_reset_153c(&ctx);
+    rc = sha256_reset(&ctx);
     while (len != 0u && rc == 0) {
         unsigned int chunk = len < 0x8000u ? len : 0x8000u;
         rc = sha256_update(&ctx, data, chunk);

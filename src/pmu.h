@@ -65,7 +65,7 @@ unsigned int pmu_dec_floor_3(unsigned int v);
 unsigned int pmu_get_810_bit0(void);
 void pmu_set_804_bit8(void);
 void pmu_clear_804_bit8(void);
-void pmu_prepare_sleep_6320(void);
+void pmu_prepare_sleep(void);
 
 int pmu_is_periph_disabled(const unsigned char *map, int idx);
 unsigned char pmu_get_tbl_byte_56(const unsigned char *base, int idx);
@@ -76,7 +76,7 @@ unsigned int pmu_pack_pll_cfg(int idx);
 void pmu_set_800_mode(unsigned int mode);
 void pmu_clr_800_mode(unsigned int mode);
 void pmu_set_830_834_field(int unused, int sel, const unsigned char *cfg);
-unsigned int pmu_get_table_6f48(unsigned int idx);
+unsigned int pmu_get_table(unsigned int idx);
 void pmu_periph_enable_bit(const unsigned char *map, int idx);
 void pmu_periph_disable_bit(const unsigned char *map, int idx);
 void pmu_set_wakeup_mask_bit(const unsigned char *map, int idx);

@@ -85,7 +85,7 @@ int nand_write_pages_spare(unsigned int flags, unsigned int addr, const unsigned
         nand_spare_scatter(tmp, spare, spare_stride, flags);
         rc = spi_nand_program_page(cur, (unsigned int)data, tmp, flags, (int)arg6);
         if (rc != 0) {
-            log_if_enabled_11974(drv_get_handle_8(),
+            log_if_enabled(drv_get_handle_8(),
                                  "Write status error at location: 0x%x Error: %d\r\n", cur, rc);
             break;
         }

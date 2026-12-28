@@ -20,14 +20,14 @@ extern unsigned char *(*g_tlv_cbs[6])(unsigned int data, unsigned int len);
         *(unsigned int *)(dst) = _v;                                        \
     } while (0)
 
-void desc_copy_3100(void **d);
+void boot_desc_copy(void **d);
 int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io);
 int boot_read_image_payload(const unsigned int *desc, unsigned char *dst);
 void boot_load_mf_data(unsigned int *ctx, unsigned int out);
 void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg);
 
 /* 0x00003100: copy 52-byte descriptor and set state byte to 2. */
-void desc_copy_3100(void **d)
+void boot_desc_copy(void **d)
 {
     memcpy_thunk(d[0], d[1], 52u);
     ((unsigned char *)d)[8] = 2u;
@@ -40,8 +40,8 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
     unsigned char hash[32];
     int ok = 0;
 
-    if (read_be16_mask_100d8(buf) == 0x5000u && buf != 0) {
-        unsigned int total = asn1_hdr_len_1007c(buf) + tlv_read_len(buf) + 2u;
+    if (read_be16_mask(buf) == 0x5000u && buf != 0) {
+        unsigned int total = asn1_hdr_len(buf) + tlv_read_len(buf) + 2u;
         if (total <= *len_io) {
             sha256_hash(buf, total, hash, &hash_len);
             {
@@ -51,7 +51,7 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
                     if (cert) {
                         unsigned int cert_rem = *len_io + (unsigned int)(buf - cert);
                         if (tlv_verify_cert_header(832, cert, cert_rem) != 0) {
-                            unsigned char *sig = asn1_skip_hdr_100c0(sig_tlv);
+                            unsigned char *sig = asn1_skip_hdr(sig_tlv);
                             if (sig && tlv_read_len(sig_tlv) == 256u) {
                                 unsigned short key_len;
                                 const unsigned char *key = tlv_find_subtag_2a0(cert, cert_rem, &key_len);
@@ -132,9 +132,9 @@ void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg)
     unsigned int p = tlv_next_entry(buf, len);
 
     while (p != 0u) {
-        unsigned int tag = read_be16_mask_100d8(p);
+        unsigned int tag = read_be16_mask(p);
         unsigned int flen = tlv_read_len(p);
-        unsigned int val = asn1_skip_hdr_100c0(p);
+        unsigned int val = asn1_skip_hdr(p);
 
         switch (tag) {
         case 0x5100u: {

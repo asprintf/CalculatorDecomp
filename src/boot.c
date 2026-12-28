@@ -40,7 +40,7 @@ void boot_d4d8(unsigned int arg)
     unsigned int old = TCT_Control_Interrupts(~0u);
     unsigned int prev = cx2_mmu_remap_cached();
     sec_svc_call(8u, arg, 0u);
-    mmu_remap_12ddc(prev);
+    mmu_remap(prev);
     TCT_Control_Interrupts(old);
 }
 
@@ -403,12 +403,12 @@ void boot_check_nand(void)
     {
         unsigned int prev = cx2_mmu_remap_cached();
         sec_svc_call(9u, 0u, 0u);
-        mmu_remap_12ddc(prev);
+        mmu_remap(prev);
     }
     TCT_Control_Interrupts(old_irq);
     boot_set_delay_d4a8(20);
     console_printf("Checking for NAND: ");
-    nand_print_info_eba8();
+    nand_print_info();
     boot_set_delay_d4a8(25);
     boot_print_device_id();
     boot_set_delay_d4a8(30);
@@ -424,7 +424,7 @@ void boot_check_nand(void)
     keypad_copy_state((unsigned char *)base + 28);
     boot_run_drv23_exec();
     wake = TI_PMU_wakeupStatus();
-    console_printf("Wakeup Status: %s\n\r", pmu_get_table_6f48(wake));
+    console_printf("Wakeup Status: %s\n\r", pmu_get_table(wake));
     if (fastboot_header_valid() != 0 && wake == 1u) {
         console_printf("   Clearing fastboot due to HW reset!\n\r");
         fastboot_cache_clear();

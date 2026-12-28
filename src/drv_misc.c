@@ -63,7 +63,7 @@ int stub_zero_df6c(void) { return 0; }
 /* 0x0001156C: return address of driver list head pointer g_var_8ba8. */
 struct DrvObj **get_var_8ba8_addr(void) { return (struct DrvObj **)&g_var_8ba8; }
 /* 0x00011694: store value into g_verbose_log (logging/debug enable flag). */
-void set_var_8360(unsigned int val) { g_verbose_log = val; }
+void set_verbose_log(unsigned int val) { g_verbose_log = val; }
 /* 0x000116B4: return object inline name or external name pointer. */
 void *obj_get_name(struct DrvObj *drv)
 {
@@ -373,7 +373,7 @@ int nu_cmp_counts_7f3c(unsigned int *obj)
 
 
 /* 0x00008360: store flag byte and mirror to model-specific SRAM+0x68. */
-void set_flag_8360(unsigned int val)
+void set_verbose_log_flag(unsigned int val)
 {
     unsigned int *base;
 

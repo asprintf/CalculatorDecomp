@@ -5,7 +5,7 @@
     .syntax unified
     .section .text, "ax"
 
-    .global cp15_nop_7d4
+    .global cp15_nop
     .global cp15_clean_inv_dcache_icache
     .global cp15_get_ctrl
     .global cp15_orr_ctrl
@@ -15,7 +15,7 @@
     .global return_neg1
 
 /* 0x000007D4 */
-cp15_nop_7d4:
+cp15_nop:
     bx      lr
 
 /* 0x000007D8: test-clean-invalidate D-cache, drain write buffer, inv I-cache. */

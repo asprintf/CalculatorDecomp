@@ -38,7 +38,7 @@ int obj_init_402c(unsigned char *obj)
 
 
 /* 0x000059F4: accumulate total size while warn_121cc returns non-zero. */
-void nand_stats_accum_59f4(int idx)
+void nand_stats_accum(int idx)
 {
     while (warn_121cc(g_nand_stats[idx]) != 0)
         g_nand_stats[idx] += drv_get_total_size();
@@ -46,7 +46,7 @@ void nand_stats_accum_59f4(int idx)
 
 
 /* 0x0000EBA8: print NAND geometry info. */
-void nand_print_info_eba8(void)
+void nand_print_info(void)
 {
     unsigned int total = drv_get_total_size();
     unsigned int count = drv_get_info_18();

@@ -12,13 +12,13 @@ extern const char g_boot_100_msg[];
 extern const char g_build_date_str[];
 
 /* 0x000100C0: skip ASN.1 tag/length header. */
-unsigned char *asn1_skip_hdr_100c0(unsigned char *p)
+unsigned char *asn1_skip_hdr(unsigned char *p)
 {
-    return p + asn1_hdr_len_1007c(p) + 2;
+    return p + asn1_hdr_len(p) + 2;
 }
 
 /* 0x000100D8: read big-endian u16 masked with 0xFFF0. */
-unsigned int read_be16_mask_100d8(const void *p)
+unsigned int read_be16_mask(const void *p)
 {
     unsigned short v;
     memcpy_thunk(&v, p, 2u);
@@ -141,15 +141,15 @@ int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, 
 /* 0x00010108: advance past current TLV entry if it stays within bound len. */
 const unsigned char *tlv_next_entry(const unsigned char *p, unsigned int bound)
 {
-    unsigned int tag = read_be16_mask_100d8(p);
+    unsigned int tag = read_be16_mask(p);
     unsigned int off;
 
     if (tag == 0xFFF0u)
         return 0;
     if (tag == 0x8000u || tag == 0x5000u || tag == 0x6000u)
-        off = asn1_hdr_len_1007c(p) + 2u;
+        off = asn1_hdr_len(p) + 2u;
     else
-        off = asn1_hdr_len_1007c(p) + tlv_read_len(p) + 2u;
+        off = asn1_hdr_len(p) + tlv_read_len(p) + 2u;
     if (off >= bound)
         return 0;
     return p + off;
@@ -168,15 +168,15 @@ int tlv_read_uint(const unsigned char *p, unsigned int *out)
     len = tlv_read_len(p) & 0xFFu;
     switch (len) {
     case 1u:
-        memcpy_thunk(&b, asn1_skip_hdr_100c0((unsigned char *)p), 1u);
+        memcpy_thunk(&b, asn1_skip_hdr((unsigned char *)p), 1u);
         *out = b;
         break;
     case 2u:
-        memcpy_thunk(&h, asn1_skip_hdr_100c0((unsigned char *)p), 2u);
+        memcpy_thunk(&h, asn1_skip_hdr((unsigned char *)p), 2u);
         *out = h;
         break;
     case 4u:
-        memcpy_thunk(&w, asn1_skip_hdr_100c0((unsigned char *)p), 4u);
+        memcpy_thunk(&w, asn1_skip_hdr((unsigned char *)p), 4u);
         *out = w;
         break;
     default:
@@ -225,8 +225,8 @@ const unsigned char *tlv_find_tag(const unsigned char *buf, unsigned int bound, 
 {
     const unsigned char *p = buf;
 
-    while (read_be16_mask_100d8(p) != target) {
-        if (read_be16_mask_100d8(p) == 0xFFF0u)
+    while (read_be16_mask(p) != target) {
+        if (read_be16_mask(p) == 0xFFF0u)
             return 0;
         p = tlv_next_entry(p, bound - (unsigned int)(p - buf));
         if (!p)
@@ -238,8 +238,8 @@ const unsigned char *tlv_find_tag(const unsigned char *buf, unsigned int bound, 
 /* 0x000101DC: locate sub-TLV tag 0x2A0 inside bounded container and return payload pointer. */
 const unsigned char *tlv_find_subtag_2a0(const unsigned char *buf, unsigned short bound, unsigned short *out_len)
 {
-    const unsigned char *payload = asn1_skip_hdr_100c0((unsigned char *)buf);
-    unsigned int hlen = asn1_hdr_len_1007c(buf);
+    const unsigned char *payload = asn1_skip_hdr((unsigned char *)buf);
+    unsigned int hlen = asn1_hdr_len(buf);
     unsigned short vlen = (unsigned short)tlv_read_len(buf);
     const unsigned char *found;
 
@@ -249,7 +249,7 @@ const unsigned char *tlv_find_subtag_2a0(const unsigned char *buf, unsigned shor
     if (!found)
         return 0;
     *out_len = (unsigned short)tlv_read_len(found);
-    return asn1_skip_hdr_100c0((unsigned char *)found);
+    return asn1_skip_hdr((unsigned char *)found);
 }
 
 /* 0x000103F0: find TLV tag 0x80E0 and copy up to 4 bytes into out+96 (len at out+92). */
@@ -258,7 +258,7 @@ int tlv_read_tag_80e0(const unsigned char *buf, unsigned int bound, unsigned cha
     const unsigned char *found = tlv_find_tag(buf, bound, 0x80E0u);
 
     if (found) {
-        const unsigned char *payload = asn1_skip_hdr_100c0((unsigned char *)found);
+        const unsigned char *payload = asn1_skip_hdr((unsigned char *)found);
         unsigned int n = tlv_read_len(found);
         if (n >= 4u)
             n = 4u;
@@ -320,7 +320,7 @@ int tlv_collect_tags_8010(const unsigned char *buf, unsigned int bound, unsigned
         unsigned char *val;
         unsigned int len;
         rem = (unsigned int)((buf - found) + bound);
-        val = asn1_skip_hdr_100c0((unsigned char *)found);
+        val = asn1_skip_hdr((unsigned char *)found);
         len = tlv_read_len(found);
         out->tags[out->count++] = hex_str_to_u16(val, len);
         p = tlv_next_entry(found, rem);
@@ -339,12 +339,12 @@ int tlv_parse_u32_pair_8080(unsigned int data, unsigned int len, unsigned int *o
 
     if (!tag)
         return 0;
-    p = asn1_skip_hdr_100c0((unsigned char *)tag);
+    p = asn1_skip_hdr((unsigned char *)tag);
     memcpy_thunk(&out[8], p, 4u);
     v = out[8];
     out[8] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
     if (tlv_read_len(tag) > 4u) {
-        p = asn1_skip_hdr_100c0((unsigned char *)tag) + 4u;
+        p = asn1_skip_hdr((unsigned char *)tag) + 4u;
         memcpy_thunk(&out[9], p, 4u);
         v = out[9];
         out[9] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
@@ -361,7 +361,7 @@ int tlv_parse_version_flags(const unsigned char *data, unsigned int len, unsigne
     const unsigned char *next;
 
     if (tag) {
-        const char *p = (const char *)asn1_skip_hdr_100c0((unsigned char *)tag);
+        const char *p = (const char *)asn1_skip_hdr((unsigned char *)tag);
         unsigned int l = tlv_read_len(tag);
         unsigned int v = version_parse_dotted(p, l);
         out[18] = v;
@@ -370,7 +370,7 @@ int tlv_parse_version_flags(const unsigned char *data, unsigned int len, unsigne
         if (next) {
             const unsigned char *tag2 = tlv_find_tag(next, len - (unsigned int)(next - data), 0x8020u);
             if (tag2) {
-                const char *p2 = (const char *)asn1_skip_hdr_100c0((unsigned char *)tag2);
+                const char *p2 = (const char *)asn1_skip_hdr((unsigned char *)tag2);
                 unsigned int l2 = tlv_read_len(tag2);
                 out[19] = version_parse_dotted(p2, l2);
             }
@@ -384,7 +384,7 @@ int tlv_parse_version_flags(const unsigned char *data, unsigned int len, unsigne
     }
     tag = tlv_find_tag(data, len, 0x8220u);
     if (tag) {
-        const char *p = (const char *)asn1_skip_hdr_100c0((unsigned char *)tag);
+        const char *p = (const char *)asn1_skip_hdr((unsigned char *)tag);
         unsigned int l = tlv_read_len(tag);
         out[21] = version_parse_dotted(p, l);
     }
@@ -422,7 +422,7 @@ void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out)
         unsigned int n = tlv_read_len(tag);
         if (n > 16u)
             n = 16u;
-        memcpy_thunk(dst, asn1_skip_hdr_100c0((unsigned char *)tag), n);
+        memcpy_thunk(dst, asn1_skip_hdr((unsigned char *)tag), n);
         {
             unsigned char *p = out + 112u + n;
             while (n-- != 0u) {
@@ -446,18 +446,18 @@ int tlv_parse_header_desc(unsigned int data, unsigned int len, unsigned int *out
     tag = tlv_find_tag((const unsigned char *)data, len, 0x8000u);
     if (!tag)
         return 0;
-    out[0] = asn1_hdr_len_1007c(tag) + tlv_read_len(tag) + 2u;
+    out[0] = asn1_hdr_len(tag) + tlv_read_len(tag) + 2u;
     tag = tlv_find_tag((const unsigned char *)data, len, 0x8200u);
     if (tag) {
         out[6] = tlv_read_len(tag);
-        out[5] = (unsigned int)asn1_skip_hdr_100c0((unsigned char *)tag) - data;
+        out[5] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - data;
     } else {
         out[5] = 0u;
         out[6] = 0u;
     }
     tag = tlv_find_tag((const unsigned char *)data, len, 0x8210u);
     if (tag) {
-        const unsigned char *p = asn1_skip_hdr_100c0((unsigned char *)tag);
+        const unsigned char *p = asn1_skip_hdr((unsigned char *)tag);
         unsigned int v;
         memcpy_thunk(&out[7], p, 4u);
         v = out[7];
@@ -470,7 +470,7 @@ int tlv_parse_header_desc(unsigned int data, unsigned int len, unsigned int *out
         if (!tag)
             return 0;
         out[3] = tlv_read_len(tag);
-        out[1] = (unsigned int)asn1_skip_hdr_100c0((unsigned char *)tag) - data;
+        out[1] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - data;
     } else {
         unsigned int off = out[6] + out[5] + 6u;
         out[3] = out[0] - off;
@@ -488,7 +488,7 @@ int tlv_verify_cert_header(int expected_tag, const unsigned char *data, unsigned
     unsigned char ctx[72];
     unsigned char hash[32];
     int ok = 0;
-    int tag_val = (int)read_be16_mask_100d8(data);
+    int tag_val = (int)read_be16_mask(data);
 
     if (tag_val == expected_tag) {
         if (tlv_next_entry(data, len)) {
@@ -498,15 +498,15 @@ int tlv_verify_cert_header(int expected_tag, const unsigned char *data, unsigned
                 unsigned short sig_len = (unsigned short)tlv_read_len(sig_tlv);
                 unsigned int off = (unsigned int)(sig_tlv - data);
                 if (tlv_next_entry(sig_tlv, len - off) != 0) {
-                    const unsigned char *sig = asn1_skip_hdr_100c0((unsigned char *)sig_tlv);
+                    const unsigned char *sig = asn1_skip_hdr((unsigned char *)sig_tlv);
                     const unsigned char *key;
                     if (stub_zero_df6c() == 0 && tag_val == 832) {
-                        const unsigned char *inner = asn1_skip_hdr_100c0((unsigned char *)data);
+                        const unsigned char *inner = asn1_skip_hdr((unsigned char *)data);
                         unsigned short inner_len = (unsigned short)tlv_read_len(data);
                         const unsigned char *idx_tlv = tlv_find_tag(inner, inner_len, 624u);
                         unsigned int idx = 0u;
                         if (idx_tlv && tlv_read_len(idx_tlv) == 1u)
-                            idx = *asn1_skip_hdr_100c0((unsigned char *)idx_tlv);
+                            idx = *asn1_skip_hdr((unsigned char *)idx_tlv);
                         key = auth_get_entry(idx);
                         if (!key)
                             goto done;
@@ -515,7 +515,7 @@ int tlv_verify_cert_header(int expected_tag, const unsigned char *data, unsigned
                     }
                     {
                         unsigned short key_len = (unsigned short)auth_entry_size();
-                        sha256_reset_153c(ctx);
+                        sha256_reset(ctx);
                         sha256_update(ctx, (const unsigned char *)data, (unsigned int)end - (unsigned int)data);
                         sha256_final(ctx, hash, &hash_len);
                         ok = ((signed char)crypto_verify_sig_sizes((unsigned int)hash, (unsigned short)hash_len, (unsigned int)sig, sig_len, (unsigned int)key, key_len) >= 0);
@@ -557,7 +557,7 @@ int tlv_verify_signed_image(unsigned int a0, unsigned int a1, unsigned int data,
     if (sig_tlv == 0 || tlv_next_entry(sig_tlv, tlv_buf + tlv_len - (unsigned int)sig_tlv) == 0)
         goto out;
     sig_len = (unsigned short)tlv_read_len(sig_tlv);
-    sig_ptr = asn1_skip_hdr_100c0((unsigned char *)sig_tlv);
+    sig_ptr = asn1_skip_hdr((unsigned char *)sig_tlv);
     if (key == 0u)
         goto out;
     if (stub_zero_df6c() != 0) {
@@ -584,7 +584,7 @@ int tlv_verify_signed_image(unsigned int a0, unsigned int a1, unsigned int data,
         unsigned int ptr = data;
         int sh_rc;
 
-        sha256_reset_153c(sha_ctx);
+        sha256_reset(sha_ctx);
         sh_rc = sha256_update(sha_ctx, (const unsigned char *)buf1, len1);
         while (sh_rc == 0 && rem != 0u) {
             unsigned short chunk = (rem >= 0x8000u) ? 0x8000u : (unsigned short)rem;

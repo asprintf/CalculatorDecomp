@@ -63,7 +63,7 @@ void CSC_Remove_From_List(struct NuNode **head, struct NuNode *node);
 
 /* C helpers (src/nucleus/nucleus_helpers.c) */
 void run_init_array(void);
-void nu_nop_9684(void);
+void nu_nop(void);
 unsigned int nu_elapsed_ticks(void);
 void SMC_Cleanup(struct NuWaitNode *n);
 void DMC_Cleanup(struct NuWaitNode *n);

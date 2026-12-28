@@ -30,7 +30,7 @@ addr	name	evidence
 0x0000053C	sec_check_protected_regs	src/early_boot.S: deny write to protected reg block 0x90110B00..0x90110B10
 0x0000072C	sec_reg_commit_delayed	src/early_boot.S: commit 0x90110B00 change with two 5-unit delays
 0x0000079C	sec_reg_preset_table	src/early_boot.S: 0x90110B00 preset table
-0x000007D4	cp15_nop_7d4	src/cp15.S: bx lr stub
+0x000007D4	cp15_nop	src/cp15.S: bx lr stub
 0x000007D8	cp15_clean_inv_dcache_icache	src/cp15.S: clean+inv D-cache, drain WB, inv I-cache
 0x000007F4	cp15_get_ctrl	src/cp15.S: mrc p15 c1 control reg
 0x000007FC	cp15_orr_ctrl	src/cp15.S: orr bits into p15 c1 control reg
@@ -46,23 +46,23 @@ addr	name	evidence
 0x000010D0	auth_toggle_dev_mode	toggles g_auth.use_dev
 0x000010EC	auth_clear_dev_mode	clears g_auth.use_dev
 0x00001130	auth_entry_size	returns 0x10e (270)
-0x0000113C	init_auth_tables_113c	src/rom_init_ctors.c: init_array ctor
+0x0000113C	init_auth_tables	src/rom_init_ctors.c: init_array ctor
 0x000011AC	sha256_hw_read_digest	src/sha256.c: byte-swap 8 SHA-256 digest words from 0xCC000060..0xCC00007C into dst
 0x00001208	crypt_sha_cmd_1007	src/rom_init_ctors.c: SHA read digest ioctl helper
 0x00001218	sha256_hw_process_block	src/sha256.c: SHA-256 hardware block submit
 0x000012A4	crypt_sha_cmd_1006	src/rom_init_ctors.c: SHA process block ioctl helper
-0x000012B4	crypt_sha_drv_ioctl_12b4	src/rom_init_ctors.c: crypt_sha driver ioctl
+0x000012B4	crypt_sha_drv_ioctl	src/rom_init_ctors.c: crypt_sha driver ioctl
 0x0000131C	drv_get_handle_14	src/drv_clients.c
 0x00001350	drv14_cmd_3ee	src/drv_clients2.c
 0x00001388	sha256_update	src/sha256.c: SHA-256 buffer update
 0x000013E8	drv14_cmd_3ef	src/drv_clients2.c
 0x00001420	sha256_final	src/sha256.c: SHA-256 finalize
-0x0000153C	sha256_reset_153c	src/sha256.c
+0x0000153C	sha256_reset	src/sha256.c
 0x00001574	sha256_hash_chunked	src/sha256.c: one-shot SHA-256 hash in 32 KiB chunks
 0x00001638	drv_get_handle_17	src/drv_clients.c
 0x0000166C	drv17_get_info_3e8	src/drv_clients2.c: query drv17 cmd 1000 for two u32 values and one status byte
-0x000016C4	efuse_read_id_16c4	src/rom_init_ctors.c: read efuse device ID regs
-0x000016F4	efuse_drv_ioctl_16f4	src/rom_init_ctors.c: efuse driver ioctl
+0x000016C4	efuse_read_id	src/rom_init_ctors.c: read efuse device ID regs
+0x000016F4	efuse_drv_ioctl	src/rom_init_ctors.c: efuse driver ioctl
 0x0000174C	is_valid_slot_32	returns slot <= 32
 0x0000175C	gpio_save_row_bytes	src/gpio.c: snapshot 5 spaced bytes into g_arr_9420
 0x000017C8	gpio_restore_row_bytes	src/gpio.c: restore 5 low bytes from g_arr_9420 into strided GPIO registers at dst+8
@@ -89,7 +89,7 @@ addr	name	evidence
 0x00002B5C	isrmgr_deinit	src/isrmgr.c: tear down IRQ slot manager
 0x00002C00	isrmgr_register_slot	src/isrmgr.c: register IRQ slot handler under lock
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
-0x00002D7C	hisr_2d7c_trigger	src/isrmgr.c
+0x00002D7C	isrmgr_hisr_trigger	src/isrmgr.c
 0x00002D98	isrmgr_hisr_handler	src/isrmgr.c: dispatch active IRQ slot handlers and enable IRQ 8
 0x00002E08	drv_get_handle_23	src/drv_clients.c
 0x00002E3C	drv_ioctl_23	src/drv_clients.c
@@ -105,18 +105,18 @@ addr	name	evidence
 0x00003048	drv23_get_u32_3ec	src/drv_clients.c
 0x00003078	drv23_get_u16_3eb	src/drv_clients.c
 0x000030AC	drv23_get_u16_3ea	src/drv_clients.c
-0x000030E0	boot_set_tlv_cbs_30e0	src/rom_init_ctors.c: set TLV lookup callbacks
-0x00003100	desc_copy_3100	src/boot_hdr.c
+0x000030E0	boot_set_tlv_cbs	src/rom_init_ctors.c: set TLV lookup callbacks
+0x00003100	boot_desc_copy	src/boot_hdr.c
 0x00003124	boot_read_image_payload	src/boot_hdr.c: read image with bswap or memcpy
 0x000031F4	boot_read_drv24_image	src/drv_clients2.c: wrapper calling 0x11EF0 with drv24 offset
 0x00003240	sha256_hash	src/drv_clients2.c: simple one-shot SHA-256 hash
 0x000032B0	boot_verify_signed_block	src/boot_hdr.c: verify signed 0x5000 block header
 0x00003430	tlv_parse_fw_header	src/boot_hdr.c: parse firmware TLV header fields
 0x00003768	boot_load_mf_data	src/boot_hdr.c: load and validate mf-data partition
-0x0000382C	mf_data_drv_ioctl_382c	src/rom_init_ctors.c: mf-data driver ioctl
-0x00003A18	init_tlv_cbs_3a18	src/rom_init_ctors.c: init_array ctor
-0x00003A30	tlv_find_340_3a30	src/rom_init_ctors.c: tlv_find_tag(0x340)
-0x00003A38	tlv_find_290_3a38	src/rom_init_ctors.c: tlv_find_tag(0x290)
+0x0000382C	mf_data_drv_ioctl	src/rom_init_ctors.c: mf-data driver ioctl
+0x00003A18	init_tlv_cbs	src/rom_init_ctors.c: init_array ctor
+0x00003A30	tlv_find_340	src/rom_init_ctors.c: tlv_find_tag(0x340)
+0x00003A38	tlv_find_290	src/rom_init_ctors.c: tlv_find_tag(0x290)
 0x00003A40	get_table_3a40	src/thunks.c
 0x00003A58	sdram_total_size	src/sdram.c
 0x00003A94	sdram_get_reg4_bit8	FTDDR3030 SDRAM ctrl: (0x90120004 & 0x100) >> 8
@@ -131,7 +131,7 @@ addr	name	evidence
 0x00003DAC	drv22_set_arg1_3eb	src/drv_clients2.c
 0x00003DD4	drv22_get_u32_3ea	src/drv_clients2.c
 0x00003E08	drv22_set_pair_3e9	src/drv_clients2.c
-0x00003E34	model_init_3e34	src/thunks.c
+0x00003E34	model_init	src/thunks.c
 0x00003E4C	nand_geom_get	returns &g_nand_geom (0xA402A624)
 0x00003E58	nand_geom_page_size	returns 1 << g_nand_geom.page_shift
 0x00003E70	nand_geom_get_10	returns g_nand_geom.field_10
@@ -181,7 +181,7 @@ addr	name	evidence
 0x00005938	nand_stats_add_scaled	src/thunks.c
 0x00005968	nand_stats_update_13	src/thunks.c
 0x00005994	nand_skip_bad_blocks_stat	src/nand_util.c: walk NAND blocks skipping bad ones and accumulate skipped size in stats[idx2]
-0x000059F4	nand_stats_accum_59f4	src/nand_util.c
+0x000059F4	nand_stats_accum	src/nand_util.c
 0x00005A2C	nand_stats_flush	src/thunks.c
 0x00005A54	nand_stats_flush_all	src/nand_util.c: flush NAND stats slots 0..12
 0x00005B3C	nand_stats_drv_ioctl	src/nand_util.c: NAND stats/map ioctl dispatcher
@@ -215,7 +215,7 @@ addr	name	evidence
 0x0000627C	pmu_set_804_bit8	Aladdin PMU: 0x90140804 |= 0x100
 0x00006294	pmu_clear_804_bit8	Aladdin PMU: 0x90140804 &= ~0x100
 0x000062AC	pmu_set_830_834_field	src/pmu_ext.c
-0x00006320	pmu_prepare_sleep_6320	Aladdin PMU: clears 0x850/0x854, sets ctrl bit 10
+0x00006320	pmu_prepare_sleep	Aladdin PMU: clears 0x850/0x854, sets ctrl bit 10
 0x00006358	pmu_check_flags_56_57	src/pmu_helpers.c
 0x0000638C	pmu_periph_enable_bit	src/pmu_ext.c
 0x000063C4	pmu_clear_wakeup_mask_bit	src/pmu_ext.c: clear wakeup mask bit in block+60/PMU+0x04 and update PMU+0x08 under IRQ lock
@@ -239,7 +239,7 @@ addr	name	evidence
 0x00006954	pmu_set_rail_state	src/pmu_helpers.c
 0x00006994	pmu_pair_6954	src/pmu_helpers.c
 0x000069BC	pmu_drv_ioctl	src/drv_clients2.c: PMU driver ioctl dispatcher
-0x00006F48	pmu_get_table_6f48	src/pmu_ext.c
+0x00006F48	pmu_get_table	src/pmu_ext.c
 0x00006F64	set_var_a70c	sets g_var_a70c = val
 0x00006F74	mmio_bic_locked	src/pmu_ext.c
 0x00006F9C	mmio_orr_locked	src/pmu_ext.c
@@ -320,7 +320,7 @@ addr	name	evidence
 0x00008264	drv7_cmd_3ea_write_str	src/drv_clients2.c: drv7 cmd 0x3EA write string
 0x000082C4	console_puts	src/hw_helpers.c
 0x000082D8	drv7_cmd_3e9_write_buf	src/drv_clients2.c: drv7 cmd 0x3E9 write buffer
-0x00008360	set_flag_8360	src/drv_misc.c
+0x00008360	set_verbose_log_flag	src/drv_misc.c
 0x000083A0	uart_irq_dispatch	src/hw_helpers.c: disable matching VIC IRQ slot and activate its HISR if armed
 0x00008404	uart_rx_drain_fifo	src/uart_regs.c: drain UART RX FIFO into ringbuf
 0x0000848C	uart_tx_pump_fifo	src/uart_regs.c: pump UART TX ringbuf to FIFO
@@ -358,9 +358,9 @@ addr	name	evidence
 0x00008C54	uart_set_ctrl_bit4	updates UART reg[4] bit 4 from ctx
 0x00008C80	uart_set_ctrl_bits01	updates UART reg[4] bits 1:0 from ctx
 0x00008CAC	uart_reset_after_loopback	src/uart_regs.c: disable loopback, trigger reg10 bit 8, and restore UART ctrl bits
-0x00008CDC	uart_read_fifo_8cdc	src/rom_init_ctors.c: UART FIFO read callback
-0x00008D24	uart_write_fifo_8d24	src/rom_init_ctors.c: UART FIFO write callback
-0x00008D70	uart_set_regs_8d70	src/rom_init_ctors.c: UART reg write callback
+0x00008CDC	uart_read_fifo_cb	src/rom_init_ctors.c: UART FIFO read callback
+0x00008D24	uart_write_fifo_cb	src/rom_init_ctors.c: UART FIFO write callback
+0x00008D70	uart_set_regs_cb	src/rom_init_ctors.c: UART reg write callback
 0x00008D9C	uart_wait_reg9_bit0	src/hw_helpers.c: poll UART reg9 bit 0 until ms timeout, then set reg9 bit 0 and clear reg8 bit 1
 0x00008DFC	uart_configure_line_fifo	src/uart_regs.c: full UART line/FIFO/baud configuration
 0x00008F50	uart_configure_and_read_28	src/uart_regs.c: configure UART and return reg 0x28 byte
@@ -369,7 +369,7 @@ addr	name	evidence
 0x000090B8	uart_wait_rx_ready	src/hw_helpers.c
 0x000090E0	uart_read_words_fifo	src/uart_fifo.c: configure and read count words via cb2
 0x000091C8	uart_drv_ioctl	src/hw_helpers.c: UART driver ioctl dispatcher
-0x000093A8	timer_drv_ioctl_93a8	src/rom_init_ctors.c: timer driver ioctl
+0x000093A8	timer_drv_ioctl	src/rom_init_ctors.c: timer driver ioctl
 0x00009478	timer2_read_inv16	SP804 timer2: (~0x900D0024) & 0xffff
 0x00009494	timer2_read_inv16_thunk	src/thunks.c
 0x00009498	delay_ms	src/boot.c
@@ -377,8 +377,8 @@ addr	name	evidence
 0x000094DC	timer_save_sp804_all	src/hw_helpers.c: snapshot SP804 timers and clear enable
 0x0000960C	poll_until_timeout	src/hw_helpers.c: poll predicate(arg) until nonzero or timer2-based timeout expires
 0x00009658	run_init_array	src/drv_mgr.c
-0x00009684	nu_nop_9684	src/nucleus/nucleus_helpers.c
-0x00009688	init_mem_pools_9688	src/rom_init_ctors.c: init_array ctor
+0x00009684	nu_nop	src/nucleus/nucleus_helpers.c
+0x00009688	init_mem_pools	src/rom_init_ctors.c: init_array ctor
 0x0000968C	probe_table_968c	src/nucleus/nucleus_helpers.c
 0x000096B4	nu_elapsed_ticks	src/drv_misc.c
 0x000096D0	Application_Initialize	src/drv_mgr.c: init hooks and create Main task
@@ -529,7 +529,7 @@ addr	name	evidence
 0x0000EB3C	nand_part_load_image	src/boot.c
 0x0000EB5C	nand_part_write	src/boot.c
 0x0000EB84	nand_part_erase	src/boot.c
-0x0000EBA8	nand_print_info_eba8	src/nand_util.c
+0x0000EBA8	nand_print_info	src/nand_util.c
 0x0000EBE4	sdram_data_bus_test	src/sdram_test.c
 0x0000EC40	sdram_addr_pattern	src/sdram_test.c
 0x0000EC6C	bit_length_u32	src/libc_ext.c
@@ -594,9 +594,9 @@ addr	name	evidence
 0x0000FF44	crypto_dispatch_desc21	src/tlv.c: build descriptor and dispatch 0x17D44
 0x0000FF90	crypto_verify_sig_sizes	src/tlv.c: validate sizes and dispatch 0xFF44
 0x0000FFD4	tlv_read_len	src/tlv.c: decode BE tag/length integer
-0x0001007C	asn1_hdr_len_1007c	src/ncs_asn1.c
-0x000100C0	asn1_skip_hdr_100c0	src/tlv.c
-0x000100D8	read_be16_mask_100d8	src/tlv.c
+0x0001007C	asn1_hdr_len	src/ncs_asn1.c
+0x000100C0	asn1_skip_hdr	src/tlv.c
+0x000100D8	read_be16_mask	src/tlv.c
 0x00010108	tlv_next_entry	src/tlv.c: advance past bounded TLV entry
 0x00010178	tlv_find_tag	src/tlv.c: scan TLV stream for tag
 0x000101DC	tlv_find_subtag_2a0	src/tlv.c: locate sub-TLV tag 0x2A0
@@ -636,21 +636,21 @@ addr	name	evidence
 0x0001156C	get_var_8ba8_addr	returns &g_var_8ba8
 0x00011578	drv_open	src/drv_mgr.c
 0x00011604	drv_open_active	src/drv_mgr.c
-0x00011694	set_var_8360	sets g_var_8360 = val
+0x00011694	set_verbose_log	sets g_var_8360 = val
 0x000116B4	obj_get_name	returns name_ptr or inline name at +0x24
 0x000116D0	misc_cache_chip_id	caches 0x900A0000 id[23:0] and tag[31:24]
 0x00011708	is_model_cx2	src/thunks.c
 0x00011734	is_model_101	src/thunks.c
 0x00011760	is_model_10	src/thunks.c
-0x000117B4	thunk_is_model_cx2_117b4	src/rom_init_ctors.c: tailcall is_model_cx2
-0x000117C0	stub_one_117c0	src/rom_init_ctors.c: return 1 stub
+0x000117B4	thunk_is_model_cx2	src/rom_init_ctors.c: tailcall is_model_cx2
+0x000117C0	return_one	src/rom_init_ctors.c: return 1 stub
 0x000117D0	hex_nibble	nibble to uppercase ASCII hex
 0x000117E4	u32_to_dec_str	src/console.c: unsigned decimal utoa
 0x0001186C	console_puts_if_enabled	src/thunks.c
 0x00011888	log_u32_dec	src/console.c: log unsigned decimal with canary
 0x000118D8	log_u32_hex	src/console.c: log 0xXXXXXXXX with canary check
 0x0001195C	console_puts_if_verbose	src/thunks.c
-0x00011974	log_if_enabled_11974	src/console.c
+0x00011974	log_if_enabled	src/console.c
 0x000119B4	drv_ioctl	src/drv_mgr.c
 0x000119F4	drv_get_u32_79	src/drv_mgr.c
 0x00011A34	drv_get_u32_78	src/drv_mgr.c
@@ -713,7 +713,7 @@ addr	name	evidence
 0x00012CDC	drv16_cmd_3ea	src/drv_clients2.c: drv16 ioctl cmd 0x3EA SPI read transfer
 0x00012D38	drv16_cmd_3ec	src/drv_clients2.c: drv16 ioctl cmd 0x3EC SPI write transfer
 0x00012D90	drv16_cmd_3e9	src/drv_clients2.c: drv16 ioctl cmd 0x3E9 SPI command-only transfer
-0x00012DDC	mmu_remap_12ddc	src/mmu.c
+0x00012DDC	mmu_remap	src/mmu.c
 0x00012E24	cx2_mmu_remap_cached	src/mmu.c: CX II remap section VA cacheable
 0x00012E7C	nop_12e7c	src/thunks.c
 0x00012E90	drv15_enable_10	src/thunks.c
@@ -759,7 +759,7 @@ addr	name	evidence
 0x000139B0	pool_alloc_from_ranges	src/pool_alloc.c: allocate from first matching range pool
 0x00013A30	pool_free_by_range	src/pool_alloc.c: range table lookup calling 0x16DE0
 0x00013AF8	snprintf_wrapper	src/printf_core.c: wrapper forwarding buffer to 0x144D4
-0x00013B48	thunk_13b50_0	src/thunks.c
+0x00013B48	thunk_vsprintf_ext_0	src/thunks.c
 0x00013B50	vsprintf_ext	src/printf_core.c: vsprintf-style formatter with callback
 0x000144D4	vsnprintf_bounded	src/printf_core.c: vsnprintf-style bounded formatter
 0x000152C8	atoi_simple	src/console.c: atoi
@@ -825,7 +825,7 @@ addr	name	evidence
 0x00017B80	Ncs_Init_Sems	src/ncs_bn.c: init NCS allocator and semaphores
 0x00017CAC	vtable89c4_call_fn1	src/boot.c: validate descriptor and dispatch fn1
 0x00017D44	vtable89c4_call_fn2	src/boot.c: validate descriptor and dispatch fn2
-0x00017DE4	rsa_verify_raw_17de4	src/rom_init_ctors.c: RSA raw verify wrapper
+0x00017DE4	rsa_verify_raw	src/rom_init_ctors.c: RSA raw verify wrapper
 0x00017EF8	rsa_verify_pkcs1_digest	src/ncs_rsa.c: verify RSA PKCS#1 v1.5 signature
 0x00018074	rsa_priv_op_with_key	src/ncs_rsa.c: parse key, alloc buffer, run 0x18DFC
 0x00018160	rsa_sign_digest_info	src/ncs_rsa.c: sign DigestInfo with RSA private key
@@ -873,14 +873,14 @@ addr	name	evidence
 0x00019CE8	asn1_i2c_int	src/ncs_asn1.c: encode ASN.1 INTEGER value bytes
 0x00019E44	asn1_i2d_int	src/ncs_asn1.c: ASN.1 object size and encode
 0x00019EB4	get_var_89f4_addr	src/drv_misc.c
-0x00019EC0	highest_bit_u8_19ec0	src/ncs_bn.c
+0x00019EC0	highest_bit_u8	src/ncs_bn.c
 0x00019EE8	bn_num_bits_word	src/ncs_bn.c: compute bit position of highest set bit in a 32-bit word
 0x00019F3C	bn_num_bits	src/ncs_bn.c
 0x00019F68	bn_get_word_signed	src/ncs_bn.c: extract signed 32-bit value from bignum, or -1 if bit length exceeds 32
 0x00019FAC	bn_bn2bin	src/ncs_bn.c: serialize bignum to BE bytes
 0x0001A008	bn_ucmp	src/ncs_bn.c: compare multi-precision unsigned ints
 0x0001A068	bn_cmp	src/ncs_bn.c: signed multi-precision bignum compare
-0x0001A128	asn1_get_bit_1a128	src/ncs_asn1.c
+0x0001A128	asn1_get_bit	src/ncs_asn1.c
 0x0001A208	bn_free	src/ncs_bn.c: free NCS bigint by flags
 0x0001A274	bn_new	src/ncs_bn.c: alloc and init 20B NCS bigint
 0x0001A2D4	bn_expand_clone	src/ncs_bn.c: clone NCS bigint word array
@@ -889,7 +889,7 @@ addr	name	evidence
 0x0001A444	bn_bin2bn	src/ncs_bn.c: decode BE bytes into NCS bigint
 0x0001A560	bn_set_word	src/ncs_bn.c: set single u32 word in NCS bigint
 0x0001A5BC	bn_copy	src/ncs_bn.c: copy NCS bigint src to dst
-0x0001A630	obj_dup_1a630	src/ncs_bn.c
+0x0001A630	asn1_obj_dup	src/ncs_bn.c
 0x0001A670	zero_20_bytes	src/thunks.c
 0x0001A67C	bn_clear_free	src/ncs_bn.c: zero-wipe and free NCS bigint
 0x0001A740	ncs_init_locks	src/ncs_bn.c
@@ -900,8 +900,8 @@ addr	name	evidence
 0x0001A848	nu_obtain_sem	src/nucleus/nucleus_helpers.c
 0x0001A868	nu_delete_sem_and_free	src/nucleus/nucleus_helpers.c
 0x0001A890	Ncs_Create_Ssl_Sem	src/ncs_bn.c: allocate SSL semaphore
-0x0001A8E0	rsa_eay_init_1a8e0	src/rom_init_ctors.c: RSA_METHOD init slot
-0x0001A8F8	obj_free_fields_1a8f8	src/ncs_bn.c
+0x0001A8E0	rsa_eay_init	src/rom_init_ctors.c: RSA_METHOD init slot
+0x0001A8F8	rsa_obj_free_fields	src/ncs_bn.c
 0x0001A938	rsa_crt_mod_exp	src/ncs_rsa.c: RSA CRT modular exponentiation
 0x0001ACC4	rsa_pub_decrypt	src/ncs_rsa.c: RSA public encrypt/pad
 0x0001AEF0	rsa_priv_decrypt	src/ncs_rsa.c: RSA private decrypt/unpad

@@ -619,11 +619,11 @@ int drv_11cb0_cmd_64(void)
 
 extern unsigned int g_var_dc00;
 
-/* 0x00010FD4: cache model_init_3e34() clamped to 127 in g_var_dc00. */
+/* 0x00010FD4: cache model_init() clamped to 127 in g_var_dc00. */
 unsigned int get_cached_clamp127(void)
 {
     if (!g_var_dc00) {
-        unsigned int v = model_init_3e34();
+        unsigned int v = model_init();
         g_var_dc00 = v;
         if (v > 127u)
             g_var_dc00 = 127u;

@@ -131,12 +131,12 @@ int bn_num_bits_word(unsigned int x)
 {
     if (x >> 16) {
         if (x & 0xFF000000u)
-            return highest_bit_u8_19ec0((int)(x >> 24)) + 24;
-        return highest_bit_u8_19ec0((int)(x >> 16)) + 16;
+            return highest_bit_u8((int)(x >> 24)) + 24;
+        return highest_bit_u8((int)(x >> 16)) + 16;
     }
     if (x & 0xFF00u)
-        return highest_bit_u8_19ec0((int)(x >> 8)) + 8;
-    return highest_bit_u8_19ec0((int)x);
+        return highest_bit_u8((int)(x >> 8)) + 8;
+    return highest_bit_u8((int)x);
 }
 
 /* 0x00019F68: last word of a bignum array, or -1 when its bit length exceeds 32. */
@@ -1144,7 +1144,7 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
     if (!bn_set_word((unsigned int *)r, 1u))
         goto err;
     for (;;) {
-        if (asn1_get_bit_1a128(p, wstart) == 0) {
+        if (asn1_get_bit(p, wstart) == 0) {
             if (!start) {
                 if (!ncs_bn_mod_mul_recp_stub())
                     goto err;
@@ -1160,7 +1160,7 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
         for (i = 1; i < window; i++) {
             if (wstart - i < 0)
                 break;
-            if (asn1_get_bit_1a128(p, wstart - i)) {
+            if (asn1_get_bit(p, wstart - i)) {
                 wvalue <<= (i - wend);
                 wvalue |= 1;
                 wend = i;
@@ -1276,7 +1276,7 @@ int bn_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
     if (!bn_mod_mul_montgomery((unsigned int *)r, (int)get_var_89f4_addr(), (int)&mont->rr, (unsigned int *)mont, ctx))
         goto err;
     for (;;) {
-        if (asn1_get_bit_1a128(p, wstart) == 0) {
+        if (asn1_get_bit(p, wstart) == 0) {
             if (!start) {
                 if (!bn_mod_mul_montgomery((unsigned int *)r, (int)r, (int)r, (unsigned int *)mont, ctx))
                     goto err;
@@ -1292,7 +1292,7 @@ int bn_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
         for (i = 1; i < window; i++) {
             if (wstart - i < 0)
                 break;
-            if (asn1_get_bit_1a128(p, wstart - i)) {
+            if (asn1_get_bit(p, wstart - i)) {
                 wvalue <<= (i - wend);
                 wvalue |= 1;
                 wend = i;
@@ -1375,7 +1375,7 @@ void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigne
 }
 
 /* 0x0001A630: allocate and copy object via 0x1A274/0x1A5BC, freeing on failure. */
-void *obj_dup_1a630(const void *src)
+void *asn1_obj_dup(const void *src)
 {
     unsigned int *dst;
     unsigned int *res;
@@ -1396,7 +1396,7 @@ void *obj_dup_1a630(const void *src)
 
 
 /* 0x0001A8F8: free three optional pointer fields (+0x34/+0x38/+0x3C). */
-int obj_free_fields_1a8f8(unsigned int *obj)
+int rsa_obj_free_fields(unsigned int *obj)
 {
     if (obj[0x34 / 4])
         bn_mont_ctx_free((void *)obj[0x34 / 4]);
@@ -1446,7 +1446,7 @@ void nu_free_pair_192d4(void **obj)
 
 
 /* 0x00019EC0: highest set bit index (1..8) of byte, or 0. */
-int highest_bit_u8_19ec0(int x)
+int highest_bit_u8(int x)
 {
     int i;
     for (i = 7; i >= 0; i--) {

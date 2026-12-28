@@ -41,7 +41,7 @@ unsigned int get_table_3a40(unsigned int idx)
 }
 
 /* 0x00003E34 */
-unsigned int model_init_3e34(void)
+unsigned int model_init(void)
 {
     if (is_model_cx2())
         return sdram_total_size();
@@ -88,7 +88,7 @@ void nand_stats_flush(int a, int b)
 {
     nand_stats_add_scaled(a, b);
     nand_skip_bad_blocks_stat(a, b);
-    nand_stats_accum_59f4(b);
+    nand_stats_accum(b);
 }
 
 /* 0x00005E24 */
@@ -417,7 +417,7 @@ void gpio_pin28_reset_12(void)
 }
 
 /* 0x00013B48 */
-void thunk_13b50_0(int a, int b, int c) { vsprintf_ext(a, b, c, 0); }
+void thunk_vsprintf_ext_0(int a, int b, int c) { vsprintf_ext(a, b, c, 0); }
 
 /* 0x000175D0 */
 void thunk_tmc_start_timer(unsigned int *node, unsigned int time) { TMC_Start_Timer(node, time); }

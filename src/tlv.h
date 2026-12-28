@@ -7,8 +7,8 @@ struct ImgVerifyCtx {
     unsigned int w[32];
 };
 
-unsigned char *asn1_skip_hdr_100c0(unsigned char *p);
-unsigned int read_be16_mask_100d8(const void *p);
+unsigned char *asn1_skip_hdr(unsigned char *p);
+unsigned int read_be16_mask(const void *p);
 int tlv_match_model_id(const unsigned char *ctx);
 char *boot_get_version_str(void);
 unsigned int tlv_read_len(const unsigned char *p);

@@ -24,7 +24,7 @@ extern unsigned char g_hisr_9570[];
 #define g_isrmgr g_irq_tbl_9438
 
 
-void hisr_2d7c_trigger(void);
+void isrmgr_hisr_trigger(void);
 void isrmgr_hisr_handler(void);
 
 /* 0x00002B5C: tear down IRQ slot manager, disable IRQ 8, delete semaphore. */
@@ -92,7 +92,7 @@ int isrmgr_init(void)
         TCC_Delete_HISR(g_isrmgr.hisr);
         return rc;
     }
-    rc = TCC_Register_LISR((int)vic_get_irq_bit(8), (unsigned int)hisr_2d7c_trigger, &prev);
+    rc = TCC_Register_LISR((int)vic_get_irq_bit(8), (unsigned int)isrmgr_hisr_trigger, &prev);
     if (rc != 0) {
         TCC_Delete_HISR(g_isrmgr.hisr);
         SMC_Delete_Semaphore(g_isrmgr.sema);
@@ -112,7 +112,7 @@ int isrmgr_init(void)
 }
 
 /* 0x00002D7C: mask IRQ 8 and activate HISR at 0xA4029570. */
-void hisr_2d7c_trigger(void)
+void isrmgr_hisr_trigger(void)
 {
     vic_disable_irq(8);
     TCT_Activate_HISR(&g_hisr_9570);

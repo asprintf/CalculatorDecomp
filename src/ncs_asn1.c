@@ -641,7 +641,7 @@ err:
 }
 
 /* 0x0001007C: lookup ASN.1 header length delta for tag codes 13..15. */
-unsigned int asn1_hdr_len_1007c(const void *p)
+unsigned int asn1_hdr_len(const void *p)
 {
     unsigned short v;
     unsigned short code;
@@ -677,7 +677,7 @@ int asn1_object_size(int constructed, int length, int tag)
 
 
 /* 0x0001A128: get bit n from bitstring (returns 0 if out of range). */
-int asn1_get_bit_1a128(unsigned int **bs, int bit)
+int asn1_get_bit(unsigned int **bs, int bit)
 {
     int word_idx;
     if (bit < 0)

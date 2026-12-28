@@ -44,7 +44,7 @@
    "score": 1.0
   },
   "0000113C": {
-   "name": "init_auth_tables_113c",
+   "name": "init_auth_tables",
    "status": "match",
    "score": 1.0
   },
@@ -69,7 +69,7 @@
    "score": 1.0
   },
   "000012B4": {
-   "name": "crypt_sha_drv_ioctl_12b4",
+   "name": "crypt_sha_drv_ioctl",
    "status": "match",
    "score": 1.0
   },
@@ -99,7 +99,7 @@
    "score": 1.0
   },
   "0000153C": {
-   "name": "sha256_reset_153c",
+   "name": "sha256_reset",
    "status": "match",
    "score": 1.0
   },
@@ -119,12 +119,12 @@
    "score": 1.0
   },
   "000016C4": {
-   "name": "efuse_read_id_16c4",
+   "name": "efuse_read_id",
    "status": "match",
    "score": 1.0
   },
   "000016F4": {
-   "name": "efuse_drv_ioctl_16f4",
+   "name": "efuse_drv_ioctl",
    "status": "match",
    "score": 1.0
   },
@@ -259,7 +259,7 @@
    "score": 1.0
   },
   "00002D7C": {
-   "name": "hisr_2d7c_trigger",
+   "name": "isrmgr_hisr_trigger",
    "status": "match",
    "score": 1.0
   },
@@ -339,12 +339,12 @@
    "score": 1.0
   },
   "000030E0": {
-   "name": "boot_set_tlv_cbs_30e0",
+   "name": "boot_set_tlv_cbs",
    "status": "match",
    "score": 1.0
   },
   "00003100": {
-   "name": "desc_copy_3100",
+   "name": "boot_desc_copy",
    "status": "match",
    "score": 1.0
   },
@@ -379,22 +379,22 @@
    "score": 1.0
   },
   "0000382C": {
-   "name": "mf_data_drv_ioctl_382c",
+   "name": "mf_data_drv_ioctl",
    "status": "match",
    "score": 1.0
   },
   "00003A18": {
-   "name": "init_tlv_cbs_3a18",
+   "name": "init_tlv_cbs",
    "status": "match",
    "score": 1.0
   },
   "00003A30": {
-   "name": "tlv_find_340_3a30",
+   "name": "tlv_find_340",
    "status": "match",
    "score": 1.0
   },
   "00003A38": {
-   "name": "tlv_find_290_3a38",
+   "name": "tlv_find_290",
    "status": "match",
    "score": 1.0
   },
@@ -469,7 +469,7 @@
    "score": 1.0
   },
   "00003E34": {
-   "name": "model_init_3e34",
+   "name": "model_init",
    "status": "match",
    "score": 1.0
   },
@@ -719,7 +719,7 @@
    "score": 0.739
   },
   "000059F4": {
-   "name": "nand_stats_accum_59f4",
+   "name": "nand_stats_accum",
    "status": "match",
    "score": 1.0
   },
@@ -889,7 +889,7 @@
    "score": 1.0
   },
   "00006320": {
-   "name": "pmu_prepare_sleep_6320",
+   "name": "pmu_prepare_sleep",
    "status": "match",
    "score": 1.0
   },
@@ -1009,7 +1009,7 @@
    "score": 1.0
   },
   "00006F48": {
-   "name": "pmu_get_table_6f48",
+   "name": "pmu_get_table",
    "status": "match",
    "score": 1.0
   },
@@ -1394,7 +1394,7 @@
    "score": 1.0
   },
   "00008360": {
-   "name": "set_flag_8360",
+   "name": "set_verbose_log_flag",
    "status": "match",
    "score": 1.0
   },
@@ -1584,17 +1584,17 @@
    "score": 1.0
   },
   "00008CDC": {
-   "name": "uart_read_fifo_8cdc",
+   "name": "uart_read_fifo_cb",
    "status": "match",
    "score": 1.0
   },
   "00008D24": {
-   "name": "uart_write_fifo_8d24",
+   "name": "uart_write_fifo_cb",
    "status": "match",
    "score": 1.0
   },
   "00008D70": {
-   "name": "uart_set_regs_8d70",
+   "name": "uart_set_regs_cb",
    "status": "match",
    "score": 1.0
   },
@@ -1639,7 +1639,7 @@
    "score": 0.923
   },
   "000093A8": {
-   "name": "timer_drv_ioctl_93a8",
+   "name": "timer_drv_ioctl",
    "status": "match",
    "score": 1.0
   },
@@ -1679,12 +1679,12 @@
    "score": 1.0
   },
   "00009684": {
-   "name": "nu_nop_9684",
+   "name": "nu_nop",
    "status": "match",
    "score": 1.0
   },
   "00009688": {
-   "name": "init_mem_pools_9688",
+   "name": "init_mem_pools",
    "status": "match",
    "score": 1.0
   },
@@ -2154,7 +2154,7 @@
    "score": 1.0
   },
   "0000EBA8": {
-   "name": "nand_print_info_eba8",
+   "name": "nand_print_info",
    "status": "match",
    "score": 1.0
   },
@@ -2474,17 +2474,17 @@
    "score": 1.0
   },
   "0001007C": {
-   "name": "asn1_hdr_len_1007c",
+   "name": "asn1_hdr_len",
    "status": "match",
    "score": 1.0
   },
   "000100C0": {
-   "name": "asn1_skip_hdr_100c0",
+   "name": "asn1_skip_hdr",
    "status": "match",
    "score": 1.0
   },
   "000100D8": {
-   "name": "read_be16_mask_100d8",
+   "name": "read_be16_mask",
    "status": "match",
    "score": 1.0
   },
@@ -2679,7 +2679,7 @@
    "score": 1.0
   },
   "00011694": {
-   "name": "set_var_8360",
+   "name": "set_verbose_log",
    "status": "match",
    "score": 1.0
   },
@@ -2709,12 +2709,12 @@
    "score": 1.0
   },
   "000117B4": {
-   "name": "thunk_is_model_cx2_117b4",
+   "name": "thunk_is_model_cx2",
    "status": "match",
    "score": 1.0
   },
   "000117C0": {
-   "name": "stub_one_117c0",
+   "name": "return_one",
    "status": "match",
    "score": 1.0
   },
@@ -2749,7 +2749,7 @@
    "score": 1.0
   },
   "00011974": {
-   "name": "log_if_enabled_11974",
+   "name": "log_if_enabled",
    "status": "match",
    "score": 1.0
   },
@@ -3064,7 +3064,7 @@
    "score": 1.0
   },
   "00012DDC": {
-   "name": "mmu_remap_12ddc",
+   "name": "mmu_remap",
    "status": "match",
    "score": 1.0
   },
@@ -3284,7 +3284,7 @@
    "score": 1.0
   },
   "00013B48": {
-   "name": "thunk_13b50_0",
+   "name": "thunk_vsprintf_ext_0",
    "status": "match",
    "score": 1.0
   },
@@ -3609,7 +3609,7 @@
    "score": 1.0
   },
   "00017DE4": {
-   "name": "rsa_verify_raw_17de4",
+   "name": "rsa_verify_raw",
    "status": "match",
    "score": 1.0
   },
@@ -3849,7 +3849,7 @@
    "score": 1.0
   },
   "00019EC0": {
-   "name": "highest_bit_u8_19ec0",
+   "name": "highest_bit_u8",
    "status": "match",
    "score": 1.0
   },
@@ -3884,7 +3884,7 @@
    "score": 1.0
   },
   "0001A128": {
-   "name": "asn1_get_bit_1a128",
+   "name": "asn1_get_bit",
    "status": "match",
    "score": 1.0
   },
@@ -3929,7 +3929,7 @@
    "score": 1.0
   },
   "0001A630": {
-   "name": "obj_dup_1a630",
+   "name": "asn1_obj_dup",
    "status": "match",
    "score": 1.0
   },
@@ -3984,12 +3984,12 @@
    "score": 1.0
   },
   "0001A8E0": {
-   "name": "rsa_eay_init_1a8e0",
+   "name": "rsa_eay_init",
    "status": "match",
    "score": 1.0
   },
   "0001A8F8": {
-   "name": "obj_free_fields_1a8f8",
+   "name": "rsa_obj_free_fields",
    "status": "match",
    "score": 1.0
   },

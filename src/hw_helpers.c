@@ -876,7 +876,7 @@ int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap)
     if (DMC_Allocate_Memory(*(unsigned int *)((unsigned char *)dev + 20), &buf, 1024u, 0u) != 0)
         buf = 0;
     if (buf != 0) {
-        thunk_13b50_0((int)buf, (int)fmt, *(int *)&ap);
+        thunk_vsprintf_ext_0((int)buf, (int)fmt, *(int *)&ap);
         req[9] = (unsigned int)buf;
     } else {
         req[9] = (unsigned int)fmt;
@@ -1060,9 +1060,9 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
                     base = !is_model_101() ? 0xA403F600u : 0xA4012EB0u;
                     flag = *(unsigned int *)(base + 104u);
                     if (flag == 1u) {
-                        set_flag_8360(1);
+                        set_verbose_log_flag(1);
                     } else {
-                        set_flag_8360(0);
+                        set_verbose_log_flag(0);
                         flag = 0u;
                     }
                     if (*(unsigned int *)(wrap + 104) == flag) {

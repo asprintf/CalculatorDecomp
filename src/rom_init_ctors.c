@@ -13,7 +13,7 @@ extern void *g_tlv_cbs[6];
 extern void sha256_hw_process_block(const void *block);
 extern void sha256_hw_read_digest(void *dst);
 extern int stub_zero_df6c(void);
-extern void desc_copy_3100(void *ctx);
+extern void boot_desc_copy(void *ctx);
 extern void boot_load_mf_data(unsigned int *drv_priv, unsigned int ctx);
 extern int boot_read_image_payload(void *ctx, void *dst);
 extern int boot_read_drv24_image(void *ctx, void *dst);
@@ -22,7 +22,7 @@ extern unsigned int *g_ncs_fe40;
 extern void rsa_free(unsigned int *rsa);
 
 /* 0x0000113C: register development auth root table pointer. */
-void init_auth_tables_113c(void)
+void init_auth_tables(void)
 {
     auth_set_dev_tables((void *)0x0001FC70u, 0);
 }
@@ -44,7 +44,7 @@ void crypt_sha_cmd_1007(unsigned int *req)
 }
 
 /* 0x000012B4: hardware SHA-256 driver ioctl dispatch (1, 7, 100, 101, 1006, 1007). */
-void crypt_sha_drv_ioctl_12b4(void *drv, unsigned int *req)
+void crypt_sha_drv_ioctl(void *drv, unsigned int *req)
 {
     int cmd = (int)req[0];
     (void)drv;
@@ -68,7 +68,7 @@ void crypt_sha_drv_ioctl_12b4(void *drv, unsigned int *req)
 }
 
 /* 0x000016C4: read eFuse chip ID (hi/lo) and revision bits from 0x90140808..80C. */
-void efuse_read_id_16c4(unsigned int *out_hi, unsigned int *out_lo, unsigned char *out_rev)
+void efuse_read_id(unsigned int *out_hi, unsigned int *out_lo, unsigned char *out_rev)
 {
     volatile unsigned int *base = (volatile unsigned int *)0x90140000u;
     unsigned int hi = base[0x808 / 4];
@@ -79,7 +79,7 @@ void efuse_read_id_16c4(unsigned int *out_hi, unsigned int *out_lo, unsigned cha
 }
 
 /* 0x000016F4: eFuse driver ioctl dispatch (1, 7, 100, 101, 1000). */
-void efuse_drv_ioctl_16f4(void *drv, unsigned int *req)
+void efuse_drv_ioctl(void *drv, unsigned int *req)
 {
     int cmd = (int)req[0];
     (void)drv;
@@ -92,7 +92,7 @@ void efuse_drv_ioctl_16f4(void *drv, unsigned int *req)
         return;
     case 1000: {
         unsigned int *p = (unsigned int *)req[4];
-        efuse_read_id_16c4(p + 1, p, (unsigned char *)(p + 2));
+        efuse_read_id(p + 1, p, (unsigned char *)(p + 2));
         return;
     }
     default:
@@ -102,7 +102,7 @@ void efuse_drv_ioctl_16f4(void *drv, unsigned int *req)
 }
 
 /* 0x000030E0: register TLV lookup callbacks (prod when sel==0, dev otherwise). */
-void boot_set_tlv_cbs_30e0(int sel, void *cb1, void *cb2)
+void boot_set_tlv_cbs(int sel, void *cb1, void *cb2)
 {
     if (sel == 0) {
         g_tlv_cbs[0] = cb1;
@@ -114,25 +114,25 @@ void boot_set_tlv_cbs_30e0(int sel, void *cb1, void *cb2)
 }
 
 /* 0x00003A30: find TLV tag 0x340 in buffer. */
-const unsigned char *tlv_find_340_3a30(const unsigned char *buf, unsigned int bound)
+const unsigned char *tlv_find_340(const unsigned char *buf, unsigned int bound)
 {
     return tlv_find_tag(buf, bound, 0x340u);
 }
 
 /* 0x00003A38 */
-const unsigned char *tlv_find_290_3a38(const unsigned char *buf, unsigned int bound)
+const unsigned char *tlv_find_290(const unsigned char *buf, unsigned int bound)
 {
     return tlv_find_tag(buf, bound, 0x290u);
 }
 
 /* 0x00003A18 */
-void init_tlv_cbs_3a18(void)
+void init_tlv_cbs(void)
 {
-    boot_set_tlv_cbs_30e0(0, (void *)tlv_find_290_3a38, (void *)tlv_find_340_3a30);
+    boot_set_tlv_cbs(0, (void *)tlv_find_290, (void *)tlv_find_340);
 }
 
 /* 0x0000382C */
-void mf_data_drv_ioctl_382c(unsigned int *drv, unsigned int *req)
+void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
     unsigned int *priv;
     unsigned int *ctx;
@@ -157,7 +157,7 @@ void mf_data_drv_ioctl_382c(unsigned int *drv, unsigned int *req)
             g_tlv_cbs[4] = g_tlv_cbs[2];
             g_tlv_cbs[5] = g_tlv_cbs[3];
         }
-        desc_copy_3100(ctx);
+        boot_desc_copy(ctx);
         boot_load_mf_data(priv, (unsigned int)ctx);
         return;
     }
@@ -171,7 +171,7 @@ void mf_data_drv_ioctl_382c(unsigned int *drv, unsigned int *req)
     case 101:
         return;
     case 1001:
-        desc_copy_3100(ctx);
+        boot_desc_copy(ctx);
         return;
     case 1002:
         req[3] = *(unsigned short *)hdr;
@@ -214,7 +214,7 @@ void mf_data_drv_ioctl_382c(unsigned int *drv, unsigned int *req)
 }
 
 /* 0x00008CDC */
-unsigned int uart_read_fifo_8cdc(unsigned int **ctx, unsigned char *dst, unsigned int len)
+unsigned int uart_read_fifo_cb(unsigned int **ctx, unsigned char *dst, unsigned int len)
 {
     unsigned int i = 0;
     if (len <= 3u) {
@@ -230,7 +230,7 @@ unsigned int uart_read_fifo_8cdc(unsigned int **ctx, unsigned char *dst, unsigne
 }
 
 /* 0x00008D24 */
-unsigned int uart_write_fifo_8d24(unsigned int **ctx, const unsigned char *src, unsigned int len)
+unsigned int uart_write_fifo_cb(unsigned int **ctx, const unsigned char *src, unsigned int len)
 {
     unsigned int i = 0;
     if (len <= 3u) {
@@ -248,7 +248,7 @@ unsigned int uart_write_fifo_8d24(unsigned int **ctx, const unsigned char *src, 
 }
 
 /* 0x00008D70 */
-int uart_set_regs_8d70(volatile unsigned int * volatile *ctx, unsigned int a, unsigned int b, unsigned int c, unsigned int d)
+int uart_set_regs_cb(volatile unsigned int * volatile *ctx, unsigned int a, unsigned int b, unsigned int c, unsigned int d)
 {
     ctx[0][0] = a;
     ctx[0][1] = b;
@@ -258,7 +258,7 @@ int uart_set_regs_8d70(volatile unsigned int * volatile *ctx, unsigned int a, un
 }
 
 /* 0x000093A8 */
-void timer_drv_ioctl_93a8(unsigned int *drv, unsigned int *req)
+void timer_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
     unsigned int *priv;
     int cmd;
@@ -311,7 +311,7 @@ struct MemPoolBase {
 };
 
 /* 0x00009688 */
-void init_mem_pools_9688(void)
+void init_mem_pools(void)
 {
     struct MemPoolBase *b = (struct MemPoolBase *)&g_nu_tick_start;
     int r = sys_create_mem_pools(b->ptr);
@@ -320,19 +320,19 @@ void init_mem_pools_9688(void)
 }
 
 /* 0x000117B4 */
-int thunk_is_model_cx2_117b4(void)
+int thunk_is_model_cx2(void)
 {
     return is_model_cx2();
 }
 
 /* 0x000117C0 */
-int stub_one_117c0(void)
+int return_one(void)
 {
     return 1;
 }
 
 /* 0x00017DE4 */
-int rsa_verify_raw_17de4(unsigned int err_init, const unsigned char *msg, int msg_len,
+int rsa_verify_raw(unsigned int err_init, const unsigned char *msg, int msg_len,
                          const unsigned char *sig, int sig_len,
                          const unsigned char *key_data, unsigned short key_len)
 {
@@ -373,7 +373,7 @@ cleanup:
 }
 
 /* 0x0001A8E0 */
-int rsa_eay_init_1a8e0(unsigned int *obj)
+int rsa_eay_init(unsigned int *obj)
 {
     obj[12] |= 6u;
     return 1;
