@@ -43,13 +43,33 @@
    "status": "match",
    "score": 1.0
   },
+  "0000113C": {
+   "name": "init_auth_tables_113c",
+   "status": "match",
+   "score": 1.0
+  },
   "000011AC": {
    "name": "sha256_hw_read_digest",
    "status": "match",
    "score": 1.0
   },
+  "00001208": {
+   "name": "crypt_sha_cmd_1007",
+   "status": "match",
+   "score": 1.0
+  },
   "00001218": {
    "name": "sha256_hw_process_block",
+   "status": "match",
+   "score": 1.0
+  },
+  "000012A4": {
+   "name": "crypt_sha_cmd_1006",
+   "status": "match",
+   "score": 1.0
+  },
+  "000012B4": {
+   "name": "crypt_sha_drv_ioctl_12b4",
    "status": "match",
    "score": 1.0
   },
@@ -95,6 +115,16 @@
   },
   "0000166C": {
    "name": "drv17_get_info_3e8",
+   "status": "match",
+   "score": 1.0
+  },
+  "000016C4": {
+   "name": "efuse_read_id_16c4",
+   "status": "match",
+   "score": 1.0
+  },
+  "000016F4": {
+   "name": "efuse_drv_ioctl_16f4",
    "status": "match",
    "score": 1.0
   },
@@ -288,6 +318,11 @@
    "status": "match",
    "score": 1.0
   },
+  "000030E0": {
+   "name": "boot_set_tlv_cbs_30e0",
+   "status": "match",
+   "score": 1.0
+  },
   "00003100": {
    "name": "desc_copy_3100",
    "status": "match",
@@ -322,6 +357,26 @@
    "name": "boot_load_mf_data",
    "status": "differs",
    "score": 0.468
+  },
+  "0000382C": {
+   "name": "mf_data_drv_ioctl_382c",
+   "status": "match",
+   "score": 1.0
+  },
+  "00003A18": {
+   "name": "init_tlv_cbs_3a18",
+   "status": "match",
+   "score": 1.0
+  },
+  "00003A30": {
+   "name": "tlv_find_340_3a30",
+   "status": "match",
+   "score": 1.0
+  },
+  "00003A38": {
+   "name": "tlv_find_290_3a38",
+   "status": "match",
+   "score": 1.0
   },
   "00003A40": {
    "name": "get_table_3a40",
@@ -1453,6 +1508,21 @@
    "status": "match",
    "score": 1.0
   },
+  "00008CDC": {
+   "name": "uart_read_fifo_8cdc",
+   "status": "match",
+   "score": 1.0
+  },
+  "00008D24": {
+   "name": "uart_write_fifo_8d24",
+   "status": "match",
+   "score": 1.0
+  },
+  "00008D70": {
+   "name": "uart_set_regs_8d70",
+   "status": "match",
+   "score": 1.0
+  },
   "00008D9C": {
    "name": "uart_wait_reg9_bit0",
    "status": "match",
@@ -1493,6 +1563,11 @@
    "status": "differs",
    "score": 0.369
   },
+  "000093A8": {
+   "name": "timer_drv_ioctl_93a8",
+   "status": "match",
+   "score": 1.0
+  },
   "00009478": {
    "name": "timer2_read_inv16",
    "status": "match",
@@ -1532,6 +1607,11 @@
    "name": "nu_nop_9684",
    "status": "match",
    "score": 1.0
+  },
+  "00009688": {
+   "name": "init_mem_pools_9688",
+   "status": "differs",
+   "score": 0.632
   },
   "0000968C": {
    "name": "probe_table_968c",
@@ -2558,6 +2638,16 @@
    "status": "match",
    "score": 1.0
   },
+  "000117B4": {
+   "name": "thunk_is_model_cx2_117b4",
+   "status": "match",
+   "score": 1.0
+  },
+  "000117C0": {
+   "name": "stub_one_117c0",
+   "status": "match",
+   "score": 1.0
+  },
   "000117D0": {
    "name": "hex_nibble",
    "status": "match",
@@ -3418,6 +3508,11 @@
    "status": "match",
    "score": 1.0
   },
+  "00017DE4": {
+   "name": "rsa_verify_raw_17de4",
+   "status": "match",
+   "score": 1.0
+  },
   "00017EF8": {
    "name": "rsa_verify_pkcs1_digest",
    "status": "match",
@@ -3785,6 +3880,11 @@
   },
   "0001A890": {
    "name": "Ncs_Create_Ssl_Sem",
+   "status": "match",
+   "score": 1.0
+  },
+  "0001A8E0": {
+   "name": "rsa_eay_init_1a8e0",
    "status": "match",
    "score": 1.0
   },

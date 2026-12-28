@@ -35,23 +35,9 @@ NON_PTR_OFFSETS = {
     0x00022A94,  # 0x00001000 buffer size constant
     0x00022B40,  # 0x00001000 buffer size constant
 }
-# init_array constructors missed by IDA's funcs.txt (compiled from tools/rom_init_ctors.c).
+# Extra non-funcs.txt symbols relocated in spliced .rodata/.data.
 EXTRA_INIT_CTORS = {
-    0x0000113C: "init_auth_tables_113c",
-    0x00009688: "init_mem_pools_9688",
-    0x00003A18: "init_tlv_cbs_3a18",
     0x0000B930: "irq_dispatch_nested",
-    0x000117C0: "stub_one_117c0",
-    0x000117B4: "thunk_is_model_cx2_117b4",
-    0x00008CDC: "uart_read_fifo_8cdc",
-    0x00008D24: "uart_write_fifo_8d24",
-    0x00008D70: "uart_set_regs_8d70",
-    0x000012B4: "crypt_sha_drv_ioctl_12b4",
-    0x000016F4: "efuse_drv_ioctl_16f4",
-    0x000093A8: "timer_drv_ioctl_93a8",
-    0x0000382C: "mf_data_drv_ioctl_382c",
-    0x00017DE4: "rsa_verify_raw_17de4",
-    0x0001A8E0: "rsa_eay_init_1a8e0",
 }
 
 ASM_FILES = [
@@ -171,17 +157,6 @@ def main(argv=None):
 
     print("link_rom: compiling C sources...")
     objs = build.compile_c(tc, obj_dir)
-
-    ctors_c = ROOT / "tools/rom_init_ctors.c"
-    if ctors_c.is_file():
-        ctors_o = obj_dir / "rom_init_ctors.o"
-        cmd = [str(tc / "arm-none-eabi-gcc"), "-Os"] + build.BASE_CFLAGS + [
-            "-I", str(ROOT / "src"), "-c", str(ctors_c), "-o", str(ctors_o)
-        ]
-        res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode != 0:
-            raise RuntimeError(f"failed compiling tools/rom_init_ctors.c:\n{res.stderr}")
-        objs["tools/rom_init_ctors.c"] = ctors_o
 
     as_bin = tc / "arm-none-eabi-as"
     print(f"link_rom: assembling {len(ASM_FILES)} .S files...")

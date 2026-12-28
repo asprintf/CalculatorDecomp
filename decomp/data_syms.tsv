@@ -186,3 +186,4 @@ addr	name
 0xA402A724	g_uart_rx_buf_a724
 0xA402A728	g_uart_tx_buf_a728
 0xA402FE48	g_ncs_fe48
+0xA402A5CC	g_tlv_cbs_a5cc
