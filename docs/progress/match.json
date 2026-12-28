@@ -601,7 +601,7 @@
   "0000517C": {
    "name": "nand_spare_scatter",
    "status": "differs",
-   "score": 0.75
+   "score": 0.778
   },
   "0000520C": {
    "name": "nand_write_pages_spare",
@@ -611,7 +611,7 @@
   "00005310": {
    "name": "nand_spare_gather",
    "status": "differs",
-   "score": 0.75
+   "score": 0.778
   },
   "000053A0": {
    "name": "nand_read_spare_pages",
@@ -3201,7 +3201,7 @@
   "000152C8": {
    "name": "atoi_simple",
    "status": "differs",
-   "score": 0.185
+   "score": 0.765
   },
   "00015350": {
    "name": "rand",

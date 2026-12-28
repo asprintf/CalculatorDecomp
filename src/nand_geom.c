@@ -35,7 +35,7 @@ unsigned int nand_geom_get_18(void)
     return g_nand_geom.field_18;
 }
 
-unsigned char nand_geom_get_flag24(void)
+unsigned int nand_geom_get_flag24(void)
 {
     return g_nand_geom.flag_24;
 }

@@ -79,26 +79,7 @@ void log_u32_hex(unsigned int ch, unsigned int val)
 }
 
 
-/* 0x000152C8: standard atoi (skip whitespace, optional +/- sign, decimal digits). */
-int atoi_simple(const char *s)
-{
-    int neg = 0;
-    int val = 0;
-
-    while (isspace((unsigned char)*s))
-        s++;
-    if (*s == '-') {
-        neg = 1;
-        s++;
-    } else if (*s == '+') {
-        s++;
-    }
-    while (isdigit((unsigned char)*s)) {
-        val = val * 10 + (*s - '0');
-        s++;
-    }
-    return neg ? -val : val;
-}
+/* atoi_simple moved to src/libc.c (-O2). */
 
 
 /* 0x00011888: log unsigned decimal integer with stack canary check. */

@@ -73,6 +73,28 @@ int memcmp(const void *a, const void *b, unsigned int n)
     return 0;
 }
 
+/* 0x000152C8: standard atoi (skip whitespace, optional +/- sign, decimal digits). */
+int atoi_simple(const char *s)
+{
+    int neg = 0;
+    unsigned int val = 0;
+    int c = *s;
+
+    while (isspace(c))
+        c = *++s;
+    if (c == '-') {
+        neg = 1;
+        c = *++s;
+    } else if (c == '+') {
+        c = *++s;
+    }
+    while (isdigit(c)) {
+        val = val * 10u + (unsigned int)(c - '0');
+        c = *++s;
+    }
+    return neg ? -(int)val : (int)val;
+}
+
 /* 0x000157E8: reverse buf[0..len-1] in place. */
 void reverse_bytes(unsigned char *buf, unsigned int len)
 {

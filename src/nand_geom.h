@@ -19,7 +19,7 @@ unsigned int nand_geom_get_10(void);
 unsigned int nand_geom_page_align_down(unsigned int addr);
 unsigned int nand_geom_align_down_block(unsigned int addr);
 unsigned int nand_geom_get_18(void);
-unsigned char nand_geom_get_flag24(void);
+unsigned int nand_geom_get_flag24(void);
 unsigned int nand_geom_block_size(void);
 
 #endif /* NAND_GEOM_H */
