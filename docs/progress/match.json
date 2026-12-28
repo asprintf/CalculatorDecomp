@@ -321,7 +321,7 @@
   "00003768": {
    "name": "boot_load_mf_data",
    "status": "differs",
-   "score": 0.337
+   "score": 0.468
   },
   "00003A40": {
    "name": "get_table_3a40",

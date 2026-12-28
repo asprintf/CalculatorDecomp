@@ -28,7 +28,7 @@ static unsigned int read_be32_trunc(unsigned int src, unsigned int len, void *ds
 void desc_copy_3100(void **d);
 int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io);
 int boot_read_image_payload(const unsigned int *desc, unsigned char *dst);
-void boot_load_mf_data(unsigned int *ctx);
+void boot_load_mf_data(unsigned int *ctx, unsigned int out);
 void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg);
 
 /* 0x00003100: copy 52-byte descriptor and set state byte to 2. */
@@ -108,7 +108,7 @@ int boot_read_image_payload(const unsigned int *desc, unsigned char *dst)
 }
 
 /* 0x00003768: load, validate, and process mf-data partition. */
-void boot_load_mf_data(unsigned int *ctx)
+void boot_load_mf_data(unsigned int *ctx, unsigned int out)
 {
     unsigned int len = drv24_get_u32_3eb(0u);
     void *buf = 0;
@@ -119,7 +119,7 @@ void boot_load_mf_data(unsigned int *ctx)
         if ((unsigned char)nand_read_skip_bad(buf, len, base, 0u, 0u, 0) != 0u
             && boot_verify_signed_block(buf, &len) != 0) {
             ctx[27] = (unsigned int)"mf-data{validated}";
-            tlv_parse_fw_header(buf, len, 0u);
+            tlv_parse_fw_header(buf, len, out);
         } else {
             memset(buf, 0, len);
         }

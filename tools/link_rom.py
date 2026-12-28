@@ -40,7 +40,7 @@ EXTRA_INIT_CTORS = {
     0x0000113C: "init_auth_tables_113c",
     0x00009688: "init_mem_pools_9688",
     0x00003A18: "init_tlv_cbs_3a18",
-    0x0000B930: "irq_spurious_handler",
+    0x0000B930: "irq_dispatch_nested",
     0x000117C0: "stub_one_117c0",
     0x000117B4: "thunk_is_model_cx2_117b4",
     0x00008CDC: "uart_read_fifo_8cdc",
@@ -51,6 +51,7 @@ EXTRA_INIT_CTORS = {
     0x000093A8: "timer_drv_ioctl_93a8",
     0x0000382C: "mf_data_drv_ioctl_382c",
     0x00017DE4: "rsa_verify_raw_17de4",
+    0x0001A8E0: "rsa_eay_init_1a8e0",
 }
 
 ASM_FILES = [
@@ -279,7 +280,9 @@ def main(argv=None):
     if a.rom and a.rom.is_file():
         src_rom = a.rom.read_bytes()[:ROM_SIZE]
         img[OMITTED_START:OMITTED_END] = src_rom[OMITTED_START:OMITTED_END]
-        print(f"link_rom: spliced local omitted region 0x{OMITTED_START:08X}..0x{OMITTED_END:08X} from {a.rom}")
+        img[0x0000079C:0x000007D4] = src_rom[0x0000079C:0x000007D4]
+        img[0x00000840:0x00000860] = src_rom[0x00000840:0x00000860]
+        print(f"link_rom: spliced local omitted region 0x{OMITTED_START:08X}..0x{OMITTED_END:08X} (+ tables/pools) from {a.rom}")
         if len(raw_bin.read_bytes()) <= RODATA_DATA_START:
             import struct
             img[RODATA_DATA_START:RODATA_DATA_END] = src_rom[RODATA_DATA_START:RODATA_DATA_END]

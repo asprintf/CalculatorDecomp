@@ -14,7 +14,7 @@ extern int drv17_get_info_3e8(unsigned int *a, unsigned int *b, unsigned int *c)
 extern void delay_ms(unsigned int ms);
 extern int stub_zero_df6c(void);
 extern void desc_copy_3100(void *ctx);
-extern void boot_load_mf_data(unsigned int *drv_priv, void *ctx);
+extern void boot_load_mf_data(unsigned int *drv_priv, unsigned int ctx);
 extern int boot_read_image_payload(void *ctx, void *dst);
 extern int boot_read_drv24_image(void *ctx, void *dst);
 extern void *memcpy_thunk(void *dst, const void *src, unsigned int n);
@@ -210,7 +210,7 @@ void mf_data_drv_ioctl_382c(unsigned int *drv, unsigned int *req)
             tbl[5] = tbl[3];
         }
         desc_copy_3100(ctx);
-        boot_load_mf_data(priv, ctx);
+        boot_load_mf_data(priv, (unsigned int)ctx);
         return;
     }
     case 7u: {
@@ -313,4 +313,10 @@ cleanup:
     if (rsa)
         rsa_free(rsa);
     return rc;
+}
+
+int rsa_eay_init_1a8e0(unsigned int *obj)
+{
+    obj[12] |= 6u;
+    return 1;
 }
