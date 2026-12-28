@@ -21,8 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STAGES = ("tested", "reconstructed", "named", "unidentified")
 ROM_BASE = 0x00000000
-# Intentionally omitted early-boot region (excluded from reconstructible totals).
-OMITTED_SPAN = (0x00000100, 0x0000079C)
+# Intentionally omitted region (none — 0x00000100..0x000007D4 is reconstructed in src/early_boot.S).
+OMITTED_SPAN = None
 # Verified libgcc.a object spans from tools/match_lib.py / docs/NOTES.md.
 LIBGCC_SPANS = (
     (0x000135EC, 0x00013700),  # _udivsi3.o
@@ -40,7 +40,7 @@ def _in_span(addr, spans):
 
 
 def _is_omitted(addr):
-    return OMITTED_SPAN[0] <= addr <= OMITTED_SPAN[1]
+    return OMITTED_SPAN is not None and OMITTED_SPAN[0] <= addr <= OMITTED_SPAN[1]
 
 class WorkTree:
     def __init__(self, root): self.root = Path(root)

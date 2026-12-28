@@ -42,6 +42,7 @@ EXTRA_INIT_CTORS = {
 
 ASM_FILES = [
     "src/vectors.S",
+    "src/early_boot.S",
     "src/cp15.S",
     "src/startup.S",
     "src/soc_tables.S",
@@ -91,6 +92,7 @@ def generate_ld(out_ld, objs, data_syms, unresolved_fallbacks):
         "  /* 0x00000100..0x000007D3: intentionally omitted early-boot gap */",
         "  . = 0x000007D4;",
         "  .cp15 0x000007D4 : {",
+        f"    {objs['src/early_boot.S']}(.text*)",
         f"    {objs['src/cp15.S']}(.text*)",
         "  } > ROM",
         "",
@@ -232,7 +234,7 @@ def main(argv=None):
     elf = a.out / "btrom.elf"
     ld = tc / "arm-none-eabi-ld"
     ld_cmd = [str(ld), "-T", str(lds), "--Map=" + str(a.out / "btrom.map"), "-o", str(elf)]
-    pinned = {"src/vectors.S", "src/cp15.S"}
+    pinned = {"src/vectors.S", "src/early_boot.S", "src/cp15.S"}
     ld_cmd += [str(o) for rel, o in sorted(objs.items()) if rel not in pinned]
     if libgcc:
         ld_cmd.append(str(libgcc))

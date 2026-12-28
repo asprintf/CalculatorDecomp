@@ -1,0 +1,55 @@
+CalculatorDecomp Source-Available / Non-Free Binary License
+Copyright (c) 2026 asprintf
+
+This license is NOT an OSI-approved open source license or an FSF-approved
+free software license. It grants permissive rights to the original source
+code and documentation in this repository while reserving all rights in
+compiled, linked, patched, or prebuilt binaries.
+
+1. Scope
+   This license applies solely to the original source code, build scripts,
+   tests, and documentation authored for CalculatorDecomp (collectively,
+   the "Original Material"). It does not cover any third-party software,
+   libraries, documentation, trademarks, or user-supplied ROM dumps. See
+   THIRD_PARTY_NOTICES.md for third-party licenses and attributions.
+
+2. Source Code and Documentation (MIT-Style Grant)
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of the Original Material (in source code or documentation form,
+   NOT as a compiled, linked, or patched binary), to deal in the Original
+   Material without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, and/or sublicense
+   copies of the Original Material in source form, and to permit persons
+   to whom the Original Material is furnished to do so, subject to the
+   following conditions:
+
+   The above copyright notice, this license text, and THIRD_PARTY_NOTICES.md
+   shall be included in all copies or substantial portions of the Original
+   Material.
+
+3. Compiled, Linked, and Prebuilt Binaries (All Rights Reserved)
+   NO license is granted under Section 2 to distribute, redistribute,
+   sublicense, publish, or sell compiled, linked, patched, or prebuilt
+   binaries derived from the Original Material — including any BootROM
+   image produced by linking or patching with a user-supplied dump (such
+   as via tools/inject_keys.py). All rights in such binaries are reserved
+   by the copyright holder and/or the respective third-party rights holders.
+
+   You may compile the Original Material locally for your own personal
+   use, testing, or research with a ROM dump you lawfully own.
+
+4. Third-Party Components
+   Components reconstructed from, referencing, or compiled with third-party
+   projects (including OpenSSL 0.9.7m, Nucleus PLUS v1.15, GCC libgcc.a,
+   and Texas Instruments hardware/ROM interfaces) remain subject to their
+   respective owners' rights and licenses as documented in
+   THIRD_PARTY_NOTICES.md.
+
+5. Disclaimer of Warranty and Liability
+   THE ORIGINAL MATERIAL IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE
+   ORIGINAL MATERIAL OR THE USE OR OTHER DEALINGS IN THE ORIGINAL MATERIAL.
