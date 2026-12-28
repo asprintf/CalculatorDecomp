@@ -37,7 +37,7 @@ void log_if_enabled_11974(const unsigned char *obj, const char *fmt, ...)
 char *u32_to_dec_str(unsigned int val, char *dst)
 {
     unsigned int div = 1000000000u;
-    unsigned int started = 0;
+    int started = 0;
     char *p = dst;
     int i;
 
@@ -48,10 +48,10 @@ char *u32_to_dec_str(unsigned int val, char *dst)
     }
     for (i = 0; i < 10u; i++) {
         unsigned int d = val / div;
-        started |= (d != 0u);
-        if (started) {
+        if (d || started) {
             *p++ = (char)(d + '0');
             val -= d * div;
+            started = 1;
         }
         div /= 10u;
     }

@@ -6463,6 +6463,183 @@ def main():
               (1036, 0), (1037, 0), (1038, 0), (999, 0),
           )],
          [(BUF_BASE + 0x108, 8), (BUF_BASE + 0x300 + 56, 32), (0x90140020, 4), (0x9014083C, 8), (0x90140804, 4)]),
+        # --- src/rom_init_ctors.c (20 funcs) + pmu_install_sleep_stub_range ---
+        ("init_auth_tables_113c", ROM_BASE + 0x0000113C,
+         [((), {
+             0x00001028: STUB_BX_LR, syms["auth_set_dev_tables"]: STUB_BX_LR,
+          })],
+         []),
+        ("crypt_sha_cmd_1006", ROM_BASE + 0x000012A4,
+         [((BUF_BASE + 0x100,), {
+             BUF_BASE + 0x100: struct.pack("<5I", 1006, 0, 0, 0, 0),
+             0x00001218: STUB_BX_LR, syms["sha256_hw_process_block"]: STUB_BX_LR,
+          }),
+          ((BUF_BASE + 0x100,), {
+             BUF_BASE + 0x100: struct.pack("<5I", 1006, 0, 0, 0, BUF_BASE + 0x200),
+             0x00001218: STUB_BX_LR, syms["sha256_hw_process_block"]: STUB_BX_LR,
+          })],
+         []),
+        ("crypt_sha_cmd_1007", ROM_BASE + 0x00001208,
+         [((BUF_BASE + 0x100,), {
+             BUF_BASE + 0x100: struct.pack("<5I", 1007, 0, 0, 0, 0),
+             0x000011AC: STUB_BX_LR, syms["sha256_hw_read_digest"]: STUB_BX_LR,
+          }),
+          ((BUF_BASE + 0x100,), {
+             BUF_BASE + 0x100: struct.pack("<5I", 1007, 0, 0, 0, BUF_BASE + 0x200),
+             0x000011AC: STUB_BX_LR, syms["sha256_hw_read_digest"]: STUB_BX_LR,
+          })],
+         []),
+        ("crypt_sha_drv_ioctl_12b4", ROM_BASE + 0x000012B4,
+         [((BUF_BASE, BUF_BASE + 0x100), {
+             BUF_BASE + 0x100: struct.pack("<5I", cmd, 0, 0xFF, 0, BUF_BASE + 0x200),
+             0x00001218: STUB_BX_LR, syms["sha256_hw_process_block"]: STUB_BX_LR,
+             0x000011AC: STUB_BX_LR, syms["sha256_hw_read_digest"]: STUB_BX_LR,
+          }) for cmd in (1, 7, 100, 101, 1006, 1007, 999)],
+         [(BUF_BASE + 0x108, 4)]),
+        ("efuse_read_id_16c4", ROM_BASE + 0x000016C4,
+         [((BUF_BASE, BUF_BASE + 4, BUF_BASE + 8), {
+             0x90140808: struct.pack("<I", 0x12345678),
+             0x9014080C: struct.pack("<I", 0x01ABCDEF),
+          }),
+          ((BUF_BASE, BUF_BASE + 4, BUF_BASE + 8), {
+             0x90140808: struct.pack("<I", 0xCAFEBABE),
+             0x9014080C: struct.pack("<I", 0x00100001),
+          })],
+         [(BUF_BASE, 9)]),
+        ("efuse_drv_ioctl_16f4", ROM_BASE + 0x000016F4,
+         [((BUF_BASE, BUF_BASE + 0x100), {
+             BUF_BASE + 0x100: struct.pack("<5I", cmd, 0, 0xFF, 0, BUF_BASE + 0x200),
+             0x90140808: struct.pack("<I", 0x87654321),
+             0x9014080C: struct.pack("<I", 0x00A12345),
+          }) for cmd in (1, 7, 100, 101, 1000, 999)],
+         [(BUF_BASE + 0x108, 4), (BUF_BASE + 0x200, 9)]),
+        ("boot_set_tlv_cbs_30e0", ROM_BASE + 0x000030E0,
+         [((0, 0x11112222, 0x33334444), {}),
+          ((1, 0x55556666, 0x77778888), {})],
+         [(0xA402A5CC, 16)]),
+        ("tlv_find_340_3a30", ROM_BASE + 0x00003A30,
+         [((BUF_BASE, 0x40), {
+             0x00010178: struct.pack("<2I", 0xE1A00002, 0xE12FFF1E),
+             syms["tlv_find_tag"]: struct.pack("<2I", 0xE1A00002, 0xE12FFF1E),
+          })],
+         []),
+        ("tlv_find_290_3a38", ROM_BASE + 0x00003A38,
+         [((BUF_BASE, 0x40), {
+             0x00010178: struct.pack("<2I", 0xE1A00002, 0xE12FFF1E),
+             syms["tlv_find_tag"]: struct.pack("<2I", 0xE1A00002, 0xE12FFF1E),
+          })],
+         []),
+        ("init_tlv_cbs_3a18", ROM_BASE + 0x00003A18,
+         [((), {})],
+         []),
+        ("mf_data_drv_ioctl_382c", ROM_BASE + 0x0000382C,
+         [((BUF_BASE, BUF_BASE + 0x100), {
+             BUF_BASE: struct.pack("<8I", 0, 0, 0, 0, 0, 0, 0, BUF_BASE + 0x200),
+             BUF_BASE + 0x200 + 76: struct.pack("<I", 0),
+             BUF_BASE + 0x100: struct.pack("<5I", 1002, 0, 0, 0, 0),
+          })] +
+         [((BUF_BASE, BUF_BASE + 0x100), {
+             BUF_BASE: struct.pack("<8I", 0, 0, 0, 0, 0, 0, 0, BUF_BASE + 0x200),
+             BUF_BASE + 0x200 + 76: struct.pack("<I", BUF_BASE + 0x300),
+             BUF_BASE + 0x300: struct.pack("<3I", BUF_BASE + 0x400, 0, 0x01),
+             BUF_BASE + 0x400: struct.pack("<13I", 0x00020001, 0x11111111, 0x22222222, 0,
+                                            0x33333333, h5, 0, 0x80, 0,
+                                            0xAAAAAAAA, 0xBBBBBBBB, 0xCCCCCCCC, 0xDDDDDDDD),
+             BUF_BASE + 0x100: struct.pack("<5I", cmd, 0, 0xFF, 0xEE, BUF_BASE + 0x500),
+             0xA402A5CC: struct.pack("<6I", 0x10, 0x20, 0x30, 0x40, 0, 0),
+             0x0000DF6C: STUB_RET0 if h5 == 0 else STUB_RET1,
+             syms["stub_zero_df6c"]: STUB_RET0 if h5 == 0 else STUB_RET1,
+             0x00003100: STUB_BX_LR, syms["desc_copy_3100"]: STUB_BX_LR,
+             0x00003768: STUB_BX_LR, syms["boot_load_mf_data"]: STUB_BX_LR,
+             0x00003124: STUB_RET_VAL(5), syms["boot_read_image_payload"]: STUB_RET_VAL(5),
+             0x000031F4: STUB_RET_VAL(9), syms["boot_read_drv24_image"]: STUB_RET_VAL(9),
+          }) for cmd, h5 in (
+              (1, 0), (1, 1), (7, 0), (100, 0), (101, 0), (1001, 0), (1002, 0),
+              (1003, 0), (1004, 0), (1005, 0), (1006, 0), (1017, 0), (1018, 0),
+              (1019, 0), (1020, 0), (1021, 0), (1022, 0), (1022, 1), (999, 0),
+          )],
+         [(BUF_BASE + 0x108, 8), (BUF_BASE + 0x500, 16), (0xA402A5CC + 16, 8)]),
+        ("uart_read_fifo_8cdc", ROM_BASE + 0x00008CDC,
+         [((BUF_BASE, BUF_BASE + 0x100, n), {
+             BUF_BASE: struct.pack("<I", BUF_BASE + 0x200),
+             BUF_BASE + 0x300: struct.pack("<I", 0x11223344),
+          }) for n in (0, 1, 3, 4, 8)],
+         [(BUF_BASE + 0x100, 4)]),
+        ("uart_write_fifo_8d24", ROM_BASE + 0x00008D24,
+         [((BUF_BASE, BUF_BASE + 0x100, n), {
+             BUF_BASE: struct.pack("<I", BUF_BASE + 0x200),
+             BUF_BASE + 0x100: b"\x11\x22\x33\x44",
+          }) for n in (0, 1, 3, 4, 8)],
+         [(BUF_BASE + 0x300, 4)]),
+        ("uart_set_regs_8d70", ROM_BASE + 0x00008D70,
+         [((BUF_BASE, 0x11, 0x22, 0x33, 0x44), {
+             BUF_BASE: struct.pack("<I", BUF_BASE + 0x200),
+          })],
+         [(BUF_BASE + 0x200, 16)]),
+        ("timer_drv_ioctl_93a8", ROM_BASE + 0x000093A8,
+         [((0, BUF_BASE + 0x100), {}),
+          ((BUF_BASE, 0), {}),
+          ((BUF_BASE, BUF_BASE + 0x100), {
+             BUF_BASE: struct.pack("<8I", 0, 0, 0, 0, 0, 0, 0, 0),
+          })] +
+         [((BUF_BASE, BUF_BASE + 0x100), {
+             BUF_BASE: struct.pack("<8I", 0, 0, 0, 0, 0, 0, 0, BUF_BASE + 0x200),
+             BUF_BASE + 0x100: struct.pack("<10I", cmd, 0, 0xFF, 0, 0x11, 0, 0, 0x22, 0, ptr),
+             BUF_BASE + 0x300: struct.pack("<H", 0x1234),
+             0x00009478: STUB_RET_VAL(0x5678), syms["timer2_read_inv16"]: STUB_RET_VAL(0x5678),
+             0x00009498: STUB_BX_LR, syms["delay_ms"]: STUB_BX_LR,
+          }) for cmd, ptr in (
+              (1, 0), (6, 0), (7, 0), (100, 0), (101, 0),
+              (1001, 0), (1001, BUF_BASE + 0x300),
+              (1002, 0), (1002, BUF_BASE + 0x300), (999, 0),
+          )],
+         [(BUF_BASE + 0x108, 4), (BUF_BASE + 0x200 + 20, 8), (BUF_BASE + 0x300, 2)]),
+        ("init_mem_pools_9688", ROM_BASE + 0x00009688,
+         [((), {
+             0xA402A9F8 + 0x20AC: struct.pack("<I", BUF_BASE + 0x100),
+             0x0000DD50: STUB_RET0 if r == 0 else STUB_RET_VAL(r),
+             syms["sys_create_mem_pools"]: STUB_RET0 if r == 0 else STUB_RET_VAL(r),
+             0x00009814: STUB_BX_LR, syms["fatal_error_handler"]: STUB_BX_LR,
+          }) for r in (0, -5)],
+         []),
+        ("thunk_is_model_cx2_117b4", ROM_BASE + 0x000117B4,
+         [((), {
+             0x00011708: STUB_RET0 if v == 0 else STUB_RET1,
+             syms["is_model_cx2"]: STUB_RET0 if v == 0 else STUB_RET1,
+          }) for v in (0, 1)],
+         []),
+        ("stub_one_117c0", ROM_BASE + 0x000117C0,
+         [((), {})],
+         []),
+        ("rsa_verify_raw_17de4", ROM_BASE + 0x00017DE4,
+         [((7, BUF_BASE, 4, BUF_BASE + 0x100, 4, BUF_BASE + 0x200, 8), {
+             BUF_BASE: b"ABCD",
+             BUF_BASE + 0x100: b"WXYZ",
+             0x00018C1C: struct.pack("<5I", 0xE59F3004, 0xE5803000, 0xE1A00003, 0xE12FFF1E, BUF_BASE + 0x500),
+             syms["rsa_d2i_pub_key"]: struct.pack("<5I", 0xE59F3004, 0xE5803000, 0xE1A00003, 0xE12FFF1E, BUF_BASE + 0x500),
+             0x00018E50: STUB_RET_VAL(4), syms["rsa_size"]: STUB_RET_VAL(4),
+             0x0000A360: struct.pack("<5I", 0xE59F3004, 0xE5813000, 0xE3A00000, 0xE12FFF1E, BUF_BASE + 0x600),
+             syms["DMC_Allocate_Memory"]: struct.pack("<5I", 0xE59F3004, 0xE5813000, 0xE3A00000, 0xE12FFF1E, BUF_BASE + 0x600),
+             0x00018E34: STUB_RET_VAL(dec), syms["rsa_pub_decrypt_vt"]: STUB_RET_VAL(dec),
+             0x000153FC: STUB_RET0 if cmp_r == 0 else STUB_RET1,
+             syms["memcmp"]: STUB_RET0 if cmp_r == 0 else STUB_RET1,
+             0x00009E48: STUB_RET0 if dealloc_r == 0 else STUB_RET1,
+             syms["DMC_Deallocate_Memory"]: STUB_RET0 if dealloc_r == 0 else STUB_RET1,
+             0x00018E70: STUB_BX_LR, syms["rsa_free"]: STUB_BX_LR,
+          }) for dec, cmp_r, dealloc_r in ((4, 0, 0), (4, 1, 0), (0, 0, 1), (4, 0, 1))] +
+         [((7, BUF_BASE, 4, BUF_BASE + 0x100, 4, BUF_BASE + 0x200, 8), {
+             0x00018C1C: STUB_RET0, syms["rsa_d2i_pub_key"]: STUB_RET0,
+             0x00018E70: STUB_BX_LR, syms["rsa_free"]: STUB_BX_LR,
+          })],
+         [(0xA402FE44, 4)]),
+        ("rsa_eay_init_1a8e0", ROM_BASE + 0x0001A8E0,
+         [((BUF_BASE,), {BUF_BASE + 48: struct.pack("<I", v)}) for v in (0, 1, 0x10)],
+         [(BUF_BASE + 48, 4)]),
+        ("pmu_install_sleep_stub_range", ROM_BASE + 0x00006FC4,
+         [((BUF_BASE + 0x100, BUF_BASE + 0x140), {
+             0x00006FC8: STUB_BX_LR, syms["pmu_install_sleep_stub"]: STUB_BX_LR,
+          })],
+         []),
     ]
     tests.extend(batch_m_tests)
 
@@ -6572,7 +6749,11 @@ def main():
                     "TMC_Start_Timer", "mmu_init_sdram_tables", "TCC_Suspend_Task",
                     "timer_save_sp804_all", "TMI_Initialize", "boot_check_nand", "uart_drv_ioctl",
                     "gpio_snapshot_rows", "tlv_parse_fw_header", "serial_drv_ioctl", "nand_drv_ioctl",
-                    "gpio_drv_ioctl", "pmu_drv_ioctl", "boot_wait_on_key_reset")
+                    "gpio_drv_ioctl", "pmu_drv_ioctl", "boot_wait_on_key_reset",
+                    "init_auth_tables_113c", "crypt_sha_cmd_1006", "crypt_sha_cmd_1007",
+                    "crypt_sha_drv_ioctl_12b4", "efuse_read_id_16c4", "efuse_drv_ioctl_16f4",
+                    "boot_set_tlv_cbs_30e0", "init_tlv_cbs_3a18", "mf_data_drv_ioctl_382c",
+                    "timer_drv_ioctl_93a8", "init_mem_pools_9688", "pmu_install_sleep_stub_range")
         on_read_fn = None
         if name in ("uart_trigger_reg10_bit8", "uart_reset_after_loopback"):
             on_read_fn = _make_hw_clear

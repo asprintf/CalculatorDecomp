@@ -570,8 +570,8 @@
   },
   "00004B7C": {
    "name": "nand_get_oob_wear_state",
-   "status": "differs",
-   "score": 0.827
+   "status": "match",
+   "score": 1.0
   },
   "00004C10": {
    "name": "spi_nand_read_full_page",
@@ -2655,8 +2655,8 @@
   },
   "000117E4": {
    "name": "u32_to_dec_str",
-   "status": "differs",
-   "score": 0.848
+   "status": "match",
+   "score": 1.0
   },
   "0001186C": {
    "name": "call_82c4_if_enabled",

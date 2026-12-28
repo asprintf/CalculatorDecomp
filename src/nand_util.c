@@ -151,26 +151,21 @@ int nand_get_oob_wear_state(unsigned int unused, unsigned int addr, unsigned int
 
     (void)unused;
     rc = nand_call_4a6c_page_off(aligned, &b, 55u, 1u, arg3);
-    if (rc != 0) {
-        *out = 0;
-        return rc;
-    }
-    {
+    if (rc == 0) {
         unsigned int d = b ^ 0x0Fu;
         if (b == 0x0Fu || (d & (0u - d)) == d) {
             *out = 2;
-            return 0;
+        } else {
+            d = (~b) & 0xFFu;
+            if (b == 0xFFu || (d & (0u - d)) == d)
+                *out = 4;
+            else
+                *out = 0;
         }
+    } else {
+        *out = 0;
     }
-    {
-        unsigned int d = (~b) & 0xFFu;
-        if (b == 0xFFu || (d & (0u - d)) == d) {
-            *out = 4;
-            return 0;
-        }
-    }
-    *out = 0;
-    return 0;
+    return rc;
 }
 
 
