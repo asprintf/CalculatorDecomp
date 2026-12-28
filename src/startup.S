@@ -67,7 +67,7 @@
 .L_svc_stack_top:    .word 0xA40304C8
 .L_sys_mode_sp:      .word 0xA40308CC
 .L_app_init_arg:     .word 0xA4038000
-.L_app_init_fn:      .word 0x00016A3C
+.L_app_init_fn:      .word INC_Initialize
 .L_irq_table_ptr:    .word 0xA4028284
 .L_irq_stack_top:    .word 0xA4030DD4
 .L_fiq_stack_top:    .word 0xA4030ED8
@@ -425,7 +425,7 @@ detect_model_id:
 .L_gpio_154:         .word 0x90000154
 .L_gpio_150:         .word 0x90000150
 .L_model_cx2:        .word 0x00000202
-.L_vic_irq_stub_addr:.word 0x0000BB50
+.L_vic_irq_stub_addr:.word vic_irq_stub
 .L_sram_vec_dst:     .word 0xA4000000
 .L_rom_vec_src:      .word 0x00000000
 .L_rom_vec_end:      .word 0x00000100
@@ -862,7 +862,7 @@ soc_init_v1:
     beq     5f
     str     r1, [r0]
     b       4b
-.L_v1_tbl_d1e0:      .word 0x0000D1E0
+.L_v1_tbl_d1e0:      .word soc_init_tbl_d1e0
 5:  ldr     r2, .L_v1_tbl_gpio
 7:  ldmia   r2!, {r0, r1}
     cmp     r0, #0
@@ -876,7 +876,7 @@ soc_init_v1:
     beq     10f
     str     r1, [r0]
     b       8b
-.L_v1_tbl_d2b0:      .word 0x0000D2B0
+.L_v1_tbl_d2b0:      .word soc_init_tbl_d2b0
 10: ldr     r2, .L_v1_tbl_spi
 11: ldmia   r2!, {r0, r1}
     cmp     r0, #0
@@ -1034,7 +1034,7 @@ soc_init_v2:
     beq     10f
     str     r1, [r0]
     b       8b
-.L_v2_tbl_d1e0:      .word 0x0000D1E0
+.L_v2_tbl_d1e0:      .word soc_init_tbl_d1e0
 10: ldr     r2, .L_v2_tbl_gpio
 11: ldmia   r2!, {r0, r1}
     cmp     r0, #0
@@ -1048,7 +1048,7 @@ soc_init_v2:
     beq     14f
     str     r1, [r0]
     b       13b
-.L_v2_tbl_d2b0:      .word 0x0000D2B0
+.L_v2_tbl_d2b0:      .word soc_init_tbl_d2b0
 14: ldr     r2, .L_v2_tbl_pmu
 15: ldmia   r2!, {r0, r1}
     cmp     r0, #0
@@ -1065,8 +1065,8 @@ soc_init_timer_v2:
     pop1    14  /* lr */
     bx      lr
 
-.L_v2_vic_stub:      .word 0x0000BB50
-.L_v2_vic_def:       .word 0x0000004C
+.L_v2_vic_stub:      .word vic_irq_stub
+.L_v2_vic_def:       .word irq_default_handler
 .L_v2_misc_4:        .word 0x900A0004
 .L_v2_ov_src:        .word 0x00023BC8
 .L_v2_ov_end:        .word 0x00023BC8

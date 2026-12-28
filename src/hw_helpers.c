@@ -768,14 +768,26 @@ void mmu_init_sdram_tables(void)
         pa -= 0x10000u;
     }
     rem = div_ceil_64k(65024u);
-    cur_idx = count - 1u - rem;
     {
-        unsigned int pa2 = pa - (rem << 16);
-        while (count != 0u) {
+        unsigned int pa2 = pa;
+        unsigned int idx = count;
+        unsigned int e0 = count;
+        unsigned int n2 = rem;
+        while (idx != 0u && n2 != 0u) {
+            fill_64k_pages(g_l2_e000, idx - 1u, (pa2 & 0xFFFF0000u) | 0xFF1u);
+            pa2 -= 0x10000u;
+            idx--;
+            n2--;
+        }
+        pa = pa2;
+        cur_idx = idx - 1u - rem;
+        pa2 -= (rem << 16);
+        e0 = idx;
+        while (e0 != 0u && cur_idx < count) {
             fill_64k_pages(g_l2_e000, cur_idx, (pa2 & 0xFFFF0000u) | 0xFFDu);
             cur_idx--;
             pa2 -= 0x10000u;
-            count--;
+            e0--;
         }
     }
     for (i = rem; i != 0u; i--) {

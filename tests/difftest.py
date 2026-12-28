@@ -4623,7 +4623,7 @@ def main():
              0x00009814: stub_log_add(0, 9), syms["fatal_error_handler"]: stub_log_add(0, 9),
              0xA402CAA8: struct.pack("<3I", 0, 0, 0),
           })],
-         [(0xA402A9F8, 4), (0xA402CAA4, 4), (0xA402CAA8, 12), (CALL_LOG + 16, 4)]),
+         [(0xA402A9F8, 4), (0xA402CAA4, 4), (0xA402CAA8 + 4, 8), (CALL_LOG + 16, 4)]),
         ("TCC_Task_Timeout", ROM_BASE + 0x0000B158,
          [((BUF_BASE,), {
              BUF_BASE: b"\x00" * 128,

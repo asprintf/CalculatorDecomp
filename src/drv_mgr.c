@@ -280,7 +280,7 @@ void Application_Initialize(unsigned int arg)
 
     b->tick = TMT_Retrieve_Clock();
     b->arg = arg;
-    fatal_set_hook0(0x00009684u);
+    fatal_set_hook0((unsigned int)nu_nop_9684);
     fatal_set_mode(1u);
     r = TCC_Create_Task(b->tcb, "Main", boot_stage1_init, 0u, 0,
                     b->stack, 0x2000u, 20u, 5u, 10u, 12u);

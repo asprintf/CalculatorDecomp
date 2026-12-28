@@ -47,7 +47,7 @@ int PMC_Allocate_Partition(unsigned char *pool_p, void **out, int suspend)
             wait_rec.link.priority = cur->priority;
             CSC_Priority_Place_On_List(&pool->susp_list, &wait_rec.link);
         }
-        TCC_Suspend_Task(cur, 8u, 0x00016DB0u, (unsigned int)&wait_rec, (unsigned int)suspend);
+        TCC_Suspend_Task(cur, 8u, (unsigned int)PMC_Cleanup, (unsigned int)&wait_rec, (unsigned int)suspend);
         status = wait_rec.status;
         *out = wait_rec.ret_ptr;
     } else {

@@ -2471,7 +2471,7 @@
   "000110A4": {
    "name": "mmu_init_sdram_tables",
    "status": "differs",
-   "score": 0.347
+   "score": 0.428
   },
   "000112A4": {
    "name": "mmu_get_l1_entry",

@@ -79,7 +79,7 @@ rtos_set_switch_cb:
 /* 0x0000C6C8: scheduler state pointer pool. */
 .L_sys_stack_lim:    .word 0xA4028308
 .L_irq_level_mask:   .word 0xA402FC48
-.L_task_shell_addr:  .word 0x0000AEB0
+.L_task_shell_addr:  .word TCC_Task_Shell
 .L_sig_shell_addr:   .word 0x0000AA48
 .L_cur_thread:       .word 0xA402FB98
 .L_exec_task:        .word 0xA402F748
@@ -90,7 +90,7 @@ rtos_set_switch_cb:
 .L_int_count:        .word 0xA402FC64
 .L_hisr_tails:       .word 0xA402F73C
 .L_hisr_heads:       .word 0xA402F730
-.L_hisr_shell_addr:  .word 0x0000CF20
+.L_hisr_shell_addr:  .word TCT_HISR_Shell
 
 /* 0x0000C700 */
 TCT_Control_Interrupts:
@@ -733,7 +733,7 @@ TCT_HISR_Shell:
     b       TCT_Schedule
 
 /* 0x0000D000: timer state literal pool. */
-.L_hisr_shell_ref:   .word 0x0000CF20
+.L_hisr_shell_ref:   .word TCT_HISR_Shell
 .L_tick_clock:       .word 0xA402FD58
 .L_timer_val:        .word 0xA402FCDC
 .L_timer_state:      .word 0xA402FD68

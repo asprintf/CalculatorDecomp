@@ -78,7 +78,7 @@ void pmu_check_clk_685c(unsigned int ctx)
 unsigned int pmu_wait_c00_68f4(void)
 {
     mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x01000C00u);
-    return poll_until_timeout((volatile unsigned int *)0x00005F68u, 0, 163);
+    return poll_until_timeout((volatile unsigned int *)pmu_check_bits_2_3, 0, 163);
 }
 
 
@@ -86,7 +86,7 @@ unsigned int pmu_wait_c00_68f4(void)
 unsigned int pmu_wait_3000_6924(void)
 {
     mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x01003000u);
-    return poll_until_timeout((volatile unsigned int *)0x00005F88u, 0, 163);
+    return poll_until_timeout((volatile unsigned int *)pmu_check_bits_4_5, 0, 163);
 }
 
 
