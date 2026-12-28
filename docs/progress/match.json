@@ -595,33 +595,33 @@
   },
   "00005050": {
    "name": "nand_read_pages_retry",
-   "status": "differs",
-   "score": 0.867
+   "status": "match",
+   "score": 1.0
   },
   "0000517C": {
    "name": "nand_spare_scatter",
-   "status": "differs",
-   "score": 0.778
+   "status": "match",
+   "score": 1.0
   },
   "0000520C": {
    "name": "nand_write_pages_spare",
-   "status": "differs",
-   "score": 0.571
+   "status": "match",
+   "score": 1.0
   },
   "00005310": {
    "name": "nand_spare_gather",
-   "status": "differs",
-   "score": 0.778
+   "status": "match",
+   "score": 1.0
   },
   "000053A0": {
    "name": "nand_read_spare_pages",
-   "status": "differs",
-   "score": 0.771
+   "status": "match",
+   "score": 1.0
   },
   "00005480": {
    "name": "nand_read_pages_spare_retry",
    "status": "differs",
-   "score": 0.356
+   "score": 0.781
   },
   "000055A4": {
    "name": "nand_is_bad_block",

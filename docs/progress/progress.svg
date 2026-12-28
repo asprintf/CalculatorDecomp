@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 855/959 functions byte-matched (89.2%), 71.0% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 860/959 functions byte-matched (89.7%), 72.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">959/959 reconstructed, 941 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">855</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">104</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">860</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">99</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="111.7" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f0 sep1" x="21.0" y="131.4" width="21.8" height="30.3"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -167,22 +167,22 @@
 <rect class="f0 sep1" x="134.7" y="274.7" width="35.2" height="19.2"><title>0000481C spi_nand_write_spare_page, 352 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="170.0" y="199.8" width="26.1" height="25.9"><title>00004C58 spi_nand_read_otp_page1, 352 bytes, tested</title></rect>
 <rect class="f1 sep1" x="170.0" y="225.6" width="26.1" height="24.4"><title>000044D4 spi_nand_build_cmd, 332 bytes, tested</title></rect>
-<rect class="f1 sep1" x="170.0" y="250.1" width="26.1" height="22.1"><title>00005050 nand_read_pages_retry, 300 bytes, tested</title></rect>
+<rect class="f0 sep1" x="170.0" y="250.1" width="26.1" height="22.1"><title>00005050 nand_read_pages_retry, 300 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="170.0" y="272.1" width="26.1" height="21.8"><title>000056D8 nand_erase_block, 296 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="196.0" y="199.8" width="20.9" height="26.8"><title>00005480 nand_read_pages_spare_retry, 292 bytes, tested</title></rect>
-<rect class="f1 sep1" x="196.0" y="226.6" width="20.9" height="23.2"><title>0000520C nand_write_pages_spare, 252 bytes, tested</title></rect>
+<rect class="f0 sep1" x="196.0" y="226.6" width="20.9" height="23.2"><title>0000520C nand_write_pages_spare, 252 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="196.0" y="249.8" width="20.9" height="22.8"><title>00005B3C nand_stats_drv_ioctl, 248 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="196.0" y="272.6" width="20.9" height="21.3"><title>00004980 nand_write_spare_pages, 232 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="216.9" y="199.8" width="21.4" height="20.1"><title>00005A54 nand_stats_flush_all, 224 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="238.3" y="199.8" width="21.0" height="20.1"><title>000053A0 nand_read_spare_pages, 220 bytes, tested</title></rect>
+<rect class="f0 sep1" x="238.3" y="199.8" width="21.0" height="20.1"><title>000053A0 nand_read_spare_pages, 220 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="259.3" y="199.8" width="19.8" height="20.1"><title>00004A6C spi_nand_read_page_bytes, 208 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="279.1" y="199.8" width="16.8" height="20.1"><title>0000476C spi_nand_wait_ready, 176 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="216.9" y="219.9" width="16.0" height="20.2"><title>00005E54 pmu_get_clock_freq, 168 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="216.9" y="240.1" width="16.0" height="18.3"><title>000046B0 spi_nand_unlock_blocks, 152 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="216.9" y="258.3" width="16.0" height="17.8"><title>00004B7C nand_get_oob_wear_state, 148 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="216.9" y="276.1" width="16.0" height="17.8"><title>00005634 nand_print_bad_blocks, 148 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="232.9" y="219.9" width="16.1" height="17.2"><title>0000517C nand_spare_scatter, 144 bytes, tested</title></rect>
-<rect class="f1 sep1" x="249.0" y="219.9" width="16.1" height="17.2"><title>00005310 nand_spare_gather, 144 bytes, tested</title></rect>
+<rect class="f0 sep1" x="232.9" y="219.9" width="16.1" height="17.2"><title>0000517C nand_spare_scatter, 144 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="249.0" y="219.9" width="16.1" height="17.2"><title>00005310 nand_spare_gather, 144 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="265.0" y="219.9" width="16.1" height="17.2"><title>000055A4 nand_is_bad_block, 144 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="281.1" y="219.9" width="14.7" height="17.2"><title>00004FC4 spi_nand_read_page_ecc, 132 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="232.9" y="237.0" width="14.2" height="16.2"><title>0000585C spi_nand_reset, 120 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
