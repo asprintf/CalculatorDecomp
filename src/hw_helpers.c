@@ -632,36 +632,44 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
     const unsigned int *ctx = (const unsigned int *)drv[7];
 
     req[2] = 0u;
-    if (cmd == 1001u) {
-        sdram_set_init_table(ctx, req[3], (const void *)req[4]);
-    } else if ((int)cmd > 1001) {
-        if (cmd == 1003u) {
-            if (g_sdram_init_a618[0] && req[4])
-                memcpy_thunk((void *)req[4], (const void *)g_sdram_init_a618[0], g_sdram_init_a618[1] << 3);
-            else
-                req[2] = (unsigned int)-15;
-        } else if (cmd == 1002u) {
-            req[3] = g_sdram_init_a618[1];
-        } else if (cmd == 1004u) {
-            sdram_replay_init_table(req[3]);
-        } else if (cmd == 1005u) {
-            req[3] = sdram_total_size();
-        } else {
-            req[2] = (unsigned int)-6;
-        }
-    } else if (cmd == 7u) {
-        if (g_sdram_init_a618[0]) {
-            DMC_Deallocate_Memory((void *)(g_sdram_init_a618[0]));
-            g_sdram_init_a618[0] = 0u;
-        }
-    } else if (cmd == 1u) {
+    switch ((int)cmd) {
+    case 1u:
         g_sdram_init_a618[1] = 0u;
         if (g_sdram_init_a618[0]) {
             DMC_Deallocate_Memory((void *)(g_sdram_init_a618[0]));
             g_sdram_init_a618[0] = 0u;
         }
-    } else if (cmd != 100u && cmd != 101u) {
+        break;
+    case 7u:
+        if (g_sdram_init_a618[0]) {
+            DMC_Deallocate_Memory((void *)(g_sdram_init_a618[0]));
+            g_sdram_init_a618[0] = 0u;
+        }
+        break;
+    case 100u:
+    case 101u:
+        break;
+    case 1001u:
+        sdram_set_init_table(ctx, req[3], (const void *)req[4]);
+        break;
+    case 1002u:
+        req[3] = g_sdram_init_a618[1];
+        break;
+    case 1003u:
+        if (g_sdram_init_a618[0] && req[4])
+            memcpy_thunk((void *)req[4], (const void *)g_sdram_init_a618[0], g_sdram_init_a618[1] << 3);
+        else
+            req[2] = (unsigned int)-15;
+        break;
+    case 1004u:
+        sdram_replay_init_table(req[3]);
+        break;
+    case 1005u:
+        req[3] = sdram_total_size();
+        break;
+    default:
         req[2] = (unsigned int)-6;
+        break;
     }
 }
 
@@ -937,57 +945,66 @@ void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
     unsigned int cmd = req[0];
     unsigned int *wrap = (unsigned int *)drv[7];
-    void *ctx = (void *)wrap[19];
 
     req[2] = 0u;
-    if (cmd == 1002u) {
+    switch ((int)cmd) {
+    case 1:
+        uart_reset_after_loopback((void *)wrap[19]);
+        break;
+    case 7:
+        return;
+    case 1000:
+        uart_read_status_regs((void *)wrap[19], (void *)req[4]);
+        break;
+    case 1001: {
+        int *p = (int *)req[4];
+
+        req[2] = (unsigned int)uart_configure_line_fifo(
+            (void *)wrap[19], *(const struct UartLineCfg *)p, req[1]);
+        break;
+    }
+    case 1002: {
         int *p = (int *)req[4];
         unsigned int n = (unsigned int)uart_write_words_fifo(
-            ctx, *(const struct UartLineCfg *)p, (unsigned int *)req[9], req[7], req[1]);
+            (void *)wrap[19], *(const struct UartLineCfg *)p, (unsigned int *)req[9], req[7], req[1]);
 
         req[8] = n;
         if (n != req[7])
             req[2] = (unsigned int)-50;
-    } else if (cmd < 1002u) {
-        if (cmd == 7u) {
-            return;
-        } else if (cmd == 1u) {
-            uart_reset_after_loopback(ctx);
-        } else if (cmd == 1000u) {
-            uart_read_status_regs(ctx, (void *)req[4]);
-        } else if (cmd == 1001u) {
-            int *p = (int *)req[4];
-
-            req[2] = (unsigned int)uart_configure_line_fifo(
-                ctx, *(const struct UartLineCfg *)p, req[1]);
-        } else {
-            req[2] = (unsigned int)-6;
-        }
-    } else if (cmd == 1004u) {
+        break;
+    }
+    case 1003: {
         int *p = (int *)req[4];
-        unsigned int n = (unsigned int)uart_read_words_fifo(
-            ctx, *(const struct UartLineCfg *)p, (unsigned int *)req[9], req[7], req[1]);
+        int res = uart_configure_and_read_28((void *)wrap[19], *(const struct UartLineCfg *)p, req[1]);
 
-        req[8] = n;
-        if (n != req[7])
-            req[2] = (unsigned int)-50;
-    } else if (cmd == 1005u) {
-        uart_set_loopback_en(ctx, 1);
-    } else if (cmd == 1006u) {
-        uart_set_loopback_en(ctx, 0);
-    } else if (cmd == 1003u) {
-        int *p = (int *)req[4];
-        int res = uart_configure_and_read_28(ctx, *(const struct UartLineCfg *)p, req[1]);
-
-        if (res < 0) {
-            req[2] = (unsigned int)res;
-            req[3] = 0u;
-        } else {
+        if (res >= 0) {
             req[3] = (unsigned int)res;
             req[2] = 0u;
+        } else {
+            req[2] = (unsigned int)res;
+            req[3] = 0u;
         }
-    } else {
+        break;
+    }
+    case 1004: {
+        int *p = (int *)req[4];
+        unsigned int n = (unsigned int)uart_read_words_fifo(
+            (void *)wrap[19], *(const struct UartLineCfg *)p, (unsigned int *)req[9], req[7], req[1]);
+
+        req[8] = n;
+        if (n != req[7])
+            req[2] = (unsigned int)-50;
+        break;
+    }
+    case 1005:
+        uart_set_loopback_en((void *)wrap[19], 1);
+        break;
+    case 1006:
+        uart_set_loopback_en((void *)wrap[19], 0);
+        break;
+    default:
         req[2] = (unsigned int)-6;
+        break;
     }
 }
 
@@ -996,9 +1013,13 @@ void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
 
 
 /* 0x00007B1C: UART/serial driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1006). */
-extern unsigned char g_uart_err_a720;
-extern unsigned int g_uart_rx_buf_a724;
-extern unsigned int g_uart_tx_buf_a728;
+struct SerialGlobalState {
+    unsigned char err;       /* +0x00: g_uart_err_a720 */
+    unsigned char pad[3];
+    unsigned int rx_buf;     /* +0x04: g_uart_rx_buf_a724 */
+    unsigned int tx_buf;     /* +0x08: g_uart_tx_buf_a728 */
+};
+extern struct SerialGlobalState g_uart_err_a720;
 
 void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
@@ -1007,63 +1028,35 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
     unsigned int cmd = req[0];
     int rc = 0;
 
-    g_uart_err_a720 = 0u;
+    g_uart_err_a720.err = 0u;
     req[2] = 0u;
-    req[6] = (unsigned int)&g_uart_err_a720;
+    req[6] = (unsigned int)&g_uart_err_a720.err;
 
-    if (cmd == 1001u) {
-        if (req[9] != 0u && req[7] != 0u)
-            rc = thunk_89bc(ctx, (const void *)req[9], req[7]);
-        if (rc != 0)
-            g_uart_err_a720 = 5u;
-    } else if (cmd == 1002u) {
-        if (req[9] != 0u)
-            rc = uart_write_str(ctx, (const char *)req[9]);
-        if (rc != 0)
-            g_uart_err_a720 = 5u;
-    } else if (cmd == 1003u) {
-        if (req[9] != 0u)
-            rc = uart_write_byte(ctx, *(const unsigned char *)req[9]);
-        if (rc != 0)
-            g_uart_err_a720 = 5u;
-    } else if (cmd == 1004u) {
-        if (req[9] == 0u)
-            g_uart_err_a720 = 7u;
-        else if (thunk_add68_7e7c(ctx, req[9]) != 0)
-            g_uart_err_a720 = 6u;
-    } else if (cmd == 1005u) {
-        if (uart_not_has_44((unsigned char *)ctx) == 0)
-            g_uart_err_a720 = 8u;
-    } else if (cmd == 1006u) {
-        clear_stats_48_64(ctx);
-    } else if (cmd == 103u) {
-        req[3] = ((*(unsigned int *)(ctx[0] + 24u) & 8u) != 0u) ? 2u : 0u;
-    } else if (cmd == 100u || cmd == 101u) {
-        return;
-    } else if (cmd == 1u) {
+    switch ((int)cmd) {
+    case 1:
         if (*(unsigned int *)(wrap + 12) == 0u) {
             unsigned int pool = req[7];
 
-            DMC_Allocate_Memory(pool, &g_uart_rx_buf_a724, ctx[31], 0u);
-            if (g_uart_rx_buf_a724 == 0u) {
-                g_uart_err_a720 = 3u;
+            DMC_Allocate_Memory(pool, &g_uart_err_a720.rx_buf, ctx[31], 0u);
+            if (g_uart_err_a720.rx_buf == 0u) {
+                g_uart_err_a720.err = 3u;
             } else {
-                DMC_Allocate_Memory(pool, &g_uart_tx_buf_a728, ctx[32], 0u);
-                if (g_uart_tx_buf_a728 == 0u) {
-                    g_uart_err_a720 = 3u;
+                DMC_Allocate_Memory(pool, &g_uart_err_a720.tx_buf, ctx[32], 0u);
+                if (g_uart_err_a720.tx_buf == 0u) {
+                    g_uart_err_a720.err = 3u;
                 } else {
                     unsigned int base;
                     unsigned int flag;
 
-                    if (RingBuf_Init(ctx + 24, g_uart_rx_buf_a724, ctx[31]) != 0)
-                        g_uart_err_a720 = 3u;
-                    if (RingBuf_Init(ctx + 17, g_uart_tx_buf_a728, ctx[32]) != 0)
-                        g_uart_err_a720 = 3u;
+                    if (RingBuf_Init(ctx + 24, g_uart_err_a720.rx_buf, ctx[31]) != 0)
+                        g_uart_err_a720.err = 3u;
+                    if (RingBuf_Init(ctx + 17, g_uart_err_a720.tx_buf, ctx[32]) != 0)
+                        g_uart_err_a720.err = 3u;
                     clear_stats_48_64(ctx);
                     if (uart_slot_init_irq(*(unsigned char *)(wrap + 104), ctx[1]) != 0)
-                        g_uart_err_a720 = 1u;
+                        g_uart_err_a720.err = 1u;
                     if (uart_tx_task(ctx) != 0)
-                        g_uart_err_a720 = 4u;
+                        g_uart_err_a720.err = 4u;
                     base = !is_model_101() ? 0xA403F600u : 0xA4012EB0u;
                     flag = *(unsigned int *)(base + 104u);
                     if (flag == 1u) {
@@ -1081,26 +1074,65 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
                 }
             }
         }
-    } else if (cmd == 7u) {
+        break;
+    case 7:
         if (*(unsigned int *)(wrap + 12) != 0u) {
             while (uart_has_60((unsigned char *)ctx) == 0)
                 ;
-            if (g_uart_rx_buf_a724 != 0u) {
-                DMC_Deallocate_Memory((void *)g_uart_rx_buf_a724);
-                g_uart_rx_buf_a724 = 0u;
+            if (g_uart_err_a720.rx_buf != 0u) {
+                DMC_Deallocate_Memory((void *)g_uart_err_a720.rx_buf);
+                g_uart_err_a720.rx_buf = 0u;
             }
-            if (g_uart_tx_buf_a728 != 0u) {
-                DMC_Deallocate_Memory((void *)g_uart_tx_buf_a728);
-                g_uart_tx_buf_a728 = 0u;
+            if (g_uart_err_a720.tx_buf != 0u) {
+                DMC_Deallocate_Memory((void *)g_uart_err_a720.tx_buf);
+                g_uart_err_a720.tx_buf = 0u;
             }
             uart_unlock_8778((unsigned char *)ctx);
         }
-    } else {
-        g_uart_err_a720 = 1u;
+        break;
+    case 100:
+    case 101:
+        return;
+    case 103:
+        req[3] = ((*(unsigned int *)(ctx[0] + 24u) & 8u) != 0u) ? 2u : 0u;
+        break;
+    case 1001:
+        if (req[9] != 0u && req[7] != 0u)
+            rc = thunk_89bc(ctx, (const void *)req[9], req[7]);
+        if (rc != 0)
+            g_uart_err_a720.err = 5u;
+        break;
+    case 1002:
+        if (req[9] != 0u)
+            rc = uart_write_str(ctx, (const char *)req[9]);
+        if (rc != 0)
+            g_uart_err_a720.err = 5u;
+        break;
+    case 1003:
+        if (req[9] != 0u)
+            rc = uart_write_byte(ctx, *(const unsigned char *)req[9]);
+        if (rc != 0)
+            g_uart_err_a720.err = 5u;
+        break;
+    case 1004:
+        if (req[9] == 0u)
+            g_uart_err_a720.err = 7u;
+        else if (thunk_add68_7e7c(ctx, req[9]) != 0)
+            g_uart_err_a720.err = 6u;
+        break;
+    case 1005:
+        if (uart_not_has_44((unsigned char *)ctx) == 0)
+            g_uart_err_a720.err = 8u;
+        break;
+    case 1006:
+        clear_stats_48_64(ctx);
+        break;
+    default:
+        g_uart_err_a720.err = 1u;
         req[2] = (unsigned int)-6;
         return;
     }
 
-    if (g_uart_err_a720 != 0u)
+    if (g_uart_err_a720.err != 0u)
         req[2] = (unsigned int)-1;
 }

@@ -405,8 +405,8 @@
   },
   "00003BC0": {
    "name": "sdram_drv_ioctl",
-   "status": "differs",
-   "score": 0.446
+   "status": "match",
+   "score": 1.0
   },
   "00003CE8": {
    "name": "drv_get_handle_22",
@@ -1231,7 +1231,7 @@
   "00007B1C": {
    "name": "serial_drv_ioctl",
    "status": "differs",
-   "score": 0.365
+   "score": 0.856
   },
   "00007E7C": {
    "name": "RingBuf_Pop",
@@ -1561,7 +1561,7 @@
   "000091C8": {
    "name": "uart_drv_ioctl",
    "status": "differs",
-   "score": 0.369
+   "score": 0.923
   },
   "000093A8": {
    "name": "timer_drv_ioctl_93a8",
