@@ -173,6 +173,11 @@
    "status": "match",
    "score": 1.0
   },
+  "000026C8": {
+   "name": "drv18_cmd_3f6",
+   "status": "match",
+   "score": 1.0
+  },
   "00002708": {
    "name": "drv18_cmd_3f5",
    "status": "match",
@@ -288,6 +293,11 @@
    "status": "match",
    "score": 1.0
   },
+  "00002F04": {
+   "name": "drv23_cmd_3fb",
+   "status": "match",
+   "score": 1.0
+  },
   "00002F30": {
    "name": "drv23_get_u8_3fa",
    "status": "match",
@@ -295,6 +305,16 @@
   },
   "00002F64": {
    "name": "drv23_get_u16_3f4",
+   "status": "match",
+   "score": 1.0
+  },
+  "00002F94": {
+   "name": "drv23_cmd_3f9",
+   "status": "match",
+   "score": 1.0
+  },
+  "00002FD0": {
+   "name": "drv23_cmd_3ee",
    "status": "match",
    "score": 1.0
   },
@@ -430,6 +450,16 @@
   },
   "00003D88": {
    "name": "drv22_set_u32_3ec",
+   "status": "match",
+   "score": 1.0
+  },
+  "00003DAC": {
+   "name": "drv22_set_arg1_3eb",
+   "status": "match",
+   "score": 1.0
+  },
+  "00003DD4": {
+   "name": "drv22_get_u32_3ea",
    "status": "match",
    "score": 1.0
   },
@@ -1013,6 +1043,11 @@
    "status": "match",
    "score": 1.0
   },
+  "00007064": {
+   "name": "drv15_cmd_40e",
+   "status": "match",
+   "score": 1.0
+  },
   "0000709C": {
    "name": "drv15_cmd_3f9",
    "status": "match",
@@ -1020,6 +1055,21 @@
   },
   "000070C8": {
    "name": "drv15_get_u32_3f8",
+   "status": "match",
+   "score": 1.0
+  },
+  "000070F4": {
+   "name": "drv15_set_u32_3f7",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007120": {
+   "name": "drv15_xfer_u8_3f6",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007150": {
+   "name": "drv15_set_pair_3f5",
    "status": "match",
    "score": 1.0
   },
@@ -1035,6 +1085,11 @@
   },
   "000071DC": {
    "name": "drv15_cmd_40c",
+   "status": "match",
+   "score": 1.0
+  },
+  "00007208": {
+   "name": "drv15_set_40b",
    "status": "match",
    "score": 1.0
   },
@@ -1093,6 +1148,11 @@
    "status": "match",
    "score": 1.0
   },
+  "00007420": {
+   "name": "drv15_set_u32_3ff",
+   "status": "match",
+   "score": 1.0
+  },
   "0000744C": {
    "name": "drv15_get_u32_3fe",
    "status": "match",
@@ -1133,6 +1193,11 @@
    "status": "match",
    "score": 1.0
   },
+  "0000758C": {
+   "name": "drv15_set_u32_3f1",
+   "status": "match",
+   "score": 1.0
+  },
   "000075B8": {
    "name": "TI_PMU_wakeupStatus",
    "status": "match",
@@ -1148,6 +1213,11 @@
    "status": "match",
    "score": 1.0
   },
+  "0000767C": {
+   "name": "drv15_set_u32_3ee",
+   "status": "match",
+   "score": 1.0
+  },
   "000076A8": {
    "name": "drv15_set_u32_3ed",
    "status": "match",
@@ -1155,6 +1225,11 @@
   },
   "000076D4": {
    "name": "drv15_cmd_3ec",
+   "status": "match",
+   "score": 1.0
+  },
+  "000076FC": {
+   "name": "drv15_xfer_u32_3eb",
    "status": "match",
    "score": 1.0
   },
@@ -2763,6 +2838,11 @@
    "status": "match",
    "score": 1.0
   },
+  "000120D4": {
+   "name": "drv8_get_u8_3f5",
+   "status": "match",
+   "score": 1.0
+  },
   "00012108": {
    "name": "drv8_cmd_3f4",
    "status": "match",
@@ -2775,6 +2855,21 @@
   },
   "00012184": {
    "name": "drv8_cmd_3f3",
+   "status": "match",
+   "score": 1.0
+  },
+  "000121CC": {
+   "name": "drv8_cmd_3ef",
+   "status": "match",
+   "score": 1.0
+  },
+  "00012208": {
+   "name": "drv8_cmd_3ee",
+   "status": "match",
+   "score": 1.0
+  },
+  "00012248": {
+   "name": "drv8_cmd_3ed",
    "status": "match",
    "score": 1.0
   },
@@ -2898,6 +2993,11 @@
    "status": "match",
    "score": 1.0
   },
+  "00012A60": {
+   "name": "drv20_cmd_3fd",
+   "status": "match",
+   "score": 1.0
+  },
   "00012A94": {
    "name": "drv20_cmd_3fc",
    "status": "match",
@@ -2915,6 +3015,11 @@
   },
   "00012B50": {
    "name": "drv20_cmd_3e8",
+   "status": "match",
+   "score": 1.0
+  },
+  "00012B94": {
+   "name": "drv20_cmd_407",
    "status": "match",
    "score": 1.0
   },

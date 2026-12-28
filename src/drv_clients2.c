@@ -154,10 +154,9 @@ void drv22_set_pair_3e9(unsigned int a, unsigned int b)
 void drv15_cmd_40e(unsigned int a, unsigned int b)
 {
     struct DrvReq req;
-    unsigned int tmp = b;
     req.cmd = 0x40Eu;
     req.arg0 = a;
-    req.arg1 = (unsigned int)&tmp;
+    req.arg1 = (unsigned int)&b;
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
@@ -323,7 +322,7 @@ unsigned char drv8_get_u8_3f5(void)
 unsigned int drv8_cmd_3ef(unsigned int a, unsigned int b)
 {
     struct DrvReq req;
-    unsigned int pair[2];
+    unsigned int pair[3];
     pair[0] = a;
     pair[1] = b;
     req.cmd = 0x3EFu;
@@ -336,7 +335,7 @@ unsigned int drv8_cmd_3ef(unsigned int a, unsigned int b)
 int drv8_cmd_3ed(unsigned int a, unsigned int b)
 {
     struct DrvReq req;
-    unsigned int pair[2];
+    unsigned int pair[3];
     pair[0] = a;
     pair[1] = b;
     req.cmd = 0x3EDu;
