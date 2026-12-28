@@ -3225,8 +3225,8 @@
   },
   "00015498": {
    "name": "memset",
-   "status": "differs",
-   "score": 0.45
+   "status": "match",
+   "score": 1.0
   },
   "000155FC": {
    "name": "strlen",
@@ -3236,7 +3236,7 @@
   "00015624": {
    "name": "strncpy",
    "status": "differs",
-   "score": 0.734
+   "score": 0.87
   },
   "000157D0": {
    "name": "isspace",
