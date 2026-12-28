@@ -247,8 +247,8 @@ unsigned int nand_print_bad_blocks(unsigned int arg)
     unsigned int count;
     unsigned int ch;
 
-    call_82c4_if_enabled((unsigned int)drv_get_handle_8(), g_boot_100_msg);
-    call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "-- Bad Block list --\r\n");
+    console_puts_if_enabled((unsigned int)drv_get_handle_8(), g_boot_100_msg);
+    console_puts_if_enabled((unsigned int)drv_get_handle_8(), "-- Bad Block list --\r\n");
     i = 0u;
     count = 0u;
     while (i < nand_geom_get_18()) {
@@ -256,11 +256,11 @@ unsigned int nand_print_bad_blocks(unsigned int arg)
             ch = (unsigned int)drv_get_handle_8();
             count++;
             log_u32_hex(ch, i * nand_geom_block_size());
-            call_82c4_if_enabled((unsigned int)drv_get_handle_8(), g_boot_100_msg);
+            console_puts_if_enabled((unsigned int)drv_get_handle_8(), g_boot_100_msg);
         }
         i++;
     }
-    call_82c4_if_enabled((unsigned int)drv_get_handle_8(), "-- Bad Block list end --\r\n");
+    console_puts_if_enabled((unsigned int)drv_get_handle_8(), "-- Bad Block list end --\r\n");
     return count;
 }
 

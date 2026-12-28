@@ -273,7 +273,7 @@ int drv20_cmd_406(unsigned int idx, unsigned int in1, unsigned int *io)
     req.cmd = 0x406u;
     req.arg3 = *io;
     req.in1 = in1;
-    drv_ioctl(call_11578_20(idx), &req);
+    drv_ioctl(drv20_open(idx), &req);
     *io = req.out0;
     return req.status;
 }
@@ -287,7 +287,7 @@ int drv20_cmd_3f2(unsigned int idx, unsigned int a, unsigned int in1, unsigned i
     req.arg0 = a;
     req.arg3 = *io;
     req.in1 = in1;
-    drv_ioctl(call_11578_20(idx), &req);
+    drv_ioctl(drv20_open(idx), &req);
     *io = req.out0;
     return req.status;
 }
@@ -301,7 +301,7 @@ int drv20_cmd_3e9(unsigned int idx, unsigned int a, unsigned int in1, unsigned i
     req.arg0 = a;
     req.arg3 = *io;
     req.in1 = in1;
-    drv_ioctl(call_11578_20(idx), &req);
+    drv_ioctl(drv20_open(idx), &req);
     *io = req.out0;
     return req.status;
 }
@@ -315,7 +315,7 @@ int drv20_cmd_3e8(unsigned int idx, unsigned int a, unsigned int in1, unsigned i
     req.arg0 = a;
     req.arg3 = *io;
     req.in1 = in1;
-    drv_ioctl(call_11578_20(idx), &req);
+    drv_ioctl(drv20_open(idx), &req);
     *io = req.out0;
     return req.status;
 }
@@ -341,16 +341,16 @@ int drv_7fcc_cmd_3eb(unsigned int id, unsigned char arg)
 
 
 /* 0x00008250: call drv_7fcc_cmd_3eb using cached flag g_flag_a402a72c. */
-int call_81f4_flag(unsigned char arg)
+int serial_tx_write_byte(unsigned char arg)
 {
     return drv_7fcc_cmd_3eb(g_flag_a402a72c, arg);
 }
 
 
-/* 0x0000F40C: tail-call thunk to call_81f4_flag. */
-int thunk_8250(unsigned char arg)
+/* 0x0000F40C: tail-call thunk to serial_tx_write_byte. */
+int thunk_serial_tx_write_byte(unsigned char arg)
 {
-    return call_81f4_flag(arg);
+    return serial_tx_write_byte(arg);
 }
 
 
@@ -386,7 +386,7 @@ void set_flag_8360(unsigned int val)
 
 
 /* 0x00013764: call 0x9E48(p) if p and 0x13A30(p) are non-zero. */
-void call_9e48_if_ready(void *p)
+void dmc_free_if_in_pool(void *p)
 {
     if (p && pool_free_by_range((unsigned int)p))
         DMC_Deallocate_Memory(p);

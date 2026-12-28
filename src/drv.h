@@ -92,7 +92,7 @@ unsigned int drv_get_shift_size(void);
 unsigned int drv_get_total_size(void);
 void *drv_get_handle_16(void);
 
-extern struct DrvObj *call_11578_20(unsigned int arg);
+extern struct DrvObj *drv20_open(unsigned int arg);
 
 
 void Drv_Broadcast_Request(const void *req_in, int reverse);
@@ -103,7 +103,7 @@ int RingBuf_Pop(unsigned int *rb, unsigned char *out);
 int RingBuf_Push(unsigned int *rb, unsigned char byte);
 void *auth_get_root_table(void);
 int boot_read_drv24_image(unsigned int *ctx, unsigned int arg);
-int call_fd64_if_5(void);
+int boot_get_version_if_mode5(void);
 void drv14_cmd_3ee(unsigned int arg);
 void drv14_cmd_3ef(unsigned int arg);
 unsigned int drv15_cmd_40d_409(void);

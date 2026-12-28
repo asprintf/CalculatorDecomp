@@ -103,7 +103,7 @@ int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
 int sha256_reset_153c(struct Sha256Ctx *ctx)
 {
     volatile unsigned int *sha = (volatile unsigned int *)0xCC000000u;
-    call_7780_10();
+    drv15_enable_10();
     sha[0] = 16u;
     sha[0] = 0u;
     ctx->is_first = 1u;

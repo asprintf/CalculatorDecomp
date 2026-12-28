@@ -1456,13 +1456,13 @@ def main():
         ("keypad_total_pressed", ROM_BASE + 0x0000E274,
          [((), {0xA402CC60: struct.pack("<9H", 0x0001, 0x0003, 0x0007, 0x000F, 0x0101, 0x0000, 0xFFFF, 0x8000, 0x0010)})],
          []),
-        ("drv_call_e8bc", ROM_BASE + 0x0000EB3C,
+        ("nand_part_load_image", ROM_BASE + 0x0000EB3C,
          [((1, 2, 3), {**make_drv2_env(0xA402A708, status=0, arg0=0x44), 0x0000E8BC: stub_log(0, 1)})],
          [(CALL_LOG, 20)]),
-        ("drv_call_12004", ROM_BASE + 0x0000EB5C,
+        ("nand_part_write", ROM_BASE + 0x0000EB5C,
          [((1, 2, 3), {**make_drv2_env(0xA402A708, status=0, arg0=0x44), 0x00012004: stub_log(0, 2), syms["nand_write_skip_bad"]: stub_log(0, 2)})],
          [(CALL_LOG, 20)]),
-        ("drv_call_11e90", ROM_BASE + 0x0000EB84,
+        ("nand_part_erase", ROM_BASE + 0x0000EB84,
          [((1,), {**make_drv2_env(0xA402A708, status=0, arg0=2),
                   0x00012564: struct.pack("<I", 0xE12FFF1E), 0x000126D0: STUB_RET0,
                   0x000126F4: STUB_RET0, 0x00012658: struct.pack("<2I", 0xE3A00010, 0xE12FFF1E)})],
@@ -1499,7 +1499,7 @@ def main():
          [((), {0xA402EC58: struct.pack("<I", 1), 0xA4028394: struct.pack("<I", 0)}),
           ((), {0xA402EC58: struct.pack("<I", 0), 0xA402EC04: struct.pack("<I", 0), 0x900A0000: struct.pack("<I", 0x202)})],
          [(0xA402EC58, 4), (0xA4028394, 4)]),
-        ("call_9e48_if_ready", ROM_BASE + 0x00013764,
+        ("dmc_free_if_in_pool", ROM_BASE + 0x00013764,
          [((0,), {0x00013A30: STUB_RET1, syms["pool_free_by_range"]: STUB_RET1, 0x00009E48: stub_log(0, 7)}),
           ((BUF_BASE,), {0x00013A30: STUB_RET0, syms["pool_free_by_range"]: STUB_RET0, 0x00009E48: stub_log(0, 7)}),
           ((BUF_BASE,), {0x00013A30: STUB_RET1, syms["pool_free_by_range"]: STUB_RET1, 0x00009E48: stub_log(0, 7)})],
@@ -1604,7 +1604,7 @@ def main():
 
     # Small stub that sets *r0 = 0 (for polling loops that wait on bit clear)
     STUB_CLR_FLAG = struct.pack("<2I", 0xE3A00000, 0xE12FFF1E)
-    # Small stub writing (r0, r1) -> *(uint32_t *)r1 = 0xAB (for call_8194_flag -> call_81e0_u8)
+    # Small stub writing (r0, r1) -> *(uint32_t *)r1 = 0xAB (for serial_rx_read -> serial_rx_read_byte)
     STUB_WRITE_B_R1 = struct.pack("<3I", 0xE3A020AB, 0xE5C12000, 0xE12FFF1E)
     # Small stub for drv17_get_info_3e8(int *a, int *b, u8 *c) -> *c = 0x5D
     STUB_WRITE_B_R2 = struct.pack("<3I", 0xE3A0305D, 0xE5C23000, 0xE12FFF1E)
@@ -1668,11 +1668,11 @@ def main():
         ("mmio_orr_locked", ROM_BASE + 0x00006F9C,
          [((0x90140008, 0x300), {0x90140008: struct.pack("<I", 0x00F), 0x0000C700: STUB_RET0})],
          [(0x90140008, 4)]),
-        ("call_8138_flag", ROM_BASE + 0x00008184,
+        ("serial_rx_has_data", ROM_BASE + 0x00008184,
          [((), {0xA402A72C: bytes([1]), 0xA402A734: struct.pack("<I", DRV_OBJ), **make_drv_env(drv_id=7, status=0)})], [(LOG_BUF, 4)]),
-        ("call_8194_flag", ROM_BASE + 0x000081E0,
+        ("serial_rx_read", ROM_BASE + 0x000081E0,
          [((BUF_BASE,), {0xA402A72C: bytes([1]), 0xA402A734: struct.pack("<I", DRV_OBJ), **make_drv_env(drv_id=7, status=0)})], [(LOG_BUF, 4)]),
-        ("call_8264_flag", ROM_BASE + 0x000082C4,
+        ("console_puts", ROM_BASE + 0x000082C4,
          [((BUF_BASE,), {0xA402A72C: bytes([1]), BUF_BASE: b"hi\x00", 0xA402A734: struct.pack("<I", DRV_OBJ), **make_drv_env(drv_id=7, status=0)})], [(LOG_BUF, 4)]),
         ("uart_reset_stats_save", ROM_BASE + 0x00008754,
          [((BUF_BASE,), {BUF_BASE: struct.pack("<I", BUF_BASE + 0x200), BUF_BASE + 0x9C: bytes([0xFF] * 16),
@@ -1800,9 +1800,9 @@ def main():
         ("thunk_wait_on_key_reset", ROM_BASE + 0x0000F39C, [((), {0x0000D438: stub_log(0, 1)})], [(CALL_LOG, 20)]),
         ("boot_f3a0", ROM_BASE + 0x0000F3A0,
          [((11, 22), {0x00008644: stub_log_add(0, 1), 0x0000D438: stub_log_add(0, 2)})], [(CALL_LOG + 16, 4)]),
-        ("call_8184_u8", ROM_BASE + 0x0000F3FC,
+        ("serial_rx_has_data_u8", ROM_BASE + 0x0000F3FC,
          [((), {0xA402A72C: bytes([1]), 0xA402A734: struct.pack("<I", DRV_OBJ), **make_drv_env(drv_id=7, status=0)})], []),
-        ("call_81e0_u8", ROM_BASE + 0x0000F428,
+        ("serial_rx_read_byte", ROM_BASE + 0x0000F428,
          [((), {0xA402A72C: bytes([1]), 0xA402A734: struct.pack("<I", DRV_OBJ), **make_drv_env(drv_id=7, status=0)})], []),
         ("record_elapsed_f858", ROM_BASE + 0x0000F858,
          [((), {0xA402A9F8: struct.pack("<I", 10), 0x0000D034: STUB_RET_VAL(50), 0xA402EC04: struct.pack("<I", 0), 0x900A0000: struct.pack("<I", 0x101)}),
@@ -1811,17 +1811,17 @@ def main():
         ("thunk_drv23_get_u16_3ea", ROM_BASE + 0x0000FAD0, [((), make_drv2_env(0xA402A5C8, status=0, arg0=0x3EA ^ 0x55))], []),
         ("thunk_drv23_get_u16_3eb", ROM_BASE + 0x0000FAD4, [((), make_drv2_env(0xA402A5C8, status=0, arg0=0x3EB ^ 0x66))], []),
         ("thunk_boot_get_version_u32", ROM_BASE + 0x0000FDCC, [((), {})], []),
-        ("call_fd64_if_5", ROM_BASE + 0x0000FDD0, [((), {})], []),
+        ("boot_get_version_if_mode5", ROM_BASE + 0x0000FDD0, [((), {})], []),
         ("__stack_chk_fail", ROM_BASE + 0x000113A8, [((), {0x00009814: stub_log(0, 1), syms["fatal_error_handler"]: stub_log(0, 1)})], [(CALL_LOG, 20)]),
         ("init_ec00_once", ROM_BASE + 0x000113B0,
          [((), {0xA402EC00: struct.pack("<I", 1), 0x0000DEDC: stub_log(0, 1)}),
           ((), {0xA402EC00: struct.pack("<I", 0), 0x0000DEDC: stub_log(0x42, 2)})],
          [(0xA402EC00, 4), (CALL_LOG, 20)]),
-        ("call_82c4_if_enabled", ROM_BASE + 0x0001186C,
+        ("console_puts_if_enabled", ROM_BASE + 0x0001186C,
          [((0, BUF_BASE), {0xA402A72C: bytes([1]), BUF_BASE: b"hi\x00", 0xA402A734: struct.pack("<I", DRV_OBJ), **make_drv_env(drv_id=7, status=0)}),
           ((BUF_BASE, BUF_BASE + 0x100), {BUF_BASE + 0x50: struct.pack("<I", 1), 0xA402A72C: bytes([1]), BUF_BASE + 0x100: b"ok\x00", 0xA402A734: struct.pack("<I", DRV_OBJ), **make_drv_env(drv_id=7, status=0)})],
          [(LOG_BUF, 4)]),
-        ("call_82c4_if_8360", ROM_BASE + 0x0001195C,
+        ("console_puts_if_verbose", ROM_BASE + 0x0001195C,
          [((BUF_BASE,), {0xA4028360: struct.pack("<I", 0), 0xA402A72C: bytes([1]), BUF_BASE: b"hi\x00", 0xA402A734: struct.pack("<I", DRV_OBJ), **make_drv_env(drv_id=7, status=0)}),
           ((BUF_BASE,), {0xA4028360: struct.pack("<I", 1), 0xA402A72C: bytes([1]), BUF_BASE: b"hi\x00", 0xA402A734: struct.pack("<I", DRV_OBJ), **make_drv_env(drv_id=7, status=0)})],
          [(LOG_BUF, 4)]),
@@ -1829,9 +1829,9 @@ def main():
          [((0x44,), make_drv2_env(0xA402EC10, arg0=0x777, deref=1))], [(LOG_BUF2, 4), (LOG_BUF2 + 24, 4)]),
         ("warn_12248", ROM_BASE + 0x000126F4,
          [((0x55,), make_drv2_env(0xA402EC10, status=-3, deref=1))], [(LOG_BUF2, 4), (LOG_BUF2 + 24, 4)]),
-        ("call_11578_20", ROM_BASE + 0x000129B4,
+        ("drv20_open", ROM_BASE + 0x000129B4,
          [((2,), make_open_tbl([(20, 2, 0, STUB_OPEN_OK)]))], []),
-        ("call_7780_10", ROM_BASE + 0x00012E90,
+        ("drv15_enable_10", ROM_BASE + 0x00012E90,
          [((), make_drv2_env(0xA402A710))], [(LOG_BUF2, 4), (LOG_BUF2 + 8, 4)]),
         ("gpio_pins_28_27_off", ROM_BASE + 0x00012EB4,
          [((), make_drv2_env(0xA4029434))], [(LOG_BUF2, 20)]),
@@ -2235,7 +2235,7 @@ def main():
           ((1, 0x15), make_7fcc_ioctl_stub(0, status=-9)),
           ((1, 0x15), make_7fcc_ioctl_stub(DRV_OBJ, status=-9))],
          [(LOG_BUF3, 12)]),
-        ("call_81f4_flag", ROM_BASE + 0x00008250,
+        ("serial_tx_write_byte", ROM_BASE + 0x00008250,
          [((0,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(0, status=5)}),
           ((0x15,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(0, status=5)}),
           ((0x15,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)})],
@@ -2261,7 +2261,7 @@ def main():
          [((NU_NODE0,), make_nu_del_mem(NU_NODE0)),
           ((NU_NODE1,), make_nu_del_mem(NU_NODE1))],
          [(0xA402FB94, 4), (0xA402F778, 4), (NU_NODE0, 16), (NU_NODE1, 16)]),
-        ("thunk_8250", ROM_BASE + 0x0000F40C,
+        ("thunk_serial_tx_write_byte", ROM_BASE + 0x0000F40C,
          [((21,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)}),
           ((0,), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(0, status=5)})],
          [(LOG_BUF3, 12)]),
@@ -2313,9 +2313,9 @@ def main():
          [(CALL_LOG, 20)]),
     ]
     batch7_tests.extend([
-        ("call_f40c_21", ROM_BASE + 0x0000F410, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)})], [(LOG_BUF3, 12)]),
-        ("call_f40c_6", ROM_BASE + 0x0000F418, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)})], [(LOG_BUF3, 12)]),
-        ("call_f40c_24", ROM_BASE + 0x0000F420, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)})], [(LOG_BUF3, 12)]),
+        ("xmodem_send_nak", ROM_BASE + 0x0000F410, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)})], [(LOG_BUF3, 12)]),
+        ("xmodem_send_ack", ROM_BASE + 0x0000F418, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)})], [(LOG_BUF3, 12)]),
+        ("xmodem_send_can", ROM_BASE + 0x0000F420, [((), {0xA402A72C: b"\x01", **make_7fcc_ioctl_stub(DRV_OBJ, status=5)})], [(LOG_BUF3, 12)]),
     ])
     tests.extend(batch7_tests)
 
@@ -2376,7 +2376,7 @@ def main():
     )
 
     batch8_tests = [
-        ("call_166c_u8", ROM_BASE + 0x0000F8FC,
+        ("drv17_get_info_flag", ROM_BASE + 0x0000F8FC,
          [((), {**make_drv3_env(0xA402941C), STUB_IOCTL3: IOCTL_166C_CODE})], []),
         ("sha256_hw_read_digest", ROM_BASE + 0x000011AC,
          [((BUF_BASE,), {
@@ -4680,7 +4680,7 @@ def main():
                        0x0001379C: STUB_RET_VAL(BUF_BASE), syms["pool_alloc_or_fallback"]: STUB_RET_VAL(BUF_BASE),
                        BUF_BASE: struct.pack("<I", 0xFFFFFFFF),
                        0x00012868: STUB_RET_VAL(0x100), syms["nand_read_units"]: STUB_RET_VAL(0x100),
-                       0x00013764: STUB_BX_LR, syms["call_9e48_if_ready"]: STUB_BX_LR})],
+                       0x00013764: STUB_BX_LR, syms["dmc_free_if_in_pool"]: STUB_BX_LR})],
          []),
         ("nvlog_read_last", ROM_BASE + 0x00007968,
          [((BUF_BASE,), {BUF_BASE: b"\xAA" * 8,
@@ -4716,7 +4716,7 @@ def main():
              0x00013480: STUB_BX_LR, syms["init_ec58_once"]: STUB_BX_LR,
              0x0001695C: STUB_BX_LR, syms["dma_hisr_init"]: STUB_BX_LR,
              0xA4028360: struct.pack("<I", 0),
-             0x0001195C: stub_log_add(0, 4), syms["call_82c4_if_8360"]: stub_log_add(0, 4),
+             0x0001195C: stub_log_add(0, 4), syms["console_puts_if_verbose"]: stub_log_add(0, 4),
           })],
          [(CALL_LOG + 16, 4)]),
         ("nand_write_skip_bad", ROM_BASE + 0x00012004,
@@ -4847,7 +4847,7 @@ def main():
           })],
          []),
         ("boot_load_and_exec_part", ROM_BASE + 0x0000E708,
-         [((1, BUF_BASE), {0x0000EB3C: STUB_RET0, syms["drv_call_e8bc"]: STUB_RET0, 0x00008708: stub_log_add(0, 1), syms["console_printf"]: stub_log_add(0, 1), 0xA402EC00: struct.pack("<I", 0x99)})],
+         [((1, BUF_BASE), {0x0000EB3C: STUB_RET0, syms["nand_part_load_image"]: STUB_RET0, 0x00008708: stub_log_add(0, 1), syms["console_printf"]: stub_log_add(0, 1), 0xA402EC00: struct.pack("<I", 0x99)})],
          [(CALL_LOG + 16, 4)]),
         ("boot_print_device_id", ROM_BASE + 0x0000F144,
          [((), {0x0000F99C: STUB_BX_LR, syms["device_id_format"]: STUB_BX_LR, 0x00008708: stub_log_add(0, 3), syms["console_printf"]: stub_log_add(0, 3), 0xA402EC00: struct.pack("<I", 0x99)})],
@@ -5095,12 +5095,12 @@ def main():
         ("xmodem_recv_stream", ROM_BASE + 0x0000F708,
          [((BUF_BASE, 256, BUF_BASE + 0x100, INIT_CB_ADDR), {
              0x0000F510: STUB_BX_LR, syms["poll_f43c_5120"]: STUB_BX_LR,
-             0x0000F410: STUB_RET0, syms["call_f40c_21"]: STUB_RET0,
+             0x0000F410: STUB_RET0, syms["xmodem_send_nak"]: STUB_RET0,
              INIT_CB_ADDR: STUB_RET1,
           }),
           ((BUF_BASE, 256, BUF_BASE + 0x100, 0), {
              0x0000F510: STUB_BX_LR, syms["poll_f43c_5120"]: STUB_BX_LR,
-             0x0000F410: STUB_RET0, syms["call_f40c_21"]: STUB_RET0,
+             0x0000F410: STUB_RET0, syms["xmodem_send_nak"]: STUB_RET0,
              0x0000F548: STUB_RET1, syms["xmodem_recv_packet"]: STUB_RET1,
           })],
          [(BUF_BASE + 0x100, 4)]),
@@ -5378,7 +5378,7 @@ def main():
           ((BUF_BASE, 2048, 1, 0), {
              0x0000F43C: struct.pack("<5I", 0xE3A03004, 0xE5C03000, 0xE3A00001, 0xE12FFF1E, 0),
              syms["serial_rx_read_byte_timeout"]: struct.pack("<5I", 0xE3A03004, 0xE5C03000, 0xE3A00001, 0xE12FFF1E, 0),
-             0x0000F418: STUB_BX_LR, syms["call_f40c_6"]: STUB_BX_LR,
+             0x0000F418: STUB_BX_LR, syms["xmodem_send_ack"]: STUB_BX_LR,
           })],
          []),
         ("mmu_init_sdram_tables", ROM_BASE + 0x000110A4,
@@ -5841,7 +5841,7 @@ def main():
              0x0000FDCC: STUB_RET_VAL(7), syms["thunk_boot_get_version_u32"]: STUB_RET_VAL(7),
              0x00007180: STUB_RET_VAL(9), syms["drv15_get_u32_40a"]: STUB_RET_VAL(9),
              0x0000C700: STUB_RET_VAL(0x50),
-             0x00012E90: STUB_RET0, syms["call_7780_10"]: STUB_RET0,
+             0x00012E90: STUB_RET0, syms["drv15_enable_10"]: STUB_RET0,
              0x00012E24: STUB_RET0, syms["cx2_mmu_remap_cached"]: STUB_RET0,
              0x00000384: STUB_RET0,
              0x00012DDC: STUB_RET0, syms["mmu_remap_12ddc"]: STUB_RET0,
@@ -6694,9 +6694,9 @@ def main():
                     "drv15_set_u32_3ee", "drv15_set_u32_3ed", "drv15_set_u32_3ea", "drv15_set_u32_3e9",
                     "drv_11cb0_cmd_82", "drv_11cb0_cmd_6e_6f", "hisr_2d7c_trigger", "desc_copy_3100",
                     "nand_stats_accum_59f4", "pmu_check_clk_685c", "pmu_pair_6954", "set_flag_8360",
-                    "probe_table_968c", "drv_call_e8bc", "drv_call_12004", "drv_call_11e90",
+                    "probe_table_968c", "nand_part_load_image", "nand_part_write", "nand_part_erase",
                     "nand_print_info_eba8", "bit_acc_push_f0f0", "irq4_dispatch_ff2c", "init_ec58_once",
-                    "call_9e48_if_ready", "ncs_x509_sig_free_nop", "ncs_bn_recp_ctx_init_nop", "ncs_bn_recp_ctx_free_nop",
+                    "dmc_free_if_in_pool", "ncs_x509_sig_free_nop", "ncs_bn_recp_ctx_init_nop", "ncs_bn_recp_ctx_free_nop",
                     "nu_free_pair_192d4", "zero_3x20_1d700", "drv24_cmd_3ed", "nand_call_4a6c_page_off",
                     "pmu_mode_654c", "keypad_wait_release", "fill_64k_pages", "dma_hisr_create",
                     "dma_irq_dispatch", "ncs_init_locks", "ncs_lock",
@@ -6704,7 +6704,7 @@ def main():
                     "nand_stats_update_13", "nand_stats_flush", "pmu_periph_enable_bit",
                     "pmu_periph_disable_bit", "pmu_set_wakeup_mask_bit", "pmu_set_818_bit4",
                     "pmu_setup_8_c00", "pmu_setup_8_3000", "mmio_bic_locked", "mmio_orr_locked",
-                    "call_8138_flag", "call_8194_flag", "call_8264_flag", "uart_reset_stats_save",
+                    "serial_rx_has_data", "serial_rx_read", "console_puts", "uart_reset_stats_save",
                     "uart_unlock_8778", "thunk_release_sem_add8", "thunk_obtain_sem_add8", "thunk_uart_tx_write_buf",
                     "uart_write_byte", "uart_write_str", "thunk_ringbuf_pop_add68", "uart_trigger_reg10_bit8",
                     "delay_ms_thunk", "run_init_array", "thunk_wdog_disable_a", "thunk_wdog_disable_b",
@@ -6712,7 +6712,7 @@ def main():
                     "boot_print_pct_dd1c",
                     "keypad_copy_state", "keypad_irq_activate", "call_fn_ptr", "wait_pmu_flag_7180",
                     "thunk_wait_on_key_reset", "boot_f3a0", "record_elapsed_f858", "thunk_boot_get_version_u32", "__stack_chk_fail",
-                    "init_ec00_once", "call_82c4_if_enabled", "call_82c4_if_8360", "call_7780_10",
+                    "init_ec00_once", "console_puts_if_enabled", "console_puts_if_verbose", "drv15_enable_10",
                     "gpio_pins_28_27_off", "gpio_set_ec1c_mode", "gpio_pin28_clr", "gpio_pin27_set",
                     "gpio_pin27_clr", "gpio_pin28_set", "gpio_pin28_pulse", "gpio_pin28_enable_if_flag",
                     "gpio_pin28_reset_12", "thunk_13b50_0", "nu_set_pair_ee4c", "dma_hisr_trigger",
@@ -6762,9 +6762,9 @@ def main():
                       "keypad_wait_ready", "sdram_replay_init_table", "cx2_nand_hw_probe",
                       "uart_write_words_fifo", "uart_read_words_fifo", "pmu_pair_6954", "delay_ms"):
             on_read_fn = _make_timer2_tick
-        # console_reset_and_flush spins in `while (call_8184_u8()) call_81e0_u8()` when mock drv7 status==0;
-        # drv_call_11e90 passes the fuzzed mock drv24 arg0 straight as a loop count into nand_check_erase_blocks.
-        if name not in core_fuzzed and name not in ("console_reset_and_flush", "drv_call_11e90"):
+        # console_reset_and_flush spins in `while (serial_rx_has_data_u8()) serial_rx_read_byte()` when mock drv7 status==0;
+        # nand_part_erase passes the fuzzed mock drv24 arg0 straight as a loop count into nand_check_erase_blocks.
+        if name not in core_fuzzed and name not in ("console_reset_and_flush", "nand_part_erase"):
             n_auto = 600
             auto_specs.append((name, rom_addr, cases, check_mem, not is_void, on_read_fn, n_auto))
         if is_void:

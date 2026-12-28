@@ -65,14 +65,14 @@ void log_u32_hex(unsigned int ch, unsigned int val)
     char buf[9];
     char *p;
 
-    call_82c4_if_enabled(ch, "0x");
+    console_puts_if_enabled(ch, "0x");
     p = buf + 7;
     do {
         *p-- = (char)hex_nibble(val & 0xFu);
         val >>= 4;
     } while (p >= buf);
     buf[8] = '\0';
-    call_82c4_if_enabled(ch, buf);
+    console_puts_if_enabled(ch, buf);
 }
 
 
@@ -84,7 +84,7 @@ void log_u32_dec(unsigned int ch, unsigned int val)
 {
     char buf[32];
 
-    call_82c4_if_enabled(ch, u32_to_dec_str(val, buf));
+    console_puts_if_enabled(ch, u32_to_dec_str(val, buf));
 }
 
 

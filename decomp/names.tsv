@@ -312,13 +312,13 @@ addr	name	evidence
 0x0000809C	drv7_get_config_32	src/drv_clients2.c: read 32-byte drv7 config block
 0x000080E4	drv_7fcc_cmd_3ee	src/drv_misc.c
 0x00008138	drv7_cmd_3ed_check	src/drv_clients2.c: drv7 cmd 0x3ED query
-0x00008184	call_8138_flag	src/hw_helpers.c
+0x00008184	serial_rx_has_data	src/hw_helpers.c
 0x00008194	drv7_cmd_3ec_read	src/drv_clients2.c: drv7 cmd 0x3EC read
-0x000081E0	call_8194_flag	src/hw_helpers.c
+0x000081E0	serial_rx_read	src/hw_helpers.c
 0x000081F4	drv_7fcc_cmd_3eb	src/drv_misc.c
-0x00008250	call_81f4_flag	src/drv_misc.c
+0x00008250	serial_tx_write_byte	src/drv_misc.c
 0x00008264	drv7_cmd_3ea_write_str	src/drv_clients2.c: drv7 cmd 0x3EA write string
-0x000082C4	call_8264_flag	src/hw_helpers.c
+0x000082C4	console_puts	src/hw_helpers.c
 0x000082D8	drv7_cmd_3e9_write_buf	src/drv_clients2.c: drv7 cmd 0x3E9 write buffer
 0x00008360	set_flag_8360	src/drv_misc.c
 0x000083A0	uart_irq_dispatch	src/hw_helpers.c: disable matching VIC IRQ slot and activate its HISR if armed
@@ -526,9 +526,9 @@ addr	name	evidence
 0x0000E708	boot_load_and_exec_part	src/hw_helpers.c: load and boot partition via e8bc
 0x0000E7C0	bit_encode_stream	src/bit_acc.c: encode stream with progress callback
 0x0000E8BC	boot_load_nand_image	src/boot.c: verify and load signed firmware image into SDRAM
-0x0000EB3C	drv_call_e8bc	src/boot.c
-0x0000EB5C	drv_call_12004	src/boot.c
-0x0000EB84	drv_call_11e90	src/boot.c
+0x0000EB3C	nand_part_load_image	src/boot.c
+0x0000EB5C	nand_part_write	src/boot.c
+0x0000EB84	nand_part_erase	src/boot.c
 0x0000EBA8	nand_print_info_eba8	src/nand_util.c
 0x0000EBE4	sdram_data_bus_test	src/sdram_test.c
 0x0000EC40	sdram_addr_pattern	src/sdram_test.c
@@ -555,12 +555,12 @@ addr	name	evidence
 0x0000F39C	thunk_wait_on_key_reset	src/thunks.c
 0x0000F3A0	boot_f3a0	src/thunks.c
 0x0000F3C8	sum8_checksum	src/libc_ext.c
-0x0000F3FC	call_8184_u8	src/thunks.c
-0x0000F40C	thunk_8250	src/drv_misc.c
-0x0000F410	call_f40c_21	src/thunks.c
-0x0000F418	call_f40c_6	src/thunks.c
-0x0000F420	call_f40c_24	src/thunks.c
-0x0000F428	call_81e0_u8	src/thunks.c
+0x0000F3FC	serial_rx_has_data_u8	src/thunks.c
+0x0000F40C	thunk_serial_tx_write_byte	src/drv_misc.c
+0x0000F410	xmodem_send_nak	src/thunks.c
+0x0000F418	xmodem_send_ack	src/thunks.c
+0x0000F420	xmodem_send_can	src/thunks.c
+0x0000F428	serial_rx_read_byte	src/thunks.c
 0x0000F43C	serial_rx_read_byte_timeout	src/xmodem.c: buffered serial RX poll with timeout
 0x0000F510	poll_f43c_5120	src/xmodem.c
 0x0000F548	xmodem_recv_packet	src/xmodem.c: receive single XMODEM packet
@@ -572,7 +572,7 @@ addr	name	evidence
 0x0000F890	crc32_finish	returns ~crc
 0x0000F898	crc32_update_byte	src/libc_ext.c: update CRC32 with one byte
 0x0000F8B0	crc32_buf_strided	src/console.c: strided CRC-32 over buffer
-0x0000F8FC	call_166c_u8	src/thunks.c
+0x0000F8FC	drv17_get_info_flag	src/thunks.c
 0x0000F91C	device_id_format_chip_hex	src/boot.c: format 64-bit chip ID hex string
 0x0000F99C	device_id_format	src/hw_helpers.c: format device ID with CRC32
 0x0000FA40	device_id_get_tail	src/device_id.c: format 53B output and copy tail bytes
@@ -586,7 +586,7 @@ addr	name	evidence
 0x0000FC30	boot_get_version_str	src/tlv.c: lazy format boot version string
 0x0000FD64	boot_get_version_u32	src/tlv.c: parse ROM build number
 0x0000FDCC	thunk_boot_get_version_u32	src/thunks.c
-0x0000FDD0	call_fd64_if_5	src/drv_mgr.c
+0x0000FDD0	boot_get_version_if_mode5	src/drv_mgr.c
 0x0000FDF0	boot_print_clocks	src/tlv.c: print CPU/AHB/APB clocks
 0x0000FE58	boot_print_banner_info	src/tlv.c: print Boot ROM banner
 0x0000FEE0	memchr_nz	src/libc_ext.c
@@ -646,10 +646,10 @@ addr	name	evidence
 0x000117C0	stub_one_117c0	src/rom_init_ctors.c: return 1 stub
 0x000117D0	hex_nibble	nibble to uppercase ASCII hex
 0x000117E4	u32_to_dec_str	src/console.c: unsigned decimal utoa
-0x0001186C	call_82c4_if_enabled	src/thunks.c
+0x0001186C	console_puts_if_enabled	src/thunks.c
 0x00011888	log_u32_dec	src/console.c: log unsigned decimal with canary
 0x000118D8	log_u32_hex	src/console.c: log 0xXXXXXXXX with canary check
-0x0001195C	call_82c4_if_8360	src/thunks.c
+0x0001195C	console_puts_if_verbose	src/thunks.c
 0x00011974	log_if_enabled_11974	src/console.c
 0x000119B4	drv_ioctl	src/drv_mgr.c
 0x000119F4	drv_get_u32_79	src/drv_mgr.c
@@ -695,7 +695,7 @@ addr	name	evidence
 0x000126F4	warn_12248	src/thunks.c
 0x0001273C	nand_write_units	src/drv_clients2.c: write NAND units with 0xFF padding
 0x00012868	nand_read_units	src/drv_clients2.c: read NAND units with unaligned buffering
-0x000129B4	call_11578_20	src/thunks.c
+0x000129B4	drv20_open	src/thunks.c
 0x000129C0	drv20_cmd_410	src/drv_clients.c
 0x000129EC	drv20_cmd_406	src/drv_misc.c
 0x00012A30	drv20_cmd_3fe	src/drv_clients.c
@@ -716,7 +716,7 @@ addr	name	evidence
 0x00012DDC	mmu_remap_12ddc	src/mmu.c
 0x00012E24	cx2_mmu_remap_cached	src/mmu.c: CX II remap section VA cacheable
 0x00012E7C	nop_12e7c	src/thunks.c
-0x00012E90	call_7780_10	src/thunks.c
+0x00012E90	drv15_enable_10	src/thunks.c
 0x00012EB4	gpio_pins_28_27_off	src/thunks.c
 0x00012ED4	gpio_set_ec1c_mode	src/thunks.c
 0x00012EFC	gpio_pin28_clr	src/thunks.c
@@ -753,7 +753,7 @@ addr	name	evidence
 0x00013704	isdigit	sub #48; cmp #9; movhi #0; movls #1
 0x00013718	isxdigit	calls isdigit + 'A'..'F' + 'a'..'f'
 0x00013754	toupper	sub #97; cmp #25; subls #32
-0x00013764	call_9e48_if_ready	src/drv_misc.c
+0x00013764	dmc_free_if_in_pool	src/drv_misc.c
 0x0001379C	pool_alloc_or_fallback	src/pool_alloc.c: allocate from range table or fallback pool
 0x0001389C	pool_check_range_min	src/pool_alloc.c: range table threshold lookup
 0x000139B0	pool_alloc_from_ranges	src/pool_alloc.c: allocate from first matching range pool

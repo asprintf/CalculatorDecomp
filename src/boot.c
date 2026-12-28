@@ -99,14 +99,14 @@ unsigned short read_u16_d958(void)
 
 
 /* 0x0000EB3C */
-int drv_call_e8bc(unsigned int a, unsigned int b, unsigned int c)
+int nand_part_load_image(unsigned int a, unsigned int b, unsigned int c)
 {
     return boot_load_nand_image(drv24_get_u32_3e9(a), (unsigned int *)b, c);
 }
 
 
 /* 0x0000EB5C */
-int drv_call_12004(unsigned int a, unsigned int b, unsigned int c)
+int nand_part_write(unsigned int a, unsigned int b, unsigned int c)
 {
     unsigned int v = drv24_get_u32_3e9(a);
     return nand_write_skip_bad((const unsigned char *)b, c, v);
@@ -114,7 +114,7 @@ int drv_call_12004(unsigned int a, unsigned int b, unsigned int c)
 
 
 /* 0x0000EB84 */
-int drv_call_11e90(unsigned int a)
+int nand_part_erase(unsigned int a)
 {
     unsigned int v = drv24_get_u32_3ea(a);
     return nand_check_erase_blocks(drv24_get_u32_3e9(a), v);
@@ -399,7 +399,7 @@ void boot_check_nand(void)
     base[14] = 0x100u;
     boot_set_delay_d4a8(15);
     old_irq = TCT_Control_Interrupts(-1);
-    call_7780_10();
+    drv15_enable_10();
     {
         unsigned int prev = cx2_mmu_remap_cached();
         sec_svc_call(9u, 0u, 0u);

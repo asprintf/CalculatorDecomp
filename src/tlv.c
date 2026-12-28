@@ -619,19 +619,19 @@ int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj)
 /* 0x0000FE58: print Boot ROM banner, version, build date, and key mode. */
 void boot_print_banner_info(void)
 {
-    call_8264_flag("\n\n\n\r");
-    call_8264_flag(boot_stage_banner());
-    call_8264_flag("(");
-    call_8264_flag(boot_get_version_str());
-    call_8264_flag(")\r\n");
-    call_8264_flag(boot_print_banner());
-    call_8264_flag(g_boot_100_msg);
-    call_8264_flag(get_build_date_str());
-    call_8264_flag("\r\n\r\n");
+    console_puts("\n\n\n\r");
+    console_puts(boot_stage_banner());
+    console_puts("(");
+    console_puts(boot_get_version_str());
+    console_puts(")\r\n");
+    console_puts(boot_print_banner());
+    console_puts(g_boot_100_msg);
+    console_puts(get_build_date_str());
+    console_puts("\r\n\r\n");
     if (auth_is_dev_mode())
-        call_8264_flag("Using developer keys.\r\n");
+        console_puts("Using developer keys.\r\n");
     else
-        call_8264_flag("Using production keys.\r\n");
-    call_8264_flag(g_boot_100_msg);
+        console_puts("Using production keys.\r\n");
+    console_puts(g_boot_100_msg);
 }
 

@@ -143,7 +143,7 @@ void pmu_setup_8_3000(void)
 
 
 /* 0x0000FDD0 */
-int call_fd64_if_5(void)
+int boot_get_version_if_mode5(void)
 {
     if (stub_zero_df6c() == 5)
         return boot_get_version_u32();
@@ -389,13 +389,13 @@ int drv_register_and_init(unsigned int *drv, unsigned int arg1, unsigned int arg
     rc = (int)req[2];
     if (rc == 0) {
         drv[3] = 1u;
-        call_82c4_if_8360("  OK         ");
+        console_puts_if_verbose("  OK         ");
     } else {
         IOC_Delete_Driver(drv + 9);
-        call_82c4_if_8360("  FAIL       ");
+        console_puts_if_verbose("  FAIL       ");
     }
-    call_82c4_if_8360((const char *)drv[0x6C / 4]);
-    call_82c4_if_8360(g_boot_100_msg);
+    console_puts_if_verbose((const char *)drv[0x6C / 4]);
+    console_puts_if_verbose(g_boot_100_msg);
     return rc;
 }
 

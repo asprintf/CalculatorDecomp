@@ -48,16 +48,16 @@ int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
     }
     start = TMT_Retrieve_Clock();
     while ((TMT_Retrieve_Clock() - start) < limit) {
-        if (!call_8184_u8()) {
+        if (!serial_rx_has_data_u8()) {
             TCC_Task_Sleep(1u);
             continue;
         }
-        *out = call_81e0_u8();
+        *out = serial_rx_read_byte();
         hdr[0] = 0u;
         hdr[1] = 0u;
-        while (call_8184_u8() && hdr[1] < 0x410u) {
+        while (serial_rx_has_data_u8() && hdr[1] < 0x410u) {
             unsigned short n = hdr[1];
-            buf[n] = call_81e0_u8();
+            buf[n] = serial_rx_read_byte();
             hdr[1] = (unsigned short)(n + 1u);
         }
         return 1;
@@ -101,7 +101,7 @@ signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, i
 
     *received = 0;
     poll_f43c_5120();
-    call_f40c_21();
+    xmodem_send_nak();
     for (;;) {
         if (abort_cb && abort_cb())
             return -5;
@@ -124,8 +124,8 @@ signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, i
             return 0;
         default:
             poll_f43c_5120();
-            call_f40c_24();
-            call_f40c_24();
+            xmodem_send_can();
+            xmodem_send_can();
             return (signed char)r;
         }
         pkt = (unsigned char)(pkt + 1u);
@@ -153,7 +153,7 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
             if (serial_rx_read_byte_timeout(&tag, 10) == 0) {
                 retries++;
                 poll_f43c_5120();
-                call_f40c_21();
+                xmodem_send_nak();
                 if (retries == 5u) {
                     rc = -1;
                     goto out;
@@ -198,7 +198,7 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
             goto out;
         }
         if (pkt_num == exp_pkt - 1) {
-            call_f40c_6();
+            xmodem_send_ack();
             retries = 0u;
             continue;
         }
@@ -207,12 +207,12 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
     }
 out:
     if (rc == 128 || (rc >= 0 && rc <= 1) || rc == 1024) {
-        call_f40c_6();
+        xmodem_send_ack();
     } else if (rc == -3) {
         poll_f43c_5120();
     } else {
         poll_f43c_5120();
-        call_f40c_21();
+        xmodem_send_nak();
     }
 ret:
     return rc;

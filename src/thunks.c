@@ -212,25 +212,25 @@ void boot_f3a0(unsigned int a, unsigned int b)
 /* 0x0000D364 moved to src/misc_leaf2.c so boot_f3a0 emits bl nop_d364. */
 
 /* 0x0000F3FC */
-unsigned char call_8184_u8(void)
+unsigned char serial_rx_has_data_u8(void)
 {
-    return (unsigned char)call_8138_flag();
+    return (unsigned char)serial_rx_has_data();
 }
 
 /* 0x0000F410 */
-unsigned int call_f40c_21(void) { return thunk_8250(21); }
+unsigned int xmodem_send_nak(void) { return thunk_serial_tx_write_byte(21); }
 
 /* 0x0000F418 */
-unsigned int call_f40c_6(void) { return thunk_8250(6); }
+unsigned int xmodem_send_ack(void) { return thunk_serial_tx_write_byte(6); }
 
 /* 0x0000F420 */
-unsigned int call_f40c_24(void) { return thunk_8250(24); }
+unsigned int xmodem_send_can(void) { return thunk_serial_tx_write_byte(24); }
 
 /* 0x0000F428 */
-unsigned char call_81e0_u8(void)
+unsigned char serial_rx_read_byte(void)
 {
     unsigned char b;
-    call_8194_flag(&b);
+    serial_rx_read(&b);
     return b;
 }
 
@@ -246,7 +246,7 @@ void record_elapsed_f858(void)
 }
 
 /* 0x0000F8FC */
-unsigned char call_166c_u8(void)
+unsigned char drv17_get_info_flag(void)
 {
     int a, b;
     unsigned char c;
@@ -336,17 +336,17 @@ int is_model_10(void)
 }
 
 /* 0x0001186C */
-void call_82c4_if_enabled(const unsigned char *obj, void *arg)
+void console_puts_if_enabled(const unsigned char *obj, void *arg)
 {
     if (obj && *(const unsigned int *)(obj + 0x50))
-        call_8264_flag(arg);
+        console_puts(arg);
 }
 
 /* 0x0001195C */
-void call_82c4_if_8360(void *arg)
+void console_puts_if_verbose(void *arg)
 {
     if (g_var_8360)
-        call_8264_flag(arg);
+        console_puts(arg);
 }
 
 /* 0x000126D0 */
@@ -356,13 +356,13 @@ int warn_121cc(unsigned int arg) { return drv8_cmd_3ef(0x20524157u, arg); }
 int warn_12248(unsigned int arg) { return drv8_cmd_3ed(0x20524157u, arg); }
 
 /* 0x000129B4 */
-struct DrvObj *call_11578_20(unsigned int arg) { return drv_open(20, arg); }
+struct DrvObj *drv20_open(unsigned int arg) { return drv_open(20, arg); }
 
 /* 0x00012E7C */
 void nop_12e7c(void) {}
 
 /* 0x00012E90 */
-void call_7780_10(void) { drv15_set_u32_3ea(10); }
+void drv15_enable_10(void) { drv15_set_u32_3ea(10); }
 
 /* 0x00012EFC */
 void gpio_pin28_clr(void) { drv18_cmd_3ee(28, 0); }

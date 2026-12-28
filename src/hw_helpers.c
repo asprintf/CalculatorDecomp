@@ -141,19 +141,19 @@ int uart_wait_rx_ready(void *ctx)
 }
 
 /* 0x00008184 */
-int call_8138_flag(void)
+int serial_rx_has_data(void)
 {
     return drv7_cmd_3ed_check((unsigned char)g_flag_a402a72c.flag);
 }
 
 /* 0x000081E0 */
-void call_8194_flag(void *p)
+void serial_rx_read(void *p)
 {
     drv7_cmd_3ec_read((unsigned char)g_flag_a402a72c.flag, p);
 }
 
 /* 0x000082C4 */
-void call_8264_flag(void *p)
+void console_puts(void *p)
 {
     drv7_cmd_3ea_write_str((unsigned char)g_flag_a402a72c.flag, p);
 }
@@ -410,8 +410,8 @@ void console_reset_and_flush(void)
     cfg[1] = 0x414u;
     cfg[0] = 0x414u;
     drv7_set_config_32(get_flag_a402a72c(), cfg);
-    while (call_8138_flag())
-        call_8194_flag(&ch);
+    while (serial_rx_has_data())
+        serial_rx_read(&ch);
 }
 
 extern unsigned int g_irq_tbl_9438[];
@@ -583,7 +583,7 @@ void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int c
 {
     unsigned char hdr[132];
 
-    if (drv_call_e8bc(part, hdr, cb) != 0) {
+    if (nand_part_load_image(part, hdr, cb) != 0) {
         unsigned short *led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
         led[7] = 2u;
         boot_jump_to_image((unsigned int *)hdr);
@@ -835,10 +835,10 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
                 ok = 0;
             } else {
                 console_printf("Erasing %s partition.\n\r", name);
-                ok = drv_call_11e90(part);
+                ok = nand_part_erase(part);
                 if (ok != 0) {
                     console_printf("Updating %s partition with %d bytes.\n\r", name, received);
-                    ok = drv_call_12004(part, buf, (unsigned int)received);
+                    ok = nand_part_write(part, buf, (unsigned int)received);
                     if (ok != 0) {
                         console_printf("%s partition has been updated.", name);
                         ok = 1;
@@ -1069,7 +1069,7 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
                         *(unsigned int *)(wrap + 12) = 1u;
                         if (*(unsigned int *)(wrap + 80) != 0u)
                             boot_print_banner_info();
-                        call_82c4_if_enabled(wrap, "\r\nBeginning driver initialization...\r\n");
+                        console_puts_if_enabled(wrap, "\r\nBeginning driver initialization...\r\n");
                     }
                 }
             }

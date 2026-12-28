@@ -351,7 +351,7 @@ int drv20_cmd_3fd(unsigned int idx, unsigned int a, unsigned int b)
     req.cmd = 0x3FDu;
     req.arg0 = a;
     req.arg3 = b;
-    drv_ioctl(call_11578_20(idx), &req);
+    drv_ioctl(drv20_open(idx), &req);
     return req.status;
 }
 
@@ -361,7 +361,7 @@ int drv20_cmd_407(unsigned int idx, unsigned int arg)
     struct DrvReq req;
     req.cmd = 0x407u;
     req.arg1 = arg;
-    drv_ioctl(call_11578_20(idx), &req);
+    drv_ioctl(drv20_open(idx), &req);
     return req.status;
 }
 
@@ -1191,12 +1191,12 @@ int nand_find_erased_page(unsigned int addr)
             if (nand_read_units(addr, buf, step) == 0)
                 break;
             if (*buf == 0xFFFFFFFFu) {
-                call_9e48_if_ready(buf);
+                dmc_free_if_in_pool(buf);
                 goto out;
             }
             addr += drv_get_shift_size();
         }
-        call_9e48_if_ready(buf);
+        dmc_free_if_in_pool(buf);
     }
     addr = (unsigned int)-1;
 out:
@@ -1299,7 +1299,7 @@ void drv_init_all(void)
     }
     if (g_var_8360 != 0u)
         boot_print_clocks();
-    call_82c4_if_8360("Driver initialization complete.\r\n");
+    console_puts_if_verbose("Driver initialization complete.\r\n");
 }
 
 /* 0x00012004: write buffer across NAND blocks skipping bad blocks. */

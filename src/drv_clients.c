@@ -528,7 +528,7 @@ int drv20_cmd_410(unsigned int idx, unsigned int arg)
     struct DrvReq req;
     req.cmd = 0x410u;
     req.arg0 = arg;
-    drv_ioctl(call_11578_20(idx), &req);
+    drv_ioctl(drv20_open(idx), &req);
     return req.status;
 }
 
@@ -537,7 +537,7 @@ int drv20_cmd_3fe(unsigned int idx)
 {
     struct DrvReq req;
     req.cmd = 0x3FEu;
-    drv_ioctl(call_11578_20(idx), &req);
+    drv_ioctl(drv20_open(idx), &req);
     return req.status;
 }
 
@@ -547,7 +547,7 @@ int drv20_cmd_3fc(unsigned int idx, unsigned int arg)
     struct DrvReq req;
     req.cmd = 0x3FCu;
     req.arg0 = arg;
-    drv_ioctl(call_11578_20(idx), &req);
+    drv_ioctl(drv20_open(idx), &req);
     return req.status;
 }
 
