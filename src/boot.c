@@ -385,17 +385,17 @@ void boot_check_nand(void)
     int old_irq;
     unsigned int wake;
 
-    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     console_printf("Last boot progress: %d\r\n", ((unsigned short *)base)[7]);
     boot_set_delay_d4a8(5);
     boot_keypad_init();
-    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[0] = thunk_fd64();
-    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[16] = drv15_get_u32_40a();
     boot_set_delay_d4a8(10);
     console_printf("\r\nAvailable system memory: %d\r\n", 29692);
-    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[14] = 0x100u;
     boot_set_delay_d4a8(15);
     old_irq = TCT_Control_Interrupts(-1);
@@ -420,7 +420,7 @@ void boot_check_nand(void)
     if (keypad_get_46() != 0 || drv23_get_u8_3fa() == 2)
         boot_mfg_install_msg();
     boot_set_delay_d4a8(35);
-    base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     keypad_copy_state((unsigned char *)base + 28);
     boot_run_drv23_exec();
     wake = TI_PMU_wakeupStatus();
@@ -445,7 +445,7 @@ void boot_check_nand(void)
     boot_d990();
     if (keypad_get_56() == 0) {
         console_printf("\n\rLoading from Boot Loader partition...\n\n\r");
-        base = (unsigned int *)(!is_model_101() ? 0xA403F600u : 0xA4012EB0u);
+        base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
         ((unsigned short *)base)[7] = 1u;
         boot_load_and_exec_part(1, "Boot Loader", boot_print_pct_dd1c);
         console_printf("\n\rError loading from Boot Loader partition, install new version.\n\r");

@@ -101,8 +101,8 @@ int isrmgr_init(void)
     {
         int i;
         for (i = 0; i < 33; i++) {
-            g_isrmgr.slots[i].cb = 0u;
             g_isrmgr.slots[i].id = 255u;
+            g_isrmgr.slots[i].cb = 0u;
         }
     }
     vic_select_irq(8);

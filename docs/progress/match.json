@@ -250,8 +250,8 @@
   },
   "00002C7C": {
    "name": "isrmgr_init",
-   "status": "differs",
-   "score": 0.932
+   "status": "match",
+   "score": 1.0
   },
   "00002D7C": {
    "name": "hisr_2d7c_trigger",
@@ -1921,7 +1921,7 @@
   "0000DA10": {
    "name": "boot_check_nand",
    "status": "differs",
-   "score": 0.877
+   "score": 0.981
   },
   "0000DCCC": {
    "name": "boot_maybe_start_wdog",
