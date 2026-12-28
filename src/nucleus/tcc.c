@@ -401,7 +401,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
                  unsigned int slice, unsigned int preempt, unsigned int auto_start)
 {
     struct NuTask *tcb = (struct NuTask *)tcb_p;
-    unsigned char p = (unsigned char)prio;
+    int status = 0;
     int i;
 
     TCT_Check_Stack();
@@ -412,34 +412,38 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     tcb->argc = argc;
     tcb->argv = argv;
     tcb->status = 1u;
-    tcb->cur_slice = slice;
     tcb->delayed_susp = 0u;
     tcb->scheduled = 0u;
     tcb->time_slice = slice;
+    tcb->cur_slice = slice;
     tcb->protect[0] = 0u;
     tcb->susp_protect = 0;
     tcb->cleanup = 0;
     tcb->cleanup_info = 0u;
-    tcb->preempt = ((unsigned char)preempt == 10u) ? 1u : 0u;
+    if ((unsigned char)preempt == 10u)
+        tcb->preempt = 1u;
+    else
+        tcb->preempt = 0u;
     tcb->stack_start = stack;
-    tcb->prio_group = 1u << (p >> 3);
-    tcb->prio_grp_b = &g_nu_f74c[p >> 3];
-    tcb->prio_head = (struct NuTask **)&g_nu_f794[p];
-    tcb->prio_bit = (unsigned char)(1u << (p & 7u));
-    tcb->stack_min = stack_size;
     tcb->stack_end = 0;
     tcb->stack_size = stack_size;
-    tcb->priority = p;
+    tcb->stack_min = stack_size;
+    tcb->priority = (unsigned char)prio;
+    tcb->prio_head = (struct NuTask **)&g_nu_f794[prio];
+    tcb->prio_bit = (unsigned char)(1u << (prio & 7u));
+    prio = prio >> 3;
+    tcb->prio_group = 1u << prio;
+    tcb->prio_grp_b = &g_nu_f74c[prio];
     tcb->created.prev = 0;
     tcb->created.next = 0;
     tcb->ready_prev = 0;
     tcb->ready_next = 0;
     TCT_Build_Task_Stack(tcb);
-    tcb->timer_active = 0u;
     tcb->sig_8c[0] = 0u;
     tcb->sig_8c[1] = 0u;
     tcb->sig_8c[2] = 0u;
     tcb->signal_active = 0u;
+    tcb->timer_active = 0u;
     TMC_Init_Task_Timer(tcb->timer_link, (unsigned int)tcb);
     TCT_Protect(&g_nu_f770);
     tcb->id = 0x5441534Bu;
@@ -453,6 +457,6 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
         else
             TCT_Unprotect();
     }
-    return 0;
+    return status;
 }
 
