@@ -142,7 +142,7 @@ def generate(match_path: Path, out_path: Path) -> tuple[int, int, int]:
     ]
     for idx, (score, addr, name, size, src, _status) in enumerate(differs_sorted, 1):
         lines.append(
-            f"| {idx} | **{score:5.1f}%** | `0x{addr:08X}` | `{name}` | {size:,} B | `{src}` |"
+            f"| {idx} | **{score:.1f}%** | `0x{addr:08X}` | `{name}` | {size:,} B | `{src}` |"
         )
 
     lines += [

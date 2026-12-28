@@ -155,13 +155,13 @@ void boot_print_pct_dd1c(int pct)
     boot_maybe_start_wdog();
 }
 
-/* 0x0000DED8 */
+/* 0x0000DED8: release-stripped variadic log/assert stub (single `bx lr` in ROM). */
 void nop_ded8(const char *file, unsigned int line, ...) { (void)file; (void)line; }
 
-/* 0x0000F120 */
+/* 0x0000F120: empty no-op callback. */
 void nop_f120(void) {}
 
-/* 0x0000F124 */
+/* 0x0000F124: zero 160-byte BitAcc state and set output pointer field at +0x88. */
 void zero_160_set_88(unsigned int *p, unsigned int val)
 {
     memset(p, 0, 160);
@@ -293,7 +293,7 @@ unsigned int div_ceil_u32(unsigned int n, unsigned int d)
     return q;
 }
 
-/* 0x00006FC4: compute sleep stub length (end - dst) and fall through to pmu_install_sleep_stub. */
+/* 0x00006FC4: 1-insn `rsb r2, r0, r1` fallthrough into pmu_install_sleep_stub at 0x00006FC8. */
 void pmu_install_sleep_stub_range(void *dst, void *end)
 {
     pmu_install_sleep_stub(dst, 0u, (unsigned int)end - (unsigned int)dst);
