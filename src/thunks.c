@@ -421,7 +421,7 @@ void gpio_pin28_reset_12(void)
 void thunk_13b50_0(int a, int b, int c) { vsprintf_ext(a, b, c, 0); }
 
 /* 0x000175D0 */
-int thunk_172d4(unsigned int *node, unsigned int time) { return TMC_Start_Timer(node, time); }
+void thunk_172d4(unsigned int *node, unsigned int time) { TMC_Start_Timer(node, time); }
 
 /* 0x0001A670 */
 void zero_20_bytes(void *p) { memset(p, 0, 20); }

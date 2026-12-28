@@ -3421,7 +3421,7 @@
   "00017240": {
    "name": "TMC_Stop_Timer",
    "status": "differs",
-   "score": 0.438
+   "score": 0.469
   },
   "000172C4": {
    "name": "TMC_Stop_Task_Timer",
@@ -3431,7 +3431,7 @@
   "000172D4": {
    "name": "TMC_Start_Timer",
    "status": "differs",
-   "score": 0.4
+   "score": 0.543
   },
   "00017430": {
    "name": "TMC_Timer_Expiration",

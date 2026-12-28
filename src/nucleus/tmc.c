@@ -16,7 +16,7 @@ void TMC_Stop_Timer(unsigned int *tmr)
     unsigned int *next = (unsigned int *)tmr[3];
     unsigned int *head = (unsigned int *)g_nu_fd50;
 
-    if (next != head) {
+    if (head != next) {
         next[1] += tmr[1];
         head = next;
     }
@@ -108,7 +108,7 @@ void TMC_Timer_Expiration(void)
 }
 
 /* 0x000172D4: insert software timer node into delta list and arm hardware timer. */
-int TMC_Start_Timer(unsigned int *node, unsigned int time)
+void TMC_Start_Timer(unsigned int *node, unsigned int time)
 {
     unsigned int *cur = (unsigned int *)g_nu_fd50;
     unsigned int rem;
@@ -123,7 +123,7 @@ int TMC_Start_Timer(unsigned int *node, unsigned int time)
             TMT_Enable_Timer(g_nu_fcec);
         else
             g_nu_fd68 = 2u;
-        return 0;
+        return;
     }
     if (g_nu_fd48 != 0u) {
         rem = cur[1];
@@ -161,6 +161,5 @@ insert:
         else
             g_nu_fd68 = 2u;
     }
-    return 0;
 }
 

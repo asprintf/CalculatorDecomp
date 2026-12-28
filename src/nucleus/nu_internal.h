@@ -208,7 +208,6 @@ extern void *TCT_Current_Thread(void);
 extern unsigned int g_nu_fd48;
 extern unsigned int g_nu_fcec;
 extern void TMT_Enable_Timer(unsigned int ticks);
-extern int TMC_Start_Timer(unsigned int *tmr, unsigned int time);
 extern unsigned int DMD_Total_Pools;
 extern unsigned int DMD_Created_Pools_List;
 extern unsigned int DMD_List_Protect;

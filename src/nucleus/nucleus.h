@@ -127,7 +127,7 @@ int SMC_Delete_Semaphore(unsigned int *sem_p);
 int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend);
 int SMC_Release_Semaphore(unsigned int *sem_p);
 int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void), unsigned int argc, void *argv, void *stack, unsigned int stack_size, unsigned int prio, unsigned int slice, unsigned int preempt, unsigned int auto_start);
-int TMC_Start_Timer(unsigned int *node, unsigned int time);
+void TMC_Start_Timer(unsigned int *node, unsigned int time);
 void rtos_set_idle_cb(void (*cb)(void));
 void rtos_set_switch_cb(void (*cb)(void));
 
