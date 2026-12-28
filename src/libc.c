@@ -49,17 +49,15 @@ char *strncpy(char *dst, const char *src, unsigned int n)
 {
     char *d = dst;
 
-    while (n != 0) {
+    while (n > 0) {
         n--;
         if ((*d = *src) == '\0')
             break;
         d++;
         src++;
     }
-    while (n != 0) {
+    while (n-- > 0)
         *d++ = '\0';
-        n--;
-    }
     return dst;
 }
 

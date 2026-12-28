@@ -3230,8 +3230,8 @@
   },
   "00015624": {
    "name": "strncpy",
-   "status": "differs",
-   "score": 0.87
+   "status": "match",
+   "score": 1.0
   },
   "000157D0": {
    "name": "isspace",
