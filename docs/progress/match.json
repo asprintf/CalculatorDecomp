@@ -2056,7 +2056,7 @@
   "0000E7C0": {
    "name": "bit_encode_stream",
    "status": "differs",
-   "score": 0.576
+   "score": 0.774
   },
   "0000E8BC": {
    "name": "boot_load_nand_image",
