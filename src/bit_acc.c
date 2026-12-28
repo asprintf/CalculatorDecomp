@@ -43,7 +43,8 @@ void bit_acc_feed_byte(struct BitAcc *s, unsigned char byte)
     if (s->phase != 0u) {
         unsigned short *slot = &s->lut[s->idx];
         s->bcnt++;
-        *slot = (unsigned short)((*slot << 8) + byte);
+        *slot = (unsigned short)(*slot << 8);
+        *slot = (unsigned short)(*slot + byte);
         if (s->bcnt == 2u) {
             unsigned int v = *slot;
             *slot = (unsigned short)((v >> 8) | (v << 8));
@@ -72,20 +73,20 @@ void bit_acc_push_f0f0(struct BitAcc *s, unsigned int byte)
 }
 
 /* 0x0000E7C0: compress/encode stream using bit_acc_feed_byte + bit_acc_push_f0f0 with progress cb. */
-void bit_encode_stream(unsigned int *ctx, unsigned int pct_start, unsigned int pct_end,
+void bit_encode_stream(unsigned int *ctx, unsigned short pct_start, unsigned short pct_end,
                   void (*progress_cb)(unsigned short))
 {
-    unsigned char state[160];
+    struct BitAcc state;
     const unsigned char *p = (const unsigned char *)ctx[2];
     const unsigned char *end = p + ctx[3];
 
-    zero_160_set_88(state, ctx[8]);
-    while (*(const unsigned int *)(state + 140) == 0u) {
-        bit_acc_feed_byte(state, *p++);
+    zero_160_set_88((unsigned int *)&state, ctx[8]);
+    while (state.full == 0u) {
+        bit_acc_feed_byte(&state, *p++);
         g_enc_cnt_d4dc[0]++;
     }
     while (p < end) {
-        bit_acc_push_f0f0(state, *p++);
+        bit_acc_push_f0f0(&state, *p++);
         if (progress_cb) {
             g_enc_cnt_d4dc[1]++;
             g_enc_cnt_d4dc[0]++;
@@ -97,7 +98,7 @@ void bit_encode_stream(unsigned int *ctx, unsigned int pct_start, unsigned int p
         }
     }
     nop_f120();
-    ctx[4] = *(const unsigned int *)state;
+    ctx[4] = state.hdr;
     if (progress_cb)
-        progress_cb((unsigned short)pct_end);
+        progress_cb(pct_end);
 }
