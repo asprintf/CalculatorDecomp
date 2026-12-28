@@ -20,8 +20,11 @@ Identified and verified byte-for-byte:
   -O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin
   ```
 - **Per-component optimization levels observed:**
-  - Nucleus PLUS v1.15 (`0x16D2C`–`0x18404`), `libc` (`0x15498`–`0x156F8`), `ctype` (`0x13704`–`0x13760`, `0x157D0`): `-O2 -funroll-loops --param max-unroll-times=2`
-  - Driver modules (`nand_geom.c`, `vic.c`, `pmu.c`, `misc_leaf.c`): `-Os`
+  - Nucleus PLUS v1.15 (`src/nucleus/{csc,dmf,inc,ioc,tmc,tmi}.c`), `libc` (`src/libc.c`), `ctype` (`src/ctype.c`): `-O2` (or `-O2 -fno-strict-aliasing` on `dmc.c`, `dms.c`, `iof.c`, `nucleus_part.c`, `pmc.c`, `smc.c`, `tcc.c`, `libc.c`)
+  - `printf_core.c`, `printf_fmt.c`: `-O2 -funroll-loops --param max-unroll-times=2 -fno-strict-aliasing`
+  - Driver modules (`nand_geom.c`, `vic.c`, `pmu.c`, `uart_regs.c`, `irq_table.c`, etc.): `-Os` (or `-Os -fno-strict-aliasing`)
+  - OpenSSL 0.9.7m (`src/ncs_asn1.c`, `src/ncs_bn*.c`, `src/ncs_rsa.c`): `-Os -fno-strict-aliasing`
+  - Stack-canary TUs (`src/device_id.c`, `src/tlv.c`, `src/sha256.c`): `-Os -fstack-protector` (`-fno-strict-aliasing` on `sha256.c`)
 - **Multilib:** default ARMv4T `libgcc.a` (no `CLZ` instructions anywhere in the ROM)
 
 ### `libgcc.a` Byte-for-Byte Verification (3,252 / 3,252 non-relocated bytes)
@@ -38,8 +41,10 @@ Identified and verified byte-for-byte:
 - `0x155fc` (`strlen`), `0x153fc` (`memcmp`), `0x157e8` (`reverse_bytes`): 100.0% exact match at plain `-O2` (with `ivopts` enabled)
 - `0x15498` (`memset`): unroll-by-2 short, word-splat, align, word-fill, cleanup, and byte-tail loops
 - `0x15624` (`strncpy`): exact 8 `strb`s and unroll-by-2 copy + zero-fill loops (73.4%, +4 B)
+- `0x156fc` (`memcpy`): hand-written ARM assembly in `src/memcpy.S` (byte-matching 100.0%, 8/8 `.S` files)
 - `0x010c0`, `0x010d0`, `0x010ec`: exact matches including `rsbs; movcc` logical NOT and redundant `ldrne r3, [pc, #4]` reloads
-- `src/drv_clients.c`: 72/73 byte-matched; `src/nucleus/nucleus_init.c`: 24/24 byte-matched
+- Fully byte-matched modules: `src/drv_clients.c` (73/73), `src/nucleus/nucleus_init.c` (24/24), `src/drv_mgr.c` (20/20), `src/gpio.c` (5/5), `src/dma.c` (4/4), `src/ncs_bn_add.c` (4/4), `src/ncs_bn_gcd.c` (3/3), `src/ncs_bn_ctx.c` (2/2), `src/ncs_bn_div.c` (1/1), `src/nucleus/smc.c` (5/5), `src/nucleus/inc.c` (2/2), `src/nucleus/ioc.c` (2/2), `src/nucleus/tmi.c` (1/1)
+- Near-complete OpenSSL 0.9.7m modules: `src/ncs_asn1.c` (18/19), `src/ncs_bn.c` (55/58), `src/ncs_rsa.c` (25/28)
 
 ## Rough Memory Map (first 256 KB)
 - `0x00000`–`0x0003f`: ARM exception vectors + literal table (`RESET=0x0000b870`, `UNDEF=0x0000bf10`, `SWI=0x0000bf4c`, `PABT=0x0000bf88`, `DABT=0x0000bfc4`, `IRQ=0x00000040`, `FIQ=0x0000bb9c`)
@@ -63,7 +68,7 @@ Identified and verified byte-for-byte:
 - `0x15494`–`0x157FF`: `libc` (`memcpy_thunk`, `memset`, `strlen`, `strncpy`, `memcpy`) — note: `strlen` matches 100% **with** `ivopts` enabled
 - `0x1695C`: `DMA_HISR`
 - `0x171F0`: Nucleus PLUS v1.15 banner xref
-- `0x19304`–`0x19C50+`: ASN.1 / bignum (`src/ncs_asn1_lib.c`, `src/ncs_a_int.c`)
+- `0x19304`–`0x19C50+`: OpenSSL 0.9.7m ASN.1 / bignum (`src/ncs_asn1.c`, `src/ncs_bn*.c`, `src/ncs_rsa.c`)
 - `0x1F0A0`–`0x1FC3F`: `libgcc` (`_divsi3.o`, `_arm_addsubdf3.o`, `_arm_muldivdf3.o`, `_arm_cmpdf2.o`, `_arm_fixdfsi.o`)
 
 ## Hardware Map Notes (CX II MMIO, from Hackspire)
@@ -122,37 +127,37 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 ### Key Strengthened Functions (Before → Step 2)
 | Function | Before | Step 2 | Delta | Change / Bug Found |
 |---|---:|---:|---:|---|
-| `sub_0001B9D0` | 0/25 | **25/25** | +25 | Non-zero `num`/`em_len`, `nu_stub_zero_18380=1`, `sub_00009E48` 0/1 |
-| `sub_0001CD88` | 0/25 | **20/25** | +20 | Multi-bit/window cases; **fixed bug**: returned `r` instead of `1` (and `sub_0001A560(r, 0u)` on `aa == 0`) |
-| `sub_00003430` | 1/25 | **19/25** | +18 | Full TLV tag stream (`0x5100..0x5900`) + `0xAA` sentinel buffer |
-| `sub_0001A938` | 0/25 | **14/25** | +14 | Non-NULL `ctx`, `rsa[12]=4`, cached/uncached `mont`, fallback callback |
-| `sub_0001D984` | 1/25 | **12/25** | +11 | Non-zero `nl`/`ri_words` + sentinel; **fixed bug**: `i <= total` → `i < total` (1-word OOB zero) |
-| `sub_000175D4` | 7/17 | **17/17** | +10 | `0xAA` sentinel across `0xA402FCD8..0xA402FD70` |
-| `sub_0000FDF0` | 0/6 | **6/6** | +6 | Stubbed `drv15_get_3fa/b/c` with distinct MHz and checked `sub_00008708` args |
+| `oaep_unpad` | 0/25 | **25/25** | +25 | Non-zero `num`/`em_len`, `nu_stub_zero_18380=1`, `DMC_Deallocate_Memory` 0/1 |
+| `bn_mod_exp_mont` | 0/25 | **20/25** | +20 | Multi-bit/window cases; **fixed bug**: returned `r` instead of `1` (and `bn_set_word(r, 0u)` on `aa == 0`) |
+| `tlv_parse_fw_header` | 1/25 | **19/25** | +18 | Full TLV tag stream (`0x5100..0x5900`) + `0xAA` sentinel buffer |
+| `rsa_crt_mod_exp` | 0/25 | **14/25** | +14 | Non-NULL `ctx`, `rsa[12]=4`, cached/uncached `mont`, fallback callback |
+| `bn_from_montgomery` | 1/25 | **12/25** | +11 | Non-zero `nl`/`ri_words` + sentinel; **fixed bug**: `i <= total` → `i < total` (1-word OOB zero) |
+| `TMI_Initialize` | 7/17 | **17/17** | +10 | `0xAA` sentinel across `0xA402FCD8..0xA402FD70` |
+| `boot_print_clocks` | 0/6 | **6/6** | +6 | Stubbed `drv15_get_3fa/b/c` with distinct MHz and checked `console_printf` args |
 | `wait_pmu_flag_7180` | 1/8 | **7/8** | +6 | Tested both `0x40A` and `0x123`; mirrored `delay_ms` logger |
-| `sub_00004C10` | 0/7 | **5/7** | +5 | Logged `sub_00004A6C` returning `0` and `-1` |
+| `spi_nand_read_full_page` | 0/7 | **5/7** | +5 | Logged `spi_nand_read_page_bytes` returning `0` and `-1` |
 | `delay_ms` | 0/6 | **4/6** | +4 | Added `ms=1, 5` with `_make_timer2_tick` |
 | `pack_nibbles_fad8` | 0/4 | **4/4** | +4 | Patched `drv23_get_u16_3ea/3eb` (was clobbering 4-byte thunks) |
 | `gpio_pin28_reset_12` | 0/3 | **3/3** | +3 | Trampoline-logged `gpio_pin28_pulse` and `gpio_pins_28_27_off` |
-| `sub_00010958` | 0/25 | **3/25** | +3 | Added `preset_hash` and SHA-256 loop paths with `progress_cb` |
+| `tlv_verify_signed_image` | 0/25 | **3/25** | +3 | Added `preset_hash` and SHA-256 loop paths with `progress_cb` |
 | `batt_is_low` / `batt_is_ok` | 0/3 | **2/3** | +2 | Stubbed `0xDE80` across `0xBB6..0xBB9` |
-| `nand_call_4a6c_page_off` | 0/2 | **2/2** | +2 | Logged `sub_00004A6C` call |
+| `nand_call_4a6c_page_off` | 0/2 | **2/2** | +2 | Logged `spi_nand_read_page_bytes` call |
 | `model_init_3e34` | 0/2 | **2/2** | +2 | Logged `sdram_total_size` for `0x101`/`0x202` |
-| `drv_get_info_14/18/28` | 0/1 | **1/1** | +1 | Logged `sub_000124D0` call |
+| `drv_get_info_14/18/28` | 0/1 | **1/1** | +1 | Logged `drv8_init_info_3e8` call |
 | `keypad_get_4e/46/56` | 0/1 | **1/1** | +1 | Removed from `is_void` so `r0` is compared; added real chords |
 | `keypad_copy_state` | 0/1 | **1/1** | +1 | `0xAA` sentinel + 20-byte non-zero source |
 | `nu_check_stack_get_f720/fcc0` | 0/1 | **1/1** | +1 | Logged `rtos_check_stack` (`0xC8E0`) |
-| `sub_00012C84/12CDC/12D38/12D90` | 2–3/3–4 | **100%** | +1 each | Custom `ioctl3_desc_code` copies 16-byte `SpiDesc` at `*(req+16)` |
-| `sub_0000E8BC` | 2/25 | **21/25** | +19 | Full success + failure paths (`0x10000000` load/zeroing) |
-| `sub_0001B33C` | 0/25 | **17/25** | +17 | Padding modes 1/3/4/9, cached & uncached `mont` |
-| `sub_0001B120` | 2/25 | **15/25** | +13 | Padding modes 1/3/9, CRT & modexp paths |
-| `sub_00010D74` | 2/25 | **15/25** | +13 | Valid `0x8000`+`0x8200`+`0x8210` and `0x8070` TLV streams |
-| `sub_0001AEF0` | 1/25 | **13/25** | +12 | Padding modes 1/2/3/4/99, CRT & modexp paths |
-| `sub_0001D1DC` | 1/25 | **5/25** | +4 | Window loop (`w=3, 1`); **fixed bug**: returned `r` instead of `1` (and `sub_0001A560(r, 0u)` when `g_ncs_fe48 == 0`) |
-| `sub_000107A4` | 1/25 | **3/25** | +2 | Valid TLV, `stub_zero_df6c` 0/1, `sub_0000FF90` 0/`0x80` |
+| `drv16_cmd_3eb/3ea/3e9 (0x12C84..0x12D90)` | 2–3/3–4 | **100%** | +1 each | Custom `ioctl3_desc_code` copies 16-byte `SpiDesc` at `*(req+16)` |
+| `boot_load_nand_image` | 2/25 | **21/25** | +19 | Full success + failure paths (`0x10000000` load/zeroing) |
+| `rsa_pub_encrypt` | 0/25 | **17/25** | +17 | Padding modes 1/3/4/9, cached & uncached `mont` |
+| `rsa_priv_encrypt` | 2/25 | **15/25** | +13 | Padding modes 1/3/9, CRT & modexp paths |
+| `tlv_parse_header_desc` | 2/25 | **15/25** | +13 | Valid `0x8000`+`0x8200`+`0x8210` and `0x8070` TLV streams |
+| `rsa_priv_decrypt` | 1/25 | **13/25** | +12 | Padding modes 1/2/3/4/99, CRT & modexp paths |
+| `bn_mod_exp_simple` | 1/25 | **5/25** | +4 | Window loop (`w=3, 1`); **fixed bug**: returned `r` instead of `1` (and `bn_set_word(r, 0u)` when `g_ncs_fe48 == 0`) |
+| `tlv_verify_cert_header` | 1/25 | **3/25** | +2 | Valid TLV, `stub_zero_df6c` 0/1, `crypto_verify_sig_sizes` 0/`0x80` |
 
 ### Remaining 11 Zero-Kill Functions (all `<= 56 B`)
-- Likely equivalent / structural: `sub_000097F8` (dead APCS `sub fp, ip, #4`), `pmu_get_table_6f48` (entry 17 matches default), `thunk_13138_b` (`NOP` falls through into `boot_d3d8` which also calls `wdog_disable`), `uart_reset_stats_save` (`memset` overwritten by `uart_save_regs`).
+- Likely equivalent / structural: `fatal_get_mode` (dead APCS `sub fp, ip, #4`), `pmu_get_table_6f48` (entry 17 matches default), `thunk_13138_b` (`NOP` falls through into `boot_d3d8` which also calls `wdog_disable`), `uart_reset_stats_save` (`memset` overwritten by `uart_save_regs`).
 - Still worth strengthening later: `uart_has_44`/`uart_has_60` (0/4), `TI_PMU_wakeupStatus` (0/3), `irq4_dispatch_ff2c` (0/3), `nand_print_info_eba8` (0/3), `boot_d990` (0/1), `thunk_fd64` (0/1).
 
 ### Uncapped Sweep (all 11,509 mutants, `--max-muts-per-func 0`)
@@ -165,26 +170,26 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 | `bl_skip` killed | 1,330 / 2,334 (57.0%) | **1,363 / 2,334 (58.4%)** |
 
 Batch 3 highlights:
-- `sub_00009E48`: `17/114 (14.9%)` → **`110/114 (96.5%)`** (+93; all 4 coalesce modes, bad guard, waiter split & whole-block)
-- `sub_0000AF94`: `9/63 (14.3%)` → **`58/63 (92.1%)`** (+49; ready-queue empty/non-empty, preemption, `g_nu_fc50 == 0`)
-- `sub_000069BC`: `22/178 (12.4%)` → **`125/178 (70.2%)`** (+103; all 47 ioctl commands); **fixed bug**: case `1013` was overwriting `req[3]` with `pmu_set_rail_state`'s return value whereas ROM leaves `req[3]` untouched
-- `sub_00004C58`: `4/39 (10.3%)` → **`22/39 (56.4%)`** (+18; happy path, `sub_0000476C` failure, `sub_00012D90` failure restore)
-- Also verified in passing: `sub_00012C84/12CDC/12D38/12D90` reserve 16 bytes below `lr` (`sub sp,#16; push {lr}; sub sp,#44; add ip,sp,#48; stm ip,{r0-r3}`), so the `stm` stays inside each function's own frame.
+- `DMC_Deallocate_Memory`: `17/114 (14.9%)` → **`110/114 (96.5%)`** (+93; all 4 coalesce modes, bad guard, waiter split & whole-block)
+- `TCC_Resume_Task`: `9/63 (14.3%)` → **`58/63 (92.1%)`** (+49; ready-queue empty/non-empty, preemption, `g_nu_fc50 == 0`)
+- `pmu_drv_ioctl`: `22/178 (12.4%)` → **`125/178 (70.2%)`** (+103; all 47 ioctl commands); **fixed bug**: case `1013` was overwriting `req[3]` with `pmu_set_rail_state`'s return value whereas ROM leaves `req[3]` untouched
+- `spi_nand_read_otp_page1`: `4/39 (10.3%)` → **`22/39 (56.4%)`** (+18; happy path, `spi_nand_wait_ready` failure, `drv16_cmd_3e9` failure restore)
+- Also verified in passing: `drv16_cmd_3eb/3ea/3e9 (0x12C84..0x12D90)` reserve 16 bytes below `lr` (`sub sp,#16; push {lr}; sub sp,#44; add ip,sp,#48; stm ip,{r0-r3}`), so the `stm` stays inside each function's own frame.
 
 ## Nucleus PLUS Behavioral Spec Audit (v1.14 Spec vs. v1.15 ROM)
-Cross-checked `src/nucleus/nucleus_helpers.c` against a clean-room prose behavioral specification of Nucleus PLUS v1.14 **and** our ROM disassembly (treating the ROM as ground truth where v1.14 and v1.15 differ):
-- **Real bug fixed — `sub_000112DC` (`0x112DC`):** Our C called `sub_000176D8(&g_nu_fc68, &p, count << 2, 0u, timeout)`, swapping `align` and `suspend` (which would cause divide-by-zero in `data % al`). ROM passes `r3 = arg1` (`align`) and `[sp] = 0` (`NO_SUSPEND`). Fixed in `src/nucleus/nucleus_helpers.c` and updated `tests/difftest.py` to log and compare `(size, align, suspend)` instead of passing `(4, 0)`.
-- **Verified ROM quirk (do NOT alter) — `sub_00009E48` (`0x9E48..0xA134`):** In the waiter wakeup loop (`0x9F00..0xA0CC`), the ROM compares `r5` (`next - prev`, the freed block's total size including its 16-byte header) against available free payload (`0x9F1C: cmp r5, r3`), and never loads `waiter->size` (`[r7, #16]`). Our second v1.14 behavioral spec confirms v1.14 compares `waiter->requested_size`, so this is a real **v1.15 ROM quirk** (kept verbatim to match the ROM).
+Cross-checked the Nucleus PLUS component files (`src/nucleus/{dmc,dmf,dms,inc,ioc,iof,pmc,smc,tcc,tmc,tmi}.c`, formerly `nucleus_helpers.c`) against a clean-room prose behavioral specification of Nucleus PLUS v1.14 **and** our ROM disassembly (treating the ROM as ground truth where v1.14 and v1.15 differ):
+- **Real bug fixed — `Dyn_Alloc_Zero_Words` (`0x112DC`):** Our C called `DMS_Allocate_Aligned_Memory(&g_nu_fc68, &p, count << 2, 0u, timeout)`, swapping `align` and `suspend` (which would cause divide-by-zero in `data % al`). ROM passes `r3 = arg1` (`align`) and `[sp] = 0` (`NO_SUSPEND`). Fixed in `src/ncs_bn.c` (formerly `src/nucleus/nucleus_helpers.c`) and updated `tests/difftest.py` to log and compare `(size, align, suspend)` instead of passing `(4, 0)`.
+- **Verified ROM quirk (do NOT alter) — `DMC_Deallocate_Memory` (`0x9E48..0xA134`):** In the waiter wakeup loop (`0x9F00..0xA0CC`), the ROM compares `r5` (`next - prev`, the freed block's total size including its 16-byte header) against available free payload (`0x9F1C: cmp r5, r3`), and never loads `waiter->size` (`[r7, #16]`). Our second v1.14 behavioral spec confirms v1.14 compares `waiter->requested_size`, so this is a real **v1.15 ROM quirk** (kept verbatim to match the ROM).
 - **Verified v1.14 → v1.15 ROM fixes/differences:**
-  - **LISR table (`sub_0000A840`, `sub_0000A970`):** v1.14 had a slot-0 sentinel collision bug (65 vectors, slots `0..8`). The CX II v1.15 ROM uses 33 vectors (`0..32`) and allocates slots `1..32`, keeping slot `0` strictly as the unregistered sentinel (still keeps the signed `vec > 32` check).
-  - **Task time-slice rotation (`sub_0000A9C0`):** Confirmed to be task time-slice rotation (called from `SYSTEM H` timer HISR `sub_00017570`), not HISR activation reset. Comments and `struct NuTask` typing updated accordingly.
-  - **Partition pools (`sub_00016DE0`, `sub_00016FB8`, `nu_cleanup_wait_16db0`):** Confirmed to match v1.14 fixed-size partition pools verbatim (`-34` without clearing `*out`, `-50` timeout, LIFO free list, global system lock `g_nu_f77c`).
-  - **Delta timers (`sub_00017240`, `sub_000172D4`, `sub_00017430`, `sub_00017570`, `sub_000175D4`):** Confirmed verbatim (`g_nu_fd48` busy flag, `g_nu_fd68` state 0/1/2, `g_nu_fd54` time-sliced task pointer, `reschedule` reloaded after unlink in `sub_00017430`).
+  - **LISR table (`TCC_Register_LISR`, `TCC_Dispatch_LISR`):** v1.14 had a slot-0 sentinel collision bug (65 vectors, slots `0..8`). The CX II v1.15 ROM uses 33 vectors (`0..32`) and allocates slots `1..32`, keeping slot `0` strictly as the unregistered sentinel (still keeps the signed `vec > 32` check).
+  - **Task time-slice rotation (`TCC_Time_Slice`):** Confirmed to be task time-slice rotation (called from `SYSTEM H` timer HISR `TMC_Timer_HISR`), not HISR activation reset. Comments and `struct NuTask` typing updated accordingly.
+  - **Partition pools (`PMC_Deallocate_Partition`, `PMC_Allocate_Partition`, `PMC_Cleanup`):** Confirmed to match v1.14 fixed-size partition pools verbatim (`-34` without clearing `*out`, `-50` timeout, LIFO free list, global system lock `g_nu_f77c`).
+  - **Delta timers (`TMC_Stop_Timer`, `TMC_Start_Timer`, `TMC_Timer_Expiration`, `TMC_Timer_HISR`, `TMI_Initialize`):** Confirmed verbatim (`g_nu_fd48` busy flag, `g_nu_fd68` state 0/1/2, `g_nu_fd54` time-sliced task pointer, `reschedule` reloaded after unlink in `TMC_Timer_Expiration`).
   - **Error/status codes:** All 24 service status codes and fatal error codes (`1`, `3`, `4`) match `nucleus1.14.md` §11 verbatim (`-15`, `-27`, `-32`, `-33`, `-34`, `-37`, `-48`, `-50`, `-51`, etc.).
 - **Confirmed matching contracts:**
-  - Two-tier protection & lock ordering: per-pool lock (`pool + 3`) always acquired before global system lock (`g_nu_f77c`); two-phase capture → drop global → lock `prot` → re-lock global → re-verify in `sub_0000B158` (timeout) and `sub_0000B29C` (terminate).
-  - Task resume (`sub_0000AF94`): delayed pure-suspend (`+25`), signal-active (`+90`), saved state (`+89`), active timer (`+116`), empty→non-empty bitmap updates, strict `<` priority preemption, `g_nu_fcb4 == 1` startup rule, switch signaled only when current thread ID is `"TASK"` (`0x5441534B`).
-  - Semaphores (`sub_0000992C`, `sub_000098B4`, `sub_000099FC`, `sub_00009AD0`): FIFO (`suspend_type == 6`) vs priority (`!= 6`), direct handoff on release, delete clears ID under global lock, unlinks under registry lock, wakes all waiters accumulating `preempt`, relinquishes once after loop.
-  - Dynamic memory pools (`sub_0000A214`, `sub_0000A360`, `sub_000176D8`, `sub_00009E48`): 16-byte block header + 8-byte free-list links (`min_alloc >= 28`, initial `avail = aligned_size - 40`), immediate bidirectional coalescing (4 cases), tail-split iff `avail >= min_alloc + 16 + req`, aligned allocate front-split gap `< min_alloc + 32` advances and drops alignment requirement if suspended (wait record stores only `req`).
-  - Task create/suspend (`sub_0000B608`, `sub_0000AC8C`): non-self suspend yields while target holds protection (`+56`), double pure suspend sets delayed flag (`+25`), `ticks == -1` skips timer.
+  - Two-tier protection & lock ordering: per-pool lock (`pool + 3`) always acquired before global system lock (`g_nu_f77c`); two-phase capture → drop global → lock `prot` → re-lock global → re-verify in `TCC_Task_Timeout` (timeout) and `TCC_Terminate_Task` (terminate).
+  - Task resume (`TCC_Resume_Task`): delayed pure-suspend (`+25`), signal-active (`+90`), saved state (`+89`), active timer (`+116`), empty→non-empty bitmap updates, strict `<` priority preemption, `g_nu_fcb4 == 1` startup rule, switch signaled only when current thread ID is `"TASK"` (`0x5441534B`).
+  - Semaphores (`SMC_Create_Semaphore`, `SMC_Release_Semaphore`, `SMC_Obtain_Semaphore`, `SMC_Delete_Semaphore`): FIFO (`suspend_type == 6`) vs priority (`!= 6`), direct handoff on release, delete clears ID under global lock, unlinks under registry lock, wakes all waiters accumulating `preempt`, relinquishes once after loop.
+  - Dynamic memory pools (`DMC_Create_Memory_Pool`, `DMC_Allocate_Memory`, `DMS_Allocate_Aligned_Memory`, `DMC_Deallocate_Memory`): 16-byte block header + 8-byte free-list links (`min_alloc >= 28`, initial `avail = aligned_size - 40`), immediate bidirectional coalescing (4 cases), tail-split iff `avail >= min_alloc + 16 + req`, aligned allocate front-split gap `< min_alloc + 32` advances and drops alignment requirement if suspended (wait record stores only `req`).
+  - Task create/suspend (`TCC_Create_Task`, `TCC_Suspend_Task`): non-self suspend yields while target holds protection (`+56`), double pure suspend sets delayed flag (`+25`), `ticks == -1` skips timer.
 

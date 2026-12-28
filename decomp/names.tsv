@@ -18,23 +18,23 @@ addr	name	evidence
 0x000010D0	auth_toggle_dev_mode	toggles g_auth.use_dev
 0x000010EC	auth_clear_dev_mode	clears g_auth.use_dev
 0x00001130	auth_entry_size	returns 0x10e (270)
-0x000011AC	sha256_hw_read_digest	src/misc_leaf4.c: byte-swap 8 SHA-256 digest words from 0xCC000060..0xCC00007C into dst
+0x000011AC	sha256_hw_read_digest	src/sha256.c: byte-swap 8 SHA-256 digest words from 0xCC000060..0xCC00007C into dst
 0x0000131C	drv_get_handle_14	src/drv_clients.c
 0x00001350	drv14_cmd_3ee	src/drv_clients2.c
 0x000013E8	drv14_cmd_3ef	src/drv_clients2.c
-0x0000153C	sha256_reset_153c	src/misc_leaf4.c
+0x0000153C	sha256_reset_153c	src/sha256.c
 0x00001638	drv_get_handle_17	src/drv_clients.c
 0x0000166C	drv17_get_info_3e8	src/drv_clients2.c: query drv17 cmd 1000 for two u32 values and one status byte
 0x0000174C	is_valid_slot_32	returns slot <= 32
-0x000017C8	gpio_restore_row_bytes	src/misc_leaf4.c: restore 5 low bytes from g_arr_9420 into strided GPIO registers at dst+8
-0x00001B1C	thunk_2b5c	src/misc_leaf3.c
+0x000017C8	gpio_restore_row_bytes	src/gpio.c: restore 5 low bytes from g_arr_9420 into strided GPIO registers at dst+8
+0x00001B1C	thunk_2b5c	src/thunks.c
 0x0000266C	drv_get_handle_18	src/drv_clients.c
 0x000026A0	drv_ioctl_18	src/drv_clients.c
 0x000026C8	drv18_cmd_3f6	src/drv_clients2.c
 0x00002708	drv18_cmd_3f5	src/drv_clients2.c: drv18 ioctl cmd 0x3F5 wrapper with slot validation
-0x0000275C	drv18_cmd_3f4	src/batch6.c
-0x000027A0	drv18_cmd_3f3	src/batch6.c
-0x000027E8	drv18_cmd_3f2	src/batch6.c
+0x0000275C	drv18_cmd_3f4	src/drv_misc.c
+0x000027A0	drv18_cmd_3f3	src/drv_misc.c
+0x000027E8	drv18_cmd_3f2	src/drv_misc.c
 0x00002830	drv18_cmd_3f1	src/drv_clients2.c: drv18 ioctl cmd 0x3F1 byte query with slot validation
 0x00002880	drv18_cmd_3f0	src/drv_clients2.c: drv18 ioctl cmd 0x3F0 byte query with slot validation
 0x000028CC	drv18_cmd_3ef	src/drv_clients2.c: drv18 ioctl cmd 0x3EF byte query with slot validation
@@ -43,9 +43,9 @@ addr	name	evidence
 0x000029B4	drv18_cmd_3ec	src/drv_clients2.c: drv18 ioctl cmd 0x3EC setter with slot validation
 0x000029FC	drv18_cmd_3eb	src/drv_clients2.c: drv18 ioctl cmd 0x3EB setter with slot validation
 0x00002A48	drv18_cmd_3ea	src/drv_clients2.c: drv18 ioctl cmd 0x3EA setter with slot validation
-0x00002A94	drv18_cmd_3e9	src/misc_leaf5.c
+0x00002A94	drv18_cmd_3e9	src/drv_misc.c
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
-0x00002D7C	hisr_2d7c_trigger	src/misc_leaf4.c
+0x00002D7C	hisr_2d7c_trigger	src/isrmgr.c
 0x00002E08	drv_get_handle_23	src/drv_clients.c
 0x00002E3C	drv_ioctl_23	src/drv_clients.c
 0x00002E64	drv23_cmd_3fe	src/drv_clients2.c
@@ -60,9 +60,9 @@ addr	name	evidence
 0x00003048	drv23_get_u32_3ec	src/drv_clients.c
 0x00003078	drv23_get_u16_3eb	src/drv_clients.c
 0x000030AC	drv23_get_u16_3ea	src/drv_clients.c
-0x00003100	desc_copy_3100	src/misc_leaf4.c
-0x00003A40	get_table_3a40	src/misc_leaf3.c
-0x00003A58	sdram_total_size	src/misc_leaf4.c
+0x00003100	desc_copy_3100	src/boot_hdr.c
+0x00003A40	get_table_3a40	src/thunks.c
+0x00003A58	sdram_total_size	src/sdram.c
 0x00003A94	sdram_get_reg4_bit8	FTDDR3030 SDRAM ctrl: (0x90120004 & 0x100) >> 8
 0x00003CE8	drv_get_handle_22	src/drv_clients.c
 0x00003D1C	drv_ioctl_22	src/drv_clients.c
@@ -72,41 +72,41 @@ addr	name	evidence
 0x00003DAC	drv22_set_arg1_3eb	src/drv_clients2.c
 0x00003DD4	drv22_get_u32_3ea	src/drv_clients2.c
 0x00003E08	drv22_set_pair_3e9	src/drv_clients2.c
-0x00003E34	model_init_3e34	src/misc_leaf3.c
+0x00003E34	model_init_3e34	src/thunks.c
 0x00003E4C	nand_geom_get	returns &g_nand_geom (0xA402A624)
 0x00003E58	nand_geom_page_size	returns 1 << g_nand_geom.page_shift
 0x00003E70	nand_geom_get_10	returns g_nand_geom.field_10
 0x00003E80	nand_geom_page_align_down	addr & (~0U << g_nand_geom.page_shift)
 0x00003E98	nand_geom_align_down_block	addr & -(field_14 << page_shift)
-0x00003EB8	nand_geom_block_size	src/misc_leaf4.c
+0x00003EB8	nand_geom_block_size	src/nand_util.c
 0x00003EE4	nand_geom_get_18	returns g_nand_geom.field_18
 0x00003EF4	nand_geom_get_flag24	returns g_nand_geom.flag_24
-0x0000402C	obj_init_402c	src/misc_leaf4.c
-0x00004064	thunk_add16_9ad0	src/misc_leaf3.c
-0x000040B8	drv_release_40b8	src/batch7.c
-0x00004620	nand_div_page_size	src/misc_leaf3.c
-0x00004748	nand_block_parity_4096	src/misc_leaf3.c
-0x00004B3C	nand_call_4a6c_page_off	src/misc_leaf5.c
+0x0000402C	obj_init_402c	src/nand_util.c
+0x00004064	thunk_add16_9ad0	src/thunks.c
+0x000040B8	drv_release_40b8	src/drv_misc.c
+0x00004620	nand_div_page_size	src/thunks.c
+0x00004748	nand_block_parity_4096	src/thunks.c
+0x00004B3C	nand_call_4a6c_page_off	src/nand_util.c
 0x00005634	nand_print_bad_blocks	xref '-- Bad Block list --' @ 0x2055c
 0x000058D8	nand_stats_get	returns g_nand_stats[idx] (0xA402A6CC)
 0x000058E8	nand_map_get	returns g_nand_map[idx] (0xA4027BA0)
 0x000058F8	nand_map_set	sets g_nand_map[idx] = val
 0x00005908	nand_stats_latch	copies g_nand_stats[14] to [13]
-0x0000591C	nand_map_scaled	src/misc_leaf3.c
-0x00005938	nand_stats_add_scaled	src/misc_leaf3.c
-0x00005968	nand_stats_update_13	src/misc_leaf3.c
-0x00005994	nand_skip_bad_blocks_stat	src/misc_leaf4.c: walk NAND blocks skipping bad ones and accumulate skipped size in stats[idx2]
-0x000059F4	nand_stats_accum_59f4	src/misc_leaf4.c
-0x00005A2C	nand_stats_flush	src/misc_leaf3.c
+0x0000591C	nand_map_scaled	src/thunks.c
+0x00005938	nand_stats_add_scaled	src/thunks.c
+0x00005968	nand_stats_update_13	src/thunks.c
+0x00005994	nand_skip_bad_blocks_stat	src/nand_util.c: walk NAND blocks skipping bad ones and accumulate skipped size in stats[idx2]
+0x000059F4	nand_stats_accum_59f4	src/nand_util.c
+0x00005A2C	nand_stats_flush	src/thunks.c
 0x00005C58	drv_get_handle_24	src/drv_clients.c
 0x00005C8C	drv24_cmd_3ef	src/drv_clients.c
 0x00005CC0	drv24_cmd_3ee	src/drv_clients.c
-0x00005CF4	drv24_cmd_3ed	src/misc_leaf5.c
+0x00005CF4	drv24_cmd_3ed	src/drv_misc.c
 0x00005D34	drv24_cmd_3ec	src/drv_clients.c
-0x00005D64	drv24_get_u32_3ea	src/batch6.c
-0x00005DA4	drv24_get_u32_3eb	src/batch6.c
-0x00005DE4	drv24_get_u32_3e9	src/batch6.c
-0x00005E24	clock_calc_5e24	src/misc_leaf3.c
+0x00005D64	drv24_get_u32_3ea	src/drv_misc.c
+0x00005DA4	drv24_get_u32_3eb	src/drv_misc.c
+0x00005DE4	drv24_get_u32_3e9	src/drv_misc.c
+0x00005E24	clock_calc_5e24	src/thunks.c
 0x00005F10	pmu_is_periph_disabled	src/pmu_ext.c
 0x00005F68	pmu_check_bits_2_3	Aladdin PMU: checks (0x90140858 & 0x0c) == 0x0c
 0x00005F88	pmu_check_bits_4_5	Aladdin PMU: checks (0x90140858 & 0x30) == 0x30
@@ -116,7 +116,7 @@ addr	name	evidence
 0x00006008	pmu_get_810_bit8	Aladdin PMU: returns (0x90140810 & 0x100) >> 8
 0x00006020	pmu_find_freq_band	src/pmu_ext.c
 0x00006054	pmu_freq_to_code	src/pmu_ext.c
-0x000060A8	pmu_pll_idx_to_code	src/batch6.c
+0x000060A8	pmu_pll_idx_to_code	src/pmu_helpers.c
 0x000060EC	pmu_pack_pll_cfg	src/pmu_ext.c
 0x00006124	pmu_encode_clk_freq_code	src/pmu_ext.c: encode derived clock frequency band into bits 8..9 of PMU cfg word
 0x00006178	pmu_inc_clamp_32	if (v <= 32) v++
@@ -128,30 +128,30 @@ addr	name	evidence
 0x00006294	pmu_clear_804_bit8	Aladdin PMU: 0x90140804 &= ~0x100
 0x000062AC	pmu_set_830_834_field	src/pmu_ext.c
 0x00006320	pmu_prepare_sleep_6320	Aladdin PMU: clears 0x850/0x854, sets ctrl bit 10
-0x00006358	pmu_check_flags_56_57	src/misc_leaf4.c
+0x00006358	pmu_check_flags_56_57	src/pmu_helpers.c
 0x0000638C	pmu_periph_enable_bit	src/pmu_ext.c
 0x000063C4	pmu_clear_wakeup_mask_bit	src/pmu_ext.c: clear wakeup mask bit in block+60/PMU+0x04 and update PMU+0x08 under IRQ lock
 0x0000641C	pmu_periph_disable_bit	src/pmu_ext.c
 0x000064BC	pmu_set_wakeup_mask_bit	src/pmu_ext.c
 0x000064D8	pmu_set_818_bit4	src/pmu_ext.c
-0x000064FC	pmu_setup_8_c00	src/pmu_ext.c
-0x00006524	pmu_setup_8_3000	src/pmu_ext.c
-0x0000654C	pmu_mode_654c	src/misc_leaf5.c
+0x000064FC	pmu_setup_8_c00	src/drv_mgr.c
+0x00006524	pmu_setup_8_3000	src/drv_mgr.c
+0x0000654C	pmu_mode_654c	src/pmu_helpers.c
 0x00006584	pmu_select_pll_idx	src/pmu_ext.c: store PLL index at ctx+84 and apply PLL config via SRAM veneer
-0x0000685C	pmu_check_clk_685c	src/misc_leaf4.c
-0x000068F4	pmu_wait_c00_68f4	src/misc_leaf4.c
-0x00006924	pmu_wait_3000_6924	src/misc_leaf4.c
-0x00006954	pmu_set_rail_state	src/batch6.c
-0x00006994	pmu_pair_6954	src/misc_leaf4.c
+0x0000685C	pmu_check_clk_685c	src/pmu_helpers.c
+0x000068F4	pmu_wait_c00_68f4	src/pmu_helpers.c
+0x00006924	pmu_wait_3000_6924	src/pmu_helpers.c
+0x00006954	pmu_set_rail_state	src/pmu_helpers.c
+0x00006994	pmu_pair_6954	src/pmu_helpers.c
 0x00006F48	pmu_get_table_6f48	src/pmu_ext.c
 0x00006F64	set_var_a70c	sets g_var_a70c = val
 0x00006F74	mmio_bic_locked	src/pmu_ext.c
 0x00006F9C	mmio_orr_locked	src/pmu_ext.c
 0x00006FC4	pmu_install_sleep_stub_range	src/thunks.c: compute sleep stub length (end - dst) and fall through to pmu_install_sleep_stub
 0x00006FC8	pmu_install_sleep_stub	src/hw_helpers.c: copy sleep stub from 0x00023718, clean D-cache, drain WB, and invalidate I-cache
-0x00007018	clk_get_3	src/misc_leaf4.c
-0x00007020	clk_get_2	src/misc_leaf4.c
-0x00007028	clk_get_1	src/misc_leaf4.c
+0x00007018	clk_get_3	src/pmu_helpers.c
+0x00007020	clk_get_2	src/pmu_helpers.c
+0x00007028	clk_get_1	src/pmu_helpers.c
 0x00007030	drv_get_handle_15	src/drv_clients.c
 0x00007064	drv15_cmd_40e	src/drv_clients2.c
 0x0000709C	drv15_cmd_3f9	src/drv_clients.c
@@ -197,21 +197,21 @@ addr	name	evidence
 0x000077AC	drv15_set_u32_3e9	src/drv_clients2.c
 0x000077EC	drv_get_handle_25	src/drv_clients.c
 0x00007820	drv_ioctl_25	src/drv_clients.c
-0x00007848	drv25_read_u16_3eb	src/batch6.c
-0x00007890	drv25_write_pkt	src/batch6.c
+0x00007848	drv25_read_u16_3eb	src/drv_misc.c
+0x00007890	drv25_write_pkt	src/drv_misc.c
 0x000078D0	drv25_get_info_3e9	src/drv_clients2.c: query drv25 cmd 0x3E9 for two u16 values and one u32 value
 0x0000792C	drv25_cmd_3ec	src/drv_clients.c
 0x00007954	zero_pair_struct	zeros u32+4 and two u16s at +0,+2
-0x00007F3C	nu_cmp_counts_7f3c	src/misc_leaf4.c
-0x00007F70	RingBuf_Init	src/nucleus/nucleus_helpers.c: initialize ring buffer base pointer, size, and read/write indices under RTOS lock
+0x00007F3C	nu_cmp_counts_7f3c	src/drv_misc.c
+0x00007F70	RingBuf_Init	src/drv_mgr.c: initialize ring buffer base pointer, size, and read/write indices under RTOS lock
 0x00007FBC	get_flag_a402a72c	returns *(u8*)0xA402A72C
-0x000080E4	drv_7fcc_cmd_3ee	src/batch6.c
+0x000080E4	drv_7fcc_cmd_3ee	src/drv_misc.c
 0x00008184	call_8138_flag	src/hw_helpers.c
 0x000081E0	call_8194_flag	src/hw_helpers.c
-0x000081F4	drv_7fcc_cmd_3eb	src/batch7.c
-0x00008250	call_81f4_flag	src/batch7.c
+0x000081F4	drv_7fcc_cmd_3eb	src/drv_misc.c
+0x00008250	call_81f4_flag	src/drv_misc.c
 0x000082C4	call_8264_flag	src/hw_helpers.c
-0x00008360	set_flag_8360	src/misc_leaf4.c
+0x00008360	set_flag_8360	src/drv_misc.c
 0x000083A0	uart_irq_dispatch	src/hw_helpers.c: disable matching VIC IRQ slot and activate its HISR if armed
 0x00008734	clear_stats_48_64	zeros p[12..16]
 0x00008754	uart_reset_stats_save	src/hw_helpers.c
@@ -219,17 +219,17 @@ addr	name	evidence
 0x00008794	uart_has_60	src/hw_helpers.c
 0x000087AC	uart_has_44	src/hw_helpers.c
 0x000087C4	uart_not_has_44	src/hw_helpers.c
-0x000087D8	thunk_add8_98b4	src/misc_leaf3.c
-0x000087E0	thunk_add8_99fc_neg1	src/misc_leaf3.c
-0x000087EC	thunk_89bc	src/misc_leaf3.c
+0x000087D8	thunk_add8_98b4	src/thunks.c
+0x000087E0	thunk_add8_99fc_neg1	src/thunks.c
+0x000087EC	thunk_89bc	src/thunks.c
 0x000087F0	uart_write_byte	src/hw_helpers.c
 0x0000880C	uart_write_str	src/hw_helpers.c
-0x00008834	thunk_add68_7e7c	src/misc_leaf3.c
+0x00008834	thunk_add68_7e7c	src/thunks.c
 0x0000883C	uart_tx_task	xref 'uart_tx' @ 0x2090d
 0x0000888C	uart_set_baud_divisor	src/uart_regs.c: compute UART fractional baud-rate dividers into regs[9] and regs[10]
 0x000088E8	uart_save_regs	saves UART regs[9..12] into ctx
-0x00008A98	uart_irq_disable	src/batch6.c
-0x00008ADC	uart_irq_enable	src/batch6.c
+0x00008A98	uart_irq_disable	src/drv_misc.c
+0x00008ADC	uart_irq_enable	src/drv_misc.c
 0x00008B20	uart_set_loopback_en	src/hw_helpers.c
 0x00008B64	serial_status_bit1	returns (s->regs[6] >> 1) & 1
 0x00008B78	serial_status_bit0	returns s->regs[6] & 1
@@ -243,25 +243,25 @@ addr	name	evidence
 0x00008FA8	uart_wait_tx_ready	src/hw_helpers.c
 0x000090B8	uart_wait_rx_ready	src/hw_helpers.c
 0x00009478	timer2_read_inv16	SP804 timer2: (~0x900D0024) & 0xffff
-0x00009494	timer2_read_inv16_thunk	src/misc_leaf3.c
-0x00009498	delay_ms	src/batch6.c
-0x000094D8	delay_ms_thunk	src/misc_leaf3.c
+0x00009494	timer2_read_inv16_thunk	src/thunks.c
+0x00009498	delay_ms	src/boot.c
+0x000094D8	delay_ms_thunk	src/thunks.c
 0x0000960C	poll_until_timeout	src/hw_helpers.c: poll predicate(arg) until nonzero or timer2-based timeout expires
-0x00009658	run_init_array	src/nucleus/nucleus_helpers.c
+0x00009658	run_init_array	src/drv_mgr.c
 0x00009684	nu_nop_9684	src/nucleus/nucleus_helpers.c
-0x0000968C	probe_table_968c	src/misc_leaf4.c
-0x000096B4	nu_elapsed_ticks	src/nucleus/nucleus_helpers.c
-0x0000988C	SMC_Cleanup	src/nucleus/nucleus_helpers.c
-0x00009E18	DMC_Cleanup	src/nucleus/nucleus_helpers.c
+0x0000968C	probe_table_968c	src/nucleus/nucleus_helpers.c
+0x000096B4	nu_elapsed_ticks	src/drv_misc.c
+0x0000988C	SMC_Cleanup	src/nucleus/smc.c
+0x00009E18	DMC_Cleanup	src/nucleus/dmc.c
 0x0000A570	CSC_Place_On_List	src/nucleus/csc.c: circular doubly-linked list insert (tail / before head)
 0x0000A5A0	CSC_Priority_Place_On_List	src/nucleus/csc.c: circular doubly-linked list priority insert (inferred name)
 0x0000A618	CSC_Remove_From_List	src/nucleus/csc.c: circular doubly-linked list remove
-0x0000A64C	DMF_Established_Memory_Pools	src/nucleus/nucleus_helpers.c
-0x0000A770	DMF_Memory_Pool_Pointers	src/nucleus/nucleus_helpers.c: collect up to max pointers from circular dynamic memory pool list g_nu_f724
-0x0000A808	TCC_Current_HISR_Pointer	src/nucleus/nucleus_helpers.c
-0x0000AF04	TCC_Task_Sleep	src/nucleus/nucleus_helpers.c
-0x0000AF4C	TCC_Suspend_Service	src/nucleus/nucleus_helpers.c
-0x0000B478	TCC_Delete_HISR	src/nucleus/nucleus_helpers.c
+0x0000A64C	DMF_Established_Memory_Pools	src/nucleus/dmf.c
+0x0000A770	DMF_Memory_Pool_Pointers	src/nucleus/dmf.c: collect up to max pointers from circular dynamic memory pool list g_nu_f724
+0x0000A808	TCC_Current_HISR_Pointer	src/nucleus/tcc.c
+0x0000AF04	TCC_Task_Sleep	src/nucleus/tcc.c
+0x0000AF4C	TCC_Suspend_Service	src/nucleus/tcc.c
+0x0000B478	TCC_Delete_HISR	src/nucleus/tcc.c
 0x0000B870	reset_entry	vector table @ 0x20
 0x0000B8D4	startup_get_boot_flag	src/startup.S: reads boot flag at 0xA4028268
 0x0000B8E0	vic_set_handler	src/startup.S: sets IRQ vector table slot
@@ -318,35 +318,35 @@ addr	name	evidence
 0x0000D088	TMT_Disable_Timer	src/nucleus/nucleus_port.S: marks timer state expired
 0x0000D098	TMT_Retrieve_TS_Task	src/nucleus/nucleus_port.S: returns active time-sliced thread
 0x0000D0BC	TMT_Timer_Interrupt	src/nucleus/nucleus_port.S: SP804 timer2 tick ISR
-0x0000D2E0	fastboot_cache_get	src/hw_helpers.c
-0x0000D32C	fastboot_cache_clear	src/hw_helpers.c
-0x0000D364	nop_d364	src/misc_leaf3.c
+0x0000D2E0	fastboot_cache_get	src/vic_fastboot.c
+0x0000D32C	fastboot_cache_clear	src/vic_fastboot.c
+0x0000D364	nop_d364	src/boot.c
 0x0000D39C	boot_kernel_error	xref 'Kernel error.' & 'panic.ldf'
-0x0000D3C4	thunk_13138_a	src/misc_leaf3.c
-0x0000D3C8	thunk_13138_b	src/misc_leaf3.c
-0x0000D3D8	boot_d3d8	src/misc_leaf3.c
+0x0000D3C4	thunk_13138_a	src/thunks.c
+0x0000D3C8	thunk_13138_b	src/thunks.c
+0x0000D3D8	boot_d3d8	src/thunks.c
 0x0000D3E8	boot_set_ship_mode	xref 'setShipMode:  TRUE/FALSE'
 0x0000D4A8	boot_set_delay_d4a8	src/hw_helpers.c
-0x0000D4D8	boot_d4d8	src/batch6.c
-0x0000D518	keypad_wait_release	src/misc_leaf5.c
+0x0000D4D8	boot_d4d8	src/boot.c
+0x0000D518	keypad_wait_release	src/keypad.c
 0x0000D550	boot_print_option	xref 'Boot option: '
 0x0000D5DC	boot_enter_recovery	xref 'Entering Recovery Mode.'
 0x0000D7F4	boot_fastboot_resume	xref 'Fastboot resuming'
 0x0000D888	boot_sdram_memtest	xref 'SDRAM memory test:   '
-0x0000D958	read_u16_d958	src/misc_leaf4.c
-0x0000D990	boot_d990	src/misc_leaf3.c
-0x0000D9E8	boot_mfg_install_msg	src/misc_leaf3.c
+0x0000D958	read_u16_d958	src/boot.c
+0x0000D990	boot_d990	src/thunks.c
+0x0000D9E8	boot_mfg_install_msg	src/thunks.c
 0x0000DA10	boot_check_nand	xref 'Checking for NAND: '
-0x0000DD1C	boot_print_pct_dd1c	src/misc_leaf3.c
+0x0000DD1C	boot_print_pct_dd1c	src/thunks.c
 0x0000DE48	get_var_cc5c_addr	returns &g_var_cc5c
 0x0000DE80	stub_zero_de80	returns 0
 0x0000DED0	stub_zero_ded0	returns 0
-0x0000DED8	nop_ded8	src/misc_leaf3.c
+0x0000DED8	nop_ded8	src/thunks.c
 0x0000DF6C	stub_zero_df6c	returns 0
 0x0000DF74	boot_stage_banner	xref 'Boot ROM Stage  '
 0x0000E09C	boot_xmodem_download	xref 'Begin XMODEM file transfer.'
 0x0000E24C	popcount_u32	src/libc_ext.c
-0x0000E274	keypad_total_pressed	src/misc_leaf4.c
+0x0000E274	keypad_total_pressed	src/keypad.c
 0x0000E2AC	keypad_is_key_pressed	g_keypad_state[row] & (1 << col)
 0x0000E348	keypad_get_4e	src/hw_helpers.c
 0x0000E35C	keypad_get_46	src/hw_helpers.c
@@ -357,69 +357,69 @@ addr	name	evidence
 0x0000E5B0	keypad_irq_activate	src/hw_helpers.c
 0x0000E64C	keypad_wait_ready	src/hw_helpers.c
 0x0000E698	call_fn_ptr	src/hw_helpers.c
-0x0000EB3C	drv_call_e8bc	src/misc_leaf4.c
-0x0000EB5C	drv_call_12004	src/misc_leaf4.c
-0x0000EB84	drv_call_11e90	src/misc_leaf4.c
-0x0000EBA8	nand_print_info_eba8	src/misc_leaf4.c
-0x0000EBE4	sdram_data_bus_test	src/hw_helpers.c
-0x0000EC40	sdram_addr_pattern	src/hw_helpers.c
+0x0000EB3C	drv_call_e8bc	src/boot.c
+0x0000EB5C	drv_call_12004	src/boot.c
+0x0000EB84	drv_call_11e90	src/boot.c
+0x0000EBA8	nand_print_info_eba8	src/nand_util.c
+0x0000EBE4	sdram_data_bus_test	src/sdram_test.c
+0x0000EC40	sdram_addr_pattern	src/sdram_test.c
 0x0000EC6C	bit_length_u32	src/libc_ext.c
-0x0000EDC4	sdram_write_pattern	src/hw_helpers.c: write 514-byte ROM pattern across 16 MB SDRAM with stride
+0x0000EDC4	sdram_write_pattern	src/sdram_test.c: write 514-byte ROM pattern across 16 MB SDRAM with stride
 0x0000ED6C	boot_clear_sdram	xref 'Clearing SDRAM...'
-0x0000F0F0	bit_acc_push_f0f0	src/misc_leaf4.c
-0x0000F120	nop_f120	src/misc_leaf3.c
-0x0000F124	zero_160_set_88	src/misc_leaf3.c
-0x0000F198	batt_is_low	src/misc_leaf3.c
-0x0000F1BC	batt_is_ok	src/misc_leaf3.c
+0x0000F0F0	bit_acc_push_f0f0	src/bit_acc.c
+0x0000F120	nop_f120	src/thunks.c
+0x0000F124	zero_160_set_88	src/thunks.c
+0x0000F198	batt_is_low	src/thunks.c
+0x0000F1BC	batt_is_ok	src/thunks.c
 0x0000F1E0	boot_check_battery	xref 'Checking battery level.'
-0x0000F230	pmu_flag_7180_is_zero	src/misc_leaf3.c
-0x0000F244	wait_pmu_flag_7180	src/misc_leaf3.c
+0x0000F230	pmu_flag_7180_is_zero	src/thunks.c
+0x0000F244	wait_pmu_flag_7180	src/thunks.c
 0x0000F274	boot_power_off	xref 'Turning device off'
-0x0000F39C	thunk_d438	src/misc_leaf3.c
-0x0000F3A0	boot_f3a0	src/misc_leaf3.c
+0x0000F39C	thunk_d438	src/thunks.c
+0x0000F3A0	boot_f3a0	src/thunks.c
 0x0000F3C8	sum8_checksum	src/libc_ext.c
-0x0000F3FC	call_8184_u8	src/misc_leaf3.c
-0x0000F40C	thunk_8250	src/batch7.c
-0x0000F410	call_f40c_21	src/misc_leaf3.c
-0x0000F418	call_f40c_6	src/misc_leaf3.c
-0x0000F420	call_f40c_24	src/misc_leaf3.c
-0x0000F428	call_81e0_u8	src/misc_leaf3.c
-0x0000F510	poll_f43c_5120	src/misc_leaf5.c
-0x0000F854	nop_f854	src/misc_leaf3.c
-0x0000F858	record_elapsed_f858	src/misc_leaf3.c
+0x0000F3FC	call_8184_u8	src/thunks.c
+0x0000F40C	thunk_8250	src/drv_misc.c
+0x0000F410	call_f40c_21	src/thunks.c
+0x0000F418	call_f40c_6	src/thunks.c
+0x0000F420	call_f40c_24	src/thunks.c
+0x0000F428	call_81e0_u8	src/thunks.c
+0x0000F510	poll_f43c_5120	src/xmodem.c
+0x0000F854	nop_f854	src/thunks.c
+0x0000F858	record_elapsed_f858	src/thunks.c
 0x0000F888	crc32_init	returns 0xffffffff
 0x0000F890	crc32_finish	returns ~crc
-0x0000F8FC	call_166c_u8	src/misc_leaf3.c
-0x0000FAD0	thunk_30ac	src/misc_leaf3.c
-0x0000FAD4	thunk_3078	src/misc_leaf3.c
-0x0000FAD8	pack_nibbles_fad8	src/misc_leaf4.c
-0x0000FAFC	div10_u8	src/misc_leaf3.c
-0x0000FB10	mod10_u8	src/misc_leaf3.c
+0x0000F8FC	call_166c_u8	src/thunks.c
+0x0000FAD0	thunk_30ac	src/thunks.c
+0x0000FAD4	thunk_3078	src/thunks.c
+0x0000FAD8	pack_nibbles_fad8	src/boot.c
+0x0000FAFC	div10_u8	src/thunks.c
+0x0000FB10	mod10_u8	src/thunks.c
 0x0000FB50	boot_print_banner	xref 'Build: 2018/3/2, 14:16:20'
-0x0000FB5C	get_build_date_str	src/misc_leaf3.c
-0x0000FDCC	thunk_fd64	src/misc_leaf3.c
-0x0000FDD0	call_fd64_if_5	src/misc_leaf3.c
+0x0000FB5C	get_build_date_str	src/thunks.c
+0x0000FDCC	thunk_fd64	src/thunks.c
+0x0000FDD0	call_fd64_if_5	src/drv_mgr.c
 0x0000FEE0	memchr_nz	src/libc_ext.c
-0x0000FF2C	irq4_dispatch_ff2c	src/misc_leaf4.c
-0x0001007C	asn1_hdr_len_1007c	src/batch6.c
-0x000100C0	asn1_skip_hdr_100c0	src/misc_leaf4.c
-0x000100D8	read_be16_mask_100d8	src/misc_leaf4.c
-0x00010300	asn1_decode_80a0	src/misc_leaf5.c
-0x00010450	tlv_match_model_id	src/misc_leaf4.c: check whether drv23 model ID matches any entry in TLV list at ctx+104
-0x00010BEC	hex_str_to_u16	src/batch7.c
+0x0000FF2C	irq4_dispatch_ff2c	src/boot.c
+0x0001007C	asn1_hdr_len_1007c	src/ncs_asn1.c
+0x000100C0	asn1_skip_hdr_100c0	src/tlv.c
+0x000100D8	read_be16_mask_100d8	src/tlv.c
+0x00010300	asn1_decode_80a0	src/tlv.c
+0x00010450	tlv_match_model_id	src/tlv.c: check whether drv23 model ID matches any entry in TLV list at ctx+104
+0x00010BEC	hex_str_to_u16	src/libc_ext.c
 0x00010ED4	u32_to_hex_str	src/libc_ext.c
-0x00010F1C	hex_char_to_nibble	src/misc_leaf5.c
-0x00010F58	div_ceil_u32	src/misc_leaf3.c
-0x00010F88	div_ceil_64k	src/misc_leaf3.c
-0x00010F90	div_ceil_4k	src/misc_leaf3.c
-0x00010F98	fill_64k_pages	src/misc_leaf5.c
-0x00010FD4	get_cached_clamp127	src/misc_leaf4.c
-0x00011060	mmu_unmap_ap0_sections	src/batch7.c
+0x00010F1C	hex_char_to_nibble	src/console.c
+0x00010F58	div_ceil_u32	src/thunks.c
+0x00010F88	div_ceil_64k	src/thunks.c
+0x00010F90	div_ceil_4k	src/thunks.c
+0x00010F98	fill_64k_pages	src/mmu.c
+0x00010FD4	get_cached_clamp127	src/drv_clients.c
+0x00011060	mmu_unmap_ap0_sections	src/mmu.c
 0x00011284	mmu_tlb_inv_mva	src/tlb.S: invalidates I/D TLB entry by MVA
 0x000112A4	mmu_get_l1_entry	returns g_mmu_l1_table[va >> 20]
 0x000112B8	zero_u32_array	src/libc_ext.c
-0x000113A8	__stack_chk_fail	src/misc_leaf3.c
-0x000113B0	init_ec00_once	src/misc_leaf3.c
+0x000113A8	__stack_chk_fail	src/thunks.c
+0x000113B0	init_ec00_once	src/thunks.c
 0x00011550	get_init_table_count	src/hw_helpers.c
 0x0001156C	get_var_8ba8_addr	returns &g_var_8ba8
 0x00011578	drv_open	src/drv_mgr.c
@@ -427,13 +427,13 @@ addr	name	evidence
 0x00011694	set_var_8360	sets g_var_8360 = val
 0x000116B4	obj_get_name	returns name_ptr or inline name at +0x24
 0x000116D0	misc_cache_chip_id	caches 0x900A0000 id[23:0] and tag[31:24]
-0x00011708	is_model_cx2	src/misc_leaf3.c
-0x00011734	is_model_101	src/misc_leaf3.c
-0x00011760	is_model_10	src/misc_leaf3.c
+0x00011708	is_model_cx2	src/thunks.c
+0x00011734	is_model_101	src/thunks.c
+0x00011760	is_model_10	src/thunks.c
 0x000117D0	hex_nibble	nibble to uppercase ASCII hex
-0x0001186C	call_82c4_if_enabled	src/misc_leaf3.c
-0x0001195C	call_82c4_if_8360	src/misc_leaf3.c
-0x00011974	log_if_enabled_11974	src/batch7.c
+0x0001186C	call_82c4_if_enabled	src/thunks.c
+0x0001195C	call_82c4_if_8360	src/thunks.c
+0x00011974	log_if_enabled_11974	src/console.c
 0x000119B4	drv_ioctl	src/drv_mgr.c
 0x000119F4	drv_get_u32_79	src/drv_mgr.c
 0x00011A34	drv_get_u32_78	src/drv_mgr.c
@@ -447,9 +447,9 @@ addr	name	evidence
 0x000120D4	drv8_get_u8_3f5	src/drv_clients2.c
 0x00012108	drv8_cmd_3f4	src/drv_clients.c
 0x00012134	drv8_cmd_3f0	src/drv_clients2.c: drv8 ioctl cmd 0x3F0 wrapper updating u16 output parameter
-0x00012184	drv8_cmd_3f3	src/batch6.c
+0x00012184	drv8_cmd_3f3	src/drv_misc.c
 0x000121CC	drv8_cmd_3ef	src/drv_clients2.c
-0x00012208	drv8_cmd_3ee	src/misc_leaf5.c
+0x00012208	drv8_cmd_3ee	src/drv_misc.c
 0x00012248	drv8_cmd_3ed	src/drv_clients2.c
 0x00012344	drv8_cmd_3ec	src/drv_clients2.c: drv8 ioctl cmd 0x3EC wrapper with 3 words and u16 arg
 0x00012390	drv8_cmd_3eb	src/drv_clients2.c: drv8 ioctl cmd 0x3EB wrapper with 3 words and u16 arg
@@ -461,18 +461,18 @@ addr	name	evidence
 0x000125F0	drv_get_info_14	src/drv_clients.c
 0x00012638	drv_get_shift_size	src/drv_clients.c
 0x00012658	drv_get_total_size	src/drv_clients.c
-0x00012670	drv_span_units	src/misc_leaf5.c
-0x000126D0	warn_121cc	src/misc_leaf3.c
-0x000126F4	warn_12248	src/misc_leaf3.c
-0x000129B4	call_11578_20	src/misc_leaf3.c
+0x00012670	drv_span_units	src/nand_util.c
+0x000126D0	warn_121cc	src/thunks.c
+0x000126F4	warn_12248	src/thunks.c
+0x000129B4	call_11578_20	src/thunks.c
 0x000129C0	drv20_cmd_410	src/drv_clients.c
-0x000129EC	drv20_cmd_406	src/batch6.c
+0x000129EC	drv20_cmd_406	src/drv_misc.c
 0x00012A30	drv20_cmd_3fe	src/drv_clients.c
 0x00012A60	drv20_cmd_3fd	src/drv_clients2.c
 0x00012A94	drv20_cmd_3fc	src/drv_clients.c
-0x00012AC0	drv20_cmd_3f2	src/batch6.c
-0x00012B08	drv20_cmd_3e9	src/batch6.c
-0x00012B50	drv20_cmd_3e8	src/batch6.c
+0x00012AC0	drv20_cmd_3f2	src/drv_misc.c
+0x00012B08	drv20_cmd_3e9	src/drv_misc.c
+0x00012B50	drv20_cmd_3e8	src/drv_misc.c
 0x00012B94	drv20_cmd_407	src/drv_clients2.c
 0x00012BC4	drv_get_handle_16	src/drv_clients.c
 0x00012BF8	drv16_cmd_3ee	src/drv_clients.c
@@ -482,24 +482,24 @@ addr	name	evidence
 0x00012CDC	drv16_cmd_3ea	src/drv_clients2.c: drv16 ioctl cmd 0x3EA SPI read transfer
 0x00012D38	drv16_cmd_3ec	src/drv_clients2.c: drv16 ioctl cmd 0x3EC SPI write transfer
 0x00012D90	drv16_cmd_3e9	src/drv_clients2.c: drv16 ioctl cmd 0x3E9 SPI command-only transfer
-0x00012DDC	mmu_remap_12ddc	src/batch6.c
-0x00012E7C	nop_12e7c	src/misc_leaf3.c
-0x00012E90	call_7780_10	src/misc_leaf3.c
-0x00012EB4	gpio_pins_28_27_off	src/misc_leaf3.c
-0x00012ED4	gpio_set_ec1c_mode	src/misc_leaf3.c
-0x00012EFC	gpio_pin28_clr	src/misc_leaf3.c
-0x00012F08	gpio_pin27_set	src/misc_leaf3.c
-0x00012F14	gpio_pin27_clr	src/misc_leaf3.c
-0x00013030	gpio_pin28_set	src/misc_leaf3.c
-0x0001303C	gpio_pin28_pulse	src/misc_leaf3.c
-0x0001305C	gpio_pin28_enable_if_flag	src/misc_leaf3.c
-0x00013094	gpio_pin28_reset_12	src/misc_leaf3.c
+0x00012DDC	mmu_remap_12ddc	src/mmu.c
+0x00012E7C	nop_12e7c	src/thunks.c
+0x00012E90	call_7780_10	src/thunks.c
+0x00012EB4	gpio_pins_28_27_off	src/thunks.c
+0x00012ED4	gpio_set_ec1c_mode	src/thunks.c
+0x00012EFC	gpio_pin28_clr	src/thunks.c
+0x00012F08	gpio_pin27_set	src/thunks.c
+0x00012F14	gpio_pin27_clr	src/thunks.c
+0x00013030	gpio_pin28_set	src/thunks.c
+0x0001303C	gpio_pin28_pulse	src/thunks.c
+0x0001305C	gpio_pin28_enable_if_flag	src/thunks.c
+0x00013094	gpio_pin28_reset_12	src/thunks.c
 0x000130AC	drv_11cb0_cmd_66	src/drv_clients.c
 0x000130DC	drv_11cb0_cmd_65	src/drv_clients.c
 0x00013108	drv_11cb0_cmd_64	src/drv_clients.c
-0x00013138	wdog_disable	src/batch7.c
-0x0001324C	vic_save_state	src/hw_helpers.c
-0x000132A8	vic_restore_state	src/hw_helpers.c
+0x00013138	wdog_disable	src/boot.c
+0x0001324C	vic_save_state	src/vic_fastboot.c
+0x000132A8	vic_restore_state	src/vic_fastboot.c
 0x00013308	vic_enable_irq	VIC_INTENABLE = 1 << g_vic_irq_map[idx]
 0x00013354	vic_select_irq	VIC_INTSELECT &= ~(1 << g_vic_irq_map[idx])
 0x0001337C	vic_disable_irq	VIC_INTENCLEAR = 1 << g_vic_irq_map[idx]
@@ -507,8 +507,8 @@ addr	name	evidence
 0x000133FC	vic_get_intenable	returns VIC_INTENABLE
 0x00013408	vic_set_intenable	VIC_INTENABLE = mask
 0x00013414	vic_clear_all_irqs	VIC_INTENCLEAR = 0xffffffff
-0x00013480	init_ec58_once	src/misc_leaf4.c
-0x00013540	drv_calc_offset_13540	src/misc_leaf5.c
+0x00013480	init_ec58_once	src/boot.c
+0x00013540	drv_calc_offset_13540	src/nand_util.c
 0x0001357C	irq_table_set_default	sets g_irq_table.defaults[idx]
 0x00013590	irq_table_get_default	gets g_irq_table.defaults[idx]
 0x000135A8	irq_table_set_handler	sets g_irq_table.handlers[idx]
@@ -518,92 +518,92 @@ addr	name	evidence
 0x00013704	isdigit	sub #48; cmp #9; movhi #0; movls #1
 0x00013718	isxdigit	calls isdigit + 'A'..'F' + 'a'..'f'
 0x00013754	toupper	sub #97; cmp #25; subls #32
-0x00013764	call_9e48_if_ready	src/misc_leaf4.c
-0x00013B48	thunk_13b50_0	src/misc_leaf3.c
+0x00013764	call_9e48_if_ready	src/drv_misc.c
+0x00013B48	thunk_13b50_0	src/thunks.c
 0x00015350	rand	LCG PRNG: seed=seed*11035+12345; (seed/32767)&0x7fff
 0x000153EC	srand	sets g_rand_seed
-0x000153FC	memcmp	src/libc_ext.c
+0x000153FC	memcmp	src/libc.c
 0x00015494	memcpy_thunk	b 0x156fc
 0x00015498	memset	GCC 4.4.1 -O2 -funroll-loops --param max-unroll-times=2
 0x000155FC	strlen	10/10 exact match GCC 4.4.1
 0x00015624	strncpy	8 strb unroll-by-2 copy + zero-fill GCC 4.4.1
 0x000156FC	memcpy	src/memcpy.S: hand-written ARM word/block copy called via 0x15494
 0x000157D0	isspace	c == ' ' || (unsigned)(c - '\t') <= 4
-0x000157E8	reverse_bytes	src/libc_ext.c
-0x00015BD4	va_arg_double_abs	src/misc_leaf4.c: read 8-byte aligned double from varargs cursor, negating if negative
+0x000157E8	reverse_bytes	src/libc.c
+0x00015BD4	va_arg_double_abs	src/libc.c: read 8-byte aligned double from varargs cursor, negating if negative
 0x00015F80	strcpy_inline	src/libc_ext.c
 0x0001652C	get_var_8830_addr	returns &g_var_8830
 0x00016538	get_var_8878_addr	returns &g_var_8878
 0x00016758	nu_set_pair_ee4c	src/nucleus/nucleus_helpers.c
 0x00016864	dma_ch_irq_handler	src/dma.c
-0x00016924	dma_hisr_create	src/misc_leaf5.c
+0x00016924	dma_hisr_create	src/dma.c
 0x0001695C	dma_hisr_init	xref 'DMA_HISR' @ 0x2223f
-0x000169E4	dma_irq_dispatch	src/misc_leaf5.c
+0x000169E4	dma_irq_dispatch	src/dma.c
 0x00016A20	dma_hisr_trigger	src/nucleus/nucleus_helpers.c
 0x00016AA0	IOC_Request_Driver	src/nucleus/nucleus_helpers.c
-0x00016BBC	IOC_Delete_Driver	src/nucleus/nucleus_helpers.c
-0x00016CB4	IOF_Established_Drivers	src/nucleus/nucleus_helpers.c
-0x00016CCC	IOF_Driver_Pointers	src/nucleus/nucleus_helpers.c: collect up to max pointers from circular registered driver list g_nu_fcc4
+0x00016BBC	IOC_Delete_Driver	src/nucleus/ioc.c
+0x00016CB4	IOF_Established_Drivers	src/nucleus/iof.c
+0x00016CCC	IOF_Driver_Pointers	src/nucleus/iof.c: collect up to max pointers from circular registered driver list g_nu_fcc4
 0x00016D2C	IOI_Initialize	Nucleus PLUS zero-init triple (fcb8,fcc4,fcc0)
 0x00016D58	MBI_Initialize	Nucleus PLUS zero-init triple (fd78,fd70,fd74)
 0x00016D84	PII_Initialize	Nucleus PLUS zero-init triple (fd84,fd80,fd8c)
-0x00016DB0	PMC_Cleanup	src/nucleus/nucleus_helpers.c
+0x00016DB0	PMC_Cleanup	src/nucleus/pmc.c
 0x00017198	PMI_Initialize	Nucleus PLUS zero-init triple (fcd0,fccc,fcc8)
 0x000171C4	QUI_Initialize	Nucleus PLUS zero-init triple (fd98,fd90,fd94)
 0x000171F0	RLC_Release_Information	xref 'Copyright MGC 2005 - Nucleus PLUS - v. 1.15'
 0x000171FC	SMI_Initialize	Nucleus PLUS zero-init triple (f714,f710,f71c)
 0x00017228	TMC_Init_Task_Timer	zeros node[0,3,4], sets node[2]=arg
-0x000172C4	TMC_Stop_Task_Timer	src/nucleus/nucleus_helpers.c
-0x000175D0	thunk_172d4	src/misc_leaf3.c
+0x000172C4	TMC_Stop_Task_Timer	src/nucleus/tmc.c
+0x000175D0	thunk_172d4	src/thunks.c
 0x000179E0	DMI_Initialize	Nucleus PLUS zero-init triple (f728,f724,f720)
 0x00017A0C	ERI_Initialize	Nucleus PLUS zero-init (f70c)
 0x00017A20	EVI_Initialize	Nucleus PLUS zero-init triple (fda4,fdac,fda0)
 0x00017A4C	HII_Initialize	Nucleus PLUS zero-init 5 globals (fdb0..fdc4)
 0x00017A90	ncs_crypto_free	src/nucleus/nucleus_helpers.c
-0x00017AF0	ncs_crypto_malloc	src/misc_leaf5.c
+0x00017AF0	ncs_crypto_malloc	src/ncs_bn.c
 0x00017B34	Dyn_Reallocate	src/nucleus/nucleus_helpers.c: reallocate dynamic memory block, copying up to min(old_size, new_size) bytes
 0x00018368	ncs_sha1_init_stub	returns 0
 0x00018370	ncs_sha1_update_stub	returns 0
 0x00018378	ncs_sha1_final_stub	returns 0
 0x00018380	ncs_sha1_stub	returns 0
-0x000183C8	ncs_x509_sig_free_nop	src/misc_leaf4.c
+0x000183C8	ncs_x509_sig_free_nop	src/ncs_bn.c
 0x000183CC	ncs_i2d_x509_sig_stub	returns 0
 0x000183D4	ncs_d2i_x509_sig_stub	returns 0
 0x000183DC	ncs_rand_bytes_stub	returns 0
-0x000183E4	ncs_bn_recp_ctx_init_nop	src/misc_leaf4.c
-0x000183E8	ncs_bn_recp_ctx_free_nop	src/misc_leaf4.c
+0x000183E4	ncs_bn_recp_ctx_init_nop	src/ncs_bn.c
+0x000183E8	ncs_bn_recp_ctx_free_nop	src/ncs_bn.c
 0x000183EC	ncs_bn_recp_ctx_set_stub	returns 0
 0x000183F4	ncs_bn_mod_mul_recp_stub	returns 0
 0x000183FC	ncs_obj_nid2obj_stub	returns 0
 0x00018404	ncs_obj_obj2nid_stub	returns 0
-0x00018E50	rsa_size	src/misc_leaf4.c
-0x00019088	asn1_check_eoc	src/misc_leaf4.c: consume two-zero-byte ASN.1 end-of-contents marker when remaining length > 1
-0x000191D8	asn1_object_size	src/batch6.c
-0x000192D4	nu_free_pair_192d4	src/misc_leaf4.c
-0x00019304	asn1_string_new_type	src/misc_leaf4.c: allocate and zero-initialize a 16-byte ASN.1 string object of given type
-0x00019EB4	get_var_89f4_addr	src/misc_leaf4.c
-0x00019EC0	highest_bit_u8_19ec0	src/misc_leaf4.c
-0x00019EE8	bn_num_bits_word	src/misc_leaf4.c: compute bit position of highest set bit in a 32-bit word
-0x00019F3C	bn_num_bits	src/misc_leaf4.c
-0x00019F68	bn_get_word_signed	src/misc_leaf4.c: extract signed 32-bit value from bignum, or -1 if bit length exceeds 32
-0x0001A128	asn1_get_bit_1a128	src/misc_leaf5.c
-0x0001A630	obj_dup_1a630	src/batch6.c
-0x0001A670	zero_20_bytes	src/misc_leaf3.c
-0x0001A740	ncs_init_locks	src/misc_leaf5.c
-0x0001A778	ncs_lock	src/misc_leaf5.c
-0x0001A7C4	ncs_add_lock	src/misc_leaf5.c
+0x00018E50	rsa_size	src/ncs_rsa.c
+0x00019088	asn1_check_eoc	src/ncs_asn1.c: consume two-zero-byte ASN.1 end-of-contents marker when remaining length > 1
+0x000191D8	asn1_object_size	src/ncs_asn1.c
+0x000192D4	nu_free_pair_192d4	src/ncs_bn.c
+0x00019304	asn1_string_new_type	src/ncs_asn1.c: allocate and zero-initialize a 16-byte ASN.1 string object of given type
+0x00019EB4	get_var_89f4_addr	src/drv_misc.c
+0x00019EC0	highest_bit_u8_19ec0	src/ncs_bn.c
+0x00019EE8	bn_num_bits_word	src/ncs_bn.c: compute bit position of highest set bit in a 32-bit word
+0x00019F3C	bn_num_bits	src/ncs_bn.c
+0x00019F68	bn_get_word_signed	src/ncs_bn.c: extract signed 32-bit value from bignum, or -1 if bit length exceeds 32
+0x0001A128	asn1_get_bit_1a128	src/ncs_asn1.c
+0x0001A630	obj_dup_1a630	src/ncs_bn.c
+0x0001A670	zero_20_bytes	src/thunks.c
+0x0001A740	ncs_init_locks	src/ncs_bn.c
+0x0001A778	ncs_lock	src/ncs_bn.c
+0x0001A7C4	ncs_add_lock	src/ncs_bn.c
 0x0001A81C	ncs_err_put_error	stores 5th arg into g_ncs_fe44
 0x0001A834	nu_wrap_98b4	src/nucleus/nucleus_helpers.c
 0x0001A848	nu_wrap_99fc	src/nucleus/nucleus_helpers.c
 0x0001A868	nu_wrap_9ad0_free	src/nucleus/nucleus_helpers.c
-0x0001A8F8	obj_free_fields_1a8f8	src/batch7.c
-0x0001B774	copy_if_len_eq	src/misc_leaf3.c
-0x0001B8B0	rsa_pad_none_right_align	src/misc_leaf4.c: right-align src into zero-padded dst for unpadded RSA, storing err_val in g_ncs_fe44
+0x0001A8F8	obj_free_fields_1a8f8	src/ncs_bn.c
+0x0001B774	copy_if_len_eq	src/thunks.c
+0x0001B8B0	rsa_pad_none_right_align	src/ncs_rsa.c: right-align src into zero-padded dst for unpadded RSA, storing err_val in g_ncs_fe44
 0x0001C728	ncs_stream_push	pushes s->val to s->hist[s->count] if <= 11
-0x0001C74C	ncs_bn_ctx_get	src/misc_leaf4.c: reserve next 20-byte NcsBn slot from NcsBnCtx stack (val <= 31, count <= 12)
-0x0001C798	ncs_bn_ctx_end	src/misc_leaf4.c: pop last frame from NcsBnCtx stack, restoring val and clearing overflow flag
-0x0001C834	zero_704_bytes	src/misc_leaf3.c
-0x0001D700	zero_3x20_1d700	src/misc_leaf4.c
+0x0001C74C	ncs_bn_ctx_get	src/ncs_bn.c: reserve next 20-byte NcsBn slot from NcsBnCtx stack (val <= 31, count <= 12)
+0x0001C798	ncs_bn_ctx_end	src/ncs_bn.c: pop last frame from NcsBnCtx stack, restoring val and clearing overflow flag
+0x0001C834	zero_704_bytes	src/thunks.c
+0x0001D700	zero_3x20_1d700	src/ncs_bn.c
 0x0001F0A0	__aeabi_idiv	byte-matched Sourcery 2009q3-68 _divsi3.o
 0x0001F1C8	__aeabi_idivmod	Sourcery 2009q3-68 _divsi3.o
 0x0001F1F0	__aeabi_dadd	byte-matched Sourcery 2009q3-68 _arm_addsubdf3.o
@@ -631,94 +631,94 @@ addr	name	evidence
 0x000239DC	pwr_ddr_self_refresh_exit	src/sleep.S: FTDDR3030 self-refresh exit
 0x000239F8	pwr_lcd_standby_enter	src/sleep.S: LCD standby enter around WFI
 0x00023A70	pwr_lcd_standby_exit	src/sleep.S: LCD standby exit around WFI
-0x00001218	sha256_hw_process_block	src/drv_clients2.c: SHA-256 hardware block submit
-0x00001388	sha256_update	src/drv_clients2.c: SHA-256 buffer update
-0x00001420	sha256_final	src/drv_clients2.c: SHA-256 finalize
-0x0000175C	gpio_save_row_bytes	src/misc_leaf4.c: snapshot 5 spaced bytes into g_arr_9420
-0x00001A58	gpio_hw_init_isrmgr	src/misc_leaf4.c: clear IRQ slot table and call isrmgr_init
-0x00002D98	isrmgr_hisr_handler	src/misc_leaf4.c: dispatch active IRQ slot handlers and enable IRQ 8
-0x00003B24	sdram_replay_init_table	src/misc_leaf4.c: replay SDRAM init pairs and poll reg4 bit 8
-0x000044D4	spi_nand_build_cmd	src/misc_leaf4.c: build 20-byte NAND/SPI command descriptor
-0x00004B7C	nand_get_oob_wear_state	src/misc_leaf4.c: inspect NAND OOB status byte at offset 55
-0x0000517C	nand_spare_scatter	src/misc_leaf4.c: scatter copy into NAND spare layout
-0x00005310	nand_spare_gather	src/misc_leaf4.c: gather copy from NAND spare layout
-0x000055A4	nand_is_bad_block	src/misc_leaf4.c: check NAND bad-block markers
-0x00005A54	nand_stats_flush_all	src/misc_leaf4.c: flush NAND stats slots 0..12
+0x00001218	sha256_hw_process_block	src/sha256.c: SHA-256 hardware block submit
+0x00001388	sha256_update	src/sha256.c: SHA-256 buffer update
+0x00001420	sha256_final	src/sha256.c: SHA-256 finalize
+0x0000175C	gpio_save_row_bytes	src/gpio.c: snapshot 5 spaced bytes into g_arr_9420
+0x00001A58	gpio_hw_init_isrmgr	src/gpio.c: clear IRQ slot table and call isrmgr_init
+0x00002D98	isrmgr_hisr_handler	src/isrmgr.c: dispatch active IRQ slot handlers and enable IRQ 8
+0x00003B24	sdram_replay_init_table	src/sdram.c: replay SDRAM init pairs and poll reg4 bit 8
+0x000044D4	spi_nand_build_cmd	src/nand_util.c: build 20-byte NAND/SPI command descriptor
+0x00004B7C	nand_get_oob_wear_state	src/nand_util.c: inspect NAND OOB status byte at offset 55
+0x0000517C	nand_spare_scatter	src/nand_rw.c: scatter copy into NAND spare layout
+0x00005310	nand_spare_gather	src/nand_rw.c: gather copy from NAND spare layout
+0x000055A4	nand_is_bad_block	src/nand_util.c: check NAND bad-block markers
+0x00005A54	nand_stats_flush_all	src/nand_util.c: flush NAND stats slots 0..12
 0x00005E54	pmu_get_clock_freq	src/pmu_ext.c: query derived clock frequency by selector
 0x00006454	pmu_enable_wakeup_mask_bit	src/pmu_ext.c: enable PMU wakeup mask bit
 0x000065B4	pmu_step_clk_div	src/pmu_ext.c: step PMU frequency divider up or down
 0x00006750	pmu_step_freq_down	src/pmu_ext.c: step PMU frequency down to idle band
 0x000067E8	pmu_step_freq_up	src/pmu_ext.c: step PMU frequency up to saved band
-0x00011C28	Drv_Query_Max_Cmd67	src/nucleus/nucleus_helpers.c: query drivers with cmd 0x67
-0x00011CB0	Drv_Broadcast_Request	src/nucleus/nucleus_helpers.c: broadcast request to drivers
-0x00011E90	nand_check_erase_blocks	src/misc_leaf4.c: verify consecutive blocks
+0x00011C28	Drv_Query_Max_Cmd67	src/drv_mgr.c: query drivers with cmd 0x67
+0x00011CB0	Drv_Broadcast_Request	src/drv_mgr.c: broadcast request to drivers
+0x00011E90	nand_check_erase_blocks	src/nand_util.c: verify consecutive blocks
 0x00012284	drv8_cmd_3f2	src/drv_clients2.c: drv8 cmd 0x3F2
 0x000122E4	drv8_cmd_3f1	src/drv_clients2.c: drv8 cmd 0x3F1
 0x000123E0	drv8_cmd_3ea	src/drv_clients2.c: drv8 cmd 0x3EA
 0x00012440	drv8_cmd_3e9	src/drv_clients2.c: drv8 cmd 0x3E9
 0x000124D0	drv8_init_info_3e8	src/drv_clients2.c: lazily fetch drv8 info into g_drv_info_8364
-0x00007E7C	RingBuf_Pop	src/nucleus/nucleus_helpers.c: ring buffer pop under TCT_Protect
-0x00007EDC	RingBuf_Push	src/nucleus/nucleus_helpers.c: ring buffer push under TCT_Protect
+0x00007E7C	RingBuf_Pop	src/drv_mgr.c: ring buffer pop under TCT_Protect
+0x00007EDC	RingBuf_Push	src/drv_mgr.c: ring buffer push under TCT_Protect
 0x00007FCC	drv7_get_handle	src/hw_helpers.c: lazy drv_open(7, idx) handle cache
 0x00008A1C	uart_hw_configure	src/uart_regs.c: configure UART regs and enable TX/RX
-0x0000992C	SMC_Create_Semaphore	src/nucleus/nucleus_helpers.c: clean-room NU_Create_Semaphore
-0x0000A9C0	TCC_Time_Slice	src/nucleus/nucleus_helpers.c: rotate task ready list on time-slice expiration
-0x0000B518	TCC_Create_HISR	src/nucleus/nucleus_helpers.c: clean-room NU_Create_HISR
+0x0000992C	SMC_Create_Semaphore	src/nucleus/smc.c: clean-room NU_Create_Semaphore
+0x0000A9C0	TCC_Time_Slice	src/nucleus/tcc.c: rotate task ready list on time-slice expiration
+0x0000B518	TCC_Create_HISR	src/nucleus/tcc.c: clean-room NU_Create_HISR
 0x0000E2C8	keypad_match_chord	src/hw_helpers.c: match keypad chord pairs
 0x0000E5CC	keypad_hisr_handler	src/hw_helpers.c: keypad IRQ handler
-0x0000EC8C	sdram_addr_bus_test	src/hw_helpers.c: SDRAM address-line walking test
-0x0000EE20	sdram_verify_pattern	src/hw_helpers.c: SDRAM ROM pattern compare
-0x0000F91C	device_id_format_chip_hex	src/misc_leaf4.c: format 64-bit chip ID hex string
-0x0000FC30	boot_get_version_str	src/misc_leaf4.c: lazy format boot version string
-0x0000FFD4	tlv_read_len	src/misc_leaf4.c: decode BE tag/length integer
+0x0000EC8C	sdram_addr_bus_test	src/sdram_test.c: SDRAM address-line walking test
+0x0000EE20	sdram_verify_pattern	src/sdram_test.c: SDRAM ROM pattern compare
+0x0000F91C	device_id_format_chip_hex	src/boot.c: format 64-bit chip ID hex string
+0x0000FC30	boot_get_version_str	src/tlv.c: lazy format boot version string
+0x0000FFD4	tlv_read_len	src/tlv.c: decode BE tag/length integer
 0x00011344	mmu_set_l1_section	src/hw_helpers.c: update MMU L1 entry and flush cache/TLB
-0x000117E4	u32_to_dec_str	src/misc_leaf4.c: unsigned decimal utoa
-0x000118D8	log_u32_hex	src/misc_leaf4.c: log 0xXXXXXXXX with canary check
-0x0001317C	wdog_sp805_init	src/misc_leaf4.c: initialize SP805 watchdog timer
-0x000152C8	atoi_simple	src/misc_leaf4.c: atoi
-0x00015F14	err_tbl_lookup_str	src/misc_leaf4.c: lookup key in g_err_tbl_8490
-0x00016C0C	IOC_Create_Driver	src/nucleus/nucleus_helpers.c: clean-room NU_Create_Driver
-0x00017240	TMC_Stop_Timer	src/nucleus/nucleus_helpers.c: unlink timer from delta list
-0x00017CAC	vtable89c4_call_fn1	src/misc_leaf4.c: validate descriptor and dispatch fn1
-0x00017D44	vtable89c4_call_fn2	src/misc_leaf4.c: validate descriptor and dispatch fn2
-0x00018DE0	rsa_pub_encrypt_vt	src/misc_leaf4.c: vtable dispatch slot 0
-0x00018DFC	rsa_priv_encrypt_vt	src/misc_leaf4.c: vtable dispatch slot 2
-0x00018E18	rsa_priv_decrypt_vt	src/misc_leaf4.c: vtable dispatch slot 3
-0x00018E34	rsa_pub_decrypt_vt	src/misc_leaf4.c: vtable dispatch slot 1
-0x00019218	asn1_const_check_len	src/misc_leaf4.c: validate ASN.1 node constraints
-0x00019548	asn1_string_set	src/misc_leaf4.c: assign/resize dynamic byte string
-0x00019FAC	bn_bn2bin	src/misc_leaf4.c: serialize bignum to BE bytes
-0x0001A008	bn_ucmp	src/misc_leaf4.c: compare multi-precision unsigned ints
+0x000117E4	u32_to_dec_str	src/console.c: unsigned decimal utoa
+0x000118D8	log_u32_hex	src/console.c: log 0xXXXXXXXX with canary check
+0x0001317C	wdog_sp805_init	src/drv_clients.c: initialize SP805 watchdog timer
+0x000152C8	atoi_simple	src/console.c: atoi
+0x00015F14	err_tbl_lookup_str	src/printf_fmt.c: lookup key in g_err_tbl_8490
+0x00016C0C	IOC_Create_Driver	src/nucleus/ioc.c: clean-room NU_Create_Driver
+0x00017240	TMC_Stop_Timer	src/nucleus/tmc.c: unlink timer from delta list
+0x00017CAC	vtable89c4_call_fn1	src/boot.c: validate descriptor and dispatch fn1
+0x00017D44	vtable89c4_call_fn2	src/boot.c: validate descriptor and dispatch fn2
+0x00018DE0	rsa_pub_encrypt_vt	src/ncs_rsa.c: vtable dispatch slot 0
+0x00018DFC	rsa_priv_encrypt_vt	src/ncs_rsa.c: vtable dispatch slot 2
+0x00018E18	rsa_priv_decrypt_vt	src/ncs_rsa.c: vtable dispatch slot 3
+0x00018E34	rsa_pub_decrypt_vt	src/ncs_rsa.c: vtable dispatch slot 1
+0x00019218	asn1_const_check_len	src/ncs_asn1.c: validate ASN.1 node constraints
+0x00019548	asn1_string_set	src/ncs_asn1.c: assign/resize dynamic byte string
+0x00019FAC	bn_bn2bin	src/ncs_bn.c: serialize bignum to BE bytes
+0x0001A008	bn_ucmp	src/ncs_bn.c: compare multi-precision unsigned ints
 0x00008DFC	uart_configure_line_fifo	src/uart_regs.c: full UART line/FIFO/baud configuration
-0x0000A840	TCC_Register_LISR	src/nucleus/nucleus_helpers.c: clean-room NU_Register_LISR
-0x0000EF94	bit_acc_flush_u16	src/misc_leaf4.c: flush bit accumulator to u16 stream
-0x0000F048	bit_acc_feed_byte	src/misc_leaf4.c: feed byte into header and u16 block buffer
-0x0000F2C4	boot_reboot_or_poweroff	src/misc_leaf4.c: boot mode shutdown/reset sequence
-0x0000F43C	serial_rx_read_byte_timeout	src/misc_leaf4.c: buffered serial RX poll with timeout
-0x000113E8	Drv_Common_Ioctl	src/nucleus/nucleus_helpers.c: driver ioctl handler
-0x0001389C	pool_check_range_min	src/misc_leaf4.c: range table threshold lookup
-0x000190CC	asn1_put_object	src/misc_leaf4.c: ASN.1 DER tag and length encoder
-0x00019368	asn1_get_object	src/misc_leaf4.c: ASN.1 DER tag and length decoder
-0x000197DC	asn1_int_set_long	src/misc_leaf4.c: assign signed int to ASN.1 INTEGER
-0x0001A068	bn_cmp	src/misc_leaf4.c: signed multi-precision bignum compare
-0x0001B5B8	pkcs1_check_type2_sslv23	src/misc_leaf4.c: PKCS#1 v1.5 type-2 unpad with SSL check
-0x0001B660	pkcs1_check_type2	src/misc_leaf4.c: PKCS#1 v1.5 type-2 unpad
-0x0001B6E0	pkcs1_check_type1	src/misc_leaf4.c: PKCS#1 v1.5 type-1 unpad
-0x0001B798	pkcs1_add_type2	src/misc_leaf4.c: PKCS#1 v1.5 type-2 pad
-0x0001B844	pkcs1_add_type1	src/misc_leaf4.c: PKCS#1 v1.5 type-1 pad
-0x0001B908	oaep_mgf1	src/misc_leaf4.c: MGF1 mask generation
-0x0001C108	bn_mul_add_words	src/misc_leaf4.c: bignum mul_add_words
-0x0001C2A4	bn_mul_words	src/misc_leaf4.c: bignum mul_words
-0x0001C414	bn_sqr_words	src/misc_leaf4.c: bignum sqr_words
-0x0001C528	bn_add_words	src/misc_leaf4.c: bignum add_words
-0x0001C618	bn_div_words	src/misc_leaf4.c: 64-by-32 Knuth division
-0x0001EEF0	TCI_Initialize	src/nucleus/nucleus_helpers.c: zero Nucleus scheduler globals
-0x00001574	sha256_hash_chunked	src/drv_clients2.c: one-shot SHA-256 hash in 32 KiB chunks
+0x0000A840	TCC_Register_LISR	src/nucleus/tcc.c: clean-room NU_Register_LISR
+0x0000EF94	bit_acc_flush_u16	src/bit_acc.c: flush bit accumulator to u16 stream
+0x0000F048	bit_acc_feed_byte	src/bit_acc.c: feed byte into header and u16 block buffer
+0x0000F2C4	boot_reboot_or_poweroff	src/xmodem.c: boot mode shutdown/reset sequence
+0x0000F43C	serial_rx_read_byte_timeout	src/xmodem.c: buffered serial RX poll with timeout
+0x000113E8	Drv_Common_Ioctl	src/drv_mgr.c: driver ioctl handler
+0x0001389C	pool_check_range_min	src/pool_alloc.c: range table threshold lookup
+0x000190CC	asn1_put_object	src/ncs_asn1.c: ASN.1 DER tag and length encoder
+0x00019368	asn1_get_object	src/ncs_asn1.c: ASN.1 DER tag and length decoder
+0x000197DC	asn1_int_set_long	src/ncs_asn1.c: assign signed int to ASN.1 INTEGER
+0x0001A068	bn_cmp	src/ncs_bn.c: signed multi-precision bignum compare
+0x0001B5B8	pkcs1_check_type2_sslv23	src/ncs_rsa.c: PKCS#1 v1.5 type-2 unpad with SSL check
+0x0001B660	pkcs1_check_type2	src/ncs_rsa.c: PKCS#1 v1.5 type-2 unpad
+0x0001B6E0	pkcs1_check_type1	src/ncs_rsa.c: PKCS#1 v1.5 type-1 unpad
+0x0001B798	pkcs1_add_type2	src/ncs_rsa.c: PKCS#1 v1.5 type-2 pad
+0x0001B844	pkcs1_add_type1	src/ncs_rsa.c: PKCS#1 v1.5 type-1 pad
+0x0001B908	oaep_mgf1	src/ncs_rsa.c: MGF1 mask generation
+0x0001C108	bn_mul_add_words	src/ncs_bn.c: bignum mul_add_words
+0x0001C2A4	bn_mul_words	src/ncs_bn.c: bignum mul_words
+0x0001C414	bn_sqr_words	src/ncs_bn.c: bignum sqr_words
+0x0001C528	bn_add_words	src/ncs_bn.c: bignum add_words
+0x0001C618	bn_div_words	src/ncs_bn.c: 64-by-32 Knuth division
+0x0001EEF0	TCI_Initialize	src/nucleus/inc.c: zero Nucleus scheduler globals
+0x00001574	sha256_hash_chunked	src/sha256.c: one-shot SHA-256 hash in 32 KiB chunks
 0x00003240	sha256_hash	src/drv_clients2.c: simple one-shot SHA-256 hash
-0x0000463C	spi_nand_read_status_ecc	src/misc_leaf4.c: read SPI NAND feature reg 0xC0 status
-0x000046B0	spi_nand_unlock_blocks	src/misc_leaf4.c: check and clear SPI NAND block lock reg 0xA0
-0x0000476C	spi_nand_wait_ready	src/misc_leaf4.c: poll SPI NAND OIP bit with timeout
-0x00005B3C	nand_stats_drv_ioctl	src/misc_leaf4.c: NAND stats/map ioctl dispatcher
+0x0000463C	spi_nand_read_status_ecc	src/drv_clients2.c: read SPI NAND feature reg 0xC0 status
+0x000046B0	spi_nand_unlock_blocks	src/drv_clients2.c: check and clear SPI NAND block lock reg 0xA0
+0x0000476C	spi_nand_wait_ready	src/drv_clients2.c: poll SPI NAND OIP bit with timeout
+0x00005B3C	nand_stats_drv_ioctl	src/nand_util.c: NAND stats/map ioctl dispatcher
 0x00006630	pmu_transition_band	src/pmu_ext.c: step PMU frequency band toward target
 0x0000687C	pmu_enter_sleep_mode	src/pmu_ext.c: PMU sleep/standby transition by mode
 0x00008018	drv7_set_config_32	src/drv_clients2.c: update 32-byte drv7 config block
@@ -731,112 +731,112 @@ addr	name	evidence
 0x0000848C	uart_tx_pump_fifo	src/uart_regs.c: pump UART TX ringbuf to FIFO
 0x00008960	uart_tx_enqueue_byte	src/uart_regs.c: queue UART TX byte and kick FIFO
 0x00008F50	uart_configure_and_read_28	src/uart_regs.c: configure UART and return reg 0x28 byte
-0x0000E7C0	bit_encode_stream	src/misc_leaf4.c: encode stream with progress callback
-0x0000FD64	boot_get_version_u32	src/misc_leaf4.c: parse ROM build number
-0x0000FE58	boot_print_banner_info	src/misc_leaf4.c: print Boot ROM banner
-0x0000FF44	crypto_dispatch_desc21	src/misc_leaf4.c: build descriptor and dispatch 0x17D44
-0x00010108	tlv_next_entry	src/misc_leaf4.c: advance past bounded TLV entry
-0x00010250	tlv_read_uint	src/misc_leaf4.c: decode 1/2/4-byte TLV integer
-0x0001072C	ascii_parse_uint_bounded	src/misc_leaf4.c: bounded ASCII decimal parse
-0x00011888	log_u32_dec	src/misc_leaf4.c: log unsigned decimal with canary
-0x00012E24	cx2_mmu_remap_cached	src/misc_leaf4.c: CX II remap section VA cacheable
-0x00012F20	pmu_idle_measure_cb	src/misc_leaf4.c: measure GPIO/drv15 timing stats
-0x00017B80	Ncs_Init_Sems	src/nucleus/nucleus_helpers.c: init NCS allocator and semaphores
-0x000194A0	asn1_get_sequence_hdr	src/misc_leaf4.c: decode ASN.1 SEQUENCE header
-0x000195F8	asn1_string_dup	src/misc_leaf4.c: duplicate ASN.1 string object
-0x00019738	bn_to_asn1_int	src/misc_leaf4.c: bignum to ASN.1 INTEGER
-0x0001A890	Ncs_Create_Ssl_Sem	src/nucleus/nucleus_helpers.c: allocate SSL semaphore
-0x0001DC74	bn_mul_normal	src/misc_leaf4.c: schoolbook bignum multiply
-0x0001E144	bn_sqr_normal	src/misc_leaf4.c: schoolbook bignum square
-0x0001E588	bn_div_word	src/misc_leaf4.c: divide bignum by 32-bit word
+0x0000E7C0	bit_encode_stream	src/bit_acc.c: encode stream with progress callback
+0x0000FD64	boot_get_version_u32	src/tlv.c: parse ROM build number
+0x0000FE58	boot_print_banner_info	src/tlv.c: print Boot ROM banner
+0x0000FF44	crypto_dispatch_desc21	src/tlv.c: build descriptor and dispatch 0x17D44
+0x00010108	tlv_next_entry	src/tlv.c: advance past bounded TLV entry
+0x00010250	tlv_read_uint	src/tlv.c: decode 1/2/4-byte TLV integer
+0x0001072C	ascii_parse_uint_bounded	src/tlv.c: bounded ASCII decimal parse
+0x00011888	log_u32_dec	src/console.c: log unsigned decimal with canary
+0x00012E24	cx2_mmu_remap_cached	src/mmu.c: CX II remap section VA cacheable
+0x00012F20	pmu_idle_measure_cb	src/pmu_helpers.c: measure GPIO/drv15 timing stats
+0x00017B80	Ncs_Init_Sems	src/ncs_bn.c: init NCS allocator and semaphores
+0x000194A0	asn1_get_sequence_hdr	src/ncs_asn1.c: decode ASN.1 SEQUENCE header
+0x000195F8	asn1_string_dup	src/ncs_asn1.c: duplicate ASN.1 string object
+0x00019738	bn_to_asn1_int	src/ncs_asn1.c: bignum to ASN.1 INTEGER
+0x0001A890	Ncs_Create_Ssl_Sem	src/ncs_bn.c: allocate SSL semaphore
+0x0001DC74	bn_mul_normal	src/ncs_bn.c: schoolbook bignum multiply
+0x0001E144	bn_sqr_normal	src/ncs_bn.c: schoolbook bignum square
+0x0001E588	bn_div_word	src/ncs_bn.c: divide bignum by 32-bit word
 0x00004A6C	spi_nand_read_page_bytes	src/drv_clients2.c: SPI NAND page read
 0x00004C10	spi_nand_read_full_page	src/drv_clients2.c: read full NAND page and spare
 0x00004FC4	spi_nand_read_page_ecc	src/drv_clients2.c: read NAND page and check ECC status
-0x000053A0	nand_read_spare_pages	src/misc_leaf4.c: read and gather NAND spare bytes
-0x000056D8	nand_erase_block	src/misc_leaf4.c: erase one NAND block
-0x00005804	nand_erase_blocks	src/misc_leaf4.c: erase multiple NAND blocks
-0x0000585C	spi_nand_reset	src/misc_leaf4.c: SPI NAND reset command
+0x000053A0	nand_read_spare_pages	src/nand_rw.c: read and gather NAND spare bytes
+0x000056D8	nand_erase_block	src/drv_clients2.c: erase one NAND block
+0x00005804	nand_erase_blocks	src/libc_ext.c: erase multiple NAND blocks
+0x0000585C	spi_nand_reset	src/drv_clients2.c: SPI NAND reset command
 0x000066C4	pmu_apply_pending_freq	src/pmu_ext.c: apply pending PMU transition
 0x000084E4	uart_hisr_handler	src/uart_regs.c: UART HISR handler
-0x000086E0	console_printf_ch	src/misc_leaf4.c: formatted print to channel
-0x00008708	console_printf	src/misc_leaf4.c: formatted print to default channel
+0x000086E0	console_printf_ch	src/console.c: formatted print to channel
+0x00008708	console_printf	src/console.c: formatted print to default channel
 0x000089BC	uart_tx_write_buf	src/uart_regs.c: locked UART buffer transmit
-0x0000D67C	fastboot_header_valid	src/misc_leaf4.c: validate fastboot header CRC
-0x0000D6F8	fastboot_verify_segments_crc	src/misc_leaf4.c: verify fastboot segment CRCs
-0x0000DCCC	boot_maybe_start_wdog	src/misc_leaf4.c: start watchdog after boot timeout
-0x0000E6A4	boot_jump_to_image	src/misc_leaf4.c: print boot summary and jump
-0x0000EE90	sdram_run_memtest	src/hw_helpers.c: run SDRAM bus/addr/pattern tests
-0x0000F338	boot_countdown_reboot	src/misc_leaf4.c: reboot countdown
+0x0000D67C	fastboot_header_valid	src/vic_fastboot.c: validate fastboot header CRC
+0x0000D6F8	fastboot_verify_segments_crc	src/vic_fastboot.c: verify fastboot segment CRCs
+0x0000DCCC	boot_maybe_start_wdog	src/boot.c: start watchdog after boot timeout
+0x0000E6A4	boot_jump_to_image	src/boot.c: print boot summary and jump
+0x0000EE90	sdram_run_memtest	src/sdram_test.c: run SDRAM bus/addr/pattern tests
+0x0000F338	boot_countdown_reboot	src/xmodem.c: reboot countdown
 0x0000F800	console_reset_and_flush	src/hw_helpers.c: configure console drv7 and flush RX
-0x0000F8B0	crc32_buf_strided	src/misc_leaf4.c: strided CRC-32 over buffer
-0x0000FDF0	boot_print_clocks	src/misc_leaf4.c: print CPU/AHB/APB clocks
-0x0000FF90	crypto_verify_sig_sizes	src/misc_leaf4.c: validate sizes and dispatch 0xFF44
-0x00010178	tlv_find_tag	src/misc_leaf4.c: scan TLV stream for tag
-0x000101DC	tlv_find_subtag_2a0	src/misc_leaf4.c: locate sub-TLV tag 0x2A0
-0x000103F0	tlv_read_tag_80e0	src/misc_leaf4.c: extract TLV tag 0x80E0 bytes
-0x00010538	version_parse_dotted	src/misc_leaf4.c: parse dotted version string
-0x00010C30	tlv_collect_tags_8010	src/misc_leaf4.c: collect hex u16 entries for tag 0x8010
-0x00011B28	drv_register_and_init	src/misc_leaf4.c: register and init driver descriptor
-0x0001C840	Ncs_BnCtx_New	src/misc_leaf4.c: alloc and zero 704B NCS bignum context
-0x0001D93C	Ncs_MontCtx_New	src/misc_leaf4.c: alloc and zero 72B NCS Montgomery context
+0x0000F8B0	crc32_buf_strided	src/console.c: strided CRC-32 over buffer
+0x0000FDF0	boot_print_clocks	src/tlv.c: print CPU/AHB/APB clocks
+0x0000FF90	crypto_verify_sig_sizes	src/tlv.c: validate sizes and dispatch 0xFF44
+0x00010178	tlv_find_tag	src/tlv.c: scan TLV stream for tag
+0x000101DC	tlv_find_subtag_2a0	src/tlv.c: locate sub-TLV tag 0x2A0
+0x000103F0	tlv_read_tag_80e0	src/tlv.c: extract TLV tag 0x80E0 bytes
+0x00010538	version_parse_dotted	src/tlv.c: parse dotted version string
+0x00010C30	tlv_collect_tags_8010	src/tlv.c: collect hex u16 entries for tag 0x8010
+0x00011B28	drv_register_and_init	src/drv_mgr.c: register and init driver descriptor
+0x0001C840	Ncs_BnCtx_New	src/ncs_bn_ctx.c: alloc and zero 704B NCS bignum context
+0x0001D93C	Ncs_MontCtx_New	src/ncs_bn.c: alloc and zero 72B NCS Montgomery context
 0x000031F4	boot_read_drv24_image	src/drv_clients2.c: wrapper calling 0x11EF0 with drv24 offset
 0x0000406C	nand_drv_lock	src/drv_clients2.c: acquire driver refcount under protect
 0x00004474	cx2_nand_hw_probe	src/drv_clients2.c: one-time CX2 GPIO29 probe
 0x0000481C	spi_nand_write_spare_page	src/drv_clients2.c: program 128B NAND spare and check ECC status
 0x00004C58	spi_nand_read_otp_page1	src/drv_clients2.c: read 100B from NAND OTP page 1
-0x00008FD0	uart_write_words_fifo	src/uart_regs.c: configure and write count words via cb1
-0x000090E0	uart_read_words_fifo	src/uart_regs.c: configure and read count words via cb2
-0x0000A970	TCC_Dispatch_LISR	src/nucleus/nucleus_helpers.c: dispatch IRQ vector or default handler
-0x0000AEB0	TCC_Task_Shell	src/nucleus/nucleus_helpers.c: cleanup current thread and suspend
-0x000112DC	Dyn_Alloc_Zero_Words	src/nucleus/nucleus_helpers.c: alloc and zero u32 array from pool
-0x00016A3C	INC_Initialize	src/nucleus/nucleus_helpers.c: Nucleus subsystem init and schedule
-0x00017570	TMC_Timer_HISR	src/nucleus/nucleus_helpers.c: check timer expiry and trigger HISR
+0x00008FD0	uart_write_words_fifo	src/uart_fifo.c: configure and write count words via cb1
+0x000090E0	uart_read_words_fifo	src/uart_fifo.c: configure and read count words via cb2
+0x0000A970	TCC_Dispatch_LISR	src/nucleus/tcc.c: dispatch IRQ vector or default handler
+0x0000AEB0	TCC_Task_Shell	src/nucleus/tcc.c: cleanup current thread and suspend
+0x000112DC	Dyn_Alloc_Zero_Words	src/ncs_bn.c: alloc and zero u32 array from pool
+0x00016A3C	INC_Initialize	src/nucleus/inc.c: Nucleus subsystem init and schedule
+0x00017570	TMC_Timer_HISR	src/nucleus/tmc.c: check timer expiry and trigger HISR
 0x0000FA40	device_id_get_tail	src/device_id.c: format 53B output and copy tail bytes
-0x00013AF8	snprintf_wrapper	src/misc_leaf4.c: wrapper forwarding buffer to 0x144D4
-0x000196C8	asn1_int_to_bn	src/misc_leaf4.c: NCS entry lookup wrapper
-0x00019E44	asn1_i2d_int	src/misc_leaf4.c: ASN.1 object size and encode
-0x0001A208	bn_free	src/misc_leaf4.c: free NCS bigint by flags
-0x0001A274	bn_new	src/misc_leaf4.c: alloc and init 20B NCS bigint
-0x0001A2D4	bn_expand_clone	src/misc_leaf4.c: clone NCS bigint word array
-0x0001A560	bn_set_word	src/misc_leaf4.c: set single u32 word in NCS bigint
-0x0001A5BC	bn_copy	src/misc_leaf4.c: copy NCS bigint src to dst
-0x0001A67C	bn_clear_free	src/misc_leaf4.c: zero-wipe and free NCS bigint
+0x00013AF8	snprintf_wrapper	src/printf_core.c: wrapper forwarding buffer to 0x144D4
+0x000196C8	asn1_int_to_bn	src/ncs_asn1.c: NCS entry lookup wrapper
+0x00019E44	asn1_i2d_int	src/ncs_asn1.c: ASN.1 object size and encode
+0x0001A208	bn_free	src/ncs_bn.c: free NCS bigint by flags
+0x0001A274	bn_new	src/ncs_bn.c: alloc and init 20B NCS bigint
+0x0001A2D4	bn_expand_clone	src/ncs_bn.c: clone NCS bigint word array
+0x0001A560	bn_set_word	src/ncs_bn.c: set single u32 word in NCS bigint
+0x0001A5BC	bn_copy	src/ncs_bn.c: copy NCS bigint src to dst
+0x0001A67C	bn_clear_free	src/ncs_bn.c: zero-wipe and free NCS bigint
 0x000097A4	fatal_set_hook0	src/fatal_err.c: set fatal-error callback slot 0
 0x000097C0	fatal_set_hook1	src/fatal_err.c: set fatal-error callback slot 1
 0x000097DC	fatal_set_mode	src/fatal_err.c: set fatal-error mode slot 2
 0x000097F8	fatal_get_mode	src/fatal_err.c: get fatal-error mode slot 2
 0x00009814	fatal_error_handler	src/fatal_err.c: fatal error handler with hooks and reset
-0x0000977C	boot_stage1_init	src/misc_leaf4.c: run init array, IRQ init, driver init, NAND check
-0x00003AAC	sdram_set_init_table	src/misc_leaf4.c: reallocate SDRAM init table array
-0x0001033C	tlv_parse_u32_pair_8080	src/misc_leaf4.c: parse BE u32 pair from TLV tag 0x8080
-0x00010620	tlv_parse_version_flags	src/misc_leaf4.c: parse TLV tags 0x8020, 0x10, 0x8220
-0x00010CBC	tlv_init_header_desc	src/misc_leaf4.c: populate 132B TLV descriptor struct
-0x000139B0	pool_alloc_from_ranges	src/misc_leaf4.c: allocate from first matching range pool
-0x0001379C	pool_alloc_or_fallback	src/misc_leaf4.c: allocate from range table or fallback pool
-0x00013A30	pool_free_by_range	src/misc_leaf4.c: range table lookup calling 0x16DE0
-0x00018E70	rsa_free	src/misc_leaf4.c: release refcounted NCS object and 8 bigints
-0x00018F74	rsa_new	src/misc_leaf4.c: alloc and init 68B NCS object
-0x0001A348	bn_expand2	src/misc_leaf4.c: grow NCS bigint word array
-0x0001C050	bn_add	src/misc_leaf4.c: signed NCS bigint add
-0x0001C7DC	ncs_bn_ctx_free	src/misc_leaf4.c: free 32 NCS bigints and struct
-0x0001D5EC	bn_mod_norm	src/misc_leaf4.c: multiply mod and adjust sign
-0x0001D8F0	bn_mont_ctx_free	src/misc_leaf4.c: free 3 NCS bigints and struct
-0x0001E350	bn_mul_word	src/misc_leaf4.c: multiply NCS bigint by u32 word
-0x0001E610	bn_mod_word_via_div	src/misc_leaf4.c: NCS modular helper returning bitlen
-0x000096D0	Application_Initialize	src/nucleus/nucleus_helpers.c: init hooks and create Main task
-0x0000B158	TCC_Task_Timeout	src/nucleus/nucleus_helpers.c: expire task timer and resume
-0x00016AC8	IOC_Suspend_Driver	src/nucleus/nucleus_helpers.c: release protect and suspend task
-0x00016DE0	PMC_Deallocate_Partition	src/nucleus/nucleus_helpers.c: deallocate fixed-size partition block
+0x0000977C	boot_stage1_init	src/boot.c: run init array, IRQ init, driver init, NAND check
+0x00003AAC	sdram_set_init_table	src/sdram.c: reallocate SDRAM init table array
+0x0001033C	tlv_parse_u32_pair_8080	src/tlv.c: parse BE u32 pair from TLV tag 0x8080
+0x00010620	tlv_parse_version_flags	src/tlv.c: parse TLV tags 0x8020, 0x10, 0x8220
+0x00010CBC	tlv_init_header_desc	src/tlv.c: populate 132B TLV descriptor struct
+0x000139B0	pool_alloc_from_ranges	src/pool_alloc.c: allocate from first matching range pool
+0x0001379C	pool_alloc_or_fallback	src/pool_alloc.c: allocate from range table or fallback pool
+0x00013A30	pool_free_by_range	src/pool_alloc.c: range table lookup calling 0x16DE0
+0x00018E70	rsa_free	src/ncs_rsa.c: release refcounted NCS object and 8 bigints
+0x00018F74	rsa_new	src/ncs_rsa.c: alloc and init 68B NCS object
+0x0001A348	bn_expand2	src/ncs_bn.c: grow NCS bigint word array
+0x0001C050	bn_add	src/ncs_bn_add.c: signed NCS bigint add
+0x0001C7DC	ncs_bn_ctx_free	src/ncs_bn_ctx.c: free 32 NCS bigints and struct
+0x0001D5EC	bn_mod_norm	src/ncs_bn.c: multiply mod and adjust sign
+0x0001D8F0	bn_mont_ctx_free	src/ncs_bn.c: free 3 NCS bigints and struct
+0x0001E350	bn_mul_word	src/ncs_bn.c: multiply NCS bigint by u32 word
+0x0001E610	bn_mod_word_via_div	src/ncs_bn.c: NCS modular helper returning bitlen
+0x000096D0	Application_Initialize	src/drv_mgr.c: init hooks and create Main task
+0x0000B158	TCC_Task_Timeout	src/nucleus/tcc.c: expire task timer and resume
+0x00016AC8	IOC_Suspend_Driver	src/nucleus/tcc.c: release protect and suspend task
+0x00016DE0	PMC_Deallocate_Partition	src/nucleus/nucleus_part.c: deallocate fixed-size partition block
 0x00007968	nvlog_read_last	src/drv_clients2.c: read last 8B log entry or zero
 0x000079D0	nvlog_append_entry	src/drv_clients2.c: append 8B log entry if changed
 0x00007A50	nvlog_drv_ioctl	src/drv_clients2.c: log driver ioctl dispatch
 0x00011DDC	drv_init_all	src/drv_clients2.c: probe and init all drivers in table
 0x00012004	nand_write_skip_bad	src/drv_clients2.c: NAND write skipping bad blocks
 0x000134BC	nand_find_erased_page	src/drv_clients2.c: scan block for first erased page
-0x00002B5C	isrmgr_deinit	src/hw_helpers.c: tear down IRQ slot manager
-0x00002C00	isrmgr_register_slot	src/hw_helpers.c: register IRQ slot handler under lock
-0x00003124	boot_read_image_payload	src/hw_helpers.c: read image with bswap or memcpy
-0x00003768	boot_load_mf_data	src/hw_helpers.c: load and validate mf-data partition
+0x00002B5C	isrmgr_deinit	src/isrmgr.c: tear down IRQ slot manager
+0x00002C00	isrmgr_register_slot	src/isrmgr.c: register IRQ slot handler under lock
+0x00003124	boot_read_image_payload	src/boot_hdr.c: read image with bswap or memcpy
+0x00003768	boot_load_mf_data	src/boot_hdr.c: load and validate mf-data partition
 0x0000D624	boot_run_drv23_exec	src/hw_helpers.c: run drv23 cmd 0x3FE and jump
 0x0000D760	boot_init_dram_table	src/hw_helpers.c: load drv23 table and print DRAM size
 0x0000D9A0	boot_xmodem_update_or_reboot	src/hw_helpers.c: flush UART and run XMODEM download
@@ -844,96 +844,96 @@ addr	name	evidence
 0x0000E708	boot_load_and_exec_part	src/hw_helpers.c: load and boot partition via e8bc
 0x0000F144	boot_print_device_id	src/hw_helpers.c: format and print device ID
 0x0000F99C	device_id_format	src/hw_helpers.c: format device ID with CRC32
-0x00010498	tlv_read_str_8040	src/misc_leaf4.c: extract ASCII field from TLV tag 0x8040
-0x00019C50	asn1_d2i_int	src/misc_leaf4.c: decode ASN.1 integer tag
-0x0001A3A4	bn_set_bit	src/misc_leaf4.c: set bit in NCS bigint word array
-0x0001D66C	bn_mod_mul	src/misc_leaf4.c: bigint stack op via bn_mod_norm
-0x0001DBE0	bn_mod_mul_montgomery	src/misc_leaf4.c: bigint stack op via bn_from_montgomery
-0x00018074	rsa_priv_op_with_key	src/misc_leaf4.c: parse key, alloc buffer, run 0x18DFC
-0x0001A444	bn_bin2bn	src/misc_leaf4.c: decode BE bytes into NCS bigint
-0x0001BE50	bn_uadd	src/misc_leaf4.c: unsigned NCS bigint addition
-0x0001BF58	bn_sub	src/misc_leaf4.c: signed NCS bigint subtraction
-0x0001E3D4	bn_add_word	src/misc_leaf4.c: add u32 word to NCS bigint
-0x0001E4A8	bn_sub_word	src/misc_leaf4.c: subtract u32 word from NCS bigint
-0x0001EE20	bn_gcd	src/misc_leaf4.c: compute GCD of two NCS bigints
-0x00016FB8	PMC_Allocate_Partition	src/nucleus/nucleus_helpers.c: allocate fixed-size partition block
-0x00017430	TMC_Timer_Expiration	src/nucleus/nucleus_helpers.c: process expired timers and reschedule
+0x00010498	tlv_read_str_8040	src/tlv.c: extract ASCII field from TLV tag 0x8040
+0x00019C50	asn1_d2i_int	src/ncs_asn1.c: decode ASN.1 integer tag
+0x0001A3A4	bn_set_bit	src/ncs_bn.c: set bit in NCS bigint word array
+0x0001D66C	bn_mod_mul	src/ncs_bn.c: bigint stack op via bn_mod_norm
+0x0001DBE0	bn_mod_mul_montgomery	src/ncs_bn.c: bigint stack op via bn_from_montgomery
+0x00018074	rsa_priv_op_with_key	src/ncs_rsa.c: parse key, alloc buffer, run 0x18DFC
+0x0001A444	bn_bin2bn	src/ncs_bn.c: decode BE bytes into NCS bigint
+0x0001BE50	bn_uadd	src/ncs_bn_add.c: unsigned NCS bigint addition
+0x0001BF58	bn_sub	src/ncs_bn_add.c: signed NCS bigint subtraction
+0x0001E3D4	bn_add_word	src/ncs_bn.c: add u32 word to NCS bigint
+0x0001E4A8	bn_sub_word	src/ncs_bn.c: subtract u32 word from NCS bigint
+0x0001EE20	bn_gcd	src/ncs_bn_gcd.c: compute GCD of two NCS bigints
+0x00016FB8	PMC_Allocate_Partition	src/nucleus/pmc.c: allocate fixed-size partition block
+0x00017430	TMC_Timer_Expiration	src/nucleus/tmc.c: process expired timers and reschedule
 0x00004980	nand_write_spare_pages	src/drv_clients2.c: program spare across NAND pages
-0x00005050	nand_read_pages_retry	src/drv_clients2.c: read NAND pages and spare with retries
-0x0000520C	nand_write_pages_spare	src/drv_clients2.c: write NAND pages and spare
-0x00005480	nand_read_pages_spare_retry	src/drv_clients2.c: read NAND pages and extract spare
+0x00005050	nand_read_pages_retry	src/nand_rw.c: read NAND pages and spare with retries
+0x0000520C	nand_write_pages_spare	src/nand_rw.c: write NAND pages and spare
+0x00005480	nand_read_pages_spare_retry	src/nand_rw.c: read NAND pages and extract spare
 0x00011EF0	nand_read_skip_bad	src/drv_clients2.c: NAND read skipping bad blocks with progress
 0x0001273C	nand_write_units	src/drv_clients2.c: write NAND units with 0xFF padding
 0x00003BC0	sdram_drv_ioctl	src/hw_helpers.c: SDRAM init driver ioctl dispatch
 0x00003F04	nand_probe_otp_geom	src/hw_helpers.c: probe NAND OTP page 1 into g_nand_geom
 0x00008540	uart_slot_init_irq	src/hw_helpers.c: init UART slot HISR and IRQ handler
-0x0000F708	xmodem_recv_stream	src/hw_helpers.c: XMODEM receive loop
-0x00015ACC	fmt_scientific_exp	src/libc_ext.c: format scientific notation exponent suffix
-0x00010D74	tlv_parse_header_desc	src/misc_leaf4.c: parse full TLV header descriptor
-0x00018654	rsa_i2d_pub_key_seq	src/misc_leaf4.c: DER-encode 2-bigint SEQUENCE
-0x000198E8	asn1_d2i_int_str	src/misc_leaf4.c: decode DER INTEGER into ASN.1 struct
-0x00019CE8	asn1_i2c_int	src/misc_leaf4.c: encode ASN.1 INTEGER value bytes
-0x0001BBA4	oaep_pad	src/misc_leaf4.c: RSA-OAEP encode message
-0x0001BD10	bn_usub	src/misc_leaf4.c: unsigned NCS bigint subtraction
-0x0001DD48	bn_mul	src/misc_leaf4.c: signed NCS bigint multiplication
-0x0001DE7C	bn_rshift	src/misc_leaf4.c: right-shift NCS bigint
-0x0001DFE0	bn_lshift	src/misc_leaf4.c: left-shift NCS bigint
-0x0001E21C	bn_sqr	src/misc_leaf4.c: square NCS bigint
-0x0001ECDC	bn_gcd_binary	src/misc_leaf4.c: binary GCD of two NCS bigints
-0x0000A214	DMC_Create_Memory_Pool	src/nucleus/nucleus_helpers.c: init dynamic memory pool
-0x0000B29C	TCC_Terminate_Task	src/nucleus/nucleus_helpers.c: terminate task control block
-0x000172D4	TMC_Start_Timer	src/nucleus/nucleus_helpers.c: insert timer node into delta list
+0x0000F708	xmodem_recv_stream	src/xmodem.c: XMODEM receive loop
+0x00015ACC	fmt_scientific_exp	src/printf_fmt.c: format scientific notation exponent suffix
+0x00010D74	tlv_parse_header_desc	src/tlv.c: parse full TLV header descriptor
+0x00018654	rsa_i2d_pub_key_seq	src/ncs_rsa.c: DER-encode 2-bigint SEQUENCE
+0x000198E8	asn1_d2i_int_str	src/ncs_asn1.c: decode DER INTEGER into ASN.1 struct
+0x00019CE8	asn1_i2c_int	src/ncs_asn1.c: encode ASN.1 INTEGER value bytes
+0x0001BBA4	oaep_pad	src/ncs_rsa.c: RSA-OAEP encode message
+0x0001BD10	bn_usub	src/ncs_bn_add.c: unsigned NCS bigint subtraction
+0x0001DD48	bn_mul	src/ncs_bn.c: signed NCS bigint multiplication
+0x0001DE7C	bn_rshift	src/ncs_bn.c: right-shift NCS bigint
+0x0001DFE0	bn_lshift	src/ncs_bn.c: left-shift NCS bigint
+0x0001E21C	bn_sqr	src/ncs_bn.c: square NCS bigint
+0x0001ECDC	bn_gcd_binary	src/ncs_bn_gcd.c: binary GCD of two NCS bigints
+0x0000A214	DMC_Create_Memory_Pool	src/nucleus/dmc.c: init dynamic memory pool
+0x0000B29C	TCC_Terminate_Task	src/nucleus/tcc.c: terminate task control block
+0x000172D4	TMC_Start_Timer	src/nucleus/tmc.c: insert timer node into delta list
 0x00012868	nand_read_units	src/drv_clients2.c: read NAND units with unaligned buffering
-0x0000F548	xmodem_recv_packet	src/hw_helpers.c: receive single XMODEM packet
+0x0000F548	xmodem_recv_packet	src/xmodem.c: receive single XMODEM packet
 0x000110A4	mmu_init_sdram_tables	src/hw_helpers.c: build L2 page tables and map SDRAM
-0x000032B0	boot_verify_signed_block	src/misc_leaf4.c: verify signed 0x5000 block header
-0x000107A4	tlv_verify_cert_header	src/misc_leaf4.c: verify signed TLV block with SHA-256 and RSA
-0x00017EF8	rsa_verify_pkcs1_digest	src/misc_leaf4.c: verify RSA PKCS#1 v1.5 signature
-0x00018160	rsa_sign_digest_info	src/misc_leaf4.c: sign DigestInfo with RSA private key
-0x00018488	rsa_i2d_priv_key	src/misc_leaf4.c: DER-encode 8-bigint RSA private key
-0x0000AC8C	TCC_Suspend_Task	src/nucleus/nucleus_helpers.c: suspend task control block
-0x0000AF94	TCC_Resume_Task	src/nucleus/nucleus_helpers.c: resume suspended task control block
-0x0000B608	TCC_Create_Task	src/nucleus/nucleus_helpers.c: create Nucleus task control block
-0x00018C1C	rsa_d2i_pub_key	src/misc_leaf4.c: DER-decode RSA public key
-0x0001ACC4	rsa_pub_decrypt	src/misc_leaf4.c: RSA public encrypt/pad
-0x0001AEF0	rsa_priv_decrypt	src/misc_leaf4.c: RSA private decrypt/unpad
-0x0001B9D0	oaep_unpad	src/misc_leaf4.c: RSA-OAEP unpad message
-0x0001D72C	bn_mont_ctx_set	src/misc_leaf4.c: compute Montgomery context
+0x000032B0	boot_verify_signed_block	src/boot_hdr.c: verify signed 0x5000 block header
+0x000107A4	tlv_verify_cert_header	src/tlv.c: verify signed TLV block with SHA-256 and RSA
+0x00017EF8	rsa_verify_pkcs1_digest	src/ncs_rsa.c: verify RSA PKCS#1 v1.5 signature
+0x00018160	rsa_sign_digest_info	src/ncs_rsa.c: sign DigestInfo with RSA private key
+0x00018488	rsa_i2d_priv_key	src/ncs_rsa.c: DER-encode 8-bigint RSA private key
+0x0000AC8C	TCC_Suspend_Task	src/nucleus/tcc.c: suspend task control block
+0x0000AF94	TCC_Resume_Task	src/nucleus/tcc.c: resume suspended task control block
+0x0000B608	TCC_Create_Task	src/nucleus/tcc.c: create Nucleus task control block
+0x00018C1C	rsa_d2i_pub_key	src/ncs_rsa.c: DER-decode RSA public key
+0x0001ACC4	rsa_pub_decrypt	src/ncs_rsa.c: RSA public encrypt/pad
+0x0001AEF0	rsa_priv_decrypt	src/ncs_rsa.c: RSA private decrypt/unpad
+0x0001B9D0	oaep_unpad	src/ncs_rsa.c: RSA-OAEP unpad message
+0x0001D72C	bn_mont_ctx_set	src/ncs_bn.c: compute Montgomery context
 0x0000F898	crc32_update_byte	src/libc_ext.c: update CRC32 with one byte
 0x00008644	console_vprintf_ch	src/hw_helpers.c: format and send print ioctl 1002
 0x000094DC	timer_save_sp804_all	src/hw_helpers.c: snapshot SP804 timers and clear enable
 0x0000D438	boot_wait_on_key_reset	src/hw_helpers.c: wait for ON key and exit ship mode
-0x0000DEDC	boot_seed_rand_chip_id	src/misc_leaf4.c: seed PRNG from hardware ID CRC32 and timer2
-0x000098B4	SMC_Release_Semaphore	src/nucleus/nucleus_helpers.c: release Nucleus semaphore
-0x000099FC	SMC_Obtain_Semaphore	src/nucleus/nucleus_helpers.c: obtain Nucleus semaphore
-0x00009AD0	SMC_Delete_Semaphore	src/nucleus/nucleus_helpers.c: delete Nucleus semaphore
-0x000175D4	TMI_Initialize	src/nucleus/nucleus_helpers.c: initialize Nucleus timer subsystem
+0x0000DEDC	boot_seed_rand_chip_id	src/boot.c: seed PRNG from hardware ID CRC32 and timer2
+0x000098B4	SMC_Release_Semaphore	src/nucleus/smc.c: release Nucleus semaphore
+0x000099FC	SMC_Obtain_Semaphore	src/nucleus/smc.c: obtain Nucleus semaphore
+0x00009AD0	SMC_Delete_Semaphore	src/nucleus/smc.c: delete Nucleus semaphore
+0x000175D4	TMI_Initialize	src/nucleus/tmi.c: initialize Nucleus timer subsystem
 0x000091C8	uart_drv_ioctl	src/hw_helpers.c: UART driver ioctl dispatcher
 0x00004DB8	spi_nand_program_page	src/drv_clients2.c: write NAND page and OOB with status check
-0x00015878	fmt_decimal_digits	src/libc_ext.c: format decimal digit string with exponent
-0x00016544	double_extract_frac_digits	src/libc_ext.c: extract rounded fractional decimal digits from double
-0x0000A360	DMC_Allocate_Memory	src/nucleus/nucleus_helpers.c: allocate Nucleus dynamic memory pool block
-0x00001828	gpio_snapshot_rows	src/misc_leaf4.c: snapshot 5x9 bytes from strided register rows
-0x0000E8BC	boot_load_nand_image	src/misc_leaf4.c: verify and load signed firmware image into SDRAM
-0x00019A48	asn1_c2i_int	src/misc_leaf4.c: DER-decode ASN.1 INTEGER into NCS object
-0x0001B120	rsa_priv_encrypt	src/misc_leaf4.c: RSA private encrypt with padding mode 1 or 3
-0x0001B33C	rsa_pub_encrypt	src/misc_leaf4.c: RSA public encrypt with padding mode 1, 3, or 4
-0x0001D984	bn_from_montgomery	src/misc_leaf4.c: Montgomery reduction of bigint
-0x00003430	tlv_parse_fw_header	src/hw_helpers.c: parse firmware TLV header fields
+0x00015878	fmt_decimal_digits	src/printf_fmt.c: format decimal digit string with exponent
+0x00016544	double_extract_frac_digits	src/printf_fmt.c: extract rounded fractional decimal digits from double
+0x0000A360	DMC_Allocate_Memory	src/nucleus/dmc.c: allocate Nucleus dynamic memory pool block
+0x00001828	gpio_snapshot_rows	src/gpio.c: snapshot 5x9 bytes from strided register rows
+0x0000E8BC	boot_load_nand_image	src/boot.c: verify and load signed firmware image into SDRAM
+0x00019A48	asn1_c2i_int	src/ncs_asn1.c: DER-decode ASN.1 INTEGER into NCS object
+0x0001B120	rsa_priv_encrypt	src/ncs_rsa.c: RSA private encrypt with padding mode 1 or 3
+0x0001B33C	rsa_pub_encrypt	src/ncs_rsa.c: RSA public encrypt with padding mode 1, 3, or 4
+0x0001D984	bn_from_montgomery	src/ncs_bn.c: Montgomery reduction of bigint
+0x00003430	tlv_parse_fw_header	src/boot_hdr.c: parse firmware TLV header fields
 0x00007B1C	serial_drv_ioctl	src/hw_helpers.c: UART/serial driver ioctl dispatcher
 0x000040FC	nand_drv_ioctl	src/drv_clients2.c: NAND driver ioctl dispatcher
-0x00015C2C	fmt_double_efg	src/libc_ext.c: format double for printf e/f/g
-0x00009E48	DMC_Deallocate_Memory	src/nucleus/nucleus_helpers.c: free block to Nucleus dynamic memory pool
-0x000176D8	DMS_Allocate_Aligned_Memory	src/nucleus/nucleus_helpers.c: allocate aligned Nucleus dynamic memory block
-0x00010958	tlv_verify_signed_image	src/misc_leaf4.c: verify signed firmware image hash and RSA signature
-0x0001A938	rsa_crt_mod_exp	src/misc_leaf4.c: RSA CRT modular exponentiation
-0x0001D1DC	bn_mod_exp_simple	src/misc_leaf4.c: sliding-window modular exponentiation
-0x00015F9C	double_normalize_pow10	src/libc_ext.c: normalize double into [1.0, 10.0) using base-10 tables
-0x00013B50	vsprintf_ext	src/libc_ext.c: vsprintf-style formatter with callback
-0x000144D4	vsnprintf_bounded	src/libc_ext.c: vsnprintf-style bounded formatter
-0x000187C4	rsa_d2i_priv_key	src/misc_leaf4.c: DER-decode 8-bigint RSA private key
-0x0001C888	bn_div	src/misc_leaf4.c: bigint division and remainder (Knuth Algorithm D)
-0x0001CD88	bn_mod_exp_mont	src/misc_leaf4.c: Montgomery sliding-window modular exponentiation
-0x0001E6B4	bn_mod_inverse	src/misc_leaf4.c: bigint modular inverse
-0x00001B20	gpio_drv_ioctl	src/drv_clients2.c: GPIO driver ioctl dispatcher
+0x00015C2C	fmt_double_efg	src/printf_fmt.c: format double for printf e/f/g
+0x00009E48	DMC_Deallocate_Memory	src/nucleus/dmc.c: free block to Nucleus dynamic memory pool
+0x000176D8	DMS_Allocate_Aligned_Memory	src/nucleus/dms.c: allocate aligned Nucleus dynamic memory block
+0x00010958	tlv_verify_signed_image	src/tlv.c: verify signed firmware image hash and RSA signature
+0x0001A938	rsa_crt_mod_exp	src/ncs_rsa.c: RSA CRT modular exponentiation
+0x0001D1DC	bn_mod_exp_simple	src/ncs_bn.c: sliding-window modular exponentiation
+0x00015F9C	double_normalize_pow10	src/printf_fmt.c: normalize double into [1.0, 10.0) using base-10 tables
+0x00013B50	vsprintf_ext	src/printf_core.c: vsprintf-style formatter with callback
+0x000144D4	vsnprintf_bounded	src/printf_core.c: vsnprintf-style bounded formatter
+0x000187C4	rsa_d2i_priv_key	src/ncs_rsa.c: DER-decode 8-bigint RSA private key
+0x0001C888	bn_div	src/ncs_bn_div.c: bigint division and remainder (Knuth Algorithm D)
+0x0001CD88	bn_mod_exp_mont	src/ncs_bn.c: Montgomery sliding-window modular exponentiation
+0x0001E6B4	bn_mod_inverse	src/ncs_bn_gcd.c: bigint modular inverse
+0x00001B20	gpio_drv_ioctl	src/gpio.c: GPIO driver ioctl dispatcher
 0x000069BC	pmu_drv_ioctl	src/drv_clients2.c: PMU driver ioctl dispatcher
