@@ -50,13 +50,21 @@ void drv_release_40b8(unsigned char *drv)
         SMC_Release_Semaphore(ctx + 0x10);
 }
 
+/* 0x00006F64: store value into g_var_a70c (PMU sleep/table state). */
 void set_var_a70c(unsigned int val) { g_var_a70c = val; }
+/* 0x0000DE48: return address of g_var_cc5c. */
 unsigned int *get_var_cc5c_addr(void) { return &g_var_cc5c; }
+/* 0x0000DE80: no-op stub returning 0. */
 int stub_zero_de80(int a) { (void)a; return 0; }
+/* 0x0000DED0: no-op stub returning 0. */
 int stub_zero_ded0(void) { return 0; }
+/* 0x0000DF6C: no-op stub returning 0 (checked on reboot mode 1). */
 int stub_zero_df6c(void) { return 0; }
+/* 0x0001156C: return address of driver list head pointer g_var_8ba8. */
 struct DrvObj **get_var_8ba8_addr(void) { return (struct DrvObj **)&g_var_8ba8; }
+/* 0x00011694: store value into g_var_8360 (logging/debug enable flag). */
 void set_var_8360(unsigned int val) { g_var_8360 = val; }
+/* 0x000116B4: return object inline name or external name pointer. */
 void *obj_get_name(struct DrvObj *drv)
 {
     struct NamedObj *o = (struct NamedObj *)drv;
@@ -66,8 +74,11 @@ void *obj_get_name(struct DrvObj *drv)
         return o->name_ptr;
     return o->inline_name;
 }
+/* 0x00019EB4: return address of g_var_89f4. */
 void *get_var_89f4_addr(void) { return &g_var_89f4; }
+/* 0x0001652C: return address of g_var_8830. */
 unsigned int *get_var_8830_addr(void) { return &g_var_8830; }
+/* 0x00016538: return address of g_var_8878. */
 unsigned int *get_var_8878_addr(void) { return &g_var_8878; }
 
 struct UartIrqCtx {
@@ -75,7 +86,7 @@ struct UartIrqCtx {
     unsigned char irq;
 };
 
-/* 0x0000275C */
+/* 0x0000275C: drv18 ioctl 0x3F4 for IRQ slot 0..32. */
 int drv18_cmd_3f4(unsigned int slot)
 {
     struct DrvReq req;
@@ -89,7 +100,7 @@ int drv18_cmd_3f4(unsigned int slot)
 }
 
 
-/* 0x000027A0 */
+/* 0x000027A0: drv18 ioctl 0x3F3 for IRQ slot 0..32. */
 int drv18_cmd_3f3(unsigned int slot)
 {
     struct DrvReq req;
@@ -103,7 +114,7 @@ int drv18_cmd_3f3(unsigned int slot)
 }
 
 
-/* 0x000027E8 */
+/* 0x000027E8: drv18 ioctl 0x3F2 for IRQ slot 0..32. */
 int drv18_cmd_3f2(unsigned int slot)
 {
     struct DrvReq req;
@@ -117,7 +128,7 @@ int drv18_cmd_3f2(unsigned int slot)
 }
 
 
-/* 0x00005D64 */
+/* 0x00005D64: drv24 ioctl 0x3EA returning u32 result. */
 unsigned int drv24_get_u32_3ea(unsigned int arg)
 {
     void *h = drv_get_handle_24();
@@ -133,7 +144,7 @@ unsigned int drv24_get_u32_3ea(unsigned int arg)
 }
 
 
-/* 0x00005DA4 */
+/* 0x00005DA4: drv24 ioctl 0x3EB returning u32 result. */
 unsigned int drv24_get_u32_3eb(unsigned int arg)
 {
     void *h = drv_get_handle_24();
@@ -149,7 +160,7 @@ unsigned int drv24_get_u32_3eb(unsigned int arg)
 }
 
 
-/* 0x00005DE4 */
+/* 0x00005DE4: drv24 ioctl 0x3E9 returning u32 result. */
 unsigned int drv24_get_u32_3e9(unsigned int arg)
 {
     void *h = drv_get_handle_24();
@@ -382,7 +393,7 @@ void call_9e48_if_ready(void *p)
 }
 
 
-/* 0x000096B4 */
+/* 0x000096B4: return Nucleus clock ticks elapsed since g_nu_tick_start. */
 unsigned int nu_elapsed_ticks(void)
 {
     return TMT_Retrieve_Clock() - g_nu_tick_start;

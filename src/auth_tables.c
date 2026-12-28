@@ -13,6 +13,7 @@ struct AuthTables {
 
 extern struct AuthTables g_auth;
 
+/* 0x00001000: select prod mode and set prod/dev root table pointers. */
 void auth_set_prod_tables(void *root, void *entries)
 {
     g_auth.mode = 0;
@@ -22,6 +23,7 @@ void auth_set_prod_tables(void *root, void *entries)
         g_auth.dev_root = entries;
 }
 
+/* 0x00001028: select dev mode and set prod/dev entry table pointers. */
 void auth_set_dev_tables(void *root, void *entries)
 {
     g_auth.mode = 1;
@@ -32,6 +34,7 @@ void auth_set_dev_tables(void *root, void *entries)
 }
 
 
+/* 0x0000107C: return pointer to auth entry idx (0..31), stride 0x10E bytes. */
 unsigned char *auth_get_entry(unsigned int idx)
 {
     unsigned char *base;
@@ -41,21 +44,25 @@ unsigned char *auth_get_entry(unsigned int idx)
     return base + idx * 0x10eU;
 }
 
+/* 0x000010C0: return non-zero if dev auth table mode is active. */
 int auth_is_dev_mode(void)
 {
     return g_auth.use_dev;
 }
 
+/* 0x000010D0: toggle between prod and dev auth table mode. */
 void auth_toggle_dev_mode(void)
 {
     g_auth.use_dev = !g_auth.use_dev;
 }
 
+/* 0x000010EC: clear dev auth table mode flag. */
 void auth_clear_dev_mode(void)
 {
     g_auth.use_dev = 0;
 }
 
+/* 0x00001130: return byte size of one auth table entry (0x10E). */
 int auth_entry_size(void)
 {
     return 0x10e;

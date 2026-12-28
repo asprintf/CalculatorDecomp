@@ -21,13 +21,13 @@ extern unsigned int g_ncs_fe44;
 extern unsigned int *g_ncs_fe40;
 extern void rsa_free(unsigned int *rsa);
 
-/* 0x0000113C */
+/* 0x0000113C: register development auth root table pointer. */
 void init_auth_tables_113c(void)
 {
     auth_set_dev_tables((void *)0x0001FC70u, 0);
 }
 
-/* 0x000012B4 */
+/* 0x000012A4: SHA-256 ioctl 1006 — feed hardware block if buffer non-NULL. */
 void crypt_sha_cmd_1006(unsigned int *req)
 {
     void *p = (void *)req[4];
@@ -35,6 +35,7 @@ void crypt_sha_cmd_1006(unsigned int *req)
         sha256_hw_process_block(p);
 }
 
+/* 0x00001208: SHA-256 ioctl 1007 — read hardware digest if buffer non-NULL. */
 void crypt_sha_cmd_1007(unsigned int *req)
 {
     void *p = (void *)req[4];
@@ -42,6 +43,7 @@ void crypt_sha_cmd_1007(unsigned int *req)
         sha256_hw_read_digest(p);
 }
 
+/* 0x000012B4: hardware SHA-256 driver ioctl dispatch (1, 7, 100, 101, 1006, 1007). */
 void crypt_sha_drv_ioctl_12b4(void *drv, unsigned int *req)
 {
     int cmd = (int)req[0];
@@ -65,7 +67,7 @@ void crypt_sha_drv_ioctl_12b4(void *drv, unsigned int *req)
     }
 }
 
-/* 0x000016F4 */
+/* 0x000016C4: read eFuse chip ID (hi/lo) and revision bits from 0x90140808..80C. */
 void efuse_read_id_16c4(unsigned int *out_hi, unsigned int *out_lo, unsigned char *out_rev)
 {
     volatile unsigned int *base = (volatile unsigned int *)0x90140000u;
@@ -76,6 +78,7 @@ void efuse_read_id_16c4(unsigned int *out_hi, unsigned int *out_lo, unsigned cha
     *out_rev = (unsigned char)((lo >> 20) & 0x1Fu);
 }
 
+/* 0x000016F4: eFuse driver ioctl dispatch (1, 7, 100, 101, 1000). */
 void efuse_drv_ioctl_16f4(void *drv, unsigned int *req)
 {
     int cmd = (int)req[0];
@@ -98,7 +101,7 @@ void efuse_drv_ioctl_16f4(void *drv, unsigned int *req)
     }
 }
 
-/* 0x000030E0 */
+/* 0x000030E0: register TLV lookup callbacks (prod when sel==0, dev otherwise). */
 void boot_set_tlv_cbs_30e0(int sel, void *cb1, void *cb2)
 {
     if (sel == 0) {
@@ -110,7 +113,7 @@ void boot_set_tlv_cbs_30e0(int sel, void *cb1, void *cb2)
     }
 }
 
-/* 0x00003A30 */
+/* 0x00003A30: find TLV tag 0x340 in buffer. */
 const unsigned char *tlv_find_340_3a30(const unsigned char *buf, unsigned int bound)
 {
     return tlv_find_tag(buf, bound, 0x340u);
