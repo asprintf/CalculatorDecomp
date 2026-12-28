@@ -345,8 +345,8 @@
   },
   "000032B0": {
    "name": "boot_verify_signed_block",
-   "status": "differs",
-   "score": 0.968
+   "status": "match",
+   "score": 1.0
   },
   "00003430": {
    "name": "tlv_parse_fw_header",
@@ -486,7 +486,7 @@
   "00003F04": {
    "name": "nand_probe_otp_geom",
    "status": "differs",
-   "score": 0.282
+   "score": 0.521
   },
   "0000402C": {
    "name": "obj_init_402c",
@@ -555,8 +555,8 @@
   },
   "00004980": {
    "name": "nand_write_spare_pages",
-   "status": "differs",
-   "score": 0.845
+   "status": "match",
+   "score": 1.0
   },
   "00004A6C": {
    "name": "spi_nand_read_page_bytes",
@@ -1346,7 +1346,7 @@
   "00008540": {
    "name": "uart_slot_init_irq",
    "status": "differs",
-   "score": 0.633
+   "score": 0.683
   },
   "00008644": {
    "name": "console_vprintf_ch",
@@ -2251,7 +2251,7 @@
   "0000F548": {
    "name": "xmodem_recv_packet",
    "status": "differs",
-   "score": 0.972
+   "score": 0.991
   },
   "0000F708": {
    "name": "xmodem_recv_stream",

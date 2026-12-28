@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Additional driver client ioctl wrappers (drv8, drv14, drv15, drv18, drv20, drv22, drv23, 0x11CB0). */
 
 #include "drv.h"
@@ -770,7 +770,7 @@ int drv8_cmd_3e9(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int
 void drv8_init_info_3e8(void)
 {
     struct DrvReq req;
-    unsigned char buf[44];
+    unsigned int buf[11];
 
     if (g_drv8_info_init_ec14)
         return;
@@ -789,14 +789,11 @@ void drv8_init_info_3e8(void)
 /* 0x00003240: simple one-shot SHA-256 hash with canary check. */
 void sha256_hash(const unsigned char *data, unsigned int len, void *out, unsigned int *out_len)
 {
-    volatile unsigned int canary = __stack_chk_guard;
     unsigned char ctx[72];
 
     sha256_reset_153c(ctx);
     sha256_update(ctx, data, len);
     sha256_final(ctx, out, out_len);
-    if (canary != __stack_chk_guard)
-        __stack_chk_fail();
 }
 
 /* 0x00008018: update 32-byte key/config in drv7 handle and invoke lifecycle callbacks. */
@@ -1326,13 +1323,11 @@ int nand_write_skip_bad(const unsigned char *buf, unsigned int len, unsigned int
     return len == 0u;
 }
 
-extern volatile unsigned int __stack_chk_guard;
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 
 /* 0x00004980: program spare data across consecutive NAND pages. */
 int nand_write_spare_pages(unsigned char *req, unsigned int flags)
 {
-    volatile unsigned int guard = __stack_chk_guard;
     unsigned char *spare = *(unsigned char **)(req + 8);
     unsigned int addr;
     unsigned int count;
@@ -1363,8 +1358,6 @@ int nand_write_spare_pages(unsigned char *req, unsigned int flags)
             memset(spare, 0xFF, 128u);
     }
     *(unsigned short *)(req + 22) = (unsigned short)i;
-    if (guard != __stack_chk_guard)
-        __stack_chk_fail();
     return rc;
 }
 

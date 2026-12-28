@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 849/959 functions byte-matched (88.5%), 69.8% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 851/959 functions byte-matched (88.7%), 70.3% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">959/959 reconstructed, 941 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">849</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">110</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">851</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">108</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="111.7" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f0 sep1" x="21.0" y="131.4" width="21.8" height="30.3"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -172,7 +172,7 @@
 <rect class="f1 sep1" x="196.0" y="199.8" width="20.9" height="26.8"><title>00005480 nand_read_pages_spare_retry, 292 bytes, tested</title></rect>
 <rect class="f1 sep1" x="196.0" y="226.6" width="20.9" height="23.2"><title>0000520C nand_write_pages_spare, 252 bytes, tested</title></rect>
 <rect class="f0 sep1" x="196.0" y="249.8" width="20.9" height="22.8"><title>00005B3C nand_stats_drv_ioctl, 248 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="196.0" y="272.6" width="20.9" height="21.3"><title>00004980 nand_write_spare_pages, 232 bytes, tested</title></rect>
+<rect class="f0 sep1" x="196.0" y="272.6" width="20.9" height="21.3"><title>00004980 nand_write_spare_pages, 232 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="216.9" y="199.8" width="21.4" height="20.1"><title>00005A54 nand_stats_flush_all, 224 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="238.3" y="199.8" width="21.0" height="20.1"><title>000053A0 nand_read_spare_pages, 220 bytes, tested</title></rect>
 <rect class="f0 sep1" x="259.3" y="199.8" width="19.8" height="20.1"><title>00004A6C spi_nand_read_page_bytes, 208 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -798,7 +798,7 @@
 <g><title>0x002000: 71 of 71 functions reconstructed</title>
 <rect class="f1 sep1" x="699.1" y="88.0" width="48.4" height="33.1"><title>00003430 tlv_parse_fw_header, 816 bytes, tested</title></rect>
 <rect class="f0 sep1" x="747.5" y="88.0" width="29.2" height="33.1"><title>0000382C mf_data_drv_ioctl_382c, 492 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="776.7" y="88.0" width="22.3" height="33.1"><title>000032B0 boot_verify_signed_block, 376 bytes, tested</title></rect>
+<rect class="f0 sep1" x="776.7" y="88.0" width="22.3" height="33.1"><title>000032B0 boot_verify_signed_block, 376 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="699.1" y="121.1" width="22.6" height="24.7"><title>00003BC0 sdram_drv_ioctl, 284 bytes, tested</title></rect>
 <rect class="f1 sep1" x="699.1" y="145.8" width="22.6" height="24.7"><title>00003F04 nand_probe_otp_geom, 284 bytes, tested</title></rect>
 <rect class="f1 sep1" x="699.1" y="170.5" width="22.6" height="20.5"><title>00002C7C isrmgr_init, 236 bytes, tested</title></rect>

@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Hardware helpers: UART, Fastboot RAM cache, Keypad, SDRAM bus test, PL190 VIC save/restore. */
 
 #include <stdarg.h>
@@ -581,33 +581,27 @@ int sys_create_mem_pools(void *sysmem_base)
 /* 0x0000E708: load partition header/image via e8bc, verify via e6a4, and jump. */
 void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int cb)
 {
-    volatile unsigned int guard = __stack_chk_guard;
-    unsigned int hdr[33];
+    unsigned char hdr[132];
 
     if (drv_call_e8bc(part, hdr, cb) != 0) {
         unsigned short *led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
         led[7] = 2u;
-        boot_jump_to_image(hdr);
+        boot_jump_to_image((unsigned int *)hdr);
         led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
         led[7] = 3u;
-        call_fn_ptr((void (*)(void))hdr[8]);
+        call_fn_ptr(*(void (**)(void))(hdr + 32));
     } else {
         console_printf("Error reading/validating from %s partition\r\n", name);
     }
-    if (guard != __stack_chk_guard)
-        __stack_chk_fail();
 }
 
 /* 0x0000F144: format and print device ID string. */
 void boot_print_device_id(void)
 {
     char buf[53];
-    volatile unsigned int guard = __stack_chk_guard;
 
     device_id_format(buf, 53u);
     console_printf("Device ID: %s\n", buf);
-    if (guard != __stack_chk_guard)
-        __stack_chk_fail();
 }
 
 /* 0x0000F99C: format device ID (3 hex nibbles + body + 8-hex CRC32). */
@@ -674,21 +668,13 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
 /* 0x00003F04: probe NAND OTP page 1 and populate g_nand_geom. */
 int nand_probe_otp_geom(void)
 {
-    volatile unsigned int guard = __stack_chk_guard;
-    unsigned char otp[104];
+    unsigned char otp[100];
     int rc = spi_nand_read_otp_page1(otp);
-    char *name_buf = (char *)&g_nand_geom[11];
+    unsigned int *geom = g_nand_geom;
+    char *name_buf = (char *)(geom + 11);
 
-    memset(g_nand_geom, 0, 44u);
-    if (rc != 0) {
-        g_nand_geom[3] = 11u;
-        g_nand_geom[6] = 1024u;
-        g_nand_geom[4] = 64u;
-        g_nand_geom[5] = 64u;
-        g_nand_geom[7] = 0u;
-        g_nand_geom[10] = (unsigned int)name_buf;
-        strncpy(name_buf, "Not Present", 64u);
-    } else {
+    memset(geom, 0, 44u);
+    if (rc == 0) {
         unsigned int psz = *(unsigned int *)(otp + 80);
         int shift = 0;
         while (psz != 0u) {
@@ -696,25 +682,30 @@ int nand_probe_otp_geom(void)
             shift++;
         }
         memset(name_buf, 0, 64u);
-        g_nand_geom[4] = *(unsigned short *)(otp + 84);
-        g_nand_geom[5] = *(unsigned int *)(otp + 92);
-        g_nand_geom[3] = (unsigned int)(shift - 1);
-        g_nand_geom[6] = *(unsigned int *)(otp + 96);
-        g_nand_geom[7] = 0u;
-        g_nand_geom[10] = (unsigned int)name_buf;
+        geom[4] = *(unsigned short *)(otp + 84);
+        geom[5] = *(unsigned int *)(otp + 92);
+        geom[3] = (unsigned int)(shift - 1);
+        geom[6] = *(unsigned int *)(otp + 96);
+        geom[7] = 0u;
+        geom[10] = (unsigned int)name_buf;
         memcpy_thunk(name_buf, otp + 32, 12u);
+    } else {
+        geom[3] = 11u;
+        geom[6] = 1024u;
+        geom[4] = 64u;
+        geom[5] = 64u;
+        geom[7] = 0u;
+        geom[10] = (unsigned int)name_buf;
+        strncpy(name_buf, "Not Present", 64u);
     }
-    ((unsigned char *)g_nand_geom)[36] = 15u;
-    g_nand_geom[8] = 0u;
-    if (guard != __stack_chk_guard)
-        __stack_chk_fail();
+    ((unsigned char *)geom)[36] = 15u;
+    geom[8] = 0u;
     return rc;
 }
 
 /* 0x00008540: initialize UART channel slot HISR and register VIC IRQ handler. */
 int uart_slot_init_irq(unsigned int ch, unsigned int irq)
 {
-    volatile unsigned int guard = __stack_chk_guard;
     int rc;
 
     if (ch <= 1u) {
@@ -737,8 +728,6 @@ int uart_slot_init_irq(unsigned int ch, unsigned int irq)
     } else {
         rc = -51;
     }
-    if (guard != __stack_chk_guard)
-        __stack_chk_fail();
     return rc;
 }
 

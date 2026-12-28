@@ -150,14 +150,16 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
                 rc = -5;
                 goto ret;
             }
-            if (serial_rx_read_byte_timeout(&tag, 10u) != 0)
+            if (serial_rx_read_byte_timeout(&tag, 10) == 0) {
+                retries++;
+                poll_f43c_5120();
+                call_f40c_21();
+                if (retries == 5u) {
+                    rc = -1;
+                    goto out;
+                }
+            } else {
                 break;
-            retries++;
-            poll_f43c_5120();
-            call_f40c_21();
-            if (retries == 5u) {
-                rc = -1;
-                goto out;
             }
         }
         if (tag == 4u) {
@@ -204,7 +206,7 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
         goto out;
     }
 out:
-    if (rc == 128 || rc == 1 || rc == 1024) {
+    if (rc == 128 || (rc >= 0 && rc <= 1) || rc == 1024) {
         call_f40c_6();
     } else if (rc == -3) {
         poll_f43c_5120();

@@ -49,7 +49,7 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
                 if (sig_tlv) {
                     unsigned char *cert = g_tlv_cbs_a5cc[5]((unsigned int)buf, *len_io);
                     if (cert) {
-                        unsigned int cert_rem = *len_io - ((unsigned int)cert - (unsigned int)buf);
+                        unsigned int cert_rem = *len_io + (unsigned int)(buf - cert);
                         if (tlv_verify_cert_header(832, cert, cert_rem) != 0) {
                             unsigned char *sig = asn1_skip_hdr_100c0(sig_tlv);
                             if (sig && tlv_read_len(sig_tlv) == 256u) {
