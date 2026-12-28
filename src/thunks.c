@@ -155,8 +155,7 @@ void boot_print_pct_dd1c(int pct)
     boot_maybe_start_wdog();
 }
 
-/* 0x0000DED8: release-stripped variadic log/assert stub (single `bx lr` in ROM). */
-void nop_ded8(const char *file, unsigned int line, ...) { (void)file; (void)line; }
+/* 0x0000DED8: nop_ded8 moved to src/nop_ded8.S (4-byte `bx lr`). */
 
 /* 0x0000F120: empty no-op callback. */
 void nop_f120(void) {}

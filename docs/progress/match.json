@@ -1953,11 +1953,6 @@
    "status": "match",
    "score": 1.0
   },
-  "0000DED8": {
-   "name": "nop_ded8",
-   "status": "differs",
-   "score": 0.5
-  },
   "0000DEDC": {
    "name": "boot_seed_rand_chip_id",
    "status": "match",
