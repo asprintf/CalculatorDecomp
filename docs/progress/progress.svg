@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 970/973 functions byte-matched (99.7%), 99.4% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 971/973 functions byte-matched (99.8%), 99.5% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">973/973 reconstructed, 955 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">970</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">3</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">971</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">2</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="110.8" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="21.0" y="131.4" width="26.1" height="25.1"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -792,7 +792,7 @@
 <rect class="f0 sep1" x="753.5" y="116.9" width="16.3" height="19.2"><title>0000CF20 TCT_HISR_Shell, 160 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="769.7" y="116.9" width="14.6" height="19.2"><title>0000CE90 TCT_Activate_HISR, 144 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="784.4" y="116.9" width="14.6" height="19.2"><title>0000D760 boot_init_dram_table, 144 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="719.0" y="136.1" width="16.3" height="15.8"><title>0000D7F4 boot_fastboot_resume, 132 bytes, tested</title></rect>
+<rect class="f0 sep1" x="719.0" y="136.1" width="16.3" height="15.8"><title>0000D7F4 boot_fastboot_resume, 132 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="719.0" y="151.9" width="16.3" height="15.8"><title>0000DEDC boot_seed_rand_chip_id, 132 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="719.0" y="167.7" width="16.3" height="14.8"><title>0000C7F4 TCT_Build_HISR_Stack, 124 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="719.0" y="182.5" width="16.3" height="13.4"><title>0000D550 boot_print_option, 112 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1037,6 +1037,5 @@
 </g>
 <text x="20" y="430" font-size="13" font-weight="600">Largest functions not yet byte-matched (bytes, GCC match score)</text>
 <text class="m" font-size="11" x="20" y="457">0000F548</text><text font-size="11" x="86" y="457">xmodem_recv_packet</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">428, 99%</text>
-<text class="m" font-size="11" x="20" y="474">0000D7F4</text><text font-size="11" x="86" y="474">boot_fastboot_resume</text><rect class="f1" x="250" y="465" width="129.5" height="9" rx="2"/><text font-size="11" x="385.5" y="474">132, 97%</text>
-<text class="m" font-size="11" x="20" y="491">00009814</text><text font-size="11" x="86" y="491">fatal_error_handler</text><rect class="f1" x="250" y="482" width="106.0" height="9" rx="2"/><text font-size="11" x="362.0" y="491">108, 82%</text>
+<text class="m" font-size="11" x="20" y="474">00009814</text><text font-size="11" x="86" y="474">fatal_error_handler</text><rect class="f1" x="250" y="465" width="106.0" height="9" rx="2"/><text font-size="11" x="362.0" y="474">108, 82%</text>
 </svg>

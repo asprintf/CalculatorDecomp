@@ -1960,8 +1960,8 @@
   },
   "0000D7F4": {
    "name": "boot_fastboot_resume",
-   "status": "differs",
-   "score": 0.97
+   "status": "match",
+   "score": 1.0
   },
   "0000D888": {
    "name": "boot_sdram_memtest",

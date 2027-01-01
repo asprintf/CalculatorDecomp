@@ -390,11 +390,11 @@ void boot_init_dram_table(void)
 void boot_fastboot_resume(void)
 {
     void (**hdr)(void) = (void (**)(void))fastboot_cache_get();
-    unsigned int bad_blk = 0u;
+    volatile unsigned int bad_blk = 0u; /* volatile: inferred from the ROM loading it before the format string */
 
     if (!fastboot_header_valid())
         return;
-    if (fastboot_verify_segments_crc(&bad_blk) != 0) {
+    if (fastboot_verify_segments_crc((unsigned int *)&bad_blk) != 0) {
         if (hdr[2]) {
             console_printf("Fastboot resuming\r\n");
             wdog_disable();
