@@ -7,17 +7,17 @@
 #include "libc.h"
 #include "nucleus/nucleus.h"
 
-/* byte-swap 8 SHA-256 digest words from 0xCC000060..0xCC00007C into dst. */
+/* copy the digest to dst in byte order. */
 void sha256_hw_read_digest(unsigned char *dst)
 {
-    volatile unsigned int *src = (volatile unsigned int *)0xCC000060u;
+    volatile unsigned int *src = SHA->digest;
 
-    while (src < (volatile unsigned int *)0xCC000080u) {
+    while (src < SHA->digest + 8) {
         unsigned int v = (*src >> 24)
                        | ((*src & 0xFF0000u) >> 8)
                        | ((*src & 0xFF00u) << 8)
                        | (*src << 24);
-        *(unsigned int *)(dst + ((unsigned int)src - 0xCC000060u)) = v;
+        *(unsigned int *)(dst + ((unsigned int)src - (unsigned int)SHA->digest)) = v;
         src++;
     }
 }
@@ -30,20 +30,20 @@ void crypt_sha_read_digest(unsigned int *req)
         sha256_hw_read_digest(p);
 }
 
-/* submit 64-byte block to SHA-256 hardware engine (0xCC000000). */
+/* give a 64-byte block to the engine and wait for it. */
 int sha256_hw_process_block(unsigned char *ctx)
 {
     int saved = TCT_Control_Interrupts(-1);
-    unsigned int cmd = ctx[0x40] ? 10u : 14u;
-    volatile unsigned int *hw = (volatile unsigned int *)0xCC000010u;
+    unsigned int cmd = ctx[0x40] ? SHA_CTRL_FIRST : SHA_CTRL_NEXT;
+    volatile unsigned int *hw = SHA->block;
     unsigned int i;
 
     for (i = 0; i < 16u; i++) {
         unsigned int w = *(const unsigned int *)(ctx + i * 4u);
         hw[i] = (w >> 24) | (w << 24) | ((w & 0x00FF0000u) >> 8) | ((w & 0x0000FF00u) << 8);
     }
-    *(volatile unsigned int *)0xCC000000u = cmd;
-    while (*(volatile unsigned int *)0xCC000000u & 0x800u)
+    SHA->ctrl = cmd;
+    while (SHA->ctrl & SHA_CTRL_BUSY)
         ;
     ctx[0x41] = 0;
     ctx[0x40] = 0;
@@ -163,10 +163,9 @@ int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
 /* SHA-256 reset and state clear. */
 int sha256_reset(struct Sha256Ctx *ctx)
 {
-    volatile unsigned int *sha = (volatile unsigned int *)0xCC000000u;
     sha256_clock_on();
-    sha[0] = 16u;
-    sha[0] = 0u;
+    SHA->ctrl = SHA_CTRL_RESET;
+    SHA->ctrl = 0u;
     ctx->is_first = 1u;
     ctx->total_len = 0u;
     ctx->pos = 0u;

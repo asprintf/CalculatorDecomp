@@ -49,28 +49,28 @@ const struct PmuFreqTbl g_pmu_freq_tbl = {
 
 unsigned int pmu_calc_pll_freq(unsigned int cfg)
 {
-    if (!(cfg & 1u))
+    if (!(cfg & PMU_PLL_ENABLE))
         return 0;
-    return (cfg >> 24) * __aeabi_uidiv(0x016E3600u, (cfg & 0x1F0000u) >> 16);
+    return PMU_PLL_MUL(cfg) * __aeabi_uidiv(24000000u, PMU_PLL_DIV(cfg));
 }
 
 /* clock frequency in Hz: 1 CPU, 2 AHB, 3 APB, 4 PLL. */
 unsigned int pmu_get_clock_freq(unsigned int sel)
 {
-    unsigned int clk30 = g_pmu.clk_trig;
-    unsigned int ctrl20 = g_pmu.ctrl;
+    unsigned int clk30 = PMU->pll_ctrl;
+    unsigned int ctrl20 = PMU->ctrl;
     unsigned int base_clk = 0;
     unsigned int out;
 
-    if (clk30 & 1u)
-        base_clk = (0x016E3600u / ((clk30 & 0x001F0000u) >> 16)) * (clk30 >> 24);
+    if (clk30 & PMU_PLL_ENABLE)
+        base_clk = (24000000u / PMU_PLL_DIV(clk30)) * PMU_PLL_MUL(clk30);
 
-    if (!(g_pmu.reg_810 & 0x10u)) {
-        out = 0x02DC6C00u;
-    } else if (clk30 & 0x10u) {
-        out = 0x016E3600u;
+    if (!(PMU->status & PMU_STATUS_PLL_USED)) {
+        out = 48000000u;
+    } else if (clk30 & PMU_PLL_BYPASS) {
+        out = 24000000u;
     } else {
-        out = base_clk / (((ctrl20 & 0x00F00000u) >> 20) + 1u);
+        out = base_clk / PMU_CTRL_CPU_DIV(ctrl20);
     }
 
     switch (sel) {
@@ -95,12 +95,12 @@ int pmu_periph_is_off(const unsigned char *map, int idx)
         return 1;
     if (b & 0x80u) {
         unsigned int mask = 1u << (b & ~0x80u);
-        if ((*(volatile unsigned int *)0x90140050u & mask) == 0)
+        if ((PMU->periph_en0 & mask) == 0)
             return 1;
         return 0;
     } else {
         unsigned int mask = 1u << b;
-        if ((*(volatile unsigned int *)0x90140060u & mask) == 0)
+        if ((PMU->periph_en1 & mask) == 0)
             return 1;
         return 0;
     }
@@ -109,7 +109,7 @@ int pmu_periph_is_off(const unsigned char *map, int idx)
 /* return 1 once rail 0 reports ready. */
 int pmu_rail0_is_ready(void)
 {
-    if ((g_pmu.reg_858 & 0x0CU) == 0x0CU)
+    if ((PMU->rail_status & PMU_RAIL0_READY) == PMU_RAIL0_READY)
         return 1;
     return 0;
 }
@@ -117,7 +117,7 @@ int pmu_rail0_is_ready(void)
 /* return 1 once rail 1 reports ready. */
 int pmu_rail1_is_ready(void)
 {
-    if ((g_pmu.reg_858 & 0x30U) == 0x30U)
+    if ((PMU->rail_status & PMU_RAIL1_READY) == PMU_RAIL1_READY)
         return 1;
     return 0;
 }
@@ -130,7 +130,7 @@ unsigned char pmu_get_rail_state(const unsigned char *base, int idx)
 /* first wake-up source that is pending (see g_pmu_wakeup_names), or 17. */
 unsigned char pmu_find_wakeup_source(const unsigned char *map)
 {
-    unsigned int status = g_pmu.wakeup_reason;
+    unsigned int status = PMU->wakeup_status;
     const unsigned char *p = map + 0x1D;
     unsigned int i = 0;
 
@@ -148,13 +148,13 @@ unsigned char pmu_find_wakeup_source(const unsigned char *map)
 /* acknowledge every wake-up source. */
 void pmu_wakeup_ack_all(void)
 {
-    g_pmu.wakeup_reason = 0xFFFFFFFFU;
+    PMU->wakeup_status = 0xFFFFFFFFU;
 }
 
 /* level of the ON key: 0 while it is pressed. */
 unsigned int pmu_get_on_key_level(void)
 {
-    return (g_pmu.reg_810 & 0x100U) >> 8;
+    return (PMU->status & PMU_STATUS_ON_KEY) >> 8;
 }
 
 /* find frequency band index for freq using g_pmu_freq_tbl. */
@@ -185,11 +185,11 @@ unsigned int pmu_pll_idx_to_code(int idx)
     const unsigned char *e = (const unsigned char *)&g_pmu_freq_tbl + idx * 20;
     unsigned int bypass = *(const unsigned int *)(e + 0x58);
     if (bypass)
-        return pmu_freq_to_code(0x016E3600u);
+        return pmu_freq_to_code(24000000u);
     {
         unsigned int div = *(const unsigned int *)(e + 0x50);
         unsigned int mul = *(const unsigned int *)(e + 0x4C);
-        return pmu_freq_to_code(mul * (0x016E3600u / div));
+        return pmu_freq_to_code(mul * (24000000u / div));
     }
 }
 
@@ -240,13 +240,13 @@ unsigned int pmu_dec_floor_3(unsigned int v)
 /* read bit 0 of PMU reg 0x810. */
 unsigned int pmu_get_810_bit0(void)
 {
-    return g_pmu.reg_810 & 1U;
+    return PMU->status & 1U;
 }
 
 /* update PMU+0x800 bits by mode id. */
 void pmu_set_800_mode(unsigned int mode)
 {
-    unsigned int v = g_pmu.reg_800;
+    unsigned int v = PMU->reg_800;
 
     switch (mode) {
     case 0: v |= 0x10u; break;
@@ -256,13 +256,13 @@ void pmu_set_800_mode(unsigned int mode)
     case 8: v |= 0x02u; break;
     default: break;
     }
-    g_pmu.reg_800 = v;
+    PMU->reg_800 = v;
 }
 
 /* inverse update of PMU+0x800 bits by mode id. */
 void pmu_clr_800_mode(unsigned int mode)
 {
-    unsigned int v = g_pmu.reg_800;
+    unsigned int v = PMU->reg_800;
 
     switch (mode) {
     case 0: v &= ~0x10u; break;
@@ -272,19 +272,19 @@ void pmu_clr_800_mode(unsigned int mode)
     case 8: v &= ~0x02u; break;
     default: break;
     }
-    g_pmu.reg_800 = v;
+    PMU->reg_800 = v;
 }
 
 /* set bit 8 of PMU reg 0x804. */
 void pmu_set_804_bit8(void)
 {
-    g_pmu.reg_804 |= 0x100U;
+    PMU->reg_804 |= 0x100U;
 }
 
 /* clear bit 8 of PMU reg 0x804. */
 void pmu_clear_804_bit8(void)
 {
-    g_pmu.reg_804 &= ~0x100U;
+    PMU->reg_804 &= ~0x100U;
 }
 
 /* update bitfield in PMU+0x830 or PMU+0x834. */
@@ -296,13 +296,13 @@ void pmu_set_830_834_field(int unused, int sel, const unsigned char *cfg)
     (void)unused;
     switch (sel) {
     case 1:
-        g_pmu.reg_830 = (g_pmu.reg_830 & ~0x03000000u) | (b0 << 24);
+        PMU->reg_830 = (PMU->reg_830 & ~0x03000000u) | (b0 << 24);
         break;
     case 2:
-        g_pmu.reg_830 = (g_pmu.reg_830 & ~0x0C000000u) | (b0 << 26);
+        PMU->reg_830 = (PMU->reg_830 & ~0x0C000000u) | (b0 << 26);
         break;
     case 16:
-        g_pmu.reg_834 = (g_pmu.reg_834 & ~0x000F0000u) | ((b0 | ((b2 & 3u) << 2)) << 16);
+        PMU->reg_834 = (PMU->reg_834 & ~0x000F0000u) | ((b0 | ((b2 & 3u) << 2)) << 16);
         break;
     default:
         break;
@@ -312,12 +312,12 @@ void pmu_set_830_834_field(int unused, int sel, const unsigned char *cfg)
 /* unmask bit 27 on PMU reg 0x854 and set sleep ctrl bit 10. */
 void pmu_prepare_sleep(void)
 {
-    g_pmu.reg_850 = 0xFFFFFFFFU;
-    g_pmu.reg_854 = 0xFFFFFFFFU;
-    g_pmu.reg_854 &= ~(1U << 27);
-    g_pmu.ctrl |= (1U << 10);
-    g_pmu.reg_850 = 0xFFFFFFFFU;
-    g_pmu.reg_854 = 0xFFFFFFFFU;
+    PMU->reg_850 = 0xFFFFFFFFU;
+    PMU->reg_854 = 0xFFFFFFFFU;
+    PMU->reg_854 &= ~(1U << 27);
+    PMU->ctrl |= (1U << 10);
+    PMU->reg_850 = 0xFFFFFFFFU;
+    PMU->reg_854 = 0xFFFFFFFFU;
 }
 
 int pmu_get_busy_level(const unsigned char *p)
@@ -327,8 +327,8 @@ int pmu_get_busy_level(const unsigned char *p)
     return pmu_rails_busy_stub() != 0 ? 2 : 1;
 }
 
-/* clear the bit of peripheral idx, which the code does once it has finished with it. Hackspire calls these
-   registers "disable bus access", which does not fit how this ROM uses them. */
+/* clear the bit of peripheral idx, which the code does once it has finished with it. This fits a clock
+   enable; Hackspire reads the same bits the other way round, as "disable bus access". */
 void pmu_periph_off(const unsigned char *map, int idx)
 {
     unsigned char b = map[idx];
@@ -336,27 +336,26 @@ void pmu_periph_off(const unsigned char *map, int idx)
     if (b == 0xFFu)
         return;
     if (b & 0x80u)
-        mmio_bic_locked((volatile unsigned int *)0x90140050u, 1u << (b & ~0x80u));
+        mmio_bic_locked(&PMU->periph_en0, 1u << (b & ~0x80u));
     else
-        mmio_bic_locked((volatile unsigned int *)0x90140060u, 1u << b);
+        mmio_bic_locked(&PMU->periph_en1, 1u << b);
 }
 
-/* write masked freq halfword to block+60 and PMU+0x04, then
- * clear PMU+0x08 bit 3 (mode 6) or bit 5 (mode 7) under IRQ lock. */
-void pmu_wakeup_disable(unsigned int base, int a2)
+/* stop source idx from waking the calculator up. */
+void pmu_wakeup_disable(unsigned int base, int idx)
 {
     unsigned int *p = (unsigned int *)(base + 60);
-    unsigned int bit = *(const unsigned char *)(base + a2 + 29);
+    unsigned int bit = *(const unsigned char *)(base + idx + 29);
     unsigned int v = (*p & ~(1u << bit)) & 0xFFFF0000u;
 
     *p = v;
-    g_pmu.pad0[0] = v;
-    switch (a2) {
+    PMU->wakeup_enable = v;
+    switch (idx) {
     case 6:
-        mmio_bic_locked((volatile unsigned int *)0x90140008u, 8u);
+        mmio_bic_locked(&PMU->power_ctrl, PMU_POWER_USB_WAKE0);
         break;
     case 7:
-        mmio_bic_locked((volatile unsigned int *)0x90140008u, 0x20u);
+        mmio_bic_locked(&PMU->power_ctrl, PMU_POWER_USB_WAKE1);
         break;
     }
 }
@@ -370,9 +369,9 @@ void pmu_periph_on(const unsigned char *map, int idx)
     if (b == 0xFFu)
         return;
     if (b & 0x80u)
-        mmio_orr_locked((volatile unsigned int *)0x90140050u, 1u << (b & ~0x80u));
+        mmio_orr_locked(&PMU->periph_en0, 1u << (b & ~0x80u));
     else
-        mmio_orr_locked((volatile unsigned int *)0x90140060u, 1u << b);
+        mmio_orr_locked(&PMU->periph_en1, 1u << b);
 }
 
 /* let source idx wake the calculator up. The two USB sources (6 and 7) need an extra bit. */
@@ -382,14 +381,14 @@ void pmu_wakeup_enable(unsigned int base, int idx)
     unsigned int v = (*(unsigned int *)(base + 60) | (1u << bit)) & 0xFFFF0000u;
 
     *(unsigned int *)(base + 60) = v;
-    g_pmu.pad0[0] = v;
-    g_pmu.pad6[0] |= 1u;
+    PMU->wakeup_enable = v;
+    PMU->reg_814 |= 1u;
     switch (idx) {
     case 6:
-        mmio_orr_locked((volatile unsigned int *)0x90140008u, 8u);
+        mmio_orr_locked(&PMU->power_ctrl, PMU_POWER_USB_WAKE0);
         break;
     case 7:
-        mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x20u);
+        mmio_orr_locked(&PMU->power_ctrl, PMU_POWER_USB_WAKE1);
         break;
     }
 }
@@ -398,7 +397,7 @@ void pmu_wakeup_enable(unsigned int base, int idx)
 void pmu_wakeup_ack(const unsigned char *map, int idx)
 {
     unsigned char bit = map[idx + 0x1D];
-    mmio_orr_locked(&g_pmu.wakeup_reason, 1u << bit);
+    mmio_orr_locked(&PMU->wakeup_status, 1u << bit);
 }
 
 /* clear/set bit 4 of PMU+0x818. */
@@ -406,23 +405,23 @@ void pmu_set_818_bit4(int unused, int on)
 {
     (void)unused;
     if (on == 1)
-        mmio_bic_locked((volatile unsigned int *)0x90140818u, 0x10u);
+        mmio_bic_locked(&PMU->reg_818, 0x10u);
     else
-        mmio_orr_locked((volatile unsigned int *)0x90140818u, 0x10u);
+        mmio_orr_locked(&PMU->reg_818, 0x10u);
 }
 
 void pmu_rail0_off(void)
 {
-    volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
-    mmio_bic_locked(reg, 0xC00u);
-    mmio_orr_locked(reg, 0x01000000u);
+    volatile unsigned int *reg = &PMU->power_ctrl;
+    mmio_bic_locked(reg, PMU_POWER_RAIL0);
+    mmio_orr_locked(reg, PMU_POWER_UPDATE);
 }
 
 void pmu_rail1_off(void)
 {
-    volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
-    mmio_bic_locked(reg, 0x3000u);
-    mmio_orr_locked(reg, 0x01000000u);
+    volatile unsigned int *reg = &PMU->power_ctrl;
+    mmio_bic_locked(reg, PMU_POWER_RAIL1);
+    mmio_orr_locked(reg, PMU_POWER_UPDATE);
 }
 
 /* select a frequency step (0..8, applied later), or run the SRAM code for mode 12 (power off) or 13. */
@@ -456,7 +455,7 @@ int pmu_select_pll_idx(unsigned int ctx, int idx)
 /* change the PLL multiplier by one step, or only the saved value while the clock is at its slowest. */
 unsigned int pmu_step_clk_div(unsigned int ctx, int up)
 {
-    unsigned int cur = g_pmu.clk_trig;
+    unsigned int cur = PMU->pll_ctrl;
     int saved_mode;
     unsigned int div;
     unsigned int next;
@@ -549,7 +548,7 @@ int pmu_apply_pending_freq(unsigned int ctx)
 /* lower the PLL step by step to its slowest setting, and remember the old one. */
 void pmu_step_freq_down(unsigned int ctx)
 {
-    unsigned int cur = g_pmu.clk_trig;
+    unsigned int cur = PMU->pll_ctrl;
     int band = pmu_find_freq_band(pmu_calc_pll_freq(cur));
 
     if (cur != 0x04030003u) {
@@ -579,7 +578,7 @@ void pmu_step_freq_up(unsigned int ctx)
 
 void pmu_restore_clocks(unsigned int ctx)
 {
-    if (g_pmu.clk_trig == 0x04030003u)
+    if (PMU->pll_ctrl == 0x04030003u)
         pmu_step_freq_up(ctx);
 }
 
@@ -607,13 +606,13 @@ unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode)
 
 unsigned int pmu_rail0_on(void)
 {
-    mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x01000C00u);
+    mmio_orr_locked(&PMU->power_ctrl, PMU_POWER_UPDATE | PMU_POWER_RAIL0);
     return poll_until_timeout(pmu_rail0_is_ready, 0, 163);
 }
 
 unsigned int pmu_rail1_on(void)
 {
-    mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x01003000u);
+    mmio_orr_locked(&PMU->power_ctrl, PMU_POWER_UPDATE | PMU_POWER_RAIL1);
     return poll_until_timeout(pmu_rail1_is_ready, 0, 163);
 }
 
@@ -654,7 +653,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
     req[2] = 0u;
     switch (cmd) {
     case 1u:
-        ctx[84] = ((*(volatile unsigned int *)0x90140030u & 0x10u) != 0u) ? 6u : 14u;
+        ctx[84] = (PMU->pll_ctrl & PMU_PLL_BYPASS) ? 6u : 14u;
         ctx[85] = 14u;
         pmu_install_sleep_code((void *)0xA4028BDCu, (void *)0xA4029088u);
         pmu_set_rail_state(ctx, 0u, 2u);
@@ -662,16 +661,16 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         rtos_set_idle_cb(idle_enter_cb);
         rtos_set_switch_cb(idle_exit_cb);
         pmu_prepare_sleep();
-        *(volatile unsigned int *)0x9014083Cu = (*(volatile unsigned int *)0x9014083Cu & 0xF0FFFFFFu) | 0x04000000u;
-        *(volatile unsigned int *)0x9014083Cu = (*(volatile unsigned int *)0x9014083Cu & 0x0FFFFFFFu) | 0x40000000u;
-        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFFFFFFF0u) | 0x00000004u;
-        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFFFFFF0Fu) | 0x00000040u;
-        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFFFFF0FFu) | 0x00000400u;
-        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFFFF0FFFu) | 0x00004000u;
-        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFFF0FFFFu) | 0x00040000u;
-        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xFF0FFFFFu) | 0x00400000u;
-        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0xF0FFFFFFu) | 0x04000000u;
-        *(volatile unsigned int *)0x90140840u = (*(volatile unsigned int *)0x90140840u & 0x0FFFFFFFu) | 0x40000000u;
+        PMU->reg_83c = (PMU->reg_83c & 0xF0FFFFFFu) | 0x04000000u;
+        PMU->reg_83c = (PMU->reg_83c & 0x0FFFFFFFu) | 0x40000000u;
+        PMU->reg_840 = (PMU->reg_840 & 0xFFFFFFF0u) | 0x00000004u;
+        PMU->reg_840 = (PMU->reg_840 & 0xFFFFFF0Fu) | 0x00000040u;
+        PMU->reg_840 = (PMU->reg_840 & 0xFFFFF0FFu) | 0x00000400u;
+        PMU->reg_840 = (PMU->reg_840 & 0xFFFF0FFFu) | 0x00004000u;
+        PMU->reg_840 = (PMU->reg_840 & 0xFFF0FFFFu) | 0x00040000u;
+        PMU->reg_840 = (PMU->reg_840 & 0xFF0FFFFFu) | 0x00400000u;
+        PMU->reg_840 = (PMU->reg_840 & 0xF0FFFFFFu) | 0x04000000u;
+        PMU->reg_840 = (PMU->reg_840 & 0x0FFFFFFFu) | 0x40000000u;
         break;
     case 7u:
         break;
@@ -740,7 +739,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[3] = pmu_get_clock_freq(4);
         break;
     case 1022u:
-        req[3] = *(volatile unsigned int *)0x90140030u;
+        req[3] = PMU->pll_ctrl;
         break;
     case 1023u:
         pmu_set_818_bit4(ctx, (unsigned char)req[3]);
@@ -770,10 +769,10 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[3] = pmu_get_810_bit0();
         break;
     case 1032u:
-        req[3] = (*(volatile unsigned int *)0x90140810u & 0x10u) >> 4;
+        req[3] = (PMU->status & PMU_STATUS_PLL_USED) >> 4;
         break;
     case 1033u:
-        *(volatile unsigned int *)0x90140020u = 128u;
+        PMU->ctrl = PMU_CTRL_RESET;
         break;
     case 1034u:
         req[3] = pmu_get_on_key_level();

@@ -3,6 +3,24 @@
 
 /* crypt_sha driver (14): SHA-256 engine, driver commands and client wrappers. */
 
+/* Registers of the SHA-256 engine. */
+struct ShaRegs {
+    unsigned int ctrl;              /* +0x00: SHA_CTRL_* */
+    unsigned int pad_04;
+    unsigned int write_allow;       /* +0x08: which protected blocks accept writes */
+    unsigned int pad_0c;
+    unsigned int block[16];         /* +0x10: big-endian */
+    unsigned int pad_50[4];
+    unsigned int digest[8];         /* +0x60: big-endian */
+};
+
+#define SHA ((volatile struct ShaRegs *)0xCC000000u)
+
+#define SHA_CTRL_FIRST  0x0Au      /* process the first block */
+#define SHA_CTRL_NEXT   0x0Eu      /* process a later block */
+#define SHA_CTRL_RESET  0x10u
+#define SHA_CTRL_BUSY   0x800u
+
 struct Sha256Ctx {
     unsigned char buf[64];
     unsigned char is_first;

@@ -79,32 +79,8 @@ Identified and verified byte-for-byte:
 - `0x19304`–`0x19C50+`: OpenSSL 0.9.7m ASN.1 / bignum (`src/crypto/ncs_asn1.c`, `src/crypto/ncs_bn*.c`, `src/crypto/ncs_rsa.c`)
 - `0x1F0A0`–`0x1FC3F`: `libgcc` (`_divsi3.o`, `_arm_addsubdf3.o`, `_arm_muldivdf3.o`, `_arm_cmpdf2.o`, `_arm_fixdfsi.o`)
 
-## Hardware Map Notes (CX II MMIO, from Hackspire)
-- `0x00000000` / `0xA0000000`: Boot1 ROM (mirrored)
-- `0x10000000`: SDRAM (64 MiB, FTDDR3030 @ `0x90120000`)
-- `0x90000000`: GPIO
-- `0x90010000` / `0x900C0000` / `0x900D0000`: Timers (SP804 + speed ctrl @ `+0x80`)
-- `0x90020000` / `0x90070000`: PL011 UART 1 / 2
-- `0x90030000`: Fastboot RAM (4 KiB, persists across reboot)
-- `0x90040000` / `0x90080000`: FTSSP010 SPI (LCD / cradle EEPROM)
-- `0x90050000`: DesignWare I2C (touchpad)
-- `0x90060000`: SP805 Watchdog
-- `0x90090000`: RTC (PL031-like)
-- `0x900A0000`: Miscellaneous (model ID `0x202` on CX II)
-- `0x900B0000`: FTADCC010 ADC
-- `0x900E0000`: Keypad controller
-- `0x90130000`: LCD backlight
-- `0x90140000`: Aladdin PMU (`+0x000` wakeup W1C, `+0x020` ctrl bit 1=sleep/reset, `+0x030` clk/irq, `+0x050` periph disable, `+0x060` dis2, `+0x0C4` unk W, `+0x800..0x804` unk R/W, `+0x808..0x80C` efuse R)
-- `0xA4000000`: Internal SRAM (0x40000 B)
-- `0xA8000000`: Magic VRAM (0x25800 B, rotated framebuffer)
-- `0xAC000000`: SDIO controller
-- `0xB0000000` / `0xB4000000`: FOTG210 USB OTG (top / bottom)
-- `0xB8000000`: FTSPI020 SPI NAND (Micron 1 Gb @ CS1)
-- `0xBC000000`: FTDMAC020 DMA
-- `0xC0000000`: PL111 LCD controller
-- `0xC8010000`: Triple DES
-- `0xCC000000`: SHA-256 hash generator
-- `0xDC000000`: PL190 VIC
+## Hardware Map Notes
+See [MMIO.md](MMIO.md) for the memory map, the registers and where their names come from.
 
 ## Mutation Testing Audit (ARMv5TE Machine-Code Mutants)
 In-memory ARM instruction mutation testing across all 840 functions in `tests/difftest.py` (using ELF `$a`/`$d` mapping symbols to skip literal pools, up to 25 stratified mutants per function, smoke + up to 200 fuzz cases per survivor; `7,948` total mutants across `826` mutated functions, `14` pure `nop_*`/single-word functions with zero eligible mutants).

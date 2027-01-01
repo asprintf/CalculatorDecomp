@@ -89,7 +89,7 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
         }
         break;
     case 103:
-        req[3] = ((*(unsigned int *)(ctx[0] + 24u) & 8u) != 0u) ? 2u : 0u;
+        req[3] = ((((unsigned int *)ctx[0])[UART_FR] & UART_FR_BUSY) != 0u) ? 2u : 0u;
         break;
     /* The shared "err = 5" tail stays in case 1002 only with this mix of break styles. */
     case 1002:

@@ -5,6 +5,37 @@
 
 #include <stdarg.h>
 
+/* Registers of the ARM PL011, as word indexes. */
+#define UART_DR    (0x00 / 4)    /* data, with UART_DR_* error bits */
+#define UART_ECR   (0x04 / 4)    /* write to clear errors */
+#define UART_FR    (0x18 / 4)    /* UART_FR_* */
+#define UART_IBRD  (0x24 / 4)    /* baud rate divisor */
+#define UART_FBRD  (0x28 / 4)    /* its fraction, in 1/64 */
+#define UART_LCRH  (0x2C / 4)    /* line control */
+#define UART_CR    (0x30 / 4)    /* control */
+#define UART_IFLS  (0x34 / 4)    /* FIFO levels that raise an interrupt */
+#define UART_IMSC  (0x38 / 4)    /* interrupt mask */
+#define UART_MIS   (0x40 / 4)    /* masked interrupt status, UART_INT_* */
+#define UART_ICR   (0x44 / 4)    /* interrupt clear */
+
+#define UART_DR_FRAMING     0x100u
+#define UART_DR_PARITY      0x200u
+
+#define UART_FR_BUSY        0x08u
+#define UART_FR_RX_EMPTY    0x10u
+#define UART_FR_TX_FULL     0x20u
+
+#define UART_LCRH_FIFO      0x10u
+
+#define UART_CR_ENABLE      0x001u
+#define UART_CR_TX          0x100u
+#define UART_CR_RX          0x200u
+
+#define UART_INT_RX         0x10u
+#define UART_INT_TX         0x20u
+#define UART_INT_RX_TIMEOUT 0x40u
+#define UART_INT_ALL        0x7FFu
+
 struct UartCtx;
 struct UartIrqCtx;
 

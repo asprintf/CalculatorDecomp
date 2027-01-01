@@ -3,6 +3,7 @@
 
 #include "efuse.h"
 #include "drv.h"
+#include "pmu.h"
 
 void *efuse_get_handle(void)
 {
@@ -31,12 +32,12 @@ void efuse_get_id(unsigned int *a1, unsigned int *a2, unsigned char *a3)
     *a3 = out.b;
 }
 
-/* read eFuse chip ID (hi/lo) and revision bits from 0x90140808..80C. */
+/* read the chip ID and the revision bits from the fuses. */
 void efuse_read_id(unsigned int *out_hi, unsigned int *out_lo, unsigned char *out_rev)
 {
-    volatile unsigned int *base = (volatile unsigned int *)0x90140000u;
-    unsigned int hi = base[0x808 / 4];
-    unsigned int lo = base[0x80C / 4];
+    unsigned int hi = PMU->efuse0;
+    unsigned int lo = PMU->efuse1;
+
     *out_hi = hi;
     *out_lo = lo & 0x000FFFFFu;
     *out_rev = (unsigned char)((lo >> 20) & 0x1Fu);

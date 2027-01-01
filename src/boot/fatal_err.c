@@ -2,6 +2,7 @@
 /* Fatal error hook registration and reset handler. */
 
 #include "fatal_err.h"
+#include "model.h"
 #include "nucleus/nucleus.h"
 
 /* [0] hook that gets the error code, [1] hook without arguments, [2] mode */
@@ -49,5 +50,5 @@ void fatal_error_handler(int code)
         for (;;)
             ;
     }
-    *(volatile unsigned int *)0x900A0008u = 2u;
+    MISC->reset = 2u;
 }

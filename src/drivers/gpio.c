@@ -5,6 +5,19 @@
 #include "drv.h"
 #include "isrmgr.h"
 
+/* Registers of one GPIO bank: one bit for each of its 8 pins. */
+#define GPIO_INT_PENDING     0x00u    /* status after masking */
+#define GPIO_INT_STATUS      0x04u    /* write 1 to acknowledge */
+#define GPIO_INT_ENABLE      0x08u    /* write 1 to enable; reads back the mask */
+#define GPIO_INT_DISABLE     0x0Cu    /* write 1 to disable */
+#define GPIO_DIRECTION       0x10u    /* 1 = input */
+#define GPIO_OUTPUT          0x14u
+#define GPIO_INPUT           0x18u
+#define GPIO_INVERT          0x1Cu
+#define GPIO_STICKY          0x20u
+#define GPIO_REG_24          0x24u
+
+/* Banks 0-3 are 0x40 bytes apart; bank 4 is at 0x140. */
 #define GPIO_BANK_OFF(pin) \
     ((pin) <= 7 ? 0x00u : (pin) <= 15 ? 0x40u : (pin) <= 23 ? 0x80u : (pin) <= 31 ? 0xC0u : 0x140u)
 #define GPIO_BANK_OFF_U(pin) \
@@ -28,7 +41,7 @@ void gpio_save_int_masks(const unsigned char *base)
     unsigned short pin;
 
     for (pin = 0u; pin < 40u; pin = (unsigned short)(pin + 8u))
-        g_gpio_state[pin >> 3] = GPIO_REG8(base, 8u, pin);
+        g_gpio_state[pin >> 3] = GPIO_REG8(base, GPIO_INT_ENABLE, pin);
 }
 
 /* put back the interrupt masks of the five banks. */
@@ -48,12 +61,12 @@ unsigned char *gpio_restore_int_masks(unsigned char *dst)
             off = 192u;
         else
             off = 320u;
-        *(volatile unsigned char *)((unsigned int)dst + 8u + off) = (unsigned char)g_gpio_state[pin >> 3];
+        *(volatile unsigned char *)((unsigned int)dst + GPIO_INT_ENABLE + off) = (unsigned char)g_gpio_state[pin >> 3];
     }
     return dst;
 }
 
-/* copy the registers of the five banks, except the write-only one at +0x0C. */
+/* copy the registers of the five banks, except the write-only GPIO_INT_DISABLE. */
 void gpio_snapshot_regs(const unsigned char *src, unsigned char *dst)
 {
     unsigned int i;
@@ -61,15 +74,15 @@ void gpio_snapshot_regs(const unsigned char *src, unsigned char *dst)
     for (i = 0; i < 5; i++) {
         int pin = (int)(i * 8u);
         unsigned char *row = dst + i * 10;
-        row[0] = GPIO_REG8(src, 0u, pin);
-        row[1] = GPIO_REG8(src, 4u, pin);
-        row[2] = GPIO_REG8(src, 8u, pin);
-        row[4] = GPIO_REG8(src, 16u, pin);
-        row[5] = GPIO_REG8(src, 20u, pin);
-        row[6] = GPIO_REG8(src, 24u, pin);
-        row[7] = GPIO_REG8(src, 28u, pin);
-        row[8] = GPIO_REG8(src, 32u, pin);
-        row[9] = GPIO_REG8(src, 36u, pin);
+        row[0] = GPIO_REG8(src, GPIO_INT_PENDING, pin);
+        row[1] = GPIO_REG8(src, GPIO_INT_STATUS, pin);
+        row[2] = GPIO_REG8(src, GPIO_INT_ENABLE, pin);
+        row[4] = GPIO_REG8(src, GPIO_DIRECTION, pin);
+        row[5] = GPIO_REG8(src, GPIO_OUTPUT, pin);
+        row[6] = GPIO_REG8(src, GPIO_INPUT, pin);
+        row[7] = GPIO_REG8(src, GPIO_INVERT, pin);
+        row[8] = GPIO_REG8(src, GPIO_STICKY, pin);
+        row[9] = GPIO_REG8(src, GPIO_REG_24, pin);
     }
 }
 
@@ -83,8 +96,8 @@ int gpio_init_hw(unsigned int *obj)
     if (cb)
         cb();
     for (pin = 0; pin < 40; pin = (short)(pin + 8)) {
-        GPIO_REG8(base, 12u, pin) = 0xFFu;
-        GPIO_REG8(base, 4u, pin) = 0xFFu;
+        GPIO_REG8(base, GPIO_INT_DISABLE, pin) = 0xFFu;
+        GPIO_REG8(base, GPIO_INT_STATUS, pin) = 0xFFu;
     }
     return isrmgr_init();
 }
@@ -135,28 +148,28 @@ void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
         }
         if (cfg[0] != 2u) {
             if (cfg[0] == 1u)
-                GPIO_REG8_U(base, 16u, raw_pin) = (unsigned char)(GPIO_REG8_U(base, 16u, raw_pin) | (1u << (raw_pin & 7u)));
+                GPIO_REG8_U(base, GPIO_DIRECTION, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_DIRECTION, raw_pin) | (1u << (raw_pin & 7u)));
             else
-                GPIO_REG8_U(base, 16u, raw_pin) = (unsigned char)(GPIO_REG8_U(base, 16u, raw_pin) & ~(1u << (raw_pin & 7u)));
+                GPIO_REG8_U(base, GPIO_DIRECTION, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_DIRECTION, raw_pin) & ~(1u << (raw_pin & 7u)));
         }
         if (cfg[1] != 2u) {
             if (cfg[1] == 1u)
-                GPIO_REG8_U(base, 28u, raw_pin) = (unsigned char)(GPIO_REG8_U(base, 28u, raw_pin) | (1u << (raw_pin & 7u)));
+                GPIO_REG8_U(base, GPIO_INVERT, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_INVERT, raw_pin) | (1u << (raw_pin & 7u)));
             else
-                GPIO_REG8_U(base, 28u, raw_pin) = (unsigned char)(GPIO_REG8_U(base, 28u, raw_pin) & ~(1u << (raw_pin & 7u)));
+                GPIO_REG8_U(base, GPIO_INVERT, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_INVERT, raw_pin) & ~(1u << (raw_pin & 7u)));
         }
         if (cfg[2] != 2u) {
             if (cfg[2] == 1u)
-                GPIO_REG8_U(base, 32u, raw_pin) = (unsigned char)(GPIO_REG8_U(base, 32u, raw_pin) | (1u << (raw_pin & 7u)));
+                GPIO_REG8_U(base, GPIO_STICKY, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_STICKY, raw_pin) | (1u << (raw_pin & 7u)));
             else
-                GPIO_REG8_U(base, 32u, raw_pin) = (unsigned char)(GPIO_REG8_U(base, 32u, raw_pin) & ~(1u << (raw_pin & 7u)));
+                GPIO_REG8_U(base, GPIO_STICKY, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_STICKY, raw_pin) & ~(1u << (raw_pin & 7u)));
         }
-        /* ROM quirk: checks cfg[2] != 2 instead of cfg[3] != 2 before updating reg +0x24 from cfg[3]. */
+        /* ROM quirk: checks cfg[2] != 2 instead of cfg[3] != 2 before updating GPIO_REG_24 from cfg[3]. */
         if (cfg[2] != 2u) {
             if (cfg[3] == 1u)
-                GPIO_REG8_U(base, 36u, raw_pin) = (unsigned char)(GPIO_REG8_U(base, 36u, raw_pin) | (1u << (raw_pin & 7u)));
+                GPIO_REG8_U(base, GPIO_REG_24, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_REG_24, raw_pin) | (1u << (raw_pin & 7u)));
             else
-                GPIO_REG8_U(base, 36u, raw_pin) = (unsigned char)(GPIO_REG8_U(base, 36u, raw_pin) & ~(1u << (raw_pin & 7u)));
+                GPIO_REG8_U(base, GPIO_REG_24, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_REG_24, raw_pin) & ~(1u << (raw_pin & 7u)));
         }
         if (*(void **)(cfg + 4) != 0) {
             unsigned int prev = 0u;
@@ -166,52 +179,52 @@ void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
     }
     case 1002u:
         if (((unsigned char)req[4]) == 1u)
-            GPIO_REG8_U(base, 16u, pin) = (unsigned char)(GPIO_REG8_U(base, 16u, pin) | (1u << (pin & 7u)));
+            GPIO_REG8_U(base, GPIO_DIRECTION, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_DIRECTION, pin) | (1u << (pin & 7u)));
         else
-            GPIO_REG8_U(base, 16u, pin) = (unsigned char)(GPIO_REG8_U(base, 16u, pin) & ~(1u << (pin & 7u)));
+            GPIO_REG8_U(base, GPIO_DIRECTION, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_DIRECTION, pin) & ~(1u << (pin & 7u)));
         break;
     case 1003u:
         if (((unsigned char)req[4]) == 1u)
-            GPIO_REG8_U(base, 28u, pin) = (unsigned char)(GPIO_REG8_U(base, 28u, pin) | (1u << (pin & 7u)));
+            GPIO_REG8_U(base, GPIO_INVERT, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_INVERT, pin) | (1u << (pin & 7u)));
         else
-            GPIO_REG8_U(base, 28u, pin) = (unsigned char)(GPIO_REG8_U(base, 28u, pin) & ~(1u << (pin & 7u)));
+            GPIO_REG8_U(base, GPIO_INVERT, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_INVERT, pin) & ~(1u << (pin & 7u)));
         break;
     case 1004u:
         if (((unsigned char)req[4]) == 1u)
-            GPIO_REG8_U(base, 32u, pin) = (unsigned char)(GPIO_REG8_U(base, 32u, pin) | (1u << (pin & 7u)));
+            GPIO_REG8_U(base, GPIO_STICKY, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_STICKY, pin) | (1u << (pin & 7u)));
         else
-            GPIO_REG8_U(base, 32u, pin) = (unsigned char)(GPIO_REG8_U(base, 32u, pin) & ~(1u << (pin & 7u)));
+            GPIO_REG8_U(base, GPIO_STICKY, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_STICKY, pin) & ~(1u << (pin & 7u)));
         break;
     case 1005u:
         if (((unsigned char)req[4]) == 1u)
-            GPIO_REG8_U(base, 36u, pin) = (unsigned char)(GPIO_REG8_U(base, 36u, pin) | (1u << (pin & 7u)));
+            GPIO_REG8_U(base, GPIO_REG_24, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_REG_24, pin) | (1u << (pin & 7u)));
         else
-            GPIO_REG8_U(base, 36u, pin) = (unsigned char)(GPIO_REG8_U(base, 36u, pin) & ~(1u << (pin & 7u)));
+            GPIO_REG8_U(base, GPIO_REG_24, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_REG_24, pin) & ~(1u << (pin & 7u)));
         break;
     case 1006u:
-        GPIO_REG8_U(base, 20u, pin) = (((unsigned char)req[4]) == 0u)
-            ? (unsigned char)(GPIO_REG8_U(base, 20u, pin) & ~(1u << (pin & 7u)))
-            : (unsigned char)(GPIO_REG8_U(base, 20u, pin) | (1u << (pin & 7u)));
+        GPIO_REG8_U(base, GPIO_OUTPUT, pin) = (((unsigned char)req[4]) == 0u)
+            ? (unsigned char)(GPIO_REG8_U(base, GPIO_OUTPUT, pin) & ~(1u << (pin & 7u)))
+            : (unsigned char)(GPIO_REG8_U(base, GPIO_OUTPUT, pin) | (1u << (pin & 7u)));
         break;
     case 1007u:
-        req[3] = ((GPIO_REG8_U(base, 24u, pin)) >> (pin & 7u)) & 1u;
+        req[3] = ((GPIO_REG8_U(base, GPIO_INPUT, pin)) >> (pin & 7u)) & 1u;
         break;
     case 1008u:
-        req[3] = (unsigned char)(((int)(GPIO_REG8_U(base, 0u, pin) & (1u << (pin & 7u)))) >> (pin & 7u));
+        req[3] = (unsigned char)(((int)(GPIO_REG8_U(base, GPIO_INT_PENDING, pin) & (1u << (pin & 7u)))) >> (pin & 7u));
         break;
     case 1009u:
-        req[3] = (unsigned char)(((int)(GPIO_REG8_U(base, 4u, pin) & (1u << (pin & 7u)))) >> (pin & 7u));
+        req[3] = (unsigned char)(((int)(GPIO_REG8_U(base, GPIO_INT_STATUS, pin) & (1u << (pin & 7u)))) >> (pin & 7u));
         break;
     case 1010u:
-        GPIO_REG8_U(base, 4u, pin) = (unsigned char)(1u << (pin & 7u));
+        GPIO_REG8_U(base, GPIO_INT_STATUS, pin) = (unsigned char)(1u << (pin & 7u));
         break;
     case 1011u:
-        GPIO_REG8_U(base, 4u, pin) = (unsigned char)(1u << (pin & 7u));
-        GPIO_REG8_U(base, 8u, pin) = (unsigned char)(1u << (pin & 7u));
+        GPIO_REG8_U(base, GPIO_INT_STATUS, pin) = (unsigned char)(1u << (pin & 7u));
+        GPIO_REG8_U(base, GPIO_INT_ENABLE, pin) = (unsigned char)(1u << (pin & 7u));
         break;
     case 1012u:
-        GPIO_REG8_U(base, 12u, pin) = (unsigned char)(1u << (pin & 7u));
-        GPIO_REG8_U(base, 4u, pin) = (unsigned char)(1u << (pin & 7u));
+        GPIO_REG8_U(base, GPIO_INT_DISABLE, pin) = (unsigned char)(1u << (pin & 7u));
+        GPIO_REG8_U(base, GPIO_INT_STATUS, pin) = (unsigned char)(1u << (pin & 7u));
         break;
     case 1013u:
         req[3] = pin;

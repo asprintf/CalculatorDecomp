@@ -6,6 +6,11 @@
 #include "model.h"
 #include "serial_flash.h"
 
+#define GPIO_BASE          0x90000000u
+#define UART1_BASE         0x90020000u
+#define UART2_BASE         0x90070000u
+#define SERIAL_FLASH_BASE  0xB8000000u
+
 struct Driver g_drv_crypt_sha = {
     .init = drv_register_and_init,
     .close = drv_close,
@@ -41,7 +46,7 @@ static unsigned char g_gpio_pin_map[36] = {
     0x28, 0x01, 0x03, 0x14, 0x1D, 0x1F, 0x20, 0x21, 0x22
 };
 
-struct GpioPriv g_gpio_priv = { g_gpio_pin_map, 0x90000000u, 0u };
+struct GpioPriv g_gpio_priv = { g_gpio_pin_map, GPIO_BASE, 0u };
 
 struct Driver g_drv_mf_data = {
     .init = drv_register_and_init,
@@ -136,7 +141,7 @@ struct Driver g_drv_serial2 = {
     .sub_id = 1u,
     .name = "Serial Port 2",
     .ioctl = serial_drv_ioctl,
-    .base = 0x90070000u,
+    .base = UART2_BASE,
 };
 
 struct Driver g_drv_serial1 = {
@@ -148,11 +153,11 @@ struct Driver g_drv_serial1 = {
     .id = 7u,
     .name = "Serial Port 1",
     .ioctl = serial_drv_ioctl,
-    .base = 0x90020000u,
+    .base = UART1_BASE,
 };
 
 struct SerialPriv g_serial2_priv = {
-    .base = 0x90070000u,
+    .base = UART2_BASE,
     .irq = 2u,
     .tx_size = 0x1000u,
     .rx_size = 0x200u,
@@ -162,7 +167,7 @@ struct SerialPriv g_serial2_priv = {
 };
 
 struct SerialPriv g_serial1_priv = {
-    .base = 0x90020000u,
+    .base = UART1_BASE,
     .irq = 1u,
     .tx_size = 0x1000u,
     .rx_size = 0x200u,
@@ -182,7 +187,7 @@ struct Driver g_drv_serial_flash = {
 };
 
 struct SerialFlashPriv g_serial_flash_priv = {
-    .regs = (volatile unsigned int *)0xB8000000u,
+    .regs = (volatile unsigned int *)SERIAL_FLASH_BASE,
     .read_fifo = sfc_read_fifo,
     .write_fifo = sfc_write_fifo,
     .write_cmd_regs = sfc_write_cmd_regs,

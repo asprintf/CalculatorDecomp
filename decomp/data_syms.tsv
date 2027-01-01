@@ -9,10 +9,6 @@ addr	name
 0x10000000	g_sdram_base
 0x11000000	g_sdram_end
 0x90030000	g_fastboot_ram
-0x900A0000	g_mmio_misc
-0x900D0000	g_timer2
-0x90120000	g_sdram_ctrl
-0x90140000	g_pmu
 0xA4000000	g_sram_base
 0xA4027BA0	g_nand_part_blocks
 0xA402831C	g_keypad_ptr
@@ -102,7 +98,6 @@ addr	name
 0xA402FE40	g_ncs_mem_pool
 0xA402FE44	g_ncs_last_error
 0xA4034000	g_mmu_l1_table
-0xDC000000	g_vic
 0xA4029438	g_isrmgr
 0xA402A618	g_sdram_init_table
 0xA402EC14	g_nand_info_loaded

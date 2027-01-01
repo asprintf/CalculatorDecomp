@@ -4,8 +4,6 @@
 #include "startup.h"
 #include "timer.h"
 
-extern volatile unsigned int g_timer2[];
-
 void timer_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
     unsigned int *priv;
@@ -52,10 +50,10 @@ void timer_drv_ioctl(unsigned int *drv, unsigned int *req)
     }
 }
 
-/* read inverted low 16 bits of timer2 register +0x24. */
+/* ticks of the 32.768 kHz timer, counting up (the timer itself counts down). */
 unsigned int timer2_read_inv16(void)
 {
-    return (unsigned short)(~g_timer2[9]);
+    return (unsigned short)(~TIMER2->value2);
 }
 
 unsigned int timer2_read_inv16_thunk(void) { return timer2_read_inv16(); }
@@ -76,7 +74,7 @@ void delay_ms_thunk(unsigned int ms) { delay_ms(ms); }
 /* snapshot 3 SP804 dual-timer blocks and clear enable bit 7. */
 void timer_save_sp804_all(unsigned int *out)
 {
-    unsigned int bases[3] = { 0x90010000u, 0x900C0000u, 0x900D0000u };
+    unsigned int bases[3] = { TIMER0_BASE, TIMER1_BASE, TIMER2_BASE };
     unsigned char i;
     unsigned char j;
     unsigned char idx = 0;
@@ -86,11 +84,11 @@ void timer_save_sp804_all(unsigned int *out)
     for (i = 0; i < 3; i++) {
         unsigned int b = bases[i];
 
-        out[i + 12] = *(volatile unsigned int *)(b + 0x80u);
+        out[i + 12] = ((volatile struct TimerRegs *)b)->clock_select;
         for (j = 0; j < 2; j++) {
             out[idx] = *(volatile unsigned int *)(b + (j == 0 ? 0x08u : 0x28u));
             out[idx + 6] = *(volatile unsigned int *)(b + (j ? 0x20u : 0x00u));
-            *(volatile unsigned int *)(b + (j == 0 ? 0x08u : 0x28u)) &= ~0x80u;
+            *(volatile unsigned int *)(b + (j == 0 ? 0x08u : 0x28u)) &= ~TIMER_CTRL_ENABLE;
             idx++;
         }
     }
@@ -99,21 +97,21 @@ void timer_save_sp804_all(unsigned int *out)
 /* write back the SP804 registers saved by timer_save_sp804_all. */
 void timer_restore_sp804_all(const unsigned int *in)
 {
-    unsigned int bases[3] = { 0x90010000u, 0x900C0000u, 0x900D0000u };
+    unsigned int bases[3] = { TIMER0_BASE, TIMER1_BASE, TIMER2_BASE };
     unsigned char i;
     unsigned char idx = 0;
 
     if (in == 0)
         return;
     for (i = 0; i < 3; i++) {
-        volatile unsigned int *t = (volatile unsigned int *)bases[i];
+        volatile struct TimerRegs *t = (volatile struct TimerRegs *)bases[i];
 
-        t[0x80 / 4] = in[i + 12];
-        t[0x08 / 4] = in[idx];
-        t[0x00 / 4] = in[idx + 6];
+        t->clock_select = in[i + 12];
+        t->control1 = in[idx];
+        t->load1 = in[idx + 6];
         idx++;
-        t[0x28 / 4] = in[idx];
-        t[0x20 / 4] = in[idx + 6];
+        t->control2 = in[idx];
+        t->load2 = in[idx + 6];
         idx++;
     }
 }

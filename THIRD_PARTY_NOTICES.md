@@ -81,3 +81,8 @@ Hardware register names, MMIO base addresses, and peripheral documentation used
 for naming and comments draw on community reverse-engineering documentation from
 the **Hackspire** wiki and related TI-Nspire community references. All rights
 remain with their respective authors and contributors.
+
+Register names of the Faraday parts (FTSPI020, FTDMAC020, FTDDR3030) also draw on
+the Linux kernel headers and on Faraday's patches to the qemu-devel mailing list.
+Only names and facts were used, no code. `docs/MMIO.md` says which source each
+name comes from.

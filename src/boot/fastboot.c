@@ -3,6 +3,7 @@
 
 #include "fastboot.h"
 #include "crc32.h"
+#include "timer.h"
 #include "uart.h"
 #include "vic.h"
 #include "watchdog.h"
@@ -15,7 +16,7 @@ unsigned int g_fastboot_cache[64] = {0};
 unsigned int g_fastboot_checked = 0;
 unsigned int g_fastboot_valid = 0;
 
-/* lazily cache 256 bytes of Fastboot RAM (0x90030000). */
+/* lazily cache the first 256 bytes of Fastboot RAM. */
 unsigned int *fastboot_cache_get(void)
 {
     int i;
@@ -28,7 +29,7 @@ unsigned int *fastboot_cache_get(void)
     return g_fastboot_cache;
 }
 
-/* clear Fastboot RAM (0x90030000) and cache tail fields. */
+/* clear the header in Fastboot RAM and forget the cached result. */
 void fastboot_cache_clear(void)
 {
     unsigned int off;
@@ -51,7 +52,7 @@ unsigned int fastboot_header_valid(void)
             unsigned int got;
             hdr[10] = 0u;
             got = crc32_buf_strided((const unsigned char *)hdr, 0x100u, seed);
-            *(volatile unsigned int *)0x90030004u = 0u;
+            g_fastboot_ram[1] = 0u;
             if (got == expect)
                 g_fastboot_valid = 1u;
         }
@@ -91,7 +92,7 @@ void boot_fastboot_resume(void)
             console_printf("Fastboot resuming\r\n");
             wdog_disable();
             vic_clear_all_irqs();
-            *(volatile unsigned int *)0x900D000Cu = 1u;
+            TIMER2->int_clear1 = 1u;
             hdr[2]();
             return;
         }

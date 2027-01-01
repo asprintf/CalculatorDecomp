@@ -7,7 +7,6 @@
 #include "update.h"
 
 extern unsigned int __stack_chk_guard;
-extern volatile unsigned int g_mmio_misc;
 
 void __stack_chk_fail(void) { fatal_error_handler(16); }
 
@@ -47,8 +46,8 @@ void misc_cache_chip_id(void)
 {
     if (g_misc_id.id)
         return;
-    g_misc_id.id = g_mmio_misc & 0x00FFFFFFU;
-    g_misc_id.tag = (unsigned char)(g_mmio_misc >> 24);
+    g_misc_id.id = MISC->chip_id & 0x00FFFFFFU;
+    g_misc_id.tag = (unsigned char)(MISC->chip_id >> 24);
 }
 
 int is_model_cx2(void)

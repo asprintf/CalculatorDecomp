@@ -2,6 +2,7 @@
 /* Board GPIO pins, sleep while idle, and suspend and resume broadcasts. */
 
 #include "board.h"
+#include "crypt_sha.h"
 #include "drv.h"
 #include "gpio.h"
 #include "nucleus/nucleus.h"
@@ -15,10 +16,10 @@ extern unsigned long long g_idle_ticks_mode11;
 
 void sha256_clock_off(void) {}
 
-/* return which of the given bits are set in the SHA-256 block's register 0xCC000008. */
+/* return which of the given bits are set in the write-allow register. */
 unsigned int sha256_hw_test_reg8(unsigned int mask)
 {
-    return *(volatile unsigned int *)0xCC000008u & mask;
+    return SHA->write_allow & mask;
 }
 
 void sha256_clock_on(void) { pmu_cmd_periph_on(10); }

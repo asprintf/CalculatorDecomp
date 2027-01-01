@@ -3,36 +3,61 @@
 
 /* Aladdin PMU driver (15): clocks, sleep and wake-up. */
 
-struct AladdinPmu {
-    unsigned int wakeup_reason;  /* +0x000: R/W1C wakeup reason */
-    unsigned int pad0[1];        /* +0x004 */
-    unsigned int reg_008;        /* +0x008 */
-    unsigned int pad0b[5];       /* +0x00C..0x01F */
-    unsigned int ctrl;           /* +0x020: bit 1 = sleep & reset at 0x0 */
-    unsigned int pad1[3];        /* +0x024..0x02F */
-    unsigned int clk_trig;       /* +0x030: clocks? triggers interrupt */
-    unsigned int pad2[7];        /* +0x034..0x04F */
-    unsigned int periph_disable; /* +0x050: disable bus access to peripherals */
-    unsigned int pad3[3];        /* +0x054..0x05F */
-    unsigned int periph_dis2;    /* +0x060: secondary disable register? */
-    unsigned int pad4[24];       /* +0x064..0x0C3 */
-    unsigned int reg_0c4;        /* +0x0C4: unknown (W) */
-    unsigned int pad5[462];      /* +0x0C8..0x7FF */
-    unsigned int reg_800;        /* +0x800: unknown (R/W) */
-    unsigned int reg_804;        /* +0x804: unknown (R/W) */
-    unsigned int efuse0;         /* +0x808: efuse value (R) */
-    unsigned int efuse1;         /* +0x80C: efuse value (R) */
-    unsigned int reg_810;        /* +0x810 */
-    unsigned int pad6[1];        /* +0x814 */
-    unsigned int reg_818;        /* +0x818 */
-    unsigned int pad6b[5];       /* +0x81C..0x82F */
-    unsigned int reg_830;        /* +0x830 */
-    unsigned int reg_834;        /* +0x834 */
-    unsigned int pad6c[6];       /* +0x838..0x84F */
-    unsigned int reg_850;        /* +0x850 */
-    unsigned int reg_854;        /* +0x854 */
-    unsigned int reg_858;        /* +0x858 */
+/* Registers of the Aladdin PMU. Registers whose purpose is not known are named after their offset. */
+struct PmuRegs {
+    unsigned int wakeup_status;     /* +0x00: pending wake-up sources, write 1 to clear */
+    unsigned int wakeup_enable;     /* +0x04: sources that may wake the calculator up */
+    unsigned int power_ctrl;        /* +0x08: PMU_POWER_* */
+    unsigned int pad_0c[5];
+    unsigned int ctrl;              /* +0x20: sleep and reset commands, CPU clock divider (PMU_CTRL_*) */
+    unsigned int int_status;        /* +0x24: write 1 to clear */
+    unsigned int pad_28[2];
+    unsigned int pll_ctrl;          /* +0x30: PMU_PLL_*; a change raises an interrupt */
+    unsigned int pad_34[7];
+    unsigned int periph_en0;        /* +0x50: one bit per peripheral, see pmu_periph_on */
+    unsigned int pad_54[3];
+    unsigned int periph_en1;        /* +0x60: the same for another 32 */
+    unsigned int pad_64[487];
+    unsigned int reg_800;           /* +0x800 */
+    unsigned int reg_804;           /* +0x804 */
+    unsigned int efuse0;            /* +0x808: chip ID, high word */
+    unsigned int efuse1;            /* +0x80C: chip ID, low 20 bits, and fuse bits 20-24 */
+    unsigned int status;            /* +0x810: PMU_STATUS_* */
+    unsigned int reg_814;           /* +0x814 */
+    unsigned int reg_818;           /* +0x818 */
+    unsigned int pad_81c[5];
+    unsigned int reg_830;           /* +0x830 */
+    unsigned int reg_834;           /* +0x834 */
+    unsigned int pad_838;
+    unsigned int reg_83c;           /* +0x83C */
+    unsigned int reg_840;           /* +0x840 */
+    unsigned int pad_844[3];
+    unsigned int reg_850;           /* +0x850 */
+    unsigned int reg_854;           /* +0x854 */
+    unsigned int rail_status;       /* +0x858: PMU_RAIL*_READY */
 };
+
+#define PMU ((volatile struct PmuRegs *)0x90140000u)
+
+#define PMU_POWER_USB_WAKE0  0x00000008u    /* needed for wake-up source 6 */
+#define PMU_POWER_USB_WAKE1  0x00000020u    /* needed for wake-up source 7 */
+#define PMU_POWER_RAIL0      0x00000C00u
+#define PMU_POWER_RAIL1      0x00003000u
+#define PMU_POWER_UPDATE     0x01000000u    /* set with every rail change */
+
+#define PMU_CTRL_RESET       0x00000080u
+#define PMU_CTRL_CPU_DIV(v)  ((((v) & 0x00F00000u) >> 20) + 1u)
+
+#define PMU_PLL_ENABLE       0x00000001u
+#define PMU_PLL_BYPASS       0x00000010u    /* run from the 24 MHz oscillator */
+#define PMU_PLL_DIV(v)       (((v) & 0x001F0000u) >> 16)
+#define PMU_PLL_MUL(v)       ((v) >> 24)
+
+#define PMU_STATUS_PLL_USED  0x00000010u    /* clear while the chip runs at a fixed 48 MHz */
+#define PMU_STATUS_ON_KEY    0x00000100u    /* clear while the ON key is pressed */
+
+#define PMU_RAIL0_READY      0x0000000Cu
+#define PMU_RAIL1_READY      0x00000030u
 
 struct PmuFreqEntry {
     unsigned int min_freq;
@@ -52,7 +77,6 @@ struct PmuFreqTbl {
     struct PmuPllEntry pll[14];
 };
 
-extern volatile struct AladdinPmu g_pmu;
 extern const struct PmuFreqTbl g_pmu_freq_tbl;
 extern const unsigned int g_pmu_wakeup_names[17];
 extern unsigned long long g_idle_ticks_mode9;
@@ -82,7 +106,7 @@ void pmu_set_830_834_field(int unused, int sel, const unsigned char *cfg);
 void pmu_prepare_sleep(void);
 int pmu_get_busy_level(const unsigned char *p);
 void pmu_periph_off(const unsigned char *map, int idx);
-void pmu_wakeup_disable(unsigned int base, int a2);
+void pmu_wakeup_disable(unsigned int base, int idx);
 void pmu_periph_on(const unsigned char *map, int idx);
 void pmu_wakeup_enable(unsigned int base, int idx);
 void pmu_wakeup_ack(const unsigned char *map, int idx);

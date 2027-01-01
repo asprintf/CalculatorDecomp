@@ -69,9 +69,9 @@ void uart_rx_drain_fifo(unsigned int *ctx)
     unsigned int fr, dr;
 
     regs = (volatile unsigned int *)ctx[0]; rb = ctx + (0x44 / 4);
-    while (((fr = regs[0x18 / 4]) & 0x10u) == 0u) {
-        dr = ((volatile unsigned int *)ctx[0])[0];
-        if (dr & 0x300u) {
+    while (((fr = regs[UART_FR]) & UART_FR_RX_EMPTY) == 0u) {
+        dr = ((volatile unsigned int *)ctx[0])[UART_DR];
+        if (dr & (UART_DR_PARITY | UART_DR_FRAMING)) {
             ctx[0x30 / 4] += (dr >> 9) & 1u;
             ctx[0x34 / 4] += (dr >> 8) & 1u;
         } else {
@@ -89,11 +89,11 @@ void uart_tx_pump_fifo(unsigned int *ctx)
     int saved = TCT_Control_Interrupts(-1);
     unsigned int *rb = ctx + (0x60 / 4);
 
-    while ((((volatile unsigned int *)ctx[0])[0x18 / 4] & 0x20u) == 0u) {
+    while ((((volatile unsigned int *)ctx[0])[UART_FR] & UART_FR_TX_FULL) == 0u) {
         unsigned char ch;
         if (RingBuf_Pop(rb, &ch) != 0)
             break;
-        ((volatile unsigned int *)ctx[0])[0] = ch;
+        ((volatile unsigned int *)ctx[0])[UART_DR] = ch;
     }
     TCT_Control_Interrupts(saved);
 }
@@ -111,12 +111,12 @@ void uart_hisr_handler(void)
         return;
     ctx = (unsigned int *)h[76 / 4];
     regs = (volatile unsigned int *)ctx[0];
-    mis = regs[0x40 / 4];
+    mis = regs[UART_MIS];
     if (mis != 0u) {
-        regs[0x44 / 4] = mis;
-        if (mis & 0x50u)
+        regs[UART_ICR] = mis;
+        if (mis & (UART_INT_RX | UART_INT_RX_TIMEOUT))
             uart_rx_drain_fifo(ctx);
-        if (mis & 0x20u)
+        if (mis & UART_INT_TX)
             uart_tx_pump_fifo(ctx);
     }
     vic_enable_irq(((const unsigned char *)ctx)[4]);
@@ -267,7 +267,7 @@ int uart_init(unsigned char *ctx)
     return rc;
 }
 
-/* compute UART fractional baud dividers into regs[9]/regs[10]. */
+/* compute UART fractional baud dividers into regs[UART_IBRD]/regs[UART_FBRD]. */
 int uart_set_baud_divisor(struct UartDivCtx *u)
 {
     unsigned int n = u->divisor;
@@ -275,8 +275,8 @@ int uart_set_baud_divisor(struct UartDivCtx *u)
     unsigned int rem = 12000000u % (n << 4);
     unsigned int q2 = (rem << 3) / n;
 
-    u->regs[9] = q1;
-    u->regs[10] = (q2 & 1u) + (q2 >> 1);
+    u->regs[UART_IBRD] = q1;
+    u->regs[UART_FBRD] = (q2 & 1u) + (q2 >> 1);
     return 0;
 }
 
@@ -286,10 +286,10 @@ void uart_save_regs(struct UartCtx *u)
     if (!u)
         return;
     regs = u->regs;
-    u->saved_24 = regs[9];
-    u->saved_28 = regs[10];
-    u->saved_2c = regs[11];
-    u->saved_30 = regs[12];
+    u->saved_24 = regs[UART_IBRD];
+    u->saved_28 = regs[UART_FBRD];
+    u->saved_2c = regs[UART_LCRH];
+    u->saved_30 = regs[UART_CR];
 }
 
 /* put back the registers saved by uart_save_regs, with the UART disabled meanwhile. */
@@ -297,11 +297,11 @@ void uart_restore_regs(struct UartCtx *u)
 {
     if (!u)
         return;
-    u->regs[12] = 0;
-    u->regs[9] = u->saved_24;
-    u->regs[10] = u->saved_28;
-    u->regs[11] = u->saved_2c;
-    u->regs[12] = u->saved_30;
+    u->regs[UART_CR] = 0;
+    u->regs[UART_IBRD] = u->saved_24;
+    u->regs[UART_FBRD] = u->saved_28;
+    u->regs[UART_LCRH] = u->saved_2c;
+    u->regs[UART_CR] = u->saved_30;
 }
 
 /* queue byte to TX ringbuf and immediately kick TX FIFO if ready. */
@@ -311,12 +311,12 @@ int uart_tx_enqueue_byte(unsigned int *ctx, unsigned char ch)
     int rc = RingBuf_Push(rb, ch);
     volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
 
-    if ((regs[0x18 / 4] & 0x20u) == 0u) {
+    if ((regs[UART_FR] & UART_FR_TX_FULL) == 0u) {
         int saved;
         RingBuf_Pop(rb, &ch);
         saved = TCT_Control_Interrupts(-1);
         regs = (volatile unsigned int *)ctx[0];
-        regs[0] = ch;
+        regs[UART_DR] = ch;
         TCT_Control_Interrupts(saved);
     }
     return rc;
@@ -349,11 +349,11 @@ int uart_hw_configure(unsigned int *ctx)
     int saved = TCT_Control_Interrupts(-1);
 
     uart_set_baud_divisor((struct UartDivCtx *)ctx);
-    ((volatile unsigned int *)ctx[0])[0x2C / 4] = ctx[0x84 / 4] | ctx[0x90 / 4] | ctx[0x94 / 4] | 0x10u;
-    ((volatile unsigned int *)ctx[0])[0x04 / 4] = 0u;
-    ((volatile unsigned int *)ctx[0])[0x34 / 4] = 18u;
-    ((volatile unsigned int *)ctx[0])[0x00 / 4] = 0u;
-    ((volatile unsigned int *)ctx[0])[0x30 / 4] = 0x301u;
+    ((volatile unsigned int *)ctx[0])[UART_LCRH] = ctx[0x84 / 4] | ctx[0x90 / 4] | ctx[0x94 / 4] | UART_LCRH_FIFO;
+    ((volatile unsigned int *)ctx[0])[UART_ECR] = 0u;
+    ((volatile unsigned int *)ctx[0])[UART_IFLS] = 18u;
+    ((volatile unsigned int *)ctx[0])[UART_DR] = 0u;
+    ((volatile unsigned int *)ctx[0])[UART_CR] = UART_CR_RX | UART_CR_TX | UART_CR_ENABLE;
     TCT_Control_Interrupts(saved);
     return 0;
 }
@@ -363,8 +363,8 @@ void uart_irq_disable(struct UartIrqCtx *u)
 {
     unsigned int old = TCT_Control_Interrupts(~0u);
     vic_disable_irq(u->irq);
-    u->regs[0x38 / 4] = 0u;
-    u->regs[0x44 / 4] = 0x7FFu;
+    u->regs[UART_IMSC] = 0u;
+    u->regs[UART_ICR] = UART_INT_ALL;
     TCT_Control_Interrupts(old);
 }
 
@@ -372,8 +372,8 @@ void uart_irq_disable(struct UartIrqCtx *u)
 void uart_irq_enable(struct UartIrqCtx *u)
 {
     unsigned int old = TCT_Control_Interrupts(~0u);
-    u->regs[0x44 / 4] = 0x7FFu;
-    u->regs[0x38 / 4] = 0x7F0u;
+    u->regs[UART_ICR] = UART_INT_ALL;
+    u->regs[UART_IMSC] = 0x7F0u;
     vic_enable_irq(u->irq);
     TCT_Control_Interrupts(old);
 }

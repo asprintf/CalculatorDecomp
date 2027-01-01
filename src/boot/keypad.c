@@ -188,31 +188,46 @@ void keypad_copy_state(void *dst)
     memcpy(dst, g_keypad_state, 18);
 }
 
-/* initialize keypad controller MMIO, scan buffer, HISR, and VIC IRQ 17. */
+/* Registers of the keypad controller. */
+struct KeypadRegs {
+    unsigned int ctrl;              /* +0x00: scan mode in bits 0-1, row delay and scan delay in APB cycles */
+    unsigned int size;              /* +0x04: rows in bits 0-7, columns in bits 8-15 */
+    unsigned int int_status;        /* +0x08: KEYPAD_INT_*, write 1 to clear */
+    unsigned int int_enable;        /* +0x0C: KEYPAD_INT_* */
+    unsigned short rows[16];        /* +0x10: one bit per column */
+    unsigned int gpio[4];           /* +0x30 */
+    unsigned int touchpad_int_enable;/* +0x40 */
+};
+
+#define KEYPAD ((volatile struct KeypadRegs *)0x900E0000u)
+
+#define KEYPAD_INT_SCAN_DONE  0x1u
+#define KEYPAD_INT_ALL        0x7u
+
+/* clear the key state, install the interrupt handler and start scanning 9 rows of 11 columns. */
 void boot_keypad_init(void)
 {
-    volatile unsigned int *kp = (volatile unsigned int *)0x900E0000u;
     unsigned char *st = g_keypad_state;
     unsigned int *flag = (unsigned int *)(st + 120);
     unsigned int i;
     unsigned int old;
 
-    kp[0] &= ~3u;
-    kp[1] = 0xFFFF0B09u;
+    KEYPAD->ctrl &= ~3u;
+    KEYPAD->size = 0xFFFF0B09u;
     for (i = 0u; i < 9u; i++)
         *(unsigned short *)(st + i * 2u) = 0u;
     g_keypad_ptr = (unsigned int)g_keypad_keys;
-    kp[0x30 / 4] = 0x000FFFFFu;
-    kp[0x34 / 4] = 0u;
-    kp[0x3C / 4] = 0x000FFFFFu;
-    kp[0x40 / 4] = 0u;
+    KEYPAD->gpio[0] = 0x000FFFFFu;
+    KEYPAD->gpio[1] = 0u;
+    KEYPAD->gpio[3] = 0x000FFFFFu;
+    KEYPAD->touchpad_int_enable = 0u;
     if (TCC_Create_HISR(st + 32, "keypadH", (unsigned int)keypad_hisr_handler,
                      st[20], (unsigned int)(st + 124), 2048u) == 0) {
         if (TCC_Register_LISR((int)vic_get_irq_bit(17), (unsigned int)keypad_irq_activate, &old) == 0) {
-            kp[3] = 1u;
-            kp[0] = ~0xC000u;
+            KEYPAD->int_enable = KEYPAD_INT_SCAN_DONE;
+            KEYPAD->ctrl = ~0xC000u;
             memset(st + 24, 0, 8u);
-            kp[2] = 7u;
+            KEYPAD->int_status = KEYPAD_INT_ALL;
             vic_select_irq(17);
             vic_enable_irq(17);
         } else {
@@ -231,18 +246,16 @@ void keypad_irq_activate(void)
 /* keypad IRQ handler — snapshot scan registers and re-enable IRQ 17. */
 void keypad_hisr_handler(void)
 {
-    volatile unsigned int *kp = (volatile unsigned int *)0x900E0000u;
-
-    if (kp[2] & 1u) {
+    if (KEYPAD->int_status & KEYPAD_INT_SCAN_DONE) {
         int i;
 
         TCT_Protect(g_keypad_state + 0x18);
         for (i = 0; i < 9; i++)
-            ((unsigned short *)g_keypad_state)[i] = ((unsigned short *)0x900E0010u)[i];
+            ((unsigned short *)g_keypad_state)[i] = ((unsigned short *)KEYPAD->rows)[i];
         *(unsigned int *)(g_keypad_state + 0x78) = 1u;
         TCT_Unprotect();
     }
-    kp[2] = 7u;
+    KEYPAD->int_status = KEYPAD_INT_ALL;
     vic_enable_irq(17);
 }
 

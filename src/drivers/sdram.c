@@ -8,7 +8,19 @@
 #include "nucleus/nucleus.h"
 #include "timer.h"
 
-extern volatile unsigned int g_sdram_ctrl[];
+/* Registers of the Faraday FTDDR3030 memory controller. */
+struct SdramRegs {
+    unsigned int config;            /* +0x00 */
+    unsigned int state;             /* +0x04: SDRAM_STATE_* */
+    unsigned int pad_08[2];
+    unsigned int ranks;             /* +0x10: size code of each rank, and a bit that says whether rank 1 exists */
+};
+
+#define SDRAM ((volatile struct SdramRegs *)0x90120000u)
+
+#define SDRAM_STATE_START    0x00000001u
+#define SDRAM_STATE_INIT_OK  0x00000100u
+
 extern unsigned int g_sdram_init_table[];
 extern const unsigned int g_sdram_bank_sizes_mb[6];
 
@@ -19,10 +31,10 @@ unsigned int sdram_bank_size_mb(unsigned int idx)
     return 0;
 }
 
-/* compute total SDRAM size from FTDDR3030 reg +0x10. */
+/* size of both ranks in MB. */
 unsigned int sdram_total_size(void)
 {
-    unsigned int reg = g_sdram_ctrl[4];
+    unsigned int reg = SDRAM->ranks;
     unsigned int sz = sdram_bank_size_mb(reg & 7u);
     if (reg & 0x10000u)
         sz += sdram_bank_size_mb((reg & 0x700u) >> 8);
@@ -33,7 +45,7 @@ unsigned int sdram_total_size(void)
 int sdram_init_done(void *unused)
 {
     (void)unused;
-    return (int)((g_sdram_ctrl[1] & 0x100U) >> 8);
+    return (int)((SDRAM->state & SDRAM_STATE_INIT_OK) >> 8);
 }
 
 /* reallocate SDRAM init table array and copy count 8-byte pairs. */
@@ -76,7 +88,7 @@ void sdram_replay_init_table(int mode)
         }
         i++;
     } while (i != count);
-    *(volatile unsigned int *)0x90120004u = mode ? 1u : 0x01000000u;
+    SDRAM->state = mode ? SDRAM_STATE_START : 0x01000000u;
     poll_until_timeout(sdram_init_done, 0, 0x147u);
 }
 
