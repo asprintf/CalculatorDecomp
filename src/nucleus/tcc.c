@@ -65,32 +65,33 @@ void TCC_Time_Slice(unsigned char *task_p)
 }
 
 /* 0x0000B518: HISR control block init and list registration. */
-int TCC_Create_HISR(unsigned char *hisr, const char *name, unsigned int entry,
+int TCC_Create_HISR(unsigned char *hisr_p, const char *name, unsigned int entry,
                  unsigned int prio, unsigned int stack_addr, unsigned int stack_size)
 {
-    unsigned int i;
+    struct NuHisr *hisr = (struct NuHisr *)hisr_p;
+    int i;
 
     TCT_Check_Stack();
-    *(unsigned int *)(hisr + 12) = 0u;
-    for (i = 0; i < 8u; i++)
-        hisr[16u + i] = (unsigned char)name[i];
-    *(unsigned int *)(hisr + 68) = entry;
-    *(unsigned int *)(hisr + 52) = stack_size;
-    *(unsigned int *)(hisr + 36) = stack_addr;
-    hisr[26] = (unsigned char)(prio & 3u);
-    *(unsigned int *)(hisr + 28) = 0u;
-    *(unsigned int *)(hisr + 64) = 0u;
-    *(unsigned int *)(hisr + 32) = 0u;
-    *(unsigned int *)(hisr + 40) = 0u;
-    *(unsigned int *)(hisr + 48) = stack_size;
-    *(unsigned int *)(hisr + 0) = 0u;
-    *(unsigned int *)(hisr + 4) = 0u;
-    *(unsigned int *)(hisr + 60) = 0u;
-    *(unsigned int *)(hisr + 56) = 0u;
+    hisr->id = 0u;
+    for (i = 0; i < 8; i++)
+        hisr->name[i] = name[i];
+    hisr->entry = (void (*)(void))entry;
+    hisr->scheduled = 0u;
+    hisr->activations = 0u;
+    hisr->cur_slice = 0u;
+    hisr->stack_start = (void *)stack_addr;
+    hisr->stack_end = 0;
+    hisr->stack_size = stack_size;
+    hisr->stack_min = stack_size;
+    hisr->priority = (unsigned char)(prio & 3u);
+    hisr->created.prev = 0;
+    hisr->created.next = 0;
+    hisr->active_next = 0;
+    hisr->cur_protect = 0;
     TCT_Build_HISR_Stack(hisr);
     TCT_Protect(&TCD_HISR_Protect);
-    *(unsigned int *)(hisr + 12) = 0x48495352u;
-    CSC_Place_On_List((struct NuNode **)&TCD_Created_HISRs_List, (struct NuNode *)hisr);
+    hisr->id = 0x48495352u;
+    CSC_Place_On_List(&TCD_Created_HISRs_List, &hisr->created);
     TCD_Total_HISRs++;
     TCT_Unprotect();
     return 0;

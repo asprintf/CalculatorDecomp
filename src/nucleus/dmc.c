@@ -160,137 +160,131 @@ int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int si
 /* 0x00009E48: free block back to Nucleus dynamic memory pool (DMCE_Deallocate_Memory). */
 int DMC_Deallocate_Memory(void *mem)
 {
-    struct NuDynBlk *hdr = (struct NuDynBlk *)((unsigned char *)mem - 16);
+    struct NuDynBlk *start;
+    struct NuDynBlk *hdr;
     struct NuDynPool *pool;
-    struct NuDynBlk *next;
-    struct NuDynBlk *prev;
-    struct NuDynBlk *prev_prev;
-    unsigned int bsize;
-    int coalesce;
-    int preempt;
     struct NuDynSusp *waiter;
+    struct NuDynBlk *split;
+    unsigned int size;
+    unsigned int avail;
+    unsigned int merge;
+    struct NuDynBlk *nf;
+    struct NuDynBlk *pf;
+    struct NuDynBlk *nx;
+    int preempt;
 
     TCT_Check_Stack();
+    hdr = (struct NuDynBlk *)((unsigned char *)mem - 16);
     pool = hdr->pool;
     TCT_Protect(pool->protect);
-    next = hdr->next;
-    prev = next->prev;
-    if (prev != hdr || prev != prev->prev->next) {
+    if (hdr->next->prev != hdr || hdr->prev->next != hdr) {
         TCT_Unprotect();
         return -15;
     }
-    prev->free = 1u;
-    prev_prev = prev->prev;
-    coalesce = (next->free != 0u) ? 2 : 0;
-    if (prev_prev->free != 0u)
-        coalesce++;
-    bsize = (unsigned int)next - (unsigned int)prev;
-    if (coalesce == 1) {
-        pool->available += bsize;
-        prev_prev->next = prev->next;
-        prev->next->prev = prev_prev;
-        pool->search_ptr = prev_prev;
-    } else if (coalesce == 0) {
-        struct NuDynBlk *head = pool->search_ptr;
-        struct NuDynBlk *head_next = head->next_free;
-
-        pool->available = pool->available - 16u + bsize;
-        prev->prev_free = head;
-        prev->next_free = head_next;
-        head_next->prev_free = prev;
-        head->next_free = prev;
-    } else if (coalesce == 2) {
-        struct NuDynBlk *n = prev->next;
-        struct NuDynBlk *n_next = n->next_free;
-        struct NuDynBlk *n_prev = n->prev_free;
-        struct NuDynBlk *nn = n->next;
-
-        pool->available += bsize;
-        prev->next_free = n_next;
-        prev->prev_free = n_prev;
-        prev->next = nn;
-        n_prev->next_free = prev;
-        n_next->prev_free = prev;
-        nn->prev = prev;
-        pool->search_ptr = prev;
-    } else {
-        struct NuDynBlk *n = prev->next;
-        struct NuDynBlk *nn = n->next;
-        struct NuDynBlk *n_next = n->next_free;
-        struct NuDynBlk *n_prev = n->prev_free;
-
-        pool->available += 16u + bsize;
-        prev_prev->next = nn;
-        nn->prev = prev_prev;
-        n_next->prev_free = n_prev;
-        n_prev->next_free = n_next;
-        pool->search_ptr = prev_prev;
+    hdr->free = 1u;
+    merge = (hdr->next->free ? 2u : 0u) + (hdr->prev->free ? 1u : 0u);
+    size = (unsigned int)((unsigned char *)hdr->next - (unsigned char *)hdr);
+    switch (merge) {
+    case 0:
+        pool->available = pool->available - 16u + size;
+        pf = pool->search_ptr;
+        nf = pf->next_free;
+        hdr->next_free = nf;
+        hdr->prev_free = pf;
+        nf->prev_free = hdr;
+        pf->next_free = hdr;
+        break;
+    case 1:
+        pool->available += size;
+        hdr->prev->next = hdr->next;
+        hdr->next->prev = hdr->prev;
+        pool->search_ptr = hdr->prev;
+        break;
+    case 2:
+        pool->available += size;
+        split = hdr->next;
+        pf = split->prev_free;
+        nf = split->next_free;
+        nx = split->next;
+        nx->prev = hdr;
+        hdr->next = nx;
+        hdr->next_free = nf;
+        hdr->prev_free = pf;
+        pf->next_free = hdr;
+        nf->prev_free = hdr;
+        pool->search_ptr = hdr;
+        break;
+    default:
+        pool->available = pool->available + 16u + size;
+        hdr->prev->next = hdr->next->next;
+        split = hdr->next;
+        split->next->prev = hdr->prev;
+        split->next_free->prev_free = split->prev_free;
+        split->prev_free->next_free = split->next_free;
+        pool->search_ptr = hdr->prev;
+        break;
     }
 
-    preempt = 0;
     waiter = (struct NuDynSusp *)pool->susp_list;
-    while (waiter != 0) {
-        struct NuDynBlk *start = pool->search_ptr;
-        struct NuDynBlk *cur = start;
-        unsigned int avail = 0u;
-
-        /* Note: ROM compares freed block total size (bsize) instead of waiter->req_size. */
+    preempt = 0;
+    while (waiter) {
+        /* The ROM searches for the size of the freed block, not waiter->req_size. */
+        start = pool->search_ptr;
+        hdr = start;
         do {
-            avail = (unsigned int)cur->next - (unsigned int)cur - 16u;
-            if (bsize <= avail) {
-                if (cur->free != 0u) {
-                    start = cur;
+            avail = (unsigned int)((unsigned char *)hdr->next - (unsigned char *)hdr) - 16u;
+            if (avail >= size) {
+                if (hdr->free) {
+                    start = hdr;
                     break;
                 }
                 avail = 0u;
             } else {
-                cur = cur->next_free;
+                hdr = hdr->next_free;
             }
-        } while (cur != start);
-        if (avail < bsize)
-            break;
-        if (pool->min_alloc + 16u + bsize > avail) {
-            struct NuDynBlk *nxt = cur->next_free;
-
-            nxt->prev_free = cur->prev_free;
-            cur->prev_free->next_free = nxt;
-            if (start == pool->search_ptr)
-                pool->search_ptr = nxt;
-            pool->available -= avail;
+        } while (hdr != start);
+        if (avail >= size) {
+            if (avail >= size + 16u + pool->min_alloc) {
+                split = (struct NuDynBlk *)((unsigned char *)hdr + size + 16u);
+                split->next_free = hdr->next_free;
+                split->prev_free = hdr->prev_free;
+                nf = hdr->next_free;
+                nx = hdr->next;
+                pf = hdr->prev_free;
+                split->prev = hdr;
+                nf->prev_free = split;
+                pf->next_free = split;
+                split->next = nx;
+                nx->prev = split;
+                split->free = 1u;
+                split->pool = pool;
+                hdr->next = split;
+                if (start == pool->search_ptr)
+                    pool->search_ptr = split;
+                pool->available = pool->available - 16u - size;
+            } else {
+                hdr->next_free->prev_free = hdr->prev_free;
+                hdr->prev_free->next_free = hdr->next_free;
+                if (start == pool->search_ptr)
+                    pool->search_ptr = hdr->next_free;
+                pool->available -= avail;
+            }
+            hdr->free = 0u;
+            pool->tasks_waiting--;
+            CSC_Remove_From_List(&pool->susp_list, &waiter->link);
+            waiter->status = 0;
+            waiter->ret_ptr = (unsigned char *)hdr + 16;
+            TCT_Protect(&TCD_System_Protect);
+            preempt |= TCC_Resume_Task(waiter->task, 9u);
+            TCT_Set_Current_Protect(pool->protect);
+            TCT_Unprotect_Specific(&TCD_System_Protect);
+            waiter = (struct NuDynSusp *)pool->susp_list;
         } else {
-            struct NuDynBlk *split = (struct NuDynBlk *)((unsigned char *)cur + bsize + 16u);
-            struct NuDynBlk *nxt = cur->next_free;
-            struct NuDynBlk *prv = cur->prev_free;
-            struct NuDynBlk *cnxt = cur->next;
-
-            split->next_free = nxt;
-            split->prev_free = prv;
-            split->prev = cur;
-            split->next = cnxt;
-            split->free = 1u;
-            split->pool = pool;
-            nxt->prev_free = split;
-            prv->next_free = split;
-            cnxt->prev = split;
-            cur->next = split;
-            if (start == pool->search_ptr)
-                pool->search_ptr = split;
-            pool->available -= (16u + bsize);
+            waiter = 0;
         }
-        cur->free = 0u;
-        pool->tasks_waiting--;
-        CSC_Remove_From_List(&pool->susp_list, &waiter->link);
-        waiter->ret_ptr = (unsigned char *)cur + 16u;
-        waiter->status = 0;
-        TCT_Protect(&TCD_System_Protect);
-        preempt |= TCC_Resume_Task(waiter->task, 9u);
-        TCT_Set_Current_Protect(pool->protect);
-        TCT_Unprotect_Specific(&TCD_System_Protect);
-        waiter = (struct NuDynSusp *)pool->susp_list;
     }
-    if (preempt != 0)
+    if (preempt)
         TCT_Control_To_System();
     TCT_Unprotect();
     return 0;
 }
-

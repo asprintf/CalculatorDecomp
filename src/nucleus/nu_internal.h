@@ -165,6 +165,26 @@ struct NuTask {
     unsigned int sig_8c[3];      /* +0x8C */
 };
 
+struct NuHisr {
+    struct NuNode created;       /* +0x00 (12 B w/ trailing pad) */
+    unsigned int id;             /* +0x0C ("HISR") */
+    char name[8];                /* +0x10 */
+    unsigned char pad_18[2];     /* +0x18 */
+    unsigned char priority;      /* +0x1A */
+    unsigned char pad_1b;        /* +0x1B */
+    unsigned int scheduled;      /* +0x1C */
+    unsigned int cur_slice;      /* +0x20 */
+    void *stack_start;           /* +0x24 */
+    void *stack_end;             /* +0x28 */
+    void *stack_ptr;             /* +0x2C */
+    unsigned int stack_size;     /* +0x30 */
+    unsigned int stack_min;      /* +0x34 */
+    void *cur_protect;           /* +0x38 */
+    struct NuHisr *active_next;  /* +0x3C */
+    unsigned int activations;    /* +0x40 */
+    void (*entry)(void);         /* +0x44 */
+};
+
 #include "../fatal_err.h"
 
 extern const char *RLC_Release_Information(void);

@@ -49,7 +49,7 @@ extern unsigned int g_init_array_start;
 extern unsigned int g_init_array_end;
 
 /* Port layer (src/nucleus/nucleus_port.S) */
-extern void TCT_Check_Stack(void);
+extern unsigned int TCT_Check_Stack(void);
 extern void TCT_Protect(void *p);
 extern void TCT_Unprotect(void);
 extern void TCT_Activate_HISR(void *hisr);

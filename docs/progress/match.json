@@ -1761,12 +1761,12 @@
   "00009E48": {
    "name": "DMC_Deallocate_Memory",
    "status": "differs",
-   "score": 0.174
+   "score": 0.984
   },
   "0000A214": {
    "name": "DMC_Create_Memory_Pool",
    "status": "differs",
-   "score": 0.747
+   "score": 0.987
   },
   "0000A360": {
    "name": "DMC_Allocate_Memory",
@@ -1795,8 +1795,8 @@
   },
   "0000A770": {
    "name": "DMF_Memory_Pool_Pointers",
-   "status": "differs",
-   "score": 0.818
+   "status": "match",
+   "score": 1.0
   },
   "0000A808": {
    "name": "TCC_Current_HISR_Pointer",
@@ -1860,8 +1860,8 @@
   },
   "0000B518": {
    "name": "TCC_Create_HISR",
-   "status": "differs",
-   "score": 0.643
+   "status": "match",
+   "score": 1.0
   },
   "0000B608": {
    "name": "TCC_Create_Task",
@@ -3435,8 +3435,8 @@
   },
   "00016AC8": {
    "name": "IOC_Suspend_Driver",
-   "status": "differs",
-   "score": 0.692
+   "status": "match",
+   "score": 1.0
   },
   "00016BBC": {
    "name": "IOC_Delete_Driver",
@@ -3455,8 +3455,8 @@
   },
   "00016CCC": {
    "name": "IOF_Driver_Pointers",
-   "status": "differs",
-   "score": 0.818
+   "status": "match",
+   "score": 1.0
   },
   "00016D2C": {
    "name": "IOI_Initialize",
@@ -3485,8 +3485,8 @@
   },
   "00016FB8": {
    "name": "PMC_Allocate_Partition",
-   "status": "differs",
-   "score": 0.984
+   "status": "match",
+   "score": 1.0
   },
   "00017198": {
    "name": "PMI_Initialize",
