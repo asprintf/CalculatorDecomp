@@ -8,12 +8,12 @@
 #include "tlv.h"
 #include "vic.h"
 #include "vic_fastboot.h"
+#include "console.h"
 #include "nucleus/nucleus.h"
 #include "nand.h"
 #include "rom_misc.h"
 #include "spi_nand.h"
 
-extern unsigned char g_flag_a402a72c;
 extern unsigned int g_drv8_info_initialized;
 extern volatile unsigned int __stack_chk_guard;
 
@@ -1765,5 +1765,5 @@ void drv8_reset_info(void)
 /* write a buffer to the active console port. */
 int console_write_buf(const unsigned char *buf, unsigned int len)
 {
-    return drv7_cmd_3e9_write_buf(g_flag_a402a72c, buf, len);
+    return drv7_cmd_3e9_write_buf(g_console.port, buf, len);
 }

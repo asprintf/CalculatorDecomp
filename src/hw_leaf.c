@@ -6,9 +6,10 @@ struct KeypadState {
     unsigned int field_78;     /* +0x78 */
 };
 
+#include "console.h"
+
 extern volatile unsigned int g_sdram_ctrl[];
 extern volatile unsigned int g_timer2[];
-extern unsigned char g_flag_a402a72c;
 extern const struct KeypadState g_keypad_state;
 
 /* return 1 if IRQ slot index is within 0..32. */
@@ -33,10 +34,10 @@ void zero_pair_struct(unsigned int *p)
     h[1] = 0;
 }
 
-/* return cached console/debug flag g_flag_a402a72c. */
-unsigned char get_flag_a402a72c(void)
+/* serial port the console uses (0 or 1). */
+unsigned char console_get_port(void)
 {
-    return g_flag_a402a72c;
+    return g_console.port;
 }
 
 /* clear UART stat words at offsets +0x30..+0x40. */

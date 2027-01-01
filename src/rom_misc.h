@@ -114,7 +114,7 @@ unsigned int fastboot_header_valid(void);
 int fastboot_verify_segments_crc(unsigned int *bad_idx);
 void fill_64k_pages(unsigned int *dst, unsigned int idx, unsigned int val);
 const char *get_build_date_str(void);
-unsigned char get_flag_a402a72c(void);
+unsigned char console_get_port(void);
 unsigned int get_table_3a40(unsigned int idx);
 unsigned int *get_var_8830_addr(void);
 unsigned int *get_var_8878_addr(void);
@@ -227,7 +227,7 @@ unsigned int serial_reg9_bit0(struct SerialWrap *s);
 int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units);
 unsigned int serial_status_bit0(struct SerialWrap *s);
 unsigned int serial_status_bit1(struct SerialWrap *s);
-void set_verbose_log_flag(unsigned int val);
+void console_set_port(unsigned int val);
 void set_verbose_log(unsigned int val);
 void set_var_a70c(unsigned int val);
 struct Sha256Ctx {

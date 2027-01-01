@@ -207,7 +207,7 @@
 <rect class="f0 sep1" x="277.6" y="127.2" width="10.3" height="11.2"><title>00008A98 uart_irq_disable, 64 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="233.1" y="138.4" width="9.2" height="12.6"><title>00008ADC uart_irq_enable, 64 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="233.1" y="151.1" width="9.2" height="12.6"><title>00009498 delay_ms, 64 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="233.1" y="163.7" width="9.2" height="10.2"><title>00008360 set_verbose_log_flag, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="233.1" y="163.7" width="9.2" height="10.2"><title>00008360 console_set_port, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="233.1" y="173.9" width="9.2" height="9.5"><title>000088E8 uart_save_regs, 48 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="242.3" y="138.4" width="9.2" height="9.5"><title>00008CAC uart_reset_after_loopback, 48 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="242.3" y="147.9" width="9.2" height="9.5"><title>00009E18 DMC_Cleanup, 48 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -701,7 +701,7 @@
 <rect class="f0 sep1" x="573.0" y="178.1" width="5.7" height="3.8"><title>00006178 pmu_inc_clamp_32, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="573.0" y="181.9" width="5.7" height="3.8"><title>00006184 pmu_dec_floor_3, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="578.6" y="178.1" width="5.7" height="3.8"><title>00006F64 set_var_a70c, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="578.6" y="181.9" width="5.7" height="3.8"><title>00007FBC get_flag_a402a72c, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="578.6" y="181.9" width="5.7" height="3.8"><title>00007FBC console_get_port, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <text class="m" font-size="10" x="444.8" y="85.0">06000  104/104</text>
 </g>
 <g><title>0x00E000: 110 of 110 functions reconstructed</title>

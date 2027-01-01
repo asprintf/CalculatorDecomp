@@ -26,7 +26,7 @@ void log_if_enabled(const unsigned char *obj, const char *fmt, ...)
 
     if (obj && *(const unsigned int *)(obj + 0x50)) {
         va_start(ap, fmt);
-        console_vprintf_ch(get_flag_a402a72c(), fmt, ap);
+        console_vprintf_ch(console_get_port(), fmt, ap);
         va_end(ap);
     }
 }
@@ -100,7 +100,7 @@ int console_printf(const char *fmt, ...)
     va_list ap;
 
     va_start(ap, fmt);
-    console_vprintf_ch(get_flag_a402a72c(), fmt, ap);
+    console_vprintf_ch(console_get_port(), fmt, ap);
     va_end(ap);
 }
 

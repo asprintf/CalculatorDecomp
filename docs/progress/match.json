@@ -1409,7 +1409,7 @@
    "score": 1.0
   },
   "00007FBC": {
-   "name": "get_flag_a402a72c",
+   "name": "console_get_port",
    "status": "match",
    "score": 1.0
   },
@@ -1484,7 +1484,7 @@
    "score": 1.0
   },
   "00008360": {
-   "name": "set_verbose_log_flag",
+   "name": "console_set_port",
    "status": "match",
    "score": 1.0
   },

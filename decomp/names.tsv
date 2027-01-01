@@ -322,7 +322,7 @@ addr	name	evidence
 0x00007EDC	RingBuf_Push	src/drv_mgr.c: ring buffer push under TCT_Protect
 0x00007F3C	nu_cmp_counts_7f3c	src/drv_misc.c
 0x00007F70	RingBuf_Init	src/drv_mgr.c: initialize ring buffer base pointer, size, and read/write indices under RTOS lock
-0x00007FBC	get_flag_a402a72c	returns *(u8*)0xA402A72C
+0x00007FBC	console_get_port	returns *(u8*)0xA402A72C
 0x00007FCC	drv7_get_handle	src/hw_helpers.c: lazy drv_open(7, idx) handle cache
 0x00008018	drv7_set_config_32	src/drv_clients2.c: update 32-byte drv7 config block
 0x0000809C	drv7_get_config_32	src/drv_clients2.c: read 32-byte drv7 config block
@@ -338,7 +338,7 @@ addr	name	evidence
 0x000082C4	console_puts	src/hw_helpers.c
 0x000082D8	drv7_cmd_3e9_write_buf	src/drv_clients2.c: drv7 cmd 0x3E9 write buffer
 0x00008344	console_write_buf	gap between listed functions
-0x00008360	set_verbose_log_flag	src/drv_misc.c
+0x00008360	console_set_port	src/drv_misc.c
 0x000083A0	uart_irq_dispatch	src/hw_helpers.c: disable matching VIC IRQ slot and activate its HISR if armed
 0x00008404	uart_rx_drain_fifo	src/uart_regs.c: drain UART RX FIFO into ringbuf
 0x0000848C	uart_tx_pump_fifo	src/uart_regs.c: pump UART TX ringbuf to FIFO

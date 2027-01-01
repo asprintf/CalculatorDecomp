@@ -11,11 +11,11 @@
 #include "rom_misc.h"
 #include "tlv.h"
 #include "uart.h"
+#include "console.h"
 #include "vic.h"
 #include "vic_fastboot.h"
 #include "nucleus/nucleus.h"
 
-extern unsigned char g_flag_a402a72c;
 extern unsigned int g_var_a70c;
 extern unsigned int g_var_cc5c;
 extern unsigned int g_var_8ba8;
@@ -340,10 +340,10 @@ int drv_7fcc_cmd_3eb(unsigned int id, unsigned char arg)
 }
 
 
-/* call drv_7fcc_cmd_3eb using cached flag g_flag_a402a72c. */
+/* call drv_7fcc_cmd_3eb on the active console port. */
 int serial_tx_write_byte(unsigned char arg)
 {
-    return drv_7fcc_cmd_3eb(g_flag_a402a72c, arg);
+    return drv_7fcc_cmd_3eb(g_console.port, arg);
 }
 
 
@@ -372,14 +372,14 @@ int nu_cmp_counts_7f3c(unsigned int *obj)
 }
 
 
-/* store flag byte and mirror to model-specific SRAM+0x68. */
-void set_verbose_log_flag(unsigned int val)
+/* choose the console serial port (0 or 1) and mirror it to model-specific SRAM+0x68. */
+void console_set_port(unsigned int val)
 {
     unsigned int *base;
 
     if (val > 1u)
         return;
-    g_flag_a402a72c = (unsigned char)val;
+    g_console.port = (unsigned char)val;
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     *(unsigned int *)((unsigned char *)base + 0x68) = val;
 }
@@ -445,5 +445,5 @@ int drv8_cmd_3ee(unsigned int a, unsigned int b, unsigned int c)
 /* drv_7fcc_cmd_3ee on the active console port. */
 int console_cmd_3ee(void)
 {
-    return drv_7fcc_cmd_3ee(g_flag_a402a72c);
+    return drv_7fcc_cmd_3ee(g_console.port);
 }

@@ -306,7 +306,7 @@ def _mutate_auto_case(r, name, args, mem_init):
         for a in args:
             if name.startswith("drv20_cmd_") and len(new_args) == 0:
                 new_args.append(a)  # keep drv20 sub_id
-            elif name == "set_verbose_log_flag":
+            elif name == "console_set_port":
                 new_args.append(r.choice((0, 1, 2, 3, 255, _auto_rand_u32(r))))
             elif _is_ptr_like(a):
                 new_args.append(a)
@@ -564,7 +564,7 @@ def main():
 
         ("zero_pair_struct", ROM_BASE + 0x00007954,
          [((BUF_BASE,), {BUF_BASE: b"\xFF" * 16})], [(BUF_BASE, 16)]),
-        ("get_flag_a402a72c", ROM_BASE + 0x00007FBC,
+        ("console_get_port", ROM_BASE + 0x00007FBC,
          [((), {0xA402A72C: bytes([v])}) for v in (0, 1, 0x7F, 0xFF)], []),
         ("clear_stats_48_64", ROM_BASE + 0x00008734,
          [((BUF_BASE,), {BUF_BASE: b"\xAA" * 80})], [(BUF_BASE, 80)]),
@@ -1461,7 +1461,7 @@ def main():
           ((BUF_BASE,), {BUF_BASE: struct.pack("<7I", 0, 0, 0, 5, 0, 0, 3), 0x0000CB18: STUB_BX_LR, 0x0000CB80: STUB_BX_LR}),
           ((BUF_BASE,), {BUF_BASE: struct.pack("<7I", 0, 0, 0, 5, 0, 0, 0), 0x0000CB18: STUB_BX_LR, 0x0000CB80: STUB_BX_LR})],
          []),
-        ("set_verbose_log_flag", ROM_BASE + 0x00008360,
+        ("console_set_port", ROM_BASE + 0x00008360,
          [((0,), {0x900A0000: struct.pack("<I", 0x00000101), 0xA402EC04: struct.pack("<I", 0)}),
           ((1,), {0x900A0000: struct.pack("<I", 0x00000202), 0xA402EC04: struct.pack("<I", 0)}),
           ((2,), {0xA402A72C: struct.pack("<I", 0x55)})],
@@ -6833,9 +6833,9 @@ def main():
         ("drv_clear_handle_25", ROM_BASE + 0x000077D8, [((), gvar("g_drv_h_25", 5))], []),
         ("drv_clear_handle_8", ROM_BASE + 0x0001208C, [((), gvar("g_drv_h_8", 5))], []),
         ("console_cmd_3ee", ROM_BASE + 0x00008128,
-         [((), {data_syms["g_flag_a402a72c"]: bytes([v]), **rec(drv_7fcc_cmd_3ee=v + 7)}) for v in (0, 1, 255)], []),
+         [((), {data_syms["g_console"]: bytes([v]), **rec(drv_7fcc_cmd_3ee=v + 7)}) for v in (0, 1, 255)], []),
         ("console_write_buf", ROM_BASE + 0x00008344,
-         [((B, 12), {data_syms["g_flag_a402a72c"]: bytes([v]), **rec(drv7_cmd_3e9_write_buf=-v)}) for v in (0, 1)], []),
+         [((B, 12), {data_syms["g_console"]: bytes([v]), **rec(drv7_cmd_3e9_write_buf=-v)}) for v in (0, 1)], []),
         ("uart_restore_regs", ROM_BASE + 0x00008918,
          [((0,), {})] + [((B,), {B: words(B + 0x200, *(u32() for _ in range(15)))}) for _ in range(4)], []),
         ("thunk_uart_restore_regs", ROM_BASE + 0x00008750,
@@ -7126,7 +7126,7 @@ def main():
                     "drv15_cmd_40d_409", "drv15_set_u32_401", "drv15_set_u32_3ff", "drv15_set_u32_3f1",
                     "drv15_set_u32_3ee", "drv15_set_u32_3ed", "drv15_set_u32_3ea", "drv15_set_u32_3e9",
                     "drv_11cb0_cmd_82", "drv_11cb0_cmd_6e_6f", "isrmgr_hisr_trigger", "boot_desc_copy",
-                    "nand_stats_accum", "pmu_check_clk_685c", "pmu_pair_6954", "set_verbose_log_flag",
+                    "nand_stats_accum", "pmu_check_clk_685c", "pmu_pair_6954", "console_set_port",
                     "nand_part_load_image", "nand_part_write", "nand_part_erase",
                     "nand_print_info", "bit_acc_push_f0f0", "irq4_dispatch_ff2c", "init_ec58_once",
                     "dmc_free_if_in_pool", "X509_SIG_free", "BN_RECP_CTX_init", "BN_RECP_CTX_free",

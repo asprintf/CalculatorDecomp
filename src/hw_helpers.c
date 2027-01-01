@@ -10,14 +10,13 @@
 #include "nucleus/nucleus.h"
 #include "rom_misc.h"
 #include "uart.h"
+#include "console.h"
 
 extern unsigned int g_var_8ba8;
 extern unsigned char g_sdram_base[];
 extern unsigned int g_init_tbl_end;
 extern unsigned int g_keypad_ptr;
 extern unsigned int g_uart_ctx_8360;
-struct Drv7Slots { unsigned int flag; void *handles[2]; };
-extern struct Drv7Slots g_flag_a402a72c;
 extern unsigned int g_var_a70c;
 struct KeyPair { unsigned char row, col; };
 struct IrqSlotA738 {
@@ -133,17 +132,17 @@ int uart_wait_rx_ready(void *ctx)
 
 int serial_rx_has_data(void)
 {
-    return drv7_cmd_3ed_check((unsigned char)g_flag_a402a72c.flag);
+    return drv7_cmd_3ed_check(g_console.port);
 }
 
 void serial_rx_read(void *p)
 {
-    drv7_cmd_3ec_read((unsigned char)g_flag_a402a72c.flag, p);
+    drv7_cmd_3ec_read(g_console.port, p);
 }
 
 void console_puts(void *p)
 {
-    drv7_cmd_3ea_write_str((unsigned char)g_flag_a402a72c.flag, p);
+    drv7_cmd_3ea_write_str(g_console.port, p);
 }
 
 void boot_set_delay_d4a8(int val)
@@ -247,9 +246,9 @@ void *drv7_get_handle(unsigned int idx)
 {
     if (idx > 1u)
         return 0;
-    if (!g_flag_a402a72c.handles[idx])
-        g_flag_a402a72c.handles[idx] = drv_open(7, idx);
-    return g_flag_a402a72c.handles[idx];
+    if (!g_console.handles[idx])
+        g_console.handles[idx] = drv_open(7, idx);
+    return g_console.handles[idx];
 }
 
 
@@ -279,10 +278,10 @@ void console_reset_and_flush(void)
     unsigned char ch;
     unsigned int cfg[8];
 
-    drv7_get_config_32(get_flag_a402a72c(), cfg);
+    drv7_get_config_32(console_get_port(), cfg);
     cfg[1] = 0x414u;
     cfg[0] = 0x414u;
-    drv7_set_config_32(get_flag_a402a72c(), cfg);
+    drv7_set_config_32(console_get_port(), cfg);
     while (serial_rx_has_data())
         serial_rx_read(&ch);
 }
@@ -868,9 +867,9 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
                 base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
                 flag = *(unsigned int *)(base + 104u);
                 if (flag == 1u) {
-                    set_verbose_log_flag(1);
+                    console_set_port(1);
                 } else {
-                    set_verbose_log_flag(0);
+                    console_set_port(0);
                     flag = 0u;
                 }
                 if (*(unsigned int *)(wrap + 104) != flag)
