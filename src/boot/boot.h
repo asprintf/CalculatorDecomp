@@ -25,4 +25,15 @@ void boot_maybe_start_wdog(void);
 void boot_print_percent(unsigned short pct);
 int sys_create_mem_pools(void *sysmem_base);
 
+struct FastbootHeader;
+
+struct FastbootHeader *fastboot_cache_get(void);
+void fastboot_cache_clear(void);
+void boot_assert_failed(const char *file, int line);
+void boot_kernel_error(int code);
+void boot_reboot(void);
+unsigned int fastboot_header_valid(void);
+int fastboot_verify_segments_crc(unsigned int *bad_segment);
+void boot_fastboot_resume(void);
+
 #endif /* BOOT_H */

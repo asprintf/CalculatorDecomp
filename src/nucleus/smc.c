@@ -5,9 +5,9 @@
 #include "nu_internal.h"
 
 /* remove suspended node from owner's wait list at +0x24. */
-void SMC_Cleanup(struct NuWaitNode *n)
+void SMC_Cleanup(void *info)
 {
-    struct NuSemSusp *s = (struct NuSemSusp *)n;
+    struct NuSemSusp *s = info;
     struct NuSem *sem = s->sem;
     s->status = -50;
     sem->tasks_waiting--;
@@ -35,7 +35,7 @@ int SMC_Create_Semaphore(void *sem_p, const char *name, unsigned int init_count,
     sem->created.next = 0;
     TCT_Protect(&SMD_List_Protect);
     sem->id = 0x53454D41u;
-    CSC_Place_On_List((struct NuNode **)&SMD_Created_Semaphores_List, &sem->created);
+    CSC_Place_On_List(&SMD_Created_Semaphores_List, &sem->created);
     SMD_Total_Semaphores++;
     TCT_Unprotect();
     return 0;
@@ -83,7 +83,7 @@ int SMC_Obtain_Semaphore(void *sem_p, unsigned int suspend)
         sem->tasks_waiting++;
         node.link.prev = 0;
         node.sem = sem;
-        task = (struct NuTask *)TCT_Current_Thread();
+        task = TCT_Current_Thread();
         node.task = task;
         if (sem->fifo_suspend != 0u) {
             CSC_Place_On_List(&sem->susp_list, &node.link);
@@ -91,7 +91,7 @@ int SMC_Obtain_Semaphore(void *sem_p, unsigned int suspend)
             node.link.priority = task->priority;
             CSC_Priority_Place_On_List(&sem->susp_list, &node.link);
         }
-        TCC_Suspend_Task(task, 6u, (unsigned int)SMC_Cleanup, (unsigned int)&node, suspend);
+        TCC_Suspend_Task(task, 6u, SMC_Cleanup, &node, suspend);
         status = node.status;
     } else {
         status = -51;
@@ -112,7 +112,7 @@ int SMC_Delete_Semaphore(void *sem_p)
     sem->id = 0u;
     TCT_Unprotect();
     TCT_Protect(&SMD_List_Protect);
-    CSC_Remove_From_List((struct NuNode **)&SMD_Created_Semaphores_List, &sem->created);
+    CSC_Remove_From_List(&SMD_Created_Semaphores_List, &sem->created);
     SMD_Total_Semaphores--;
     node = (struct NuSemSusp *)sem->susp_list;
     if (node != 0) {

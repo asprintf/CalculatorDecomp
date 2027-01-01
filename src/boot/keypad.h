@@ -19,5 +19,13 @@ void boot_keypad_init(void);
 void keypad_irq_activate(void);
 void keypad_hisr_handler(void);
 int keypad_wait_ready(void);
+int keypad_only_ctrl(void);
+int keypad_chord_doc_enter_ee(void);
+int keypad_chord_doc_enter_2(void);
+int keypad_chord_doc_enter_minus(void);
+int keypad_chord_esc_menu_minus(void);
+int keypad_only_enter(void);
+int keypad_only_digit(unsigned int n);
+void keypad_set_state(const void *src);
 
 #endif /* KEYPAD_H */

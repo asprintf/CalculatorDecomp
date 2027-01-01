@@ -3,19 +3,12 @@
 
 /* Nucleus PLUS v1.15 types, globals and functions. */
 
+struct NuTask;
+
 struct NuNode {
     struct NuNode *prev;
     struct NuNode *next;
     unsigned char priority;
-};
-
-struct NuWaitNode {
-    unsigned int pad[3];
-    unsigned char *owner;
-    unsigned int field_10;
-    int status_14;
-    unsigned int field_18;
-    int status_1c;
 };
 
 /* A running timer. */
@@ -30,18 +23,25 @@ struct NuTimer {
 /* Globals (addresses in decomp/data_syms.tsv) */
 extern unsigned int IOD_List_Protect, IOD_Total_Drivers;
 extern struct NuNode *IOD_Created_Drivers_List;
-extern unsigned int MBD_Created_Mailboxes_List, MBD_Total_Mailboxes, MBD_List_Protect;
-extern unsigned int PID_Created_Pipes_List, PID_List_Protect, PID_Total_Pipes;
-extern unsigned int PMD_Total_Pools, PMD_Created_Pools_List, PMD_List_Protect;
-extern unsigned int QUD_Created_Queues_List, QUD_Total_Queues, QUD_List_Protect;
-extern unsigned int SMD_Created_Semaphores_List, SMD_List_Protect, SMD_Total_Semaphores;
-extern unsigned int DMD_Total_Pools, DMD_Created_Pools_List, DMD_List_Protect;
+extern struct NuNode *MBD_Created_Mailboxes_List;
+extern unsigned int MBD_Total_Mailboxes, MBD_List_Protect;
+extern struct NuNode *PID_Created_Pipes_List;
+extern unsigned int PID_List_Protect, PID_Total_Pipes;
+extern struct NuNode *PMD_Created_Pools_List;
+extern unsigned int PMD_Total_Pools, PMD_List_Protect;
+extern struct NuNode *QUD_Created_Queues_List;
+extern unsigned int QUD_Total_Queues, QUD_List_Protect;
+extern struct NuNode *SMD_Created_Semaphores_List;
+extern unsigned int SMD_List_Protect, SMD_Total_Semaphores;
+extern struct NuNode *DMD_Created_Pools_List;
+extern unsigned int DMD_Total_Pools, DMD_List_Protect;
 extern unsigned int ERD_Error_Code;
-extern unsigned int EVD_Total_Event_Groups, EVD_List_Protect, EVD_Created_Event_Groups_List;
+extern unsigned int EVD_Total_Event_Groups, EVD_List_Protect;
+extern struct NuNode *EVD_Created_Event_Groups_List;
 extern unsigned int HID_Entry_Count, HID_History_Enable, HID_Write_Index, HID_History_Protect, HID_Read_Index;
 extern unsigned int TCD_Total_HISRs, TCD_System_Protect, TCD_HISR_Protect;
 extern struct NuNode *TCD_Created_HISRs_List;
-extern void *TCD_Current_Thread;
+extern struct NuTask *TCD_Current_Thread;
 extern unsigned int g_nu_tick_start;
 extern unsigned int g_dma_hisr_obj[];
 extern unsigned int g_init_array_start;
@@ -57,12 +57,12 @@ struct NuDriver {
     void (*entry)();             /* +0x24 */
 };
 
-void SMC_Cleanup(struct NuWaitNode *n);
+void SMC_Cleanup(void *info);
 int SMC_Release_Semaphore(void *sem_p);
 int SMC_Create_Semaphore(void *sem_p, const char *name, unsigned int init_count, int suspend_type);
 int SMC_Obtain_Semaphore(void *sem_p, unsigned int suspend);
 int SMC_Delete_Semaphore(void *sem_p);
-void DMC_Cleanup(struct NuWaitNode *n);
+void DMC_Cleanup(void *info);
 int DMC_Deallocate_Memory(void *mem);
 int DMC_Create_Memory_Pool(void *pool_p, const char *name, void *mem_p, unsigned int size, unsigned int min_alloc, unsigned char suspend_type);
 int DMC_Delete_Memory_Pool(void *pool_p);
@@ -73,13 +73,19 @@ void CSC_Place_On_List(struct NuNode **head, struct NuNode *node);
 void CSC_Priority_Place_On_List(struct NuNode **head, struct NuNode *node);
 void CSC_Remove_From_List(struct NuNode **head, struct NuNode *node);
 unsigned int DMF_Established_Memory_Pools(void);
+int DMF_Memory_Pool_Information(unsigned char *pool_p, char *name, void **start_addr, unsigned int *pool_size, unsigned int *min_alloc, unsigned int *available, unsigned char *suspend_type, unsigned int *tasks_waiting, void **first_task);
 void *TCC_Current_HISR_Pointer(void);
 int TCC_Register_LISR(int vec, void (*handler)(), void (**old_out)());
 void TCC_Task_Sleep(unsigned int ticks);
 int TCC_Suspend_Service(void *task);
 int TCC_Delete_HISR(void *hisr_p);
 int TCC_Create_HISR(void *hisr, const char *name, void (*entry)(), unsigned int prio, void *stack_addr, unsigned int stack_size);
-int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void), unsigned int argc, void *argv, void *stack, unsigned int stack_size, unsigned char prio, unsigned int slice, unsigned char preempt, unsigned char auto_start);
+int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(), unsigned int argc, void *argv, void *stack, unsigned int stack_size, unsigned char prio, unsigned int slice, unsigned char preempt, unsigned char auto_start);
+int TCC_Reset_Task(void *task_p, unsigned int argc, void *argv);
+int TCC_Terminate_Task(unsigned char *task_p);
+int TCC_Delete_Task(void *task_p);
+void TCC_Relinquish(void);
+int TCC_Resume_Service(void *task);
 void rtos_set_idle_cb(void (*cb)(void));
 void rtos_set_switch_cb(void (*cb)(void));
 unsigned int TCT_Control_Interrupts(unsigned int mask);
@@ -91,12 +97,16 @@ unsigned int TMT_Retrieve_Clock(void);
 int IOC_Request_Driver(struct NuDriver *drv, void *req);
 int IOC_Delete_Driver(struct NuDriver *drv);
 int IOC_Create_Driver(struct NuDriver *drv, const char *name, void (*entry)());
+int IOC_Suspend_Driver(void (*cleanup)(void *), void *info, unsigned int ticks);
+int IOC_Resume_Driver(void *task);
 unsigned int IOF_Established_Drivers(void);
 unsigned int IOF_Driver_Pointers(struct NuDriver **out, unsigned int max);
 void IOI_Initialize(void);
 void MBI_Initialize(void);
 void PII_Initialize(void);
-void PMC_Cleanup(struct NuWaitNode *n);
+void PMC_Cleanup(void *info);
+int PMC_Create_Partition_Pool(unsigned char *pool_p, const char *name, void *start_addr, unsigned int pool_size, unsigned int part_size, unsigned char suspend_type);
+int PMC_Delete_Partition_Pool(unsigned char *pool_p);
 int PMC_Deallocate_Partition(void *ptr);
 int PMC_Allocate_Partition(unsigned char *pool_p, void **out, int suspend);
 void PMI_Initialize(void);

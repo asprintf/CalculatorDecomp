@@ -21,4 +21,18 @@ void sha256_hash(const unsigned char *data, unsigned int len, void *out, unsigne
 int mf_verify_signed_block(unsigned char *buf, unsigned int *len_io);
 void mf_parse_block(const unsigned char *buf, unsigned int len, struct MfDesc *desc);
 
+struct Driver;
+
+int mf_cmd_1019(void);
+unsigned short mf_cmd_1012(void);
+int mf_cmd_get_tags_57xx(void *ptr);
+int mf_cmd_get_str_5300(void *ptr);
+void boot_set_tlv_cbs(int sel, void *cb1, void *cb2);
+void mf_set_defaults(struct MfDesc *desc);
+int mf_read_dram_table(const struct MfDesc *desc, unsigned char *dst);
+void mf_load(struct Driver *drv, struct MfDesc *desc);
+void init_tlv_cbs(void);
+const unsigned char *tlv_find_340(const unsigned char *buf, unsigned int bound);
+const unsigned char *tlv_find_290(const unsigned char *buf, unsigned int bound);
+
 #endif /* MF_DATA_H */

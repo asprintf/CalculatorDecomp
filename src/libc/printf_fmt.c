@@ -8,10 +8,6 @@ typedef void (*FmtFn)(char *, const char *, int, int, int, int);
 
 extern unsigned int g_fmt_flags;
 extern const unsigned int g_err_msg_table[];
-char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6);
-void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags);
-int double_extract_frac_digits(double x, int digits, char *out);
-double double_normalize_pow10(double x, int *exp);
 extern unsigned int g_pow10_table;
 extern unsigned int g_pow10_neg_table;
 

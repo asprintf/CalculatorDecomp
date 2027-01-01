@@ -10,5 +10,6 @@ unsigned int boot_clear_sdram(unsigned int *start, unsigned int *end, unsigned i
 void sdram_write_pattern(unsigned int stride_mult);
 int sdram_verify_pattern(unsigned int step_units);
 signed char sdram_run_memtest(void);
+unsigned int sdram_addr_pattern(int bit, int set_bit);
 
 #endif /* SDRAM_TEST_H */

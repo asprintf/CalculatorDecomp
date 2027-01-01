@@ -5,9 +5,9 @@
 #include "nu_internal.h"
 
 /* remove suspended node from owner's wait list at +0x40. */
-void DMC_Cleanup(struct NuWaitNode *n)
+void DMC_Cleanup(void *info)
 {
-    struct NuDynSusp *s = (struct NuDynSusp *)n;
+    struct NuDynSusp *s = info;
     struct NuDynPool *pool = s->pool;
     s->status = -50;
     s->ret_ptr = 0;
@@ -67,7 +67,7 @@ int DMC_Create_Memory_Pool(void *pool_p, const char *name, void *mem_p,
     pool->protect[0] = 0u;
     TCT_Protect(&DMD_List_Protect);
     pool->id = 0x44594E41u;
-    CSC_Place_On_List((struct NuNode **)&DMD_Created_Pools_List, &pool->created);
+    CSC_Place_On_List(&DMD_Created_Pools_List, &pool->created);
     DMD_Total_Pools++;
     TCT_Unprotect();
     return 0;
@@ -138,7 +138,7 @@ int DMC_Allocate_Memory(void *pool_p, void **out, unsigned int size, unsigned in
         node.link.next = 0;
         node.link.prev = 0;
         node.req_size = req;
-        task = (struct NuTask *)TCT_Current_Thread();
+        task = TCT_Current_Thread();
         node.task = task;
         if (pool->fifo_suspend != 0u) {
             CSC_Place_On_List(&pool->susp_list, &node.link);
@@ -147,9 +147,9 @@ int DMC_Allocate_Memory(void *pool_p, void **out, unsigned int size, unsigned in
             CSC_Priority_Place_On_List(&pool->susp_list, &node.link);
         }
         TCT_Protect(&TCD_System_Protect);
-        ((struct NuTask *)TCD_Current_Thread)->susp_protect = pool->protect;
+        TCD_Current_Thread->susp_protect = pool->protect;
         TCT_Unprotect_Specific(pool->protect);
-        TCC_Suspend_Task(task, 9u, (unsigned int)DMC_Cleanup, (unsigned int)&node, suspend);
+        TCC_Suspend_Task(task, 9u, DMC_Cleanup, &node, suspend);
         status = node.status;
         *out = node.ret_ptr;
     } else {
@@ -168,7 +168,7 @@ unsigned int DMC_Memory_Block_Size(void *mem)
     struct NuDynPool **p;
     int n;
 
-    n = DMF_Memory_Pool_Pointers((unsigned int *)g_nu_pool_ptrs, 16u);
+    n = DMF_Memory_Pool_Pointers((void **)g_nu_pool_ptrs, 16u);
     p = g_nu_pool_ptrs;
     pool = ((struct NuDynPool **)mem)[-1];  /* hdr->pool */
     for (; n-- != 0; p++) {
@@ -279,6 +279,7 @@ int DMC_Deallocate_Memory(void *mem)
     struct NuDynPool *pool;
     struct NuDynSusp *waiter;
     struct NuDynBlk *split;
+    struct NuDynBlk *search;
     unsigned int size;
     unsigned int avail;
     unsigned int merge;
@@ -373,13 +374,15 @@ int DMC_Deallocate_Memory(void *mem)
                 split->free = 1u;
                 split->pool = pool;
                 hdr->next = split;
-                if ((unsigned int)start == (unsigned int)pool->search_ptr)
+                search = pool->search_ptr;
+                if (start == search)
                     pool->search_ptr = split;
                 pool->available = pool->available - 16u - size;
             } else {
                 hdr->next_free->prev_free = hdr->prev_free;
                 hdr->prev_free->next_free = hdr->next_free;
-                if ((unsigned int)start == (unsigned int)pool->search_ptr)
+                search = pool->search_ptr;
+                if (start == search)
                     pool->search_ptr = hdr->next_free;
                 pool->available -= avail;
             }
@@ -416,7 +419,7 @@ int DMC_Delete_Memory_Pool(void *pool_p)
     pool->id = 0u;
     TCT_Unprotect();
     TCT_Protect(&DMD_List_Protect);
-    CSC_Remove_From_List((struct NuNode **)&DMD_Created_Pools_List, &pool->created);
+    CSC_Remove_From_List(&DMD_Created_Pools_List, &pool->created);
     DMD_Total_Pools--;
     waiter = (struct NuDynSusp *)pool->susp_list;
     preempt = 0;

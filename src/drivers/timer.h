@@ -37,5 +37,7 @@ unsigned int timer2_read_inv16_thunk(void);
 void delay_ms(unsigned int ms);
 void delay_ms_thunk(unsigned int ms);
 int poll_until_timeout(int (*pred)(), void *arg, unsigned int timeout);
+void timer_save_sp804_all(struct TimerSave *save);
+void timer_restore_sp804_all(const struct TimerSave *save);
 
 #endif /* TIMER_H */

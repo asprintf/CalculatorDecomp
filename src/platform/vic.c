@@ -17,15 +17,13 @@ struct VicRegs {
     unsigned int pad_20[4];
     unsigned int vect_addr;         /* +0x30 */
     unsigned int def_vect_addr;     /* +0x34 */
-    unsigned int pad_38[50];
-    unsigned int vect_addrs[16];    /* +0x100 */
-    unsigned int pad_140[48];
-    unsigned int vect_cntls[16];    /* +0x200 */
-    unsigned int pad_240[872];
+    unsigned int pad_38[1002];
     unsigned int periph_id[4];      /* +0xFE0 */
 };
 
 #define VIC ((volatile struct VicRegs *)0xDC000000u)
+#define VIC_VECT_ADDRS ((volatile unsigned int *)0xDC000100u)
+#define VIC_VECT_CNTLS ((volatile unsigned int *)0xDC000200u)
 
 struct VicSave {
     unsigned int vect_def;
@@ -46,28 +44,24 @@ void vic_init_irq_map(void)
 /* save PL190 VIC default vector, VectAddrs, and VectCntls. */
 void vic_save_state(void)
 {
-    unsigned int off;
+    int i;
 
     g_vic_state[1] = VIC->def_vect_addr;
-    for (off = 0; off < 64u; off += 4u) {
-        *(unsigned int *)((unsigned char *)g_vic_save.vect_addr + off) =
-            *(volatile unsigned int *)((unsigned int)VIC->vect_addrs + off);
-        *(unsigned int *)((unsigned char *)g_vic_save.vect_cntl + off) =
-            *(volatile unsigned int *)((unsigned int)VIC->vect_cntls + off);
+    for (i = 0; i < 16; i++) {
+        g_vic_save.vect_addr[i] = VIC_VECT_ADDRS[i];
+        g_vic_save.vect_cntl[i] = VIC_VECT_CNTLS[i];
     }
 }
 
 /* restore PL190 VIC default vector, VectAddrs, and VectCntls. */
 void vic_restore_state(void)
 {
-    unsigned int off;
+    int i;
 
     VIC->def_vect_addr = g_vic_state[1];
-    for (off = 0; off < 64u; off += 4u) {
-        *(volatile unsigned int *)((unsigned int)VIC->vect_addrs + off) =
-            *(unsigned int *)((unsigned char *)g_vic_save.vect_addr + off);
-        *(volatile unsigned int *)((unsigned int)VIC->vect_cntls + off) =
-            *(unsigned int *)((unsigned char *)g_vic_save.vect_cntl + off);
+    for (i = 0; i < 16; i++) {
+        VIC_VECT_ADDRS[i] = g_vic_save.vect_addr[i];
+        VIC_VECT_CNTLS[i] = g_vic_save.vect_cntl[i];
     }
 }
 

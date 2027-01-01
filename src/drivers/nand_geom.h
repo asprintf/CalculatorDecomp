@@ -23,5 +23,6 @@ unsigned int nand_geom_block_size(void);
 unsigned int nand_geom_block_count(void);
 unsigned int nand_geom_user_spare_size(void);
 int nand_probe_otp_geom(void);
+unsigned int nand_geom_block_pages(void);
 
 #endif /* NAND_GEOM_H */

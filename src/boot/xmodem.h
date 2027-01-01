@@ -21,5 +21,6 @@ signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, i
 void console_reset_and_flush(void);
 void boot_before_jump_hook(void);
 void boot_save_load_time(void);
+void thunk_console_puts(const char *s);
 
 #endif /* XMODEM_H */

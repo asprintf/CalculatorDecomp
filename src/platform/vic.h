@@ -22,5 +22,11 @@ unsigned int vic_get_intenable(void);
 void vic_set_intenable(unsigned int mask);
 void vic_clear_all_irqs(void);
 void vic_choose_irq_map(void);
+void vic_init_irq_map(void);
+void vic_select_fiq(unsigned int idx);
+void vic_softint_set(unsigned int idx);
+void vic_softint_clear(unsigned int idx);
+unsigned int vic_get_periph_id(void);
+unsigned int vic_raw_pending(unsigned int idx);
 
 #endif /* VIC_H */

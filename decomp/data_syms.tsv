@@ -23,6 +23,9 @@ addr	name
 0xA4028BA8	g_init_array_end
 0xA4028BA8	g_init_tbl_start
 0xA4028BDC	g_init_tbl_end
+0xA4028BDC	g_sleep_code
+0xA4029088	g_sleep_code_end
+0x00023718	g_sleep_code_rom
 0xA4029400	g_auth
 0xA4029418	g_crypt_sha_handle
 0xA402941C	g_efuse_handle

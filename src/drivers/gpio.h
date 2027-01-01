@@ -32,5 +32,16 @@ int gpio_int_pending(unsigned int arg);
 int gpio_set_output(unsigned int slot, unsigned int arg);
 int gpio_set_direction(unsigned int slot, unsigned int arg);
 int gpio_configure(unsigned int slot, const struct GpioConfig *cfg);
+void gpio_save_int_masks(const unsigned char *base);
+unsigned char *gpio_restore_int_masks(unsigned char *dst);
+void gpio_snapshot_regs(const unsigned char *src, unsigned char *dst);
+int gpio_init_hw(struct GpioPriv *gpio);
+int gpio_get_snapshot(void *ptr);
+int gpio_int_enable(unsigned int slot);
+int gpio_int_raw(unsigned int arg);
+int gpio_get_input(unsigned int arg);
+int gpio_set_reg24(unsigned int slot, unsigned int arg);
+int gpio_set_sticky(unsigned int slot, unsigned int arg);
+int gpio_set_invert(unsigned int slot, unsigned int arg);
 
 #endif /* GPIO_H */

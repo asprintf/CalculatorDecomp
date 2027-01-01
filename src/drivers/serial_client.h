@@ -25,5 +25,9 @@ int console_write_byte(unsigned char arg);
 int serial_write_str(unsigned int idx, const char *s);
 void console_puts(const char *s);
 void console_set_port(unsigned int val);
+int console_clear_stats(void);
+int serial_write_byte(unsigned int id, unsigned char arg);
+int serial_write_buf(unsigned int idx, const unsigned char *buf, unsigned int len);
+int console_write_buf(const unsigned char *buf, unsigned int len);
 
 #endif /* SERIAL_CLIENT_H */

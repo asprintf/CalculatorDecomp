@@ -13,5 +13,7 @@ int sfc_cmd_read_flash_status(struct SfcCmd cmd, unsigned char *status, unsigned
 int sfc_cmd_read_data(struct SfcCmd cmd, void *buf, unsigned int len, unsigned int ms);
 int sfc_cmd_write_data(struct SfcCmd cmd, const void *buf, unsigned int len, unsigned int ms);
 int sfc_cmd_start(struct SfcCmd cmd, unsigned int ms);
+int sfc_cmd_xip_off(void);
+int sfc_cmd_read_info(struct SfcInfo *out);
 
 #endif /* SERIAL_FLASH_CLIENT_H */

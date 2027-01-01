@@ -8,11 +8,11 @@
 /* return current thread if its ID is "HISR", else NULL. */
 void *TCC_Current_HISR_Pointer(void)
 {
-    unsigned int *cur = (unsigned int *)TCD_Current_Thread;
+    struct NuTask *cur = TCD_Current_Thread;
 
     if (!cur)
         return 0;
-    if (cur[3] == 0x48495352u)
+    if (cur->id == 0x48495352u)
         return cur;
     return 0;
 }
@@ -22,7 +22,7 @@ void TCC_Task_Sleep(unsigned int ticks)
 {
     TCT_Check_Stack();
     TCT_Protect(&TCD_System_Protect);
-    TCC_Suspend_Task(TCD_Current_Thread, 2u, 0u, 0u, ticks);
+    TCC_Suspend_Task(TCD_Current_Thread, 2u, 0, 0, ticks);
     TCT_Unprotect();
 }
 
@@ -31,7 +31,7 @@ int TCC_Suspend_Service(void *task)
 {
     TCT_Check_Stack();
     TCT_Protect(&TCD_System_Protect);
-    TCC_Suspend_Task(task, 1u, 0u, 0u, 0xFFFFFFFFu);
+    TCC_Suspend_Task(task, 1u, 0, 0, 0xFFFFFFFFu);
     TCT_Unprotect();
     return 0;
 }
@@ -59,7 +59,7 @@ void TCC_Time_Slice(unsigned char *task_p)
         struct NuTask *next = task->ready_next;
         if (task != next || task->priority != (unsigned char)TCD_Highest_Priority) {
             *task->prio_head = next;
-            TCT_Set_Execute_Task((void *)TCD_Priority_List[TCD_Highest_Priority]);
+            TCT_Set_Execute_Task(TCD_Priority_List[TCD_Highest_Priority]);
         }
     }
     task->cur_slice = task->time_slice;
@@ -159,11 +159,11 @@ void TCC_Dispatch_LISR(unsigned int irq)
 /* clean up current thread callback and suspend with status 11. */
 void TCC_Task_Shell(void)
 {
-    unsigned int *cur = (unsigned int *)TCD_Execute_Task;
+    struct NuTask *cur = TCD_Execute_Task;
 
-    ((void (*)(unsigned int, unsigned int))cur[92 / 4])(cur[96 / 4], cur[100 / 4]);
+    cur->entry(cur->argc, cur->argv);
     TCT_Protect(&TCD_System_Protect);
-    TCC_Suspend_Task((void *)TCD_Execute_Task, 11u, 0u, 0u, (unsigned int)-1);
+    TCC_Suspend_Task(TCD_Execute_Task, 11u, 0, 0, (unsigned int)-1);
 }
 
 /* expire task/timer notification and resume waiting task. */
@@ -187,7 +187,7 @@ void TCC_Task_Timeout(unsigned char *task_p)
     if ((task->status == state || (task->signal_active && task->saved_status == state))
         && task->timer_active != 0u
         && task->timer.remaining == 0u) {
-        void (*cb)(unsigned int) = task->cleanup;
+        void (*cb)(void *) = task->cleanup;
         task->timer_active = 0u;
         if (cb)
             cb(task->cleanup_info);
@@ -201,20 +201,20 @@ void TCC_Task_Timeout(unsigned char *task_p)
 }
 
 /* release active protection and suspend current task with reason 10. */
-int IOC_Suspend_Driver(unsigned int a0, unsigned int a1, unsigned int a2)
+int IOC_Suspend_Driver(void (*cleanup)(void *), void *info, unsigned int ticks)
 {
     void *prot;
     void *cur;
 
     TCT_Check_Stack();
-    prot = ((struct NuTask *)TCD_Current_Thread)->cur_protect;
+    prot = TCD_Current_Thread->cur_protect;
     TCT_Protect(&TCD_System_Protect);
     if (prot) {
         TCT_Unprotect_Specific(prot);
-        ((struct NuTask *)TCD_Current_Thread)->susp_protect = prot;
+        TCD_Current_Thread->susp_protect = prot;
     }
     cur = TCT_Current_Thread();
-    TCC_Suspend_Task(cur, 10u, a0, a1, a2);
+    TCC_Suspend_Task(cur, 10u, cleanup, info, ticks);
     return 0;
 }
 
@@ -225,16 +225,16 @@ int TCC_Terminate_Task(unsigned char *task_p)
     int status = 0;
 
     TCT_Check_Stack();
-    if (task == (struct NuTask *)TCD_Current_Thread) {
+    if (task == TCD_Current_Thread) {
         TCT_Protect(&TCD_System_Protect);
-        TCC_Suspend_Task(task, 12u, 0u, 0u, (unsigned int)-1);
+        TCC_Suspend_Task(task, 12u, 0, 0, (unsigned int)-1);
     } else {
         TCT_Protect(&TCD_System_Protect);
         while (task->status != 11u && task->status != 12u) {
             void *prot;
             unsigned int st = task->status;
             if (st == 0u) {
-                TCC_Suspend_Task(task, 12u, 0u, 0u, (unsigned int)-1);
+                TCC_Suspend_Task(task, 12u, 0, 0, (unsigned int)-1);
                 TCT_Unprotect();
             } else {
                 prot = task->susp_protect;
@@ -265,7 +265,7 @@ int TCC_Terminate_Task(unsigned char *task_p)
 }
 
 /* suspend task control block with reason, cleanup callback, and optional timeout. */
-void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, unsigned int info, unsigned int ticks)
+void TCC_Suspend_Task(void *task_p, unsigned int reason, void (*cleanup)(void *), void *info, unsigned int ticks)
 {
     struct NuTask *task = (struct NuTask *)task_p;
     int grp;
@@ -277,7 +277,7 @@ void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, u
         task->timer_active = 1u;
         TMC_Start_Task_Timer(&task->timer, (int)ticks);
     }
-    if (task != (struct NuTask *)TCD_Current_Thread) {
+    if (task != TCD_Current_Thread) {
         do {
             if (task->cur_protect) {
                 TCT_Unprotect();
@@ -288,7 +288,7 @@ void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, u
     }
     if (task->status == 0u) {
         task->status = (unsigned char)reason;
-        task->cleanup = (void (*)(unsigned int))cleanup;
+        task->cleanup = cleanup;
         task->cleanup_info = info;
         other = task->ready_next;
         if (task == other) {
@@ -324,14 +324,14 @@ void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, u
             task->ready_next = 0;
             task->ready_prev = 0;
         }
-        other = (struct NuTask *)TCD_Execute_Task;
+        other = TCD_Execute_Task;
         if (task == other) {
             if (TCD_Highest_Priority < 256)
-                TCT_Set_Execute_Task((void *)TCD_Priority_List[TCD_Highest_Priority]);
+                TCT_Set_Execute_Task(TCD_Priority_List[TCD_Highest_Priority]);
             else
                 TCT_Set_Execute_Task(0);
         }
-        if (task == (struct NuTask *)TCD_Current_Thread)
+        if (task == TCD_Current_Thread)
             TCT_Control_To_System();
     } else {
         if (reason == 1u)
@@ -350,7 +350,7 @@ int TCC_Resume_Task(void *task_p, unsigned char reason)
         if (!task->signal_active) {
             task->susp_protect = 0;
             task->cleanup = 0;
-            task->cleanup_info = 0u;
+            task->cleanup_info = 0;
         }
         if (task->timer_active && !task->signal_active) {
             TMC_Stop_Task_Timer(&task->timer);
@@ -379,9 +379,9 @@ int TCC_Resume_Task(void *task_p, unsigned char reason)
                 if ((int)task->priority < TCD_Highest_Priority) {
                     TCD_Highest_Priority = (int)task->priority;
                     if (TCD_Execute_Task) {
-                        if (((struct NuTask *)TCD_Execute_Task)->preempt || INC_Initialize_State == 1u) {
+                        if (TCD_Execute_Task->preempt || INC_Initialize_State == 1u) {
                             TCT_Set_Execute_Task(task);
-                            if (TCD_Current_Thread && ((struct NuTask *)TCD_Current_Thread)->id == 0x5441534Bu)
+                            if (TCD_Current_Thread && TCD_Current_Thread->id == 0x5441534Bu)
                                 status = 1;
                         }
                     } else {
@@ -405,7 +405,7 @@ int TCC_Resume_Task(void *task_p, unsigned char reason)
 }
 
 /* create and optionally start a Nucleus task control block. */
-int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
+int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(),
                  unsigned int argc, void *argv, void *stack,
                  unsigned int stack_size, unsigned char prio,
                  unsigned int slice, unsigned char preempt, unsigned char auto_start)
@@ -429,7 +429,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     tcb->cur_protect = 0;
     tcb->susp_protect = 0;
     tcb->cleanup = 0;
-    tcb->cleanup_info = 0u;
+    tcb->cleanup_info = 0;
     if (preempt == 10u)
         tcb->preempt = 1u;
     else
@@ -439,7 +439,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     tcb->stack_size = stack_size;
     tcb->stack_min = stack_size;
     tcb->priority = prio;
-    tcb->prio_head = (struct NuTask **)&TCD_Priority_List[prio];
+    tcb->prio_head = &TCD_Priority_List[prio];
     tcb->prio_bit = (unsigned char)(1u << (prio & 7u));
     prio = prio >> 3;
     tcb->prio_group = 1u << prio;
@@ -457,7 +457,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     TMC_Init_Task_Timer(&tcb->timer, tcb);
     TCT_Protect(&TCD_List_Protect);
     tcb->id = 0x5441534Bu;
-    CSC_Place_On_List((struct NuNode **)&TCD_Created_Tasks_List, &tcb->created);
+    CSC_Place_On_List(&TCD_Created_Tasks_List, &tcb->created);
     TCD_Total_Tasks++;
     TCT_Unprotect();
     if (auto_start == 12u) {
@@ -473,7 +473,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
 /* return current thread if its ID is "TASK", else NULL. */
 void *TCC_Current_Task_Pointer(void)
 {
-    struct NuTask *cur = (struct NuTask *)TCD_Current_Thread;
+    struct NuTask *cur = TCD_Current_Thread;
 
     if (!cur)
         return 0;
@@ -492,7 +492,7 @@ void TCC_Signal_Shell(void)
     unsigned int bits;
 
     TCT_Check_Stack();
-    task = (struct NuTask *)TCD_Current_Thread;
+    task = TCD_Current_Thread;
     TCT_Protect(&TCD_System_Protect);
     while (task->signals & task->enabled_signals) {
         signals = task->signals;
@@ -539,7 +539,7 @@ void TCC_Signal_Shell(void)
                 task->ready_prev = 0;
             }
             if (TCD_Highest_Priority < 256)
-                TCT_Set_Execute_Task((void *)TCD_Priority_List[TCD_Highest_Priority]);
+                TCT_Set_Execute_Task(TCD_Priority_List[TCD_Highest_Priority]);
             else
                 TCT_Set_Execute_Task(0);
         }
@@ -555,10 +555,10 @@ void TCC_Relinquish(void)
 
     TCT_Check_Stack();
     TCT_Protect(&TCD_System_Protect);
-    task = (struct NuTask *)TCD_Current_Thread;
+    task = TCD_Current_Thread;
     if (task->ready_next != task || task->priority != (unsigned char)TCD_Highest_Priority) {
         *task->prio_head = task->ready_next;
-        TCT_Set_Execute_Task((void *)TCD_Priority_List[TCD_Highest_Priority]);
+        TCT_Set_Execute_Task(TCD_Priority_List[TCD_Highest_Priority]);
         TCT_Control_To_System();
     }
     TCT_Unprotect();
@@ -571,7 +571,7 @@ int TCC_Resume_Service(void *task)
 
     TCT_Check_Stack();
     if (TCD_Current_Thread)
-        prot = ((struct NuTask *)TCD_Current_Thread)->cur_protect;
+        prot = TCD_Current_Thread->cur_protect;
     else
         prot = 0;
     TCT_Protect(&TCD_System_Protect);
@@ -617,7 +617,7 @@ int TCC_Delete_Task(void *task_p)
 
     TCT_Check_Stack();
     TCT_Protect(&TCD_List_Protect);
-    CSC_Remove_From_List((struct NuNode **)&TCD_Created_Tasks_List, &task->created);
+    CSC_Remove_From_List(&TCD_Created_Tasks_List, &task->created);
     TCD_Total_Tasks--;
     task->id = 0u;
     TCT_Unprotect();
@@ -630,7 +630,7 @@ int IOC_Resume_Driver(void *task)
     void *prot;
 
     TCT_Check_Stack();
-    prot = ((struct NuTask *)TCD_Current_Thread)->cur_protect;
+    prot = TCD_Current_Thread->cur_protect;
     TCT_Protect(&TCD_System_Protect);
     if (TCC_Resume_Task(task, 10u)) {
         if (prot)

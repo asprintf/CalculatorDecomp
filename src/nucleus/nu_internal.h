@@ -6,22 +6,22 @@
 #include "pool_table.h"
 #include "vic.h"
 
-extern void TCC_Suspend_Task(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
+extern void TCC_Suspend_Task(void *task_p, unsigned int reason, void (*cleanup)(void *), void *info, unsigned int ticks);
 extern void TMC_Stop_Timer(struct NuTimer *tmr);
 extern void TCT_Build_HISR_Stack(void *hisr);
 extern void TCT_Set_Execute_Task(void *hisr);
 extern void TMT_Disable_Timer(void);
-extern unsigned int TCD_Priority_List[];
+extern struct NuTask *TCD_Priority_List[];
 extern int TCD_Highest_Priority;
 extern struct NuTimer *TMD_Active_Timers_List;
 extern unsigned int TCD_LISR_Protect;
 extern unsigned char TCD_Registered_LISRs[];
 extern void (*TCD_LISR_Pointers[])();
 extern unsigned int TCD_Total_Tasks;
-extern unsigned int TCD_Created_Tasks_List;
+extern struct NuNode *TCD_Created_Tasks_List;
 extern unsigned int TCD_Priority_Groups;
 extern unsigned char TCD_Sub_Priority_Groups[];
-extern unsigned int TCD_Execute_Task;
+extern struct NuTask *TCD_Execute_Task;
 extern unsigned int TCD_Active_HISR_Heads[];
 extern unsigned int TCD_Execute_HISR;
 extern unsigned int TCD_Active_HISR_Tails[];
@@ -145,11 +145,11 @@ struct NuTask {
     unsigned char saved_status;  /* +0x59 */
     unsigned char signal_active; /* +0x5A */
     unsigned char pad_5b;        /* +0x5B */
-    void (*entry)(void);         /* +0x5C */
+    void (*entry)(unsigned int argc, void *argv); /* +0x5C */
     unsigned int argc;           /* +0x60 */
     void *argv;                  /* +0x64 */
-    void (*cleanup)(unsigned int);/* +0x68 */
-    unsigned int cleanup_info;   /* +0x6C */
+    void (*cleanup)(void *);     /* +0x68 */
+    void *cleanup_info;          /* +0x6C */
     void *susp_protect;          /* +0x70 */
     unsigned int timer_active;   /* +0x74 */
     struct NuTimer timer;        /* +0x78 */
@@ -184,7 +184,6 @@ extern const char *RLC_Release_Information(void);
 extern void TMI_Initialize(void);
 extern void Application_Initialize(unsigned int arg);
 extern void TMC_Timer_Expiration(void);
-extern unsigned int TCD_System_Protect;
 extern unsigned int TCD_Unhandled_Interrupt;
 extern unsigned int INC_Initialize_State;
 extern unsigned int TMD_Timer_State;
@@ -195,7 +194,7 @@ extern void TCT_Schedule(void);
 extern void TCT_Signal_Exit(void);
 extern void *TCC_Current_Task_Pointer(void);
 extern struct NuDynPool *g_nu_pool_ptrs[];
-extern unsigned int DMF_Memory_Pool_Pointers(unsigned int *out, unsigned int max);
+extern unsigned int DMF_Memory_Pool_Pointers(void **out, unsigned int max);
 extern int TCC_Resume_Task(void *task, unsigned char reason);
 extern void TCT_Control_To_System(void);
 extern void TCT_Unprotect_Specific(void *p);
@@ -204,14 +203,16 @@ extern void *TCT_Current_Thread(void);
 extern unsigned int TMD_Active_List_Busy;
 extern unsigned int TMD_Timer_Start;
 extern void TMT_Enable_Timer(unsigned int ticks);
-extern unsigned int DMD_Total_Pools;
-extern unsigned int DMD_Created_Pools_List;
 extern unsigned int TMT_Read_Timer(void);
 extern void TMT_Adjust_Timer(unsigned int val);
 extern unsigned char TCD_Lowest_Set_Bit[];
 extern void TCT_Build_Task_Stack(void *task);
+extern void TCT_Build_Signal_Frame(void *task);
+extern void TCT_Schedule_Protected(void);
+extern void TCT_HISR_Shell(void);
+extern void TMT_Timer_Interrupt(void);
 extern void TCT_Protect_Switch(void *task);
-extern unsigned int TMD_Created_Timers_List;
+extern struct NuNode *TMD_Created_Timers_List;
 extern unsigned int TMD_Created_List_Protect;
 extern unsigned int TMD_HISR[];
 extern unsigned int TMD_Timer;
@@ -224,5 +225,10 @@ extern unsigned int TMD_HISR_Stack_Size;
 extern void TMC_Timer_HISR(void);
 extern void TCC_Time_Slice(unsigned char *task_p);
 extern void TCC_Task_Timeout(unsigned char *task_p);
+void TCI_Initialize(void);
+void INC_Initialize(unsigned int arg);
+void TCC_Dispatch_LISR(unsigned int irq);
+void TCC_Task_Shell(void);
+void TCC_Signal_Shell(void);
 
 #endif

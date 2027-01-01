@@ -9,18 +9,18 @@ void TCI_Initialize(void)
 {
     int i;
 
-    TCD_Created_Tasks_List = 0u;
+    TCD_Created_Tasks_List = 0;
     TCD_Total_Tasks = 0u;
     for (i = 0; i < 256; i++)
-        TCD_Priority_List[i] = 0u;
+        TCD_Priority_List[i] = 0;
     TCD_Priority_Groups = 0u;
     for (i = 0; i < 32; i++)
         TCD_Sub_Priority_Groups[i] = 0u;
     TCD_Highest_Priority = 256;
-    TCD_Execute_Task = 0u;
+    TCD_Execute_Task = 0;
     TCD_Execute_HISR = 0u;
     TCD_Current_Thread = 0u;
-    TCD_Created_HISRs_List = 0u;
+    TCD_Created_HISRs_List = 0;
     TCD_Total_HISRs = 0u;
     for (i = 0; i < 3; i++) {
         TCD_Active_HISR_Heads[i] = 0u;

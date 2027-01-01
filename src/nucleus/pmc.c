@@ -5,9 +5,9 @@
 #include "nu_internal.h"
 
 /* remove suspended node from owner's wait list at +0x38. */
-void PMC_Cleanup(struct NuWaitNode *n)
+void PMC_Cleanup(void *info)
 {
-    struct NuPartSusp *s = (struct NuPartSusp *)n;
+    struct NuPartSusp *s = info;
     struct NuPartPool *pool = s->pool;
     s->status = -50;
     s->ret_ptr = 0;
@@ -84,7 +84,7 @@ int PMC_Create_Partition_Pool(unsigned char *pool_p, const char *name, void *sta
     }
     TCT_Protect(&PMD_List_Protect);
     pool->id = 0x50415254u;
-    CSC_Place_On_List((struct NuNode **)&PMD_Created_Pools_List, &pool->created);
+    CSC_Place_On_List(&PMD_Created_Pools_List, &pool->created);
     PMD_Total_Pools++;
     TCT_Unprotect();
     return 0;
@@ -115,7 +115,7 @@ int PMC_Allocate_Partition(unsigned char *pool_p, void **out, int suspend)
         wait_rec.link.next = 0;
         wait_rec.link.prev = 0;
         pool->tasks_waiting++;
-        cur = (struct NuTask *)TCT_Current_Thread();
+        cur = TCT_Current_Thread();
         wait_rec.task = cur;
         if (pool->fifo_suspend != 0u) {
             CSC_Place_On_List(&pool->susp_list, &wait_rec.link);
@@ -123,7 +123,7 @@ int PMC_Allocate_Partition(unsigned char *pool_p, void **out, int suspend)
             wait_rec.link.priority = cur->priority;
             CSC_Priority_Place_On_List(&pool->susp_list, &wait_rec.link);
         }
-        TCC_Suspend_Task(cur, 8u, (unsigned int)PMC_Cleanup, (unsigned int)&wait_rec, (unsigned int)suspend);
+        TCC_Suspend_Task(cur, 8u, PMC_Cleanup, &wait_rec, (unsigned int)suspend);
         status = wait_rec.status;
         *out = wait_rec.ret_ptr;
     } else {
@@ -146,7 +146,7 @@ int PMC_Delete_Partition_Pool(unsigned char *pool_p)
     pool->id = 0u;
     TCT_Unprotect();
     TCT_Protect(&PMD_List_Protect);
-    CSC_Remove_From_List((struct NuNode **)&PMD_Created_Pools_List, &pool->created);
+    CSC_Remove_From_List(&PMD_Created_Pools_List, &pool->created);
     PMD_Total_Pools--;
     waiter = (struct NuPartSusp *)pool->susp_list;
     preempt = 0;

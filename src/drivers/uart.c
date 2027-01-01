@@ -23,8 +23,6 @@ struct UartIrqSlot {
 
 extern struct UartIrqSlot g_uart_irq_slots[];
 
-void uart_restore_regs(struct SerialPriv *uart);
-int uart_hw_configure(struct SerialPriv *uart);
 
 /* interrupt handler: mask the UART's interrupt and start its HISR. */
 void uart_irq_dispatch(unsigned int irq_bit)

@@ -47,17 +47,17 @@ int DMF_Memory_Pool_Information(unsigned char *pool_p, char *name, void **start_
 }
 
 /* collect up to max pointers from circular list at DMD_Created_Pools_List. */
-unsigned int DMF_Memory_Pool_Pointers(unsigned int *out, unsigned int max)
+unsigned int DMF_Memory_Pool_Pointers(void **out, unsigned int max)
 {
     unsigned int n = 0;
-    unsigned int cur;
+    struct NuNode *cur;
 
     TCT_Check_Stack();
     TCT_Protect(&DMD_List_Protect);
     cur = DMD_Created_Pools_List;
     while (cur && n < max) {
         out[n++] = cur;
-        cur = *(unsigned int *)(cur + 4);
+        cur = cur->next;
         if (cur == DMD_Created_Pools_List)
             cur = 0;
     }

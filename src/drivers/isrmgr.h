@@ -9,4 +9,9 @@ int isrmgr_init(void);
 void isrmgr_hisr_trigger(void);
 void isrmgr_hisr_handler(void);
 
+struct IsrSlot;
+
+int isrmgr_clear_slot(unsigned int slot);
+int isrmgr_get_slot(unsigned int slot, struct IsrSlot *out);
+
 #endif /* ISRMGR_H */

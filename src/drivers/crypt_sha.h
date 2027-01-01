@@ -37,4 +37,11 @@ int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len);
 int sha256_reset(struct Sha256Ctx *ctx);
 int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, unsigned int out_len);
 
+struct DrvReq;
+
+void sha256_hw_read_digest(unsigned char *dst);
+void crypt_sha_read_digest(struct DrvReq *req);
+int sha256_hw_process_block(struct Sha256Ctx *ctx);
+void crypt_sha_process_block(struct DrvReq *req);
+
 #endif /* CRYPT_SHA_H */

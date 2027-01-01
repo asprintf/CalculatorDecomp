@@ -35,5 +35,7 @@ int nand_is_bad_block(unsigned int unused, unsigned int addr, unsigned int arg2)
 unsigned int nand_print_bad_blocks(unsigned int arg);
 int nand_erase_block(unsigned int tag, unsigned int addr, unsigned int arg2);
 int nand_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3);
+int spi_nand_write_spare_page(unsigned int addr, unsigned char *buf, int quad, unsigned int tag);
+int spi_nand_reset(void);
 
 #endif /* SPI_NAND_H */

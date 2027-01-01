@@ -147,10 +147,12 @@ unsigned int pmu_wakeup_source_name(unsigned int idx);
 void pmu_set_direct_clock_reads(unsigned int val);
 void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask);
 void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask);
-void pmu_install_sleep_code(void *dst, void *end);
+void pmu_install_sleep_code(unsigned char *dst, unsigned char *end);
 unsigned int clock_read_apb(void);
 unsigned int clock_read_ahb(void);
 unsigned int clock_read_cpu(void);
-
+void pmu_nop_1(void);
+void pmu_nop_2(void);
+int pmu_select_pll_idx(struct PmuPriv *pmu, int idx);
 
 #endif /* PMU_H */

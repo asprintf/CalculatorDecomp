@@ -13,5 +13,6 @@ int nand_part_load_image(unsigned int part, struct FwImgHdr *hdr, void (*progres
 int nand_part_write(unsigned int part, const unsigned char *buf, unsigned int len);
 int nand_part_erase(unsigned int a);
 void nand_print_info(void);
+int boot_runs_from_sdram(void);
 
 #endif /* BOOT_IMAGE_H */

@@ -45,5 +45,6 @@ struct NandBlockReq {
 int nand_ctx_init(struct NandPriv *nand);
 void nand_ctx_deinit(struct NandPriv *nand);
 void nand_drv_unlock(struct Driver *drv);
+void nand_drv_lock(struct Driver *drv);
 
 #endif /* NAND_H */

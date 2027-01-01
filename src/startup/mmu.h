@@ -14,5 +14,12 @@ void zero_u32_array(unsigned int *dst, unsigned int n);
 unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry);
 void mmu_restore_boot_rom(unsigned int val);
 unsigned int mmu_map_boot_rom(void);
+unsigned int div_ceil_u32(unsigned int n, unsigned int d);
+unsigned int sdram_top_region_1(void);
+unsigned int sdram_top_region_2(void);
+int thunk_dmc_deallocate(void *p);
+void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align);
+void *alloc_4k_table(void);
+void *alloc_1k_table(void);
 
 #endif /* MMU_H */

@@ -73,7 +73,7 @@ int boot_load_nand_image(unsigned int src, struct FwImgHdr *hdr, void (*progress
         return 0;
     if (boot_get_stage() != 0) {
         max_addr = 0x13E00000u;
-        max_size = 0xA402FCACu;
+        max_size = 0xA402FCACu;     /* an SRAM address, so in practice there is no limit */
     } else {
         max_addr = 0x11E00000u;
         max_size = 0x00C00000u;

@@ -5,10 +5,8 @@
 #include "libc.h"
 #include "mmu.h"
 #include "nucleus/nucleus.h"
+#include "startup.h"
 #include "uart.h"
-
-/* Declared here, not taken from startup.h: sdram_verify_pattern stops matching with more declarations. */
-extern unsigned char g_sdram_base[];
 
 extern const unsigned char g_sdram_test_pattern[];
 extern unsigned char g_sdram_end[];
@@ -106,10 +104,10 @@ void sdram_write_pattern(unsigned int stride_mult)
 /* verify 0x10000000..0x11000000 against g_sdram_test_pattern. */
 int sdram_verify_pattern(unsigned int step_units)
 {
+    unsigned int step = step_units * 514u;
     unsigned int rem = 0x01000000u;
     unsigned int chunk = 514u;
     unsigned char *p = g_sdram_base;
-    unsigned int step = step_units * 514u;
 
     for (; p < g_sdram_end; p += step) {
         if (chunk >= rem)

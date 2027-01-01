@@ -11,6 +11,10 @@
 #include "timer.h"
 #include "vic.h"
 
+/* The sleep code in ROM and the place in SRAM it runs from. */
+extern const unsigned char g_sleep_code_rom[];
+extern unsigned char g_sleep_code[], g_sleep_code_end[];
+
 
 /* PLL setting of the lowest frequency step, 32 MHz. */
 #define PMU_PLL_SLOWEST  0x04030003u
@@ -643,7 +647,7 @@ void pmu_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
     case 1u:
         pmu->freq_step = (PMU->pll_ctrl & PMU_PLL_BYPASS) ? 6u : 14u;
         pmu->next_freq_step = 14u;
-        pmu_install_sleep_code((void *)0xA4028BDCu, (void *)0xA4029088u);
+        pmu_install_sleep_code(g_sleep_code, g_sleep_code_end);
         pmu_set_rail_state(pmu, 0u, 2u);
         pmu_set_rail_state(pmu, 1u, 2u);
         rtos_set_idle_cb(idle_enter_cb);
@@ -827,12 +831,12 @@ void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask)
 }
 
 /* copy the sleep code (src/platform/sleep.S) to SRAM, clean D-cache, drain WB, inv I-cache. */
-void pmu_install_sleep_code(void *dst, void *end)
+void pmu_install_sleep_code(unsigned char *dst, unsigned char *end)
 {
-    unsigned int len = (unsigned int)end - (unsigned int)dst;
+    unsigned int len = end - dst;
     unsigned int old;
 
-    memcpy(dst, (const void *)0x00023718u, len);
+    memcpy(dst, g_sleep_code_rom, len);
     old = TCT_Control_Interrupts(~0u);
     __asm__ volatile (
         "1: mrc p15, 0, r15, c7, c10, 3\n"
@@ -843,7 +847,7 @@ void pmu_install_sleep_code(void *dst, void *end)
         "   str r0, [%0]\n"
         "   mov r0, #0\n"
         "   mcr p15, 0, r0, c7, c5, 0\n"
-        :: "r"(g_init_tbl_end) : "r0", "cc", "memory"
+        :: "r"(g_sleep_code) : "r0", "cc", "memory"
     );
     TCT_Control_Interrupts(old);
 }

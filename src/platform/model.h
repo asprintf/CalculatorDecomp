@@ -37,5 +37,14 @@ int is_aladdin(void);
 int is_firebird(void);
 int thunk_is_aladdin(void);
 int return_one(void);
+void misc_set_chip_id(unsigned int id, unsigned char tag);
+void misc_set_field_8(unsigned int val);
+int stub_zero_116a4(void);
+int stub_zero_116ac(void);
+int is_phoenix(void);
+int is_phoenix_tag0(void);
+int thunk_is_firebird(void);
+int thunk_is_phoenix(void);
+int return_zero(void);
 
 #endif /* MODEL_H */

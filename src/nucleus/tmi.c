@@ -7,7 +7,7 @@
 
 void TMI_Initialize(void)
 {
-    TMD_Created_Timers_List = 0u;
+    TMD_Created_Timers_List = 0;
     TMD_Total_Timers = 0u;
     TMD_Active_Timers_List = 0;
     TMD_Active_List_Busy = 0u;

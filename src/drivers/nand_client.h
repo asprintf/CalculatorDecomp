@@ -27,5 +27,26 @@ int nand_raw_erase_block(unsigned int arg);
 int nand_write_units(unsigned int addr, const void *src, unsigned int len);
 int nand_read_units(unsigned int addr, void *dst, unsigned int len);
 int nand_find_erased_page(unsigned int addr);
+void nand_clear_handle(void);
+unsigned char nand_cmd_get_io_mode(void);
+int nand_cmd_set_io_mode(unsigned int arg);
+int nand_cmd_read_pages_raw(unsigned int addr, unsigned char *data, unsigned char *spare, unsigned short *count);
+int nand_cmd_get_wear_state(unsigned int tag, unsigned int addr, unsigned int *out);
+int nand_cmd_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count);
+int nand_cmd_write_spare_user(unsigned int tag, unsigned int addr, unsigned char *user, unsigned char user_len, unsigned short *count);
+int nand_cmd_read_spare_user(unsigned int tag, unsigned int addr, unsigned char *user, unsigned char user_len, unsigned short *count);
+int nand_cmd_write_spare(unsigned int tag, unsigned int addr, unsigned char *buf, unsigned short count);
+int nand_cmd_read_spare(unsigned int tag, unsigned int addr, unsigned char *buf, unsigned short count);
+int nand_cmd_write_pages(unsigned int tag, unsigned int addr, void *data, unsigned char *user, unsigned short user_len, unsigned short *count, unsigned int unused);
+unsigned int nand_cmd_print_bad_blocks(void);
+unsigned char nand_get_info_byte1(void);
+unsigned char nand_get_info_byte0(void);
+unsigned char nand_get_user_spare_size(void);
+unsigned int nand_get_spare_size(void);
+void nand_reset_info(void);
+int nand_raw_erase_blocks(unsigned int a, unsigned int b);
+int nand_raw_write_spare(unsigned int addr, unsigned char *buf, unsigned short count);
+int nand_raw_read_spare(unsigned int addr, unsigned char *buf, unsigned short count);
+unsigned int nand_find_last_written_page(unsigned int arg);
 
 #endif /* NAND_CLIENT_H */

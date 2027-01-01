@@ -41,12 +41,7 @@ struct MfDesc {
 };
 
 extern unsigned char *(*g_tlv_cbs[6])(const unsigned char *data, unsigned int len);
-void mf_set_defaults(struct MfDesc *desc);
-int mf_read_dram_table(const struct MfDesc *desc, unsigned char *dst);
-void mf_load(struct Driver *drv, struct MfDesc *desc);
 
-const unsigned char *tlv_find_290(const unsigned char *buf, unsigned int bound);
-const unsigned char *tlv_find_340(const unsigned char *buf, unsigned int bound);
 
 void *mf_get_handle(void)
 {

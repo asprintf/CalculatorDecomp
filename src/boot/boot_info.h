@@ -38,5 +38,16 @@ int boot_get_version_if_stage5(void);
 void boot_print_clocks(void);
 void boot_print_banner_info(void);
 const unsigned char *memchr_nz(const unsigned char *s, unsigned int max, unsigned char target);
+unsigned char version_major(unsigned int v);
+unsigned char version_minor(unsigned int v);
+unsigned short version_build(unsigned int v);
+const char *boot_empty_str(void);
+unsigned short boot_info_get_46(void);
+unsigned short boot_info_get_44(void);
+unsigned int boot_info_get_4c(void);
+unsigned int boot_info_get_04(void);
+unsigned int boot_info_get_00(void);
+int boot_const_290(void);
+int boot_const_2a0(void);
 
 #endif /* BOOT_INFO_H */

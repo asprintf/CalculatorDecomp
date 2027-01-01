@@ -58,5 +58,16 @@ void uart_save_regs(struct SerialPriv *uart);
 int uart_tx_write_buf(struct SerialPriv *uart, const unsigned char *buf, unsigned int len);
 void uart_irq_disable(struct SerialPriv *uart);
 void uart_irq_enable(struct SerialPriv *uart);
+void uart_irq_dispatch(unsigned int irq_bit);
+void uart_rx_drain_fifo(struct SerialPriv *uart);
+void uart_tx_pump_fifo(struct SerialPriv *uart);
+int console_printf_ch(unsigned int ch, const char *fmt, ...);
+void thunk_uart_restore_regs(struct SerialPriv *uart);
+void uart_reset_stats_save(struct SerialPriv *uart);
+int uart_rx_empty(struct SerialPriv *uart);
+int uart_set_baud_divisor(struct SerialPriv *uart);
+void uart_restore_regs(struct SerialPriv *uart);
+int uart_tx_enqueue_byte(struct SerialPriv *uart, unsigned char ch);
+int uart_hw_configure(struct SerialPriv *uart);
 
 #endif /* UART_H */

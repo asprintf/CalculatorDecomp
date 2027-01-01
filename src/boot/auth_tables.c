@@ -13,7 +13,6 @@ struct AuthTables {
 };
 
 extern struct AuthTables g_auth;
-extern void auth_set_dev_tables(void *root, void *entries);
 
 /* select prod mode and set prod/dev root table pointers. */
 void auth_set_prod_tables(void *root, void *entries)

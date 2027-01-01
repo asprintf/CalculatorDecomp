@@ -84,4 +84,10 @@ int sfc_read_data(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int *
 int sfc_wait_tx_ready(struct SerialFlashPriv *sfc);
 int sfc_write_data(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int *buf, unsigned int count, unsigned int ms);
 
+struct SfcInfo;
+
+void sfc_read_info(struct SerialFlashPriv *sfc, struct SfcInfo *out);
+void sfc_set_clk_mode(struct SerialFlashPriv *sfc);
+void sfc_set_clk_div(struct SerialFlashPriv *sfc);
+
 #endif /* SERIAL_FLASH_H */

@@ -5,6 +5,11 @@
 
 void sec_svc_call(unsigned int a, unsigned int b, unsigned int c);
 void cache_clean_inv_drain_b(void);
+void cp15_clean_inv_dcache_icache(void);
+unsigned int cp15_get_ctrl(void);
+void cp15_orr_ctrl(unsigned int bits);
+unsigned int cp15_get_c15(void);
+void cp15_orr_c15(unsigned int bits);
 void mmu_tlb_inv_mva(unsigned int va);
 void sram_deep_sleep(void);
 void sram_set_clock(unsigned int a, unsigned int b);
