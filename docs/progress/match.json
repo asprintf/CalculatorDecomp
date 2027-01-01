@@ -2023,6 +2023,11 @@
    "status": "match",
    "score": 1.0
   },
+  "0000DED8": {
+   "name": "nop_ded8",
+   "status": "match",
+   "score": 1.0
+  },
   "0000DEDC": {
    "name": "boot_seed_rand_chip_id",
    "status": "match",

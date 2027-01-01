@@ -47,7 +47,6 @@ ASM_FILES = [
     "src/startup.S",
     "src/soc_tables.S",
     "src/tlb.S",
-    "src/nop_ded8.S",
     "src/memcpy.S",
     "src/sleep.S",
     "src/trampolines.S",

@@ -181,14 +181,14 @@ void nand_stats_flush(int a, int b);
 void nand_stats_update_13(void);
 int CRYPTO_add_lock(int *ptr, int delta, int type);
 void BN_CTX_end(struct NcsStream *s);
-void BN_RECP_CTX_free();
-void BN_RECP_CTX_init();
+void BN_RECP_CTX_free(void *recp);
+void BN_RECP_CTX_init(void *recp);
 unsigned int ncs_crypto_malloc(unsigned int size);
 void CRYPTO_lock(int mode, int type);
 void X509_SIG_free(void *p);
 void nop_12e7c(void);
 void nop_d364(unsigned int a);
-void nop_ded8(const char *file, unsigned int line, ...);
+void nop_ded8(); /* (file, line, code, argc, fmt, ...) */
 void nop_f120(void);
 void nop_f854(void);
 int nu_cmp_counts_7f3c(unsigned int *obj);
