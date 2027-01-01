@@ -6,14 +6,14 @@
 /* format double for printf specifiers 'e', 'f', 'g'. */
 typedef void (*FmtFn)(char *, const char *, int, int, int, int);
 
-extern unsigned int g_var_fcb0;
+extern unsigned int g_fmt_flags;
 extern const unsigned int g_err_msg_table[];
 char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6);
 void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags);
 int double_extract_frac_digits(double x, int digits, char *out);
 double double_normalize_pow10(double x, int *exp);
-extern unsigned int g_var_8830;
-extern unsigned int g_var_8878;
+extern unsigned int g_pow10_table;
+extern unsigned int g_pow10_neg_table;
 
 /* format digit string with decimal exponent and precision (max 78 chars). */
 char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6)
@@ -21,7 +21,7 @@ char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int pr
     int i = 0;
     char *end = dst + 78;
 
-    g_var_fcb0 = arg6;
+    g_fmt_flags = arg6;
     if (exp < 0) {
         *dst++ = '0';
     } else {
@@ -170,8 +170,8 @@ unsigned int err_tbl_lookup_str(unsigned int key, char *dst)
 /* normalize positive/negative double into [1.0, 10.0) using base-10 power tables. */
 double double_normalize_pow10(double x, int *exp)
 {
-    const double *pos = (const double *)get_var_8830_addr();
-    const double *neg = (const double *)get_var_8878_addr();
+    const double *pos = (const double *)get_pow10_table();
+    const double *neg = (const double *)get_pow10_neg_table();
     int is_neg;
     int i;
 
@@ -208,11 +208,11 @@ double double_normalize_pow10(double x, int *exp)
     return x;
 }
 
-/* return address of g_var_8830. */
-unsigned int *get_var_8830_addr(void) { return &g_var_8830; }
+/* powers of ten, 10^(2^i). */
+unsigned int *get_pow10_table(void) { return &g_pow10_table; }
 
-/* return address of g_var_8878. */
-unsigned int *get_var_8878_addr(void) { return &g_var_8878; }
+/* negative powers of ten, 10^-(2^i). */
+unsigned int *get_pow10_neg_table(void) { return &g_pow10_neg_table; }
 
 /* extract fractional decimal digits from double in [0, 1) with rounding. */
 int double_extract_frac_digits(double x, int digits, char *out)

@@ -160,7 +160,7 @@ unsigned int g_nand_info[11] = {
 
 unsigned int g_wdog_ctrl = 3u;
 
-/* init_ec58_once switches to the CX II table. */
+/* vic_choose_irq_map switches to the CX II table. */
 struct VicIrqMap g_vic_irq_map = {
     g_vic_irq_map.old,
     { /* older models */
@@ -178,5 +178,5 @@ unsigned int g_sysmem_pool_ptr = (unsigned int)&g_sysmem_pool;
 unsigned int g_rand_seed = 1;
 
 /* Powers of ten for double_normalize_pow10: 10^(2^i) and 10^-(2^i). */
-double g_var_8830[9] = { 1e1, 1e2, 1e4, 1e8, 1e16, 1e32, 1e64, 1e128, 1e256 };
-double g_var_8878[9] = { 1e-1, 1e-2, 1e-4, 1e-8, 1e-16, 1e-32, 1e-64, 1e-128, 1e-256 };
+double g_pow10_table[9] = { 1e1, 1e2, 1e4, 1e8, 1e16, 1e32, 1e64, 1e128, 1e256 };
+double g_pow10_neg_table[9] = { 1e-1, 1e-2, 1e-4, 1e-8, 1e-16, 1e-32, 1e-64, 1e-128, 1e-256 };

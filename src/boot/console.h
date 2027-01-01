@@ -11,4 +11,6 @@ void log_u32_hex(unsigned int ch, unsigned int val);
 void console_puts_if_verbose(void *arg);
 void log_if_enabled(const unsigned char *obj, const char *fmt, ...);
 
+extern unsigned int g_verbose_log;
+
 #endif /* CONSOLE_H */

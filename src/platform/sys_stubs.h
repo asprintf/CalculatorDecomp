@@ -1,13 +1,12 @@
 #ifndef SYS_STUBS_H
 #define SYS_STUBS_H
 
-/* System call and battery hooks that this BootROM build leaves empty. Most have no caller, so they are
-   named by address. */
+/* Hooks that this boot ROM build leaves empty. The ones without a caller are named by address. */
 
-unsigned int *get_var_cc5c_addr(void);
-int stub_zero_de80(int a);
-int stub_zero_ded0(void);
-void nop_ded8(); /* (file, line, code, argc, fmt, ...) */
-int stub_zero_df6c(void);
+unsigned int *get_errno_addr(void);
+int batt_read_stub(int a);
+int pmu_rails_busy_stub(void);
+void log_stub(); /* (file, line, code, argc, fmt, ...) */
+int boot_get_stage(void);
 
 #endif /* SYS_STUBS_H */

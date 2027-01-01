@@ -105,9 +105,10 @@ unsigned int pmu_wakeup_source_name(unsigned int idx);
 void pmu_set_direct_clock_reads(unsigned int val);
 void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask);
 void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask);
-void pmu_install_sleep_stub(void *dst, void *end);
+void pmu_install_sleep_code(void *dst, void *end);
 unsigned int clock_read_apb(void);
 unsigned int clock_read_ahb(void);
 unsigned int clock_read_cpu(void);
+
 
 #endif /* PMU_H */

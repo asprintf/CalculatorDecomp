@@ -10,8 +10,7 @@
 #include "startup.h"
 
 extern unsigned int g_mmu_l1_table[];
-extern unsigned int g_var_dc00;
-extern unsigned char g_sdram_base[];
+extern unsigned int g_sdram_size_mb;
 extern unsigned int g_mmu_l2_tables[3][256];
 
 /* Linker symbols: the ROM loads these addresses from its literal pool. */
@@ -43,29 +42,29 @@ void fill_64k_pages(unsigned int *dst, unsigned int idx, unsigned int val)
         dst[i] = val;
 }
 
-/* cache sdram_size_mb_cx2() clamped to 127 in g_var_dc00. */
-unsigned int get_cached_clamp127(void)
+/* SDRAM size in MB, at most 127, asked from the driver once. */
+unsigned int sdram_size_mb_clamped(void)
 {
-    if (!g_var_dc00) {
+    if (!g_sdram_size_mb) {
         unsigned int v = sdram_size_mb_cx2();
-        g_var_dc00 = v;
+        g_sdram_size_mb = v;
         if (v > 127u)
-            g_var_dc00 = 127u;
+            g_sdram_size_mb = 127u;
     }
-    return g_var_dc00;
+    return g_sdram_size_mb;
 }
 
 /* address of the last MiB of SDRAM. */
 unsigned int sdram_top_region_1(void)
 {
     unsigned int n = div_ceil_64k(0x100000u);
-    return (unsigned int)g_sdram_base + (get_cached_clamp127() << 20) - (n << 16);
+    return (unsigned int)g_sdram_base + (sdram_size_mb_clamped() << 20) - (n << 16);
 }
 
 /* offset of the 64 KiB-aligned region below the last MiB of SDRAM. */
 unsigned int sdram_top_region_2(void)
 {
-    unsigned int size = get_cached_clamp127() << 20;
+    unsigned int size = sdram_size_mb_clamped() << 20;
 
     size -= (div_ceil_64k(0xFE00u) + div_ceil_64k(0x100000u)) << 16;
     return size;
@@ -87,7 +86,7 @@ void mmu_unmap_ap0_sections(void)
 /* build L2 page tables and map SDRAM top/bottom sections in L1 MMU table. */
 void mmu_init_sdram_tables(void)
 {
-    unsigned int end = (get_cached_clamp127() << 20) + (unsigned int)g_sdram_base;
+    unsigned int end = (sdram_size_mb_clamped() << 20) + (unsigned int)g_sdram_base;
     unsigned int (*tbl)[256];
     unsigned int n, i, rem;
     unsigned int pa, pa2, idx, idx2;
@@ -187,8 +186,8 @@ unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry)
     return old;
 }
 
-/* remap CX II MMU region from model-specific SRAM+0x38. */
-void mmu_remap(unsigned int val)
+/* put back the access rights that mmu_map_boot_rom returned (CX II only). */
+void mmu_restore_boot_rom(unsigned int val)
 {
     unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     unsigned int addr = *(unsigned int *)((unsigned char *)base + 0x38);
@@ -196,8 +195,9 @@ void mmu_remap(unsigned int val)
         mmu_set_l1_section((addr >> 20) << 20, val);
 }
 
-/* CX II remap saved section VA to cacheable/bufferable L1 entry. */
-unsigned int cx2_mmu_remap_cached(void)
+/* make the boot ROM section accessible so that its service calls can run, and return the old entry (CX II
+   only). */
+unsigned int mmu_map_boot_rom(void)
 {
     unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
     unsigned int va = *(const unsigned int *)(base + 56u);

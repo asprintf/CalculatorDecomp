@@ -12,8 +12,8 @@ extern volatile unsigned int g_fastboot_ram[];
 /* Copy of the 256-byte Fastboot RAM header, and the result of checking it. */
 unsigned int g_fastboot_cache_loaded = 0;
 unsigned int g_fastboot_cache[64] = {0};
-unsigned int g_fastboot_cache_f104 = 0;
-unsigned int g_fastboot_cache_f108 = 0;
+unsigned int g_fastboot_checked = 0;
+unsigned int g_fastboot_valid = 0;
 
 /* lazily cache 256 bytes of Fastboot RAM (0x90030000). */
 unsigned int *fastboot_cache_get(void)
@@ -33,8 +33,8 @@ void fastboot_cache_clear(void)
 {
     unsigned int off;
 
-    g_fastboot_cache_f104 = 0;
-    g_fastboot_cache_f108 = 0;
+    g_fastboot_checked = 0;
+    g_fastboot_valid = 0;
     for (off = 0; off < 256u; off += 4u)
         *(volatile unsigned int *)((volatile unsigned char *)g_fastboot_ram + off) = 0;
 }
@@ -44,7 +44,7 @@ unsigned int fastboot_header_valid(void)
 {
     unsigned int *hdr = fastboot_cache_get();
 
-    if (!g_fastboot_cache_f104) {
+    if (!g_fastboot_checked) {
         if (hdr[1] == 1u && hdr[0] == 0xB1A7E3B1u) {
             unsigned int expect = hdr[10];
             unsigned int seed = hdr[9];
@@ -53,11 +53,11 @@ unsigned int fastboot_header_valid(void)
             got = crc32_buf_strided((const unsigned char *)hdr, 0x100u, seed);
             *(volatile unsigned int *)0x90030004u = 0u;
             if (got == expect)
-                g_fastboot_cache_f108 = 1u;
+                g_fastboot_valid = 1u;
         }
-        g_fastboot_cache_f104 = 1u;
+        g_fastboot_checked = 1u;
     }
-    return g_fastboot_cache_f108;
+    return g_fastboot_valid;
 }
 
 /* verify CRC-32 for each fastboot segment descriptor. */

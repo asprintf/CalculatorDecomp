@@ -71,10 +71,10 @@ void Application_Initialize(unsigned int arg)
 void boot_stage1_init(void)
 {
     run_init_array();
-    int r = irq4_dispatch_ff2c();
+    int r = crypto_init();
     if (r != 0)
         fatal_error_handler(r);
     drv_init_all();
-    init_ec00_once();
+    stack_guard_init();
     boot_check_nand();
 }

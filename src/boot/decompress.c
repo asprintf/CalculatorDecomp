@@ -1,11 +1,11 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
-/* Bit accumulator and 16-bit stream codec. */
+/* Decompress a boot image: a header word, a table of 64 halfwords, then a bit stream. */
 
-#include "bit_acc.h"
+#include "decompress.h"
 #include "battery.h"
 #include "tlv.h"
 
-struct BitAcc {
+struct DecompState {
     unsigned int hdr;          /* +0x00 */
     unsigned int pushed;       /* +0x04 */
     unsigned short lut[64];    /* +0x08..+0x87 */
@@ -18,46 +18,48 @@ struct BitAcc {
     unsigned int acc;          /* +0x9C */
 };
 
-extern unsigned int g_enc_cnt_d4dc[];
+/* [0] bytes read so far, [1] bytes since the last progress report */
+extern unsigned int g_decomp_progress[];
 
-/* run a firmware payload through the bit accumulator into its load address. */
-void bit_encode_stream(struct FwImgHdr *hdr, unsigned short pct_start, unsigned short pct_end,
+/* decompress an image to its load address, reporting progress between pct_start and pct_end. */
+void boot_decompress_image(struct FwImgHdr *hdr, unsigned short pct_start, unsigned short pct_end,
                        void (*progress_cb)(unsigned short))
 {
-    struct BitAcc state;
+    struct DecompState state;
     const unsigned char *p = hdr->data;
     const unsigned char *end = hdr->data + hdr->data_len;
 
-    zero_160_set_88((unsigned int *)&state, hdr->load_addr);
+    decomp_init((unsigned int *)&state, hdr->load_addr);
 
     /* Header word and table first. */
     while (state.full == 0u) {
-        bit_acc_feed_byte(&state, *p++);
-        g_enc_cnt_d4dc[0]++;
+        decomp_feed_header(&state, *p++);
+        g_decomp_progress[0]++;
     }
 
     while (p < end) {
-        bit_acc_push_f0f0(&state, *p++);
+        decomp_feed_data(&state, *p++);
         if (progress_cb != 0) {
-            g_enc_cnt_d4dc[1]++;
-            g_enc_cnt_d4dc[0]++;
-            if (g_enc_cnt_d4dc[1] > 16384u) {
-                unsigned short pct = g_enc_cnt_d4dc[0] * (pct_end - pct_start) / hdr->data_len;
+            g_decomp_progress[1]++;
+            g_decomp_progress[0]++;
+            if (g_decomp_progress[1] > 16384u) {
+                unsigned short pct = g_decomp_progress[0] * (pct_end - pct_start) / hdr->data_len;
 
                 pct += pct_start;
                 progress_cb(pct);
-                g_enc_cnt_d4dc[1] = 0u;
+                g_decomp_progress[1] = 0u;
             }
         }
     }
-    nop_f120();
+    decomp_finish();
     hdr->stream_hdr = state.hdr;
     if (progress_cb != 0)
         progress_cb(pct_end);
 }
 
-/* flush bit accumulator in state struct into u16 output stream. */
-void bit_acc_flush_u16(struct BitAcc *s)
+/* decode as many halfwords as the collected bits allow: 0 + 6 bits is a table index, 1 + 16 bits is the
+   value itself. */
+void decomp_write_halfwords(struct DecompState *s)
 {
     unsigned char top_clear;
     unsigned short n;
@@ -87,8 +89,8 @@ void bit_acc_flush_u16(struct BitAcc *s)
     }
 }
 
-/* feed one byte into 4-byte header then 64-entry u16 block buffer. */
-void bit_acc_feed_byte(struct BitAcc *s, unsigned char byte)
+/* take one byte of the header: 4 bytes of header word, then the table of 64 halfwords. */
+void decomp_feed_header(struct DecompState *s, unsigned char byte)
 {
     if (s->phase != 0u) {
         s->lut[s->idx] <<= 8;
@@ -109,11 +111,11 @@ void bit_acc_feed_byte(struct BitAcc *s, unsigned char byte)
     }
 }
 
-/* push byte into bit accumulator struct and flush via bit_acc_flush_u16. */
-void bit_acc_push_f0f0(struct BitAcc *s, unsigned int byte)
+/* take one byte of the bit stream. */
+void decomp_feed_data(struct DecompState *s, unsigned int byte)
 {
     s->bits = (unsigned short)(s->bits + 8u);
     s->acc = (s->acc << 8) + byte;
     s->pushed++;
-    bit_acc_flush_u16(s);
+    decomp_write_halfwords(s);
 }

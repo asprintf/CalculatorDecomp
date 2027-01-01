@@ -1,9 +1,10 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Load boot images from NAND and jump to them. */
 
+#include "startup.h"
 #include "boot_image.h"
 #include "app_init.h"
-#include "bit_acc.h"
+#include "decompress.h"
 #include "boot.h"
 #include "libc.h"
 #include "model.h"
@@ -15,7 +16,6 @@
 #include "uart.h"
 #include "xmodem.h"
 
-extern unsigned char g_sdram_base[];
 
 /* return 1 if this code was linked to run from SDRAM. */
 int boot_runs_from_sdram(void)
@@ -37,8 +37,8 @@ void boot_jump_to_image(const char *hdr)
     } else {
         console_printf(" ticks), launching image.\r\n");
     }
-    record_elapsed_f858();
-    nop_f854();
+    boot_save_load_time();
+    boot_before_jump_hook();
     TCC_Task_Sleep(10u);
     TCT_Control_Interrupts((unsigned int)-1);
     thunk_wdog_disable_b();
@@ -73,7 +73,7 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int c
         return 0;
     if (tlv_parse_header_desc(g_sdram_base, 0x4000u, (unsigned int *)hdr) == 0)
         return 0;
-    if (stub_zero_df6c() != 0) {
+    if (boot_get_stage() != 0) {
         max_addr = 0x13E00000u;
         max_size = 0xA402FCACu;
     } else {
@@ -112,7 +112,7 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int c
     if (hdr->flags & 4u) {
         memset((void *)hdr->data, 0, hdr->data_len);
     } else if (hdr->flags & 1u) {
-        bit_encode_stream(hdr, 60u, 100u, (void (*)(unsigned short))cb);
+        boot_decompress_image(hdr, 60u, 100u, (void (*)(unsigned short))cb);
         memset((void *)hdr->data, 0, hdr->data_len);
     } else {
         memcpy((void *)hdr->load_addr, hdr->data, hdr->data_len);

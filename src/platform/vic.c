@@ -19,13 +19,13 @@ struct VicSave {
     unsigned int vect_cntl[16];
 };
 
-extern unsigned int g_var_ec58[];
-extern struct VicSave g_vic_save_34;
+extern unsigned int g_vic_state[];
+extern struct VicSave g_vic_save;
 
 /* point the VIC map at the IRQ number table that follows it. */
 void vic_init_irq_map(void)
 {
-    g_var_ec58[0] = 0;
+    g_vic_state[0] = 0;
     g_vic_irq_map.active = g_vic_irq_map.old;
 }
 
@@ -34,11 +34,11 @@ void vic_save_state(void)
 {
     unsigned int off;
 
-    g_var_ec58[1] = *(volatile unsigned int *)(0xDC000034u);
+    g_vic_state[1] = *(volatile unsigned int *)(0xDC000034u);
     for (off = 0; off < 64u; off += 4u) {
-        *(unsigned int *)((unsigned char *)g_vic_save_34.vect_addr + off) =
+        *(unsigned int *)((unsigned char *)g_vic_save.vect_addr + off) =
             *(volatile unsigned int *)(0xDC000100u + off);
-        *(unsigned int *)((unsigned char *)g_vic_save_34.vect_cntl + off) =
+        *(unsigned int *)((unsigned char *)g_vic_save.vect_cntl + off) =
             *(volatile unsigned int *)(0xDC000200u + off);
     }
 }
@@ -48,12 +48,12 @@ void vic_restore_state(void)
 {
     unsigned int off;
 
-    *(volatile unsigned int *)(0xDC000034u) = g_var_ec58[1];
+    *(volatile unsigned int *)(0xDC000034u) = g_vic_state[1];
     for (off = 0; off < 64u; off += 4u) {
         *(volatile unsigned int *)(0xDC000100u + off) =
-            *(unsigned int *)((unsigned char *)g_vic_save_34.vect_addr + off);
+            *(unsigned int *)((unsigned char *)g_vic_save.vect_addr + off);
         *(volatile unsigned int *)(0xDC000200u + off) =
-            *(unsigned int *)((unsigned char *)g_vic_save_34.vect_cntl + off);
+            *(unsigned int *)((unsigned char *)g_vic_save.vect_cntl + off);
     }
 }
 
@@ -134,12 +134,12 @@ unsigned int vic_raw_pending(unsigned int idx)
     return VIC_RAWINTR & (1U << g_vic_irq_map.active[idx]);
 }
 
-/* one-time CX II pointer setup in g_var_ec58. */
-void init_ec58_once(void)
+/* use the CX II interrupt numbers on that model; done once. */
+void vic_choose_irq_map(void)
 {
-    if (g_var_ec58[0])
+    if (g_vic_state[0])
         return;
-    g_var_ec58[0] = 1u;
+    g_vic_state[0] = 1u;
     if (is_model_cx2())
         g_vic_irq_map.active = g_vic_irq_map.cx2;
 }

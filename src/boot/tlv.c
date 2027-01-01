@@ -13,7 +13,7 @@
 #include "sys_stubs.h"
 
 /* build 21-byte descriptor on stack and dispatch ncs_sig_verify. */
-struct Desc21 {
+struct SigDesc {
     unsigned int a2;
     unsigned int a4;
     unsigned int a0;
@@ -68,16 +68,16 @@ static inline int sha256_hash_progress(const unsigned char *prefix, unsigned int
     return 0xFF;
 }
 
-/* pass IRQ 4 handler to Ncs_Init_Sems. */
-int irq4_dispatch_ff2c(void)
+/* start the crypto library with memory pool 4. */
+int crypto_init(void)
 {
     return Ncs_Init_Sems(pool_table_get(4u, 0u));
 }
 
-int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
+int crypto_verify_sig(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
                  unsigned int a4, unsigned short a5)
 {
-    struct Desc21 desc;
+    struct SigDesc desc;
 
     desc.a1 = a1;
     desc.a4 = a4;
@@ -90,12 +90,12 @@ int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, 
     return -(ncs_sig_verify((unsigned int)&desc) != 0);
 }
 
-/* validate expected buffer sizes (32, 256, 270) and dispatch crypto_dispatch_desc21. */
+/* validate expected buffer sizes (32, 256, 270) and dispatch crypto_verify_sig. */
 int crypto_verify_sig_sizes(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3,
                  unsigned int a4, unsigned short a5)
 {
     if (a3 == 256u && a5 == 0x10Eu && a1 == 32u)
-        return crypto_dispatch_desc21(a0, 32u, a2, 256u, a4, 0x10Eu);
+        return crypto_verify_sig(a0, 32u, a2, 256u, a4, 0x10Eu);
     return -1;
 }
 
@@ -425,7 +425,7 @@ int tlv_verify_cert_header(int expected_tag, const unsigned char *data, unsigned
                 if (tlv_next_entry(sig_tlv, len - off) != 0) {
                     const unsigned char *sig = asn1_skip_hdr((unsigned char *)sig_tlv);
                     const unsigned char *key;
-                    if (stub_zero_df6c() == 0 && tag_val == 832) {
+                    if (boot_get_stage() == 0 && tag_val == 832) {
                         const unsigned char *inner = asn1_skip_hdr((unsigned char *)data);
                         unsigned short inner_len = (unsigned short)tlv_read_len(data);
                         const unsigned char *idx_tlv = tlv_find_tag(inner, inner_len, 624u);
@@ -471,7 +471,7 @@ int tlv_verify_signed_image(struct FwImgHdr hdr, unsigned char pct_start, unsign
     sig = asn1_skip_hdr((unsigned char *)sig);
     if (hdr.key == 0)
         return 0;
-    if (stub_zero_df6c() != 0) {
+    if (boot_get_stage() != 0) {
         key = hdr.key;
         key_len = hdr.key_len;
     } else {

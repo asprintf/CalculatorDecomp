@@ -1,6 +1,7 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Device ID formatting. */
 
+#include "startup.h"
 #include "device_id.h"
 #include "crc32.h"
 #include "efuse.h"
@@ -9,7 +10,6 @@
 #include "model.h"
 #include "tlv.h"
 
-extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 
 unsigned char efuse_get_rev(void)
 {

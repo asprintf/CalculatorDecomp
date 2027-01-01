@@ -17,7 +17,7 @@ unsigned short g_serial_rx_rd = 0;
 unsigned short g_serial_rx_wr = 0;
 unsigned char g_serial_rx_data[1040] = { 0 };
 
-/* record boot mode, check battery/off condition, disable IRQs, call drv15. */
+/* store the reboot mode, then reset, or power off if the battery is low. */
 unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
 {
     unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
@@ -25,7 +25,7 @@ unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
     *(volatile unsigned short *)(base + 52u) = mode;
     thunk_wdog_disable_a();
     TCC_Task_Sleep(10u);
-    if ((check_batt && batt_is_low()) || (mode == 1u && stub_zero_df6c()))
+    if ((check_batt && batt_is_low()) || (mode == 1u && boot_get_stage()))
         boot_power_off();
     TCT_Control_Interrupts((unsigned int)-1);
     return pmu_cmd_reset();
@@ -46,10 +46,10 @@ unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int 
 
 void thunk_wait_on_key_reset(void) { boot_wait_on_key_reset(); }
 
-void boot_f3a0(unsigned int a, unsigned int b)
+void boot_fatal_error(unsigned int a, unsigned int b)
 {
     console_printf("BOOT Error: %s \r\n", a);
-    nop_d364(b);
+    boot_fatal_error_hook(b);
     thunk_wait_on_key_reset();
 }
 
@@ -115,8 +115,8 @@ int console_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
     return 0;
 }
 
-/* poll console_read_byte_timeout up to 5120 times until it returns 0. */
-unsigned int poll_f43c_5120(void)
+/* throw away received bytes until there are none left (5120 at most). */
+unsigned int console_drain_input(void)
 {
     unsigned char b;
     unsigned short i = 0;
@@ -138,7 +138,7 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
     int got;
 
     if (avail < 1024u) {
-        poll_f43c_5120();
+        console_drain_input();
         return -3;
     }
     retries = 0u;
@@ -151,7 +151,7 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
             got = console_read_byte_timeout(&tag, 10u);
             if (!got) {
                 retries++;
-                poll_f43c_5120();
+                console_drain_input();
                 xmodem_send_nak();
                 if (retries == 5u) {
                     rc = -1;
@@ -203,9 +203,9 @@ out:
     if (rc == 128 || (rc >= 0 && rc <= 1) || rc == 1024) {
         xmodem_send_ack();
     } else if (rc == -3) {
-        poll_f43c_5120();
+        console_drain_input();
     } else {
-        poll_f43c_5120();
+        console_drain_input();
         xmodem_send_nak();
     }
     return rc;
@@ -219,7 +219,7 @@ signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, i
     signed short r;
 
     *received = 0;
-    poll_f43c_5120();
+    console_drain_input();
     xmodem_send_nak();
     for (;;) {
         if (abort_cb && abort_cb())
@@ -242,7 +242,7 @@ signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, i
         case 1:
             goto done;
         default:
-            poll_f43c_5120();
+            console_drain_input();
             xmodem_send_can();
             xmodem_send_can();
             return (signed char)r;
@@ -255,7 +255,7 @@ aborted:
     return -5;
 }
 
-/* configure default console drv7 block (0x414, 0x414) and flush pending RX bytes. */
+/* give the console port larger buffers and throw away what it has received. */
 void console_reset_and_flush(void)
 {
     unsigned char ch;
@@ -269,9 +269,9 @@ void console_reset_and_flush(void)
         console_read_into(&ch);
 }
 
-void nop_f854(void) {}
+void boot_before_jump_hook(void) {}
 
-void record_elapsed_f858(void)
+void boot_save_load_time(void)
 {
     unsigned int t = nu_elapsed_ticks();
     unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);

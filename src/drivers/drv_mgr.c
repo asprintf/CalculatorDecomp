@@ -11,7 +11,6 @@
 #include "nucleus/nucleus.h"
 #include "vic.h"
 
-extern unsigned int g_verbose_log;
 extern unsigned int g_init_tbl_start;
 extern unsigned int g_init_tbl_end;
 
@@ -325,7 +324,7 @@ void drv_init_all(void)
     int count = (int)drv_table_count();
     int i;
 
-    init_ec58_once();
+    vic_choose_irq_map();
     dma_hisr_init();
     for (i = 0; i < count; i++) {
         unsigned char *drv = (unsigned char *)tbl[i];

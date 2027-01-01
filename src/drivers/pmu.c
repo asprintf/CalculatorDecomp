@@ -16,7 +16,6 @@ struct PmuState {
     unsigned char target;
 };
 
-extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 extern unsigned int g_pmu_client;
 extern unsigned int g_init_tbl_end;
 
@@ -83,9 +82,9 @@ unsigned int pmu_get_clock_freq(unsigned int sel)
     }
 }
 
-void pmu_nop_5f08(void) {}
+void pmu_nop_1(void) {}
 
-void pmu_nop_5f0c(void) {}
+void pmu_nop_2(void) {}
 
 /* return 1 if the bit of peripheral idx is clear, or if it has none. */
 int pmu_periph_is_off(const unsigned char *map, int idx)
@@ -325,7 +324,7 @@ int pmu_get_busy_level(const unsigned char *p)
 {
     if (p[0x56] && p[0x57])
         return 0;
-    return stub_zero_ded0() != 0 ? 2 : 1;
+    return pmu_rails_busy_stub() != 0 ? 2 : 1;
 }
 
 /* clear the bit of peripheral idx, which the code does once it has finished with it. Hackspire calls these
@@ -431,10 +430,10 @@ void pmu_set_mode(unsigned char *obj, unsigned char mode)
 {
     switch (mode) {
     case 12:
-        sram_veneer_1fc40();
+        sram_deep_sleep();
         break;
     case 13:
-        sram_veneer_1fc68();
+        sram_loop_forever();
         break;
     case 0: case 1: case 2: case 3: case 4:
     case 5: case 6: case 7: case 8:
@@ -444,17 +443,17 @@ void pmu_set_mode(unsigned char *obj, unsigned char mode)
     }
 }
 
-/* store PLL index at block+84 and apply PLL via SRAM hook. */
+/* switch to PLL table entry idx with the code in SRAM. */
 int pmu_select_pll_idx(unsigned int ctx, int idx)
 {
     unsigned int cfg = pmu_pack_pll_cfg(idx);
     unsigned int code = pmu_pll_idx_to_code(idx);
 
     *(unsigned char *)(ctx + 84) = (unsigned char)idx;
-    return sram_veneer_1fc50((int)code, (int)cfg);
+    return sram_set_clock_ddr_refresh((int)code, (int)cfg);
 }
 
-/* step PMU frequency divider up or down and apply via SRAM hook if active. */
+/* change the PLL multiplier by one step, or only the saved value while the clock is at its slowest. */
 unsigned int pmu_step_clk_div(unsigned int ctx, int up)
 {
     unsigned int cur = g_pmu.clk_trig;
@@ -474,12 +473,12 @@ unsigned int pmu_step_clk_div(unsigned int ctx, int up)
     if (saved_mode) {
         *(unsigned int *)(ctx + 80) = next;
     } else {
-        sram_veneer_1fc48(next, pmu_freq_to_code(pmu_calc_pll_freq(next)));
+        sram_set_clock(next, pmu_freq_to_code(pmu_calc_pll_freq(next)));
     }
     return next;
 }
 
-/* step PMU band toward ctx+85 target, or select PLL idx if >= 6. */
+/* move one frequency step at a time to the wanted one, or switch to PLL table entry idx from entry 6 and up. */
 void pmu_transition_band(unsigned int ctx, int idx)
 {
     struct PmuState *s = (struct PmuState *)ctx;
@@ -515,7 +514,7 @@ pll:
     pmu_select_pll_idx(ctx, idx);
 }
 
-/* apply pending PMU frequency/PLL transition from ctx+85, clearing to 14. */
+/* apply the frequency change asked for by pmu_set_mode, if there is one (14 = none). */
 int pmu_apply_pending_freq(unsigned int ctx)
 {
     unsigned char target = *(const unsigned char *)(ctx + 85);
@@ -558,9 +557,9 @@ void pmu_step_freq_down(unsigned int ctx)
         *(unsigned int *)(ctx + 80) = cur;
         for (i = band; i != 0; i--) {
             unsigned int val = g_pmu_freq_tbl.entries[i].pad1;
-            sram_veneer_1fc48(val, pmu_freq_to_code(pmu_calc_pll_freq(val)));
+            sram_set_clock(val, pmu_freq_to_code(pmu_calc_pll_freq(val)));
         }
-        sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(pmu_calc_pll_freq(0x04030003u)));
+        sram_set_clock(0x04030003u, pmu_freq_to_code(pmu_calc_pll_freq(0x04030003u)));
     }
 }
 
@@ -572,9 +571,9 @@ void pmu_step_freq_up(unsigned int ctx)
 
     for (i = 1u; i <= band; i++) {
         unsigned int val = g_pmu_freq_tbl.entries[i].pad1;
-        sram_veneer_1fc48(val, pmu_freq_to_code(pmu_calc_pll_freq(val)));
+        sram_set_clock(val, pmu_freq_to_code(pmu_calc_pll_freq(val)));
     }
-    sram_veneer_1fc48(*(const unsigned int *)(ctx + 80),
+    sram_set_clock(*(const unsigned int *)(ctx + 80),
                       pmu_freq_to_code(pmu_calc_pll_freq(*(const unsigned int *)(ctx + 80))));
 }
 
@@ -584,22 +583,22 @@ void pmu_restore_clocks(unsigned int ctx)
         pmu_step_freq_up(ctx);
 }
 
-/* execute PMU sleep/standby transition by mode (9, 10, 11). */
+/* sleep until an interrupt: 9 idle, 10 idle at the slowest clock, 11 the same with the SDRAM in self-refresh. */
 unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode)
 {
     switch (mode) {
     case 9u:
-        sram_veneer_1fc60();
+        sram_idle();
         return 9u;
     case 10u:
         if (*(const unsigned char *)(ctx + 84) != 6u)
             pmu_step_freq_down(ctx);
-        sram_veneer_1fc60();
+        sram_idle();
         return 10u;
     case 11u:
         if (*(const unsigned char *)(ctx + 84) != 6u)
             pmu_step_freq_down(ctx);
-        sram_veneer_1fc58();
+        sram_idle_ddr_refresh();
         return 11u;
     default:
         return *(const unsigned char *)(ctx + 84);
@@ -657,7 +656,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
     case 1u:
         ctx[84] = ((*(volatile unsigned int *)0x90140030u & 0x10u) != 0u) ? 6u : 14u;
         ctx[85] = 14u;
-        pmu_install_sleep_stub((void *)0xA4028BDCu, (void *)0xA4029088u);
+        pmu_install_sleep_code((void *)0xA4028BDCu, (void *)0xA4029088u);
         pmu_set_rail_state(ctx, 0u, 2u);
         pmu_set_rail_state(ctx, 1u, 2u);
         rtos_set_idle_cb(idle_enter_cb);
@@ -841,7 +840,7 @@ void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask)
 }
 
 /* copy the sleep code (src/platform/sleep.S) to SRAM, clean D-cache, drain WB, inv I-cache. */
-void pmu_install_sleep_stub(void *dst, void *end)
+void pmu_install_sleep_code(void *dst, void *end)
 {
     unsigned int len = (unsigned int)end - (unsigned int)dst;
     unsigned int old;

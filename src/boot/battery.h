@@ -3,8 +3,8 @@
 
 /* Battery checks and power off. */
 
-void nop_f120(void);
-void zero_160_set_88(unsigned int *p, unsigned int val);
+void decomp_finish(void);
+void decomp_init(unsigned int *p, unsigned int val);
 void boot_print_device_id(void);
 int batt_is_low(void);
 int batt_is_ok(void);

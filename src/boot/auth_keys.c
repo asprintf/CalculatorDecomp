@@ -1,21 +1,21 @@
 /* CFLAGS: -Os */
 /* Built-in RSA public keys: two sets of three, each 270 bytes of DER. */
 
-extern const unsigned char g_auth_key_1fd80[];
-extern const unsigned char g_auth_key_1fe90[];
-extern const unsigned char g_auth_key_1ffa0[];
-extern const unsigned char g_auth_key_200b0[];
-extern const unsigned char g_auth_key_201c0[];
-extern const unsigned char g_auth_key_202d0[];
+extern const unsigned char g_auth_key_a0[];
+extern const unsigned char g_auth_key_a1[];
+extern const unsigned char g_auth_key_a2[];
+extern const unsigned char g_auth_key_b0[];
+extern const unsigned char g_auth_key_b1[];
+extern const unsigned char g_auth_key_b2[];
 
 /* size in bytes of each key in set A. */
 int auth_key_size_a(void) { return 270; }
-const unsigned char *auth_get_key_a0(void) { return g_auth_key_1fd80; }
-const unsigned char *auth_get_key_a1(void) { return g_auth_key_1fe90; }
-const unsigned char *auth_get_key_a2(void) { return g_auth_key_1ffa0; }
+const unsigned char *auth_get_key_a0(void) { return g_auth_key_a0; }
+const unsigned char *auth_get_key_a1(void) { return g_auth_key_a1; }
+const unsigned char *auth_get_key_a2(void) { return g_auth_key_a2; }
 
 /* size in bytes of each key in set B. */
 int auth_key_size_b(void) { return 270; }
-const unsigned char *auth_get_key_b0(void) { return g_auth_key_200b0; }
-const unsigned char *auth_get_key_b1(void) { return g_auth_key_201c0; }
-const unsigned char *auth_get_key_b2(void) { return g_auth_key_202d0; }
+const unsigned char *auth_get_key_b0(void) { return g_auth_key_b0; }
+const unsigned char *auth_get_key_b1(void) { return g_auth_key_b1; }
+const unsigned char *auth_get_key_b2(void) { return g_auth_key_b2; }

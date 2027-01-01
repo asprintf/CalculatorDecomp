@@ -32,7 +32,7 @@ unsigned char idle_swap_sleep_mode(unsigned char val)
     return old;
 }
 
-void nop_12eb0(void) {}
+void board_nop(void) {}
 
 void gpio_pins_28_27_output(void)
 {
@@ -112,13 +112,13 @@ void idle_exit_cb(void)
         pmu_cmd_restore_clocks();
 }
 
-void gpio_pin28_pulse_13(void)
+void board_halt(void)
 {
     gpio_pin28_pulse();
     pmu_cmd_set_mode(13);
 }
 
-void gpio_pin28_reset_12(void)
+void board_power_off(void)
 {
     gpio_pin28_pulse();
     pmu_cmd_set_mode(12);

@@ -1,6 +1,7 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Client wrappers for the NAND driver (8): reads and writes that skip bad blocks. */
 
+#include "startup.h"
 #include "nand_client.h"
 #include "drv.h"
 #include "libc.h"
@@ -8,7 +9,6 @@
 #include "nucleus/nucleus.h"
 
 extern unsigned int g_nand_info_loaded;
-extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 
 /* erase count good blocks from addr on, skipping bad ones. */
 int nand_erase_good_blocks(unsigned int addr, unsigned int count)

@@ -38,13 +38,13 @@ unsigned short version_build(unsigned int v) { return v; }
 /* return an empty string. */
 const char *boot_empty_str(void) { return ""; }
 
-/* return ROM build timestamp banner string. */
-const char *boot_print_banner(void)
+/* build date line of the banner. */
+const char *boot_build_date_str(void)
 {
     return "Build: 2018/3/2, 14:16:20";
 }
 
-const char *get_build_date_str(void)
+const char *boot_copyright_str(void)
 {
     return "Copyright (c) 2006-2018 Texas Instruments Incorporated";
 }
@@ -111,9 +111,9 @@ unsigned int boot_get_version_u32(void)
 
 unsigned int thunk_boot_get_version_u32(void) { return boot_get_version_u32(); }
 
-int boot_get_version_if_mode5(void)
+int boot_get_version_if_stage5(void)
 {
-    if (stub_zero_df6c() == 5)
+    if (boot_get_stage() == 5)
         return boot_get_version_u32();
     return 0;
 }
@@ -136,9 +136,9 @@ void boot_print_banner_info(void)
     console_puts("(");
     console_puts(boot_get_version_str());
     console_puts(")\r\n");
-    console_puts(boot_print_banner());
+    console_puts(boot_build_date_str());
     console_puts("\r\n");
-    console_puts(get_build_date_str());
+    console_puts(boot_copyright_str());
     console_puts("\r\n\r\n");
     if (auth_is_dev_mode())
         console_puts("Using developer keys.\r\n");

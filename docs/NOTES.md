@@ -146,13 +146,13 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 | `spi_nand_read_full_page` | 0/7 | **5/7** | +5 | Logged `spi_nand_read_page_bytes` returning `0` and `-1` |
 | `delay_ms` | 0/6 | **4/6** | +4 | Added `ms=1, 5` with `_make_timer2_tick` |
 | `device_get_id_prefix` | 0/4 | **4/4** | +4 | Patched `mf_cmd_get_model_id/3eb` (was clobbering 4-byte thunks) |
-| `gpio_pin28_reset_12` | 0/3 | **3/3** | +3 | Trampoline-logged `gpio_pin28_pulse` and `gpio_pins_28_27_output` |
+| `board_power_off` | 0/3 | **3/3** | +3 | Trampoline-logged `gpio_pin28_pulse` and `gpio_pins_28_27_output` |
 | `tlv_verify_signed_image` | 0/25 | **3/25** | +3 | Added `preset_hash` and SHA-256 loop paths with `progress_cb` |
 | `batt_is_low` / `batt_is_ok` | 0/3 | **2/3** | +2 | Stubbed `0xDE80` across `0xBB6..0xBB9` |
 | `spi_nand_read_spare_bytes` | 0/2 | **2/2** | +2 | Logged `spi_nand_read_page_bytes` call |
 | `model_init_3e34` | 0/2 | **2/2** | +2 | Logged `sdram_total_size` for `0x101`/`0x202` |
 | `nand_get_pages_per_block/18/28` | 0/1 | **1/1** | +1 | Logged `nand_load_info` call |
-| `keypad_get_4e/46/56` | 0/1 | **1/1** | +1 | Removed from `is_void` so `r0` is compared; added real chords |
+| `keypad_chord_recovery/46/56` | 0/1 | **1/1** | +1 | Removed from `is_void` so `r0` is compared; added real chords |
 | `keypad_copy_state` | 0/1 | **1/1** | +1 | `0xAA` sentinel + 20-byte non-zero source |
 | `nu_check_stack_get_f720/fcc0` | 0/1 | **1/1** | +1 | Logged `rtos_check_stack` (`0xC8E0`) |
 | `sfc_cmd_read_flash_status/3ea/3e9 (0x12C84..0x12D90)` | 2–3/3–4 | **100%** | +1 each | Custom `ioctl3_desc_code` copies 16-byte `SpiDesc` at `*(req+16)` |
@@ -162,11 +162,11 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 | `tlv_parse_header_desc` | 2/25 | **15/25** | +13 | Valid `0x8000`+`0x8200`+`0x8210` and `0x8070` TLV streams |
 | `RSA_eay_private_decrypt` | 1/25 | **13/25** | +12 | Padding modes 1/2/3/4/99, CRT & modexp paths |
 | `BN_mod_exp_recp` | 1/25 | **5/25** | +4 | Window loop (`w=3, 1`); **fixed bug**: returned `r` instead of `1` (and `BN_set_word(r, 0u)` when `g_ncs_exp_window == 0`) |
-| `tlv_verify_cert_header` | 1/25 | **3/25** | +2 | Valid TLV, `stub_zero_df6c` 0/1, `crypto_verify_sig_sizes` 0/`0x80` |
+| `tlv_verify_cert_header` | 1/25 | **3/25** | +2 | Valid TLV, `boot_get_stage` 0/1, `crypto_verify_sig_sizes` 0/`0x80` |
 
 ### Remaining 11 Zero-Kill Functions (all `<= 56 B`)
-- Likely equivalent / structural: `fatal_get_mode` (dead APCS `sub fp, ip, #4`), `pmu_get_table_6f48` (entry 17 matches default), `thunk_13138_b` (`NOP` falls through into `boot_d3d8` which also calls `wdog_disable`), `uart_reset_stats_save` (`memset` overwritten by `uart_save_regs`).
-- Still worth strengthening later: `uart_rx_empty`/`uart_tx_empty` (0/4), `TI_PMU_wakeupStatus` (0/3), `irq4_dispatch_ff2c` (0/3), `nand_print_info_eba8` (0/3), `boot_d990` (0/1), `thunk_fd64` (0/1).
+- Likely equivalent / structural: `fatal_get_mode` (dead APCS `sub fp, ip, #4`), `pmu_get_table_6f48` (entry 17 matches default), `thunk_13138_b` (`NOP` falls through into `boot_stop_until_on_key` which also calls `wdog_disable`), `uart_reset_stats_save` (`memset` overwritten by `uart_save_regs`).
+- Still worth strengthening later: `uart_rx_empty`/`uart_tx_empty` (0/4), `TI_PMU_wakeupStatus` (0/3), `crypto_init` (0/3), `nand_print_info_eba8` (0/3), `boot_apply_bootdata` (0/1), `thunk_fd64` (0/1).
 
 ### Uncapped Sweep (all 11,509 mutants, `--max-muts-per-func 0`)
 | Metric | Uncapped Before | Uncapped After Batch 3 |

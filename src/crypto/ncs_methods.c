@@ -28,95 +28,95 @@ struct HashMethod {
     unsigned short digest_size;
 };
 
-void ncs_stub_18314();
-void ncs_stub_1831c();
-void ncs_stub_18328();
-void ncs_stub_1832c();
-void ncs_stub_18330();
-void ncs_stub_18334();
-void ncs_stub_182d4();
-void ncs_stub_182dc();
-void ncs_stub_182e4();
-void ncs_stub_182e8();
-void ncs_stub_182ec();
-void ncs_stub_182f0();
-void ncs_stub_183a0();
-void ncs_stub_183a8();
-void ncs_stub_183b0();
-void ncs_stub_183b4();
-void ncs_stub_183b8();
-void ncs_stub_183bc();
-void ncs_stub_182f4();
-void ncs_stub_182fc();
-void ncs_stub_18304();
-void ncs_stub_18308();
-void ncs_stub_1830c();
-void ncs_stub_18310();
-void ncs_stub_1840c();
-void ncs_stub_18414();
-void ncs_stub_1841c();
-void ncs_stub_18420();
-void ncs_stub_18450();
-void ncs_stub_18458();
-void ncs_stub_18478();
-void ncs_stub_1847c();
-void ncs_stub_18480();
-void ncs_stub_18484();
-void ncs_stub_18424();
-void ncs_stub_1842c();
-void ncs_stub_18434();
-void ncs_stub_18438();
-void ncs_stub_18440();
-void ncs_stub_18448();
-void ncs_stub_18338();
-void ncs_stub_18340();
-void ncs_stub_18348();
-void ncs_stub_18350();
-void ncs_stub_18358();
-void ncs_stub_18360();
-void ncs_stub_18388();
-void ncs_stub_18390();
-void ncs_stub_18398();
-void ncs_stub_183c0();
+void ncs_des_stub0();
+void ncs_des_stub1();
+void ncs_des_stub2();
+void ncs_des_stub3();
+void ncs_des_stub4();
+void ncs_des_stub5();
+void ncs_des3_stub0();
+void ncs_des3_stub1();
+void ncs_des3_stub2();
+void ncs_des3_stub3();
+void ncs_des3_stub4();
+void ncs_des3_stub5();
+void ncs_blowfish_stub0();
+void ncs_blowfish_stub1();
+void ncs_blowfish_stub2();
+void ncs_blowfish_stub3();
+void ncs_blowfish_stub4();
+void ncs_blowfish_stub5();
+void ncs_cast_stub0();
+void ncs_cast_stub1();
+void ncs_cast_stub2();
+void ncs_cast_stub3();
+void ncs_cast_stub4();
+void ncs_cast_stub5();
+void ncs_rc2_stub0();
+void ncs_rc2_stub1();
+void ncs_rc2_stub2();
+void ncs_rc2_stub3();
+void ncs_aes_stub0();
+void ncs_aes_stub1();
+void ncs_aes_stub2();
+void ncs_aes_stub3();
+void ncs_aes_stub4();
+void ncs_aes_stub5();
+void ncs_rc4_stub0();
+void ncs_rc4_stub1();
+void ncs_rc4_stub2();
+void ncs_unknown_stub0();
+void ncs_unknown_stub1();
+void ncs_unknown_stub2();
+void ncs_md4_stub_init();
+void ncs_md4_stub_update();
+void ncs_md4_stub_final();
+void ncs_md5_stub_init();
+void ncs_md5_stub_update();
+void ncs_md5_stub_final();
+void ncs_sha256_stub_init();
+void ncs_sha256_stub_update();
+void ncs_sha256_stub_final();
+void ncs_sig_stub();
 
 struct CipherMethod g_ncs_des_method = {
-    { ncs_stub_18314, ncs_stub_1831c, ncs_stub_18328,
-      ncs_stub_1832c, ncs_stub_18330, ncs_stub_18334 }, 128, 8
+    { ncs_des_stub0, ncs_des_stub1, ncs_des_stub2,
+      ncs_des_stub3, ncs_des_stub4, ncs_des_stub5 }, 128, 8
 };
 struct CipherMethod g_ncs_des3_method = {
-    { ncs_stub_182d4, ncs_stub_182dc, ncs_stub_182e4,
-      ncs_stub_182e8, ncs_stub_182ec, ncs_stub_182f0 }, 384, 8
+    { ncs_des3_stub0, ncs_des3_stub1, ncs_des3_stub2,
+      ncs_des3_stub3, ncs_des3_stub4, ncs_des3_stub5 }, 384, 8
 };
 struct CipherMethod g_ncs_blowfish_method = {
-    { ncs_stub_183a0, ncs_stub_183a8, ncs_stub_183b0,
-      ncs_stub_183b4, ncs_stub_183b8, ncs_stub_183bc }, 4168, 8
+    { ncs_blowfish_stub0, ncs_blowfish_stub1, ncs_blowfish_stub2,
+      ncs_blowfish_stub3, ncs_blowfish_stub4, ncs_blowfish_stub5 }, 4168, 8
 };
 struct CipherMethod g_ncs_cast_method = {
-    { ncs_stub_182f4, ncs_stub_182fc, ncs_stub_18304,
-      ncs_stub_18308, ncs_stub_1830c, ncs_stub_18310 }, 132, 8
+    { ncs_cast_stub0, ncs_cast_stub1, ncs_cast_stub2,
+      ncs_cast_stub3, ncs_cast_stub4, ncs_cast_stub5 }, 132, 8
 };
 struct CipherMethod g_ncs_rc2_method = {
-    { ncs_stub_1840c, ncs_stub_18414, ncs_stub_1841c,
-      ncs_stub_18420, 0, 0 }, 256, 8
+    { ncs_rc2_stub0, ncs_rc2_stub1, ncs_rc2_stub2,
+      ncs_rc2_stub3, 0, 0 }, 256, 8
 };
 struct CipherMethod g_ncs_aes_method = {
-    { ncs_stub_18450, ncs_stub_18458, ncs_stub_18478,
-      ncs_stub_1847c, ncs_stub_18480, ncs_stub_18484 }, 244, 16
+    { ncs_aes_stub0, ncs_aes_stub1, ncs_aes_stub2,
+      ncs_aes_stub3, ncs_aes_stub4, ncs_aes_stub5 }, 244, 16
 };
 struct StreamMethod g_ncs_rc4_method = {
-    { ncs_stub_18424, ncs_stub_1842c, ncs_stub_18434 }, 1032u
+    { ncs_rc4_stub0, ncs_rc4_stub1, ncs_rc4_stub2 }, 1032u
 };
-NcsFn g_ncs_unknown_8978[3] = { ncs_stub_18438, ncs_stub_18440, ncs_stub_18448 };
+NcsFn g_ncs_unknown_method[3] = { ncs_unknown_stub0, ncs_unknown_stub1, ncs_unknown_stub2 };
 
-struct HashMethod g_ncs_md4_method = { ncs_stub_18338, ncs_stub_18340, ncs_stub_18348, 64, 16 };
-struct HashMethod g_ncs_md5_method = { ncs_stub_18350, ncs_stub_18358, ncs_stub_18360, 64, 16 };
+struct HashMethod g_ncs_md4_method = { ncs_md4_stub_init, ncs_md4_stub_update, ncs_md4_stub_final, 64, 16 };
+struct HashMethod g_ncs_md5_method = { ncs_md5_stub_init, ncs_md5_stub_update, ncs_md5_stub_final, 64, 16 };
 struct HashMethod g_ncs_sha1_method = { (NcsFn)SHA1_Init, (NcsFn)SHA1_Update, (NcsFn)SHA1_Final, 64, 20 };
-struct HashMethod g_ncs_sha256_method = { ncs_stub_18388, ncs_stub_18390, ncs_stub_18398, 64, 32 };
+struct HashMethod g_ncs_sha256_method = { ncs_sha256_stub_init, ncs_sha256_stub_update, ncs_sha256_stub_final, 64, 32 };
 
 /* Signature methods: {unused, sign, verify} for PKCS#1 digests and for raw RSA. */
 NcsFn g_ncs_sig_methods[6] = {
-    ncs_stub_183c0, (NcsFn)rsa_sign_digest_info, (NcsFn)rsa_verify_pkcs1_digest,
-    ncs_stub_183c0, (NcsFn)rsa_priv_op_with_key, (NcsFn)rsa_verify_raw,
+    ncs_sig_stub, (NcsFn)rsa_sign_digest_info, (NcsFn)rsa_verify_pkcs1_digest,
+    ncs_sig_stub, (NcsFn)rsa_priv_op_with_key, (NcsFn)rsa_verify_raw,
 };
 NcsFn g_ncs_rsa_functions[6] = {
     (NcsFn)RSA_public_encrypt,

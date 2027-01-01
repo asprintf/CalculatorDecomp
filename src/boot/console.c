@@ -5,7 +5,6 @@
 #include "serial_client.h"
 #include "uart.h"
 
-extern unsigned int g_verbose_log;
 
 /* store value into g_verbose_log (logging/debug enable flag). */
 void set_verbose_log(unsigned int val) { g_verbose_log = val; }

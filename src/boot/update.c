@@ -1,6 +1,7 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Software update over XMODEM, and the boot stage banner. */
 
+#include "startup.h"
 #include "update.h"
 #include "battery.h"
 #include "boot_image.h"
@@ -15,7 +16,6 @@
 #include "uart.h"
 #include "xmodem.h"
 
-extern unsigned char g_sdram_base[];
 
 unsigned int boot_seed_rand_chip_id(void)
 {

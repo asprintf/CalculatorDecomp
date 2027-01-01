@@ -85,42 +85,42 @@ int keypad_match_chord(const struct KeyPair *pairs)
     return keypad_total_pressed() == i;
 }
 
-int keypad_get_00(void)
+int keypad_chord_0(void)
 {
     return keypad_match_chord((const struct KeyPair *)g_keypad_ptr);
 }
 
-int keypad_get_4e(void)
+int keypad_chord_recovery(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x4Eu));
 }
 
-int keypad_get_46(void)
+int keypad_chord_mfg_data(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x46u));
 }
 
-int keypad_get_20(void)
+int keypad_chord_4(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x20u));
 }
 
-int keypad_get_56(void)
+int keypad_chord_boot_loader(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x56u));
 }
 
-int keypad_get_18(void)
+int keypad_chord_3(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x18u));
 }
 
-int keypad_get_10(void)
+int keypad_chord_2(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x10u));
 }
 
-int keypad_get_08(void)
+int keypad_chord_1(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x08u));
 }
@@ -151,8 +151,8 @@ int keypad_only_digit(unsigned int n)
     return 0;
 }
 
-/* return keypad state field at offset +0x78. */
-unsigned int keypad_get_78(void)
+/* return 1 once the first key scan has finished. */
+unsigned int keypad_scan_done(void)
 {
     return ((const struct KeypadState *)g_keypad_state)->field_78;
 }
@@ -228,6 +228,6 @@ void keypad_hisr_handler(void)
 
 int keypad_wait_ready(void)
 {
-    poll_until_timeout((int (*)(void *))keypad_get_78, 0, 0x666u);
+    poll_until_timeout((int (*)(void *))keypad_scan_done, 0, 0x666u);
     return keypad_total_pressed() != 0;
 }

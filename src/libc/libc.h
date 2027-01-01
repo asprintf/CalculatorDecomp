@@ -30,7 +30,7 @@ int va_arg_double_abs(va_list *ap, double *out);
 int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags);
 unsigned int err_tbl_lookup_str(unsigned int key, char *dst);
 void strcpy_inline(char *dst, const char *src);
-unsigned int *get_var_8830_addr(void);
-unsigned int *get_var_8878_addr(void);
+unsigned int *get_pow10_table(void);
+unsigned int *get_pow10_neg_table(void);
 
 #endif /* LIBC_H */

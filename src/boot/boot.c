@@ -27,28 +27,28 @@
 #include "xmodem.h"
 
 extern unsigned int g_fastboot_cache_loaded[];
-extern unsigned char g_sdram_base[];
-extern unsigned char g_boot_info_word14[]; /* linker constant; its address is the value */
+extern unsigned char g_boot_svc_table[]; /* linker constant: the address of svc_dispatch_table (early_boot.S), which
+   later boot stages call through the boot info block */
 extern unsigned char g_sysmem_pool[];
 extern unsigned char g_dprmem_pool[];
 extern unsigned char g_sram_base[];
 extern unsigned char g_sdram_pool_base[];
 extern unsigned char g_sdram_pool_size[];
 
-void nop_d364(unsigned int a) { (void)a; }
+void boot_fatal_error_hook(unsigned int a) { (void)a; }
 
 /* report a failed check and enter the panic handler. */
 void boot_assert_failed(const char *file, int line)
 {
     console_printf("error at %s:%d\r\n", file, line);
-    boot_f3a0("Kernel error.", "panic.ldf");
+    boot_fatal_error("Kernel error.", "panic.ldf");
 }
 
 /* print system error code and enter panic handler. */
 void boot_kernel_error(int code)
 {
     console_printf("system error: %d\r\n", code);
-    boot_f3a0("Kernel error.", "panic.ldf");
+    boot_fatal_error("Kernel error.", "panic.ldf");
 }
 
 void thunk_wdog_disable_a(void) { wdog_disable(); }
@@ -60,7 +60,7 @@ void boot_reboot(void)
     boot_reboot_or_poweroff(0, 0);
 }
 
-void boot_d3d8(void)
+void boot_stop_until_on_key(void)
 {
     wdog_disable();
     thunk_wait_on_key_reset();
@@ -95,19 +95,19 @@ int boot_wait_on_key_reset(void)
     return boot_reboot_or_poweroff(0, 0);
 }
 
-void boot_set_delay_d4a8(int val)
+void boot_set_progress(int val)
 {
     unsigned short *base = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[7] = (unsigned short)(val + 1000);
 }
 
-/* update region 8 mapping under IRQ lock. */
-void boot_d4d8(unsigned int arg)
+/* run boot ROM service 8: load preset `arg` into the register block at 0x90110B00 (see early_boot.S). */
+void boot_set_lock_preset(unsigned int arg)
 {
     unsigned int old = TCT_Control_Interrupts(~0u);
-    unsigned int prev = cx2_mmu_remap_cached();
+    unsigned int prev = mmu_map_boot_rom();
     sec_svc_call(8u, arg, 0u);
-    mmu_remap(prev);
+    mmu_restore_boot_rom(prev);
     TCT_Control_Interrupts(old);
 }
 
@@ -116,11 +116,11 @@ void boot_print_option(void)
 {
     const char *msg;
     console_printf("Boot option: ");
-    if (keypad_get_56())
+    if (keypad_chord_boot_loader())
         msg = "Download Boot Loader";
-    else if (keypad_get_46())
+    else if (keypad_chord_mfg_data())
         msg = "Download Manufacturing Data";
-    else if (keypad_get_4e())
+    else if (keypad_chord_recovery())
         msg = "Recovery Mode";
     else if (!keypad_total_pressed())
         msg = "Normal";
@@ -148,7 +148,7 @@ void boot_enter_recovery(void)
     thunk_wait_on_key_reset();
 }
 
-/* allocate buffer from pool 3, run drv23 cmd 0x3FE, invoke handler. */
+/* read the code block of the manufacturing data, if there is one, and run it. */
 void boot_run_mf_code(void)
 {
     unsigned int sz = mf_cmd_get_code_size();
@@ -163,7 +163,7 @@ void boot_run_mf_code(void)
     }
 }
 
-/* load drv23 table into drv22, init SDRAM, print size in MB. */
+/* hand the SDRAM init table from the manufacturing data to the SDRAM driver, start the SDRAM and map it. */
 void boot_init_dram_table(void)
 {
     unsigned int count = mf_cmd_get_dram_table_count();
@@ -214,8 +214,8 @@ int boot_sdram_memtest(void)
     return 0;
 }
 
-/* read u16 from ptt_cmd_read_first_u16, returning 0 on error. */
-unsigned short read_u16_d958(void)
+/* read the first field of the boot data in flash, or 0 on error. */
+unsigned short boot_read_bootdata(void)
 {
     unsigned short v = 0;
     if (ptt_cmd_read_first_u16(&v) != 0) {
@@ -225,9 +225,9 @@ unsigned short read_u16_d958(void)
     return v;
 }
 
-void boot_d990(void)
+void boot_apply_bootdata(void)
 {
-    boot_d4d8(read_u16_d958());
+    boot_set_lock_preset(boot_read_bootdata());
 }
 
 /* flush UART and download via XMODEM, reboot or enter error handler. */
@@ -255,39 +255,39 @@ void boot_check_nand(void)
 
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     console_printf("Last boot progress: %d\r\n", ((unsigned short *)base)[7]);
-    boot_set_delay_d4a8(5);
+    boot_set_progress(5);
     boot_keypad_init();
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[0] = thunk_boot_get_version_u32();
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[16] = pmu_cmd_get_on_key_level();
-    boot_set_delay_d4a8(10);
+    boot_set_progress(10);
     console_printf("\r\nAvailable system memory: %d\r\n", 29692);
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    base[14] = (unsigned int)g_boot_info_word14;
-    boot_set_delay_d4a8(15);
+    base[14] = (unsigned int)g_boot_svc_table;
+    boot_set_progress(15);
     old_irq = TCT_Control_Interrupts(-1);
     sha256_clock_on();
     {
-        unsigned int prev = cx2_mmu_remap_cached();
+        unsigned int prev = mmu_map_boot_rom();
         sec_svc_call(9u, 0u, 0u);
-        mmu_remap(prev);
+        mmu_restore_boot_rom(prev);
     }
     TCT_Control_Interrupts(old_irq);
-    boot_set_delay_d4a8(20);
+    boot_set_progress(20);
     console_printf("Checking for NAND: ");
     nand_print_info();
-    boot_set_delay_d4a8(25);
+    boot_set_progress(25);
     boot_print_device_id();
-    boot_set_delay_d4a8(30);
+    boot_set_progress(30);
     keypad_wait_release();
-    if (keypad_get_4e() != 0) {
+    if (keypad_chord_recovery() != 0) {
         boot_print_option();
         boot_enter_recovery();
     }
-    if (keypad_get_46() != 0 || mf_cmd_get_state() == 2)
+    if (keypad_chord_mfg_data() != 0 || mf_cmd_get_state() == 2)
         boot_mfg_install_msg();
-    boot_set_delay_d4a8(35);
+    boot_set_progress(35);
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     keypad_copy_state((unsigned char *)base + 28);
     boot_run_mf_code();
@@ -297,25 +297,25 @@ void boot_check_nand(void)
         console_printf("   Clearing fastboot due to HW reset!\n\r");
         fastboot_cache_clear();
     }
-    boot_set_delay_d4a8(40);
+    boot_set_progress(40);
     boot_init_dram_table();
-    boot_set_delay_d4a8(45);
+    boot_set_progress(45);
     boot_fastboot_resume();
-    boot_set_delay_d4a8(60);
+    boot_set_progress(60);
     if (boot_sdram_memtest() == 0)
-        boot_f3a0("Stubbornly refusing to boot due to memory failure.", "panic.ldf");
-    boot_set_delay_d4a8(65);
+        boot_fatal_error("Stubbornly refusing to boot due to memory failure.", "panic.ldf");
+    boot_set_progress(65);
     boot_clear_sdram((unsigned int *)0x11FDA800u, (unsigned int *)0x12000000u, 1u);
     boot_clear_sdram((unsigned int *)g_sdram_base, (unsigned int *)0x11F00000u, 8u);
-    boot_set_delay_d4a8(70);
+    boot_set_progress(70);
     fatal_set_hook0((unsigned int)boot_kernel_error);
     boot_print_option();
-    boot_d990();
-    if (keypad_get_56() == 0) {
+    boot_apply_bootdata();
+    if (keypad_chord_boot_loader() == 0) {
         console_printf("\n\rLoading from Boot Loader partition...\n\n\r");
         base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
         ((unsigned short *)base)[7] = 1u;
-        boot_load_and_exec_part(1, "Boot Loader", boot_print_pct_dd1c);
+        boot_load_and_exec_part(1, "Boot Loader", boot_print_percent);
         console_printf("\n\rError loading from Boot Loader partition, install new version.\n\r");
     }
     wdog_disable();
@@ -344,7 +344,7 @@ void boot_maybe_start_wdog(void)
     s->started = 1u;
 }
 
-void boot_print_pct_dd1c(int pct)
+void boot_print_percent(int pct)
 {
     console_printf("\r%d%%", pct);
     if (pct == 100)

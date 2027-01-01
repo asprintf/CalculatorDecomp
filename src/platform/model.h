@@ -15,7 +15,7 @@ struct MiscIdCache {
 extern struct MiscIdCache g_misc_id;
 
 void __stack_chk_fail(void);
-void init_ec00_once(void);
+void stack_guard_init(void);
 void *obj_get_name(struct DrvObj *drv);
 void misc_cache_chip_id(void);
 int is_model_cx2(void);

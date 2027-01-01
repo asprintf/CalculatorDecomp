@@ -23,8 +23,8 @@ struct FwImgHdr {
     unsigned int field_44[16];
 };
 
-int irq4_dispatch_ff2c(void);
-int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3, unsigned int a4, unsigned short a5);
+int crypto_init(void);
+int crypto_verify_sig(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3, unsigned int a4, unsigned short a5);
 int crypto_verify_sig_sizes(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned short a5);
 unsigned int tlv_read_len(const unsigned char *p);
 unsigned int asn1_hdr_len(const void *p);

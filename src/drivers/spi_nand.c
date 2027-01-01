@@ -1,6 +1,7 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Serial NAND chip access: page and spare transfers, ECC status, bad blocks, erase. */
 
+#include "startup.h"
 #include "spi_nand.h"
 #include "console.h"
 #include "libc.h"
@@ -9,7 +10,6 @@
 #include "nucleus/nucleus.h"
 #include "serial_flash_client.h"
 
-extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 
 /* fill in the serial flash controller command (struct SfcCmd) for a NAND opcode. */
 void spi_nand_build_cmd(struct SpiDesc *desc, unsigned char op, unsigned int arg0, unsigned int arg2)

@@ -13,11 +13,11 @@
 #include "uart.h"
 #include "vic.h"
 
-/* empty no-op callback. */
-void nop_f120(void) {}
+/* called after the last byte of an image; does nothing in this build. */
+void decomp_finish(void) {}
 
-/* zero 160-byte BitAcc state and set output pointer field at +0x88. */
-void zero_160_set_88(unsigned int *p, unsigned int val)
+/* clear a DecompState (decompress.c) and set its output pointer. */
+void decomp_init(unsigned int *p, unsigned int val)
 {
     memset(p, 0, 160);
     p[0x88 / 4] = val;
@@ -34,12 +34,12 @@ void boot_print_device_id(void)
 
 int batt_is_low(void)
 {
-    return stub_zero_de80(3) <= 0xBB7;
+    return batt_read_stub(3) <= 0xBB7;
 }
 
 int batt_is_ok(void)
 {
-    return stub_zero_de80(3) > 0xBB8;
+    return batt_read_stub(3) > 0xBB8;
 }
 
 /* block until battery level is OK. */
@@ -71,11 +71,12 @@ void on_key_wait_release(void)
     }
 }
 
-/* shut down peripherals, configure wake IRQ 16, and trigger power-off. */
+/* turn the device off: wait for the ON key to be released, allow the ON key and timers to wake it, then
+   deep sleep. */
 void boot_power_off(void)
 {
     console_printf("Turning device off\n\r");
-    boot_d3d8();
+    boot_stop_until_on_key();
     on_key_wait_release();
     pmu_cmd_wakeup_enable(15u);
     pmu_cmd_wakeup_enable(6u);
@@ -84,5 +85,5 @@ void boot_power_off(void)
     vic_clear_all_irqs();
     vic_select_irq(16);
     vic_enable_irq(16);
-    gpio_pin28_reset_12();
+    board_power_off();
 }

@@ -19,7 +19,7 @@ extern volatile unsigned int g_mmio_misc;
 
 void __stack_chk_fail(void) { fatal_error_handler(16); }
 
-void init_ec00_once(void)
+void stack_guard_init(void)
 {
     if (!__stack_chk_guard)
         __stack_chk_guard = (unsigned int)boot_seed_rand_chip_id();

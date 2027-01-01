@@ -380,7 +380,7 @@ void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
     switch (cmd) {
     case 1: {
         priv[27] = (unsigned int)"mf-data{default}";
-        if (stub_zero_df6c() == 0) {
+        if (boot_get_stage() == 0) {
             g_tlv_cbs[4] = g_tlv_cbs[0];
             g_tlv_cbs[5] = g_tlv_cbs[1];
         } else {

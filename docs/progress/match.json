@@ -859,12 +859,12 @@
    "score": 1.0
   },
   "00005F08": {
-   "name": "pmu_nop_5f08",
+   "name": "pmu_nop_1",
    "status": "match",
    "score": 1.0
   },
   "00005F0C": {
-   "name": "pmu_nop_5f0c",
+   "name": "pmu_nop_2",
    "status": "match",
    "score": 1.0
   },
@@ -1109,7 +1109,7 @@
    "score": 1.0
   },
   "00006FC4": {
-   "name": "pmu_install_sleep_stub",
+   "name": "pmu_install_sleep_code",
    "status": "match",
    "score": 1.0
   },
@@ -2034,7 +2034,7 @@
    "score": 1.0
   },
   "0000D364": {
-   "name": "nop_d364",
+   "name": "boot_fatal_error_hook",
    "status": "match",
    "score": 1.0
   },
@@ -2064,7 +2064,7 @@
    "score": 1.0
   },
   "0000D3D8": {
-   "name": "boot_d3d8",
+   "name": "boot_stop_until_on_key",
    "status": "match",
    "score": 1.0
   },
@@ -2079,12 +2079,12 @@
    "score": 1.0
   },
   "0000D4A8": {
-   "name": "boot_set_delay_d4a8",
+   "name": "boot_set_progress",
    "status": "match",
    "score": 1.0
   },
   "0000D4D8": {
-   "name": "boot_d4d8",
+   "name": "boot_set_lock_preset",
    "status": "match",
    "score": 1.0
   },
@@ -2134,12 +2134,12 @@
    "score": 1.0
   },
   "0000D958": {
-   "name": "read_u16_d958",
+   "name": "boot_read_bootdata",
    "status": "match",
    "score": 1.0
   },
   "0000D990": {
-   "name": "boot_d990",
+   "name": "boot_apply_bootdata",
    "status": "match",
    "score": 1.0
   },
@@ -2164,7 +2164,7 @@
    "score": 1.0
   },
   "0000DD1C": {
-   "name": "boot_print_pct_dd1c",
+   "name": "boot_print_percent",
    "status": "match",
    "score": 1.0
   },
@@ -2194,7 +2194,7 @@
    "score": 1.0
   },
   "0000DE48": {
-   "name": "get_var_cc5c_addr",
+   "name": "get_errno_addr",
    "status": "match",
    "score": 1.0
   },
@@ -2229,7 +2229,7 @@
    "score": 1.0
   },
   "0000DE80": {
-   "name": "stub_zero_de80",
+   "name": "batt_read_stub",
    "status": "match",
    "score": 1.0
   },
@@ -2274,12 +2274,12 @@
    "score": 1.0
   },
   "0000DED0": {
-   "name": "stub_zero_ded0",
+   "name": "pmu_rails_busy_stub",
    "status": "match",
    "score": 1.0
   },
   "0000DED8": {
-   "name": "nop_ded8",
+   "name": "log_stub",
    "status": "match",
    "score": 1.0
   },
@@ -2299,7 +2299,7 @@
    "score": 1.0
   },
   "0000DF6C": {
-   "name": "stub_zero_df6c",
+   "name": "boot_get_stage",
    "status": "match",
    "score": 1.0
   },
@@ -2339,42 +2339,42 @@
    "score": 1.0
   },
   "0000E338": {
-   "name": "keypad_get_00",
+   "name": "keypad_chord_0",
    "status": "match",
    "score": 1.0
   },
   "0000E348": {
-   "name": "keypad_get_4e",
+   "name": "keypad_chord_recovery",
    "status": "match",
    "score": 1.0
   },
   "0000E35C": {
-   "name": "keypad_get_46",
+   "name": "keypad_chord_mfg_data",
    "status": "match",
    "score": 1.0
   },
   "0000E370": {
-   "name": "keypad_get_20",
+   "name": "keypad_chord_4",
    "status": "match",
    "score": 1.0
   },
   "0000E384": {
-   "name": "keypad_get_56",
+   "name": "keypad_chord_boot_loader",
    "status": "match",
    "score": 1.0
   },
   "0000E398": {
-   "name": "keypad_get_18",
+   "name": "keypad_chord_3",
    "status": "match",
    "score": 1.0
   },
   "0000E3AC": {
-   "name": "keypad_get_10",
+   "name": "keypad_chord_2",
    "status": "match",
    "score": 1.0
   },
   "0000E3C0": {
-   "name": "keypad_get_08",
+   "name": "keypad_chord_1",
    "status": "match",
    "score": 1.0
   },
@@ -2389,7 +2389,7 @@
    "score": 1.0
   },
   "0000E468": {
-   "name": "keypad_get_78",
+   "name": "keypad_scan_done",
    "status": "match",
    "score": 1.0
   },
@@ -2454,7 +2454,7 @@
    "score": 1.0
   },
   "0000E7C0": {
-   "name": "bit_encode_stream",
+   "name": "boot_decompress_image",
    "status": "match",
    "score": 1.0
   },
@@ -2529,27 +2529,27 @@
    "score": 1.0
   },
   "0000EF94": {
-   "name": "bit_acc_flush_u16",
+   "name": "decomp_write_halfwords",
    "status": "match",
    "score": 1.0
   },
   "0000F048": {
-   "name": "bit_acc_feed_byte",
+   "name": "decomp_feed_header",
    "status": "match",
    "score": 1.0
   },
   "0000F0F0": {
-   "name": "bit_acc_push_f0f0",
+   "name": "decomp_feed_data",
    "status": "match",
    "score": 1.0
   },
   "0000F120": {
-   "name": "nop_f120",
+   "name": "decomp_finish",
    "status": "match",
    "score": 1.0
   },
   "0000F124": {
-   "name": "zero_160_set_88",
+   "name": "decomp_init",
    "status": "match",
    "score": 1.0
   },
@@ -2604,7 +2604,7 @@
    "score": 1.0
   },
   "0000F3A0": {
-   "name": "boot_f3a0",
+   "name": "boot_fatal_error",
    "status": "match",
    "score": 1.0
   },
@@ -2649,7 +2649,7 @@
    "score": 1.0
   },
   "0000F510": {
-   "name": "poll_f43c_5120",
+   "name": "console_drain_input",
    "status": "match",
    "score": 1.0
   },
@@ -2669,12 +2669,12 @@
    "score": 1.0
   },
   "0000F854": {
-   "name": "nop_f854",
+   "name": "boot_before_jump_hook",
    "status": "match",
    "score": 1.0
   },
   "0000F858": {
-   "name": "record_elapsed_f858",
+   "name": "boot_save_load_time",
    "status": "match",
    "score": 1.0
   },
@@ -2764,12 +2764,12 @@
    "score": 1.0
   },
   "0000FB50": {
-   "name": "boot_print_banner",
+   "name": "boot_build_date_str",
    "status": "match",
    "score": 1.0
   },
   "0000FB5C": {
-   "name": "get_build_date_str",
+   "name": "boot_copyright_str",
    "status": "match",
    "score": 1.0
   },
@@ -2814,7 +2814,7 @@
    "score": 1.0
   },
   "0000FDD0": {
-   "name": "boot_get_version_if_mode5",
+   "name": "boot_get_version_if_stage5",
    "status": "match",
    "score": 1.0
   },
@@ -2844,12 +2844,12 @@
    "score": 1.0
   },
   "0000FF2C": {
-   "name": "irq4_dispatch_ff2c",
+   "name": "crypto_init",
    "status": "match",
    "score": 1.0
   },
   "0000FF44": {
-   "name": "crypto_dispatch_desc21",
+   "name": "crypto_verify_sig",
    "status": "match",
    "score": 1.0
   },
@@ -2999,7 +2999,7 @@
    "score": 1.0
   },
   "00010FD4": {
-   "name": "get_cached_clamp127",
+   "name": "sdram_size_mb_clamped",
    "status": "match",
    "score": 1.0
   },
@@ -3064,7 +3064,7 @@
    "score": 1.0
   },
   "000113B0": {
-   "name": "init_ec00_once",
+   "name": "stack_guard_init",
    "status": "match",
    "score": 1.0
   },
@@ -3564,12 +3564,12 @@
    "score": 1.0
   },
   "00012DDC": {
-   "name": "mmu_remap",
+   "name": "mmu_restore_boot_rom",
    "status": "match",
    "score": 1.0
   },
   "00012E24": {
-   "name": "cx2_mmu_remap_cached",
+   "name": "mmu_map_boot_rom",
    "status": "match",
    "score": 1.0
   },
@@ -3594,7 +3594,7 @@
    "score": 1.0
   },
   "00012EB0": {
-   "name": "nop_12eb0",
+   "name": "board_nop",
    "status": "match",
    "score": 1.0
   },
@@ -3644,12 +3644,12 @@
    "score": 1.0
   },
   "00013080": {
-   "name": "gpio_pin28_pulse_13",
+   "name": "board_halt",
    "status": "match",
    "score": 1.0
   },
   "00013094": {
-   "name": "gpio_pin28_reset_12",
+   "name": "board_power_off",
    "status": "match",
    "score": 1.0
   },
@@ -3754,7 +3754,7 @@
    "score": 1.0
   },
   "00013480": {
-   "name": "init_ec58_once",
+   "name": "vic_choose_irq_map",
    "status": "match",
    "score": 1.0
   },
@@ -3949,12 +3949,12 @@
    "score": 1.0
   },
   "0001652C": {
-   "name": "get_var_8830_addr",
+   "name": "get_pow10_table",
    "status": "match",
    "score": 1.0
   },
   "00016538": {
-   "name": "get_var_8878_addr",
+   "name": "get_pow10_neg_table",
    "status": "match",
    "score": 1.0
   },
@@ -4234,127 +4234,127 @@
    "score": 1.0
   },
   "000182D4": {
-   "name": "ncs_stub_182d4",
+   "name": "ncs_des3_stub0",
    "status": "match",
    "score": 1.0
   },
   "000182DC": {
-   "name": "ncs_stub_182dc",
+   "name": "ncs_des3_stub1",
    "status": "match",
    "score": 1.0
   },
   "000182E4": {
-   "name": "ncs_stub_182e4",
+   "name": "ncs_des3_stub2",
    "status": "match",
    "score": 1.0
   },
   "000182E8": {
-   "name": "ncs_stub_182e8",
+   "name": "ncs_des3_stub3",
    "status": "match",
    "score": 1.0
   },
   "000182EC": {
-   "name": "ncs_stub_182ec",
+   "name": "ncs_des3_stub4",
    "status": "match",
    "score": 1.0
   },
   "000182F0": {
-   "name": "ncs_stub_182f0",
+   "name": "ncs_des3_stub5",
    "status": "match",
    "score": 1.0
   },
   "000182F4": {
-   "name": "ncs_stub_182f4",
+   "name": "ncs_cast_stub0",
    "status": "match",
    "score": 1.0
   },
   "000182FC": {
-   "name": "ncs_stub_182fc",
+   "name": "ncs_cast_stub1",
    "status": "match",
    "score": 1.0
   },
   "00018304": {
-   "name": "ncs_stub_18304",
+   "name": "ncs_cast_stub2",
    "status": "match",
    "score": 1.0
   },
   "00018308": {
-   "name": "ncs_stub_18308",
+   "name": "ncs_cast_stub3",
    "status": "match",
    "score": 1.0
   },
   "0001830C": {
-   "name": "ncs_stub_1830c",
+   "name": "ncs_cast_stub4",
    "status": "match",
    "score": 1.0
   },
   "00018310": {
-   "name": "ncs_stub_18310",
+   "name": "ncs_cast_stub5",
    "status": "match",
    "score": 1.0
   },
   "00018314": {
-   "name": "ncs_stub_18314",
+   "name": "ncs_des_stub0",
    "status": "match",
    "score": 1.0
   },
   "0001831C": {
-   "name": "ncs_stub_1831c",
+   "name": "ncs_des_stub1",
    "status": "match",
    "score": 1.0
   },
   "00018324": {
-   "name": "ncs_stub_18324",
+   "name": "ncs_des_stub_unused",
    "status": "match",
    "score": 1.0
   },
   "00018328": {
-   "name": "ncs_stub_18328",
+   "name": "ncs_des_stub2",
    "status": "match",
    "score": 1.0
   },
   "0001832C": {
-   "name": "ncs_stub_1832c",
+   "name": "ncs_des_stub3",
    "status": "match",
    "score": 1.0
   },
   "00018330": {
-   "name": "ncs_stub_18330",
+   "name": "ncs_des_stub4",
    "status": "match",
    "score": 1.0
   },
   "00018334": {
-   "name": "ncs_stub_18334",
+   "name": "ncs_des_stub5",
    "status": "match",
    "score": 1.0
   },
   "00018338": {
-   "name": "ncs_stub_18338",
+   "name": "ncs_md4_stub_init",
    "status": "match",
    "score": 1.0
   },
   "00018340": {
-   "name": "ncs_stub_18340",
+   "name": "ncs_md4_stub_update",
    "status": "match",
    "score": 1.0
   },
   "00018348": {
-   "name": "ncs_stub_18348",
+   "name": "ncs_md4_stub_final",
    "status": "match",
    "score": 1.0
   },
   "00018350": {
-   "name": "ncs_stub_18350",
+   "name": "ncs_md5_stub_init",
    "status": "match",
    "score": 1.0
   },
   "00018358": {
-   "name": "ncs_stub_18358",
+   "name": "ncs_md5_stub_update",
    "status": "match",
    "score": 1.0
   },
   "00018360": {
-   "name": "ncs_stub_18360",
+   "name": "ncs_md5_stub_final",
    "status": "match",
    "score": 1.0
   },
@@ -4379,52 +4379,52 @@
    "score": 1.0
   },
   "00018388": {
-   "name": "ncs_stub_18388",
+   "name": "ncs_sha256_stub_init",
    "status": "match",
    "score": 1.0
   },
   "00018390": {
-   "name": "ncs_stub_18390",
+   "name": "ncs_sha256_stub_update",
    "status": "match",
    "score": 1.0
   },
   "00018398": {
-   "name": "ncs_stub_18398",
+   "name": "ncs_sha256_stub_final",
    "status": "match",
    "score": 1.0
   },
   "000183A0": {
-   "name": "ncs_stub_183a0",
+   "name": "ncs_blowfish_stub0",
    "status": "match",
    "score": 1.0
   },
   "000183A8": {
-   "name": "ncs_stub_183a8",
+   "name": "ncs_blowfish_stub1",
    "status": "match",
    "score": 1.0
   },
   "000183B0": {
-   "name": "ncs_stub_183b0",
+   "name": "ncs_blowfish_stub2",
    "status": "match",
    "score": 1.0
   },
   "000183B4": {
-   "name": "ncs_stub_183b4",
+   "name": "ncs_blowfish_stub3",
    "status": "match",
    "score": 1.0
   },
   "000183B8": {
-   "name": "ncs_stub_183b8",
+   "name": "ncs_blowfish_stub4",
    "status": "match",
    "score": 1.0
   },
   "000183BC": {
-   "name": "ncs_stub_183bc",
+   "name": "ncs_blowfish_stub5",
    "status": "match",
    "score": 1.0
   },
   "000183C0": {
-   "name": "ncs_stub_183c0",
+   "name": "ncs_sig_stub",
    "status": "match",
    "score": 1.0
   },
@@ -4479,102 +4479,102 @@
    "score": 1.0
   },
   "0001840C": {
-   "name": "ncs_stub_1840c",
+   "name": "ncs_rc2_stub0",
    "status": "match",
    "score": 1.0
   },
   "00018414": {
-   "name": "ncs_stub_18414",
+   "name": "ncs_rc2_stub1",
    "status": "match",
    "score": 1.0
   },
   "0001841C": {
-   "name": "ncs_stub_1841c",
+   "name": "ncs_rc2_stub2",
    "status": "match",
    "score": 1.0
   },
   "00018420": {
-   "name": "ncs_stub_18420",
+   "name": "ncs_rc2_stub3",
    "status": "match",
    "score": 1.0
   },
   "00018424": {
-   "name": "ncs_stub_18424",
+   "name": "ncs_rc4_stub0",
    "status": "match",
    "score": 1.0
   },
   "0001842C": {
-   "name": "ncs_stub_1842c",
+   "name": "ncs_rc4_stub1",
    "status": "match",
    "score": 1.0
   },
   "00018434": {
-   "name": "ncs_stub_18434",
+   "name": "ncs_rc4_stub2",
    "status": "match",
    "score": 1.0
   },
   "00018438": {
-   "name": "ncs_stub_18438",
+   "name": "ncs_unknown_stub0",
    "status": "match",
    "score": 1.0
   },
   "00018440": {
-   "name": "ncs_stub_18440",
+   "name": "ncs_unknown_stub1",
    "status": "match",
    "score": 1.0
   },
   "00018448": {
-   "name": "ncs_stub_18448",
+   "name": "ncs_unknown_stub2",
    "status": "match",
    "score": 1.0
   },
   "00018450": {
-   "name": "ncs_stub_18450",
+   "name": "ncs_aes_stub0",
    "status": "match",
    "score": 1.0
   },
   "00018458": {
-   "name": "ncs_stub_18458",
+   "name": "ncs_aes_stub1",
    "status": "match",
    "score": 1.0
   },
   "00018460": {
-   "name": "ncs_stub_18460",
+   "name": "ncs_aes_stub_unused0",
    "status": "match",
    "score": 1.0
   },
   "00018468": {
-   "name": "ncs_stub_18468",
+   "name": "ncs_aes_stub_unused1",
    "status": "match",
    "score": 1.0
   },
   "00018470": {
-   "name": "ncs_stub_18470",
+   "name": "ncs_aes_stub_unused2",
    "status": "match",
    "score": 1.0
   },
   "00018474": {
-   "name": "ncs_stub_18474",
+   "name": "ncs_aes_stub_unused3",
    "status": "match",
    "score": 1.0
   },
   "00018478": {
-   "name": "ncs_stub_18478",
+   "name": "ncs_aes_stub2",
    "status": "match",
    "score": 1.0
   },
   "0001847C": {
-   "name": "ncs_stub_1847c",
+   "name": "ncs_aes_stub3",
    "status": "match",
    "score": 1.0
   },
   "00018480": {
-   "name": "ncs_stub_18480",
+   "name": "ncs_aes_stub4",
    "status": "match",
    "score": 1.0
   },
   "00018484": {
-   "name": "ncs_stub_18484",
+   "name": "ncs_aes_stub5",
    "status": "match",
    "score": 1.0
   },

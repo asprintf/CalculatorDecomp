@@ -7,8 +7,10 @@
 #include "nucleus/nucleus.h"
 #include "uart.h"
 
-extern const unsigned char g_sdram_test_pattern[];
+/* Declared here, not taken from startup.h: sdram_verify_pattern stops matching with more declarations. */
 extern unsigned char g_sdram_base[];
+
+extern const unsigned char g_sdram_test_pattern[];
 extern unsigned char g_sdram_end[];
 
 /* 16-bit walking-1 / walking-0 SDRAM data bus test at 0x10000000. */

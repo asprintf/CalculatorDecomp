@@ -267,7 +267,7 @@ unsigned char TI_PMU_wakeupStatus(void)
     req[0] = 0x3EFu;
     drv_ioctl((struct DrvObj *)pmu_get_handle(), (struct DrvReq *)req);
     name = pmu_wakeup_source_name(((unsigned char *)req)[12]);
-    nop_ded8("../device/pmu/src/pmu.c", 171u, 0x0A000001u, 2u,
+    log_stub("../device/pmu/src/pmu.c", 171u, 0x0A000001u, 2u,
              "%s(): Woke up with %s.\r\n", "TI_PMU_wakeupStatus", name);
     return ((unsigned char *)req)[12];
 }

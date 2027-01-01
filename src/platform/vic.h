@@ -21,6 +21,6 @@ unsigned int vic_get_irq_bit(unsigned int idx);
 unsigned int vic_get_intenable(void);
 void vic_set_intenable(unsigned int mask);
 void vic_clear_all_irqs(void);
-void init_ec58_once(void);
+void vic_choose_irq_map(void);
 
 #endif /* VIC_H */

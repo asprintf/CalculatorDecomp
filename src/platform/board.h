@@ -10,7 +10,7 @@ void gpio_pin27_set(void);
 void gpio_pin27_clr(void);
 void idle_enter_cb(void);
 void idle_exit_cb(void);
-void gpio_pin28_reset_12(void);
+void board_power_off(void);
 int drv_broadcast_suspend(void);
 
 #endif /* BOARD_H */

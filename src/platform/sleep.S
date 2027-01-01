@@ -1,5 +1,5 @@
 /* BASE: 0x00023718 SIZE: 0x4B0 */
-/* Low-power sleep, standby, WFI, SDRAM self-refresh, and IRQ mask stubs. */
+/* Sleep, idle and clock change code. It runs from SRAM because the SDRAM may be in self-refresh. */
 
     .arm
     .syntax unified
@@ -7,19 +7,20 @@
 
     .global pwr_deep_sleep
     .global pwr_suspend_resume
+    .global pwr_loop_forever
     .global pwr_halt_wfi
-    .global pwr_wfi
-    .global pwr_idle_wfi
-    .global pwr_enter_sleep_mode
+    .global pwr_idle
+    .global pwr_idle_ddr_refresh
+    .global pwr_set_clock_ddr_refresh
     .global pwr_ddr_self_refresh_enter
     .global pwr_ddr_self_refresh_exit
     .global pwr_lcd_standby_enter
     .global pwr_lcd_standby_exit
     .global pwr_irq_enable
     .global pwr_irq_disable
-    .global pwr_ddr_reconfig_wfi
+    .global pwr_set_clock
 
-/* clean/drain cache, disable MMU/caches, LCD standby, WFI halt. */
+/* power off: caches and MMU off, then PMU sleep command 2. Only a reset follows. */
 pwr_deep_sleep:
     mov     r0, #0
 1:  mrc     p15, 0, pc, c7, c10, 3
@@ -133,6 +134,9 @@ pwr_suspend_resume:
     str     r3, [r0, #0x10]
     bl      pwr_lcd_standby_exit
     pop     {r4-r7, pc}
+
+/* sram_loop_forever (trampolines.S) jumps here. */
+pwr_loop_forever:
     b       .
 
 pwr_halt_wfi:
@@ -148,12 +152,14 @@ pwr_halt_wfi:
     mcr     p15, 0, r0, c7, c0, 4
     b       .
 
-pwr_wfi:
+/* wait for an interrupt. */
+pwr_idle:
     mov     r0, #0
     mcr     p15, 0, r0, c7, c0, 4
     bx      lr
 
-pwr_idle_wfi:
+/* wait for an interrupt with the SDRAM in self-refresh. */
+pwr_idle_ddr_refresh:
     push    {r4-r7, lr}
     mov     r0, #0
     mcr     p15, 0, r0, c7, c10, 4
@@ -163,7 +169,9 @@ pwr_idle_wfi:
     bl      pwr_ddr_self_refresh_exit
     pop     {r4-r7, pc}
 
-pwr_enter_sleep_mode:
+/* write r1 to the PMU clock register with the SDRAM in self-refresh, then r0 to SDRAM register 0x74.
+   Returns the old clock value. */
+pwr_set_clock_ddr_refresh:
     push    {r4-r5, lr}
     mov     r2, r1
     mov     r4, r0
@@ -297,7 +305,8 @@ pwr_irq_disable:
     msr     cpsr_fsxc, r2
     bx      lr
 
-pwr_ddr_reconfig_wfi:
+/* write r0 to the PMU clock register, wait until it applies, then r1 to SDRAM register 0x74. */
+pwr_set_clock:
     mov     ip, r1
     ldr     r1, .L_pmu_base
     str     r0, [r1, #0x30]
