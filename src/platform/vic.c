@@ -154,6 +154,6 @@ void vic_choose_irq_map(void)
     if (g_vic_state[0])
         return;
     g_vic_state[0] = 1u;
-    if (is_model_cx2())
+    if (is_aladdin())
         g_vic_irq_map.active = g_vic_irq_map.cx2;
 }

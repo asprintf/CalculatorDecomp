@@ -848,11 +848,11 @@ def main():
          [((n,), {}) for n in (0, 1, 0xFFFF, 0x10000, 0x10001)], []),
         ("div_ceil_4k", ROM_BASE + 0x00010F90,
          [((n,), {}) for n in (0, 1, 0xFFF, 0x1000, 0x1001)], []),
-        ("is_model_cx2", ROM_BASE + 0x00011708,
+        ("is_aladdin", ROM_BASE + 0x00011708,
          [((), {0x900A0000: struct.pack("<I", m), 0xA402EC04: bytes(8)}) for m in (0x202, 0x101, 0x10)], []),
-        ("is_model_101", ROM_BASE + 0x00011734,
+        ("is_firebird", ROM_BASE + 0x00011734,
          [((), {0x900A0000: struct.pack("<I", m), 0xA402EC04: bytes(8)}) for m in (0x202, 0x101, 0x10)], []),
-        ("is_model_10", ROM_BASE + 0x00011760,
+        ("is_phoenix", ROM_BASE + 0x00011760,
          [((), {0x900A0000: struct.pack("<I", m), 0xA402EC04: bytes(8)}) for m in (0x202, 0x101, 0x10)], []),
         ("sha256_clock_off", ROM_BASE + 0x00012E7C, [((), {})], []),
         ("BN_init", ROM_BASE + 0x0001A670,
@@ -5870,7 +5870,7 @@ def main():
          [(0xA402FCD8, 0x98)]),
         ("boot_check_nand", ROM_BASE + 0x0000DA10,
          [((), {
-             0x00011734: STUB_RET0, syms["is_model_101"]: STUB_RET0,
+             0x00011734: STUB_RET0, syms["is_firebird"]: STUB_RET0,
              0x00008708: stub_log(0, 1), syms["console_printf"]: stub_log(0, 1),
              0x0000D4A8: STUB_RET0, syms["boot_set_progress"]: STUB_RET0,
              0x0000E49C: STUB_RET0, syms["boot_keypad_init"]: STUB_RET0,
@@ -6637,10 +6637,10 @@ def main():
              0x00009814: STUB_BX_LR, syms["fatal_error_handler"]: STUB_BX_LR,
           }) for r in (0, -5)],
          []),
-        ("thunk_is_model_cx2", ROM_BASE + 0x000117B4,
+        ("thunk_is_aladdin", ROM_BASE + 0x000117B4,
          [((), {
              0x00011708: STUB_RET0 if v == 0 else STUB_RET1,
-             syms["is_model_cx2"]: STUB_RET0 if v == 0 else STUB_RET1,
+             syms["is_aladdin"]: STUB_RET0 if v == 0 else STUB_RET1,
           }) for v in (0, 1)],
          []),
         ("return_one", ROM_BASE + 0x000117C0,
@@ -6923,11 +6923,11 @@ def main():
         ("alloc_1k_table", ROM_BASE + 0x00011338, [((), rec(Dyn_Alloc_Zero_Words=B))], []),
         ("misc_set_chip_id", ROM_BASE + 0x000113D4, [((u32(), u32()), {}) for _ in range(4)], []),
         ("misc_set_field_8", ROM_BASE + 0x00011684, [((u32(),), {}) for _ in range(4)], []),
-        ("is_model_10_tag0", ROM_BASE + 0x00011784,
+        ("is_phoenix_tag0", ROM_BASE + 0x00011784,
          [((), {**gvar("g_misc_id", i, tag), **rec(misc_cache_chip_id=0)})
           for i in (0x10, 0x101) for tag in (0, 1, 0x100)], []),
-        ("thunk_is_model_101", ROM_BASE + 0x000117B8, [((), rec(is_model_101=v)) for v in (0, 1)], []),
-        ("thunk_is_model_10", ROM_BASE + 0x000117BC, [((), rec(is_model_10=v)) for v in (0, 1)], []),
+        ("thunk_is_firebird", ROM_BASE + 0x000117B8, [((), rec(is_firebird=v)) for v in (0, 1)], []),
+        ("thunk_is_phoenix", ROM_BASE + 0x000117BC, [((), rec(is_phoenix=v)) for v in (0, 1)], []),
         ("nand_reset_info", ROM_BASE + 0x000126AC,
          [((), {data_syms["g_nand_info"]: b"\xA5" * 48, **gvar("g_nand_info_loaded", 1)})], []),
         ("nand_raw_erase_blocks", ROM_BASE + 0x000126E0, [((u32(), u32()), rec(nand_cmd_erase_blocks=3)) for _ in range(4)], []),
@@ -6984,7 +6984,7 @@ def main():
                      ("boot_info_get_4c", ROM_BASE + 0x0000FBB8), ("boot_info_get_04", ROM_BASE + 0x0000FBE0),
                      ("boot_info_get_00", ROM_BASE + 0x0000FC08)):
         batch_n_tests.append((_nm, _ra, [
-            ((), {0xA4012EB0: rn.randbytes(0x50), 0xA403F600: rn.randbytes(0x50), **rec(is_model_101=v)})
+            ((), {0xA4012EB0: rn.randbytes(0x50), 0xA403F600: rn.randbytes(0x50), **rec(is_firebird=v)})
             for v in (0, 1)], []))
     for _nm, _ra in (("nand_get_info_byte1", ROM_BASE + 0x00012590), ("nand_get_info_byte0", ROM_BASE + 0x000125A8),
                      ("nand_get_user_spare_size", ROM_BASE + 0x00012608), ("nand_get_spare_size", ROM_BASE + 0x00012620)):

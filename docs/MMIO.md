@@ -109,5 +109,15 @@ and service 8 loads one of a few presets into it. Its purpose is not known.
 - **SDRAM controller:** `+0x04` holds the start command (bit 0) and "initialised" (bit 8). FTDDRII030 defines
   both bits the same way. `+0x10` holds the size code of each rank; that one is known from the code only.
 - **Timers:** the clock select register at `+0x80` is not part of an SP804. Its values are from Hackspire.
-- **Miscellaneous:** `+0x00` is the chip ID (`0x202` on the CX II); writing 2 to `+0x08` resets the chip.
+- **Miscellaneous:** `+0x00` is the chip ID in bits 0-23 and a tag in bits 24-31; writing 2 to `+0x08` resets the
+  chip. Each generation has its own ID, which the source names after TI's codenames:
+
+  | ID | Codename | Calculator |
+  |---|---|---|
+  | `0x10` | Phoenix | TI-Nspire (Clickpad and Touchpad) |
+  | `0x101` | Firebird | TI-Nspire CX; the CM ("Rabbit") has the same ID |
+  | `0x202` | Aladdin | TI-Nspire CX II |
+
+  The IDs and the first two codenames are from Hackspire. "Aladdin" is also in the ROM ("Aladdin PMU").
+  The Firebird emulator named under Sources is something else.
 - **Serial flash:** bits 29-31 of the feature register (`+0x54`) are unknown.

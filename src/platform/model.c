@@ -50,46 +50,46 @@ void misc_cache_chip_id(void)
     g_misc_id.tag = (unsigned char)(MISC->chip_id >> 24);
 }
 
-int is_model_cx2(void)
+int is_aladdin(void)
 {
     misc_cache_chip_id();
-    return g_misc_id.id == 0x202u;
+    return g_misc_id.id == CHIP_ID_ALADDIN;
 }
 
-int is_model_101(void)
+int is_firebird(void)
 {
     misc_cache_chip_id();
-    return g_misc_id.id == 0x101u;
+    return g_misc_id.id == CHIP_ID_FIREBIRD;
 }
 
-int is_model_10(void)
+int is_phoenix(void)
 {
     misc_cache_chip_id();
-    return g_misc_id.id == 0x10u;
+    return g_misc_id.id == CHIP_ID_PHOENIX;
 }
 
-/* chip ID is 0x10 and its tag byte is zero. */
-int is_model_10_tag0(void)
+/* a Phoenix whose chip ID has a tag byte of zero. */
+int is_phoenix_tag0(void)
 {
     misc_cache_chip_id();
-    if (g_misc_id.id != 0x10u)
+    if (g_misc_id.id != CHIP_ID_PHOENIX)
         return 0;
     return g_misc_id.tag == 0;
 }
 
-int thunk_is_model_cx2(void)
+int thunk_is_aladdin(void)
 {
-    return is_model_cx2();
+    return is_aladdin();
 }
 
-int thunk_is_model_101(void)
+int thunk_is_firebird(void)
 {
-    return is_model_101();
+    return is_firebird();
 }
 
-int thunk_is_model_10(void)
+int thunk_is_phoenix(void)
 {
-    return is_model_10();
+    return is_phoenix();
 }
 
 int return_one(void)

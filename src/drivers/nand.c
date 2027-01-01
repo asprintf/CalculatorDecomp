@@ -169,7 +169,7 @@ int cx2_nand_hw_probe(struct Driver *drv)
 {
     unsigned int *ctx = (unsigned int *)drv->priv;
 
-    if (is_model_cx2() && ctx[0] == 0u) {
+    if (is_aladdin() && ctx[0] == 0u) {
         gpio_set_direction(29u, 0u);
         gpio_set_output(29u, 0u);
         delay_ms_thunk(2u);

@@ -15,7 +15,12 @@ struct MiscRegs {
 
 #define MISC ((volatile struct MiscRegs *)0x900A0000u)
 
-/* Chip ID read once at startup: id is 0x202 on the CX II, 0x101 and 0x10 on older models. */
+/* Chip ID of each generation, under TI's codenames. */
+#define CHIP_ID_PHOENIX   0x10u     /* TI-Nspire (Clickpad and Touchpad) */
+#define CHIP_ID_FIREBIRD  0x101u    /* TI-Nspire CX, and the CM ("Rabbit") */
+#define CHIP_ID_ALADDIN   0x202u    /* TI-Nspire CX II */
+
+/* Chip ID read once at startup. */
 struct MiscIdCache {
     unsigned int id;
     unsigned char tag;
@@ -28,9 +33,9 @@ void __stack_chk_fail(void);
 void stack_guard_init(void);
 struct NuDriver *drv_get_nu_driver(struct Driver *drv);
 void misc_cache_chip_id(void);
-int is_model_cx2(void);
-int is_model_101(void);
-int thunk_is_model_cx2(void);
+int is_aladdin(void);
+int is_firebird(void);
+int thunk_is_aladdin(void);
 int return_one(void);
 
 #endif /* MODEL_H */

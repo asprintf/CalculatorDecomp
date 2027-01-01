@@ -560,16 +560,16 @@
 <rect class="f0 sep1" x="410.8" y="363.0" width="10.2" height="8.4"><title>00011D60 drv_broadcast_verbose, 48 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="421.0" y="363.0" width="9.4" height="8.4"><title>000100D8 read_be16_mask, 44 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="430.4" y="363.0" width="9.4" height="8.4"><title>00011034 sdram_top_region_2, 44 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="400.5" y="371.5" width="9.8" height="8.1"><title>00011784 is_model_10_tag0, 44 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="400.5" y="371.5" width="9.8" height="8.1"><title>00011784 is_phoenix_tag0, 44 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="400.5" y="379.5" width="9.8" height="8.1"><title>00011A74 drv_set_verbose, 44 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="400.5" y="387.6" width="9.8" height="8.1"><title>00011AA0 drv_set_disabled, 44 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="400.5" y="395.7" width="9.8" height="7.3"><title>00011D38 drv_broadcast_ready, 40 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="410.4" y="371.5" width="7.6" height="8.6"><title>0001100C sdram_top_region_1, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="417.9" y="371.5" width="7.6" height="8.6"><title>00011708 is_model_cx2, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="425.5" y="371.5" width="7.6" height="8.6"><title>00011734 is_model_101, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="417.9" y="371.5" width="7.6" height="8.6"><title>00011708 is_aladdin, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="425.5" y="371.5" width="7.6" height="8.6"><title>00011734 is_firebird, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="433.1" y="371.5" width="6.7" height="8.6"><title>000112B8 zero_u32_array, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="410.4" y="380.0" width="7.2" height="8.0"><title>000113B0 stack_guard_init, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="410.4" y="388.0" width="7.2" height="8.0"><title>00011760 is_model_10, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="410.4" y="388.0" width="7.2" height="8.0"><title>00011760 is_phoenix, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="410.4" y="396.0" width="7.2" height="7.0"><title>000116B4 drv_get_nu_driver, 28 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="417.6" y="380.0" width="8.7" height="5.8"><title>0001186C console_puts_if_enabled, 28 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="426.2" y="380.0" width="7.4" height="5.8"><title>000100C0 asn1_skip_hdr, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -592,9 +592,9 @@
 <rect class="f0 sep1" x="435.8" y="394.1" width="4.0" height="3.6"><title>000117C0 return_one, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="431.8" y="397.6" width="2.7" height="5.4"><title>000117C8 return_zero, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="434.5" y="397.6" width="2.7" height="2.7"><title>000112D8 thunk_dmc_deallocate, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="434.5" y="400.3" width="2.7" height="2.7"><title>000117B4 thunk_is_model_cx2, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="437.1" y="397.6" width="2.7" height="2.7"><title>000117B8 thunk_is_model_101, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="437.1" y="400.3" width="2.7" height="2.7"><title>000117BC thunk_is_model_10, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="434.5" y="400.3" width="2.7" height="2.7"><title>000117B4 thunk_is_aladdin, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="437.1" y="397.6" width="2.7" height="2.7"><title>000117B8 thunk_is_firebird, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="437.1" y="400.3" width="2.7" height="2.7"><title>000117BC thunk_is_phoenix, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <text class="m" font-size="10" x="292.9" y="306.0">10000  85/85</text>
 </g>
 <g><title>0x006000: 104 of 104 functions reconstructed</title>

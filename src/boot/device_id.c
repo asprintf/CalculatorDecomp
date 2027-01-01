@@ -28,9 +28,9 @@ signed char device_id_format_chip_hex(char *out, unsigned int max_len)
     if (max_len <= 32u)
         return -1;
     efuse_get_id(&lo, &hi, &flag);
-    if (is_model_101())
+    if (is_firebird())
         hi |= 0x80000000u;
-    if (is_model_cx2())
+    if (is_aladdin())
         hi &= ~0x80000000u;
     u32_to_hex_str(hi, out, 8);
     u32_to_hex_str(lo, out + 8, 8);

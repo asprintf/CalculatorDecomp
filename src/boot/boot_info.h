@@ -26,8 +26,8 @@ struct BootInfo {
     unsigned int console_port;     /* +0x68: serial port of the console */
 };
 
-/* The block is somewhere else on model 0x101. Needs model.h. */
-#define BOOT_INFO ((struct BootInfo *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u))
+/* The block is somewhere else on Firebird (CX and CM). Needs model.h. */
+#define BOOT_INFO ((struct BootInfo *)(is_firebird() ? 0xA4012EB0u : 0xA403F600u))
 
 const char *boot_build_date_str(void);
 const char *boot_copyright_str(void);

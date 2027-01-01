@@ -192,7 +192,7 @@ void mmu_restore_boot_rom(unsigned int val)
 {
     unsigned int addr = BOOT_INFO->svc_table;
 
-    if (is_model_cx2())
+    if (is_aladdin())
         mmu_set_l1_section((addr >> 20) << 20, val);
 }
 
@@ -202,7 +202,7 @@ unsigned int mmu_map_boot_rom(void)
 {
     unsigned int va = BOOT_INFO->svc_table;
 
-    if (!is_model_cx2())
+    if (!is_aladdin())
         return 0;
     if (pmu_cmd_810_bit0_is_clear())
         sfc_cmd_xip_on();

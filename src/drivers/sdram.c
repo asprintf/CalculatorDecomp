@@ -202,7 +202,7 @@ void sdram_cmd_set_init_table(unsigned int a, unsigned int b)
 
 unsigned int sdram_size_mb_cx2(void)
 {
-    if (is_model_cx2())
+    if (is_aladdin())
         return sdram_total_size();
     return 0;
 }

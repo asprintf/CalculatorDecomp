@@ -725,13 +725,13 @@ addr	name	evidence
 0x000116AC	stub_zero_116ac	src/platform/model.c
 0x000116B4	drv_get_nu_driver	src/platform/model.c: Nucleus driver that requests to a driver go to
 0x000116D0	misc_cache_chip_id	src/platform/model.c
-0x00011708	is_model_cx2	src/platform/model.c
-0x00011734	is_model_101	src/platform/model.c
-0x00011760	is_model_10	src/platform/model.c
-0x00011784	is_model_10_tag0	src/platform/model.c: chip ID is 0x10 and its tag byte is zero
-0x000117B4	thunk_is_model_cx2	src/platform/model.c: tailcall is_model_cx2
-0x000117B8	thunk_is_model_101	src/platform/model.c
-0x000117BC	thunk_is_model_10	src/platform/model.c
+0x00011708	is_aladdin	src/platform/model.c
+0x00011734	is_firebird	src/platform/model.c
+0x00011760	is_phoenix	src/platform/model.c
+0x00011784	is_phoenix_tag0	src/platform/model.c: chip ID is 0x10 and its tag byte is zero
+0x000117B4	thunk_is_aladdin	src/platform/model.c: tailcall is_aladdin
+0x000117B8	thunk_is_firebird	src/platform/model.c
+0x000117BC	thunk_is_phoenix	src/platform/model.c
 0x000117C0	return_one	src/platform/model.c: return 1 stub
 0x000117C8	return_zero	src/platform/model.c
 0x000117D0	hex_nibble	nibble to uppercase ASCII hex
