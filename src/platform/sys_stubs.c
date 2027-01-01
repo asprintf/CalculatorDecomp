@@ -29,7 +29,8 @@ int stub_zero_de70(void) { return 0; }
 int stub_zero_de78(void) { return 0; }
 
 /* battery reading of one channel; the callers compare it with 2999 and 3000, which looks like mV. */
-int batt_read_stub(int a) { (void)a; return 0; }
+/* measure an ADC channel in mV. The boot ROM has no ADC driver. */
+int adc_read(int a) { (void)a; return 0; }
 
 int stub_zero_de88(void) { return 0; }
 
@@ -56,7 +57,7 @@ void log_stub() {}
 
 /* inferred from its callers: 0 in the boot ROM, other values in the later boot stages built from the same
    source (they check more certificates and may load to other addresses). */
-int boot_get_stage(void) { return 0; }
+int boot_get_stage(void) { return BOOT_STAGE; }
 
 /* stub_nop_e7b8, stub_nop_e7bc, stub_nop_ebe0: empty hooks. */
 void stub_nop_e7b8(void) {}

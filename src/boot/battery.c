@@ -34,12 +34,12 @@ void boot_print_device_id(void)
 
 int batt_is_low(void)
 {
-    return batt_read_stub(3) <= 0xBB7;
+    return adc_read(3) <= 0xBB7;
 }
 
 int batt_is_ok(void)
 {
-    return batt_read_stub(3) > 0xBB8;
+    return adc_read(3) > 0xBB8;
 }
 
 /* block until battery level is OK. */
@@ -76,7 +76,7 @@ void on_key_wait_release(void)
 void boot_power_off(void)
 {
     console_printf("Turning device off\n\r");
-    boot_stop_until_on_key();
+    boot_power_off_hook();
     on_key_wait_release();
     pmu_cmd_wakeup_enable(15u);
     pmu_cmd_wakeup_enable(6u);

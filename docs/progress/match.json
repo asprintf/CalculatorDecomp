@@ -2049,12 +2049,12 @@
    "score": 1.0
   },
   "0000D3C4": {
-   "name": "thunk_wdog_disable_a",
+   "name": "boot_before_reboot_hook",
    "status": "match",
    "score": 1.0
   },
   "0000D3C8": {
-   "name": "thunk_wdog_disable_b",
+   "name": "boot_leave_hook",
    "status": "match",
    "score": 1.0
   },
@@ -2064,7 +2064,7 @@
    "score": 1.0
   },
   "0000D3D8": {
-   "name": "boot_stop_until_on_key",
+   "name": "boot_power_off_hook",
    "status": "match",
    "score": 1.0
   },
@@ -2074,7 +2074,7 @@
    "score": 1.0
   },
   "0000D438": {
-   "name": "boot_wait_on_key_reset",
+   "name": "boot_wait_and_reboot",
    "status": "match",
    "score": 1.0
   },
@@ -2229,7 +2229,7 @@
    "score": 1.0
   },
   "0000DE80": {
-   "name": "batt_read_stub",
+   "name": "adc_read",
    "status": "match",
    "score": 1.0
   },
@@ -2599,7 +2599,7 @@
    "score": 1.0
   },
   "0000F39C": {
-   "name": "thunk_wait_on_key_reset",
+   "name": "thunk_wait_and_reboot",
    "status": "match",
    "score": 1.0
   },

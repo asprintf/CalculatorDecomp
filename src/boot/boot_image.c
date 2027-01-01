@@ -42,7 +42,7 @@ void boot_jump_to_image(const struct FwImgHdr *hdr)
     boot_before_jump_hook();
     TCC_Task_Sleep(10u);
     TCT_Control_Interrupts((unsigned int)-1);
-    thunk_wdog_disable_b();
+    boot_leave_hook();
 }
 
 /* load partition header/image via e8bc, verify via e6a4, and jump. */

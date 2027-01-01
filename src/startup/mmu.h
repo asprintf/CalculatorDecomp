@@ -3,6 +3,8 @@
 
 /* MMU tables: identity map, SDRAM pages, sections and remaps. */
 
+extern unsigned char g_mmu_va_18000000[];
+
 unsigned int div_ceil_64k(unsigned int n);
 unsigned int div_ceil_4k(unsigned int n);
 void fill_64k_pages(unsigned int *dst, unsigned int idx, unsigned int val);

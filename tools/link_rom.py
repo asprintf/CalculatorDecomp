@@ -30,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build
+import target
 import inject_keys
 import match_lib
 import match_s
@@ -153,7 +154,7 @@ def compile_split(tc, obj_dir):
         subprocess.check_call([gcc, *flags, "-c", str(asm), "-o", str(obj)])
         return rel, obj, strings, sections
 
-    files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.c"))
+    files = target.get("bootrom").c_files()
     objs, strings, sections = {}, {}, {}
     with ThreadPoolExecutor(max_workers=max(1, int(os.environ.get("JOBS", os.cpu_count() or 1)))) as pool:
         for rel, obj, strs, secs in pool.map(one, files):

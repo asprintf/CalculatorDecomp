@@ -809,7 +809,7 @@
 <rect class="f0 sep1" x="573.9" y="295.6" width="3.5" height="2.1"><title>0000E7BC stub_nop_e7bc, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="577.3" y="289.4" width="2.3" height="3.1"><title>0000EBE0 stub_nop_ebe0, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="579.7" y="289.4" width="2.3" height="3.1"><title>0000F120 decomp_finish, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="582.0" y="289.4" width="2.3" height="3.1"><title>0000F39C thunk_wait_on_key_reset, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="582.0" y="289.4" width="2.3" height="3.1"><title>0000F39C thunk_wait_and_reboot, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="577.3" y="292.5" width="2.8" height="2.6"><title>0000F3F8 thunk_console_puts, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="577.3" y="295.1" width="2.8" height="2.6"><title>0000F854 boot_before_jump_hook, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="580.1" y="292.5" width="2.1" height="3.5"><title>0000FAD0 device_get_model_id, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -962,7 +962,7 @@
 <rect class="f0 sep1" x="714.4" y="178.4" width="16.2" height="14.1"><title>0000C7F4 TCT_Build_HISR_Stack, 124 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="714.4" y="192.5" width="16.2" height="12.7"><title>0000D550 boot_print_option, 112 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="730.6" y="132.1" width="14.4" height="14.3"><title>0000D67C fastboot_header_valid, 112 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="745.0" y="132.1" width="13.9" height="14.3"><title>0000D438 boot_wait_on_key_reset, 108 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="745.0" y="132.1" width="13.9" height="14.3"><title>0000D438 boot_wait_and_reboot, 108 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="758.9" y="132.1" width="13.4" height="14.3"><title>0000C37C soc_init_timer_v1, 104 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="772.3" y="132.1" width="13.4" height="14.3"><title>0000CA98 TCT_Signal_Exit, 104 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="785.6" y="132.1" width="13.4" height="14.3"><title>0000CB18 TCT_Protect, 104 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1002,7 +1002,7 @@
 <rect class="f0 sep1" x="792.5" y="176.1" width="6.5" height="5.7"><title>0000CC74 TCT_Set_Current_Protect, 20 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="771.7" y="181.8" width="5.0" height="5.9"><title>0000C62C soc_init_timer_v2, 16 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="771.7" y="187.7" width="5.0" height="5.9"><title>0000D088 TMT_Disable_Timer, 16 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="771.7" y="193.5" width="5.0" height="5.9"><title>0000D3D8 boot_stop_until_on_key, 16 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="771.7" y="193.5" width="5.0" height="5.9"><title>0000D3D8 boot_power_off_hook, 16 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="771.7" y="199.4" width="5.0" height="5.9"><title>0000D990 boot_apply_bootdata, 16 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="776.7" y="181.8" width="5.6" height="5.3"><title>0000DEA0 stub_clear_dea0, 16 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="782.3" y="181.8" width="4.2" height="5.3"><title>0000CB00 TCT_Current_Thread, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1021,7 +1021,7 @@
 <rect class="f0 sep1" x="784.8" y="187.1" width="3.5" height="4.2"><title>0000DE68 stub_zero_de68, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="788.4" y="187.1" width="3.5" height="4.2"><title>0000DE70 stub_zero_de70, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="791.9" y="187.1" width="3.5" height="4.2"><title>0000DE78 stub_zero_de78, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="795.5" y="187.1" width="3.5" height="4.2"><title>0000DE80 batt_read_stub, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="795.5" y="187.1" width="3.5" height="4.2"><title>0000DE80 adc_read, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="784.8" y="191.2" width="4.2" height="3.5"><title>0000DE88 stub_zero_de88, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="784.8" y="194.7" width="4.2" height="3.5"><title>0000DE90 stub_zero_de90, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="784.8" y="198.2" width="4.2" height="3.5"><title>0000DE98 stub_minus1_de98, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1033,8 +1033,8 @@
 <rect class="f0 sep1" x="789.0" y="198.9" width="4.6" height="3.2"><title>0000DF6C boot_get_stage, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="789.0" y="202.0" width="4.6" height="3.2"><title>0000DF74 boot_stage_banner, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="793.6" y="195.7" width="2.7" height="2.7"><title>0000D364 boot_fatal_error_hook, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="796.3" y="195.7" width="2.7" height="2.7"><title>0000D3C4 thunk_wdog_disable_a, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="793.6" y="198.4" width="2.7" height="2.7"><title>0000D3C8 thunk_wdog_disable_b, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="796.3" y="195.7" width="2.7" height="2.7"><title>0000D3C4 boot_before_reboot_hook, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="793.6" y="198.4" width="2.7" height="2.7"><title>0000D3C8 boot_leave_hook, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="796.3" y="198.4" width="2.7" height="2.7"><title>0000DE54 stub_nop_de54, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="793.6" y="201.1" width="3.6" height="2.1"><title>0000DED8 log_stub, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="793.6" y="203.2" width="3.6" height="2.1"><title>0000DF64 thunk_memcpy, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>

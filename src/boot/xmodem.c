@@ -19,19 +19,19 @@ unsigned short g_serial_rx_wr = 0;
 unsigned char g_serial_rx_data[1040] = { 0 };
 
 /* store the reboot mode, then reset, or power off if the battery is low. */
-unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
+void boot_reboot_or_poweroff(unsigned short mode, int check_batt)
 {
     BOOT_INFO->reboot_mode = mode;
-    thunk_wdog_disable_a();
+    boot_before_reboot_hook();
     TCC_Task_Sleep(10u);
     if ((check_batt && batt_is_low()) || (mode == 1u && boot_get_stage()))
         boot_power_off();
     TCT_Control_Interrupts((unsigned int)-1);
-    return pmu_cmd_reset();
+    pmu_cmd_reset();
 }
 
 /* count down seconds and invoke reboot sequence boot_reboot_or_poweroff. */
-unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int check_batt)
+void boot_countdown_reboot(unsigned char secs, unsigned short mode, int check_batt)
 {
     console_printf("\r\n");
     while (secs != 0u) {
@@ -40,16 +40,16 @@ unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int 
         TCC_Task_Sleep(100u);
     }
     console_printf("\rRestarting now.                           \r\n");
-    return boot_reboot_or_poweroff(mode, check_batt);
+    boot_reboot_or_poweroff(mode, check_batt);
 }
 
-void thunk_wait_on_key_reset(void) { boot_wait_on_key_reset(); }
+void thunk_wait_and_reboot(void) { boot_wait_and_reboot(); }
 
 void boot_fatal_error(const char *msg, const char *file)
 {
     console_printf("BOOT Error: %s \r\n", msg);
     boot_fatal_error_hook(file);
-    thunk_wait_on_key_reset();
+    thunk_wait_and_reboot();
 }
 
 /* 8-bit additive checksum over buf[0..len-1]. */

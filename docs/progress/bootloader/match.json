@@ -3,17 +3,59 @@
  "flags": "-O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-strict-aliasing -fno-inline-small-functions -fno-builtin -ffreestanding -nostdlib -Wall",
  "generated_by": "tools/match_c.py",
  "functions": {
+  "11201AE4": {
+   "name": "adc_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc_client.c"
+  },
+  "11201B18": {
+   "name": "adc_cmd_1008",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc_client.c"
+  },
+  "11201B44": {
+   "name": "adc_cmd_1007",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc_client.c"
+  },
   "11201B74": {
    "name": "boot_seed_rand_chip_id",
-   "status": "differs",
-   "score": 0.044,
-   "file": "src/boot/update.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc_client.c"
+  },
+  "11201BA4": {
+   "name": "adc_cmd_1005",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc_client.c"
+  },
+  "11201BD0": {
+   "name": "adc_cmd_1004",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc_client.c"
+  },
+  "11201BF8": {
+   "name": "adc_cmd_1003",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc_client.c"
   },
   "11201C30": {
-   "name": "batt_read_stub",
-   "status": "differs",
-   "score": 0.0,
-   "file": "src/platform/sys_stubs.c"
+   "name": "adc_read",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc_client.c"
+  },
+  "11201C60": {
+   "name": "adc_cmd_1001",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc_client.c"
   },
   "11203B4C": {
    "name": "auth_set_prod_tables",
@@ -221,8 +263,8 @@
   },
   "1120523C": {
    "name": "gpio_is_valid",
-   "status": "differs",
-   "score": 0.75,
+   "status": "match",
+   "score": 1.0,
    "file": "src/drivers/gpio.c"
   },
   "1120524C": {
@@ -251,8 +293,8 @@
   },
   "1120560C": {
    "name": "gpio_deinit_hw",
-   "status": "differs",
-   "score": 0.0,
+   "status": "match",
+   "score": 1.0,
    "file": "src/drivers/gpio.c"
   },
   "11205610": {
@@ -357,20 +399,44 @@
    "score": 1.0,
    "file": "src/drivers/gpio.c"
   },
+  "112065C8": {
+   "name": "isrmgr_clear_slot",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/isrmgr.c"
+  },
+  "11206604": {
+   "name": "isrmgr_get_slot",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/isrmgr.c"
+  },
+  "1120664C": {
+   "name": "isrmgr_deinit",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/isrmgr.c"
+  },
   "112066F0": {
    "name": "isrmgr_register_slot",
-   "status": "differs",
-   "score": 0.82,
+   "status": "match",
+   "score": 1.0,
    "file": "src/drivers/isrmgr.c"
   },
   "1120676C": {
    "name": "isrmgr_init",
-   "status": "differs",
-   "score": 0.78,
+   "status": "match",
+   "score": 1.0,
    "file": "src/drivers/isrmgr.c"
   },
   "1120686C": {
    "name": "isrmgr_hisr_trigger",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/isrmgr.c"
+  },
+  "11206888": {
+   "name": "isrmgr_hisr_handler",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/isrmgr.c"
@@ -729,6 +795,288 @@
    "score": 1.0,
    "file": "src/drivers/spi_nand.c"
   },
+  "1120C774": {
+   "name": "os_data_clear_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C788": {
+   "name": "os_data_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C7BC": {
+   "name": "os_data_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C7E4": {
+   "name": "os_data_cmd_get_time_name",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C824": {
+   "name": "os_data_cmd_clear_times",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C850": {
+   "name": "os_data_cmd_set_time",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C880": {
+   "name": "os_data_cmd_set_14",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C8B0": {
+   "name": "os_data_cmd_get_14",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C8DC": {
+   "name": "os_data_cmd_set_10",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C90C": {
+   "name": "os_data_cmd_get_10",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C93C": {
+   "name": "os_data_cmd_set_console_port",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C96C": {
+   "name": "os_data_cmd_get_console_port",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C99C": {
+   "name": "os_data_cmd_reset_min_os_version",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C9C8": {
+   "name": "os_data_cmd_raise_min_os_version",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120C9F4": {
+   "name": "os_data_cmd_get_min_os_version",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CA24": {
+   "name": "os_data_cmd_get_event_name",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CA64": {
+   "name": "os_data_cmd_clear_events",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CA90": {
+   "name": "os_data_cmd_count_event",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CABC": {
+   "name": "os_data_count_fs_format",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CAC4": {
+   "name": "os_data_cmd_read_log",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CB00": {
+   "name": "os_data_read_log",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CB04": {
+   "name": "os_data_cmd_set_08",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CB30": {
+   "name": "os_data_cmd_get_08",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CB60": {
+   "name": "os_data_cmd_set_04",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CB90": {
+   "name": "os_data_cmd_get_04",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CBC0": {
+   "name": "os_data_cmd_save",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CBEC": {
+   "name": "os_data_cmd_load",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data_client.c"
+  },
+  "1120CC18": {
+   "name": "os_data_event_name",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CC34": {
+   "name": "os_data_time_name",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CC68": {
+   "name": "os_data_find_last_page",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CCE4": {
+   "name": "os_data_set_defaults",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CD34": {
+   "name": "os_data_set_defaults_new",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CD4C": {
+   "name": "os_data_load",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CD8C": {
+   "name": "os_data_find_free_page",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CDC0": {
+   "name": "os_data_save",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CE14": {
+   "name": "os_data_set_04",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CE40": {
+   "name": "os_data_set_08",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CE6C": {
+   "name": "os_data_count_event",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CE84": {
+   "name": "os_data_clear_events",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CEA8": {
+   "name": "os_data_raise_min_os_version",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CEC4": {
+   "name": "os_data_set_console_port",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CEF0": {
+   "name": "os_data_set_10",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CF1C": {
+   "name": "os_data_set_14",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CF48": {
+   "name": "os_data_set_time",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CF68": {
+   "name": "os_data_clear_times",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CF8C": {
+   "name": "os_data_reset_min_os_version",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
+  "1120CFB4": {
+   "name": "os_data_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/os_data.c"
+  },
   "1120D24C": {
    "name": "nand_part_get_start",
    "status": "match",
@@ -1009,6 +1357,12 @@
    "name": "pmu_rails_off",
    "status": "match",
    "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E308": {
+   "name": "pmu_drv_ioctl",
+   "status": "differs",
+   "score": 0.707,
    "file": "src/drivers/pmu.c"
   },
   "1120E8E4": {
@@ -1875,29 +2229,95 @@
    "score": 1.0,
    "file": "src/boot/app_init.c"
   },
+  "11213FB8": {
+   "name": "boot_progress_nop",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
+  },
+  "11213FBC": {
+   "name": "boot_return_0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
+  },
   "11213FC4": {
-   "name": "thunk_wdog_disable_a",
-   "status": "differs",
-   "score": 0.0,
-   "file": "src/boot/boot.c"
+   "name": "boot_before_reboot_hook",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
+  },
+  "11213FC8": {
+   "name": "boot_info_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
+  },
+  "11213FFC": {
+   "name": "boot_wait_and_reboot",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
+  },
+  "1121401C": {
+   "name": "boot_power_off_hook",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
   },
   "11214020": {
    "name": "boot_fatal_error_hook",
-   "status": "differs",
-   "score": 0.0,
-   "file": "src/boot/boot.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
+  },
+  "11214024": {
+   "name": "boot_stop_animation",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
   },
   "11214070": {
-   "name": "thunk_wdog_disable_b",
-   "status": "differs",
-   "score": 0.0,
-   "file": "src/boot/boot.c"
+   "name": "boot_leave_hook",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
+  },
+  "11214074": {
+   "name": "boot_start_animation",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
+  },
+  "11214098": {
+   "name": "boot_set_progress",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
   },
   "11214100": {
    "name": "boot_check_nand",
-   "status": "differs",
-   "score": 0.011,
-   "file": "src/boot/boot.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
+  },
+  "11214188": {
+   "name": "boot_check_dev_cert",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
+  },
+  "112141E0": {
+   "name": "boot_show_dev_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
+  },
+  "11214230": {
+   "name": "boot_main_task",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
   },
   "11214420": {
    "name": "boot_kernel_error",
@@ -1907,14 +2327,14 @@
   },
   "1121444C": {
    "name": "sys_create_mem_pools",
-   "status": "differs",
-   "score": 0.095,
-   "file": "src/boot/boot.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/loader.c"
   },
   "1121463C": {
    "name": "boot_get_stage",
-   "status": "differs",
-   "score": 0.5,
+   "status": "match",
+   "score": 1.0,
    "file": "src/platform/sys_stubs.c"
   },
   "11214644": {
@@ -2387,9 +2807,39 @@
   },
   "1121CD14": {
    "name": "get_errno_addr",
-   "status": "differs",
-   "score": 0.0,
-   "file": "src/platform/sys_stubs.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/pthread.c"
+  },
+  "1121CDC0": {
+   "name": "pthread_attr_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/pthread.c"
+  },
+  "1121CE1C": {
+   "name": "pthread_attr_setinheritsched",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/pthread.c"
+  },
+  "1121CE5C": {
+   "name": "pthread_attr_setschedparam",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/pthread.c"
+  },
+  "1121CEB8": {
+   "name": "pthread_attr_setstackaddr",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/pthread.c"
+  },
+  "1121CF0C": {
+   "name": "pthread_attr_setstacksize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/pthread.c"
   },
   "11235DCC": {
    "name": "nand_erase_good_blocks",
@@ -2747,8 +3197,8 @@
   },
   "11237BC4": {
    "name": "keypad_total_pressed",
-   "status": "differs",
-   "score": 0.889,
+   "status": "match",
+   "score": 1.0,
    "file": "src/boot/keypad.c"
   },
   "11237BFC": {
@@ -2825,8 +3275,8 @@
   },
   "11237DB8": {
    "name": "keypad_scan_done",
-   "status": "differs",
-   "score": 0.571,
+   "status": "match",
+   "score": 1.0,
    "file": "src/boot/keypad.c"
   },
   "11237FA8": {
@@ -2964,7 +3414,7 @@
   "11239368": {
    "name": "boot_power_off",
    "status": "differs",
-   "score": 0.696,
+   "score": 0.739,
    "file": "src/boot/battery.c"
   },
   "112393D4": {
@@ -2980,9 +3430,9 @@
    "file": "src/boot/xmodem.c"
   },
   "112394AC": {
-   "name": "thunk_wait_on_key_reset",
-   "status": "differs",
-   "score": 0.0,
+   "name": "thunk_wait_and_reboot",
+   "status": "match",
+   "score": 1.0,
    "file": "src/boot/xmodem.c"
   },
   "112394B0": {
@@ -3339,16 +3789,28 @@
    "score": 1.0,
    "file": "src/drivers/drv_mgr.c"
   },
+  "11240C10": {
+   "name": "pool_table_set_default",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/pool_table.c"
+  },
   "11240C24": {
    "name": "pool_table_get_default",
    "status": "match",
    "score": 1.0,
    "file": "src/platform/pool_table.c"
   },
+  "11240C3C": {
+   "name": "pool_table_set",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/pool_table.c"
+  },
   "11240C54": {
    "name": "pool_table_get",
-   "status": "differs",
-   "score": 0.857,
+   "status": "match",
+   "score": 1.0,
    "file": "src/platform/pool_table.c"
   },
   "11240C80": {
@@ -3479,6 +3941,12 @@
   },
   "112411F4": {
    "name": "boot_get_version_u32",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11241260": {
+   "name": "thunk_boot_get_version_u32",
    "status": "match",
    "score": 1.0,
    "file": "src/boot/boot_info.c"

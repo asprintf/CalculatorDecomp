@@ -3,9 +3,9 @@
 
 /* Reboot countdown and XMODEM-1K/CRC receiver. */
 
-unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt);
-unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int check_batt);
-void thunk_wait_on_key_reset(void);
+void boot_reboot_or_poweroff(unsigned short mode, int check_batt);
+void boot_countdown_reboot(unsigned char secs, unsigned short mode, int check_batt);
+void thunk_wait_and_reboot(void);
 void boot_fatal_error(const char *msg, const char *file);
 unsigned char sum8_checksum(const unsigned char *buf, unsigned short len);
 unsigned char console_has_data_u8(void);

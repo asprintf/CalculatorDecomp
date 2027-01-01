@@ -4,11 +4,11 @@
 /* Main boot flow: reboot, recovery, option keys, NAND check and memory pools. */
 
 void boot_fatal_error_hook(const char *file);
-void thunk_wdog_disable_a(void);
-void thunk_wdog_disable_b(void);
-void boot_stop_until_on_key(void);
+void boot_before_reboot_hook(void);
+void boot_leave_hook(void);
+void boot_power_off_hook(void);
 void boot_set_ship_mode(int on);
-int boot_wait_on_key_reset(void);
+void boot_wait_and_reboot(void);
 void boot_set_progress(int val);
 void boot_set_lock_preset(unsigned int arg);
 void boot_print_option(void);

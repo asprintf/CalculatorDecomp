@@ -18,7 +18,6 @@ extern unsigned int g_mmu_l2_tables[3][256];
 /* Linker symbols: the ROM loads these addresses from its literal pool. */
 extern unsigned char g_mmu_va_11e00000[];
 extern unsigned char g_mmu_va_17f00000[];
-extern unsigned char g_mmu_va_18000000[];
 
 unsigned int div_ceil_u32(unsigned int n, unsigned int d)
 {

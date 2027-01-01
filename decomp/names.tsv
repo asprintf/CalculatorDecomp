@@ -507,12 +507,12 @@ addr	name	evidence
 0x0000D364	boot_fatal_error_hook	src/boot/boot.c
 0x0000D368	boot_assert_failed	string "error at %s:%d"
 0x0000D398	boot_kernel_error	xref 'Kernel error.' & 'panic.ldf'
-0x0000D3C4	thunk_wdog_disable_a	src/boot/boot.c
-0x0000D3C8	thunk_wdog_disable_b	src/boot/boot.c
+0x0000D3C4	boot_before_reboot_hook	src/boot/boot.c
+0x0000D3C8	boot_leave_hook	src/boot/boot.c
 0x0000D3CC	boot_reboot	calls boot_reboot_or_poweroff(0, 0)
-0x0000D3D8	boot_stop_until_on_key	src/boot/boot.c
+0x0000D3D8	boot_power_off_hook	src/boot/boot.c
 0x0000D3E8	boot_set_ship_mode	xref 'setShipMode:  TRUE/FALSE'
-0x0000D438	boot_wait_on_key_reset	src/boot/boot.c: wait for ON key and exit ship mode
+0x0000D438	boot_wait_and_reboot	src/boot/boot.c: wait for ON key and exit ship mode
 0x0000D4A8	boot_set_progress	src/boot/boot.c
 0x0000D4D8	boot_set_lock_preset	src/boot/boot.c: run boot ROM service 8: load preset `arg` into the register block at 0x90110B00 (see early_boot.S)
 0x0000D518	keypad_wait_release	src/boot/keypad.c
@@ -543,7 +543,7 @@ addr	name	evidence
 0x0000DE68	stub_zero_de68	src/platform/sys_stubs.c
 0x0000DE70	stub_zero_de70	src/platform/sys_stubs.c
 0x0000DE78	stub_zero_de78	src/platform/sys_stubs.c
-0x0000DE80	batt_read_stub	src/platform/sys_stubs.c: battery reading of one channel; the callers compare it with 2999 and 3000, which looks like mV
+0x0000DE80	adc_read	src/platform/sys_stubs.c: battery reading of one channel; the callers compare it with 2999 and 3000, which looks like mV
 0x0000DE88	stub_zero_de88	src/platform/sys_stubs.c
 0x0000DE90	stub_zero_de90	src/platform/sys_stubs.c
 0x0000DE98	stub_minus1_de98	src/platform/sys_stubs.c
@@ -617,7 +617,7 @@ addr	name	evidence
 0x0000F274	boot_power_off	xref 'Turning device off'
 0x0000F2C4	boot_reboot_or_poweroff	src/boot/xmodem.c: boot mode shutdown/reset sequence
 0x0000F338	boot_countdown_reboot	src/boot/xmodem.c: reboot countdown
-0x0000F39C	thunk_wait_on_key_reset	src/boot/xmodem.c
+0x0000F39C	thunk_wait_and_reboot	src/boot/xmodem.c
 0x0000F3A0	boot_fatal_error	src/boot/xmodem.c
 0x0000F3C8	sum8_checksum	src/boot/xmodem.c
 0x0000F3F8	thunk_console_puts	src/boot/xmodem.c

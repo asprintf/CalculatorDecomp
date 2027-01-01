@@ -107,19 +107,19 @@ void boot_kernel_error(int code)
     boot_fatal_error("Kernel error.", "panic.ldf");
 }
 
-void thunk_wdog_disable_a(void) { wdog_disable(); }
+void boot_before_reboot_hook(void) { wdog_disable(); }
 
-void thunk_wdog_disable_b(void) { wdog_disable(); }
+void boot_leave_hook(void) { wdog_disable(); }
 
 void boot_reboot(void)
 {
     boot_reboot_or_poweroff(0, 0);
 }
 
-void boot_stop_until_on_key(void)
+void boot_power_off_hook(void)
 {
     wdog_disable();
-    thunk_wait_on_key_reset();
+    thunk_wait_and_reboot();
 }
 
 /* set ship-mode GPIO pin 12 and log state. */
@@ -136,7 +136,7 @@ void boot_set_ship_mode(int on)
 }
 
 /* disable watchdog, wait for ON key, clear ship mode, reset/sleep. */
-int boot_wait_on_key_reset(void)
+void boot_wait_and_reboot(void)
 {
     unsigned short i = 10u;
 
@@ -148,7 +148,7 @@ int boot_wait_on_key_reset(void)
         TCC_Task_Sleep(5u);
     console_printf("On key pressed!\r\n");
     boot_set_ship_mode(0);
-    return boot_reboot_or_poweroff(0, 0);
+    boot_reboot_or_poweroff(0, 0);
 }
 
 void boot_set_progress(int val)
@@ -200,7 +200,7 @@ void boot_enter_recovery(void)
         TCC_Task_Sleep(100u);
     }
     wdog_sp805_init(2u);
-    thunk_wait_on_key_reset();
+    thunk_wait_and_reboot();
 }
 
 /* read the code block of the manufacturing data, if there is one, and run it. */
@@ -357,7 +357,7 @@ void boot_xmodem_update_or_reboot(unsigned int part, const char *name)
     if (boot_xmodem_download(part, name, 0, 0) != 0)
         boot_countdown_reboot(5u, 3u, 0u);
     else
-        thunk_wait_on_key_reset();
+        thunk_wait_and_reboot();
 }
 
 void boot_mfg_install_msg(void)
@@ -434,7 +434,7 @@ void boot_check_nand(void)
     wdog_disable();
     console_printf("\n\rInstalling Boot Loader software...\n\n\r");
     boot_xmodem_update_or_reboot(1, "Boot Loader");
-    thunk_wait_on_key_reset();
+    thunk_wait_and_reboot();
 }
 
 /* start the watchdog if the CPU runs at 60 MHz or less and booting takes longer than 600 ticks. */

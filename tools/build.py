@@ -60,7 +60,9 @@ def find_gcc441():
 
 def include_flags():
     """-I for src/ and each folder in it, so headers are included by name alone."""
-    dirs = [ROOT / "src"] + sorted(p for p in (ROOT / "src").iterdir() if p.is_dir())
+    dirs = [ROOT / "src"] + sorted(p for p in (ROOT / "src").iterdir() if p.is_dir() and p.name != "bootloader")
+    if target.get().name == "bootloader":
+        dirs += sorted(p for p in (ROOT / "src/bootloader").iterdir() if p.is_dir())
     return [f"-I{d}" for d in dirs]
 
 
@@ -78,7 +80,7 @@ def compile_c(tc_bin, out_dir, c_files=None):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     if c_files is None:
-        c_files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.c"))
+        c_files = target.get().c_files()
 
     def compile_one(rel):
         src = ROOT / rel

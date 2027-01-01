@@ -141,7 +141,7 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 | `tlv_verify_cert_header` | 1/25 | **3/25** | +2 | Valid TLV, `boot_get_stage` 0/1, `crypto_verify_sig_sizes` 0/`0x80` |
 
 ### Remaining 11 Zero-Kill Functions (all `<= 56 B`)
-- Likely equivalent / structural: `fatal_get_mode` (dead APCS `sub fp, ip, #4`), `pmu_get_table_6f48` (entry 17 matches default), `thunk_13138_b` (`NOP` falls through into `boot_stop_until_on_key` which also calls `wdog_disable`), `uart_reset_stats_save` (`memset` overwritten by `uart_save_regs`).
+- Likely equivalent / structural: `fatal_get_mode` (dead APCS `sub fp, ip, #4`), `pmu_get_table_6f48` (entry 17 matches default), `thunk_13138_b` (`NOP` falls through into `boot_power_off_hook` which also calls `wdog_disable`), `uart_reset_stats_save` (`memset` overwritten by `uart_save_regs`).
 - Still worth strengthening later: `uart_rx_empty`/`uart_tx_empty` (0/4), `TI_PMU_wakeupStatus` (0/3), `crypto_init` (0/3), `nand_print_info_eba8` (0/3), `boot_apply_bootdata` (0/1), `thunk_fd64` (0/1).
 
 ### Uncapped Sweep (all 11,509 mutants, `--max-muts-per-func 0`)

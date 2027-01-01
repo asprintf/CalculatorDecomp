@@ -5,7 +5,7 @@
 
 struct PoolTable {
     void *defaults[2];     /* +0x00..0x07 */
-    void *pools[38];       /* +0x08..0x9F */
+    void *pools[POOL_COUNT];  /* +0x08 */
 };
 
 extern struct PoolTable g_pool_table;
@@ -25,10 +25,10 @@ void *pool_table_get_default(unsigned int idx)
     return g_pool_table.defaults[idx];
 }
 
-/* set the pool of entry idx (0..37). */
+/* set the pool of entry idx. */
 void pool_table_set(unsigned int idx, void *pool)
 {
-    if (idx <= 37U)
+    if (idx < POOL_COUNT)
         (*(struct PoolTable *)((unsigned char *)&g_pool_table + idx * 4U)).pools[0] = pool;
 }
 
@@ -37,7 +37,7 @@ void *pool_table_get(unsigned int idx, unsigned int fallback)
 {
     void *pool = 0;
 
-    if (idx <= 37U)
+    if (idx < POOL_COUNT)
         pool = (*(struct PoolTable *)((unsigned char *)&g_pool_table + idx * 4U)).pools[0];
     if (pool == 0 && fallback <= 1U)
         pool = g_pool_table.defaults[fallback];

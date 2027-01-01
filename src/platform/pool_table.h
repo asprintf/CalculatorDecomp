@@ -3,6 +3,13 @@
 
 /* Memory pool table: which pool each driver allocates from. */
 
+/* Number of entries, one per driver ID. */
+#ifdef BOOTLOADER
+#define POOL_COUNT 41
+#else
+#define POOL_COUNT 38
+#endif
+
 extern unsigned int g_sysmem_pool;     /* system memory pool */
 
 void pool_table_set_default(unsigned int idx, void *pool);

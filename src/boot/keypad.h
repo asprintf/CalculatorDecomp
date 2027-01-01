@@ -3,6 +3,13 @@
 
 /* Keypad driver: key state, chords, digits and interrupts. */
 
+/* Rows of the key matrix. */
+#ifdef BOOTLOADER
+#define KEYPAD_ROWS 8
+#else
+#define KEYPAD_ROWS 9
+#endif
+
 /* A position in the key matrix. */
 struct KeyPair { unsigned char row, col; };
 

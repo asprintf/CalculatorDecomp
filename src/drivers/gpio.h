@@ -3,6 +3,13 @@
 
 /* gpio driver (18): save, restore, interrupt setup, commands and client wrappers. */
 
+/* Number of GPIOs. */
+#ifdef BOOTLOADER
+#define GPIO_COUNT 34
+#else
+#define GPIO_COUNT 33
+#endif
+
 /* For gpio_configure. In the first four fields 0 or 1 is written to the register and 2 leaves it alone. */
 struct GpioConfig {
     unsigned char direction;

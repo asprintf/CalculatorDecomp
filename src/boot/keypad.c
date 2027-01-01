@@ -8,8 +8,10 @@
 #include "vic.h"
 
 struct KeypadState {
-    unsigned short rows[9];      /* +0x00: last scan, one bit per column */
+    unsigned short rows[KEYPAD_ROWS];  /* +0x00: last scan, one bit per column */
+#ifndef BOOTLOADER
     unsigned char pad_12[2];     /* +0x12 */
+#endif
     unsigned char hisr_prio;     /* +0x14 */
     unsigned char pad_15[3];     /* +0x15 */
     unsigned int lock[2];        /* +0x18: for TCT_Protect */
@@ -45,13 +47,13 @@ unsigned char popcount_u32(unsigned int x)
     return count;
 }
 
-/* sum popcounts across 9 keypad halfwords. */
+/* sum popcounts across the rows. */
 unsigned char keypad_total_pressed(void)
 {
     unsigned char total = 0;
     unsigned int i;
 
-    for (i = 0u; i < 9u; i++)
+    for (i = 0u; i < KEYPAD_ROWS; i++)
         total = (unsigned char)(total + popcount_u32(g_keypad_state.rows[i]));
     return total;
 }

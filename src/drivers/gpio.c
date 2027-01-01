@@ -38,7 +38,7 @@ extern struct GpioState g_gpio_state;
 /* return 1 if this is a GPIO number the driver knows (0..32). */
 int gpio_is_valid(unsigned int slot)
 {
-    return slot <= 32U;
+    return slot < GPIO_COUNT;
 }
 
 /* save the interrupt masks of the five banks. */

@@ -14,7 +14,7 @@ struct IsrSlot {
 
 struct IsrMgr {
     unsigned int init;
-    struct IsrSlot slots[33];
+    struct IsrSlot slots[GPIO_COUNT];
     unsigned int sema[10];
     unsigned char prio;
     unsigned char pad[3];
@@ -30,7 +30,7 @@ int isrmgr_clear_slot(unsigned int slot)
 {
     if (g_isrmgr.init == 0u)
         return -110;
-    if (slot > 32u)
+    if (slot >= GPIO_COUNT)
         return -112;
     g_isrmgr.slots[slot].id = 255u;
     g_isrmgr.slots[slot].cb = 0;
@@ -42,7 +42,7 @@ int isrmgr_get_slot(unsigned int slot, struct IsrSlot *out)
 {
     if (g_isrmgr.init == 0u)
         return -110;
-    if (slot > 32u)
+    if (slot >= GPIO_COUNT)
         return -112;
     if (!out)
         return -15;
@@ -66,7 +66,7 @@ int isrmgr_deinit(void)
         r = SMC_Obtain_Semaphore(g_isrmgr.sema, -1);
         if (r == 0) {
             int i;
-            for (i = 0; i < 33; i++) {
+            for (i = 0; i < GPIO_COUNT; i++) {
                 g_isrmgr.slots[i].id = 255u;
                 g_isrmgr.slots[i].cb = 0;
             }
@@ -86,7 +86,7 @@ int isrmgr_register_slot(unsigned int slot, void (*handler)(), void (**old_out)(
 
     if (g_isrmgr.init == 0u)
         return -110;
-    if (slot > 32u)
+    if (slot >= GPIO_COUNT)
         return -112;
     r = SMC_Obtain_Semaphore(g_isrmgr.sema, -1);
     if (r == 0) {
@@ -124,7 +124,7 @@ int isrmgr_init(void)
     }
     {
         int i;
-        for (i = 0; i < 33; i++) {
+        for (i = 0; i < GPIO_COUNT; i++) {
             g_isrmgr.slots[i].id = 255u;
             g_isrmgr.slots[i].cb = 0;
         }
@@ -148,7 +148,7 @@ void isrmgr_hisr_handler(void)
     unsigned int slot;
     int i;
 
-    for (i = 0, slot = 0; i < 33; i++, slot = (unsigned char)(slot + 1)) {
+    for (i = 0, slot = 0; i < GPIO_COUNT; i++, slot = (unsigned char)(slot + 1)) {
         if (gpio_int_pending(slot) == 1) {
             void (*cb)() = g_isrmgr.slots[slot].cb;
 
