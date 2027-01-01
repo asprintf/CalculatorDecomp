@@ -97,7 +97,7 @@ int atoi_simple(const char *s)
         val = val * 10u + (unsigned int)(c - '0');
         c = *++s;
     }
-    return neg ? -(int)val : (int)val;
+    return __builtin_expect(neg, 0) ? -(int)val : (int)val;
 }
 
 /* 0x000157E8: reverse buf[0..len-1] in place. */

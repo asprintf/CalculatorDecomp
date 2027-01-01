@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 967/973 functions byte-matched (99.4%), 98.8% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 968/973 functions byte-matched (99.5%), 98.9% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">973/973 reconstructed, 955 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">967</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">6</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">968</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">5</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="110.8" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="21.0" y="131.4" width="26.1" height="25.1"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -150,7 +150,7 @@
 <rect class="f0 sep1" x="256.5" y="133.4" width="21.5" height="18.8"><title>000156FC memcpy_words, 212 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="278.0" y="133.4" width="15.4" height="18.8"><title>000153FC memcmp, 152 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="256.5" y="152.2" width="16.4" height="16.8"><title>000157E8 reverse_bytes, 144 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="256.5" y="168.9" width="16.4" height="15.8"><title>000152C8 atoi_simple, 136 bytes, tested</title></rect>
+<rect class="f0 sep1" x="256.5" y="168.9" width="16.4" height="15.8"><title>000152C8 atoi_simple, 136 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="272.9" y="152.2" width="11.2" height="17.8"><title>00015F14 err_tbl_lookup_str, 104 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="284.0" y="152.2" width="9.4" height="17.8"><title>00015BD4 va_arg_double_abs, 88 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="272.9" y="170.0" width="11.8" height="8.4"><title>00015350 rand, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1039,7 +1039,6 @@
 <text class="m" font-size="11" x="20" y="457">0000F548</text><text font-size="11" x="86" y="457">xmodem_recv_packet</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">428, 99%</text>
 <text class="m" font-size="11" x="20" y="474">00005480</text><text font-size="11" x="86" y="474">nand_read_pages_spare_retr</text><rect class="f1" x="250" y="465" width="286.5" height="9" rx="2"/><text font-size="11" x="542.5" y="474">292, 78%</text>
 <text class="m" font-size="11" x="20" y="491">00011EF0</text><text font-size="11" x="86" y="491">nand_read_skip_bad</text><rect class="f1" x="250" y="482" width="270.8" height="9" rx="2"/><text font-size="11" x="526.8" y="491">276, 84%</text>
-<text class="m" font-size="11" x="20" y="508">000152C8</text><text font-size="11" x="86" y="508">atoi_simple</text><rect class="f1" x="250" y="499" width="133.5" height="9" rx="2"/><text font-size="11" x="389.5" y="508">136, 76%</text>
-<text class="m" font-size="11" x="20" y="525">0000D7F4</text><text font-size="11" x="86" y="525">boot_fastboot_resume</text><rect class="f1" x="250" y="516" width="129.5" height="9" rx="2"/><text font-size="11" x="385.5" y="525">132, 97%</text>
-<text class="m" font-size="11" x="20" y="542">00009814</text><text font-size="11" x="86" y="542">fatal_error_handler</text><rect class="f1" x="250" y="533" width="106.0" height="9" rx="2"/><text font-size="11" x="362.0" y="542">108, 82%</text>
+<text class="m" font-size="11" x="20" y="508">0000D7F4</text><text font-size="11" x="86" y="508">boot_fastboot_resume</text><rect class="f1" x="250" y="499" width="129.5" height="9" rx="2"/><text font-size="11" x="385.5" y="508">132, 97%</text>
+<text class="m" font-size="11" x="20" y="525">00009814</text><text font-size="11" x="86" y="525">fatal_error_handler</text><rect class="f1" x="250" y="516" width="106.0" height="9" rx="2"/><text font-size="11" x="362.0" y="525">108, 82%</text>
 </svg>

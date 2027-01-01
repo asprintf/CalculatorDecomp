@@ -3295,8 +3295,8 @@
   },
   "000152C8": {
    "name": "atoi_simple",
-   "status": "differs",
-   "score": 0.765
+   "status": "match",
+   "score": 1.0
   },
   "00015350": {
    "name": "rand",
