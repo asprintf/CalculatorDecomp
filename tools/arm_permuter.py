@@ -8,7 +8,13 @@ fake volatile / new_var / if(1) / UB), this tool:
   - Applies only clean, idiomatic C transforms (decl/stmt reorder, if/else
     polarity, loop forms, switch case order, commutative/comparison flips,
     assign forms, pointer/index, literal u-suffix, ternary<->if, single-use
-    sink, clean local signedness).
+    sink, clean local signedness), and rewrites of which variables exist: local
+    copy of a parameter, separate loop counter, named argument or result,
+    do/while <-> for, register base pointer. --aggressive adds integer widths,
+    dropped casts and branch hints; results using those are marked [CHECK] and
+    may change behaviour, so read the diff and run `make test`.
+  - Searches until the time is up or nothing is left to try: states that compile to the same code
+    share two beam slots, and the others wait in a pool.
   - Scores directly in memory with tools/match_c.py + tools/match_lib.py
     (no objdump, no shell wrapper, no pycparser), with an ARM-aware cost:
       0 = exact match_c.py byte-match
@@ -46,7 +52,8 @@ DEFAULT_ROM = ROOT / "rom/btrom.img.tns"
 RAM_TMP = Path("/dev/shm") if Path("/dev/shm").is_dir() else None
 
 # Safe-only vs check-needed transform tags.
-CHECK_TAGS = {"stmt_swap_loose", "local_type", "lit_suffix", "hoist_expr", "cond_reorder_mem", "early_ret", "decl_move", "stmt_move"}
+CHECK_TAGS = {"stmt_swap_loose", "local_type", "lit_suffix", "hoist_expr", "cond_reorder_mem", "early_ret", "decl_move", "stmt_move",
+              "drop_cast", "narrow_local", "branch_hint", "name_result", "split_counter_inner"}
 
 # Diagnostic-only GCC pass flags (never applied to repo files).
 DIAG_FLAGS = [
@@ -411,6 +418,7 @@ def compile_and_score(gcc, flags, tu_text, func_name, addr, rom, out_dir, idx, d
         info["note"] = note
         info["mine"] = mine
         info["theirs"] = theirs
+        info["code"] = hash(tuple(mine))
         return cost, info
     except Exception:
         return None
@@ -610,7 +618,7 @@ def _split_leading_ws(s):
 # Clean C mutation generators
 # ---------------------------------------------------------------------------
 
-def gen_transforms(body, aggressive=False):
+def gen_transforms(body, aggressive=False, params=()):
     """Generate list of (tag, new_body) clean 1-step transforms."""
     out = []
     seen = {body}
@@ -1350,7 +1358,288 @@ def gen_transforms(body, aggressive=False):
                 nb = body[:pos_ins] + f"{lead}unsigned int h_val = {expr};" + body[pos_ins:].replace(expr, "h_val")
                 emit("hoist_expr", nb)
 
+    # 10. Variable-level rewrites (copies, counters, temporaries, widths)
+    for tag, nb in gen_dataflow(body, params, aggressive):
+        emit(tag, nb)
+
     return out
+
+
+# ---------------------------------------------------------------------------
+# Data-flow rewrites: which variables exist, and how wide they are
+# ---------------------------------------------------------------------------
+
+INT_TYPES = ("int", "unsigned int", "unsigned short", "unsigned char", "short")
+_TYPE = r"(?:(?:const|volatile|unsigned|signed|struct|register)\s+)*\w+(?:\s*\*+\s*|\s+)"
+_LOCAL_RE = re.compile(r"(?m)^([ \t]*)(" + _TYPE + r")(\w+)(\s*=\s*[^;{}]+)?;")
+
+
+def parse_params(signature):
+    """Return [(type, name)] for the plain (non function-pointer, non array) parameters of a definition."""
+    op = signature.find("(")
+    if op < 0:
+        return []
+    inner = signature[op + 1 : find_matching_paren(signature, op)]
+    out, depth, cur = [], 0, ""
+    for ch in inner + ",":
+        depth += (ch == "(") - (ch == ")")
+        if ch == "," and depth == 0:
+            m = re.match(r"^\s*(" + _TYPE + r")(\w+)\s*$", cur)
+            if m and m.group(2) not in C_KEYWORDS:
+                out.append((m.group(1).strip(), m.group(2)))
+            cur = ""
+        else:
+            cur += ch
+    return out
+
+
+def sub_ident(text, name, new):
+    """Replace identifier `name` outside strings, comments and member accesses."""
+    masked = mask_noncode(text)
+    out, pos = [], 0
+    for m in re.finditer(rf"(?<![\w.])(?<!->){re.escape(name)}\b", masked):
+        out.append(text[pos : m.start()] + new)
+        pos = m.end()
+    return "".join(out) + text[pos:]
+
+
+def _written(text, name):
+    n = re.escape(name)
+    return bool(re.search(rf"(?<![\w.>*]){n}\s*(?:[+\-*/%&|^]|<<|>>)?=(?!=)|(?<![\w.]){n}\s*(?:\+\+|--)|(?:\+\+|--)\s*{n}\b|&\s*{n}\b(?!\s*[\[.]|->)",
+                          mask_noncode(text)))
+
+
+def _head_end(body):
+    """Offset just after the leading declarations of a function body."""
+    pos = end = 0
+    for raw, kind in split_top_level_items(body):
+        pos += len(raw)
+        if kind == "decl":
+            end = pos
+        elif kind != "blank":
+            break
+    return end
+
+
+def _fresh(names, used):
+    return next((n for n in names if n not in used), None)
+
+
+def _starts_stmt(masked, pos):
+    """True when pos begins a statement of a braced block, so that another one may go in front of it.
+
+    The body of an unbraced `if (x)` / `else` / loop must not be split from its condition.
+    """
+    return masked[:pos].rstrip()[-1:] in ("", "{", "}", ";")
+
+
+def _line_ws(body, pos):
+    return re.match(r"[ \t]*", body[body.rfind("\n", 0, pos) + 1 :]).group(0)
+
+
+def _split_args(text):
+    """Return [(start, end)] spans of the comma-separated arguments in text."""
+    masked, spans, depth, start = mask_noncode(text), [], 0, 0
+    for i, ch in enumerate(masked):
+        depth += (ch in "([{") - (ch in ")]}")
+        if ch == "," and depth == 0:
+            spans.append((start, i))
+            start = i + 1
+    spans.append((start, len(text)))
+    return spans
+
+
+def _expr_type(expr, types):
+    """Declared type for a temporary holding expr, or None when it cannot be told from the text."""
+    e = expr.strip()
+    if re.match(r"^-?(0x[0-9A-Fa-f]+|\d+)[uU]$", e):
+        return "unsigned int"
+    if re.match(r"^-?(0x[0-9A-Fa-f]+|\d+)$", e):
+        return "int"
+    if e.startswith('"') and e.endswith('"'):
+        return "const char *"
+    m = re.match(r"^&\s*(\w+)$", e)
+    if m and m.group(1) in types and "*" not in types[m.group(1)]:
+        return types[m.group(1)] + " *"
+    if re.match(r"^\w+$", e):
+        return types.get(e)
+    m = re.match(r"^\(\s*((?:const\s+|volatile\s+|unsigned\s+|signed\s+|struct\s+)*\w+\s*\**)\s*\)\s*[\w(]", e)
+    if m and _find_top_level_op(e, ("+", "-", "*", "/", "&", "|", "<", ">", "==", "!="))[0] < 0:
+        return m.group(1).strip()
+    return None
+
+
+def gen_dataflow(body, params, aggressive=False):
+    """Yield (tag, new_body) rewrites that add, remove, split or resize variables."""
+    masked = mask_noncode(body)
+    used = set(re.findall(r"\b[A-Za-z_]\w*\b", masked)) | {n for _, n in params}
+    types = {n: t for t, n in params}
+    locals_ = []
+    for m in _LOCAL_RE.finditer(body):
+        ty, name = m.group(2).strip(), m.group(3)
+        if ty.split()[0] in ("return", "goto", "else", "case") or name in C_KEYWORDS:
+            continue
+        locals_.append((m, ty, name))
+        types[name] = ty
+    head = _head_end(body)
+    lead = "\n    "
+
+    # a. A parameter that is modified <-> a local copy of it
+    for ty, p in params:
+        if "const" == ty or not re.search(rf"\b{re.escape(p)}\b", masked):
+            continue
+        if _written(body[head:], p) or aggressive:
+            v = _fresh(("cur", "ptr", "pos", "left") if "*" not in ty else ("ptr", "cur", "out"), used)
+            if v:
+                sep = "" if ty.endswith("*") else " "
+                rest = sub_ident(body[head:], p, v)
+                if rest != body[head:]:
+                    yield "param_copy", body[:head] + f"{lead}{ty}{sep}{v} = {p};" + rest
+                    yield "param_copy", f"{lead}{ty}{sep}{v} = {p};" + body[:head] + rest
+    for m, ty, v in locals_:
+        mi = re.match(r"^\s*=\s*(\w+)$", m.group(4) or "")
+        if mi and m.end() <= head and types.get(mi.group(1)) == ty and mi.group(1) in {n for _, n in params}:
+            p, rest = mi.group(1), body[m.end() :]
+            if not re.search(rf"\b{re.escape(p)}\b", mask_noncode(rest)):
+                yield "param_direct", body[: m.start()].rstrip(" \t").rstrip("\n") + sub_ident(rest, v, p)
+
+    # b. Loop index that is read after the loop -> index plus a separate count of finished rounds
+    for m in re.finditer(r"\bfor\s*\(", masked):
+        cp = find_matching_paren(body, m.end() - 1)
+        bo = cp + 1
+        while 0 < bo < len(body) and body[bo].isspace():
+            bo += 1
+        if cp < 0 or bo >= len(body) or body[bo] != "{":
+            continue
+        bc = find_matching_brace(body, bo)
+        ms = re.search(r";\s*(?:(\w+)\s*\+\+|\+\+\s*(\w+))\s*$", masked[m.end() : cp])
+        if bc < 0 or not ms:
+            continue
+        i = ms.group(1) or ms.group(2)
+        after = body[bc + 1 :]
+        v = _fresh(("done", "n_done", "count"), used)
+        if not v or i not in types or not re.search(rf"\b{i}\b", mask_noncode(after)) or _written(after, i):
+            continue
+        ws = _line_ws(body, m.start())
+        spots = [len(body[:bc].rstrip())]                                 # end of each round
+        for mb in re.finditer(r"\n([ \t]*)break\s*;", masked[bo:bc]):     # or on the way out of an inner loop
+            if len(mb.group(1)) > len(ws) + 8:
+                spots.append(bo + mb.start())
+        for at in spots:
+            ind = ws + "    " if at == spots[0] else _line_ws(body, at + 1)
+            nb = body[:at] + f"\n{ind}{v}++;" + body[at:bc + 1] + sub_ident(after, i, v)
+            # Same value as the index only at the end of a round that cannot be cut short by `continue`.
+            exact = at == spots[0] and not re.search(r"\bcontinue\b", masked[bo:bc])
+            yield "split_counter" if exact else "split_counter_inner", nb[:head] + f"{lead}unsigned int {v} = 0u;" + nb[head:]
+
+    # c. `t = 0; do { ...; t++; } while (t < N);` <-> `for (t = 0; t < N; t++) { ... }`
+    for m in re.finditer(r"(?:\b(\w+)\s*=\s*(0u?)\s*;)(\s*)do\s*\{", masked):
+        v, zero, gap = m.group(1), m.group(2), m.group(3)
+        bo = m.end() - 1
+        bc = find_matching_brace(body, bo)
+        mw = re.match(r"\s*while\s*\(([^;{}]*)\)\s*;", body[bc + 1 :]) if bc > 0 else None
+        mi = re.search(rf"\n[ \t]*(?:{v}\s*\+\+|\+\+\s*{v}|{v}\s*\+=\s*1u?)\s*;\s*$", masked[bo + 1 : bc]) if mw else None
+        mt = re.match(rf"\s*{v}\s*(?:<|!=)\s*[1-9]\w*\s*$", mw.group(1)) if mi else None
+        if not mt or not _starts_stmt(masked, body.rfind("\n", 0, m.start(1)) + 1) or re.search(r"\bcontinue\b", masked[bo:bc]):
+            continue
+        loop = f"for ({v} = {zero}; {mw.group(1).strip()}; {v}++) {{" + body[bo + 1 : bo + 1 + mi.start()] + gap + "}"
+        before = body[: m.start(1)]
+        decl = re.search(r"(?:unsigned\s+)?(?:int|short|char)\s+$", before)
+        keep = before + f"{v};{gap}" if decl else before
+        yield "do_to_for", keep + loop + body[bc + 1 + mw.end() :]
+
+    # d. `x = f(); if (x) { x = 1; ...` <-> `x = f() != 0; if (x) { ...`
+    for m in re.finditer(r"\b(\w+)\s*=\s*([^;{}=]+);(\s*)if\s*\(\s*\1\s*\)\s*\{(\s*)\1\s*=\s*1u?\s*;", body):
+        v, call, gap, _ = m.groups()
+        yield "flag_norm", body[: m.start()] + f"{v} = {call.strip()} != 0;{gap}if ({v}) {{" + body[m.end() :]
+
+    # e. Name the value an `if` tests: `if (f(x)) ...` <-> `r = f(x); if (r) ...`
+    for m in re.finditer(r"(?m)^([ \t]*)if\s*\(", masked):
+        cp = find_matching_paren(body, m.end() - 1)
+        cond = body[m.end() : cp].strip() if cp > 0 else ""
+        mc = re.match(r"^(!?)(\w+\s*\((?:[^()]|\([^()]*\))*\))(\s*(?:==|!=|<=|>=|<|>)\s*\w+)?$", cond)
+        v = _fresh(("rc", "ok", "res", "ret"), used)
+        if mc and v and _starts_stmt(masked, m.start()):
+            yield "name_result", (body[:head] + f"{lead}int {v};" + body[head : m.start()] +
+                                  f"{m.group(1)}{v} = {mc.group(2)};\n{m.group(1)}if ({mc.group(1)}{v}{mc.group(3) or ''}" + body[cp:])
+    for m in re.finditer(r"(?m)^([ \t]*)(\w+)\s*=\s*(\w+\s*\((?:[^();]|\([^();]*\))*\));\s*\n\s*if\s*\((!?)\2(\s*(?:==|!=|<=|>=|<|>)\s*\w+)?\)", body):
+        v = m.group(2)
+        if _starts_stmt(masked, m.start()) and len(re.findall(rf"\b{v}\b", masked)) == 3:    # declaration, assignment, test
+            nb = body[: m.start()] + f"{m.group(1)}if ({m.group(4)}{m.group(3)}{m.group(5) or ''})" + body[m.end() :]
+            yield "inline_result", re.sub(rf"(?m)^[ \t]*(?:unsigned\s+)?(?:int|char|short)\s+{v}\s*;[ \t]*\n", "", nb, count=1)
+
+    # f. Name one argument of a call, either right before the call or ahead of the enclosing `if`
+    for m in re.finditer(r"(?m)^([ \t]*)(if\s*\(\s*!?|return\s+|(?:\w+\s*=\s*)?)(\w+)\s*\(", masked):
+        if m.group(3) in C_KEYWORDS:
+            continue
+        cp = find_matching_paren(body, m.end() - 1)
+        if cp < 0:
+            continue
+        for s, e in _split_args(body[m.end() : cp]):
+            arg = body[m.end() + s : m.end() + e].strip()
+            ty = _expr_type(arg, types) if arg else None
+            v = _fresh(("arg", "val", "tmp", "msg", "n") if ty and "*" not in ty else ("p", "ptr", "msg", "buf"), used)
+            if not ty or not v:
+                continue
+            sep = "" if ty.endswith("*") else " "
+            if re.search(r"\w\s*\(", mask_noncode(arg)):
+                continue
+            call = body[m.start() : m.end() + s] + (" " if s else "") + v + body[m.end() + e :]
+            if _starts_stmt(masked, m.start()):
+                yield "name_arg", body[:head] + f"{lead}{ty}{sep}{v};" + body[head : m.start()] + f"{m.group(1)}{v} = {arg};\n" + call
+            if re.match(r"^(0x[0-9A-Fa-f]+|\d+|&\s*\w+|\".*\")[uU]?$", arg, re.S):
+                yield "name_arg", body[:head] + f"{lead}{ty}{sep}{v} = {arg};" + body[head : m.start()] + call
+
+    # g. Fixed register address <-> base pointer plus index
+    for m in re.finditer(r"\*\s*\(\s*volatile\s+unsigned\s+int\s*\*\s*\)\s*0x([0-9A-Fa-f]{8})(u?)", body):
+        addr = int(m.group(1), 16)
+        v = _fresh(("reg", "regs", "io"), used)
+        if addr & 0xFFF and not addr & 3 and v:
+            init = f"(volatile unsigned int *)0x{addr & ~0xFFF:08X}u"
+            use = body[head : m.start()] + f"{v}[{(addr & 0xFFF) // 4}]" + body[m.end() :]
+            yield "reg_base", body[:head] + f"{lead}volatile unsigned int *{v} = {init};" + use
+            ls = body.rfind("\n", 0, m.start()) + 1
+            if ls > head and not body[ls : m.start()].strip() and _starts_stmt(masked, ls):
+                yield "reg_base", (body[:head] + f"{lead}volatile unsigned int *{v};" + body[head:ls] +
+                                   f"{_line_ws(body, m.start())}{v} = {init};\n{_line_ws(body, m.start())}{v}[{(addr & 0xFFF) // 4}]" + body[m.end() :])
+
+    if not aggressive:
+        return
+
+    # h. Narrower or wider integer locals
+    for m, ty, v in locals_:
+        if ty in INT_TYPES:
+            for nt in INT_TYPES:
+                if nt != ty:
+                    yield "local_type", body[: m.start(2)] + f"{nt} " + body[m.start(3) :]
+
+    # i. Drop an integer cast, or move the truncation into the variable's own type
+    for m in re.finditer(r"\(\s*(?:unsigned\s+)?(?:int|short|char)\s*\)\s*(?=[\w(])", masked):
+        if not re.search(r"\b(?:sizeof|\w+)\s*$", masked[: m.start()]) or re.search(r"\breturn\s*$", masked[: m.start()]):
+            yield "drop_cast", body[: m.start()] + body[m.end() :]
+    for m, ty, v in locals_:
+        for small in ("unsigned short", "unsigned char"):
+            cast = re.compile(rf"\(\s*{small}\s*\)\s*{v}\b")
+            if ty != small and cast.search(body):
+                nb = body[: m.start(2)] + f"{small} " + body[m.start(3) :]
+                yield "narrow_local", cast.sub(v, nb)
+
+    # j. Branch hints
+    if "__builtin_expect" not in masked:
+        for m in re.finditer(r"\b(?:if|return)\b\s*(\()?", masked):
+            if masked[m.start() : m.start() + 2] == "if" and m.group(1):
+                cp = find_matching_paren(body, m.end() - 1)
+                cond, tail = body[m.end() : cp], body[cp:]
+                start = m.end()
+            else:
+                mt = re.match(r"return\s+\(?(!?\w+(?:\s*(?:==|!=|<|>)\s*\w+)?)\)?\s*\?", body[m.start() :])
+                if not mt:
+                    continue
+                start = m.start() + mt.start(1)
+                cond, tail = mt.group(1), body[m.start() + mt.end(1) :]
+            if cond.strip():
+                for hint in "01":
+                    yield "branch_hint", body[:start] + f"__builtin_expect({cond.strip()}, {hint})" + tail
 
 
 def _cond_transforms(cond, aggressive=False):
@@ -1477,6 +1766,28 @@ def run_diag(gcc, base_flags, full_tu, func_name, addr, rom, out_dir, base_cost,
 # Main search loop
 # ---------------------------------------------------------------------------
 
+POOL_MAX = 4000
+
+
+def pick_beam(states, width, rng):
+    """Split (cost, body, tags, code) states into (beam, rest).
+
+    Most rewrites compile to code that was already seen, so at most two states per distinct
+    output get a slot; otherwise the beam fills up with copies of the baseline. Three quarters
+    of the slots go to the best costs, the rest to random others.
+    """
+    states.sort(key=lambda s: (s[0], len(s[2])))
+    first, more, count = [], [], {}
+    for s in states:
+        count[s[3]] = count.get(s[3], 0) + 1
+        (first if count[s[3]] <= 2 else more).append(s)
+    top = first[: max(4, width * 3 // 4)]
+    rest = first[len(top) :] + more
+    n = min(len(rest), width - len(top))
+    picked = set(rng.sample(range(len(rest)), n))
+    return top + [rest[i] for i in sorted(picked)], [s for i, s in enumerate(rest) if i not in picked]
+
+
 def run_one(func_name, rom, gcc, args, out_dir):
     t0 = time.monotonic()
     src_path, src_text = find_source_file(func_name)
@@ -1526,7 +1837,10 @@ def run_one(func_name, rom, gcc, args, out_dir):
     best_body = base_body
     best_tags = []
     # Beam holds (cost, body, tags_tuple)
-    beam = [(base_cost, base_body, ())]
+    params = parse_params(src_text[def_start:brace_open])
+    beam = [(base_cost, base_body, (), base_info["code"])]
+    pool = []          # evaluated states waiting for a beam slot
+    codes = {base_info["code"]}
     eval_count = 0
     cache_hits = 0
     seq = 10
@@ -1567,7 +1881,7 @@ def run_one(func_name, rom, gcc, args, out_dir):
     found_match = False
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
         # Phase 1: Exhaustive 1-step scan from baseline.
-        one_steps = gen_transforms(base_body, aggressive=args.aggressive)
+        one_steps = gen_transforms(base_body, args.aggressive, params)
         cands = [((tag,), nb) for tag, nb in one_steps]
         if args.verbose:
             print(f"  phase 1: {len(cands)} clean 1-step candidates")
@@ -1593,15 +1907,13 @@ def run_one(func_name, rom, gcc, args, out_dir):
                     if vf[0] == 0:
                         found_match = True
                         break
-        # Seed beam with best diverse states from phase 1 (wide window to cross plateaus).
+        # Seed the beam with the best states that differ in compiled code (wide window to cross plateaus).
         window = max(400, base_cost // 2)
         for cost, info, tags, nb in res_list:
-            if len(beam) >= args.beam:
-                break
+            codes.add(info["code"])
             if cost <= base_cost + window:
-                beam.append((cost, nb, tags))
-        beam.sort(key=lambda x: x[0])
-        beam = beam[: args.beam]
+                pool.append((cost, nb, tags, info["code"]))
+        beam, pool = pick_beam(beam + pool, args.beam, rng)
 
         # Phase 2: Deep parallel beam / simulated-annealing search with multi-step chains.
         # Stops cleanly on exact match (cost == 0) OR when the reachable neighborhood is exhausted.
@@ -1609,12 +1921,19 @@ def run_one(func_name, rom, gcc, args, out_dir):
         dead_bodies = set()
         rounds = 0
         max_chain = args.depth
+        exhausted = False
         while not found_match and time.monotonic() < deadline:
             rounds += 1
             batch = []
-            active_idxs = [i for i, (_, pb, ptags) in enumerate(beam) if pb not in dead_bodies and len(ptags) < max_chain]
+            active_idxs = [i for i, (_, pb, ptags, _) in enumerate(beam) if pb not in dead_bodies and len(ptags) < max_chain]
             if not active_idxs:
-                break
+                # Every beam state is used up: go on with the waiting ones instead of giving up.
+                pool = [s for s in pool if s[1] not in dead_bodies and len(s[2]) < max_chain]
+                if not pool:
+                    exhausted = True
+                    break
+                beam, pool = pick_beam(pool, args.beam, rng)
+                continue
             target_batch = args.jobs * 4
             attempts = 0
             while len(batch) < target_batch and active_idxs and attempts < target_batch * 8:
@@ -1625,9 +1944,9 @@ def run_one(func_name, rom, gcc, args, out_dir):
                 else:
                     pick = min(len(active_idxs) - 1, int(rng.expovariate(0.28)))
                     idx_p = active_idxs[pick]
-                pcost, pbody, ptags = beam[idx_p]
+                pcost, pbody, ptags, _ = beam[idx_p]
                 if pbody not in gen_cache:
-                    gen_cache[pbody] = gen_transforms(pbody, aggressive=args.aggressive)
+                    gen_cache[pbody] = gen_transforms(pbody, args.aggressive, params)
                 moves = gen_cache[pbody]
                 avail = [(t, nb) for t, nb in moves if body_hash(nb) not in seen]
                 gen_cache[pbody] = avail
@@ -1638,7 +1957,7 @@ def run_one(func_name, rom, gcc, args, out_dir):
                 tag, nb = rng.choice(avail)
                 batch.append((ptags + (tag,), nb))
             if not batch:
-                break
+                continue
             res_list = eval_batch(batch, ex)
             if not res_list:
                 continue
@@ -1658,31 +1977,23 @@ def run_one(func_name, rom, gcc, args, out_dir):
                         if vf[0] == 0:
                             found_match = True
                             break
+                codes.add(info["code"])
                 if cost <= best_cost + window:
-                    beam.append((cost, nb, tags))
-            # Keep diverse top beam entries + reserve 25% slots for non-top explorers.
-            beam.sort(key=lambda x: (x[0], len(x[2])))
-            uniq = []
-            bh = set()
-            for item in beam:
-                h = body_hash(item[1])
-                if h not in bh:
-                    bh.add(h)
-                    uniq.append(item)
-            top_k = max(4, (args.beam * 3) // 4)
-            rest_k = max(0, args.beam - top_k)
-            if len(uniq) > args.beam and rest_k > 0:
-                beam = uniq[:top_k] + rng.sample(uniq[top_k:], min(rest_k, len(uniq) - top_k))
-            else:
-                beam = uniq[: args.beam]
+                    beam.append((cost, nb, tags, info["code"]))
+            beam, spare = pick_beam(beam, args.beam, rng)
+            pool += [s for s in spare if s[1] not in dead_bodies]
+            if len(pool) > POOL_MAX:
+                pool.sort(key=lambda s: (s[0], len(s[2])))
+                del pool[POOL_MAX // 2 :]
             # Evict dead_bodies cache entries from gen_cache if huge.
             if len(gen_cache) > 500:
-                live = {pb for _, pb, _ in beam}
+                live = {s[1] for s in beam}
                 gen_cache = {k: v for k, v in gen_cache.items() if k in live}
 
     dt = time.monotonic() - t0
     rate = eval_count / max(dt, 1e-3)
-    print(f"  done in {dt:.2f}s ({eval_count} compiles, {rate:.0f}/s, {cache_hits} dedup)")
+    print(f"  done in {dt:.2f}s ({eval_count} compiles, {rate:.0f}/s, {cache_hits} dedup, "
+          f"{len(codes)} distinct outputs{', every reachable state tried' if exhausted else ''})")
     if best_cost < base_cost:
         check_flag = " [CHECK]" if any(t in CHECK_TAGS for t in best_tags) else " [clean]"
         tag_str = " -> ".join(best_tags)
