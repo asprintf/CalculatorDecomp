@@ -25,19 +25,24 @@ struct VicRegs {
 #define VIC_VECT_ADDRS ((volatile unsigned int *)0xDC000100u)
 #define VIC_VECT_CNTLS ((volatile unsigned int *)0xDC000200u)
 
+struct VicState {
+    unsigned int irq_map_chosen;
+    unsigned int def_vect_addr;     /* saved with g_vic_save, whose first word has the same address */
+};
+
 struct VicSave {
-    unsigned int vect_def;
+    unsigned int pad;
     unsigned int vect_addr[16];
     unsigned int vect_cntl[16];
 };
 
-extern unsigned int g_vic_state[];
+extern struct VicState g_vic_state;
 extern struct VicSave g_vic_save;
 
 /* point the VIC map at the IRQ number table that follows it. */
 void vic_init_irq_map(void)
 {
-    g_vic_state[0] = 0;
+    g_vic_state.irq_map_chosen = 0;
     g_vic_irq_map.active = g_vic_irq_map.old;
 }
 
@@ -46,7 +51,7 @@ void vic_save_state(void)
 {
     int i;
 
-    g_vic_state[1] = VIC->def_vect_addr;
+    g_vic_state.def_vect_addr = VIC->def_vect_addr;
     for (i = 0; i < 16; i++) {
         g_vic_save.vect_addr[i] = VIC_VECT_ADDRS[i];
         g_vic_save.vect_cntl[i] = VIC_VECT_CNTLS[i];
@@ -58,7 +63,7 @@ void vic_restore_state(void)
 {
     int i;
 
-    VIC->def_vect_addr = g_vic_state[1];
+    VIC->def_vect_addr = g_vic_state.def_vect_addr;
     for (i = 0; i < 16; i++) {
         VIC_VECT_ADDRS[i] = g_vic_save.vect_addr[i];
         VIC_VECT_CNTLS[i] = g_vic_save.vect_cntl[i];
@@ -145,9 +150,9 @@ unsigned int vic_raw_pending(unsigned int idx)
 /* use the CX II interrupt numbers on that model; done once. */
 void vic_choose_irq_map(void)
 {
-    if (g_vic_state[0])
+    if (g_vic_state.irq_map_chosen)
         return;
-    g_vic_state[0] = 1u;
+    g_vic_state.irq_map_chosen = 1u;
     if (is_aladdin())
         g_vic_irq_map.active = g_vic_irq_map.cx2;
 }

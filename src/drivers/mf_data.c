@@ -40,8 +40,21 @@ struct MfDesc {
     unsigned char state;        /* 2 = defaults copied, 3 = parsed from flash */
 };
 
-extern unsigned char *(*g_tlv_cbs[6])(const unsigned char *data, unsigned int len);
+typedef unsigned char *(*TlvFindFn)(const unsigned char *data, unsigned int len);
 
+/* How to find the signature and the certificate in the manufacturing data. */
+struct TlvFinders {
+    TlvFindFn find_sig;
+    TlvFindFn find_cert;
+};
+
+struct TlvCallbacks {
+    struct TlvFinders boot_rom;     /* for boot stage 0 */
+    struct TlvFinders later_stage;
+    struct TlvFinders active;
+};
+
+extern struct TlvCallbacks g_tlv_cbs;
 
 struct Driver *mf_get_handle(void)
 {
@@ -167,15 +180,15 @@ unsigned short mf_cmd_get_model_id(void)
     return mf_ioctl(&req) == 0 ? (unsigned short)req.arg0 : 0u;
 }
 
-/* register TLV lookup callbacks (prod when sel==0, dev otherwise). */
+/* register TLV lookup callbacks (sel 0: for the boot ROM itself, else for the later stages). */
 void boot_set_tlv_cbs(int sel, void *cb1, void *cb2)
 {
     if (sel == 0) {
-        g_tlv_cbs[0] = cb1;
-        g_tlv_cbs[1] = cb2;
+        g_tlv_cbs.boot_rom.find_sig = cb1;
+        g_tlv_cbs.boot_rom.find_cert = cb2;
     } else {
-        g_tlv_cbs[2] = cb1;
-        g_tlv_cbs[3] = cb2;
+        g_tlv_cbs.later_stage.find_sig = cb1;
+        g_tlv_cbs.later_stage.find_cert = cb2;
     }
 }
 
@@ -245,9 +258,9 @@ int mf_verify_signed_block(unsigned char *buf, unsigned int *len_io)
         if (total <= *len_io) {
             sha256_hash(buf, total, hash, &hash_len);
             {
-                unsigned char *sig_tlv = g_tlv_cbs[4](buf, *len_io);
+                unsigned char *sig_tlv = g_tlv_cbs.active.find_sig(buf, *len_io);
                 if (sig_tlv) {
-                    unsigned char *cert = g_tlv_cbs[5](buf, *len_io);
+                    unsigned char *cert = g_tlv_cbs.active.find_cert(buf, *len_io);
                     if (cert) {
                         unsigned int cert_rem = *len_io + (unsigned int)(buf - cert);
                         if (tlv_verify_cert_header(832, cert, cert_rem) != 0) {
@@ -376,19 +389,19 @@ void mf_data_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
     case 1: {
         drv->name = "mf-data{default}";
         if (boot_get_stage() == 0) {
-            g_tlv_cbs[4] = g_tlv_cbs[0];
-            g_tlv_cbs[5] = g_tlv_cbs[1];
+            g_tlv_cbs.active.find_sig = g_tlv_cbs.boot_rom.find_sig;
+            g_tlv_cbs.active.find_cert = g_tlv_cbs.boot_rom.find_cert;
         } else {
-            g_tlv_cbs[4] = g_tlv_cbs[2];
-            g_tlv_cbs[5] = g_tlv_cbs[3];
+            g_tlv_cbs.active.find_sig = g_tlv_cbs.later_stage.find_sig;
+            g_tlv_cbs.active.find_cert = g_tlv_cbs.later_stage.find_cert;
         }
         mf_set_defaults(desc);
         mf_load(drv, desc);
         return;
     }
     case 7: {
-        g_tlv_cbs[4] = 0;
-        g_tlv_cbs[5] = 0;
+        g_tlv_cbs.active.find_sig = 0;
+        g_tlv_cbs.active.find_cert = 0;
         desc->state = 0u;
         return;
     }

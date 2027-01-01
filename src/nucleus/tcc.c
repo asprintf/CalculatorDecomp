@@ -148,7 +148,7 @@ int TCC_Register_LISR(int vec, void (*handler)(), void (**old_out)())
 void TCC_Dispatch_LISR(unsigned int irq)
 {
     if (TCD_Registered_LISRs[irq] != 0u) {
-        ((void (*)(unsigned int))TCD_LISR_Pointers[TCD_Registered_LISRs[irq]])(irq);
+        TCD_LISR_Pointers[TCD_Registered_LISRs[irq]](irq);
     } else {
         TCD_Unhandled_Interrupt = irq;
         if (irq != 0u)

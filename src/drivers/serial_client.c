@@ -7,6 +7,7 @@
 #include "drv.h"
 #include "libc.h"
 #include "model.h"
+#include "serial.h"
 
 /* serial port the console uses (0 or 1). */
 unsigned char console_get_port(void)
@@ -15,7 +16,7 @@ unsigned char console_get_port(void)
 }
 
 /* driver handle of serial port idx (0 or 1), opened on first use. */
-void *serial_get_handle(unsigned int idx)
+struct Driver *serial_get_handle(unsigned int idx)
 {
     if (idx > 1u)
         return 0;
@@ -27,39 +28,39 @@ void *serial_get_handle(unsigned int idx)
 /* close a port, replace its 32 bytes of settings and open it again. */
 int serial_set_config(unsigned int idx, const void *src)
 {
-    unsigned int *h = (unsigned int *)serial_get_handle(idx);
-    unsigned char *ctx;
+    struct Driver *h = serial_get_handle(idx);
+    struct SerialPriv *uart;
 
     if (!src)
         return -1;
     if (!h)
         return -1;
-    ctx = (unsigned char *)h[76 / 4];
-    if (!ctx)
+    uart = h->priv;
+    if (!uart)
         return -1;
-    ((void (*)(void *))h[1])(h);
-    memcpy(ctx + 124, src, 32u);
+    h->close(h);
+    memcpy(&uart->tx_size, src, 32u);
     set_verbose_log(0);
-    ((void (*)(void *, unsigned int, unsigned int))h[0])(h, h[5], h[6]);
+    h->init(h, h->pools[0], h->pools[1]);
     set_verbose_log(1);
-    drv_set_verbose((struct Driver *)h, 1);
+    drv_set_verbose(h, 1);
     return 0;
 }
 
 /* copy out the 32 bytes of settings of a port (buffer sizes, baud rate, line format). */
 int serial_get_config(unsigned int idx, void *dst)
 {
-    unsigned int *h = (unsigned int *)serial_get_handle(idx);
-    unsigned char *ctx;
+    struct Driver *h = serial_get_handle(idx);
+    struct SerialPriv *uart;
 
     if (!dst)
         return -1;
     if (!h)
         return -1;
-    ctx = (unsigned char *)h[76 / 4];
-    if (!ctx)
+    uart = h->priv;
+    if (!uart)
         return -1;
-    memcpy(dst, ctx + 124, 32u);
+    memcpy(dst, &uart->tx_size, 32u);
     return 0;
 }
 

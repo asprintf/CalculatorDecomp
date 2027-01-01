@@ -11,19 +11,16 @@
 #include "nand_geom.h"
 #include "serial_flash_client.h"
 
-
 /* fill in the serial flash controller command for a NAND opcode. */
-void spi_nand_build_cmd(struct SfcCmd *out, unsigned char op, unsigned int addr, unsigned int len)
+void spi_nand_build_cmd(struct SfcCmd *cmd, unsigned char op, unsigned int addr, unsigned int len)
 {
-    volatile struct SfcCmd *cmd = out;
-
-    memset(out, 0, sizeof(*out));
-    cmd->io_mode = 0;
+    memset(cmd, 0, sizeof(*cmd));
     cmd->chip_select = 1;
     cmd->opcode = op;
     cmd->opcode_len = 1;
     cmd->write = 0;
     cmd->dtr = 0;
+    cmd->io_mode = 0;
     switch (op) {
     case 0x10:
     case 0x13:
@@ -37,16 +34,16 @@ void spi_nand_build_cmd(struct SfcCmd *out, unsigned char op, unsigned int addr,
         cmd->write = 1;
         break;
     case 0x1F:
-        cmd->data_len = len;
         cmd->addr = addr;
-        cmd->write = 1;
         cmd->addr_len = 1;
+        cmd->write = 1;
+        cmd->data_len = len;
         break;
     case 0x0F:
-        cmd->status_mode = 1;
         cmd->addr = addr;
         cmd->addr_len = 1;
         cmd->read_status = 1;
+        cmd->status_mode = 1;
         break;
     case 0x32:
     case 0x34:
@@ -55,18 +52,18 @@ void spi_nand_build_cmd(struct SfcCmd *out, unsigned char op, unsigned int addr,
     case 0x02:
     case 0x84:
         cmd->write = 1;
-        cmd->data_len = len;
         cmd->addr_len = 2;
         cmd->addr = addr;
+        cmd->data_len = len;
         break;
     case 0x6B:
         cmd->io_mode = 2;
         /* fall through */
     case 0x0B:
         cmd->dummy_cycles = 8;
-        cmd->data_len = len;
         cmd->addr_len = 2;
         cmd->addr = addr;
+        cmd->data_len = len;
         break;
     default:
         break;

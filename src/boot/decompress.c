@@ -18,8 +18,12 @@ struct DecompState {
     unsigned int acc;          /* +0x9C */
 };
 
-/* [0] bytes read so far, [1] bytes since the last progress report */
-extern unsigned int g_decomp_progress[];
+struct DecompProgress {
+    unsigned int read;
+    unsigned int since_report;
+};
+
+extern struct DecompProgress g_decomp_progress;
 
 /* decompress an image to its load address, reporting progress between pct_start and pct_end. */
 void boot_decompress_image(struct FwImgHdr *hdr, unsigned short pct_start, unsigned short pct_end,
@@ -34,20 +38,20 @@ void boot_decompress_image(struct FwImgHdr *hdr, unsigned short pct_start, unsig
     /* Header word and table first. */
     while (state.full == 0u) {
         decomp_feed_header(&state, *p++);
-        g_decomp_progress[0]++;
+        g_decomp_progress.read++;
     }
 
     while (p < end) {
         decomp_feed_data(&state, *p++);
         if (progress_cb != 0) {
-            g_decomp_progress[1]++;
-            g_decomp_progress[0]++;
-            if (g_decomp_progress[1] > 16384u) {
-                unsigned short pct = g_decomp_progress[0] * (pct_end - pct_start) / hdr->data_len;
+            g_decomp_progress.since_report++;
+            g_decomp_progress.read++;
+            if (g_decomp_progress.since_report > 16384u) {
+                unsigned short pct = g_decomp_progress.read * (pct_end - pct_start) / hdr->data_len;
 
                 pct += pct_start;
                 progress_cb(pct);
-                g_decomp_progress[1] = 0u;
+                g_decomp_progress.since_report = 0u;
             }
         }
     }

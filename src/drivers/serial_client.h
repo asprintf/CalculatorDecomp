@@ -5,15 +5,17 @@
 
 /* Serial port used by the console (0 or 1), and the driver handles of both ports
    (opened on first use by serial_get_handle). */
+struct Driver;
+
 struct Console {
     unsigned char port;
-    void *handles[2];
+    struct Driver *handles[2];
 };
 
 extern struct Console g_console;
 
 unsigned char console_get_port(void);
-void *serial_get_handle(unsigned int idx);
+struct Driver *serial_get_handle(unsigned int idx);
 int serial_set_config(unsigned int idx, const void *src);
 int serial_get_config(unsigned int idx, void *dst);
 int serial_clear_stats(unsigned int idx);
