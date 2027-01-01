@@ -211,40 +211,40 @@ double double_normalize_pow10(double x, int *exp)
 /* 0x00016544: extract fractional decimal digits from double in [0, 1) with rounding. */
 int double_extract_frac_digits(double x, int digits, char *out)
 {
-    int i;
-    int carry;
+    char *p = out;
+    int carry = -1;
+    int first = 1;
+    int i, d = 0;
 
     if (x == 0.0) {
         for (i = 0; i < digits; i++)
-            out[i] = '0';
-        out[digits] = '\0';
+            *p++ = '0';
+        *p = '\0';
         return 0;
     }
-    for (i = 0; i <= digits; i++) {
-        int d;
 
+    /* Produce digits + 1 digits; the last one only decides the rounding. */
+    i = digits;
+    while (i-- >= 0) {
+        if (first)
+            first = 0;
+        else
+            x -= d;
         x *= 10.0;
         d = (int)x;
-        out[i] = (char)('0' + d);
-        x -= (double)d;
+        *p++ = d + '0';
     }
-    if (digits <= 15 && (unsigned char)out[digits] >= '5') {
-        char *p = out + ((digits < 0) ? 0 : digits);
 
-        carry = -1;
-        for (;;) {
+    /* Round up, carrying through nines. Past out[0] the value becomes 1.0. */
+    if (digits <= 15 && *--p >= '5') {
+        do {
             *p = '0';
             if (p == out) {
-                carry = 0;
                 p++;
+                carry = 0;
             }
-            p--;
-            *p = (char)(*p + 1);
-            if (*p != ':')
-                break;
-        }
-    } else {
-        carry = -1;
+            (*--p)++;
+        } while (*p == '9' + 1);
     }
     out[digits] = '\0';
     return carry;

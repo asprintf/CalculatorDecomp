@@ -3390,8 +3390,8 @@
   },
   "00016544": {
    "name": "double_extract_frac_digits",
-   "status": "differs",
-   "score": 0.323
+   "status": "match",
+   "score": 1.0
   },
   "00016758": {
    "name": "nu_set_pair_ee4c",
