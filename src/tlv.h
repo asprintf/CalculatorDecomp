@@ -44,7 +44,7 @@ int tlv_parse_u32_pair_8080(unsigned int data, unsigned int len, unsigned int *o
 int tlv_parse_version_flags(const unsigned char *data, unsigned int len, unsigned int *out);
 int tlv_init_header_desc(unsigned int data, unsigned int len, unsigned int *out);
 void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out);
-int tlv_parse_header_desc(unsigned int data, unsigned int len, unsigned int *out);
+int tlv_parse_header_desc(const unsigned char *data, unsigned int len, unsigned int *out);
 int tlv_verify_cert_header(int expected_tag, const unsigned char *data, unsigned int len);
 int tlv_verify_signed_image(struct FwImgHdr hdr, unsigned char pct_start, unsigned char pct_end, void (*progress_cb)(unsigned short));
 int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj);

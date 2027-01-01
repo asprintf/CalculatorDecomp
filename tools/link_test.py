@@ -3,7 +3,7 @@
 
 usage: tools/link_test.py [OUT_DIR]
 """
-import csv, subprocess, sys
+import csv, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,6 +28,10 @@ def main(argv=None):
             )
             objs[rel] = asm_o
     nm = tc / "arm-none-eabi-nm"
+    # Files with tables only stay out: tests use the ROM's tables, tools/link_rom.py checks ours.
+    for rel, o in list(objs.items()):
+        if not re.search(r" [Tt] \w", subprocess.check_output([str(nm), str(o)], text=True)):
+            del objs[rel]
     defined = set()
     undefined = set()
     for o in objs.values():

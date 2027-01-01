@@ -167,7 +167,7 @@ unsigned int pmu_get_table(unsigned int idx)
 {
     if (idx <= 16u)
         return g_pmu_lut_6f48[idx];
-    return (unsigned int)&g_pmu_default_6f48;
+    return (unsigned int)"**unknown**";
 }
 
 /* 0x00006F74: atomically clear mask bits in *reg under RTOS IRQ lock. */

@@ -16,12 +16,6 @@ extern const unsigned int g_table_3a40[6];
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 extern unsigned int __aeabi_uidivmod(unsigned int n, unsigned int d);
 extern unsigned int g_verbose_log;
-extern const char g_build_date_str[];
-extern const char g_boot_mfg_msg[];
-extern const char g_boot_mfg_arg[];
-extern const char g_boot_pct_msg[];
-extern const char g_boot_100_msg[];
-extern const char g_boot_f3a0_msg[];
 extern unsigned int __stack_chk_guard;
 extern unsigned int g_misc_id;
 extern unsigned int g_var_a70c;
@@ -142,16 +136,16 @@ void boot_d990(void)
 void boot_mfg_install_msg(void)
 {
     wdog_disable();
-    console_printf(g_boot_mfg_msg);
-    boot_xmodem_update_or_reboot(0, g_boot_mfg_arg);
+    console_printf("\n\rKeypad request - installing Manufacturing Data software...\n\n\r");
+    boot_xmodem_update_or_reboot(0, "Manufacturing Data");
 }
 
 /* 0x0000DD1C */
 void boot_print_pct_dd1c(int pct)
 {
-    console_printf(g_boot_pct_msg, pct);
+    console_printf("\r%d%%", pct);
     if (pct == 100)
-        console_printf(g_boot_100_msg);
+        console_printf("\r\n");
     boot_maybe_start_wdog();
 }
 
@@ -206,7 +200,7 @@ void thunk_wait_on_key_reset(void) { boot_wait_on_key_reset(); }
 /* 0x0000F3A0 */
 void boot_f3a0(unsigned int a, unsigned int b)
 {
-    console_printf(g_boot_f3a0_msg, a);
+    console_printf("BOOT Error: %s \r\n", a);
     nop_d364(b);
     thunk_wait_on_key_reset();
 }
@@ -277,7 +271,7 @@ unsigned char mod10_u8(unsigned int x)
 /* 0x0000FB5C */
 const char *get_build_date_str(void)
 {
-    return g_build_date_str;
+    return "Copyright (c) 2006-2018 Texas Instruments Incorporated";
 }
 
 /* 0x0000FDCC */

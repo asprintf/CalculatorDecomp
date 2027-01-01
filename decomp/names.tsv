@@ -400,7 +400,6 @@ addr	name	evidence
 0x00009658	run_init_array	src/drv_mgr.c
 0x00009684	nu_nop	src/nucleus/nucleus_helpers.c
 0x00009688	init_mem_pools	src/rom_init_ctors.c: init_array ctor
-0x0000968C	probe_table_968c	src/nucleus/nucleus_helpers.c
 0x000096B4	nu_elapsed_ticks	src/drv_misc.c
 0x000096D0	Application_Initialize	src/drv_mgr.c: init hooks and create Main task
 0x0000977C	boot_stage1_init	src/boot.c: run init array, IRQ init, driver init, NAND check

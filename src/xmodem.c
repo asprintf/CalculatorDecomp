@@ -12,8 +12,6 @@ extern volatile unsigned int __stack_chk_guard;
 unsigned short g_serial_rx_rd = 0;
 unsigned short g_serial_rx_wr = 0;
 unsigned char g_serial_rx_data[1040] = { 0 };
-extern const char g_boot_100_msg[];
-extern const char g_boot_f3a0_msg[];
 
 unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt);
 int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units);
@@ -63,7 +61,7 @@ int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
 /* 0x0000F338: count down seconds and invoke reboot sequence boot_reboot_or_poweroff. */
 unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int check_batt)
 {
-    console_printf(g_boot_100_msg);
+    console_printf("\r\n");
     while (secs != 0u) {
         console_printf("\rRestarting in %d  ", secs);
         secs--;

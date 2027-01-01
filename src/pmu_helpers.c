@@ -16,7 +16,6 @@
 #include "nucleus/nucleus.h"
 
 extern unsigned char g_var_ec1c;
-extern unsigned long long g_stat_ec30;
 extern unsigned long long g_stat_ec38;
 extern unsigned long long g_stat_ec40;
 

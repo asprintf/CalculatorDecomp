@@ -64,8 +64,29 @@ _SP_INIT = STACK_TOP - 0x100
 # Explicit benign words where ROM vs ELF legitimately differ (e.g. adjacent .rodata overread).
 _DIRTY_IGNORE_WORDS = {
     "Ncs_Create_Ssl_Sem": {0x50000214},  # SMC_Create_Semaphore copies 8B from "SSL\0" (4B adjacent .rodata)
+    "obj_init_402c": {0x50000024},       # same, from "NAND\0" (3B adjacent .rodata)
     "console_reset_and_flush": {0x5000900C},  # mock drv_ioctl records scratch r3 into req.arg0
 }
+
+
+def _same_result(r_rom, r_elf, vr, ve):
+    """Equal return values, or pointers to equal strings in the ROM and in the relocated ELF."""
+    if vr == ve:
+        return True
+    if not (0x203E0 <= vr < 0x2233C and CODE_BASE <= ve < CODE_BASE + r_elf.code_size):
+        return False
+    text = r_rom.rom[vr:r_rom.rom.index(b"\0", vr) + 1]
+    return bytes(r_elf.uc.mem_read(ve, len(text))) == text
+
+
+def _same_mem(r_rom, r_elf, b_rom, b_elf):
+    """Equal bytes, except that words may be pointers to equal strings (see _same_result)."""
+    if b_rom == b_elf:
+        return True
+    if len(b_rom) % 4:
+        return False
+    return all(_same_result(r_rom, r_elf, vr, ve)
+               for (vr,), (ve,) in zip(struct.iter_unpack("<I", b_rom), struct.iter_unpack("<I", b_elf)))
 
 
 def _check_post_state(name, r_rom, r_elf, code_end):
@@ -356,14 +377,14 @@ def _fuzz_worker(shard_args):
             return
         ok = True
         err = None
-        if cmp_ret and r0_rom != r0_elf:
+        if cmp_ret and not _same_result(r_rom, r_elf, r0_rom, r0_elf):
             ok = False
             err = f"{name} fuzz#{idx} args={tuple(hex(a) for a in args)}: r0 rom=0x{r0_rom:08X} != elf=0x{r0_elf:08X}"
         if ok and check_mem:
             for ma, mlen in check_mem:
                 b_rom = bytes(uc_rom.mem_read(ma, mlen))
                 b_elf = bytes(uc_elf.mem_read(ma, mlen))
-                if b_rom != b_elf:
+                if not _same_mem(r_rom, r_elf, b_rom, b_elf):
                     ok = False
                     err = f"{name} fuzz#{idx} args={tuple(hex(a) for a in args)} mem[0x{ma:08X}:{mlen}]: rom={b_rom.hex()} != elf={b_elf.hex()}"
                     break
@@ -410,7 +431,7 @@ def check_fn(rom, code_bin, syms, name, rom_addr, cases, check_mem=(), on_read_f
     for idx, (args, mem_init) in enumerate(cases):
         r0_rom, uc_rom = run_once(rom, code_bin, rom_addr, args, mem_init, on_read=on_read_fn() if on_read_fn else None)
         r0_elf, uc_elf = run_once(rom, code_bin, elf_addr, args, mem_init, on_read=on_read_fn() if on_read_fn else None)
-        if r0_rom != r0_elf:
+        if not _same_result(r_rom, r_elf, r0_rom, r0_elf):
             raise AssertionError(
                 f"{name} case {idx} args={tuple(hex(a) for a in args)}: "
                 f"r0 rom=0x{r0_rom:08X} != elf=0x{r0_elf:08X}"
@@ -418,7 +439,7 @@ def check_fn(rom, code_bin, syms, name, rom_addr, cases, check_mem=(), on_read_f
         for ma, mlen in check_mem:
             b_rom = bytes(uc_rom.mem_read(ma, mlen))
             b_elf = bytes(uc_elf.mem_read(ma, mlen))
-            if b_rom != b_elf:
+            if not _same_mem(r_rom, r_elf, b_rom, b_elf):
                 raise AssertionError(
                     f"{name} case {idx} mem[0x{ma:08X}:{mlen}]: "
                     f"rom={b_rom.hex()} != elf={b_elf.hex()}"
@@ -1445,10 +1466,6 @@ def main():
           ((1,), {0x900A0000: struct.pack("<I", 0x00000202), 0xA402EC04: struct.pack("<I", 0)}),
           ((2,), {0xA402A72C: struct.pack("<I", 0x55)})],
          [(0xA402A72C, 1), (0xA4012EB0 + 0x68, 4), (0xA403F600 + 0x68, 4)]),
-        ("probe_table_968c", ROM_BASE + 0x0000968C,
-         [((0, 0, 0, 4), {0xA402A9F8: struct.pack("<2I", 0, BUF_BASE), 0x0000DD50: STUB_RET0, syms["sys_create_mem_pools"]: STUB_RET0, 0x00009814: stub_log(0, 99), syms["fatal_error_handler"]: stub_log(0, 99)}),
-          ((0, 0, 0, 4), {0xA402A9F8: struct.pack("<2I", 0, BUF_BASE), 0x0000DD50: STUB_RET1, syms["sys_create_mem_pools"]: STUB_RET1, 0x00009814: stub_log(0, 99), syms["fatal_error_handler"]: stub_log(0, 99)})],
-         [(CALL_LOG, 20)]),
         ("read_u16_d958", ROM_BASE + 0x0000D958,
          [((), {**make_drv2_env(0xA402A710, status=0), 0x00008644: stub_log(0, 9)}),
           ((), {**make_drv2_env(0xA402A710, status=-1), 0x00008644: stub_log(0, 9)})],
@@ -7110,7 +7127,7 @@ def main():
                     "drv15_set_u32_3ee", "drv15_set_u32_3ed", "drv15_set_u32_3ea", "drv15_set_u32_3e9",
                     "drv_11cb0_cmd_82", "drv_11cb0_cmd_6e_6f", "isrmgr_hisr_trigger", "boot_desc_copy",
                     "nand_stats_accum", "pmu_check_clk_685c", "pmu_pair_6954", "set_verbose_log_flag",
-                    "probe_table_968c", "nand_part_load_image", "nand_part_write", "nand_part_erase",
+                    "nand_part_load_image", "nand_part_write", "nand_part_erase",
                     "nand_print_info", "bit_acc_push_f0f0", "irq4_dispatch_ff2c", "init_ec58_once",
                     "dmc_free_if_in_pool", "X509_SIG_free", "BN_RECP_CTX_init", "BN_RECP_CTX_free",
                     "ASN1_STRING_free", "BN_MONT_CTX_init", "drv24_cmd_3ed", "nand_call_4a6c_page_off",
@@ -7193,7 +7210,7 @@ def main():
                 for ma, mlen in check_mem:
                     b_rom = bytes(uc_rom.mem_read(ma, mlen))
                     b_elf = bytes(uc_elf.mem_read(ma, mlen))
-                    if b_rom != b_elf:
+                    if not _same_mem(r_rom, r_elf, b_rom, b_elf):
                         raise AssertionError(
                             f"{name} case {idx} mem[0x{ma:08X}:{mlen}]: "
                             f"rom={b_rom.hex()} != elf={b_elf.hex()}"

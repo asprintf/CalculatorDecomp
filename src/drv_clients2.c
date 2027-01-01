@@ -949,7 +949,7 @@ int spi_nand_read_page_ecc(unsigned int addr, void *buf, unsigned int unused, in
     if (rc == 0) {
         rc = (int)spi_nand_read_status_ecc();
         if (rc != 0)
-            log_if_enabled(drv_get_handle_8(), (const char *)0x000204B9u, addr);
+            log_if_enabled(drv_get_handle_8(), "Read status error at location: 0x%x Error: TI_ECC_UNCORRECTABLE\r\n", addr);
     } else {
         log_if_enabled(drv_get_handle_8(),
                              "Read status error at location: 0x%x Error: %d\r\n", addr, rc);

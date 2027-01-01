@@ -1,4 +1,4 @@
-/* BASE: 0x000007D4 SIZE: 0x6C */
+/* BASE: 0x000007D4 SIZE: 0x8C */
 /* Low-level ARM926EJ-S CP15 cache, control, and CPSR helper routines. */
 
     .arm
@@ -64,3 +64,13 @@ NU_SUPERVISOR_MODE:
 return_neg1:
     mvn     r0, #0
     bx      lr
+
+/* 0x00000840: literals loaded by sec_mmio_dispatch in early_boot.S. */
+    .word   0x00BAD00D
+    .word   0x90110000
+    .word   0xFFFF0000
+    .word   0x90110B00
+    .word   0xC8010008
+    .word   0xFFFFF800
+    .word   0x80000603
+    .word   0x80001643

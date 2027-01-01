@@ -8,8 +8,6 @@
 #include "rom_misc.h"
 
 char g_ver_str_buf[16] = {0};
-extern const char g_boot_100_msg[];
-extern const char g_build_date_str[];
 
 /* 0x000100C0: skip ASN.1 tag/length header. */
 unsigned char *asn1_skip_hdr(unsigned char *p)
@@ -441,25 +439,25 @@ void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out)
 }
 
 /* 0x00010D74: parse full TLV header descriptor via tlv_init_header_desc and sub-tags. */
-int tlv_parse_header_desc(unsigned int data, unsigned int len, unsigned int *out)
+int tlv_parse_header_desc(const unsigned char *data, unsigned int len, unsigned int *out)
 {
     const unsigned char *tag;
 
-    if (!tlv_init_header_desc(data, len, out))
+    if (!tlv_init_header_desc((unsigned int)data, len, out))
         return 0;
-    tag = tlv_find_tag((const unsigned char *)data, len, 0x8000u);
+    tag = tlv_find_tag(data, len, 0x8000u);
     if (!tag)
         return 0;
     out[0] = asn1_hdr_len(tag) + tlv_read_len(tag) + 2u;
-    tag = tlv_find_tag((const unsigned char *)data, len, 0x8200u);
+    tag = tlv_find_tag(data, len, 0x8200u);
     if (tag) {
         out[6] = tlv_read_len(tag);
-        out[5] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - data;
+        out[5] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - (unsigned int)data;
     } else {
         out[5] = 0u;
         out[6] = 0u;
     }
-    tag = tlv_find_tag((const unsigned char *)data, len, 0x8210u);
+    tag = tlv_find_tag(data, len, 0x8210u);
     if (tag) {
         const unsigned char *p = asn1_skip_hdr((unsigned char *)tag);
         unsigned int v;
@@ -470,17 +468,17 @@ int tlv_parse_header_desc(unsigned int data, unsigned int len, unsigned int *out
         out[7] = 0u;
     }
     if (out[6] == 0u) {
-        tag = tlv_find_tag((const unsigned char *)data, len, 0x8070u);
+        tag = tlv_find_tag(data, len, 0x8070u);
         if (!tag)
             return 0;
         out[3] = tlv_read_len(tag);
-        out[1] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - data;
+        out[1] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - (unsigned int)data;
     } else {
         unsigned int off = out[6] + out[5] + 6u;
         out[3] = out[0] - off;
         out[1] = off;
     }
-    out[10] = data;
+    out[10] = (unsigned int)data;
     out[11] = out[6] == 0u ? out[1] : out[5];
     return 1;
 }
@@ -634,13 +632,13 @@ void boot_print_banner_info(void)
     console_puts(boot_get_version_str());
     console_puts(")\r\n");
     console_puts(boot_print_banner());
-    console_puts(g_boot_100_msg);
+    console_puts("\r\n");
     console_puts(get_build_date_str());
     console_puts("\r\n\r\n");
     if (auth_is_dev_mode())
         console_puts("Using developer keys.\r\n");
     else
         console_puts("Using production keys.\r\n");
-    console_puts(g_boot_100_msg);
+    console_puts("\r\n");
 }
 

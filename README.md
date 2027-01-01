@@ -27,8 +27,10 @@ python3 tools/progress_history.py --worktree         # one point per UTC day, re
 ## Layout
 - `decomp/funcs.txt`   function address / mode / size list
 - `decomp/names.tsv`   identified function names + evidence
+- `decomp/data_syms.tsv`, `decomp/strings.tsv` addresses of globals and string literals
 - `docs/NOTES.md`      compiler identification, `libgcc` proof, memory map
 - `docs/progress/`     generated SVGs, JSON, and history
+- `tools/link_rom.py`  links the full image at the original addresses (`make rom`, `make match-rom`)
 - `tools/export_ida.py` IDAPython 9.x export script (supports GUI and headless `idat`)
 - `tools/progress.py`  progress tracker & SVG treemap generator
 - `tools/progress_history.py` git-history progress chart generator

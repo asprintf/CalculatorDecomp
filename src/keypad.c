@@ -18,6 +18,7 @@
 
 unsigned char g_keypad_state[0x87C] = { 0 };
 extern unsigned int g_keypad_ptr;
+extern const unsigned char g_keypad_keys[];
 struct KeyPair { unsigned char row, col; };
 struct KeypadTable {
     struct KeyPair chords_00[6][4];
@@ -92,7 +93,7 @@ void boot_keypad_init(void)
     kp[1] = 0xFFFF0B09u;
     for (i = 0u; i < 9u; i++)
         *(unsigned short *)(st + i * 2u) = 0u;
-    g_keypad_ptr = 0x00020F7Cu;
+    g_keypad_ptr = (unsigned int)g_keypad_keys;
     kp[0x30 / 4] = 0x000FFFFFu;
     kp[0x34 / 4] = 0u;
     kp[0x3C / 4] = 0x000FFFFFu;

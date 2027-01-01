@@ -1,325 +1,390 @@
 #!/usr/bin/env python3
-"""Compile src/*.c + src/*.S and link a BootROM ELF/binary image.
+"""Link the whole BootROM with every function, object and string at its original address.
 
-usage: tools/link_rom.py [--out DIR] [--rom PATH] [--mirror]
+usage: tools/link_rom.py [--rom DUMP] [--keys IMAGE] [--out DIR] [--mirror] [--check]
 
-This is an experimental full-ROM linker driver. It:
-  - places src/vectors.S at 0x00000000 and src/cp15.S at 0x000007D4
-  - links all src/**/*.c, src/**/*.S, and ARMv4T libgcc.a
-  - binds SRAM/MMIO globals from decomp/data_syms.tsv
-  - reports unresolved symbols, duplicate symbols, and section sizes
-  - writes out/rom.ld, out/btrom.elf, out/btrom.bin (256 KB), and optionally
-    out/btrom.img.tns (512 KB mirrored image when --mirror is passed)
+How it works:
+  - GCC 4.4.1 compiles src/**/*.c to assembly. The assembly is split into one section per
+    function and data object, which does not change the generated code (-ffunction-sections
+    would), then assembled.
+  - ld places each section at its address from decomp/names.tsv and decomp/data_syms.tsv, and
+    each string at its address from decomp/strings.tsv. Overlaps are link errors.
+  - src/**/*.S files go to the address in their BASE comment, libgcc.a members to the
+    addresses in tools/match_lib.py.
 
-Note: the intentionally omitted early-boot region (0x00000100..0x0000079C) is
-left zero-filled unless a user-supplied --rom image is provided locally.
-The 3DES key block (0x27800..0x27FFF) stays zero-filled, as in a normal dump, unless
---keys names a local image that contains the keys.
+Some bytes are not in this repository: the RSA key tables (0x1FC70..0x203DF) and a
+random-looking block that starts with 3DES keys (0x26000..0x277FF). They are zero unless
+--rom names your own dump. The second 3DES key block (0x27800..0x27FFF) stays zero, as in a
+normal dump, unless --keys names a local image that contains the keys.
+
+With --rom the result is also compared with the dump. --check makes any difference an error.
+--update-strings rewrites decomp/strings.tsv from the dump.
+
+Writes out/rom/btrom.elf, btrom.map, btrom.bin (256 KB) and, with --mirror, btrom.img.tns
+(512 KB, two identical halves).
 """
-import argparse, csv, subprocess, sys
+import argparse, csv, hashlib, json, os, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build
 import inject_keys
+import match_lib
+import match_s
 
 ROM_SIZE = 0x40000
-OMITTED_START = 0x00000100
-OMITTED_END = 0x0000079C
-# Original ROM tables / .rodata / .data load image / sleep stub region (local --rom splice only).
-RODATA_DATA_START = 0x0001FC70
-RODATA_DATA_END = 0x00023BC8
-DATA_LOAD_START = 0x0002233C
-DATA_LOAD_END = 0x00023718
-# Verified non-pointer words inside .rodata/.data that happen to equal function addresses.
-NON_PTR_OFFSETS = {
-    0x00021DA8,  # ASCII "PP\0\0" tail of "NOTSUPP"
-    0x00022A94,  # 0x00001000 buffer size constant
-    0x00022B40,  # 0x00001000 buffer size constant
-}
-# Extra non-funcs.txt symbols relocated in spliced .rodata/.data.
-EXTRA_INIT_CTORS = {
-    0x0000B930: "irq_dispatch_nested",
-}
+RODATA_START = 0x0001FC70
+DATA_LOAD, DATA_ADDR, DATA_END = 0x0002233C, 0xA4027800, 0x00023718
+STRINGS_TSV = ROOT / "decomp/strings.tsv"
+# Regions copied from the user's own dump (never stored here).
+FROM_DUMP = ((0x0001FC70, 0x000203E0, "RSA key tables"), (0x00026000, 0x00027800, "3DES keys 0..31 and unknown data"))
+# Unused parts of the ROM: (start, end, repeated word).
+FILLER = ((0x00000860, 0x00001000, 0xFFFFFFFF), (0x00023BC8, 0x00025FFC, 0xFFFFFFFF), (0x00028000, 0x00040000, 0x0FF59FF0))
+# Strings get unique addresses here while decomp/strings.tsv is being rebuilt (not valid ARMv5 code).
+PROBE_BASE = 0xF9000000
 
-ASM_FILES = [
-    "src/vectors.S",
-    "src/early_boot.S",
-    "src/cp15.S",
-    "src/startup.S",
-    "src/soc_tables.S",
-    "src/tlb.S",
-    "src/memcpy.S",
-    "src/sleep.S",
-    "src/trampolines.S",
-    "src/nucleus/nucleus_port.S",
-]
+ESCAPES = {"n": 10, "r": 13, "t": 9, "b": 8, "f": 12, '"': 34, "\\": 92}
 
 
 def load_tsv(path):
-    if not path.is_file():
-        return {}
     with path.open() as f:
         return {r["name"]: int(r["addr"], 16) for r in csv.DictReader(f, delimiter="\t")}
 
 
-def section_size(size_tool, elf, sec_name):
-    out = subprocess.check_output([str(size_tool), "-A", str(elf)], text=True)
-    for line in out.splitlines():
-        parts = line.split()
-        if len(parts) >= 2 and parts[0] == sec_name:
-            return int(parts[1])
-    return 0
+def parse_ascii(text):
+    out, i = bytearray(), 0
+    while i < len(text):
+        if text[i] != "\\":
+            out.append(ord(text[i]))
+            i += 1
+        elif m := re.match(r"\\([0-7]{1,3})", text[i:]):
+            out.append(int(m.group(1), 8))
+            i += m.end()
+        else:
+            out.append(ESCAPES[text[i + 1]])
+            i += 2
+    return bytes(out)
 
 
-def generate_ld(out_ld, objs, data_syms, unresolved_fallbacks, pins=()):
-    lines = [
-        "/* Auto-generated by tools/link_rom.py — do not edit by hand. */",
-        "ENTRY(reset_entry)",
-        "OUTPUT_FORMAT(\"elf32-littlearm\")",
-        "OUTPUT_ARCH(arm)",
-        "",
-        "MEMORY {",
-        f"  ROM  (rx)  : ORIGIN = 0x00000000, LENGTH = 0x{ROM_SIZE:X}",
-        "  SRAM (rwx) : ORIGIN = 0xA4000000, LENGTH = 0x40000",
-        "}",
-        "",
-        "SECTIONS {",
-        "  /* 0x00000000..0x000000FF: ARM exception vectors + default IRQ stub */",
-        "  .vectors 0x00000000 : {",
-        f"    {objs['src/vectors.S']}(.text*)",
-        "  } > ROM",
-        "",
-        "  /* 0x00000100..0x000007D3: intentionally omitted early-boot gap */",
-        "  . = 0x000007D4;",
-        "  .cp15 0x000007D4 : {",
-        f"    {objs['src/early_boot.S']}(.text*)",
-        f"    {objs['src/cp15.S']}(.text*)",
-        "  } > ROM",
-        "",
-        "  /* Main ROM .text and .rodata (MUST start at 0x00001000: startup.S copies 0x1000..0x23BC8 -> SRAM) */",
-        "  . = 0x00001000;",
-        "  .text 0x00001000 : {",
-        "    *(.text*)",
-        "    . = ALIGN(4);",
-        "  } > ROM",
-        "",
-        "  .rodata ALIGN(4) : {",
-        "    *(.rodata*)",
-        "    . = ALIGN(4);",
-        "  } > ROM",
-        "",
-        "  /* Initialized data image stored in ROM, copied to SRAM by startup.S */",
-        "  _data_load = .;",
-        "  .data 0xA4027800 : AT(_data_load) {",
-        "    _data_start = .;",
-        "    *(.data*)",
-        "    . = ALIGN(4);",
-        "    _data_end = .;",
-        "  } > SRAM",
-        "",
-        *[f"  .pin{i} 0x{addr:08X} (NOLOAD) : {{ {obj}({sec}) }} > SRAM" for i, (obj, sec, addr) in enumerate(pins)],
-        "  .bss 0xA4029400 (NOLOAD) : {",
-        "    _bss_start = .;",
-        "    *(.bss*)",
-        "    *(COMMON)",
-        "    . = ALIGN(4);",
-        "    _bss_end = .;",
-        "  } > SRAM",
-        "",
-        "  /* Fixed SRAM / MMIO symbols from decomp/data_syms.tsv */",
-    ]
-    for name in sorted(data_syms):
-        lines.append(f"  PROVIDE({name} = 0x{data_syms[name]:08X});")
+def string_symbol(align, data):
+    return f"__str{align}_{hashlib.sha1(data).hexdigest()[:12]}"
 
-    if unresolved_fallbacks:
-        lines.append("")
-        lines.append("  /* Unresolved symbols bound to ROM addresses (report logged by link_rom.py) */")
-        for sym, addr in sorted(unresolved_fallbacks.items()):
-            lines.append(f"  PROVIDE({sym} = 0x{addr:08X});")
 
-    lines.append("")
-    lines.append("  /DISCARD/ : { *(.comment) *(.ARM.attributes) *(.eh_frame*) }")
-    lines.append("}")
-    out_ld.write_text("\n".join(lines) + "\n")
+def split_asm(text, rel):
+    """Give every function and data object its own section and pull the strings out.
+
+    Returns (assembly, {symbol: (align, bytes)}, [(section, object or None)]).
+    """
+    lines = text.split("\n")
+    strings, labels = {}, {}
+    kept, align, cur = [], 0, None
+    for line in lines:
+        m = re.match(r"\t\.section\t\.rodata\.str1\.(\d)", line)
+        if m:
+            align, cur = int(m.group(1)), None
+            continue
+        if re.match(r"\t\.(section|text|data|bss|ident)\b", line):
+            align = 0
+        if not align:
+            kept.append(line)
+        elif m := re.match(r"(\.LC\d+):$", line):
+            cur = m.group(1)
+            labels[cur] = b""
+        elif m := re.match(r'\t\.ascii\t"(.*)"$', line):
+            labels[cur] += parse_ascii(m.group(1))
+            strings[cur] = align
+        elif not re.match(r"\t\.(align\t2|space\t\d)$", line):  # padding
+            raise RuntimeError(f"{rel}: unexpected line in a string section: {line!r}")
+    syms = {lc: string_symbol(strings[lc], data) for lc, data in labels.items()}
+    table = {syms[lc]: (strings[lc], data) for lc, data in labels.items()}
+
+    out, sections, sec = [], [], None
+    # Objects that GCC addresses from one anchor have to stay together.
+    anchored = {m for m in re.findall(r"\t(\.data|\.bss|\.section\t\.rodata)\n(?:\t\.align\t\d\n)?\t\.set\t\.LANCHOR", "\n".join(kept))}
+    left = None     # bytes still to come in the current data object
+    for line in kept:
+        line = re.sub(r"\.LC\d+\b", lambda m: syms.get(m.group(0), m.group(0)), line)
+        m = re.match(r"\t(\.text|\.data|\.bss|\.section\t\.rodata)$", line)
+        if m:
+            sec = m.group(1)
+            if sec in anchored and sec == ".section\t.rodata":
+                sections.append((".rodata", None))
+        m = re.match(r"\t\.type\t([\w.]+), %(function|object)", line)
+        if m and sec != ".bss" and (m.group(2) == "function" or sec not in anchored):
+            name = m.group(1)
+            base = {"function": ".text"}.get(m.group(2), (sec or "").split("\t")[-1])
+            at = len(out)
+            while at and re.match(r"\t\.(align|global)\t", out[at - 1]):
+                at -= 1
+            if m.group(2) == "object":
+                out[at:] = [x for x in out[at:] if ".align" not in x]
+            flags = {".text": '"ax"', ".data": '"aw"', ".rodata": '"a"'}[base]
+            out.insert(at, f"\t.section\t{base}.{name},{flags},%progbits")
+            sections.append((f"{base}.{name}", name))
+        if m := re.match(r"\t\.size\t[\w.]+, (\d+)$", line):
+            left = int(m.group(1))
+        elif left is not None and (m := re.match(r"\t\.(word|short|byte|space|ascii)\t(.*)$", line)):
+            # GCC pads between objects with .space: drop it, each object has its own address.
+            if left == 0 and m.group(1) == "space" and sec not in anchored:
+                continue
+            kind, arg = m.groups()
+            left -= {"word": 4, "short": 2, "byte": 1}.get(kind) or (int(arg) if kind == "space" else len(parse_ascii(arg[1:-1])))
+        elif re.match(r"\t\.(text|section)", line):
+            left = None
+        out.append(line)
+    return "\n".join(out), table, sections
+
+
+def compile_split(tc, obj_dir):
+    """Compile src/**/*.c; returns ({rel: object}, strings, {rel: sections})."""
+    gcc = str(tc / "arm-none-eabi-gcc")
+
+    def one(rel):
+        src = ROOT / rel
+        flags = build.file_cflags(src)
+        asm, obj = obj_dir / (src.stem + ".s"), obj_dir / (src.stem + ".o")
+        res = subprocess.run([gcc, *flags, "-S", str(src), "-o", "-"], capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(f"failed compiling {rel}:\n{res.stderr}")
+        text, strings, sections = split_asm(res.stdout, rel)
+        asm.write_text(text)
+        subprocess.check_call([gcc, *flags, "-c", str(asm), "-o", str(obj)])
+        return rel, obj, strings, sections
+
+    files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.c"))
+    objs, strings, sections = {}, {}, {}
+    with ThreadPoolExecutor(max_workers=max(1, int(os.environ.get("JOBS", os.cpu_count() or 1)))) as pool:
+        for rel, obj, strs, secs in pool.map(one, files):
+            objs[rel], sections[rel] = obj, secs
+            strings.update(strs)
+    return objs, strings, sections
+
+
+def load_strings():
+    """decomp/strings.tsv: address, alignment, and the string (or @file for an unnamed table)."""
+    out = {}
+    if STRINGS_TSV.is_file():
+        with STRINGS_TSV.open() as f:
+            next(f)
+            for line in f:
+                addr, align, text = line.rstrip("\n").split("\t")
+                key = text if text.startswith("@") else string_symbol(int(align), json.loads(text).encode("latin1") + b"\0")
+                out[key] = int(addr, 16)
+    return out
+
+
+def write_strings(addrs, strings):
+    rows = []
+    for key, addr in addrs.items():
+        if key.startswith("@"):
+            rows.append((addr, 4, key))
+        else:
+            align, data = strings[key]
+            rows.append((addr, align, json.dumps(data[:-1].decode("latin1"))))
+    with STRINGS_TSV.open("w") as f:
+        f.write("addr\talign\ttext\n")
+        for addr, align, text in sorted(rows):
+            f.write(f"0x{addr:08X}\t{align}\t{text}\n")
+
+
+def string_runs(strings, addrs):
+    """Merge strings that share bytes (one is the tail of another) into [(address, bytes)]."""
+    runs = []
+    for addr, key in sorted((addrs[k], k) for k in strings):
+        data = strings[key][1]
+        if runs and addr < runs[-1][0] + len(runs[-1][1]):
+            base, have = runs[-1]
+            off = addr - base
+            n = min(len(data), len(have) - off)
+            if have[off:off + n] != data[:n]:
+                raise RuntimeError(f"strings.tsv: 0x{addr:08X} overlaps a different string")
+            have += data[n:]
+        else:
+            runs.append((addr, bytearray(data)))
+    return runs
+
+
+def link(tc, out, objs, sections, strings, addrs, names, data_syms, probe=False):
+    as_cmd = [str(tc / "arm-none-eabi-as"), "-mcpu=arm926ej-s", "-EL"]
+    rom, sram, symbols, pinned_files = [], [], dict(data_syms), []
+
+    def place(addr, what, sel):
+        if DATA_ADDR <= addr < DATA_ADDR + DATA_END - DATA_LOAD:
+            sram.append((addr, what, sel))
+        else:
+            rom.append((addr, what, sel))
+
+    for rel, obj in objs.items():
+        for sec, name in sections[rel]:
+            if name is None:
+                addr = addrs.get("@" + rel)
+            else:
+                addr = (names if sec.startswith(".text") else data_syms).get(name)
+            if addr is None:
+                raise RuntimeError(f"{rel}: no address for {name or 'the .rodata tables (run --update-strings)'}")
+            place(addr, name or rel, f"{obj}({sec})")
+    for path in sorted((ROOT / "src").rglob("*.S")):
+        obj = out / "obj" / (path.stem + "_S.o")
+        subprocess.check_call([*as_cmd, "-o", str(obj), str(path)])
+        place(match_s.parse_span(path)[0], path.name, f"{obj}(.text .rodata)")
+        pinned_files.append(obj)
+    libdir = out / "obj/libgcc"
+    libdir.mkdir(exist_ok=True)
+    members = match_lib.ar_members(build.find_libgcc(tc))
+    for addr, member, _ in match_lib.PLACEMENTS:
+        (libdir / member).write_bytes(members[member])
+        place(addr, member, f"{libdir / member}(.text)")
+        pinned_files.append(libdir / member)
+
+    bss, _ = build.pinned_sections(tc, objs, {k: v for k, v in data_syms.items() if v >= ROM_SIZE})
+    bss = [(addr, f"{obj}({sec})") for obj, sec, addr in bss if sec == ".bss"]
+    for addr, sel in bss:
+        if addr < DATA_ADDR + DATA_END - DATA_LOAD:
+            place(addr, "zeroed buffer", sel)
+
+    if probe:
+        symbols.update({k: addrs[k] for k in strings})
+    else:
+        asm = ["\t.syntax unified"]
+        for addr, data in string_runs(strings, addrs):
+            asm += [f'\t.section .str_{addr:08X},"a",%progbits', "\t.byte " + ",".join(str(b) for b in data)]
+            place(addr, "string", f"{out / 'obj/strings.o'}(.str_{addr:08X})")
+        symbols.update({k: addrs[k] for k in strings})
+        (out / "obj/strings.s").write_text("\n".join(asm) + "\n")
+        subprocess.check_call([*as_cmd, "-o", str(out / "obj/strings.o"), str(out / "obj/strings.s")])
+        pinned_files.append(out / "obj/strings.o")
+
+    low = [x for x in rom if x[0] < DATA_LOAD]
+    tail = [x for x in rom if DATA_END <= x[0] < ROM_SIZE]
+    high = [x for x in rom if x[0] >= ROM_SIZE]
+    lds = ["/* Generated by tools/link_rom.py. */", "ENTRY(reset_entry)", "SECTIONS {", "  .rom 0x0 : {"]
+    lds += [f"    . = 0x{a:08X}; {sel} /* {what} */" for a, what, sel in sorted(low)]
+    lds += ["  } =0", f"  .data 0x{DATA_ADDR:08X} : AT(0x{DATA_LOAD:08X}) {{"]
+    lds += [f"    . = 0x{a - DATA_ADDR:X}; {sel} /* {what} */" for a, what, sel in sorted(sram)]
+    lds += ["  } =0", f"  .tail 0x{DATA_END:08X} : {{"]
+    lds += [f"    . = 0x{a - DATA_END:X}; {sel} /* {what} */" for a, what, sel in sorted(tail)]
+    lds += ["  } =0"]
+    lds += [f"  .probe{i} 0x{a:08X} : {{ {sel} }}" for i, (a, _, sel) in enumerate(high)]
+    lds += [f"  .pin{i} 0x{a:08X} (NOLOAD) : {{ {sel} }}" for i, (a, sel) in enumerate(sorted(bss)) if a >= DATA_ADDR + DATA_END - DATA_LOAD]
+    lds += [f"  PROVIDE({n} = 0x{a:08X});" for n, a in sorted(symbols.items())]
+    lds += ["  /DISCARD/ : { *(.comment) *(.ARM.*) *(.eh_frame*) *(.text) *(.data) *(.bss) }", "}"]
+    script, elf = out / "rom.ld", out / "btrom.elf"
+    script.write_text("\n".join(lds) + "\n")
+    res = subprocess.run([str(tc / "arm-none-eabi-ld"), "-T", str(script), f"--Map={out / 'btrom.map'}", "-o", str(elf),
+                          *map(str, objs.values()), *map(str, pinned_files)], capture_output=True, text=True)
+    if res.returncode != 0:
+        raise RuntimeError("ld failed:\n" + "\n".join(res.stderr.splitlines()[:25]))
+
+    image = bytearray(ROM_SIZE)
+    for sec, base in ((".rom", 0), (".data", DATA_LOAD), (".tail", DATA_END)):
+        raw = out / f"{sec[1:]}.bin"
+        subprocess.check_call([str(tc / "arm-none-eabi-objcopy"), "-O", "binary", "-j", sec, str(elf), str(raw)])
+        data = raw.read_bytes() if raw.is_file() else b""
+        image[base:base + len(data)] = data
+    return image
+
+
+def update_strings(tc, out, objs, sections, strings, names, data_syms, dump):
+    """Link with a unique address for each string, then read the real ones from the dump."""
+    keys = sorted(strings) + ["@" + rel for rel, secs in sections.items() if any(n is None for _, n in secs)]
+    probe = {k: PROBE_BASE + i * 0x10000 for i, k in enumerate(keys)}
+    image = link(tc, out, objs, sections, strings, probe, names, data_syms, probe=True)
+    back, found = {v: k for k, v in probe.items()}, {}
+    for off in range(0, DATA_END, 4):
+        word = int.from_bytes(image[off:off + 4], "little")
+        if word & 0xFFFF0000 in back and dump[off:off + 4] != image[off:off + 4]:
+            addr = int.from_bytes(dump[off:off + 4], "little") - (word & 0xFFFF)
+            found.setdefault(back[word & 0xFFFF0000], set()).add(addr)
+    bad = [k for k in keys if len(found.get(k, ())) != 1]
+    for k in bad:
+        print(f"link_rom: {strings.get(k, (0, k))[1]!r}: {len(found.get(k, ()))} addresses {[hex(x) for x in found.get(k, ())]}")
+    if bad:
+        sys.exit("link_rom: each string must have exactly one address in the dump")
+    addrs = {k: v.pop() for k, v in found.items()}
+    write_strings(addrs, strings)
+    print(f"link_rom: wrote {STRINGS_TSV.relative_to(ROOT)} ({len(addrs)} entries)")
+    return addrs
+
+
+def compare(image, dump, names):
+    """Print the ranges that differ from the dump; returns the number of differing bytes."""
+    diff = [i for i in range(0, ROM_SIZE) if image[i] != dump[i]]
+    ranges = []
+    for i in diff:
+        if ranges and i - ranges[-1][1] <= 8:
+            ranges[-1][1] = i + 1
+        else:
+            ranges.append([i, i + 1])
+    funcs = sorted((a, n) for n, a in names.items() if a < RODATA_START)
+    for a, b in ranges[:60]:
+        near = [n for x, n in funcs if x <= a][-1:] if 0x1000 <= a < RODATA_START else []
+        print(f"  differs 0x{a:05X}..0x{b - 1:05X} ({b - a} B) {' '.join(near)}")
+    print(f"link_rom: {ROM_SIZE - len(diff):,} of {ROM_SIZE:,} bytes identical to the dump" + ("" if diff else ": the image matches"))
+    return len(diff)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=ROOT / "out/rom")
-    ap.add_argument("--rom", type=Path, help="optional local ROM dump to inspect/splice omitted 0x100..0x79C")
+    ap.add_argument("--rom", type=Path, help="your own ROM dump: supplies the bytes that are not in the repository")
     ap.add_argument("--keys", type=Path,
                     help="optional local ROM image to copy the 3DES key block from (default: leave it zeroed)")
-    ap.add_argument("--mirror", action="store_true", help="also write 512 KB mirrored btrom.img.tns")
-    ap.add_argument("--allow-unresolved", action="store_true",
-                    help="bind unresolved symbols from decomp/names.tsv to original ROM addresses")
+    ap.add_argument("--mirror", action="store_true", help="also write the 512 KB btrom.img.tns")
+    ap.add_argument("--check", action="store_true", help="fail unless the image is identical to --rom")
+    ap.add_argument("--update-strings", action="store_true", help="rewrite decomp/strings.tsv from --rom")
     a = ap.parse_args(argv)
+    if (a.check or a.update_strings) and not a.rom:
+        ap.error("--check and --update-strings need --rom")
 
-    keys = None
-    if a.keys:
-        try:
+    keys = dump = None
+    try:
+        if a.keys:
             keys = inject_keys.read_keys(a.keys)
-        except (OSError, ValueError) as e:
-            sys.exit(f"link_rom: {e}")
-
+        if a.rom:
+            dump = a.rom.read_bytes()[:ROM_SIZE]
+            if len(dump) < ROM_SIZE:
+                raise ValueError(f"{a.rom} is too small ({len(dump)} bytes; need >= {ROM_SIZE})")
+    except (OSError, ValueError) as e:
+        sys.exit(f"link_rom: {e}")
     tc = build.find_gcc441()
     if not tc:
         sys.exit("link_rom: GCC 4.4.1 not found (run `make toolchain` or set GCC441_BIN)")
 
-    obj_dir = a.out / "obj"
-    obj_dir.mkdir(parents=True, exist_ok=True)
-
-    print("link_rom: compiling C sources...")
-    objs = build.compile_c(tc, obj_dir)
-
-    as_bin = tc / "arm-none-eabi-as"
-    print(f"link_rom: assembling {len(ASM_FILES)} .S files...")
-    for rel in ASM_FILES:
-        src = ROOT / rel
-        obj = obj_dir / (src.stem + ".o")
-        res = subprocess.run(
-            [str(as_bin), "-mcpu=arm926ej-s", "-EL", "-o", str(obj), str(src)],
-            capture_output=True, text=True,
-        )
-        if res.returncode != 0:
-            raise RuntimeError(f"failed assembling {rel}:\n{res.stderr}")
-        objs[rel] = obj
-
-    nm = tc / "arm-none-eabi-nm"
-    defined = {}
-    undefined = set()
-    dups = []
-    for rel, o in sorted(objs.items()):
-        out = subprocess.check_output([str(nm), "--defined-only", "-g", str(o)], text=True)
-        for line in out.splitlines():
-            parts = line.split()
-            if len(parts) == 3 and parts[1].isupper() and parts[1] != "W":
-                sym = parts[2]
-                if sym in defined:
-                    dups.append((sym, defined[sym], rel))
-                else:
-                    defined[sym] = rel
-        out_u = subprocess.check_output([str(nm), "-u", str(o)], text=True)
-        for line in out_u.splitlines():
-            parts = line.split()
-            if len(parts) == 2 and parts[0] == "U":
-                undefined.add(parts[1])
-
-    data_syms = load_tsv(ROOT / "decomp/data_syms.tsv")
-    name_addrs = load_tsv(ROOT / "decomp/names.tsv")
-    still_undef = sorted(s for s in undefined if s not in defined and s not in data_syms)
-
-    # Known libgcc.a / ROM helpers not provided by C/S directly
-    libgcc = build.find_libgcc(tc)
-    fallbacks = {}
-    truly_missing = []
-    for sym in still_undef:
-        if sym.startswith("__aeabi_"):
-            continue
-        if a.allow_unresolved and sym in name_addrs:
-            fallbacks[sym] = name_addrs[sym]
-        elif a.allow_unresolved and sym.startswith("sub_") and len(sym) == 12:
-            fallbacks[sym] = int(sym[4:], 16)
+    (a.out / "obj").mkdir(parents=True, exist_ok=True)
+    names, data_syms = load_tsv(ROOT / "decomp/names.tsv"), load_tsv(ROOT / "decomp/data_syms.tsv")
+    try:
+        objs, strings, sections = compile_split(tc, a.out / "obj")
+        if a.update_strings:
+            addrs = update_strings(tc, a.out, objs, sections, strings, names, data_syms, dump)
         else:
-            truly_missing.append(sym)
+            addrs = load_strings()
+            missing = [s for k, (_, s) in strings.items() if k not in addrs]
+            if missing:
+                raise RuntimeError(f"no address in strings.tsv for {missing[:5]} (run --update-strings)")
+        image = link(tc, a.out, objs, sections, strings, addrs, names, data_syms)
+    except RuntimeError as e:
+        sys.exit(f"link_rom: {e}")
 
-    print(f"link_rom: {len(objs)} objects, {len(defined)} global defs, {len(dups)} duplicates, {len(still_undef)} unresolved (excl. data_syms)")
-    if dups:
-        print("link_rom: duplicate global symbols:")
-        for sym, a1, a2 in dups[:20]:
-            print(f"  {sym}: {a1} vs {a2}")
-    if fallbacks:
-        print(f"link_rom: bound {len(fallbacks)} unresolved symbols via --allow-unresolved:")
-        for sym, addr in sorted(fallbacks.items()):
-            print(f"  {sym} -> 0x{addr:08X}")
-    if truly_missing:
-        print(f"link_rom: {len(truly_missing)} missing symbols:")
-        for sym in truly_missing[:40]:
-            hint = f" (names.tsv: 0x{name_addrs[sym]:08X})" if sym in name_addrs else ""
-            print(f"  {sym}{hint}")
-
-    lds = a.out / "rom.ld"
-    pins, _ = build.pinned_sections(tc, objs, data_syms)
-    generate_ld(lds, objs, data_syms, fallbacks, pins)
-    print(f"link_rom: wrote {lds}")
-
-    elf = a.out / "btrom.elf"
-    ld = tc / "arm-none-eabi-ld"
-    ld_cmd = [str(ld), "-T", str(lds), "--Map=" + str(a.out / "btrom.map"), "-o", str(elf)]
-    pinned = {"src/vectors.S", "src/early_boot.S", "src/cp15.S"}
-    ld_cmd += [str(o) for rel, o in sorted(objs.items()) if rel not in pinned]
-    if libgcc:
-        ld_cmd.append(str(libgcc))
-    res = subprocess.run(ld_cmd, capture_output=True, text=True)
-    if res.returncode != 0:
-        print("link_rom: link failed:\n" + res.stderr)
-        return 1
-
-    size_tool = tc / "arm-none-eabi-size"
-    print(subprocess.check_output([str(size_tool), "-A", str(elf)], text=True).rstrip())
-
-    raw_bin = a.out / "btrom.raw.bin"
-    objcopy = tc / "arm-none-eabi-objcopy"
-    subprocess.check_call([str(objcopy), "-O", "binary", "--gap-fill=0x00", str(elf), str(raw_bin)])
-    img = bytearray(raw_bin.read_bytes())
-    if len(img) > ROM_SIZE:
-        print(f"link_rom: WARNING: binary is {len(img)} B (> {ROM_SIZE} B)")
-    else:
-        img.extend(b"\x00" * (ROM_SIZE - len(img)))
-
-    if a.rom and a.rom.is_file():
-        src_rom = a.rom.read_bytes()[:ROM_SIZE]
-        img[OMITTED_START:OMITTED_END] = src_rom[OMITTED_START:OMITTED_END]
-        img[0x0000079C:0x000007D4] = src_rom[0x0000079C:0x000007D4]
-        img[0x00000840:0x00000860] = src_rom[0x00000840:0x00000860]
-        print(f"link_rom: spliced local omitted region 0x{OMITTED_START:08X}..0x{OMITTED_END:08X} (+ tables/pools) from {a.rom}")
-        if len(raw_bin.read_bytes()) <= RODATA_DATA_START:
-            import struct
-            img[RODATA_DATA_START:RODATA_DATA_END] = src_rom[RODATA_DATA_START:RODATA_DATA_END]
-            print(f"link_rom: spliced local .rodata/.data/sleep region 0x{RODATA_DATA_START:08X}..0x{RODATA_DATA_END:08X} from {a.rom}")
-            # Relocate known function pointers inside the spliced .rodata/.data image
-            by_addr = {addr: name for name, addr in name_addrs.items()}
-            by_addr.update(EXTRA_INIT_CTORS)
-            elf_syms = {}
-            nm_elf = subprocess.check_output([str(nm), str(elf)], text=True)
-            for line in nm_elf.splitlines():
-                parts = line.split()
-                if len(parts) == 3 and parts[1] in ("T", "t"):
-                    elf_syms[parts[2]] = int(parts[0], 16)
-            reloc_cnt = 0
-            zero_stub_addr = elf_syms.get("SHA1_Init")
-            for off in range(RODATA_DATA_START, DATA_LOAD_END, 4):
-                if off in NON_PTR_OFFSETS:
-                    continue
-                v = struct.unpack_from("<I", src_rom, off)[0]
-                nm_sym = by_addr.get(v)
-                if nm_sym and nm_sym in elf_syms and elf_syms[nm_sym] != v:
-                    struct.pack_into("<I", img, off, elf_syms[nm_sym])
-                    reloc_cnt += 1
-                elif zero_stub_addr and 0x000182D4 <= v <= 0x00018484:
-                    # Relocate unnamed NCS return-0/nop stubs inside 0x182D4..0x18484
-                    w0 = struct.unpack_from("<I", src_rom, v)[0]
-                    if w0 in (0xE3A00000, 0xE12FFF1E):
-                        struct.pack_into("<I", img, off, zero_stub_addr)
-                        reloc_cnt += 1
-            print(f"link_rom: relocated {reloc_cnt} function pointers in spliced .rodata/.data")
-        else:
-            print(f"link_rom: WARNING: linked image overlaps 0x{RODATA_DATA_START:08X}, skipping .rodata/.data splice")
-
+    for start, end, word in FILLER:
+        image[start:end] = word.to_bytes(4, "little") * ((end - start) // 4)
+    for start, end, what in FROM_DUMP:
+        if dump:
+            image[start:end] = dump[start:end]
+        print(f"link_rom: 0x{start:05X}..0x{end - 1:05X} ({what}): " + (f"copied from {a.rom}" if dump else "zero, needs --rom"))
+    differs = compare(image, dump, names) if dump else 0
     if keys:
-        img[inject_keys.KEY_START:inject_keys.KEY_END] = keys
+        image[inject_keys.KEY_START:inject_keys.KEY_END] = keys
         print(f"link_rom: copied {inject_keys.count_keys(keys)} keys from {a.keys}")
         print(inject_keys.WARNING_BANNER)
 
-    out_bin = a.out / "btrom.bin"
-    out_bin.write_bytes(img)
-    print(f"link_rom: wrote {out_bin} ({len(img)} B)")
+    (a.out / "btrom.bin").write_bytes(image)
+    print(f"link_rom: wrote {a.out / 'btrom.bin'}")
     if a.mirror:
-        out_tns = a.out / "btrom.img.tns"
-        out_tns.write_bytes(bytes(img) + bytes(img))
-        print(f"link_rom: wrote {out_tns} ({len(img) * 2} B mirrored)")
-    return 0
+        (a.out / "btrom.img.tns").write_bytes(image * 2)
+        print(f"link_rom: wrote {a.out / 'btrom.img.tns'}")
+    return 1 if a.check and differs else 0
 
 
 if __name__ == "__main__":

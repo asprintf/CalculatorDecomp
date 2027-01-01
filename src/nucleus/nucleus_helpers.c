@@ -142,18 +142,6 @@ void *Dyn_Reallocate(void *ptr, unsigned int new_size)
 
 
 
-/* 0x0000968C: probe entry in table at 0xA402A9F8 and abort on error. */
-void probe_table_968c(unsigned int unused0, unsigned int unused1, unsigned int unused2, unsigned int off)
-{
-    int r;
-    (void)unused0;
-    (void)unused1;
-    (void)unused2;
-    r = sys_create_mem_pools(*(void **)((unsigned char *)&g_nu_tick_start + off));
-    if (r != 0)
-        fatal_error_handler(r);
-}
-
 /* 0x000112DC: moved to src/misc_leaf4.c (-Os -fschedule-insns). */
 
 

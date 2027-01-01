@@ -55,7 +55,7 @@ struct PmuFreqTbl {
 
 extern const struct PmuFreqTbl g_pmu_freq_tbl;
 extern const unsigned int g_pmu_lut_6f48[17];
-extern const unsigned int g_pmu_default_6f48;
+extern unsigned long long g_stat_ec30;
 
 void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask);
 void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask);

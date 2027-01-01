@@ -18,6 +18,8 @@ Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`
 ## Commands
 ```sh
 make match        # compile src/*.c with GCC 4.4.1, compare vs ROM, write docs/progress/match.json
+make match-rom    # link every function, table and string at its ROM address, compare all 256 KB
+make rom          # build out/rom/btrom.img.tns (key bytes come from your ROM; KEYS=image adds the 3DES key block)
 make match-lib    # byte-check all 7 libgcc.a objects (3,256 / 3,256 bytes)
 make test         # link out/test.elf and run Unicorn differential tests + deterministic fuzzing (.venv/bin/python)
 FAST=1 make test  # smoke cases only (no fuzz) — OK while iterating, NOT sufficient before a commit
@@ -31,7 +33,8 @@ Environment variables: `ROM` (default `rom/btrom.img.tns`), `PYTHON` (default `.
 2. Write clean C in `src/<module>.c`. Include existing shared headers (`src/libc.h`, `src/drv.h`, `src/pmu.h`, `src/fatal_err.h`, `src/nucleus/nucleus.h`, `src/nucleus/nu_internal.h`, etc.) instead of repeating `extern` prototypes across `.c` files; add new shared prototypes to the defining subsystem's header (and keep global declarations matching `decomp/data_syms.tsv`).
 3. Register new symbols in `decomp/names.tsv` (and new SRAM/MMIO globals in `decomp/data_syms.tsv`).
 4. Add Unicorn differential test cases to `tests/difftest.py` (use `ROM_BASE + 0x...` so `tools/progress.py` marks them tested).
-5. Run `make match && make test && make progress` before committing. Use the full `make test` (with fuzz, ~20-30 s) — `FAST=1` is only for quick iteration and must never be the last test run before a commit.
+5. New string literals or moved strings: run `python3 tools/link_rom.py --rom rom/btrom.img.tns --update-strings` to refresh `decomp/strings.tsv` (generated, never hand-edit).
+6. Run `make match && make match-rom && make test && make progress` before committing. Use the full `make test` (with fuzz, ~20-30 s) — `FAST=1` is only for quick iteration and must never be the last test run before a commit.
 
 ## Hard Rules
 - **Prefer headers over duplicate `extern`s:** never copy-paste `extern` function prototypes across `.c` files when a header exists or multiple TUs call the symbol; mismatched return/parameter types break GCC 4.4.1 byte-matching silently.

@@ -20,9 +20,6 @@ extern volatile unsigned int g_mmio_misc;
 extern unsigned int g_var_ec58;
 extern unsigned int g_vic_irq_map[];
 extern unsigned int g_vtable_89c4[];
-extern const char g_boot_100_msg[];
-extern const char g_boot_d98c_msg[];
-extern const char g_boot_ebdc_msg[];
 extern unsigned int g_fastboot_cache_loaded[];
 extern unsigned int g_wdog_state[];
 extern unsigned int g_var_dc00;
@@ -36,7 +33,6 @@ struct MiscIdCache {
 };
 
 extern unsigned char g_sdram_base[];
-extern unsigned char g_sdram_image[];   /* same address, separate linker symbol in the ROM */
 extern unsigned char g_boot_info_word14[]; /* linker constant; its address is the value */
 
 /* 0x0000D4D8: update region 8 mapping under IRQ lock. */
@@ -97,7 +93,7 @@ unsigned short read_u16_d958(void)
     unsigned short v = 0;
     if (drv25_read_u16_3eb(&v) != 0) {
         v = 0;
-        console_printf((const char *)0x00020B62u);
+        console_printf("\n\rRead of bootdata failed\n\r");
     }
     return v;
 }
@@ -156,7 +152,7 @@ void init_ec58_once(void)
 /* 0x0000DF74: return ROM string "Boot ROM Stage  ". */
 const char *boot_stage_banner(void)
 {
-    return (const char *)0x00020D24u;
+    return "Boot ROM Stage  ";
 }
 
 
@@ -182,7 +178,7 @@ signed char device_id_format_chip_hex(char *out, unsigned int max_len)
 /* 0x0000FB50: return ROM build timestamp banner string. */
 const char *boot_print_banner(void)
 {
-    return (const char *)0x00021774u;
+    return "Build: 2018/3/2, 14:16:20";
 }
 
 
@@ -281,7 +277,7 @@ void boot_print_option(void)
     }
     console_printf(msg);
 done:
-    console_printf(g_boot_100_msg);
+    console_printf("\r\n");
 }
 
 
@@ -470,9 +466,9 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int c
     const unsigned char *cert;
     unsigned int off;
 
-    if (nand_read_skip_bad((unsigned int)g_sdram_image, 0x4000u, src, 0u, 0u, 0u) == 0)
+    if (nand_read_skip_bad(g_sdram_base, 0x4000, src, 0u, 0u, 0) == 0)
         return 0;
-    if (tlv_parse_header_desc((unsigned int)g_sdram_image, 0x4000u, (unsigned int *)hdr) == 0)
+    if (tlv_parse_header_desc(g_sdram_base, 0x4000u, (unsigned int *)hdr) == 0)
         return 0;
     if (stub_zero_df6c() != 0) {
         max_addr = 0x13E00000u;
@@ -495,7 +491,7 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int c
     hdr->data = g_sdram_base;
     memcpy((void *)hdr->prefix, g_sdram_base, hdr->prefix_len);
     memset(g_sdram_base, 0, 0x4000u);
-    if (nand_read_skip_bad((unsigned int)hdr->data, hdr->data_len + hdr->certs_len, src + hdr->payload_off, 0u, 20u, cb) == 0)
+    if (nand_read_skip_bad((unsigned char *)hdr->data, hdr->data_len + hdr->certs_len, src + hdr->payload_off, 0u, 20u, cb) == 0)
         return 0;
     cert = tlv_find_tag(hdr->certs, hdr->certs_len, 832u);
     if (cert == 0)

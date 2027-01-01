@@ -125,5 +125,5 @@ void ERR_put_error(int a, int b, int c, int d, unsigned int val)
 /* 0x000171F0: return pointer to Nucleus PLUS banner string. */
 const char *RLC_Release_Information(void)
 {
-    return (const char *)0x00022248u;
+    return "Copyright MGC 2005 - Nucleus PLUS - v. 1.15";
 }

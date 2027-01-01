@@ -19,7 +19,6 @@
 extern struct NandGeom g_nand_geom;
 extern unsigned int g_nand_stats[];
 extern unsigned int g_nand_map[];
-extern const char g_boot_100_msg[];
 
 /* 0x00003EB8: NAND block size = page_size * pages_per_block. */
 unsigned int nand_geom_block_size(void)
@@ -31,7 +30,7 @@ unsigned int nand_geom_block_size(void)
 /* 0x0000402C: init object at +0x10 and clear +0x38. */
 int obj_init_402c(unsigned char *obj)
 {
-    int r = SMC_Create_Semaphore(obj + 0x10, (const void *)0x0002045Bu, 0, 11);
+    int r = SMC_Create_Semaphore(obj + 0x10, "NAND", 0, 11);
     *(unsigned int *)(obj + 0x38) = 0;
     spi_nand_unlock_blocks();
     return r;
@@ -52,7 +51,7 @@ void nand_print_info(void)
     unsigned int total = drv_get_total_size();
     unsigned int count = drv_get_info_18();
     unsigned int f28 = drv_get_info_28();
-    console_printf((const char *)0x0002106Bu, f28, ((total >> 10) * count) >> 10);
+    console_printf("NAND Flash ID: %s (%d MB)\r\n", f28, ((total >> 10) * count) >> 10);
 }
 
 
@@ -240,7 +239,7 @@ unsigned int nand_print_bad_blocks(unsigned int arg)
     unsigned int count;
     unsigned int ch;
 
-    console_puts_if_enabled((unsigned int)drv_get_handle_8(), g_boot_100_msg);
+    console_puts_if_enabled((unsigned int)drv_get_handle_8(), "\r\n");
     console_puts_if_enabled((unsigned int)drv_get_handle_8(), "-- Bad Block list --\r\n");
     i = 0u;
     count = 0u;
@@ -249,7 +248,7 @@ unsigned int nand_print_bad_blocks(unsigned int arg)
             ch = (unsigned int)drv_get_handle_8();
             count++;
             log_u32_hex(ch, i * nand_geom_block_size());
-            console_puts_if_enabled((unsigned int)drv_get_handle_8(), g_boot_100_msg);
+            console_puts_if_enabled((unsigned int)drv_get_handle_8(), "\r\n");
         }
         i++;
     }

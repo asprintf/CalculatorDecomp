@@ -6,6 +6,7 @@
 /* NCS RSA operations and PKCS#1/OAEP padding (0x00017EF8..0x0001BBA4). */
 
 typedef int (*Vt5Fn)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
+extern const unsigned int g_rsa_eay_method[];
 extern unsigned int g_ncs_fe40;
 extern unsigned int g_ncs_fe48[];
 extern unsigned int g_ncs_sem1_fdf0;
@@ -327,7 +328,7 @@ void RSA_free(unsigned int *obj)
         g_ncs_fe44 = 2u;
 }
 
-/* 0x00018F74: allocate and initialize a 68-byte NCS object with vtable 0x22310. */
+/* 0x00018F74: allocate and initialize a 68-byte NCS object with the default method. */
 unsigned int *RSA_new(void)
 {
     unsigned int *obj = 0;
@@ -335,7 +336,7 @@ unsigned int *RSA_new(void)
 
     if (DMC_Allocate_Memory(
             g_ncs_fe40, &obj, 68u, 0u) == 0) {
-        obj[2] = 0x00022310u;
+        obj[2] = (unsigned int)g_rsa_eay_method;
         obj[0] = 0u;
         obj[1] = 0u;
         obj[3] = 0u;

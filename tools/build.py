@@ -13,6 +13,7 @@ Per-file overrides: add a line `/* CFLAGS: -Os ... */` near the top of a .c file
 to replace the default optimization flags for that translation unit.
 """
 import os, re, shutil, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,8 +68,8 @@ def compile_c(tc_bin, out_dir, c_files=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     if c_files is None:
         c_files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.c"))
-    objs = {}
-    for rel in c_files:
+
+    def compile_one(rel):
         src = ROOT / rel
         obj = out_dir / (Path(rel).stem + ".o")
         cflags = file_cflags(src)
@@ -76,8 +77,11 @@ def compile_c(tc_bin, out_dir, c_files=None):
         res = subprocess.run(cmd, capture_output=True, text=True)
         if res.returncode != 0:
             raise RuntimeError(f"failed compiling {rel}:\n{res.stderr}")
-        objs[rel] = obj
-    return objs
+        return rel, obj
+
+    jobs = int(os.environ.get("JOBS", os.cpu_count() or 1))
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        return dict(pool.map(compile_one, c_files))
 
 
 def pinned_sections(tc_bin, objs, data_syms):

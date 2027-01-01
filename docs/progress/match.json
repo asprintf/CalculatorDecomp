@@ -1793,11 +1793,6 @@
    "status": "match",
    "score": 1.0
   },
-  "0000968C": {
-   "name": "probe_table_968c",
-   "status": "match",
-   "score": 1.0
-  },
   "000096B4": {
    "name": "nu_elapsed_ticks",
    "status": "match",

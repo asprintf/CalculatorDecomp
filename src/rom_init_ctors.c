@@ -149,7 +149,7 @@ void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
     hdr = (unsigned int *)ctx[0];
     switch (cmd) {
     case 1: {
-        priv[27] = 0x00020416u;
+        priv[27] = (unsigned int)"mf-data{default}";
         if (stub_zero_df6c() == 0) {
             g_tlv_cbs[4] = g_tlv_cbs[0];
             g_tlv_cbs[5] = g_tlv_cbs[1];

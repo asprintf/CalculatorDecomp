@@ -4,7 +4,6 @@
 #include "libc.h"
 #include "rom_misc.h"
 
-extern const char g_boot_empty_str[];
 
 /* Boot info block shared with the later boot stages. */
 struct BootInfo {
@@ -27,7 +26,7 @@ unsigned char version_minor(unsigned int v) { return v >> 16; }
 unsigned short version_build(unsigned int v) { return v; }
 
 /* 0x0000FB44: return an empty string. */
-const char *boot_empty_str(void) { return g_boot_empty_str; }
+const char *boot_empty_str(void) { return ""; }
 
 /* 0x0000FB68 */
 unsigned short boot_info_get_46(void) { return BOOT_INFO->half_46; }

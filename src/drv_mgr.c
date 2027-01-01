@@ -10,7 +10,6 @@
 
 extern unsigned int g_verbose_log;
 extern unsigned int g_misc_id[];
-extern const char g_boot_100_msg[];
 #include "rom_misc.h"
 
 /* 0x00011578 */
@@ -395,7 +394,7 @@ int drv_register_and_init(unsigned int *drv, unsigned int arg1, unsigned int arg
         console_puts_if_verbose("  FAIL       ");
     }
     console_puts_if_verbose((const char *)drv[0x6C / 4]);
-    console_puts_if_verbose(g_boot_100_msg);
+    console_puts_if_verbose("\r\n");
     return rc;
 }
 

@@ -5,6 +5,7 @@
 #include "nucleus/nucleus.h"
 #include "rom_misc.h"
 
+extern const unsigned char g_sdram_test_pattern[];
 extern unsigned char g_sdram_base[];
 extern unsigned char g_sdram_end[];
 
@@ -66,12 +67,12 @@ void sdram_write_pattern(unsigned int stride_mult)
     for (; p < g_sdram_end; p += step) {
         if (chunk >= rem)
             chunk = rem;
-        memcpy(p, (const void *)0x00021088u, chunk);
+        memcpy(p, g_sdram_test_pattern, chunk);
         rem -= chunk;
     }
 }
 
-/* 0x0000EE20: verify 0x10000000..0x11000000 against ROM pattern at 0x00021088. */
+/* 0x0000EE20: verify 0x10000000..0x11000000 against g_sdram_test_pattern. */
 int sdram_verify_pattern(unsigned int step_units)
 {
     unsigned int rem = 0x01000000u;
@@ -82,7 +83,7 @@ int sdram_verify_pattern(unsigned int step_units)
     for (; p < g_sdram_end; p += step) {
         if (chunk >= rem)
             chunk = rem;
-        if (memcmp(p, (const void *)0x00021088u, chunk) != 0)
+        if (memcmp(p, g_sdram_test_pattern, chunk) != 0)
             return 0;
         rem -= chunk;
     }

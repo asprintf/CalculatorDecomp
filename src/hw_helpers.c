@@ -411,7 +411,6 @@ void boot_fastboot_resume(void)
 }
 
 /* 0x0000D888: run SDRAM memory test and print Pass/FAIL reason. */
-extern const char g_boot_100_msg[];
 int boot_sdram_memtest(void)
 {
     int rc;
@@ -434,7 +433,7 @@ int boot_sdram_memtest(void)
     case -5: console_printf(" TI_B1_DATA_ARRAY"); break;
     default: break;
     }
-    console_printf(g_boot_100_msg);
+    console_printf("\r\n");
     return 0;
 }
 
