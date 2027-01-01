@@ -3290,8 +3290,8 @@
   },
   "000144D4": {
    "name": "vsnprintf_bounded",
-   "status": "differs",
-   "score": 0.044
+   "status": "match",
+   "score": 1.0
   },
   "000152C8": {
    "name": "atoi_simple",
