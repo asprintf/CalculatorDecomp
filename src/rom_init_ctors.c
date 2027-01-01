@@ -19,7 +19,7 @@ extern int boot_read_image_payload(void *ctx, void *dst);
 extern int boot_read_drv24_image(void *ctx, void *dst);
 extern unsigned int g_ncs_fe44;
 extern unsigned int *g_ncs_fe40;
-extern void rsa_free(unsigned int *rsa);
+extern void RSA_free(unsigned int *rsa);
 
 /* 0x0000113C: register development auth root table pointer. */
 void init_auth_tables(void)
@@ -341,8 +341,8 @@ int rsa_verify_raw(unsigned int err_init, const unsigned char *msg, int msg_len,
     int rc;
 
     g_ncs_fe44 = err_init;
-    rsa_d2i_pub_key(&rsa, &key_data, (int)key_len);
-    if (!rsa || sig_len != rsa_size(rsa)) {
+    d2i_RSAPublicKey(&rsa, &key_data, (int)key_len);
+    if (!rsa || sig_len != RSA_size(rsa)) {
         rc = (int)0xFFFFEB79u;
         goto cleanup;
     }
@@ -351,7 +351,7 @@ int rsa_verify_raw(unsigned int err_init, const unsigned char *msg, int msg_len,
         goto cleanup;
     }
     {
-        int dec_len = rsa_pub_decrypt_vt((unsigned int)sig_len, (unsigned int)sig, (unsigned int)buf, rsa, 1u);
+        int dec_len = RSA_public_decrypt((unsigned int)sig_len, (unsigned int)sig, (unsigned int)buf, rsa, 1u);
         if (dec_len <= 0) {
             rc = (int)0xFFFFEB79u;
             goto cleanup;
@@ -368,12 +368,12 @@ cleanup:
             g_ncs_fe44 = 2u;
     }
     if (rsa)
-        rsa_free(rsa);
+        RSA_free(rsa);
     return rc;
 }
 
 /* 0x0001A8E0 */
-int rsa_eay_init(unsigned int *obj)
+int RSA_eay_init(unsigned int *obj)
 {
     obj[12] |= 6u;
     return 1;

@@ -828,134 +828,134 @@ addr	name	evidence
 0x00017EF8	rsa_verify_pkcs1_digest	src/ncs_rsa.c: verify RSA PKCS#1 v1.5 signature
 0x00018074	rsa_priv_op_with_key	src/ncs_rsa.c: parse key, alloc buffer, run 0x18DFC
 0x00018160	rsa_sign_digest_info	src/ncs_rsa.c: sign DigestInfo with RSA private key
-0x00018368	ncs_sha1_init_stub	returns 0
-0x00018370	ncs_sha1_update_stub	returns 0
-0x00018378	ncs_sha1_final_stub	returns 0
-0x00018380	ncs_sha1_stub	returns 0
-0x000183C8	ncs_x509_sig_free_nop	src/ncs_bn.c
-0x000183CC	ncs_i2d_x509_sig_stub	returns 0
-0x000183D4	ncs_d2i_x509_sig_stub	returns 0
-0x000183DC	ncs_rand_bytes_stub	returns 0
-0x000183E4	ncs_bn_recp_ctx_init_nop	src/nucleus/nucleus_init.c
-0x000183E8	ncs_bn_recp_ctx_free_nop	src/nucleus/nucleus_init.c
-0x000183EC	ncs_bn_recp_ctx_set_stub	returns 0
-0x000183F4	ncs_bn_mod_mul_recp_stub	returns 0
-0x000183FC	ncs_obj_nid2obj_stub	returns 0
-0x00018404	ncs_obj_obj2nid_stub	returns 0
-0x00018488	rsa_i2d_priv_key	src/ncs_rsa.c: DER-encode 8-bigint RSA private key
-0x00018654	rsa_i2d_pub_key_seq	src/ncs_rsa.c: DER-encode 2-bigint SEQUENCE
-0x000187C4	rsa_d2i_priv_key	src/ncs_rsa.c: DER-decode 8-bigint RSA private key
-0x00018C1C	rsa_d2i_pub_key	src/ncs_rsa.c: DER-decode RSA public key
-0x00018DE0	rsa_pub_encrypt_vt	src/ncs_rsa.c: vtable dispatch slot 0
-0x00018DFC	rsa_priv_encrypt_vt	src/ncs_rsa.c: vtable dispatch slot 2
-0x00018E18	rsa_priv_decrypt_vt	src/ncs_rsa.c: vtable dispatch slot 3
-0x00018E34	rsa_pub_decrypt_vt	src/ncs_rsa.c: vtable dispatch slot 1
-0x00018E50	rsa_size	src/ncs_rsa.c
-0x00018E70	rsa_free	src/ncs_rsa.c: release refcounted NCS object and 8 bigints
-0x00018F74	rsa_new	src/ncs_rsa.c: alloc and init 68B NCS object
-0x00019088	asn1_check_eoc	src/ncs_asn1.c: consume two-zero-byte ASN.1 end-of-contents marker when remaining length > 1
-0x000190CC	asn1_put_object	src/ncs_asn1.c: ASN.1 DER tag and length encoder
-0x000191D8	asn1_object_size	src/ncs_asn1.c
-0x00019218	asn1_const_check_len	src/ncs_asn1.c: validate ASN.1 node constraints
-0x000192D4	nu_free_pair_192d4	src/ncs_bn.c
-0x00019304	asn1_string_new_type	src/ncs_asn1.c: allocate and zero-initialize a 16-byte ASN.1 string object of given type
-0x00019368	asn1_get_object	src/ncs_asn1.c: ASN.1 DER tag and length decoder
-0x000194A0	asn1_get_sequence_hdr	src/ncs_asn1.c: decode ASN.1 SEQUENCE header
-0x00019548	asn1_string_set	src/ncs_asn1.c: assign/resize dynamic byte string
-0x000195F8	asn1_string_dup	src/ncs_asn1.c: duplicate ASN.1 string object
-0x000196C8	asn1_int_to_bn	src/ncs_asn1.c: NCS entry lookup wrapper
-0x00019738	bn_to_asn1_int	src/ncs_asn1.c: bignum to ASN.1 INTEGER
-0x000197DC	asn1_int_set_long	src/ncs_asn1.c: assign signed int to ASN.1 INTEGER
-0x000198E8	asn1_d2i_int_str	src/ncs_asn1.c: decode DER INTEGER into ASN.1 struct
-0x00019A48	asn1_c2i_int	src/ncs_asn1.c: DER-decode ASN.1 INTEGER into NCS object
-0x00019C50	asn1_d2i_int	src/ncs_asn1.c: decode ASN.1 integer tag
-0x00019CE8	asn1_i2c_int	src/ncs_asn1.c: encode ASN.1 INTEGER value bytes
-0x00019E44	asn1_i2d_int	src/ncs_asn1.c: ASN.1 object size and encode
+0x00018368	SHA1_Init	returns 0
+0x00018370	SHA1_Update	returns 0
+0x00018378	SHA1_Final	returns 0
+0x00018380	SHA1	returns 0
+0x000183C8	X509_SIG_free	src/ncs_bn.c
+0x000183CC	i2d_X509_SIG	returns 0
+0x000183D4	d2i_X509_SIG	returns 0
+0x000183DC	RAND_bytes	returns 0
+0x000183E4	BN_RECP_CTX_init	src/nucleus/nucleus_init.c
+0x000183E8	BN_RECP_CTX_free	src/nucleus/nucleus_init.c
+0x000183EC	BN_RECP_CTX_set	returns 0
+0x000183F4	BN_mod_mul_reciprocal	returns 0
+0x000183FC	OBJ_nid2obj	returns 0
+0x00018404	OBJ_obj2nid	returns 0
+0x00018488	i2d_RSAPrivateKey	src/ncs_rsa.c: DER-encode 8-bigint RSA private key
+0x00018654	i2d_RSAPublicKey	src/ncs_rsa.c: DER-encode 2-bigint SEQUENCE
+0x000187C4	d2i_RSAPrivateKey	src/ncs_rsa.c: DER-decode 8-bigint RSA private key
+0x00018C1C	d2i_RSAPublicKey	src/ncs_rsa.c: DER-decode RSA public key
+0x00018DE0	RSA_public_encrypt	src/ncs_rsa.c: vtable dispatch slot 0
+0x00018DFC	RSA_private_encrypt	src/ncs_rsa.c: vtable dispatch slot 2
+0x00018E18	RSA_private_decrypt	src/ncs_rsa.c: vtable dispatch slot 3
+0x00018E34	RSA_public_decrypt	src/ncs_rsa.c: vtable dispatch slot 1
+0x00018E50	RSA_size	src/ncs_rsa.c
+0x00018E70	RSA_free	src/ncs_rsa.c: release refcounted NCS object and 8 bigints
+0x00018F74	RSA_new	src/ncs_rsa.c: alloc and init 68B NCS object
+0x00019088	ASN1_check_infinite_end	src/ncs_asn1.c: consume two-zero-byte ASN.1 end-of-contents marker when remaining length > 1
+0x000190CC	ASN1_put_object	src/ncs_asn1.c: ASN.1 DER tag and length encoder
+0x000191D8	ASN1_object_size	src/ncs_asn1.c
+0x00019218	asn1_Finish	src/ncs_asn1.c: validate ASN.1 node constraints
+0x000192D4	ASN1_STRING_free	src/ncs_bn.c
+0x00019304	ASN1_STRING_type_new	src/ncs_asn1.c: allocate and zero-initialize a 16-byte ASN.1 string object of given type
+0x00019368	ASN1_get_object	src/ncs_asn1.c: ASN.1 DER tag and length decoder
+0x000194A0	asn1_GetSequence	src/ncs_asn1.c: decode ASN.1 SEQUENCE header
+0x00019548	ASN1_STRING_set	src/ncs_asn1.c: assign/resize dynamic byte string
+0x000195F8	ASN1_STRING_dup	src/ncs_asn1.c: duplicate ASN.1 string object
+0x000196C8	ASN1_INTEGER_to_BN	src/ncs_asn1.c: ASN.1 INTEGER to bignum
+0x00019738	BN_to_ASN1_INTEGER	src/ncs_asn1.c: bignum to ASN.1 INTEGER
+0x000197DC	ASN1_INTEGER_set	src/ncs_asn1.c: assign signed int to ASN.1 INTEGER
+0x000198E8	d2i_ASN1_UINTEGER	src/ncs_asn1.c: decode DER INTEGER into ASN.1 struct
+0x00019A48	c2i_ASN1_INTEGER	src/ncs_asn1.c: DER-decode ASN.1 INTEGER into NCS object
+0x00019C50	d2i_ASN1_INTEGER	src/ncs_asn1.c: decode ASN.1 integer tag
+0x00019CE8	i2c_ASN1_INTEGER	src/ncs_asn1.c: encode ASN.1 INTEGER value bytes
+0x00019E44	i2d_ASN1_INTEGER	src/ncs_asn1.c: ASN.1 object size and encode
 0x00019EB4	get_var_89f4_addr	src/drv_misc.c
 0x00019EC0	highest_bit_u8	src/ncs_bn.c
-0x00019EE8	bn_num_bits_word	src/ncs_bn.c: compute bit position of highest set bit in a 32-bit word
-0x00019F3C	bn_num_bits	src/ncs_bn.c
-0x00019F68	bn_get_word_signed	src/ncs_bn.c: extract signed 32-bit value from bignum, or -1 if bit length exceeds 32
-0x00019FAC	bn_bn2bin	src/ncs_bn.c: serialize bignum to BE bytes
-0x0001A008	bn_ucmp	src/ncs_bn.c: compare multi-precision unsigned ints
-0x0001A068	bn_cmp	src/ncs_bn.c: signed multi-precision bignum compare
-0x0001A128	asn1_get_bit	src/ncs_asn1.c
-0x0001A208	bn_free	src/ncs_bn.c: free NCS bigint by flags
-0x0001A274	bn_new	src/ncs_bn.c: alloc and init 20B NCS bigint
-0x0001A2D4	bn_expand_clone	src/ncs_bn.c: clone NCS bigint word array
+0x00019EE8	BN_num_bits_word	src/ncs_bn.c: compute bit position of highest set bit in a 32-bit word
+0x00019F3C	BN_num_bits	src/ncs_bn.c
+0x00019F68	BN_get_word	src/ncs_bn.c: extract signed 32-bit value from bignum, or -1 if bit length exceeds 32
+0x00019FAC	BN_bn2bin	src/ncs_bn.c: serialize bignum to BE bytes
+0x0001A008	BN_ucmp	src/ncs_bn.c: compare multi-precision unsigned ints
+0x0001A068	BN_cmp	src/ncs_bn.c: signed multi-precision bignum compare
+0x0001A128	BN_is_bit_set	src/ncs_asn1.c
+0x0001A208	BN_free	src/ncs_bn.c: free NCS bigint by flags
+0x0001A274	BN_new	src/ncs_bn.c: alloc and init 20B NCS bigint
+0x0001A2D4	bn_expand_internal	src/ncs_bn.c: clone NCS bigint word array
 0x0001A348	bn_expand2	src/ncs_bn.c: grow NCS bigint word array
-0x0001A3A4	bn_set_bit	src/ncs_bn.c: set bit in NCS bigint word array
-0x0001A444	bn_bin2bn	src/ncs_bn.c: decode BE bytes into NCS bigint
-0x0001A560	bn_set_word	src/ncs_bn.c: set single u32 word in NCS bigint
-0x0001A5BC	bn_copy	src/ncs_bn.c: copy NCS bigint src to dst
-0x0001A630	asn1_obj_dup	src/ncs_bn.c
-0x0001A670	zero_20_bytes	src/thunks.c
-0x0001A67C	bn_clear_free	src/ncs_bn.c: zero-wipe and free NCS bigint
+0x0001A3A4	BN_set_bit	src/ncs_bn.c: set bit in NCS bigint word array
+0x0001A444	BN_bin2bn	src/ncs_bn.c: decode BE bytes into NCS bigint
+0x0001A560	BN_set_word	src/ncs_bn.c: set single u32 word in NCS bigint
+0x0001A5BC	BN_copy	src/ncs_bn.c: copy NCS bigint src to dst
+0x0001A630	BN_dup	src/ncs_bn.c: duplicate NCS bigint
+0x0001A670	BN_init	src/thunks.c
+0x0001A67C	BN_clear_free	src/ncs_bn.c: zero-wipe and free NCS bigint
 0x0001A740	ncs_init_locks	src/ncs_bn.c
-0x0001A778	ncs_lock	src/ncs_bn.c
-0x0001A7C4	ncs_add_lock	src/ncs_bn.c
-0x0001A81C	ncs_err_put_error	stores 5th arg into g_ncs_fe44
+0x0001A778	CRYPTO_lock	src/ncs_bn.c
+0x0001A7C4	CRYPTO_add_lock	src/ncs_bn.c
+0x0001A81C	ERR_put_error	stores 5th arg into g_ncs_fe44
 0x0001A834	nu_release_sem	src/nucleus/nucleus_helpers.c
 0x0001A848	nu_obtain_sem	src/nucleus/nucleus_helpers.c
 0x0001A868	nu_delete_sem_and_free	src/nucleus/nucleus_helpers.c
 0x0001A890	Ncs_Create_Ssl_Sem	src/ncs_bn.c: allocate SSL semaphore
-0x0001A8E0	rsa_eay_init	src/rom_init_ctors.c: RSA_METHOD init slot
-0x0001A8F8	rsa_obj_free_fields	src/ncs_bn.c
-0x0001A938	rsa_crt_mod_exp	src/ncs_rsa.c: RSA CRT modular exponentiation
-0x0001ACC4	rsa_pub_decrypt	src/ncs_rsa.c: RSA public encrypt/pad
-0x0001AEF0	rsa_priv_decrypt	src/ncs_rsa.c: RSA private decrypt/unpad
-0x0001B120	rsa_priv_encrypt	src/ncs_rsa.c: RSA private encrypt with padding mode 1 or 3
-0x0001B33C	rsa_pub_encrypt	src/ncs_rsa.c: RSA public encrypt with padding mode 1, 3, or 4
-0x0001B5B8	pkcs1_check_type2_sslv23	src/ncs_rsa.c: PKCS#1 v1.5 type-2 unpad with SSL check
-0x0001B660	pkcs1_check_type2	src/ncs_rsa.c: PKCS#1 v1.5 type-2 unpad
-0x0001B6E0	pkcs1_check_type1	src/ncs_rsa.c: PKCS#1 v1.5 type-1 unpad
+0x0001A8E0	RSA_eay_init	src/rom_init_ctors.c: RSA_METHOD init slot
+0x0001A8F8	RSA_eay_finish	src/ncs_bn.c
+0x0001A938	RSA_eay_mod_exp	src/ncs_rsa.c: RSA CRT modular exponentiation
+0x0001ACC4	RSA_eay_public_decrypt	src/ncs_rsa.c: RSA public-key decrypt and unpad
+0x0001AEF0	RSA_eay_private_decrypt	src/ncs_rsa.c: RSA private decrypt/unpad
+0x0001B120	RSA_eay_private_encrypt	src/ncs_rsa.c: RSA private encrypt with padding mode 1 or 3
+0x0001B33C	RSA_eay_public_encrypt	src/ncs_rsa.c: RSA public encrypt with padding mode 1, 3, or 4
+0x0001B5B8	RSA_padding_check_SSLv23	src/ncs_rsa.c: PKCS#1 v1.5 type-2 unpad with SSL check
+0x0001B660	RSA_padding_check_PKCS1_type_2	src/ncs_rsa.c: PKCS#1 v1.5 type-2 unpad
+0x0001B6E0	RSA_padding_check_PKCS1_type_1	src/ncs_rsa.c: PKCS#1 v1.5 type-1 unpad
 0x0001B774	copy_if_len_eq	src/thunks.c
-0x0001B798	pkcs1_add_type2	src/ncs_rsa.c: PKCS#1 v1.5 type-2 pad
-0x0001B844	pkcs1_add_type1	src/ncs_rsa.c: PKCS#1 v1.5 type-1 pad
-0x0001B8B0	rsa_pad_none_right_align	src/ncs_rsa.c: right-align src into zero-padded dst for unpadded RSA, storing err_val in g_ncs_fe44
-0x0001B908	oaep_mgf1	src/ncs_rsa.c: MGF1 mask generation
-0x0001B9D0	oaep_unpad	src/ncs_rsa.c: RSA-OAEP unpad message
-0x0001BBA4	oaep_pad	src/ncs_rsa.c: RSA-OAEP encode message
-0x0001BD10	bn_usub	src/ncs_bn_add.c: unsigned NCS bigint subtraction
-0x0001BE50	bn_uadd	src/ncs_bn_add.c: unsigned NCS bigint addition
-0x0001BF58	bn_sub	src/ncs_bn_add.c: signed NCS bigint subtraction
-0x0001C050	bn_add	src/ncs_bn_add.c: signed NCS bigint add
+0x0001B798	RSA_padding_add_PKCS1_type_2	src/ncs_rsa.c: PKCS#1 v1.5 type-2 pad
+0x0001B844	RSA_padding_add_PKCS1_type_1	src/ncs_rsa.c: PKCS#1 v1.5 type-1 pad
+0x0001B8B0	RSA_padding_check_none	src/ncs_rsa.c: right-align src into zero-padded dst for unpadded RSA, storing err_val in g_ncs_fe44
+0x0001B908	MGF1	src/ncs_rsa.c: MGF1 mask generation
+0x0001B9D0	RSA_padding_check_PKCS1_OAEP	src/ncs_rsa.c: RSA-OAEP unpad message
+0x0001BBA4	RSA_padding_add_PKCS1_OAEP	src/ncs_rsa.c: RSA-OAEP encode message
+0x0001BD10	BN_usub	src/ncs_bn_add.c: unsigned NCS bigint subtraction
+0x0001BE50	BN_uadd	src/ncs_bn_add.c: unsigned NCS bigint addition
+0x0001BF58	BN_sub	src/ncs_bn_add.c: signed NCS bigint subtraction
+0x0001C050	BN_add	src/ncs_bn_add.c: signed NCS bigint add
 0x0001C108	bn_mul_add_words	src/ncs_bn.c: bignum mul_add_words
 0x0001C2A4	bn_mul_words	src/ncs_bn.c: bignum mul_words
 0x0001C414	bn_sqr_words	src/ncs_bn.c: bignum sqr_words
 0x0001C528	bn_add_words	src/ncs_bn.c: bignum add_words
 0x0001C618	bn_div_words	src/ncs_bn.c: 64-by-32 Knuth division
-0x0001C728	ncs_stream_push	pushes s->val to s->hist[s->count] if <= 11
-0x0001C74C	ncs_bn_ctx_get	src/ncs_bn.c: reserve next 20-byte NcsBn slot from NcsBnCtx stack (val <= 31, count <= 12)
-0x0001C798	ncs_bn_ctx_end	src/ncs_bn.c: pop last frame from NcsBnCtx stack, restoring val and clearing overflow flag
-0x0001C7DC	ncs_bn_ctx_free	src/ncs_bn_ctx.c: free 32 NCS bigints and struct
-0x0001C834	zero_704_bytes	src/thunks.c
-0x0001C840	Ncs_BnCtx_New	src/ncs_bn_ctx.c: alloc and zero 704B NCS bignum context
-0x0001C888	bn_div	src/ncs_bn_div.c: bigint division and remainder (Knuth Algorithm D)
-0x0001CD88	bn_mod_exp_mont	src/ncs_bn.c: Montgomery sliding-window modular exponentiation
-0x0001D1DC	bn_mod_exp_simple	src/ncs_bn.c: sliding-window modular exponentiation
-0x0001D5EC	bn_mod_norm	src/ncs_bn.c: multiply mod and adjust sign
-0x0001D66C	bn_mod_mul	src/ncs_bn.c: bigint stack op via bn_mod_norm
-0x0001D700	zero_3x20_1d700	src/ncs_bn.c
-0x0001D72C	bn_mont_ctx_set	src/ncs_bn.c: compute Montgomery context
-0x0001D8F0	bn_mont_ctx_free	src/ncs_bn.c: free 3 NCS bigints and struct
-0x0001D93C	Ncs_MontCtx_New	src/ncs_bn.c: alloc and zero 72B NCS Montgomery context
-0x0001D984	bn_from_montgomery	src/ncs_bn.c: Montgomery reduction of bigint
-0x0001DBE0	bn_mod_mul_montgomery	src/ncs_bn.c: bigint stack op via bn_from_montgomery
+0x0001C728	BN_CTX_start	pushes s->val to s->hist[s->count] if <= 11
+0x0001C74C	BN_CTX_get	src/ncs_bn.c: reserve next 20-byte NcsBn slot from NcsBnCtx stack (val <= 31, count <= 12)
+0x0001C798	BN_CTX_end	src/ncs_bn.c: pop last frame from NcsBnCtx stack, restoring val and clearing overflow flag
+0x0001C7DC	BN_CTX_free	src/ncs_bn_ctx.c: free 32 NCS bigints and struct
+0x0001C834	BN_CTX_init	src/thunks.c
+0x0001C840	BN_CTX_new	src/ncs_bn_ctx.c: alloc and zero 704B NCS bignum context
+0x0001C888	BN_div	src/ncs_bn_div.c: bigint division and remainder (Knuth Algorithm D)
+0x0001CD88	BN_mod_exp_mont	src/ncs_bn.c: Montgomery sliding-window modular exponentiation
+0x0001D1DC	BN_mod_exp_recp	src/ncs_bn.c: sliding-window modular exponentiation (reciprocal; the reciprocal calls are stubs)
+0x0001D5EC	BN_nnmod	src/ncs_bn.c: non-negative remainder
+0x0001D66C	BN_mod_mul	src/ncs_bn.c: bigint stack op via BN_nnmod
+0x0001D700	BN_MONT_CTX_init	src/ncs_bn.c
+0x0001D72C	BN_MONT_CTX_set	src/ncs_bn.c: compute Montgomery context
+0x0001D8F0	BN_MONT_CTX_free	src/ncs_bn.c: free 3 NCS bigints and struct
+0x0001D93C	BN_MONT_CTX_new	src/ncs_bn.c: alloc and zero 72B NCS Montgomery context
+0x0001D984	BN_from_montgomery	src/ncs_bn.c: Montgomery reduction of bigint
+0x0001DBE0	BN_mod_mul_montgomery	src/ncs_bn.c: bigint stack op via BN_from_montgomery
 0x0001DC74	bn_mul_normal	src/ncs_bn.c: schoolbook bignum multiply
-0x0001DD48	bn_mul	src/ncs_bn.c: signed NCS bigint multiplication
-0x0001DE7C	bn_rshift	src/ncs_bn.c: right-shift NCS bigint
-0x0001DFE0	bn_lshift	src/ncs_bn.c: left-shift NCS bigint
+0x0001DD48	BN_mul	src/ncs_bn.c: signed NCS bigint multiplication
+0x0001DE7C	BN_rshift	src/ncs_bn.c: right-shift NCS bigint
+0x0001DFE0	BN_lshift	src/ncs_bn.c: left-shift NCS bigint
 0x0001E144	bn_sqr_normal	src/ncs_bn.c: schoolbook bignum square
-0x0001E21C	bn_sqr	src/ncs_bn.c: square NCS bigint
-0x0001E350	bn_mul_word	src/ncs_bn.c: multiply NCS bigint by u32 word
-0x0001E3D4	bn_add_word	src/ncs_bn.c: add u32 word to NCS bigint
-0x0001E4A8	bn_sub_word	src/ncs_bn.c: subtract u32 word from NCS bigint
-0x0001E588	bn_div_word	src/ncs_bn.c: divide bignum by 32-bit word
-0x0001E610	bn_mod_word_via_div	src/ncs_bn.c: NCS modular helper returning bitlen
-0x0001E6B4	bn_mod_inverse	src/ncs_bn_gcd.c: bigint modular inverse
-0x0001ECDC	bn_gcd_binary	src/ncs_bn_gcd.c: binary GCD of two NCS bigints
-0x0001EE20	bn_gcd	src/ncs_bn_gcd.c: compute GCD of two NCS bigints
+0x0001E21C	BN_sqr	src/ncs_bn.c: square NCS bigint
+0x0001E350	BN_mul_word	src/ncs_bn.c: multiply NCS bigint by u32 word
+0x0001E3D4	BN_add_word	src/ncs_bn.c: add u32 word to NCS bigint
+0x0001E4A8	BN_sub_word	src/ncs_bn.c: subtract u32 word from NCS bigint
+0x0001E588	BN_div_word	src/ncs_bn.c: divide bignum by 32-bit word
+0x0001E610	BN_mod_word	src/ncs_bn.c: bignum modulo a 32-bit word (via BN_div)
+0x0001E6B4	BN_mod_inverse	src/ncs_bn_gcd.c: bigint modular inverse
+0x0001ECDC	euclid	src/ncs_bn_gcd.c: binary GCD of two NCS bigints
+0x0001EE20	BN_gcd	src/ncs_bn_gcd.c: compute GCD of two NCS bigints
 0x0001EEF0	TCI_Initialize	src/nucleus/inc.c: zero Nucleus scheduler globals
 0x0001F0A0	__aeabi_idiv	byte-matched Sourcery 2009q3-68 _divsi3.o
 0x0001F1C8	__aeabi_idivmod	Sourcery 2009q3-68 _divsi3.o

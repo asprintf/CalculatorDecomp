@@ -49,8 +49,8 @@ extern unsigned char g_ncs_sem2_fe18[];
 extern unsigned char g_ncs_sem3_fdc8[];
 extern void *memset(void *dst, int val, unsigned int n);
 extern int nu_alloc_cb_a360(unsigned int handle, void **out, unsigned int size);
-extern void zero_704_bytes(void *p);
-extern void zero_3x20_1d700(void *p);
+extern void BN_CTX_init(void *p);
+extern void BN_MONT_CTX_init(void *p);
 
 /* Nucleus PLUS v1.15 internal structs (offsets verified from ROM). */
 struct NuSem {

@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
-/* NCS bigint addition and subtraction (OpenSSL 0.9.7m bn_add.c). */
+/* NCS bigint addition and subtraction (OpenSSL 0.9.7m BN_add.c). */
 
 #include "libc.h"
 #include "ncs_bn.h"
@@ -24,7 +24,7 @@ struct NcsBn {
     (((words) <= (a)->dmax) ? (void *)(a) : bn_expand2((a), (unsigned int)(words)))
 
 /* 0x0001C050: signed NCS bigint add (a + b). */
-int bn_add(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
+int BN_add(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
 {
     const struct NcsBn *tmp;
     int a_neg = a->neg;
@@ -33,18 +33,18 @@ int bn_add(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
         if (a_neg) {
             tmp = a; a = b; b = tmp;
         }
-        if (bn_ucmp(a, b) < 0) {
-            if (!bn_usub(r, b, a))
+        if (BN_ucmp(a, b) < 0) {
+            if (!BN_usub(r, b, a))
                 return 0;
             r->neg = 1;
         } else {
-            if (!bn_usub(r, a, b))
+            if (!BN_usub(r, a, b))
                 return 0;
             r->neg = 0;
         }
         return 1;
     }
-    if (!bn_uadd(r, a, b))
+    if (!BN_uadd(r, a, b))
         return 0;
     if (a_neg)
         r->neg = 1;
@@ -54,7 +54,7 @@ int bn_add(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
 }
 
 /* 0x0001BE50: unsigned NCS bigint addition (r = |a| + |b|). */
-int bn_uadd(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
+int BN_uadd(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
 {
     int i, max, min;
     unsigned int *rp;
@@ -101,7 +101,7 @@ int bn_uadd(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
 }
 
 /* 0x0001BD10: unsigned NCS bigint subtraction (r = a - b, requires |a| >= |b|). */
-int bn_usub(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
+int BN_usub(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
 {
     const unsigned int *ap;
     int max, min;
@@ -149,7 +149,7 @@ int bn_usub(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
 }
 
 /* 0x0001BF58: signed NCS bigint subtraction (r = a - b). */
-int bn_sub(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
+int BN_sub(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
 {
     int max;
     int add = 0, neg = 0;
@@ -167,7 +167,7 @@ int bn_sub(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
         }
     }
     if (add) {
-        if (!bn_uadd(r, a, b))
+        if (!BN_uadd(r, a, b))
             return 0;
         r->neg = neg;
         return 1;
@@ -175,12 +175,12 @@ int bn_sub(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
     max = (a->top > b->top) ? a->top : b->top;
     if (NCS_BN_WEXPAND(r, max) == 0)
         return 0;
-    if (bn_ucmp(a, b) < 0) {
-        if (!bn_usub(r, b, a))
+    if (BN_ucmp(a, b) < 0) {
+        if (!BN_usub(r, b, a))
             return 0;
         r->neg = 1;
     } else {
-        if (!bn_usub(r, a, b))
+        if (!BN_usub(r, a, b))
             return 0;
         r->neg = 0;
     }

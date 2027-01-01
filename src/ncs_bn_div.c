@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
-/* NCS bigint division (OpenSSL 0.9.7m bn_div.c). */
+/* NCS bigint division (OpenSSL 0.9.7m BN_div.c). */
 
 #include "ncs_bn.h"
 #include "nucleus/nucleus.h"
@@ -34,7 +34,7 @@ struct NcsBn {
 #define NCS_BN_WEXPAND(a, words) (((words) <= (a)->dmax) ? (void *)(a) : bn_expand2((a), (unsigned int)(words)))
 
 /* 0x0001C888: multi-precision division dv = num / divisor, rm = num % divisor. */
-int bn_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const struct NcsBn *divisor, void *ctx)
+int BN_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const struct NcsBn *divisor, void *ctx)
 {
     int norm_shift, i, j, loop;
     struct NcsBn *tmp, wnum, *snum, *sdiv, *res;
@@ -44,38 +44,38 @@ int bn_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const st
 
     if ((divisor->top == 1 && divisor->d[0] == 0u) || divisor->top == 0)
         return 0;
-    if (bn_ucmp(num, divisor) < 0) {
+    if (BN_ucmp(num, divisor) < 0) {
         if (rm != 0) {
-            if (bn_copy(rm, num) == 0)
+            if (BN_copy(rm, num) == 0)
                 return 0;
         }
         if (dv != 0)
-            return bn_set_word((unsigned int *)dv, 0u) != 0;
+            return BN_set_word((unsigned int *)dv, 0u) != 0;
         return 1;
     }
-    ncs_stream_push((struct NcsStream *)ctx);
-    tmp = ncs_bn_ctx_get(ctx);
-    snum = ncs_bn_ctx_get(ctx);
-    sdiv = ncs_bn_ctx_get(ctx);
+    BN_CTX_start((struct NcsStream *)ctx);
+    tmp = BN_CTX_get(ctx);
+    snum = BN_CTX_get(ctx);
+    sdiv = BN_CTX_get(ctx);
     if (dv == 0)
-        res = ncs_bn_ctx_get(ctx);
+        res = BN_CTX_get(ctx);
     else
         res = dv;
     if (sdiv == 0 || res == 0)
         goto err;
     tmp->neg = 0;
-    norm_shift = 32 - ((int)bn_num_bits((unsigned int **)divisor) % 32);
-    if (!bn_lshift(sdiv, divisor, norm_shift))
+    norm_shift = 32 - ((int)BN_num_bits((unsigned int **)divisor) % 32);
+    if (!BN_lshift(sdiv, divisor, norm_shift))
         goto err;
     sdiv->neg = 0;
     norm_shift += 32;
-    if (!bn_lshift(snum, num, norm_shift))
+    if (!BN_lshift(snum, num, norm_shift))
         goto err;
     snum->neg = 0;
     div_n = sdiv->top;
     num_n = snum->top;
     loop = num_n - div_n;
-    zero_20_bytes(&wnum);
+    BN_init(&wnum);
     wnum.d = &(snum->d[loop]);
     wnum.top = div_n;
     wnum.dmax = snum->dmax + 1;
@@ -89,8 +89,8 @@ int bn_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const st
     resp = &(res->d[loop - 1]);
     if (!NCS_BN_WEXPAND(tmp, div_n + 1))
         goto err;
-    if (bn_ucmp(&wnum, sdiv) >= 0) {
-        if (!bn_usub(&wnum, &wnum, sdiv))
+    if (BN_ucmp(&wnum, sdiv) >= 0) {
+        if (!BN_usub(&wnum, &wnum, sdiv))
             goto err;
         *resp = 1u;
         res->d[res->top - 1] = 1u;
@@ -140,13 +140,13 @@ int bn_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const st
         }
         tmp->top = j;
         j = wnum.top;
-        if (!bn_sub(&wnum, &wnum, tmp))
+        if (!BN_sub(&wnum, &wnum, tmp))
             goto err;
         snum->top = snum->top + wnum.top - j;
         if (wnum.neg) {
             q--;
             j = wnum.top;
-            if (!bn_add(&wnum, &wnum, sdiv))
+            if (!BN_add(&wnum, &wnum, sdiv))
                 goto err;
             snum->top += wnum.top - j;
         }
@@ -156,14 +156,14 @@ int bn_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const st
     if (rm != 0) {
         int neg = num->neg;
 
-        if (!bn_rshift(rm, snum, norm_shift))
+        if (!BN_rshift(rm, snum, norm_shift))
             return 0;
         if (!((rm->top == 1 && rm->d[0] == 0u) || rm->top == 0))
             rm->neg = neg;
     }
-    ncs_bn_ctx_end((struct NcsStream *)ctx);
+    BN_CTX_end((struct NcsStream *)ctx);
     return 1;
 err:
-    ncs_bn_ctx_end((struct NcsStream *)ctx);
+    BN_CTX_end((struct NcsStream *)ctx);
     return 0;
 }

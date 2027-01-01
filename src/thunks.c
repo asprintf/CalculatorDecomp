@@ -418,10 +418,10 @@ void thunk_vsprintf_ext_0(int a, int b, int c) { vsprintf_ext(a, b, c, 0); }
 void thunk_tmc_start_timer(unsigned int *node, unsigned int time) { TMC_Start_Timer(node, time); }
 
 /* 0x0001A670 */
-void zero_20_bytes(void *p) { memset(p, 0, 20); }
+void BN_init(void *p) { memset(p, 0, 20); }
 
 /* 0x0001C834 */
-void zero_704_bytes(void *p) { memset(p, 0, 0x2C0); }
+void BN_CTX_init(void *p) { memset(p, 0, 0x2C0); }
 
 /* 0x0001B774 */
 int copy_if_len_eq(void *dst, unsigned int expected, const void *src, unsigned int len)

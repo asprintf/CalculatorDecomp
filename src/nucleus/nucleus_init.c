@@ -93,27 +93,27 @@ void HII_Initialize(void)
 }
 
 /* 0x00018368..0x00018404: unused OpenSSL/crypto stubs returning 0. */
-int ncs_sha1_init_stub(void *ctx) { (void)ctx; return 0; }
-int ncs_sha1_update_stub(void *ctx, const void *data, unsigned int len) { (void)ctx; (void)data; (void)len; return 0; }
-int ncs_sha1_final_stub(void *ctx, void *md) { (void)ctx; (void)md; return 0; }
-int ncs_sha1_stub(const unsigned char *d, unsigned int n, unsigned char *md) { (void)d; (void)n; (void)md; return 0; }
-int ncs_i2d_x509_sig_stub(void *di, unsigned char **pp) { (void)di; (void)pp; return 0; }
-void **ncs_d2i_x509_sig_stub(int a, unsigned char **pp, int len) { (void)a; (void)pp; (void)len; return 0; }
-int ncs_rand_bytes_stub(unsigned char *buf, int num) { (void)buf; (void)num; return 0; }
+int SHA1_Init(void *ctx) { (void)ctx; return 0; }
+int SHA1_Update(void *ctx, const void *data, unsigned int len) { (void)ctx; (void)data; (void)len; return 0; }
+int SHA1_Final(void *ctx, void *md) { (void)ctx; (void)md; return 0; }
+int SHA1(const unsigned char *d, unsigned int n, unsigned char *md) { (void)d; (void)n; (void)md; return 0; }
+int i2d_X509_SIG(void *di, unsigned char **pp) { (void)di; (void)pp; return 0; }
+void **d2i_X509_SIG(int a, unsigned char **pp, int len) { (void)a; (void)pp; (void)len; return 0; }
+int RAND_bytes(unsigned char *buf, int num) { (void)buf; (void)num; return 0; }
 /* Kept out of ncs_bn.c: its callers would drop calls to empty functions in the same file. */
-void ncs_bn_recp_ctx_init_nop(void *recp) { (void)recp; }
-void ncs_bn_recp_ctx_free_nop(void *recp) { (void)recp; }
-int ncs_bn_recp_ctx_set_stub(void *recp, const void *m, void *ctx) { (void)recp; (void)m; (void)ctx; return 0; }
-int ncs_bn_mod_mul_recp_stub(void *r, const void *a, const void *b, void *recp, void *ctx)
+void BN_RECP_CTX_init(void *recp) { (void)recp; }
+void BN_RECP_CTX_free(void *recp) { (void)recp; }
+int BN_RECP_CTX_set(void *recp, const void *m, void *ctx) { (void)recp; (void)m; (void)ctx; return 0; }
+int BN_mod_mul_reciprocal(void *r, const void *a, const void *b, void *recp, void *ctx)
 {
     (void)r; (void)a; (void)b; (void)recp; (void)ctx;
     return 0;
 }
-unsigned int ncs_obj_nid2obj_stub(int nid) { (void)nid; return 0; }
-int ncs_obj_obj2nid_stub(void *obj) { (void)obj; return 0; }
+unsigned int OBJ_nid2obj(int nid) { (void)nid; return 0; }
+int OBJ_obj2nid(void *obj) { (void)obj; return 0; }
 
 /* 0x0001A81C: record last NCS/OpenSSL error code into g_ncs_fe44. */
-void ncs_err_put_error(int a, int b, int c, int d, unsigned int val)
+void ERR_put_error(int a, int b, int c, int d, unsigned int val)
 {
     (void)a;
     (void)b;

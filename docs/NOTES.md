@@ -44,7 +44,7 @@ Identified and verified byte-for-byte:
 - `0x156fc` (`memcpy_words`, called by `memcpy` at `0x15494`): hand-written ARM assembly in `src/memcpy.S` (byte-matching 100.0%, 8/8 `.S` files)
 - `0x010c0`, `0x010d0`, `0x010ec`: exact matches including `rsbs; movcc` logical NOT and redundant `ldrne r3, [pc, #4]` reloads
 - Fully byte-matched modules: `src/drv_clients.c` (73/73), `src/nucleus/nucleus_init.c` (24/24), `src/drv_mgr.c` (20/20), `src/gpio.c` (5/5), `src/dma.c` (4/4), `src/ncs_bn_add.c` (4/4), `src/ncs_bn_gcd.c` (3/3), `src/ncs_bn_ctx.c` (2/2), `src/ncs_bn_div.c` (1/1), `src/nucleus/smc.c` (5/5), `src/nucleus/inc.c` (2/2), `src/nucleus/ioc.c` (2/2), `src/nucleus/tmi.c` (1/1)
-- Near-complete OpenSSL 0.9.7m modules: `src/ncs_asn1.c` (18/19), `src/ncs_bn.c` (55/58), `src/ncs_rsa.c` (25/28)
+- OpenSSL 0.9.x modules: `src/ncs_asn1.c` (18/19), `src/ncs_bn.c` (56/56), `src/ncs_rsa.c` (28/29). Functions use their OpenSSL names; vendor-only helpers keep the `ncs_` prefix. `i2d_RSAPrivateKey` / `d2i_RSAPrivateKey` follow the 0.9.6 macro-style sources (`i2d_r_pr.c`, `d2i_r_pr.c`), which 0.9.7 no longer has, and `RSA_eay_private_decrypt` lacks the local-blinding block of 0.9.6m / 0.9.7m.
 
 ## Rough Memory Map (first 256 KB)
 - `0x00000`–`0x0003f`: ARM exception vectors + literal table (`RESET=0x0000b870`, `UNDEF=0x0000bf10`, `SWI=0x0000bf4c`, `PABT=0x0000bf88`, `DABT=0x0000bfc4`, `IRQ=0x00000040`, `FIQ=0x0000bb9c`)
@@ -127,11 +127,11 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 ### Key Strengthened Functions (Before → Step 2)
 | Function | Before | Step 2 | Delta | Change / Bug Found |
 |---|---:|---:|---:|---|
-| `oaep_unpad` | 0/25 | **25/25** | +25 | Non-zero `num`/`em_len`, `nu_stub_zero_18380=1`, `DMC_Deallocate_Memory` 0/1 |
-| `bn_mod_exp_mont` | 0/25 | **20/25** | +20 | Multi-bit/window cases; **fixed bug**: returned `r` instead of `1` (and `bn_set_word(r, 0u)` on `aa == 0`) |
+| `RSA_padding_check_PKCS1_OAEP` | 0/25 | **25/25** | +25 | Non-zero `num`/`em_len`, `nu_stub_zero_18380=1`, `DMC_Deallocate_Memory` 0/1 |
+| `BN_mod_exp_mont` | 0/25 | **20/25** | +20 | Multi-bit/window cases; **fixed bug**: returned `r` instead of `1` (and `BN_set_word(r, 0u)` on `aa == 0`) |
 | `tlv_parse_fw_header` | 1/25 | **19/25** | +18 | Full TLV tag stream (`0x5100..0x5900`) + `0xAA` sentinel buffer |
-| `rsa_crt_mod_exp` | 0/25 | **14/25** | +14 | Non-NULL `ctx`, `rsa[12]=4`, cached/uncached `mont`, fallback callback |
-| `bn_from_montgomery` | 1/25 | **12/25** | +11 | Non-zero `nl`/`ri_words` + sentinel; **fixed bug**: `i <= total` → `i < total` (1-word OOB zero) |
+| `RSA_eay_mod_exp` | 0/25 | **14/25** | +14 | Non-NULL `ctx`, `rsa[12]=4`, cached/uncached `mont`, fallback callback |
+| `BN_from_montgomery` | 1/25 | **12/25** | +11 | Non-zero `nl`/`ri_words` + sentinel; **fixed bug**: `i <= total` → `i < total` (1-word OOB zero) |
 | `TMI_Initialize` | 7/17 | **17/17** | +10 | `0xAA` sentinel across `0xA402FCD8..0xA402FD70` |
 | `boot_print_clocks` | 0/6 | **6/6** | +6 | Stubbed `drv15_get_3fa/b/c` with distinct MHz and checked `console_printf` args |
 | `wait_pmu_flag_7180` | 1/8 | **7/8** | +6 | Tested both `0x40A` and `0x123`; mirrored `delay_ms` logger |
@@ -149,11 +149,11 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 | `nu_check_stack_get_f720/fcc0` | 0/1 | **1/1** | +1 | Logged `rtos_check_stack` (`0xC8E0`) |
 | `drv16_cmd_3eb/3ea/3e9 (0x12C84..0x12D90)` | 2–3/3–4 | **100%** | +1 each | Custom `ioctl3_desc_code` copies 16-byte `SpiDesc` at `*(req+16)` |
 | `boot_load_nand_image` | 2/25 | **21/25** | +19 | Full success + failure paths (`0x10000000` load/zeroing) |
-| `rsa_pub_encrypt` | 0/25 | **17/25** | +17 | Padding modes 1/3/4/9, cached & uncached `mont` |
-| `rsa_priv_encrypt` | 2/25 | **15/25** | +13 | Padding modes 1/3/9, CRT & modexp paths |
+| `RSA_eay_public_encrypt` | 0/25 | **17/25** | +17 | Padding modes 1/3/4/9, cached & uncached `mont` |
+| `RSA_eay_private_encrypt` | 2/25 | **15/25** | +13 | Padding modes 1/3/9, CRT & modexp paths |
 | `tlv_parse_header_desc` | 2/25 | **15/25** | +13 | Valid `0x8000`+`0x8200`+`0x8210` and `0x8070` TLV streams |
-| `rsa_priv_decrypt` | 1/25 | **13/25** | +12 | Padding modes 1/2/3/4/99, CRT & modexp paths |
-| `bn_mod_exp_simple` | 1/25 | **5/25** | +4 | Window loop (`w=3, 1`); **fixed bug**: returned `r` instead of `1` (and `bn_set_word(r, 0u)` when `g_ncs_fe48 == 0`) |
+| `RSA_eay_private_decrypt` | 1/25 | **13/25** | +12 | Padding modes 1/2/3/4/99, CRT & modexp paths |
+| `BN_mod_exp_recp` | 1/25 | **5/25** | +4 | Window loop (`w=3, 1`); **fixed bug**: returned `r` instead of `1` (and `BN_set_word(r, 0u)` when `g_ncs_fe48 == 0`) |
 | `tlv_verify_cert_header` | 1/25 | **3/25** | +2 | Valid TLV, `stub_zero_df6c` 0/1, `crypto_verify_sig_sizes` 0/`0x80` |
 
 ### Remaining 11 Zero-Kill Functions (all `<= 56 B`)

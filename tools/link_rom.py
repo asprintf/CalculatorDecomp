@@ -277,7 +277,7 @@ def main(argv=None):
                 if len(parts) == 3 and parts[1] in ("T", "t"):
                     elf_syms[parts[2]] = int(parts[0], 16)
             reloc_cnt = 0
-            zero_stub_addr = elf_syms.get("ncs_sha1_init_stub")
+            zero_stub_addr = elf_syms.get("SHA1_Init")
             for off in range(RODATA_DATA_START, DATA_LOAD_END, 4):
                 if off in NON_PTR_OFFSETS:
                     continue
