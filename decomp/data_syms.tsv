@@ -45,6 +45,7 @@ addr	name
 0xA402A5C8	g_drv_h_23
 0xA402A620	g_drv_h_22
 0xA402A624	g_nand_geom
+0xA402A650	g_nand_name
 0xA402A6CC	g_nand_stats
 0xA402A708	g_drv_h_24
 0xA402A70C	g_var_a70c

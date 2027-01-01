@@ -9,8 +9,9 @@ struct NandGeom {
     unsigned int field_10;     /* +0x10 */
     unsigned int field_14;     /* +0x14 */
     unsigned int field_18;     /* +0x18 */
-    unsigned int pad1[2];      /* +0x1C..0x23 */
+    unsigned int reserved[2];  /* +0x1C..0x23 */
     unsigned char flag_24;     /* +0x24 */
+    char *name;                /* +0x28 */
 };
 
 struct NandGeom *nand_geom_get(void);

@@ -11,6 +11,7 @@
 #include "nucleus/nucleus.h"
 #include "nand.h"
 #include "rom_misc.h"
+#include "spi_nand.h"
 
 extern unsigned int g_drv8_info_initialized;
 extern volatile unsigned int __stack_chk_guard;
@@ -616,9 +617,6 @@ int drv8_cmd_3eb(unsigned int a1, unsigned int a2, unsigned int a3, unsigned sho
     return req.status;
 }
 
-struct SpiDesc {
-    unsigned int w[5];
-};
 
 /* 0x00012C84 */
 int drv16_cmd_3eb(struct SpiDesc desc, unsigned char *a6, unsigned int a7)
@@ -634,28 +632,28 @@ int drv16_cmd_3eb(struct SpiDesc desc, unsigned char *a6, unsigned int a7)
 }
 
 /* 0x00012CDC */
-int drv16_cmd_3ea(struct SpiDesc desc, unsigned int a6, unsigned int a7, unsigned int a8)
+int drv16_cmd_3ea(struct SpiDesc desc, void *buf, unsigned int a7, unsigned int a8)
 {
     struct DrvReq req;
 
     req.arg1 = (unsigned int)&desc;
     req.cmd = 0x3EAu;
     req.flags = a8;
-    req.in1 = a6;
+    req.in1 = (unsigned int)buf;
     req.arg3 = a7;
     drv_ioctl(drv_get_handle_16(), &req);
     return req.status;
 }
 
 /* 0x00012D38 */
-int drv16_cmd_3ec(struct SpiDesc desc, unsigned int a6, unsigned int a7, unsigned int a8)
+int drv16_cmd_3ec(struct SpiDesc desc, const void *buf, unsigned int a7, unsigned int a8)
 {
     struct DrvReq req;
 
     req.cmd = 0x3ECu;
     req.arg1 = (unsigned int)&desc;
     req.flags = a8;
-    req.in1 = a6;
+    req.in1 = (unsigned int)buf;
     req.arg3 = a7;
     drv_ioctl(drv_get_handle_16(), &req);
     return req.status;
@@ -918,15 +916,15 @@ int spi_nand_read_page_bytes(unsigned int addr, void *buf, unsigned int col, uns
     rc = spi_nand_wait_ready(100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 19u, nand_div_page_size(addr), 0u);
+    spi_nand_build_cmd(&desc, 19u, nand_div_page_size(addr), 0u);
     rc = drv16_cmd_3e9(desc, 100u);
     if (rc != 0)
         goto out;
     rc = spi_nand_wait_ready(100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, op, nand_block_parity_4096(addr) | col, len);
-    rc = drv16_cmd_3ea(desc, (unsigned int)buf, len, 100u);
+    spi_nand_build_cmd(&desc, op, nand_block_parity_4096(addr) | col, len);
+    rc = drv16_cmd_3ea(desc, buf, len, 100u);
 out:
     return rc;
 }
@@ -1017,18 +1015,18 @@ int nand_erase_block(unsigned int tag, unsigned int addr, unsigned int arg2)
     rc = spi_nand_wait_ready(100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 6u, 0u, 0u);
+    spi_nand_build_cmd(&desc, 6u, 0u, 0u);
     rc = drv16_cmd_3e9(desc, 100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 0xD8u, nand_div_page_size(blk), 0u);
+    spi_nand_build_cmd(&desc, 0xD8u, nand_div_page_size(blk), 0u);
     rc = drv16_cmd_3e9(desc, 100u);
     if (rc != 0)
         goto out;
     rc = spi_nand_wait_ready(100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 15u, 0xC0u, 0u);
+    spi_nand_build_cmd(&desc, 15u, 0xC0u, 0u);
     if (drv16_cmd_3eb(desc, &st, 100u) == 0 && (st & 4u))
         rc = (int)0x80000003u;
 out:
@@ -1049,22 +1047,22 @@ int spi_nand_write_spare_page(unsigned int addr, unsigned char *buf, int quad, u
     rc = spi_nand_wait_ready(100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 6u, 0u, 0u);
+    spi_nand_build_cmd(&desc, 6u, 0u, 0u);
     rc = drv16_cmd_3e9(desc, 100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, (unsigned char)op, nand_block_parity_4096(addr) | col, 128u);
-    rc = drv16_cmd_3ec(desc, (unsigned int)buf, 128u, 100u);
+    spi_nand_build_cmd(&desc, (unsigned char)op, nand_block_parity_4096(addr) | col, 128u);
+    rc = drv16_cmd_3ec(desc, buf, 128u, 100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 16u, nand_div_page_size(addr), 0u);
+    spi_nand_build_cmd(&desc, 16u, nand_div_page_size(addr), 0u);
     rc = drv16_cmd_3e9(desc, 100u);
     if (rc != 0)
         goto out;
     rc = spi_nand_wait_ready(100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 15u, 0xC0u, 0u);
+    spi_nand_build_cmd(&desc, 15u, 0xC0u, 0u);
     if (drv16_cmd_3eb(desc, &st, 100u) == 0 && (st & 8u))
         rc = (int)0x80000002u;
 out:
@@ -1078,7 +1076,7 @@ unsigned int spi_nand_read_status_ecc(void)
     struct SpiDesc desc;
     unsigned char st;
 
-    spi_nand_build_cmd((unsigned char *)&desc, 15u, 0xC0u, 0u);
+    spi_nand_build_cmd(&desc, 15u, 0xC0u, 0u);
     if (drv16_cmd_3eb(desc, &st, 100u) == 0) {
         unsigned int bits = (st & 0x70u) >> 4;
         if (bits <= 2u)
@@ -1093,13 +1091,13 @@ int spi_nand_unlock_blocks(void)
     struct SpiDesc desc;
     unsigned char st = 0u;
 
-    spi_nand_build_cmd((unsigned char *)&desc, 15u, 0xA0u, 0u);
+    spi_nand_build_cmd(&desc, 15u, 0xA0u, 0u);
     drv16_cmd_3eb(desc, &st, 100u);
     if ((st & 0x7Cu) == 0u)
         return (int)0x80000001u;
-    spi_nand_build_cmd((unsigned char *)&desc, 31u, 0xA0u, 1u);
+    spi_nand_build_cmd(&desc, 31u, 0xA0u, 1u);
     st = 0u;
-    return drv16_cmd_3ec(desc, (unsigned int)&st, 1u, 100u);
+    return drv16_cmd_3ec(desc, &st, 1u, 100u);
 }
 
 /* 0x0000585C: issue SPI NAND reset command (0xFF), sleep 2 ticks, wait ready. */
@@ -1108,7 +1106,7 @@ int spi_nand_reset(void)
     struct SpiDesc desc;
     int rc;
 
-    spi_nand_build_cmd((unsigned char *)&desc, 0xFFu, 0u, 0u);
+    spi_nand_build_cmd(&desc, 0xFFu, 0u, 0u);
     rc = drv16_cmd_3e9(desc, 100u);
     TCC_Task_Sleep(2u);
     if (rc == 0) {
@@ -1128,7 +1126,7 @@ int spi_nand_wait_ready(unsigned int timeout)
     unsigned char st;
     int err;
 
-    spi_nand_build_cmd((unsigned char *)&desc, 15u, 0xC0u, 0u);
+    spi_nand_build_cmd(&desc, 15u, 0xC0u, 0u);
     do {
         if (drv16_cmd_3eb(desc, &st, 100u) != 0) {
             err = -5;
@@ -1155,23 +1153,23 @@ int spi_nand_read_otp_page1(void *buf)
     rc = spi_nand_wait_ready(100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 15u, 0xB0u, 0u);
+    spi_nand_build_cmd(&desc, 15u, 0xB0u, 0u);
     rc = drv16_cmd_3eb(desc, &saved, 100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 0x1Fu, 0xB0u, 1u);
+    spi_nand_build_cmd(&desc, 0x1Fu, 0xB0u, 1u);
     val = 0x40u;
-    rc = drv16_cmd_3ec(desc, (unsigned int)&val, 1u, 100u);
+    rc = drv16_cmd_3ec(desc, &val, 1u, 100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 19u, 1u, 0u);
+    spi_nand_build_cmd(&desc, 19u, 1u, 0u);
     if (drv16_cmd_3e9(desc, 100u) == 0 && spi_nand_wait_ready(100u) == 0) {
-        spi_nand_build_cmd((unsigned char *)&desc, 11u, 0u, 100u);
-        drv16_cmd_3ea(desc, (unsigned int)buf, 100u, 100u);
+        spi_nand_build_cmd(&desc, 11u, 0u, 100u);
+        drv16_cmd_3ea(desc, buf, 100u, 100u);
     }
-    spi_nand_build_cmd((unsigned char *)&desc, 0x1Fu, 0xB0u, 1u);
+    spi_nand_build_cmd(&desc, 0x1Fu, 0xB0u, 1u);
     val = saved;
-    rc = drv16_cmd_3ec(desc, (unsigned int)&val, 1u, 100u);
+    rc = drv16_cmd_3ec(desc, &val, 1u, 100u);
 out:
     return rc;
 }
@@ -1501,7 +1499,7 @@ int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *o
     rc = spi_nand_wait_ready(100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 6u, 0u, 0u);
+    spi_nand_build_cmd(&desc, 6u, 0u, 0u);
     rc = drv16_cmd_3e9(desc, 100u);
     if (rc != 0)
         goto out;
@@ -1509,8 +1507,8 @@ int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *o
     do {
         unsigned int col = nand_block_parity_4096(addr);
 
-        spi_nand_build_cmd((unsigned char *)&desc, (unsigned char)cmd_main, col, page_size);
-        rc = drv16_cmd_3ec(desc, data, page_size, 100u);
+        spi_nand_build_cmd(&desc, (unsigned char)cmd_main, col, page_size);
+        rc = drv16_cmd_3ec(desc, (const void *)data, page_size, 100u);
         retries--;
         if (rc == 0) {
             if (retries != 4)
@@ -1521,18 +1519,18 @@ int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *o
     } while (retries != 0);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, (unsigned char)cmd_oob, nand_block_parity_4096(addr) | page_size, 128u);
-    rc = drv16_cmd_3ec(desc, (unsigned int)oob, 128u, 100u);
+    spi_nand_build_cmd(&desc, (unsigned char)cmd_oob, nand_block_parity_4096(addr) | page_size, 128u);
+    rc = drv16_cmd_3ec(desc, oob, 128u, 100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 16u, nand_div_page_size(addr), 0u);
+    spi_nand_build_cmd(&desc, 16u, nand_div_page_size(addr), 0u);
     rc = drv16_cmd_3e9(desc, 100u);
     if (rc != 0)
         goto out;
     rc = spi_nand_wait_ready(100u);
     if (rc != 0)
         goto out;
-    spi_nand_build_cmd((unsigned char *)&desc, 15u, 192u, 0u);
+    spi_nand_build_cmd(&desc, 15u, 192u, 0u);
     if (drv16_cmd_3eb(desc, &st, 100u) == 0 && (st & 8u))
         rc = (int)0x80000002u;
 out:

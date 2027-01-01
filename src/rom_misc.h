@@ -237,7 +237,6 @@ int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, 
 int sha256_reset(struct Sha256Ctx *ctx);
 int sha256_update(struct Sha256Ctx *ctx, const unsigned char *data, unsigned int len);
 int snprintf_wrapper(char *dst, unsigned int len, const char *fmt, ...);
-void spi_nand_build_cmd(unsigned char *desc, unsigned char op, unsigned int arg0, unsigned int arg2);
 void sram_veneer_1fc40(void);
 void sram_veneer_1fc48(unsigned int a, unsigned int b);
 int sram_veneer_1fc50(int a, int b);

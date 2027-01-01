@@ -9,13 +9,14 @@
 #include "ncs.h"
 #include "pmu.h"
 #include "rom_misc.h"
+#include "spi_nand.h"
 #include "tlv.h"
 #include "uart.h"
 #include "vic.h"
 #include "vic_fastboot.h"
 #include "nucleus/nucleus.h"
 
-extern const unsigned int g_nand_geom[];
+extern struct NandGeom g_nand_geom;
 extern unsigned int g_nand_stats[];
 extern unsigned int g_nand_map[];
 extern const char g_boot_100_msg[];
@@ -23,7 +24,7 @@ extern const char g_boot_100_msg[];
 /* 0x00003EB8: NAND block size = page_size * pages_per_block. */
 unsigned int nand_geom_block_size(void)
 {
-    return nand_geom_page_size() * g_nand_geom[5];
+    return nand_geom_page_size() * g_nand_geom.field_14;
 }
 
 
@@ -74,9 +75,9 @@ unsigned int nand_skip_bad_blocks_stat(int idx1, int idx2)
 
 
 /* 0x000044D4: populate 20-byte NAND/SPI command descriptor. */
-void spi_nand_build_cmd(unsigned char *desc, unsigned char op, unsigned int arg0, unsigned int arg2)
+void spi_nand_build_cmd(struct SpiDesc *desc, unsigned char op, unsigned int arg0, unsigned int arg2)
 {
-    volatile unsigned char *d = desc;
+    volatile unsigned char *d = (volatile unsigned char *)desc;
 
     memset(desc, 0, 20u);
     d[16] = 0;

@@ -517,7 +517,6 @@ signed char device_id_format(char *out, unsigned int max)
 }
 
 extern unsigned int g_sdram_init_table[];
-extern unsigned int g_nand_geom[];
 
 /* 0x00003BC0: SDRAM init driver ioctl dispatch (1, 7, 100..101, 1001..1005). */
 void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
@@ -565,44 +564,6 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
         req[2] = (unsigned int)-6;
         break;
     }
-}
-
-/* 0x00003F04: probe NAND OTP page 1 and populate g_nand_geom. */
-int nand_probe_otp_geom(void)
-{
-    unsigned char otp[100];
-    int rc = spi_nand_read_otp_page1(otp);
-    unsigned int *geom = g_nand_geom;
-    char *name_buf = (char *)(geom + 11);
-
-    memset(geom, 0, 44u);
-    if (rc == 0) {
-        unsigned int psz = *(unsigned int *)(otp + 80);
-        int shift = 0;
-        while (psz != 0u) {
-            psz >>= 1;
-            shift++;
-        }
-        memset(name_buf, 0, 64u);
-        geom[4] = *(unsigned short *)(otp + 84);
-        geom[5] = *(unsigned int *)(otp + 92);
-        geom[3] = (unsigned int)(shift - 1);
-        geom[6] = *(unsigned int *)(otp + 96);
-        geom[7] = 0u;
-        geom[10] = (unsigned int)name_buf;
-        memcpy(name_buf, otp + 32, 12u);
-    } else {
-        geom[3] = 11u;
-        geom[6] = 1024u;
-        geom[4] = 64u;
-        geom[5] = 64u;
-        geom[7] = 0u;
-        geom[10] = (unsigned int)name_buf;
-        strncpy(name_buf, "Not Present", 64u);
-    }
-    ((unsigned char *)geom)[36] = 15u;
-    geom[8] = 0u;
-    return rc;
 }
 
 /* 0x00008540: initialize UART channel slot HISR and register VIC IRQ handler. */

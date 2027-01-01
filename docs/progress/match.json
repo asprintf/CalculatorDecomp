@@ -515,8 +515,8 @@
   },
   "00003F04": {
    "name": "nand_probe_otp_geom",
-   "status": "differs",
-   "score": 0.521
+   "status": "match",
+   "score": 1.0
   },
   "0000402C": {
    "name": "obj_init_402c",
@@ -610,13 +610,13 @@
   },
   "00004C58": {
    "name": "spi_nand_read_otp_page1",
-   "status": "differs",
-   "score": 0.678
+   "status": "match",
+   "score": 1.0
   },
   "00004DB8": {
    "name": "spi_nand_program_page",
-   "status": "differs",
-   "score": 0.482
+   "status": "match",
+   "score": 1.0
   },
   "00004FC4": {
    "name": "spi_nand_read_page_ecc",
@@ -3286,12 +3286,12 @@
   "00013B50": {
    "name": "vsprintf_ext",
    "status": "differs",
-   "score": 0.088
+   "score": 0.109
   },
   "000144D4": {
    "name": "vsnprintf_bounded",
    "status": "differs",
-   "score": 0.05
+   "score": 0.044
   },
   "000152C8": {
    "name": "atoi_simple",
@@ -3821,7 +3821,7 @@
   "00019A48": {
    "name": "c2i_ASN1_INTEGER",
    "status": "differs",
-   "score": 0.969
+   "score": 0.575
   },
   "00019C50": {
    "name": "d2i_ASN1_INTEGER",
