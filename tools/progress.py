@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STAGES = ("tested", "reconstructed", "named", "unidentified")
 ROM_BASE = 0x00000000
-# Intentionally omitted region (none — 0x00000100..0x000007D4 is reconstructed in src/early_boot.S).
+# Intentionally omitted region (none — 0x00000100..0x000007D4 is reconstructed in src/startup/early_boot.S).
 OMITTED_SPAN = None
 # Verified libgcc.a object spans from tools/match_lib.py / docs/NOTES.md.
 LIBGCC_SPANS = (

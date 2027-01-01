@@ -1,6 +1,6 @@
 /* CFLAGS: -Os */
 /* Cipher and hash entry points left out of this NCS build.
-   The method tables in src/ncs_methods.c still point at most of them, so they are named by address.
+   The method tables in src/crypto/ncs_methods.c still point at most of them, so they are named by address.
    The sizes stored in those tables suggest which algorithms they stood for (DES, 3DES,
    Blowfish, CAST, RC2, AES, RC4, MD5, SHA-256), but that is a guess. */
 

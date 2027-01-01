@@ -21,7 +21,7 @@ addr	align	text
 0x00020573	1	"-- Bad Block list end --\r\n"
 0x0002058E	1	"Reset Device failed! Status: 0x%x\r\n"
 0x000205B2	1	"Flash Partition Manager"
-0x000205CC	4	@src/pmu_ext.c
+0x000205CC	4	@src/drivers/pmu_ext.c
 0x0002072C	1	"Aladdin PMU"
 0x00020780	1	"TI_PMU_wakeupStatus"
 0x00020794	1	"**unknown**"
@@ -152,7 +152,7 @@ addr	align	text
 0x0002184B	1	"  FAIL       "
 0x00021859	1	"  OK         "
 0x00021867	1	"Driver initialization complete.\r\n"
-0x0002188C	4	@src/pmu_helpers.c
+0x0002188C	4	@src/drivers/pmu_helpers.c
 0x00021890	4	"00000008"
 0x00021898	4	""
 0x0002189C	4	"null"

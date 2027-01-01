@@ -1,7 +1,7 @@
 #ifndef NAND_GEOM_H
 #define NAND_GEOM_H
 
-/* NAND/flash geometry accessors (src/nand_geom.c, block size in src/misc_leaf4.c). */
+/* NAND/flash geometry accessors (src/drivers/nand_geom.c, block size in nand_util.c). */
 
 struct NandGeom {
     unsigned int pad0[3];      /* +0x00..0x0B */

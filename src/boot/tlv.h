@@ -1,7 +1,7 @@
 #ifndef TLV_H
 #define TLV_H
 
-/* Boot version strings and TLV certificate/image verification (src/tlv.c). */
+/* Boot version strings and TLV certificate/image verification (src/boot/tlv.c). */
 
 /* Parsed firmware image header; passed by value to tlv_verify_signed_image. */
 struct FwImgHdr {
@@ -50,7 +50,7 @@ int tlv_verify_signed_image(struct FwImgHdr hdr, unsigned char pct_start, unsign
 int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj);
 void boot_print_banner_info(void);
 
-/* Firmware payload decoding (src/bit_acc.c). */
+/* Firmware payload decoding (src/boot/bit_acc.c). */
 void bit_encode_stream(struct FwImgHdr *hdr, unsigned short pct_start, unsigned short pct_end, void (*progress_cb)(unsigned short));
 
 #endif /* TLV_H */

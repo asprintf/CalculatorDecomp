@@ -1,7 +1,7 @@
 #ifndef VIC_H
 #define VIC_H
 
-/* PL190 VIC interrupt controller helpers (src/vic.c). */
+/* PL190 VIC interrupt controller helpers (src/platform/vic.c). */
 
 void vic_enable_irq(unsigned int idx);
 void vic_select_irq(unsigned int idx);

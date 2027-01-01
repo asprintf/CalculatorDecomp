@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROM_HALF_SIZE = 0x40000
 
-# 3DES keys 32..116 (24 bytes each), loaded by sec_mmio_dispatch case 5 in src/early_boot.S.
+# 3DES keys 32..116 (24 bytes each), loaded by sec_mmio_dispatch case 5 in src/startup/early_boot.S.
 # Dumps made without the full readout have zeros here.
 KEY_START = 0x27800
 KEY_END = 0x28000

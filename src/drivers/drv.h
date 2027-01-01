@@ -54,7 +54,7 @@ extern struct DrvObj **get_var_8ba8_addr(void);
 extern int get_init_table_count(void);
 extern void *obj_get_name(struct DrvObj *drv);
 
-/* Device manager (src/drv_mgr.c) */
+/* Device manager (src/drivers/drv_mgr.c) */
 struct DrvObj *drv_open(unsigned int id, unsigned int sub_id);
 struct DrvObj *drv_open_active(unsigned int id, unsigned int sub_id);
 int drv_ioctl(struct DrvObj *drv, struct DrvReq *req);

@@ -20,11 +20,11 @@ Identified and verified byte-for-byte:
   -O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin
   ```
 - **Per-component optimization levels observed:**
-  - Nucleus PLUS v1.15 (`src/nucleus/{csc,dmf,inc,ioc,tmc,tmi}.c`), `libc` (`src/libc.c`), `ctype` (`src/ctype.c`): `-O2` (or `-O2 -fno-strict-aliasing` on `dmc.c`, `dms.c`, `iof.c`, `nucleus_part.c`, `pmc.c`, `smc.c`, `tcc.c`, `libc.c`)
+  - Nucleus PLUS v1.15 (`src/nucleus/{csc,dmf,inc,ioc,tmc,tmi}.c`), `libc` (`src/libc/libc.c`), `ctype` (`src/libc/ctype.c`): `-O2` (or `-O2 -fno-strict-aliasing` on `dmc.c`, `dms.c`, `iof.c`, `nucleus_part.c`, `pmc.c`, `smc.c`, `tcc.c`, `libc.c`)
   - `printf_core.c`, `printf_fmt.c`: `-O2 -funroll-loops --param max-unroll-times=2 -fno-strict-aliasing`
   - Driver modules (`nand_geom.c`, `vic.c`, `pmu.c`, `uart_regs.c`, `irq_table.c`, etc.): `-Os` (or `-Os -fno-strict-aliasing`)
-  - OpenSSL 0.9.7m (`src/ncs_asn1.c`, `src/ncs_bn*.c`, `src/ncs_rsa.c`): `-Os -fno-strict-aliasing`
-  - Stack-canary TUs (`src/device_id.c`, `src/tlv.c`, `src/sha256.c`): `-Os -fstack-protector` (`-fno-strict-aliasing` on `sha256.c`)
+  - OpenSSL 0.9.7m (`src/crypto/ncs_asn1.c`, `src/ncs_bn*.c`, `src/crypto/ncs_rsa.c`): `-Os -fno-strict-aliasing`
+  - Stack-canary TUs (`src/boot/device_id.c`, `src/boot/tlv.c`, `src/drivers/sha256.c`): `-Os -fstack-protector` (`-fno-strict-aliasing` on `sha256.c`)
 - **Multilib:** default ARMv4T `libgcc.a` (no `CLZ` instructions anywhere in the ROM)
 
 ### `libgcc.a` Byte-for-Byte Verification (3,256 / 3,256 non-relocated bytes)
@@ -42,10 +42,10 @@ Identified and verified byte-for-byte:
 - `0x155fc` (`strlen`), `0x153fc` (`memcmp`), `0x157e8` (`reverse_bytes`): 100.0% exact match at plain `-O2` (with `ivopts` enabled)
 - `0x15498` (`memset`): unroll-by-2 short, word-splat, align, word-fill, cleanup, and byte-tail loops
 - `0x15624` (`strncpy`): exact 8 `strb`s and unroll-by-2 copy + zero-fill loops (73.4%, +4 B)
-- `0x156fc` (`memcpy_words`, called by `memcpy` at `0x15494`): hand-written ARM assembly in `src/memcpy.S` (byte-matching 100.0%, 8/8 `.S` files)
+- `0x156fc` (`memcpy_words`, called by `memcpy` at `0x15494`): hand-written ARM assembly in `src/libc/memcpy.S` (byte-matching 100.0%, 8/8 `.S` files)
 - `0x010c0`, `0x010d0`, `0x010ec`: exact matches including `rsbs; movcc` logical NOT and redundant `ldrne r3, [pc, #4]` reloads
-- Fully byte-matched modules: `src/drv_clients.c` (73/73), `src/nucleus/nucleus_init.c` (24/24), `src/drv_mgr.c` (20/20), `src/gpio.c` (5/5), `src/dma.c` (4/4), `src/ncs_bn_add.c` (4/4), `src/ncs_bn_gcd.c` (3/3), `src/ncs_bn_ctx.c` (2/2), `src/ncs_bn_div.c` (1/1), `src/nucleus/smc.c` (5/5), `src/nucleus/inc.c` (2/2), `src/nucleus/ioc.c` (2/2), `src/nucleus/tmi.c` (1/1)
-- OpenSSL 0.9.x modules: `src/ncs_asn1.c` (18/19), `src/ncs_bn.c` (56/56), `src/ncs_rsa.c` (28/29). Functions use their OpenSSL names; vendor-only helpers keep the `ncs_` prefix. `i2d_RSAPrivateKey` / `d2i_RSAPrivateKey` follow the 0.9.6 macro-style sources (`i2d_r_pr.c`, `d2i_r_pr.c`), which 0.9.7 no longer has, and `RSA_eay_private_decrypt` lacks the local-blinding block of 0.9.6m / 0.9.7m.
+- Fully byte-matched modules: `src/drv_clients.c` (73/73), `src/nucleus/nucleus_init.c` (24/24), `src/drivers/drv_mgr.c` (20/20), `src/drivers/gpio.c` (5/5), `src/drivers/dma.c` (4/4), `src/crypto/ncs_bn_add.c` (4/4), `src/crypto/ncs_bn_gcd.c` (3/3), `src/crypto/ncs_bn_ctx.c` (2/2), `src/crypto/ncs_bn_div.c` (1/1), `src/nucleus/smc.c` (5/5), `src/nucleus/inc.c` (2/2), `src/nucleus/ioc.c` (2/2), `src/nucleus/tmi.c` (1/1)
+- OpenSSL 0.9.x modules: `src/crypto/ncs_asn1.c` (18/19), `src/crypto/ncs_bn.c` (56/56), `src/crypto/ncs_rsa.c` (28/29). Functions use their OpenSSL names; vendor-only helpers keep the `ncs_` prefix. `i2d_RSAPrivateKey` / `d2i_RSAPrivateKey` follow the 0.9.6 macro-style sources (`i2d_r_pr.c`, `d2i_r_pr.c`), which 0.9.7 no longer has, and `RSA_eay_private_decrypt` lacks the local-blinding block of 0.9.6m / 0.9.7m.
 
 ## Rough Memory Map (first 256 KB)
 - `0x00000`–`0x0003f`: ARM exception vectors + literal table (`RESET=0x0000b870`, `UNDEF=0x0000bf10`, `SWI=0x0000bf4c`, `PABT=0x0000bf88`, `DABT=0x0000bfc4`, `IRQ=0x00000040`, `FIQ=0x0000bb9c`)
@@ -61,7 +61,7 @@ Identified and verified byte-for-byte:
 ## Full Image
 `make match-rom` links all sources with everything at its original address and compares the 256 KB with your dump (`tools/link_rom.py`).
 
-- Initialised data is stored at `0x2233C..0x23717` and copied to SRAM `0xA4027800..0xA4028BDB` at startup. Main tables: `src/drv_table.c` (13 drivers), `src/rom_tables.c`, `src/err_table.c`, `src/ncs_methods.c`, `src/startup_data.c` (interrupt handlers, MMU sections, constructors).
+- Initialised data is stored at `0x2233C..0x23717` and copied to SRAM `0xA4027800..0xA4028BDB` at startup. Main tables: `src/drivers/drv_table.c` (13 drivers), `src/platform/rom_tables.c`, `src/platform/err_table.c`, `src/crypto/ncs_methods.c`, `src/startup/startup_data.c` (interrupt handlers, MMU sections, constructors).
 - `decomp/strings.tsv` holds the address of every string literal. It is generated by `--update-strings`.
 - **Not in the repository, copied from your dump:** the RSA key tables (`0x1FC70..0x203DF`) and `0x26000..0x277FF` (3DES keys 0 to 31, then data of unknown purpose). Without a dump they are zero.
 - The other 3DES key block (`0x27800..0x27FFF`) is zero, as in a normal dump. `make rom KEYS=image` copies it from a local image that has the keys.
@@ -77,7 +77,7 @@ Identified and verified byte-for-byte:
 - `0x15494`–`0x157FF`: `libc` (`memcpy`, `memset`, `strlen`, `strncpy`, `memcpy_words`) — note: `strlen` matches 100% **with** `ivopts` enabled
 - `0x1695C`: `DMA_HISR`
 - `0x171F0`: Nucleus PLUS v1.15 banner xref
-- `0x19304`–`0x19C50+`: OpenSSL 0.9.7m ASN.1 / bignum (`src/ncs_asn1.c`, `src/ncs_bn*.c`, `src/ncs_rsa.c`)
+- `0x19304`–`0x19C50+`: OpenSSL 0.9.7m ASN.1 / bignum (`src/crypto/ncs_asn1.c`, `src/ncs_bn*.c`, `src/crypto/ncs_rsa.c`)
 - `0x1F0A0`–`0x1FC3F`: `libgcc` (`_divsi3.o`, `_arm_addsubdf3.o`, `_arm_muldivdf3.o`, `_arm_cmpdf2.o`, `_arm_fixdfsi.o`)
 
 ## Hardware Map Notes (CX II MMIO, from Hackspire)
@@ -187,7 +187,7 @@ Batch 3 highlights:
 
 ## Nucleus PLUS Behavioral Spec Audit (v1.14 Spec vs. v1.15 ROM)
 Cross-checked the Nucleus PLUS component files (`src/nucleus/{dmc,dmf,dms,inc,ioc,iof,pmc,smc,tcc,tmc,tmi}.c`, formerly `nucleus_helpers.c`) against a prose behavioral specification of Nucleus PLUS v1.14 **and** our ROM disassembly (treating the ROM as ground truth where v1.14 and v1.15 differ):
-- **Real bug fixed — `Dyn_Alloc_Zero_Words` (`0x112DC`):** Our C called `DMS_Allocate_Aligned_Memory(&g_nu_fc68, &p, count << 2, 0u, timeout)`, swapping `align` and `suspend` (which would cause divide-by-zero in `data % al`). ROM passes `r3 = arg1` (`align`) and `[sp] = 0` (`NO_SUSPEND`). Fixed in `src/ncs_bn.c` (formerly `src/nucleus/nucleus_helpers.c`) and updated `tests/difftest.py` to log and compare `(size, align, suspend)` instead of passing `(4, 0)`.
+- **Real bug fixed — `Dyn_Alloc_Zero_Words` (`0x112DC`):** Our C called `DMS_Allocate_Aligned_Memory(&g_nu_fc68, &p, count << 2, 0u, timeout)`, swapping `align` and `suspend` (which would cause divide-by-zero in `data % al`). ROM passes `r3 = arg1` (`align`) and `[sp] = 0` (`NO_SUSPEND`). Fixed in `src/crypto/ncs_bn.c` (formerly `src/nucleus/nucleus_helpers.c`) and updated `tests/difftest.py` to log and compare `(size, align, suspend)` instead of passing `(4, 0)`.
 - **Verified ROM quirk (do NOT alter) — `DMC_Deallocate_Memory` (`0x9E48..0xA134`):** In the waiter wakeup loop (`0x9F00..0xA0CC`), the ROM compares `r5` (`next - prev`, the freed block's total size including its 16-byte header) against available free payload (`0x9F1C: cmp r5, r3`), and never loads `waiter->size` (`[r7, #16]`). Our second v1.14 behavioral spec confirms v1.14 compares `waiter->requested_size`, so this is a real **v1.15 ROM quirk** (kept verbatim to match the ROM).
 - **Verified v1.14 → v1.15 ROM fixes/differences:**
   - **LISR table (`TCC_Register_LISR`, `TCC_Dispatch_LISR`):** v1.14 had a slot-0 sentinel collision bug (65 vectors, slots `0..8`). The CX II v1.15 ROM uses 33 vectors (`0..32`) and allocates slots `1..32`, keeping slot `0` strictly as the unregistered sentinel (still keeps the signed `vec > 32` check).

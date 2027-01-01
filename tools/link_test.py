@@ -19,7 +19,7 @@ def main(argv=None):
     if not tc:
         sys.exit("link_test: GCC 4.4.1 not found (set GCC441_BIN or unpack to /tmp/cs441)")
     objs = build.compile_c(tc, out_dir / "obj")
-    for rel in ("src/memcpy.S",):
+    for rel in ("src/libc/memcpy.S",):
         asm_s = ROOT / rel
         if asm_s.is_file():
             asm_o = out_dir / "obj" / (asm_s.stem + ".o")

@@ -1,7 +1,7 @@
 #ifndef DRV_TABLE_H
 #define DRV_TABLE_H
 
-/* Driver descriptor and private data layouts used by the device table (src/drv_table.c).
+/* Driver descriptor and private data layouts used by the device table (src/drivers/drv_table.c).
    The driver entry points are declared without parameters: the table stores them untyped. */
 
 typedef void (*DrvFn)();

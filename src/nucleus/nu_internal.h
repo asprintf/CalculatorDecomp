@@ -3,7 +3,7 @@
 #define NU_INTERNAL_H
 
 #include "nucleus.h"
-#include "../vic.h"
+#include "vic.h"
 
 extern void TCC_Suspend_Task(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
 extern int DMC_Deallocate_Memory(void *p);
@@ -195,7 +195,7 @@ struct NuHisr {
     void (*entry)(void);         /* +0x44 */
 };
 
-#include "../fatal_err.h"
+#include "fatal_err.h"
 
 extern const char *RLC_Release_Information(void);
 extern int DMC_Allocate_Memory(unsigned int *pool, unsigned int *out, unsigned int size, unsigned int suspend);

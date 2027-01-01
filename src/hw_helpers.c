@@ -176,7 +176,7 @@ int poll_until_timeout(int (*pred)(void *), void *arg, unsigned int timeout)
     return r;
 }
 
-/* copy the sleep code (src/sleep.S) to SRAM, clean D-cache, drain WB, inv I-cache. */
+/* copy the sleep code (src/platform/sleep.S) to SRAM, clean D-cache, drain WB, inv I-cache. */
 void pmu_install_sleep_stub(void *dst, void *end)
 {
     unsigned int len = (unsigned int)end - (unsigned int)dst;

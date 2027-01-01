@@ -30,7 +30,7 @@ Environment variables: `ROM` (default `rom/btrom.img.tns`), `PYTHON` (default `.
 
 ## Workflow for Adding Functions
 1. Pick functions from `decomp/funcs.txt` / `CHECKLIST.md` (and cross-check `docs/NOTES.md` for subsystem/MMIO names).
-2. Write clean C in `src/<module>.c`. Include existing shared headers (`src/libc.h`, `src/drv.h`, `src/pmu.h`, `src/fatal_err.h`, `src/nucleus/nucleus.h`, `src/nucleus/nu_internal.h`, etc.) instead of repeating `extern` prototypes across `.c` files; add new shared prototypes to the defining subsystem's header (and keep global declarations matching `decomp/data_syms.tsv`).
+2. Write clean C in `src/<module>.c`. Include existing shared headers (`src/libc/libc.h`, `src/drivers/drv.h`, `src/drivers/pmu.h`, `src/boot/fatal_err.h`, `src/nucleus/nucleus.h`, `src/nucleus/nu_internal.h`, etc.) instead of repeating `extern` prototypes across `.c` files; add new shared prototypes to the defining subsystem's header (and keep global declarations matching `decomp/data_syms.tsv`).
 3. Register new symbols in `decomp/names.tsv` (and new SRAM/MMIO globals in `decomp/data_syms.tsv`).
 4. Add Unicorn differential test cases to `tests/difftest.py` (use `ROM_BASE + 0x...` so `tools/progress.py` marks them tested).
 5. New string literals or moved strings: run `python3 tools/link_rom.py --rom rom/btrom.img.tns --update-strings` to refresh `decomp/strings.tsv` (generated, never hand-edit).

@@ -5,7 +5,7 @@
 
 #include "ncs_bn.h"
 
-/* ASN.1 (src/ncs_asn1.c) */
+/* ASN.1 (src/crypto/ncs_asn1.c) */
 int ASN1_check_infinite_end(unsigned char **pp, int n);
 void *ASN1_STRING_type_new(int a1);
 struct Asn1Int {
@@ -44,7 +44,7 @@ unsigned int *d2i_ASN1_UINTEGER(unsigned int **out_pp, char **pp, int max_len);
 int i2c_ASN1_INTEGER(const struct Asn1Int *a, unsigned char **pp);
 struct Asn1Int *c2i_ASN1_INTEGER(struct Asn1Int **a, const unsigned char **pp, long len);
 
-/* RSA & PKCS#1 / OAEP (src/ncs_rsa.c) */
+/* RSA & PKCS#1 / OAEP (src/crypto/ncs_rsa.c) */
 int RSA_size(unsigned int *obj);
 int RSA_padding_check_none(unsigned char *dst, int dst_len, const void *src, int src_len, unsigned int err_val);
 int RSA_public_encrypt(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4);

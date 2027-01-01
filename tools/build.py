@@ -54,12 +54,18 @@ def find_gcc441():
     return None
 
 
+def include_flags():
+    """-I for src/ and each folder in it, so headers are included by name alone."""
+    dirs = [ROOT / "src"] + sorted(p for p in (ROOT / "src").iterdir() if p.is_dir())
+    return [f"-I{d}" for d in dirs]
+
+
 def file_cflags(path):
     head = path.read_text(errors="replace")[:1024]
     m = CFLAGS_OVERRIDE.search(head)
     opt = m.group(1).split() if m else DEFAULT_OPT
     base = [f for f in BASE_CFLAGS if not (f == "-fomit-frame-pointer" and ("-fno-omit-frame-pointer" in opt or "-mapcs-frame" in opt))]
-    return opt + base
+    return opt + base + include_flags()
 
 
 def compile_c(tc_bin, out_dir, c_files=None):
