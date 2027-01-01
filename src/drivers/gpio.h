@@ -9,7 +9,7 @@ struct GpioConfig {
     unsigned char invert;
     unsigned char sticky;
     unsigned char reg_24;
-    void *handler;               /* interrupt handler, or 0 */
+    void (*handler)();           /* interrupt handler, or 0 */
 };
 
 /* Private data of the driver. */

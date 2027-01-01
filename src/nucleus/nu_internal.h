@@ -7,7 +7,7 @@
 #include "vic.h"
 
 extern void TCC_Suspend_Task(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
-extern void TMC_Stop_Timer(unsigned int *tmr);
+extern void TMC_Stop_Timer(struct NuTimer *tmr);
 extern void TCT_Build_HISR_Stack(void *hisr);
 extern void TCT_Set_Execute_Task(void *hisr);
 extern void TMT_Disable_Timer(void);
@@ -16,7 +16,7 @@ extern int TCD_Highest_Priority;
 extern struct NuTimer *TMD_Active_Timers_List;
 extern unsigned int TCD_LISR_Protect;
 extern unsigned char TCD_Registered_LISRs[];
-extern unsigned int TCD_LISR_Pointers[];
+extern void (*TCD_LISR_Pointers[])();
 extern unsigned int TCD_Total_Tasks;
 extern unsigned int TCD_Created_Tasks_List;
 extern unsigned int TCD_Priority_Groups;
@@ -152,7 +152,7 @@ struct NuTask {
     unsigned int cleanup_info;   /* +0x6C */
     void *susp_protect;          /* +0x70 */
     unsigned int timer_active;   /* +0x74 */
-    unsigned int timer_link[5];  /* +0x78 */
+    struct NuTimer timer;        /* +0x78 */
     unsigned int signals;        /* +0x8C */
     unsigned int enabled_signals;/* +0x90 */
     void (*signal_handler)(unsigned int); /* +0x94 */
@@ -211,7 +211,6 @@ extern void TMT_Adjust_Timer(unsigned int val);
 extern unsigned char TCD_Lowest_Set_Bit[];
 extern void TCT_Build_Task_Stack(void *task);
 extern void TCT_Protect_Switch(void *task);
-extern void thunk_tmc_start_timer(unsigned int *node, unsigned int time);
 extern unsigned int TMD_Created_Timers_List;
 extern unsigned int TMD_Created_List_Protect;
 extern unsigned int TMD_HISR[];
@@ -219,7 +218,7 @@ extern unsigned int TMD_Timer;
 extern unsigned int TMD_Total_Timers;
 extern unsigned int TMD_System_Clock;
 extern unsigned char TMD_HISR_Priority;
-extern unsigned int TMD_HISR_Stack_Ptr;
+extern void *TMD_HISR_Stack_Ptr;
 extern unsigned int TMD_Time_Slice;
 extern unsigned int TMD_HISR_Stack_Size;
 extern void TMC_Timer_HISR(void);

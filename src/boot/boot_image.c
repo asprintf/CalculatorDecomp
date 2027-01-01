@@ -46,11 +46,11 @@ void boot_jump_to_image(const struct FwImgHdr *hdr)
 }
 
 /* load partition header/image via e8bc, verify via e6a4, and jump. */
-void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int cb)
+void boot_load_and_exec_part(unsigned int part, const char *name, void (*progress_cb)(unsigned short))
 {
     struct FwImgHdr hdr;
 
-    if (nand_part_load_image(part, &hdr, cb) != 0) {
+    if (nand_part_load_image(part, &hdr, progress_cb) != 0) {
         BOOT_INFO->progress = 2u;
         boot_jump_to_image(&hdr);
         BOOT_INFO->progress = 3u;
@@ -60,7 +60,7 @@ void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int c
     }
 }
 
-int boot_load_nand_image(unsigned int src, struct FwImgHdr *hdr, unsigned int cb)
+int boot_load_nand_image(unsigned int src, struct FwImgHdr *hdr, void (*progress_cb)(unsigned short))
 {
     unsigned int max_addr;
     unsigned int max_size;
@@ -92,7 +92,7 @@ int boot_load_nand_image(unsigned int src, struct FwImgHdr *hdr, unsigned int cb
     hdr->data = g_sdram_base;
     memcpy((void *)hdr->prefix, g_sdram_base, hdr->prefix_len);
     memset(g_sdram_base, 0, 0x4000u);
-    if (nand_read_skip_bad((unsigned char *)hdr->data, hdr->data_len + hdr->certs_len, src + hdr->payload_off, 0u, 20u, cb) == 0)
+    if (nand_read_skip_bad((unsigned char *)hdr->data, hdr->data_len + hdr->certs_len, src + hdr->payload_off, 0u, 20u, progress_cb) == 0)
         return 0;
     cert = tlv_find_tag(hdr->certs, hdr->certs_len, 832u);
     if (cert == 0)
@@ -101,7 +101,7 @@ int boot_load_nand_image(unsigned int src, struct FwImgHdr *hdr, unsigned int cb
     if (tlv_verify_cert_header(832, cert, hdr->certs_len - off) == 0)
         return 0;
     hdr->key = tlv_find_subtag_2a0(cert, (unsigned short)(hdr->certs_len - off), (unsigned short *)&hdr->key_len);
-    if (tlv_verify_signed_image(*hdr, 20u, (hdr->flags & 5u) ? 60u : 100u, (void (*)(unsigned short))cb) == 0) {
+    if (tlv_verify_signed_image(*hdr, 20u, (hdr->flags & 5u) ? 60u : 100u, progress_cb) == 0) {
         memset((void *)hdr->data, 0, hdr->data_len);
         memset((void *)hdr->prefix, 0, hdr->prefix_len);
         memset((void *)hdr->certs, 0, hdr->certs_len);
@@ -110,7 +110,7 @@ int boot_load_nand_image(unsigned int src, struct FwImgHdr *hdr, unsigned int cb
     if (hdr->flags & 4u) {
         memset((void *)hdr->data, 0, hdr->data_len);
     } else if (hdr->flags & 1u) {
-        boot_decompress_image(hdr, 60u, 100u, (void (*)(unsigned short))cb);
+        boot_decompress_image(hdr, 60u, 100u, progress_cb);
         memset((void *)hdr->data, 0, hdr->data_len);
     } else {
         memcpy((void *)hdr->load_addr, hdr->data, hdr->data_len);
@@ -119,15 +119,15 @@ int boot_load_nand_image(unsigned int src, struct FwImgHdr *hdr, unsigned int cb
     return 1;
 }
 
-int nand_part_load_image(unsigned int a, struct FwImgHdr *hdr, unsigned int c)
+int nand_part_load_image(unsigned int part, struct FwImgHdr *hdr, void (*progress_cb)(unsigned short))
 {
-    return boot_load_nand_image(nand_part_cmd_get_start(a), hdr, c);
+    return boot_load_nand_image(nand_part_cmd_get_start(part), hdr, progress_cb);
 }
 
-int nand_part_write(unsigned int a, unsigned int b, unsigned int c)
+int nand_part_write(unsigned int part, const unsigned char *buf, unsigned int len)
 {
-    unsigned int v = nand_part_cmd_get_start(a);
-    return nand_write_skip_bad((const unsigned char *)b, c, v);
+    unsigned int start = nand_part_cmd_get_start(part);
+    return nand_write_skip_bad(buf, len, start);
 }
 
 int nand_part_erase(unsigned int a)

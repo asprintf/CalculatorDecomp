@@ -5,8 +5,41 @@
 
 #include "ncs_bn.h"
 
+/* A signature to make or check. */
+struct NcsSigReq {
+    const unsigned char *sig;
+    const unsigned char *key;
+    const unsigned char *hash;
+    unsigned short sig_len;
+    unsigned short key_len;
+    unsigned short hash_len;
+    unsigned short hash_type;       /* raw RSA only keeps it as its last error */
+    unsigned char method;           /* entry of g_ncs_sig_methods: 0 = PKCS#1 digest, 1 = raw RSA */
+};
+
+/* Argument of ncs_sig_call_fn0. */
+struct NcsSigFn0Req {
+    unsigned int result;
+    const void *in;
+    unsigned int *out;
+    unsigned short in_len;
+    unsigned char arg;
+    unsigned char method;
+};
+
+typedef int (*NcsSigFn)();
+
+/* Entries of g_ncs_sig_methods. NcsSigFn is declared without parameters because the methods do not all take the same ones. */
+struct NcsSigMethod {
+    NcsSigFn fn0;
+    NcsSigFn sign;
+    NcsSigFn verify;
+};
+
+extern struct NcsSigMethod g_ncs_sig_methods[2];
+
 /* Shared state (src/crypto/ncs_mem.c) */
-extern unsigned int *g_ncs_mem_pool;
+extern void *g_ncs_mem_pool;
 extern unsigned char g_ncs_initialized;
 extern unsigned int g_ncs_sem1[];
 extern unsigned char g_ncs_sem2[];
@@ -83,13 +116,20 @@ int RSA_eay_mod_exp(unsigned int *out_raw, unsigned int *in_raw, unsigned int *r
 unsigned int *d2i_RSAPrivateKey(unsigned int **out, const unsigned char **pp, int len);
 
 /* Memory, locks, stubs and helpers */
-struct NcsStream;
+struct NcsStream {
+    unsigned int val;        /* +0x000 */
+    unsigned int pad[161];   /* +0x004..0x287 */
+    int count;               /* +0x288 */
+    unsigned int hist[12];   /* +0x28C..0x2BB */
+    unsigned int overflow;   /* +0x2BC */
+};
+
 void ncs_crypto_free(void *p);
 void *ncs_crypto_malloc(unsigned int size);
 void *Dyn_Reallocate(void *ptr, unsigned int new_size);
-int Ncs_Init_Sems(unsigned int alloc_handle);
-int ncs_sig_sign(unsigned char *d);
-int ncs_sig_verify(unsigned char *d);
+int Ncs_Init_Sems(void *pool);
+int ncs_sig_sign(struct NcsSigReq *req);
+int ncs_sig_verify(const struct NcsSigReq *req);
 int SHA1_Init(void *ctx);
 int SHA1_Update(void *ctx, const void *data, unsigned int len);
 int SHA1_Final(void *ctx, void *md);
@@ -145,7 +185,7 @@ int RSA_eay_init(unsigned int *obj);
 int RSA_eay_finish(unsigned int *obj);
 
 /* src/crypto/ncs_sign.c */
-int ncs_sig_call_fn0(unsigned char *d);
+int ncs_sig_call_fn0(struct NcsSigFn0Req *req);
 int rsa_verify_raw(unsigned int err_init, const unsigned char *msg, int msg_len, const unsigned char *sig, int sig_len, const unsigned char *key_data, unsigned short key_len);
 
 #endif /* NCS_H */

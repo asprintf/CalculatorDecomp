@@ -930,7 +930,7 @@ addr	name	evidence
 0x000172D4	TMC_Start_Timer	src/nucleus/tmc.c: insert timer node into delta list
 0x00017430	TMC_Timer_Expiration	src/nucleus/tmc.c: process expired timers and reschedule
 0x00017570	TMC_Timer_HISR	src/nucleus/tmc.c: check timer expiry and trigger HISR
-0x000175D0	thunk_tmc_start_timer	src/nucleus/tmc.c
+0x000175D0	TMC_Start_Task_Timer	src/nucleus/tmc.c: start the timer of a task
 0x000175D4	TMI_Initialize	src/nucleus/tmi.c: initialize Nucleus timer subsystem
 0x000176D8	DMS_Allocate_Aligned_Memory	src/nucleus/dms.c: allocate aligned Nucleus dynamic memory block
 0x000179E0	DMI_Initialize	Nucleus PLUS zero-init triple (f728,f724,f720)

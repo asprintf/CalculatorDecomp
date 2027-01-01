@@ -96,10 +96,9 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
     int ok;
 
     if (part == 0u) {
-        unsigned int pool = pool_table_get(3u, 0u);
+        void *pool = pool_table_get(3u, 0u);
         unsigned int sz = nand_part_cmd_get_size(0u);
-        if (DMC_Allocate_Memory(
-                pool, &buf, sz, 0u) != 0) {
+        if (DMC_Allocate_Memory(pool, (void **)&buf, sz, 0u) != 0) {
             console_printf("Could not allocate buffer for download. Abort transfer.\r\n");
             return 0;
         }

@@ -234,12 +234,12 @@ out:
     return rc;
 }
 
-/* read d bytes of the spare area of page a, from offset c. */
-int spi_nand_read_spare_bytes(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e)
+/* read len bytes of the spare area of a page, from offset off. */
+int spi_nand_read_spare_bytes(unsigned int addr, void *buf, unsigned short off, unsigned int len, int quad)
 {
     unsigned int pg = nand_geom_page_size();
-    unsigned short c2 = (unsigned short)(c + pg);
-    return spi_nand_read_page_bytes(a, b, c2, d, e);
+    unsigned short col = (unsigned short)(off + pg);
+    return spi_nand_read_page_bytes(addr, buf, col, len, quad);
 }
 
 /* inspect NAND OOB status byte at offset 55 and classify wear/state. */
@@ -400,7 +400,7 @@ int nand_read_pages_retry(unsigned int addr, unsigned char *data_out, unsigned c
     unsigned int i;
     int rc = -1;
 
-    if (DMC_Allocate_Memory(drv->pools[0], &buf, psz + ssz, 0u) != 0)
+    if (DMC_Allocate_Memory(drv->pools[0], (void **)&buf, psz + ssz, 0u) != 0)
         return -1;
     for (i = 0u; i < *count_io; i++) {
         int tries = 0;
@@ -553,7 +553,7 @@ int nand_read_pages_spare_retry(unsigned int flags, unsigned int addr, unsigned 
 
     if (!spare_out)
         spare_stride = 0u;
-    if (DMC_Allocate_Memory(drv->pools[0], &buf, psz + ssz, 0u) != 0)
+    if (DMC_Allocate_Memory(drv->pools[0], (void **)&buf, psz + ssz, 0u) != 0)
         return 0;
     for (i = 0u; i < *count_io; i++) {
         int tries;
@@ -607,7 +607,7 @@ unsigned int nand_print_bad_blocks(unsigned int arg)
 {
     unsigned int i;
     unsigned int count;
-    unsigned int ch;
+    struct Driver *drv;
 
     console_puts_if_enabled(nand_get_handle(), "\r\n");
     console_puts_if_enabled(nand_get_handle(), "-- Bad Block list --\r\n");
@@ -615,9 +615,9 @@ unsigned int nand_print_bad_blocks(unsigned int arg)
     count = 0u;
     while (i < nand_geom_block_count()) {
         if (nand_is_bad_block(0x20524157u, i * nand_geom_block_size(), arg) != 0) {
-            ch = nand_get_handle();
+            drv = nand_get_handle();
             count++;
-            log_u32_hex(ch, i * nand_geom_block_size());
+            log_u32_hex(drv, i * nand_geom_block_size());
             console_puts_if_enabled(nand_get_handle(), "\r\n");
         }
         i++;

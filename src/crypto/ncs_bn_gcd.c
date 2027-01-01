@@ -3,7 +3,6 @@
 
 #include "ncs.h"
 #include "ncs_bn.h"
-#include "nucleus/nucleus.h"
 
 /* compute GCD of two NCS bigints via euclid. */
 int BN_gcd(struct NcsBn *r, const struct NcsBn *a_in, const struct NcsBn *b_in, void *ctx)

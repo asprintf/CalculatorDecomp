@@ -92,7 +92,7 @@ void nand_clear_handle(void)
     g_nand_handle = 0;
 }
 
-void *nand_get_handle(void)
+struct Driver *nand_get_handle(void)
 {
     if (!g_nand_handle)
         g_nand_handle = drv_open(8, -1);
@@ -261,7 +261,7 @@ int nand_cmd_read_spare(unsigned int tag, unsigned int addr, unsigned char *buf,
     return req.status;
 }
 
-int nand_cmd_write_pages(unsigned int tag, unsigned int addr, unsigned char *data, unsigned char *user,
+int nand_cmd_write_pages(unsigned int tag, unsigned int addr, void *data, unsigned char *user,
                          unsigned short user_len, unsigned short *count, unsigned int unused)
 {
     struct DrvReq req;
@@ -281,7 +281,7 @@ int nand_cmd_write_pages(unsigned int tag, unsigned int addr, unsigned char *dat
     return req.status;
 }
 
-int nand_cmd_read_pages(unsigned int tag, unsigned int addr, unsigned char *data, unsigned char *user,
+int nand_cmd_read_pages(unsigned int tag, unsigned int addr, void *data, unsigned char *user,
                          unsigned short user_len, unsigned short *count, unsigned int unused)
 {
     struct DrvReq req;
@@ -416,40 +416,40 @@ int nand_raw_erase_blocks(unsigned int a, unsigned int b) { return nand_cmd_eras
 
 int nand_raw_erase_block(unsigned int arg) { return nand_cmd_erase_block(0x20524157u, arg); }
 
-int nand_raw_write_spare(unsigned int a, unsigned int b, unsigned short c) { return nand_cmd_write_spare(0x20524157u, a, b, c); }
+int nand_raw_write_spare(unsigned int addr, unsigned char *buf, unsigned short count) { return nand_cmd_write_spare(0x20524157u, addr, buf, count); }
 
-int nand_raw_read_spare(unsigned int a, unsigned int b, unsigned short c) { return nand_cmd_read_spare(0x20524157u, a, b, c); }
+int nand_raw_read_spare(unsigned int addr, unsigned char *buf, unsigned short count) { return nand_cmd_read_spare(0x20524157u, addr, buf, count); }
 
 /* write whole pages up to the end of the block; less than a page is padded with 0xFF. */
 int nand_write_units(unsigned int addr, const void *src, unsigned int len)
 {
     void *tmp = 0;
     unsigned int aligned = nand_page_align_down(addr);
-    const void *wbuf;
+    void *wbuf;
     unsigned short count;
     int rc;
 
     if (len < nand_get_page_size()) {
-        unsigned int pool = *(unsigned int *)((unsigned char *)nand_get_handle() + 20);
+        void *pool = nand_get_handle()->pools[0];
         if (DMC_Allocate_Memory(pool, &tmp, nand_get_page_size(), 0u) != 0) {
             len = (unsigned int)-1;
             goto out;
         }
         wbuf = tmp;
-        memset((void *)wbuf, 0xFF, nand_get_page_size());
-        memcpy((void *)wbuf, src, len);
+        memset(wbuf, 0xFF, nand_get_page_size());
+        memcpy(wbuf, src, len);
         count = 1u;
     } else {
         unsigned int unit = nand_get_page_size();
-        count = (unsigned short)__aeabi_uidiv(len, unit);
+        count = (unsigned short)(len / unit);
         if (count > nand_pages_to_block_end(aligned))
             count = (unsigned short)nand_pages_to_block_end(aligned);
-        wbuf = src;
+        wbuf = (void *)src;
         len = count * nand_get_page_size();
     }
     rc = nand_cmd_write_pages(0x20524157u, aligned, wbuf, 0u, 0u, &count, 1u);
     if (tmp)
-        DMC_Deallocate_Memory((void *)(tmp));
+        DMC_Deallocate_Memory(tmp);
     if (rc != 0)
         len = (unsigned int)-1;
 out:
@@ -460,34 +460,34 @@ out:
 int nand_read_units(unsigned int addr, void *dst, unsigned int len)
 {
     void *tmp = 0;
-    unsigned int rbuf;
+    void *rbuf;
     unsigned short count;
     unsigned short off;
     int rc;
 
     off = (unsigned short)(addr % nand_get_page_size());
     if (off != 0u || len < nand_get_page_size()) {
-        unsigned int pool = *(unsigned int *)((unsigned char *)nand_get_handle() + 20);
+        void *pool = nand_get_handle()->pools[0];
         if (DMC_Allocate_Memory(pool, &tmp, nand_get_page_size(), 0u) != 0) {
             len = (unsigned int)-1;
             goto out;
         }
         count = 1u;
-        rbuf = (unsigned int)tmp;
+        rbuf = tmp;
         if (off + len >= nand_get_page_size())
             len = nand_get_page_size() - off;
     } else {
         unsigned int unit = nand_get_page_size();
-        count = (unsigned short)__aeabi_uidiv(len, unit);
+        count = (unsigned short)(len / unit);
         if (count > nand_pages_to_block_end(addr))
             count = (unsigned short)nand_pages_to_block_end(addr);
-        rbuf = (unsigned int)dst;
+        rbuf = dst;
         len = count * nand_get_page_size();
     }
     rc = nand_cmd_read_pages(0x20524157u, addr, rbuf, 0u, 0u, &count, 1u);
     if (tmp) {
         memcpy(dst, (const unsigned char *)tmp + off, len);
-        DMC_Deallocate_Memory((void *)(tmp));
+        DMC_Deallocate_Memory(tmp);
     }
     if (rc != 0)
         len = (unsigned int)-1;
@@ -500,7 +500,7 @@ int nand_find_erased_page(unsigned int addr)
 {
     unsigned int start = nand_block_align_down(addr);
     unsigned int end = start + nand_get_block_size();
-    unsigned int *buf = (unsigned int *)pool_alloc_or_fallback(2048);
+    unsigned int *buf = pool_alloc_or_fallback(2048);
 
     if (buf) {
         while (addr < end) {

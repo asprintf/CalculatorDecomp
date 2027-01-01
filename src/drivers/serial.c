@@ -14,8 +14,8 @@
 struct SerialGlobalState {
     unsigned char err;       /* +0x00: g_uart_err */
     unsigned char pad[3];
-    unsigned int tx_buf;     /* +0x04: g_uart_tx_buf */
-    unsigned int rx_buf;     /* +0x08: g_uart_rx_buf */
+    unsigned char *tx_buf;   /* +0x04: g_uart_tx_buf */
+    unsigned char *rx_buf;   /* +0x08: g_uart_rx_buf */
 };
 
 extern struct SerialGlobalState g_uart_err;
@@ -24,7 +24,7 @@ void serial_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
     struct Driver *drv = (struct Driver *)nu->info;
     struct SerialPriv *uart = (struct SerialPriv *)drv->priv;
-    unsigned int pool;
+    void *pool;
     unsigned int flag;
 
     g_uart_err.err = 0u;
@@ -38,13 +38,13 @@ void serial_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
     case 1:
         if (drv->registered != 0u)
             break;
-        pool = req->len;
-        DMC_Allocate_Memory(pool, &g_uart_err.tx_buf, uart->tx_size, 0u);
-        if (g_uart_err.tx_buf == 0u) {
+        pool = (void *)req->len;
+        DMC_Allocate_Memory(pool, (void **)&g_uart_err.tx_buf, uart->tx_size, 0u);
+        if (g_uart_err.tx_buf == 0) {
             g_uart_err.err = 3u;
         } else {
-            DMC_Allocate_Memory(pool, &g_uart_err.rx_buf, uart->rx_size, 0u);
-            if (g_uart_err.rx_buf == 0u) {
+            DMC_Allocate_Memory(pool, (void **)&g_uart_err.rx_buf, uart->rx_size, 0u);
+            if (g_uart_err.rx_buf == 0) {
                 g_uart_err.err = 3u;
             } else {
                 if (RingBuf_Init(&uart->tx, g_uart_err.tx_buf, uart->tx_size) != 0)

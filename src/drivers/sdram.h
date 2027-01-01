@@ -15,7 +15,7 @@ void *sdram_get_handle(void);
 int sdram_ioctl(struct DrvReq *req);
 unsigned int sdram_cmd_get_size_mb(void);
 void sdram_cmd_init(unsigned int val);
-void sdram_cmd_set_init_table(unsigned int a, unsigned int b);
+void sdram_cmd_set_init_table(unsigned int count, const void *table);
 unsigned int sdram_size_mb_cx2(void);
 
 #endif /* SDRAM_H */

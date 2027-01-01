@@ -45,39 +45,39 @@ char *u32_to_dec_str(unsigned int val, char *dst)
     return dst;
 }
 
-void console_puts_if_enabled(const struct Driver *drv, void *arg)
+void console_puts_if_enabled(const struct Driver *drv, const char *s)
 {
     if (drv && drv->verbose)
-        console_puts(arg);
+        console_puts(s);
 }
 
 /* log unsigned decimal integer with stack canary check. */
-void log_u32_dec(unsigned int ch, unsigned int val)
+void log_u32_dec(const struct Driver *drv, unsigned int val)
 {
     char buf[32];
 
-    console_puts_if_enabled(ch, u32_to_dec_str(val, buf));
+    console_puts_if_enabled(drv, u32_to_dec_str(val, buf));
 }
 
 /* log 32-bit value formatted as "0xXXXXXXXX" with stack canary check. */
-void log_u32_hex(unsigned int ch, unsigned int val)
+void log_u32_hex(const struct Driver *drv, unsigned int val)
 {
     char buf[9];
     signed char i;
 
-    console_puts_if_enabled(ch, "0x");
+    console_puts_if_enabled(drv, "0x");
     for (i = 7; i >= 0; i--) {
         buf[i] = (char)hex_nibble(val & 0xFu);
         val >>= 4;
     }
     buf[8] = '\0';
-    console_puts_if_enabled(ch, buf);
+    console_puts_if_enabled(drv, buf);
 }
 
-void console_puts_if_verbose(void *arg)
+void console_puts_if_verbose(const char *s)
 {
     if (g_verbose_log)
-        console_puts(arg);
+        console_puts(s);
 }
 
 /* console_printf that prints only if the driver is verbose. */

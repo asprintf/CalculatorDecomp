@@ -106,7 +106,7 @@ int uart_slot_init_irq(unsigned int ch, unsigned int irq)
 {
     int rc;
     int old_int;
-    unsigned int prev;
+    void (*prev)();
     char name[8];
 
     if (ch > 1u)
@@ -116,11 +116,11 @@ int uart_slot_init_irq(unsigned int ch, unsigned int irq)
     old_int = TCT_Control_Interrupts(-1);
     g_uart_irq_slots[ch].irq = irq;
     snprintf_wrapper(name, 8u, "uart_%d", ch + 1u);
-    TCC_Create_HISR(&g_uart_irq_slots[ch].hisr, name, (void (*)(void))uart_hisr_handler, 2u,
+    TCC_Create_HISR(&g_uart_irq_slots[ch].hisr, name, uart_hisr_handler, 2u,
                     g_uart_irq_slots[ch].stack, 256u);
     g_uart_irq_slots[ch].ch = ch;
     vic_select_irq((unsigned char)irq);
-    rc = TCC_Register_LISR((int)vic_get_irq_bit((unsigned char)irq), (unsigned int)uart_irq_dispatch, &prev);
+    rc = TCC_Register_LISR((int)vic_get_irq_bit((unsigned char)irq), uart_irq_dispatch, &prev);
     g_uart_irq_slots[ch].active = 1u;
     TCT_Control_Interrupts(old_int);
     return rc;
@@ -137,7 +137,7 @@ int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap)
         return -6;
     req.cmd = 1002u;
     req.timeout = 0;
-    if (DMC_Allocate_Memory(drv->pools[0], &buf, 1024u, 0u) != 0)
+    if (DMC_Allocate_Memory(drv->pools[0], (void **)&buf, 1024u, 0u) != 0)
         buf = 0;
     if (buf != 0) {
         thunk_vsprintf_ext_0(buf, fmt, ap);
@@ -152,23 +152,27 @@ int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap)
 }
 
 /* formatted print to explicit channel via console_vprintf_ch. */
-void console_printf_ch(unsigned int ch, const char *fmt, ...)
+int console_printf_ch(unsigned int ch, const char *fmt, ...)
 {
     va_list ap;
+    int rc;
 
     va_start(ap, fmt);
-    console_vprintf_ch(ch, fmt, ap);
+    rc = console_vprintf_ch(ch, fmt, ap);
     va_end(ap);
+    return rc;
 }
 
 /* formatted print to default channel via console_vprintf_ch. */
 int console_printf(const char *fmt, ...)
 {
     va_list ap;
+    int rc;
 
     va_start(ap, fmt);
-    console_vprintf_ch(console_get_port(), fmt, ap);
+    rc = console_vprintf_ch(console_get_port(), fmt, ap);
     va_end(ap);
+    return rc;
 }
 
 /* clear the error counters. */
@@ -227,7 +231,7 @@ int uart_write_byte(struct SerialPriv *uart, unsigned char b)
 int uart_write_str(struct SerialPriv *uart, const char *s)
 {
     unsigned int len = strlen(s);
-    return uart_write_buf(uart, s, len);
+    return uart_write_buf(uart, (const unsigned char *)s, len);
 }
 
 int uart_read_byte(struct SerialPriv *uart, unsigned char *out) { return RingBuf_Pop(&uart->rx, out); }

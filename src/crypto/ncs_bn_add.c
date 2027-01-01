@@ -1,7 +1,6 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
 /* NCS bigint addition and subtraction (OpenSSL 0.9.7m BN_add.c). */
 
-#include "ncs.h"
 #include "libc.h"
 #include "ncs_bn.h"
 

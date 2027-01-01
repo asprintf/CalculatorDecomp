@@ -9,7 +9,7 @@
 /* allocate from the crypto memory pool; record an error if it fails. */
 void *ncs_crypto_malloc(unsigned int size)
 {
-    unsigned int out;
+    void *out;
     if (DMC_Allocate_Memory(g_ncs_mem_pool, &out, size, 0) != 0) {
         g_ncs_last_error = 1u;
         out = 0;
@@ -33,15 +33,15 @@ void *Dyn_Reallocate(void *ptr, unsigned int new_size)
 }
 
 /* initialize NCS allocator handle and create NCS_SEM1..3 once. */
-int Ncs_Init_Sems(unsigned int alloc_handle)
+int Ncs_Init_Sems(void *pool)
 {
     int rc;
 
     if (g_ncs_initialized == 1u)
         return 0;
-    if (alloc_handle == 0u)
+    if (!pool)
         return -5251;
-    g_ncs_mem_pool = alloc_handle;
+    g_ncs_mem_pool = pool;
     rc = SMC_Create_Semaphore(g_ncs_sem1, "NCS_SEM1", 1u, 6);
     if (rc == 0) {
         rc = SMC_Create_Semaphore(g_ncs_sem2, "NCS_SEM2", 1u, 6);

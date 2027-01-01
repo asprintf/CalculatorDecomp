@@ -77,7 +77,7 @@ void ncs_md5_stub_final();
 void ncs_sha256_stub_init();
 void ncs_sha256_stub_update();
 void ncs_sha256_stub_final();
-void ncs_sig_stub();
+int ncs_sig_stub();
 
 struct CipherMethod g_ncs_des_method = {
     { ncs_des_stub0, ncs_des_stub1, ncs_des_stub2,
@@ -113,10 +113,10 @@ struct HashMethod g_ncs_md5_method = { ncs_md5_stub_init, ncs_md5_stub_update, n
 struct HashMethod g_ncs_sha1_method = { (NcsFn)SHA1_Init, (NcsFn)SHA1_Update, (NcsFn)SHA1_Final, 64, 20 };
 struct HashMethod g_ncs_sha256_method = { ncs_sha256_stub_init, ncs_sha256_stub_update, ncs_sha256_stub_final, 64, 32 };
 
-/* Signature methods: {unused, sign, verify} for PKCS#1 digests and for raw RSA. */
-NcsFn g_ncs_sig_methods[6] = {
-    ncs_sig_stub, (NcsFn)rsa_sign_digest_info, (NcsFn)rsa_verify_pkcs1_digest,
-    ncs_sig_stub, (NcsFn)rsa_priv_op_with_key, (NcsFn)rsa_verify_raw,
+/* Signature methods for PKCS#1 digests and for raw RSA. */
+struct NcsSigMethod g_ncs_sig_methods[2] = {
+    { ncs_sig_stub, (NcsSigFn)rsa_sign_digest_info, (NcsSigFn)rsa_verify_pkcs1_digest },
+    { ncs_sig_stub, (NcsSigFn)rsa_priv_op_with_key, (NcsSigFn)rsa_verify_raw },
 };
 NcsFn g_ncs_rsa_functions[6] = {
     (NcsFn)RSA_public_encrypt,

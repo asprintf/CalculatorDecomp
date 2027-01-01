@@ -23,7 +23,7 @@ int serial_read_byte(unsigned int idx, void *out);
 void console_read_into(void *p);
 int console_write_byte(unsigned char arg);
 int serial_write_str(unsigned int idx, const char *s);
-void console_puts(void *p);
+void console_puts(const char *s);
 void console_set_port(unsigned int val);
 
 #endif /* SERIAL_CLIENT_H */

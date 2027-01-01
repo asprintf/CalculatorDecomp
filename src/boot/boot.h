@@ -3,7 +3,7 @@
 
 /* Main boot flow: reboot, recovery, option keys, NAND check and memory pools. */
 
-void boot_fatal_error_hook(unsigned int a);
+void boot_fatal_error_hook(const char *file);
 void thunk_wdog_disable_a(void);
 void thunk_wdog_disable_b(void);
 void boot_stop_until_on_key(void);
@@ -18,11 +18,11 @@ void boot_init_dram_table(void);
 int boot_sdram_memtest(void);
 unsigned short boot_read_bootdata(void);
 void boot_apply_bootdata(void);
-void boot_xmodem_update_or_reboot(unsigned int a0, unsigned int a1);
+void boot_xmodem_update_or_reboot(unsigned int part, const char *name);
 void boot_mfg_install_msg(void);
 void boot_check_nand(void);
 void boot_maybe_start_wdog(void);
-void boot_print_percent(int pct);
+void boot_print_percent(unsigned short pct);
 int sys_create_mem_pools(void *sysmem_base);
 
 #endif /* BOOT_H */

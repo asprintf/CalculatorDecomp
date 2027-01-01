@@ -5,82 +5,56 @@
 #include "libc.h"
 #include "nucleus/nucleus.h"
 
-extern unsigned int g_ncs_sig_methods[];
-
-/* check the descriptor and call the first method, a stub in this ROM. */
-int ncs_sig_call_fn0(unsigned char *d)
+/* check the request and call the first method, a stub in this ROM. */
+int ncs_sig_call_fn0(struct NcsSigFn0Req *req)
 {
-    unsigned char ch;
+    unsigned char m;
     int rc;
 
-    if (!d)
+    if (!req)
         return -5251;
-    ch = d[15];
-    if (ch > 1u)
+    m = req->method;
+    if (m > 1u)
         return -5251;
-    if (!*(unsigned int *)(d + 8) || !*(unsigned int *)(d + 4) ||
-        !d[14] || !*(unsigned short *)(d + 12))
+    if (!req->out || !req->in || !req->arg || !req->in_len)
         return -5251;
-    {
-        typedef int (*Fn0)(unsigned int, unsigned int, unsigned int, unsigned int *);
-        Fn0 fn = (Fn0)((unsigned int (*)[3])g_ncs_sig_methods)[ch][0];
-        rc = fn(*(unsigned short *)(d + 12), *(unsigned int *)(d + 4), d[14],
-                *(unsigned int **)(d + 8));
-    }
-    *(unsigned int *)d = **(unsigned int **)(d + 8);
+    rc = g_ncs_sig_methods[m].fn0(req->in_len, req->in, req->arg, req->out);
+    req->result = *req->out;
     return rc;
 }
 
-/* check the descriptor and sign with the selected method. */
-int ncs_sig_sign(unsigned char *d)
+/* check the request and sign with the selected method. */
+int ncs_sig_sign(struct NcsSigReq *req)
 {
     unsigned int out_len;
-    unsigned char ch;
+    unsigned char m;
     int rc;
 
-    if (!d)
+    if (!req)
         return -5251;
-    ch = d[20];
-    if (ch > 1u)
+    m = req->method;
+    if (m > 1u)
         return -5251;
-    if (!*(unsigned int *)(d + 4) || !*(unsigned short *)(d + 14) ||
-        !*(unsigned int *)(d + 8) || !*(unsigned short *)(d + 16))
+    if (!req->key || !req->key_len || !req->hash || !req->hash_len)
         return -5251;
-    {
-        typedef int (*Fn1)(unsigned int, unsigned int, unsigned int, void *,
-                           void *, unsigned int, unsigned int);
-        Fn1 fn = (Fn1)((unsigned int (*)[3])g_ncs_sig_methods)[ch][1];
-        rc = fn(*(unsigned short *)(d + 18), *(unsigned int *)(d + 8),
-                *(unsigned short *)(d + 16), d,
-                &out_len, *(unsigned int *)(d + 4), *(unsigned short *)(d + 14));
-    }
-    *(unsigned short *)(d + 12) = (unsigned short)out_len;
+    rc = g_ncs_sig_methods[m].sign(req->hash_type, req->hash, req->hash_len, &req->sig, &out_len, req->key, req->key_len);
+    req->sig_len = (unsigned short)out_len;
     return rc;
 }
 
-/* check the descriptor and verify with the selected method. */
-int ncs_sig_verify(unsigned char *d)
+/* check the request and verify with the selected method. */
+int ncs_sig_verify(const struct NcsSigReq *req)
 {
-    unsigned char ch;
+    unsigned char m;
 
-    if (!d)
+    if (!req)
         return -5251;
-    ch = d[20];
-    if (ch > 1u)
+    m = req->method;
+    if (m > 1u)
         return -5251;
-    if (!*(unsigned int *)(d + 4) || !*(unsigned short *)(d + 14) ||
-        !*(unsigned int *)(d + 8) || !*(unsigned short *)(d + 16) ||
-        !*(unsigned int *)d || !*(unsigned short *)(d + 12))
+    if (!req->key || !req->key_len || !req->hash || !req->hash_len || !req->sig || !req->sig_len)
         return -5251;
-    {
-        typedef int (*Fn2)(unsigned int, unsigned int, unsigned int, unsigned int,
-                           unsigned int, unsigned int, unsigned int);
-        Fn2 fn = (Fn2)g_ncs_sig_methods[ch * 3u + 2u];
-        return fn(*(unsigned short *)(d + 18), *(unsigned int *)(d + 8),
-                  *(unsigned short *)(d + 16), *(unsigned int *)d,
-                  *(unsigned short *)(d + 12), *(unsigned int *)(d + 4),
-                  *(unsigned short *)(d + 14));
-    }
+    return g_ncs_sig_methods[m].verify(req->hash_type, req->hash, req->hash_len, req->sig, req->sig_len, req->key, req->key_len);
 }
 
 int rsa_verify_raw(unsigned int err_init, const unsigned char *msg, int msg_len,
@@ -97,7 +71,7 @@ int rsa_verify_raw(unsigned int err_init, const unsigned char *msg, int msg_len,
         rc = (int)0xFFFFEB79u;
         goto cleanup;
     }
-    if (DMC_Allocate_Memory(g_ncs_mem_pool, (unsigned int *)&buf, (unsigned int)sig_len, 0u) != 0) {
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&buf, (unsigned int)sig_len, 0u) != 0) {
         rc = (int)0xFFFFEB79u;
         goto cleanup;
     }
@@ -135,8 +109,7 @@ int rsa_verify_pkcs1_digest(int nid, const unsigned char *digest, int digest_len
 
     d2i_RSAPublicKey((unsigned int **)&key, (const unsigned char **)&key_data, (int)key_len);
     if (key && sig_len == (unsigned int)RSA_size((unsigned int *)key)
-        && DMC_Allocate_Memory(
-               g_ncs_mem_pool, &buf, sig_len, 0u) == 0) {
+        && DMC_Allocate_Memory(g_ncs_mem_pool, &buf, sig_len, 0u) == 0) {
         int n = RSA_public_decrypt(sig_len, sig, (unsigned int)buf, (unsigned int *)key, 1u);
         if (n > 0) {
             p = buf;
@@ -181,8 +154,7 @@ int rsa_priv_op_with_key(unsigned int err, unsigned int a1, unsigned int a2,
     d2i_RSAPrivateKey((unsigned int **)&key, (const unsigned char **)&key_data, (int)key_len);
     if (key) {
         unsigned int sz = (unsigned int)RSA_size((unsigned int *)key) + 1u;
-        rc = DMC_Allocate_Memory(
-            g_ncs_mem_pool, &buf, sz, 0u);
+        rc = DMC_Allocate_Memory(g_ncs_mem_pool, &buf, sz, 0u);
         if (rc == 0) {
             int n = RSA_private_encrypt(a2, a1, (unsigned int)buf, (unsigned int *)key, 1u);
             if (n > 0) {

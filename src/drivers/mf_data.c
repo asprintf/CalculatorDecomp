@@ -40,7 +40,7 @@ struct MfDesc {
     unsigned char state;        /* 2 = defaults copied, 3 = parsed from flash */
 };
 
-extern unsigned char *(*g_tlv_cbs[6])(unsigned int data, unsigned int len);
+extern unsigned char *(*g_tlv_cbs[6])(const unsigned char *data, unsigned int len);
 void mf_set_defaults(struct MfDesc *desc);
 int mf_read_dram_table(const struct MfDesc *desc, unsigned char *dst);
 void mf_load(struct Driver *drv, struct MfDesc *desc);
@@ -250,9 +250,9 @@ int mf_verify_signed_block(unsigned char *buf, unsigned int *len_io)
         if (total <= *len_io) {
             sha256_hash(buf, total, hash, &hash_len);
             {
-                unsigned char *sig_tlv = g_tlv_cbs[4]((unsigned int)buf, *len_io);
+                unsigned char *sig_tlv = g_tlv_cbs[4](buf, *len_io);
                 if (sig_tlv) {
-                    unsigned char *cert = g_tlv_cbs[5]((unsigned int)buf, *len_io);
+                    unsigned char *cert = g_tlv_cbs[5](buf, *len_io);
                     if (cert) {
                         unsigned int cert_rem = *len_io + (unsigned int)(buf - cert);
                         if (tlv_verify_cert_header(832, cert, cert_rem) != 0) {
@@ -260,8 +260,8 @@ int mf_verify_signed_block(unsigned char *buf, unsigned int *len_io)
                             if (sig && tlv_read_len(sig_tlv) == 256u) {
                                 unsigned short key_len;
                                 const unsigned char *key = tlv_find_subtag_2a0(cert, cert_rem, &key_len);
-                                if (key && (unsigned char)crypto_verify_sig_sizes((unsigned int)hash, (unsigned short)hash_len,
-                                                                       (unsigned int)sig, 256u, (unsigned int)key, key_len) == 0u) {
+                                if (key && (unsigned char)crypto_verify_sig_sizes(hash, (unsigned short)hash_len,
+                                                                       sig, 256u, key, key_len) == 0u) {
                                     memset(buf + total, 0xFF, *len_io - total);
                                     *len_io = total;
                                     ok = 1;

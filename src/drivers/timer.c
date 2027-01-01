@@ -19,8 +19,8 @@ void timer_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
     req->status = 0;
     switch (cmd) {
     case 1:
-        drv->pools[0] = req->len;
-        drv->pools[1] = req->arg1;
+        drv->pools[0] = (void *)req->len;
+        drv->pools[1] = (void *)req->arg1;
         return;
     case 6:
     case 7:

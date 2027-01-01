@@ -3,7 +3,7 @@
 
 /* FTDMAC020 DMA controller. */
 
-void dma_set_callback(int idx, unsigned int a, unsigned int b);
+void dma_set_callback(int ch, void (*cb)(unsigned int flags, unsigned int arg), unsigned int arg);
 void dma_ch_irq_handler(unsigned int ch);
 void dma_hisr_delete(void);
 int dma_hisr_init(void);

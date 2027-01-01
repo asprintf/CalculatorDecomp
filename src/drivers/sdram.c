@@ -21,7 +21,13 @@ struct SdramRegs {
 #define SDRAM_STATE_START    0x00000001u
 #define SDRAM_STATE_INIT_OK  0x00000100u
 
-extern unsigned int g_sdram_init_table[];
+/* Register writes that start the controller. */
+struct SdramInitTable {
+    unsigned int *next;         /* address and value pairs; moves on as they are written */
+    unsigned int count;
+};
+
+extern struct SdramInitTable g_sdram_init_table;
 extern const unsigned int g_sdram_bank_sizes_mb[6];
 
 unsigned int sdram_bank_size_mb(unsigned int idx)
@@ -51,18 +57,17 @@ int sdram_init_done(void *unused)
 /* reallocate SDRAM init table array and copy count 8-byte pairs. */
 void sdram_set_init_table(const struct Driver *drv, unsigned int count, const void *src)
 {
-    if (g_sdram_init_table[0] != 0u) {
-        DMC_Deallocate_Memory((void *)(g_sdram_init_table[0]));
-        g_sdram_init_table[0] = 0u;
+    if (g_sdram_init_table.next) {
+        DMC_Deallocate_Memory(g_sdram_init_table.next);
+        g_sdram_init_table.next = 0;
     }
-    g_sdram_init_table[1] = 0u;
+    g_sdram_init_table.count = 0u;
     if (count != 0u) {
         unsigned int bytes = count << 3;
-        DMC_Allocate_Memory(
-            drv->pools[0], &g_sdram_init_table[0], bytes, 0u);
-        if (g_sdram_init_table[0] != 0u) {
-            g_sdram_init_table[1] = count;
-            memcpy((void *)g_sdram_init_table[0], src, bytes);
+        DMC_Allocate_Memory(drv->pools[0], (void **)&g_sdram_init_table.next, bytes, 0u);
+        if (g_sdram_init_table.next) {
+            g_sdram_init_table.count = count;
+            memcpy(g_sdram_init_table.next, src, bytes);
         }
     }
 }
@@ -70,22 +75,18 @@ void sdram_set_init_table(const struct Driver *drv, unsigned int count, const vo
 /* write the address and value pairs of the init table, start the controller and wait for it. */
 void sdram_replay_init_table(int mode)
 {
-    unsigned int count = g_sdram_init_table[1];
+    unsigned int count = g_sdram_init_table.count;
     unsigned int i = 0;
 
-    if (!count || !g_sdram_init_table[0])
+    if (!count || !g_sdram_init_table.next)
         return;
     if (sdram_init_done(0))
         return;
     do {
-        unsigned int *pair = (unsigned int *)g_sdram_init_table[0];
-        volatile unsigned int *reg = (volatile unsigned int *)*pair;
-        g_sdram_init_table[0] += 4u;
-        {
-            unsigned int val = *(unsigned int *)g_sdram_init_table[0];
-            g_sdram_init_table[0] += 4u;
-            *reg = val;
-        }
+        volatile unsigned int *reg = (volatile unsigned int *)*g_sdram_init_table.next++;
+        unsigned int val = *g_sdram_init_table.next++;
+
+        *reg = val;
         i++;
     } while (i != count);
     SDRAM->state = mode ? SDRAM_STATE_START : 0x01000000u;
@@ -101,16 +102,16 @@ void sdram_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
     req->status = 0;
     switch (cmd) {
     case 1u:
-        g_sdram_init_table[1] = 0u;
-        if (g_sdram_init_table[0]) {
-            DMC_Deallocate_Memory((void *)(g_sdram_init_table[0]));
-            g_sdram_init_table[0] = 0u;
+        g_sdram_init_table.count = 0u;
+        if (g_sdram_init_table.next) {
+            DMC_Deallocate_Memory(g_sdram_init_table.next);
+            g_sdram_init_table.next = 0;
         }
         break;
     case 7u:
-        if (g_sdram_init_table[0]) {
-            DMC_Deallocate_Memory((void *)(g_sdram_init_table[0]));
-            g_sdram_init_table[0] = 0u;
+        if (g_sdram_init_table.next) {
+            DMC_Deallocate_Memory(g_sdram_init_table.next);
+            g_sdram_init_table.next = 0;
         }
         break;
     case 100u:
@@ -120,11 +121,11 @@ void sdram_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         sdram_set_init_table(drv, req->arg0, (const void *)req->arg1);
         break;
     case 1002u:
-        req->arg0 = g_sdram_init_table[1];
+        req->arg0 = g_sdram_init_table.count;
         break;
     case 1003u:
-        if (g_sdram_init_table[0] && req->arg1)
-            memcpy((void *)req->arg1, (const void *)g_sdram_init_table[0], g_sdram_init_table[1] << 3);
+        if (g_sdram_init_table.next && req->arg1)
+            memcpy((void *)req->arg1, g_sdram_init_table.next, g_sdram_init_table.count << 3);
         else
             req->status = -15;
         break;
@@ -191,12 +192,12 @@ unsigned int sdram_cmd_get_init_count(void)
     return sdram_ioctl(&req) != 0 ? 0u : req.arg0;
 }
 
-void sdram_cmd_set_init_table(unsigned int a, unsigned int b)
+void sdram_cmd_set_init_table(unsigned int count, const void *table)
 {
     struct DrvReq req;
     req.cmd = 0x3E9u;
-    req.arg0 = a;
-    req.arg1 = b;
+    req.arg0 = count;
+    req.arg1 = (unsigned int)table;
     sdram_ioctl(&req);
 }
 

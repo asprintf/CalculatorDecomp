@@ -81,7 +81,7 @@ int i2d_RSAPrivateKey(const unsigned int *obj, unsigned char **pp)
     p = *pp;
     ASN1_put_object(&p, 1, tot, 16, 0);
     i2d_ASN1_INTEGER(&bs, &p);
-    if (DMC_Allocate_Memory(g_ncs_mem_pool, &bs.data, (unsigned int)(max + 4), 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&bs.data, (unsigned int)(max + 4), 0u) != 0)
         return -1;
     for (i = 1; i < 9; i++) {
         bs.length = BN_bn2bin((const unsigned int *)num[i], bs.data);
@@ -116,8 +116,7 @@ int i2d_RSAPublicKey(const unsigned int *obj, unsigned char **pp)
         struct Asn1Int a;
         ASN1_put_object(&p, 1, len, 16, 0);
         a.type = 2;
-        if (DMC_Allocate_Memory(
-                g_ncs_mem_pool, &a.data, (unsigned int)(max_len + 4), 0u) != 0)
+        if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&a.data, (unsigned int)(max_len + 4), 0u) != 0)
             return -1;
         for (i = 0; i < 2; i++) {
             a.length = BN_bn2bin((const unsigned int *)bs[i], a.data);
@@ -376,8 +375,7 @@ unsigned int *RSA_new(void)
     unsigned int *obj = 0;
     int (*init)(unsigned int *);
 
-    if (DMC_Allocate_Memory(
-            g_ncs_mem_pool, &obj, 68u, 0u) == 0) {
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&obj, 68u, 0u) == 0) {
         obj[2] = (unsigned int)g_rsa_eay_method;
         obj[0] = 0u;
         obj[1] = 0u;
@@ -527,8 +525,7 @@ int RSA_eay_public_decrypt(int flen, const unsigned char *from, unsigned char *t
     if (!ctx)
         goto done;
     ksz = ((int)BN_num_bits((unsigned int **)rsa[3]) + 7) / 8;
-    if (DMC_Allocate_Memory(
-            g_ncs_mem_pool, &buf, (unsigned int)ksz, 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&buf, (unsigned int)ksz, 0u) != 0)
         goto cleanup;
     if (flen > ksz || !BN_bin2bn(from, flen, bn_in))
         goto cleanup;
@@ -598,8 +595,7 @@ int RSA_eay_private_decrypt(int flen, const unsigned char *from, unsigned char *
     if (!ctx)
         goto done;
     ksz = ((int)BN_num_bits((unsigned int **)rsa[3]) + 7) / 8;
-    if (DMC_Allocate_Memory(
-            g_ncs_mem_pool, &buf, (unsigned int)ksz, 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&buf, (unsigned int)ksz, 0u) != 0)
         goto cleanup;
     if (flen > ksz || !BN_bin2bn(from, flen, bn_in))
         goto cleanup;
@@ -662,7 +658,7 @@ int RSA_eay_private_encrypt(int in_len, const unsigned char *in, unsigned char *
         int ok;
 
         mod_len = ((int)BN_num_bits((unsigned int **)rsa[3]) + 7) / 8;
-        if (DMC_Allocate_Memory(g_ncs_mem_pool, &buf, (unsigned int)mod_len, 0u) != 0)
+        if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&buf, (unsigned int)mod_len, 0u) != 0)
             goto err;
         switch (pad) {
         case 1:
@@ -718,7 +714,7 @@ int RSA_eay_public_encrypt(int in_len, const unsigned char *in, unsigned char *o
     if (ctx == 0)
         goto err;
     mod_len = ((int)BN_num_bits((unsigned int **)rsa[3]) + 7) / 8;
-    if (DMC_Allocate_Memory(g_ncs_mem_pool, &buf, (unsigned int)mod_len, 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&buf, (unsigned int)mod_len, 0u) != 0)
         goto err;
     switch (pad) {
     case 1:
@@ -979,7 +975,7 @@ int RSA_padding_check_PKCS1_OAEP(unsigned char *out, int out_len, const unsigned
     }
     maskeddb = em - lzero + 20;
     dblen = num - 20;
-    if (DMC_Allocate_Memory(g_ncs_mem_pool, &db, (unsigned int)dblen, 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&db, (unsigned int)dblen, 0u) != 0)
         return -1;
     MGF1(seed, 20, maskeddb, dblen);
     for (i = lzero; i < 20; i++)
@@ -1027,7 +1023,7 @@ int RSA_padding_add_PKCS1_OAEP(unsigned char *to, int tlen, const unsigned char 
         return 0;
     if (emlen < 41)
         return 0;
-    if (DMC_Allocate_Memory(g_ncs_mem_pool, &dbmask, (unsigned int)(emlen - 20), 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&dbmask, (unsigned int)(emlen - 20), 0u) != 0)
         return 0;
     to[0] = 0;
     seed = to + 1;

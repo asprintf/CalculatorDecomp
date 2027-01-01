@@ -5,7 +5,7 @@
 #include "nu_internal.h"
 
 /* allocate aligned block from Nucleus dynamic pool (DMCE_Allocate_Aligned_Memory). */
-int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend)
+int DMS_Allocate_Aligned_Memory(void *pool_p, void **out, unsigned int size, unsigned int align, unsigned int suspend)
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;
     unsigned int req;
@@ -103,7 +103,7 @@ int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigne
             }
         }
         blk->free = 0u;
-        *out = (unsigned int)((unsigned char *)blk + 16u);
+        *out = (unsigned char *)blk + 16u;
         status = 0;
     } else if (suspend != 0u) {
         struct NuDynSusp node;
@@ -127,9 +127,9 @@ int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigne
         TCT_Unprotect_Specific(pool->protect);
         TCC_Suspend_Task(task, 9u, (unsigned int)DMC_Cleanup, (unsigned int)&node, suspend);
         status = node.status;
-        *out = (unsigned int)node.ret_ptr;
+        *out = node.ret_ptr;
     } else {
-        *out = 0u;
+        *out = 0;
         status = -32;
     }
     TCT_Unprotect();

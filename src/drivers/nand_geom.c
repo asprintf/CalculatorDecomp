@@ -16,7 +16,7 @@ struct NandOtpPage {
     unsigned int blocks;       /* +0x60 */
 };
 
-struct NandGeom g_nand_geom = {0};
+struct NandGeom g_nand_geom = {{0}};
 char g_nand_name[64] = {0};
 
 struct NandGeom *nand_geom_get(void)

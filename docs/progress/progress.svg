@@ -1133,7 +1133,7 @@
 <rect class="f0 sep1" x="715.8" y="396.6" width="4.4" height="3.2"><title>0001652C get_pow10_table, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="715.8" y="399.8" width="4.4" height="3.2"><title>00016538 get_pow10_neg_table, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="720.2" y="396.6" width="3.3" height="4.2"><title>000171F0 RLC_Release_Information, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="720.2" y="400.9" width="3.3" height="2.1"><title>000175D0 thunk_tmc_start_timer, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="720.2" y="400.9" width="3.3" height="2.1"><title>000175D0 TMC_Start_Task_Timer, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <text class="m" font-size="10" x="589.3" y="316.7">16000  55/55</text>
 </g>
 <g><title>0x002000: 74 of 74 functions reconstructed</title>

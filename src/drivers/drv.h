@@ -5,16 +5,6 @@
 
 #include "nucleus/nucleus.h"
 
-/* Nucleus I/O driver control block (created by IOC_Create_Driver). */
-struct NuDriver {
-    struct NuNode created;       /* +0x00 */
-    unsigned int pad_0c[2];      /* +0x0C */
-    char name[8];                /* +0x14 */
-    void *info;                  /* +0x1C: free for the driver's own use */
-    unsigned int id;             /* +0x20: "IODR" while registered */
-    void (*entry)();             /* +0x24 */
-};
-
 /* A request to a driver. Commands below 1000 are common ones (see Drv_Common_Ioctl), the rest belong to the
    driver. */
 struct DrvReq {
@@ -38,7 +28,7 @@ struct Driver {
     int (*present)();           /* +0x08: returns 1 if the hardware exists */
     unsigned int registered;    /* +0x0C */
     unsigned int disabled;      /* +0x10 */
-    unsigned int pools[2];      /* +0x14: memory pools given to init */
+    void *pools[2];             /* +0x14: memory pools given to init */
     unsigned int lock[2];       /* +0x1C: for TCT_Protect */
     struct NuDriver nu;         /* +0x24: nu.info points back to this descriptor */
     void *priv;                 /* +0x4C */
@@ -93,7 +83,7 @@ int drv_get_primecell_id(struct Driver *drv, unsigned int *out);
 int drv_set_verbose(struct Driver *drv, int flag);
 int drv_set_disabled(struct Driver *drv, int flag);
 int drv_close(struct Driver *drv);
-int drv_register_and_init(struct Driver *drv, unsigned int pool0, unsigned int pool1);
+int drv_register_and_init(struct Driver *drv, void *pool0, void *pool1);
 unsigned char Drv_Query_Max_Busy(void);
 void Drv_Broadcast_Request(const void *req_in, int reverse);
 void drv_broadcast_ready(unsigned int arg);

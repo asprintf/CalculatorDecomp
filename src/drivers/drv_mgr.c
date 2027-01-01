@@ -133,7 +133,7 @@ int drv_ioctl(struct Driver *drv, struct DrvReq *req)
         return -15;
     if (!drv->registered)
         return -51;
-    return IOC_Request_Driver((unsigned int *)drv_get_nu_driver(drv), (unsigned int)req);
+    return IOC_Request_Driver(drv_get_nu_driver(drv), req);
 }
 
 int drv_get_periph_id(struct Driver *drv, unsigned int *out)
@@ -189,14 +189,14 @@ int drv_close(struct Driver *drv)
     if (!drv->registered)
         return 0;
     req.cmd = 7u;
-    IOC_Request_Driver((unsigned int *)drv_get_nu_driver(drv), (unsigned int)&req);
-    IOC_Delete_Driver((unsigned int *)drv_get_nu_driver(drv));
+    IOC_Request_Driver(drv_get_nu_driver(drv), &req);
+    IOC_Delete_Driver(drv_get_nu_driver(drv));
     drv->registered = 0;
     return 0;
 }
 
 /* register and initialize a driver descriptor, logging OK/FAIL. */
-int drv_register_and_init(struct Driver *drv, unsigned int pool0, unsigned int pool1)
+int drv_register_and_init(struct Driver *drv, void *pool0, void *pool1)
 {
     struct DrvReq req;
     int rc;
@@ -207,7 +207,7 @@ int drv_register_and_init(struct Driver *drv, unsigned int pool0, unsigned int p
         return -6;
     if (drv->registered)
         return 0;
-    rc = IOC_Create_Driver((unsigned char *)&drv->nu, drv->name, (unsigned int)Drv_Common_Ioctl);
+    rc = IOC_Create_Driver(&drv->nu, drv->name, Drv_Common_Ioctl);
     if (rc != 0)
         return rc;
     drv->nu.info = drv;
@@ -216,16 +216,16 @@ int drv_register_and_init(struct Driver *drv, unsigned int pool0, unsigned int p
     drv->verbose = g_verbose_log;
     drv->field_58 = g_misc_id.field_08;
     req.timeout = 0u;
-    req.len = pool0;
+    req.len = (unsigned int)pool0;
     req.cmd = 1u;
-    req.arg1 = pool1;
-    IOC_Request_Driver((unsigned int *)&drv->nu, (unsigned int)&req);
+    req.arg1 = (unsigned int)pool1;
+    IOC_Request_Driver(&drv->nu, &req);
     rc = req.status;
     if (rc == 0) {
         drv->registered = 1u;
         console_puts_if_verbose("  OK         ");
     } else {
-        IOC_Delete_Driver((unsigned int *)&drv->nu);
+        IOC_Delete_Driver(&drv->nu);
         console_puts_if_verbose("  FAIL       ");
     }
     console_puts_if_verbose(drv->name);
@@ -244,14 +244,14 @@ unsigned char Drv_Query_Max_Busy(void)
 
     if (n > 50u)
         n = 50u;
-    n = IOF_Driver_Pointers((unsigned int *)ptrs, n);
+    n = IOF_Driver_Pointers(ptrs, n);
     for (i = 0; i < n; i++) {
         struct NuDriver *nu = ptrs[i];
         struct Driver *drv = (struct Driver *)nu->info;
         if (drv->reports_busy) {
             req.arg0 = 0u;
             req.cmd = 103u;
-            if (IOC_Request_Driver((unsigned int *)nu, (unsigned int)&req) == 0 && req.arg0 > max)
+            if (IOC_Request_Driver(nu, &req) == 0 && req.arg0 > max)
                 max = req.arg0 & 0xFFu;
         }
     }
@@ -269,11 +269,11 @@ void Drv_Broadcast_Request(const void *req_in, int reverse)
 
     if (n > 50u)
         n = 50u;
-    n = IOF_Driver_Pointers((unsigned int *)ptrs, n);
+    n = IOF_Driver_Pointers(ptrs, n);
     idx = reverse ? (int)(n - 1u) : 0;
     for (i = 0; i < n; i++) {
         memcpy(&req, req_in, sizeof(req));
-        IOC_Request_Driver((unsigned int *)ptrs[idx], (unsigned int)&req);
+        IOC_Request_Driver(ptrs[idx], &req);
         if (!reverse)
             idx++;
         else
@@ -323,8 +323,8 @@ void drv_init_all(void)
     for (i = 0; i < count; i++) {
         struct Driver *drv = tbl[i];
         if (!drv->disabled && drv->present(drv)) {
-            unsigned int pool0 = pool_table_get(drv->pool_ids[0], 0u);
-            unsigned int pool1 = pool_table_get(drv->pool_ids[1], 1u);
+            void *pool0 = pool_table_get(drv->pool_ids[0], 0u);
+            void *pool1 = pool_table_get(drv->pool_ids[1], 1u);
             drv->init(drv, pool0, pool1);
             drv_broadcast_ready(drv->id);
         }

@@ -172,7 +172,7 @@ void gpio_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
                 GPIO_REG8_U(base, GPIO_REG_24, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_REG_24, raw_pin) & ~(1u << (raw_pin & 7u)));
         }
         if (cfg->handler != 0) {
-            unsigned int prev = 0u;
+            void (*prev)() = 0;
             req->status = isrmgr_register_slot(raw_pin, cfg->handler, &prev);
         }
         break;

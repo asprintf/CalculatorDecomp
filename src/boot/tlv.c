@@ -12,18 +12,6 @@
 #include "ncs.h"
 #include "sys_stubs.h"
 
-/* build 21-byte descriptor on stack and dispatch ncs_sig_verify. */
-struct SigDesc {
-    unsigned int a2;
-    unsigned int a4;
-    unsigned int a0;
-    unsigned short a3;
-    unsigned short a5;
-    unsigned short a1;
-    unsigned short c10;
-    unsigned char c1;
-};
-
 extern const unsigned int g_asn1_len_lut[3];
 
 /* Hash a prefix block followed by the payload in 32 KB chunks, reporting progress. */
@@ -67,28 +55,29 @@ int crypto_init(void)
     return Ncs_Init_Sems(pool_table_get(4u, 0u));
 }
 
-int crypto_verify_sig(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
-                 unsigned int a4, unsigned short a5)
+/* check an RSA signature of a SHA-256 hash. */
+int crypto_verify_sig(const unsigned char *hash, unsigned short hash_len, const unsigned char *sig, unsigned short sig_len,
+                      const unsigned char *key, unsigned short key_len)
 {
-    struct SigDesc desc;
+    struct NcsSigReq req;
 
-    desc.a1 = a1;
-    desc.a4 = a4;
-    desc.a0 = a0;
-    desc.a3 = a3;
-    desc.a5 = a5;
-    desc.a2 = a2;
-    desc.c10 = 10u;
-    desc.c1 = 1u;
-    return -(ncs_sig_verify((unsigned int)&desc) != 0);
+    req.hash_len = hash_len;
+    req.key = key;
+    req.hash = hash;
+    req.sig_len = sig_len;
+    req.key_len = key_len;
+    req.sig = sig;
+    req.hash_type = 10u;
+    req.method = 1u;
+    return -(ncs_sig_verify(&req) != 0);
 }
 
-/* validate expected buffer sizes (32, 256, 270) and dispatch crypto_verify_sig. */
-int crypto_verify_sig_sizes(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3,
-                 unsigned int a4, unsigned short a5)
+/* the same, for a 2048-bit signature only. */
+int crypto_verify_sig_sizes(const unsigned char *hash, unsigned int hash_len, const unsigned char *sig, unsigned int sig_len,
+                            const unsigned char *key, unsigned short key_len)
 {
-    if (a3 == 256u && a5 == 0x10Eu && a1 == 32u)
-        return crypto_verify_sig(a0, 32u, a2, 256u, a4, 0x10Eu);
+    if (sig_len == 256u && key_len == 0x10Eu && hash_len == 32u)
+        return crypto_verify_sig(hash, 32u, sig, 256u, key, 0x10Eu);
     return -1;
 }
 
@@ -329,7 +318,7 @@ unsigned int version_parse_dotted(const char *s, unsigned int len)
         memcpy(buf, s, len);
         dot1 = (char *)memchr_nz((const unsigned char *)buf, 100u, '.');
         if (dot1) {
-            unsigned int a, b, c;
+            unsigned int a;
             *dot1++ = '\0';
             a = (unsigned int)atoi_simple(buf);
             dot2 = (char *)memchr_nz((const unsigned char *)dot1, 100u - (unsigned int)(dot1 - buf), '.');
@@ -404,7 +393,7 @@ int ascii_parse_uint_bounded(const char *s, unsigned int len)
 int tlv_verify_cert_header(int expected_tag, const unsigned char *data, unsigned int len)
 {
     unsigned int hash_len = 32u;
-    unsigned char ctx[72];
+    struct Sha256Ctx ctx;
     unsigned char hash[32];
     int ok = 0;
     int tag_val = (int)read_be16_mask(data);
@@ -434,10 +423,10 @@ int tlv_verify_cert_header(int expected_tag, const unsigned char *data, unsigned
                     }
                     {
                         unsigned short key_len = (unsigned short)auth_entry_size();
-                        sha256_reset(ctx);
-                        sha256_update(ctx, (const unsigned char *)data, (unsigned int)end - (unsigned int)data);
-                        sha256_final(ctx, hash, &hash_len);
-                        ok = ((signed char)crypto_verify_sig_sizes((unsigned int)hash, (unsigned short)hash_len, (unsigned int)sig, sig_len, (unsigned int)key, key_len) >= 0);
+                        sha256_reset(&ctx);
+                        sha256_update(&ctx, data, (unsigned int)(end - data));
+                        sha256_final(&ctx, hash, &hash_len);
+                        ok = ((signed char)crypto_verify_sig_sizes(hash, (unsigned short)hash_len, sig, sig_len, key, key_len) >= 0);
                     }
                 }
             }
@@ -489,7 +478,7 @@ int tlv_verify_signed_image(struct FwImgHdr hdr, unsigned char pct_start, unsign
         rc = -1;
         goto done;
     }
-    rc = (signed char)crypto_verify_sig_sizes((unsigned int)hash, (unsigned short)hash_len, (unsigned int)sig, (unsigned short)sig_len, (unsigned int)key, key_len);
+    rc = (signed char)crypto_verify_sig_sizes(hash, (unsigned short)hash_len, sig, (unsigned short)sig_len, key, key_len);
 done:
     return rc >= 0;
 }
@@ -519,7 +508,7 @@ int tlv_collect_tags_8010(const unsigned char *buf, unsigned int bound, struct F
         rem = (unsigned int)((buf - found) + bound);
         val = asn1_skip_hdr((unsigned char *)found);
         len = tlv_read_len(found);
-        hdr->models[hdr->model_count++] = hex_str_to_u16(val, len);
+        hdr->models[hdr->model_count++] = hex_str_to_u16((const char *)val, len);
         p = tlv_next_entry(found, rem);
         if (!p)
             break;

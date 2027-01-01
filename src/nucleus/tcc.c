@@ -37,13 +37,13 @@ int TCC_Suspend_Service(void *task)
 }
 
 /* remove object from Nucleus list TCD_Created_HISRs_List and clear created flag. */
-int TCC_Delete_HISR(unsigned int *obj)
+int TCC_Delete_HISR(void *hisr_p)
 {
     TCT_Check_Stack();
     TCT_Protect(&TCD_HISR_Protect);
-    CSC_Remove_From_List(&TCD_Created_HISRs_List, (struct NuNode *)obj);
+    CSC_Remove_From_List(&TCD_Created_HISRs_List, (struct NuNode *)hisr_p);
     TCD_Total_HISRs--;
-    obj[3] = 0;
+    ((struct NuHisr *)hisr_p)->id = 0;
     TCT_Unprotect();
     return 0;
 }
@@ -67,8 +67,8 @@ void TCC_Time_Slice(unsigned char *task_p)
 }
 
 /* HISR control block init and list registration. */
-int TCC_Create_HISR(unsigned char *hisr_p, const char *name, unsigned int entry,
-                 unsigned int prio, unsigned int stack_addr, unsigned int stack_size)
+int TCC_Create_HISR(void *hisr_p, const char *name, void (*entry)(),
+                 unsigned int prio, void *stack_addr, unsigned int stack_size)
 {
     struct NuHisr *hisr = (struct NuHisr *)hisr_p;
     int i;
@@ -77,11 +77,11 @@ int TCC_Create_HISR(unsigned char *hisr_p, const char *name, unsigned int entry,
     hisr->id = 0u;
     for (i = 0; i < 8; i++)
         hisr->name[i] = name[i];
-    hisr->entry = (void (*)(void))entry;
+    hisr->entry = entry;
     hisr->scheduled = 0u;
     hisr->activations = 0u;
     hisr->cur_slice = 0u;
-    hisr->stack_start = (void *)stack_addr;
+    hisr->stack_start = stack_addr;
     hisr->stack_end = 0;
     hisr->stack_size = stack_size;
     hisr->stack_min = stack_size;
@@ -100,7 +100,7 @@ int TCC_Create_HISR(unsigned char *hisr_p, const char *name, unsigned int entry,
 }
 
 /* LISR registration / unregistration. */
-int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
+int TCC_Register_LISR(int vec, void (*handler)(), void (**old_out)())
 {
     int rc = 0;
     int i;
@@ -110,8 +110,7 @@ int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
     if (vec > 32)
         return -27;
     TCT_Protect(&TCD_LISR_Protect);
-    /* Tested as a pointer: GCC predicts non-null pointers, which fixes the block order. */
-    if ((void *)handler != 0) {
+    if (handler) {
         slot = TCD_Registered_LISRs[vec];
         if (slot) {
             *old_out = TCD_LISR_Pointers[slot];
@@ -119,12 +118,12 @@ int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
             TCD_Registered_LISRs[vec] = slot;
         } else {
             i = 1;
-            while (i <= 32 && TCD_LISR_Pointers[i] != 0u)
+            while (i <= 32 && TCD_LISR_Pointers[i])
                 i++;
             if (i <= 32) {
                 TCD_LISR_Pointers[i] = handler;
                 TCD_Registered_LISRs[vec] = (unsigned char)i;
-                *old_out = 0u;
+                *old_out = 0;
                 if (!startup_get_boot_flag())
                     vic_set_handler(vec, vic_get_handler(vec));
             } else {
@@ -136,7 +135,7 @@ int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
         if (slot) {
             TCD_Registered_LISRs[vec] = 0u;
             *old_out = TCD_LISR_Pointers[slot];
-            TCD_LISR_Pointers[slot] = 0u;
+            TCD_LISR_Pointers[slot] = 0;
         } else {
             rc = -37;
         }
@@ -187,7 +186,7 @@ void TCC_Task_Timeout(unsigned char *task_p)
     TCT_Protect(&TCD_System_Protect);
     if ((task->status == state || (task->signal_active && task->saved_status == state))
         && task->timer_active != 0u
-        && task->timer_link[1] == 0u) {
+        && task->timer.remaining == 0u) {
         void (*cb)(unsigned int) = task->cleanup;
         task->timer_active = 0u;
         if (cb)
@@ -248,7 +247,7 @@ int TCC_Terminate_Task(unsigned char *task_p)
                         task->cleanup(task->cleanup_info);
                     task->status = 12u;
                     if (task->timer_active) {
-                        TMC_Stop_Task_Timer(task->timer_link);
+                        TMC_Stop_Task_Timer(&task->timer);
                         task->timer_active = 0u;
                     }
                 }
@@ -276,7 +275,7 @@ void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, u
     TCT_Check_Stack();
     if (ticks != (unsigned int)-1) {
         task->timer_active = 1u;
-        thunk_tmc_start_timer(task->timer_link, (int)ticks);
+        TMC_Start_Task_Timer(&task->timer, (int)ticks);
     }
     if (task != (struct NuTask *)TCD_Current_Thread) {
         do {
@@ -354,7 +353,7 @@ int TCC_Resume_Task(void *task_p, unsigned char reason)
             task->cleanup_info = 0u;
         }
         if (task->timer_active && !task->signal_active) {
-            TMC_Stop_Task_Timer(task->timer_link);
+            TMC_Stop_Task_Timer(&task->timer);
             task->timer_active = 0u;
         }
         if (task->delayed_susp) {
@@ -397,7 +396,7 @@ int TCC_Resume_Task(void *task_p, unsigned char reason)
         if (task->saved_status == reason && task->signal_active) {
             task->saved_status = 0u;
             if (task->timer_active) {
-                TMC_Stop_Task_Timer(task->timer_link);
+                TMC_Stop_Task_Timer(&task->timer);
                 task->timer_active = 0u;
             }
         }
@@ -455,7 +454,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     tcb->signal_handler = 0;
     tcb->signal_active = 0u;
     tcb->timer_active = 0u;
-    TMC_Init_Task_Timer(tcb->timer_link, (unsigned int)tcb);
+    TMC_Init_Task_Timer(&tcb->timer, tcb);
     TCT_Protect(&TCD_List_Protect);
     tcb->id = 0x5441534Bu;
     CSC_Place_On_List((struct NuNode **)&TCD_Created_Tasks_List, &tcb->created);

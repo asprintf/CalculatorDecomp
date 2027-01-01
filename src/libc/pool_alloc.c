@@ -20,7 +20,7 @@ struct PoolRangeTable {
 };
 
 extern struct PoolRangeTable g_pool_ranges;
-extern unsigned int g_sysmem_pool_ptr;
+extern void *g_sysmem_pool_ptr;
 
 void *pool_alloc_from_ranges(unsigned int size);
 
@@ -32,39 +32,39 @@ void dmc_free_if_in_pool(void *p)
 }
 
 /* set the pool used when no range matches. */
-void pool_set_fallback(unsigned int pool)
+void pool_set_fallback(void *pool)
 {
     if (pool)
         g_sysmem_pool_ptr = pool;
 }
 
 /* allocate bytes from pool table or fallback pool g_sysmem_pool_ptr. */
-unsigned int pool_alloc_or_fallback(int size)
+void *pool_alloc_or_fallback(int size)
 {
-    unsigned int p;
-    unsigned int out;
+    void *p;
+    void *out;
     int r;
 
     if (size <= 0)
-        return 0u;
-    p = (unsigned int)pool_alloc_from_ranges((unsigned int)size);
-    if (p != 0u)
+        return 0;
+    p = pool_alloc_from_ranges((unsigned int)size);
+    if (p)
         return p;
-    r = DMC_Allocate_Memory((unsigned int *)g_sysmem_pool_ptr, &out, (unsigned int)size, 0u);
+    r = DMC_Allocate_Memory(g_sysmem_pool_ptr, &out, (unsigned int)size, 0u);
     if (r == 0)
         return out;
     switch (r) {
     case -22:
         *get_errno_addr() = 12u;
-        return 0u;
+        return 0;
     case 0:
-        return 0u;
+        return 0;
     case -32:
         *get_errno_addr() = 12u;
-        return 0u;
+        return 0;
     default:
         fatal_error_handler(r);
-        return 0u;
+        return 0;
     }
 }
 

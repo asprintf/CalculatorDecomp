@@ -19,7 +19,13 @@ struct WdogRegs {
 
 #define WDOG_UNLOCK  0x1ACCE551u
 
-extern unsigned int g_wdog_state[];
+struct WdogState {
+    void *pools[2];
+    unsigned char flag;             /* argument of wdog_sp805_init */
+    unsigned int keep_off;          /* not 0: wdog_sp805_init leaves the watchdog stopped */
+};
+
+extern struct WdogState g_wdog_state;
 extern unsigned int g_wdog_ctrl;
 
 /* unlock, clear, disable, and clock-gate SP805 watchdog timer. */
@@ -38,14 +44,14 @@ int wdog_disable(void)
 /* set up the watchdog with a timeout of four seconds of the AHB clock, and look up its memory pools. */
 int wdog_sp805_init(unsigned char flag)
 {
-    g_wdog_state[0] = pool_table_get(7u, 0u);
-    g_wdog_state[1] = pool_table_get(8u, 1u);
-    ((unsigned char *)g_wdog_state)[8] = flag;
-    if (g_wdog_state[3] != 0u) {
+    g_wdog_state.pools[0] = pool_table_get(7u, 0u);
+    g_wdog_state.pools[1] = pool_table_get(8u, 1u);
+    g_wdog_state.flag = flag;
+    if (g_wdog_state.keep_off != 0u) {
         g_wdog_ctrl = 0u;
-        ((unsigned char *)g_wdog_state)[8] = 0u;
+        g_wdog_state.flag = 0u;
     }
-    if (!g_wdog_state[0])
+    if (!g_wdog_state.pools[0])
         return -11;
     pmu_cmd_periph_on(13u);
     WDOG->lock = WDOG_UNLOCK;

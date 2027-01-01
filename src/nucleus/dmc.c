@@ -16,7 +16,7 @@ void DMC_Cleanup(struct NuWaitNode *n)
 }
 
 /* initialize dynamic memory pool control block and first free block. */
-int DMC_Create_Memory_Pool(unsigned char *pool_p, const unsigned char *name, unsigned int *mem_p,
+int DMC_Create_Memory_Pool(void *pool_p, const char *name, void *mem_p,
                  unsigned int size, unsigned int min_alloc, unsigned char suspend_type)
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;
@@ -74,7 +74,7 @@ int DMC_Create_Memory_Pool(unsigned char *pool_p, const unsigned char *name, uns
 }
 
 /* allocate memory from Nucleus dynamic pool (DMCE_Allocate_Memory). */
-int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int suspend)
+int DMC_Allocate_Memory(void *pool_p, void **out, unsigned int size, unsigned int suspend)
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;
     unsigned int req;
@@ -127,7 +127,7 @@ int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int si
                 pool->search_ptr = cur->next_free;
         }
         cur->free = 0u;
-        *out = (unsigned int)((unsigned char *)cur + 16u);
+        *out = (unsigned char *)cur + 16u;
         status = 0;
     } else if (suspend != 0u) {
         struct NuDynSusp node;
@@ -151,9 +151,9 @@ int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int si
         TCT_Unprotect_Specific(pool->protect);
         TCC_Suspend_Task(task, 9u, (unsigned int)DMC_Cleanup, (unsigned int)&node, suspend);
         status = node.status;
-        *out = (unsigned int)node.ret_ptr;
+        *out = node.ret_ptr;
     } else {
-        *out = 0u;
+        *out = 0;
         status = -32;
     }
     TCT_Unprotect();
@@ -404,7 +404,7 @@ int DMC_Deallocate_Memory(void *mem)
 }
 
 /* remove a dynamic memory pool and wake its waiters with NU_POOL_DELETED. */
-int DMC_Delete_Memory_Pool(unsigned char *pool_p)
+int DMC_Delete_Memory_Pool(void *pool_p)
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;
     struct NuDynSusp *waiter;

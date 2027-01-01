@@ -156,7 +156,7 @@ void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
 {
     void *p;
 
-    if (DMS_Allocate_Aligned_Memory(&g_sysmem_pool, (unsigned int *)&p, count << 2, align, 0u) != 0)
+    if (DMS_Allocate_Aligned_Memory(&g_sysmem_pool, (void **)&p, count << 2, align, 0u) != 0)
         return 0;
     zero_u32_array(p, count);
     return p;

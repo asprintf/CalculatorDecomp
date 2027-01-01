@@ -11,18 +11,18 @@ unsigned int IOF_Established_Drivers(void)
 }
 
 /* collect up to max pointers from circular list at IOD_Created_Drivers_List. */
-unsigned int IOF_Driver_Pointers(unsigned int *out, unsigned int max)
+unsigned int IOF_Driver_Pointers(struct NuDriver **out, unsigned int max)
 {
     unsigned int n = 0;
-    unsigned int *cur;
+    struct NuNode *cur;
 
     TCT_Check_Stack();
     TCT_Protect(&IOD_List_Protect);
-    cur = (unsigned int *)IOD_Created_Drivers_List;
+    cur = IOD_Created_Drivers_List;
     while (cur && n < max) {
-        out[n++] = (unsigned int)cur;
-        cur = (unsigned int *)cur[1];
-        if (cur == (unsigned int *)IOD_Created_Drivers_List)
+        out[n++] = (struct NuDriver *)cur;
+        cur = cur->next;
+        if (cur == IOD_Created_Drivers_List)
             cur = 0;
     }
     TCT_Unprotect();

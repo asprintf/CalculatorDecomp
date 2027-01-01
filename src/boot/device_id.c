@@ -13,7 +13,7 @@
 
 unsigned char efuse_get_rev(void)
 {
-    int a, b;
+    unsigned int a, b;
     unsigned char c;
     efuse_get_id(&a, &b, &c);
     return c;

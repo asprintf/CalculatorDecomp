@@ -36,8 +36,8 @@ struct FwImgHdr {
 };
 
 int crypto_init(void);
-int crypto_verify_sig(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3, unsigned int a4, unsigned short a5);
-int crypto_verify_sig_sizes(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned int a4, unsigned short a5);
+int crypto_verify_sig(const unsigned char *hash, unsigned short hash_len, const unsigned char *sig, unsigned short sig_len, const unsigned char *key, unsigned short key_len);
+int crypto_verify_sig_sizes(const unsigned char *hash, unsigned int hash_len, const unsigned char *sig, unsigned int sig_len, const unsigned char *key, unsigned short key_len);
 unsigned int tlv_read_len(const unsigned char *p);
 unsigned int asn1_hdr_len(const void *p);
 unsigned char *asn1_skip_hdr(unsigned char *p);

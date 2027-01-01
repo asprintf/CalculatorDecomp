@@ -170,9 +170,9 @@ int serial_write_str(unsigned int idx, const char *s)
     return req.status;
 }
 
-void console_puts(void *p)
+void console_puts(const char *s)
 {
-    serial_write_str(g_console.port, p);
+    serial_write_str(g_console.port, s);
 }
 
 /* send len bytes, unless the first one is zero. */

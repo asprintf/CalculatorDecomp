@@ -9,7 +9,7 @@
 
 struct IsrSlot {
     unsigned int id;
-    unsigned int cb;
+    void (*cb)();
 };
 
 struct IsrMgr {
@@ -33,7 +33,7 @@ int isrmgr_clear_slot(unsigned int slot)
     if (slot > 32u)
         return -112;
     g_isrmgr.slots[slot].id = 255u;
-    g_isrmgr.slots[slot].cb = 0u;
+    g_isrmgr.slots[slot].cb = 0;
     return 0;
 }
 
@@ -55,11 +55,11 @@ int isrmgr_get_slot(unsigned int slot, struct IsrSlot *out)
 int isrmgr_deinit(void)
 {
     int r = (int)g_isrmgr.init;
-    unsigned int prev;
+    void (*prev)();
 
     if (!r)
         return 0;
-    r = TCC_Register_LISR((int)vic_get_irq_bit(8), 0u, &prev);
+    r = TCC_Register_LISR((int)vic_get_irq_bit(8), 0, &prev);
     if (r == 0) {
         TCC_Delete_HISR(g_isrmgr.hisr);
         vic_disable_irq(8);
@@ -68,7 +68,7 @@ int isrmgr_deinit(void)
             int i;
             for (i = 0; i < 33; i++) {
                 g_isrmgr.slots[i].id = 255u;
-                g_isrmgr.slots[i].cb = 0u;
+                g_isrmgr.slots[i].cb = 0;
             }
             r = SMC_Release_Semaphore(g_isrmgr.sema);
             if (r == 0)
@@ -80,7 +80,7 @@ int isrmgr_deinit(void)
 }
 
 /* set the interrupt handler of a GPIO and return the old one. */
-int isrmgr_register_slot(unsigned int slot, unsigned int handler, unsigned int *old_out)
+int isrmgr_register_slot(unsigned int slot, void (*handler)(), void (**old_out)())
 {
     int r;
 
@@ -103,7 +103,7 @@ int isrmgr_register_slot(unsigned int slot, unsigned int handler, unsigned int *
 int isrmgr_init(void)
 {
     int rc;
-    unsigned int prev;
+    void (*prev)();
 
     if (g_isrmgr.init != 0u)
         return -111;
@@ -116,7 +116,7 @@ int isrmgr_init(void)
         TCC_Delete_HISR(g_isrmgr.hisr);
         return rc;
     }
-    rc = TCC_Register_LISR((int)vic_get_irq_bit(8), (unsigned int)isrmgr_hisr_trigger, &prev);
+    rc = TCC_Register_LISR((int)vic_get_irq_bit(8), isrmgr_hisr_trigger, &prev);
     if (rc != 0) {
         TCC_Delete_HISR(g_isrmgr.hisr);
         SMC_Delete_Semaphore(g_isrmgr.sema);
@@ -126,7 +126,7 @@ int isrmgr_init(void)
         int i;
         for (i = 0; i < 33; i++) {
             g_isrmgr.slots[i].id = 255u;
-            g_isrmgr.slots[i].cb = 0u;
+            g_isrmgr.slots[i].cb = 0;
         }
     }
     vic_select_irq(8);
@@ -150,7 +150,7 @@ void isrmgr_hisr_handler(void)
 
     for (i = 0, slot = 0; i < 33; i++, slot = (unsigned char)(slot + 1)) {
         if (gpio_int_pending(slot) == 1) {
-            void (*cb)(unsigned int) = (void (*)(unsigned int))g_isrmgr.slots[slot].cb;
+            void (*cb)() = g_isrmgr.slots[slot].cb;
 
             if (cb) {
                 cb(slot);

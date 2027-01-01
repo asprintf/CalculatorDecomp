@@ -91,7 +91,7 @@ void fastboot_cache_clear(void)
         g_fastboot_ram[i] = 0;
 }
 
-void boot_fatal_error_hook(unsigned int a) { (void)a; }
+void boot_fatal_error_hook(const char *file) { (void)file; }
 
 /* report a failed check and enter the panic handler. */
 void boot_assert_failed(const char *file, int line)
@@ -268,9 +268,8 @@ void boot_init_dram_table(void)
     void *buf;
 
     if (bytes != 0u) {
-        unsigned int pool = pool_table_get(3u, 0u);
-        if (DMC_Allocate_Memory(
-                pool, &buf, bytes, 0u) == 0) {
+        void *pool = pool_table_get(3u, 0u);
+        if (DMC_Allocate_Memory(pool, &buf, bytes, 0u) == 0) {
             if (mf_cmd_read_dram_table(buf) == 0)
                 sdram_cmd_set_init_table(count, buf);
             DMC_Deallocate_Memory((void *)(buf));
@@ -352,10 +351,10 @@ void boot_apply_bootdata(void)
 }
 
 /* flush UART and download via XMODEM, reboot or enter error handler. */
-void boot_xmodem_update_or_reboot(unsigned int a0, unsigned int a1)
+void boot_xmodem_update_or_reboot(unsigned int part, const char *name)
 {
     console_reset_and_flush();
-    if (boot_xmodem_download(a0, a1, 0u, 0u) != 0)
+    if (boot_xmodem_download(part, name, 0, 0) != 0)
         boot_countdown_reboot(5u, 3u, 0u);
     else
         thunk_wait_on_key_reset();
@@ -452,7 +451,7 @@ void boot_maybe_start_wdog(void)
     }
 }
 
-void boot_print_percent(int pct)
+void boot_print_percent(unsigned short pct)
 {
     console_printf("\r%d%%", pct);
     if (pct == 100)
@@ -467,8 +466,8 @@ int sys_create_mem_pools(void *sysmem_base)
 
     if (r == 0)
         r = DMC_Create_Memory_Pool(g_dprmem_pool, "DPRMEM", g_sdram_pool_base, (unsigned int)g_sdram_pool_size, 50u, 6u);
-    pool_table_set_default(0u, (unsigned int)&g_sysmem_pool);
-    pool_table_set_default(1u, (unsigned int)&g_sysmem_pool);
+    pool_table_set_default(0u, &g_sysmem_pool);
+    pool_table_set_default(1u, &g_sysmem_pool);
     pool_table_set(3u, g_dprmem_pool);
     if (r == 0) {
         pmu_set_direct_clock_reads(1u);

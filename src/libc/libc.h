@@ -9,7 +9,7 @@ int isdigit(int c);
 int isxdigit(int c);
 int toupper(int c);
 void dmc_free_if_in_pool(void *p);
-unsigned int pool_alloc_or_fallback(int size);
+void *pool_alloc_or_fallback(int size);
 int pool_free_by_range(unsigned int addr);
 int snprintf_wrapper(char *dst, unsigned int len, const char *fmt, ...);
 void thunk_vsprintf_ext_0(char *out, const char *fmt, va_list ap);

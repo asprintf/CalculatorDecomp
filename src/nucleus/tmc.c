@@ -5,14 +5,6 @@
 #include "nu_internal.h"
 
 /* Active timer, linked into a circular delta list. */
-struct NuTimer {
-    unsigned int type;         /* +0x00 (1 = application timer, else task timer) */
-    unsigned int remaining;    /* +0x04 (ticks after the previous entry) */
-    void *info;                /* +0x08 */
-    struct NuTimer *next;      /* +0x0C */
-    struct NuTimer *prev;      /* +0x10 */
-};
-
 struct NuAppTimer {
     struct NuNode created;         /* +0x00 (12 B w/ trailing pad) */
     unsigned int id;               /* +0x0C */
@@ -28,10 +20,8 @@ struct NuAppTimer {
 };
 
 /* unlink timer node from active delta list TMD_Active_Timers_List. */
-void TMC_Stop_Timer(unsigned int *tmr_p)
+void TMC_Stop_Timer(struct NuTimer *tmr)
 {
-    struct NuTimer *tmr = (struct NuTimer *)tmr_p;
-
     if (tmr->next != TMD_Active_Timers_List)
         tmr->next->remaining = tmr->next->remaining + tmr->remaining;
     if (tmr->next == tmr) {
@@ -47,16 +37,15 @@ void TMC_Stop_Timer(unsigned int *tmr_p)
     tmr->prev = 0;
 }
 
-void TMC_Stop_Task_Timer(unsigned int *obj)
+void TMC_Stop_Task_Timer(struct NuTimer *tmr)
 {
-    if (obj[3])
-        TMC_Stop_Timer(obj);
+    if (tmr->next)
+        TMC_Stop_Timer(tmr);
 }
 
 /* insert software timer node into delta list and arm hardware timer. */
-void TMC_Start_Timer(unsigned int *node_p, unsigned int time)
+void TMC_Start_Timer(struct NuTimer *node, unsigned int time)
 {
-    struct NuTimer *node = (struct NuTimer *)node_p;
     struct NuTimer *cur;
     unsigned int elapsed;
     int done;
@@ -144,14 +133,14 @@ void TMC_Timer_Expiration(void)
                 arg = app->expiration_id;
                 callback = app->routine;
                 app->enabled = 0u;
-                TMC_Stop_Timer((unsigned int *)tmr);
+                TMC_Stop_Timer(tmr);
                 if (app->resched_time) {
                     app->enabled = 1u;
-                    TMC_Start_Timer((unsigned int *)tmr, app->resched_time);
+                    TMC_Start_Timer(tmr, app->resched_time);
                 }
             } else {
                 kind = 2;
-                TMC_Stop_Timer((unsigned int *)tmr);
+                TMC_Stop_Timer(tmr);
                 task = tmr->info;
             }
         } else {
@@ -194,4 +183,5 @@ void TMC_Timer_HISR(void)
     TMD_Time_Slice_Task = 0u;
 }
 
-void thunk_tmc_start_timer(unsigned int *node, unsigned int time) { TMC_Start_Timer(node, time); }
+/* start the timer of a task. */
+void TMC_Start_Task_Timer(struct NuTimer *node, unsigned int time) { TMC_Start_Timer(node, time); }

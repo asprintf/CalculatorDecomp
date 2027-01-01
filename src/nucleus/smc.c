@@ -15,7 +15,7 @@ void SMC_Cleanup(struct NuWaitNode *n)
 }
 
 /* semaphore control block init and list registration. */
-int SMC_Create_Semaphore(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type)
+int SMC_Create_Semaphore(void *sem_p, const char *name, unsigned int init_count, int suspend_type)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
     int i;
@@ -42,7 +42,7 @@ int SMC_Create_Semaphore(unsigned char *sem_p, const char *name, unsigned int in
 }
 
 /* release Nucleus semaphore (SMCE_Release_Semaphore). */
-int SMC_Release_Semaphore(unsigned int *sem_p)
+int SMC_Release_Semaphore(void *sem_p)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
 
@@ -65,7 +65,7 @@ int SMC_Release_Semaphore(unsigned int *sem_p)
 }
 
 /* obtain Nucleus semaphore (SMCE_Obtain_Semaphore). */
-int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend)
+int SMC_Obtain_Semaphore(void *sem_p, unsigned int suspend)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
     int status;
@@ -101,7 +101,7 @@ int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend)
 }
 
 /* delete Nucleus semaphore (SMCE_Delete_Semaphore). */
-int SMC_Delete_Semaphore(unsigned int *sem_p)
+int SMC_Delete_Semaphore(void *sem_p)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
     int preempt = 0;

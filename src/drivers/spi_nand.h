@@ -14,7 +14,7 @@ unsigned int nand_plane_select(unsigned int n);
 int spi_nand_wait_ready(unsigned int timeout);
 int nand_write_spare_pages(struct NandSpareReq *req, unsigned int flags);
 int spi_nand_read_page_bytes(unsigned int addr, void *buf, unsigned int col, unsigned int len, int quad);
-int spi_nand_read_spare_bytes(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e);
+int spi_nand_read_spare_bytes(unsigned int addr, void *buf, unsigned short off, unsigned int len, int quad);
 int nand_get_oob_wear_state(unsigned int unused, unsigned int addr, unsigned int *out, unsigned int arg3);
 int spi_nand_read_full_page(unsigned int addr, void *buf, int quad);
 int spi_nand_read_otp_page1(void *buf);

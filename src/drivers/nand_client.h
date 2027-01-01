@@ -3,13 +3,15 @@
 
 /* Client wrappers for the NAND driver (8): reads and writes that skip bad blocks. */
 
+struct Driver;
+
 int nand_erase_good_blocks(unsigned int addr, unsigned int count);
 int nand_read_skip_bad(unsigned char *dst, int len, unsigned int addr, unsigned int pct_start, unsigned char pct_end, void (*progress_cb)(unsigned short));
 int nand_write_skip_bad(const unsigned char *buf, unsigned int len, unsigned int addr);
-void *nand_get_handle(void);
+struct Driver *nand_get_handle(void);
 unsigned int nand_cmd_is_bad_block(unsigned int tag, unsigned int addr);
 int nand_cmd_erase_block(unsigned int tag, unsigned int addr);
-int nand_cmd_read_pages(unsigned int tag, unsigned int addr, unsigned char *data, unsigned char *user,
+int nand_cmd_read_pages(unsigned int tag, unsigned int addr, void *data, unsigned char *user,
                         unsigned short user_len, unsigned short *count, unsigned int unused);
 void nand_load_info(void);
 unsigned int nand_page_align_down(unsigned int addr);

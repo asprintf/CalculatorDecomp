@@ -45,10 +45,10 @@ unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int 
 
 void thunk_wait_on_key_reset(void) { boot_wait_on_key_reset(); }
 
-void boot_fatal_error(unsigned int a, unsigned int b)
+void boot_fatal_error(const char *msg, const char *file)
 {
-    console_printf("BOOT Error: %s \r\n", a);
-    boot_fatal_error_hook(b);
+    console_printf("BOOT Error: %s \r\n", msg);
+    boot_fatal_error_hook(file);
     thunk_wait_on_key_reset();
 }
 
@@ -63,7 +63,7 @@ unsigned char sum8_checksum(const unsigned char *buf, unsigned short len)
     return sum;
 }
 
-void thunk_console_puts(void *s) { console_puts(s); }
+void thunk_console_puts(const char *s) { console_puts(s); }
 
 unsigned char console_has_data_u8(void)
 {

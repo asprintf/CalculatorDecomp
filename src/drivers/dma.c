@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-tree-ter -fno-tree-reassoc */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* FTDMAC020 DMA controller. */
 
 #include "dma.h"
@@ -52,11 +52,18 @@ struct DmaRegs {
 #define DMA_CFG_MASK_ERROR     0x2u
 #define DMA_CFG_MASK_ABORT     0x4u
 
+/* Bits passed to the callback of a channel. */
+#define DMA_RESULT_DONE        0x00000001u
+#define DMA_RESULT_ABORT       0x00000100u
+#define DMA_RESULT_ERROR       0x00010000u
+
 struct DmaTbl {
     void (*cb[6])(unsigned int, unsigned int);
     unsigned int arg[6];
     unsigned int lock;
 };
+
+struct DmaTbl g_dma_callbacks = {{0}};
 
 /* read the channel enable register. */
 unsigned int dma_get_enabled(void)
@@ -70,19 +77,18 @@ unsigned int dma_is_busy(unsigned int ch)
     return (DMA->busy >> ch) & 1u;
 }
 
-/* set the callback and its argument for channel idx. */
-void dma_set_callback(int idx, unsigned int a, unsigned int b)
+/* set the callback and its argument of a channel. */
+void dma_set_callback(int ch, void (*cb)(unsigned int flags, unsigned int arg), unsigned int arg)
 {
-    volatile unsigned int *p = g_dma_callbacks;
-    TCT_Protect((void *)(p + 12));
-    p[idx + 6] = b;
-    p[idx] = a;
+    TCT_Protect(&g_dma_callbacks.lock);
+    g_dma_callbacks.cb[ch] = cb;
+    g_dma_callbacks.arg[ch] = arg;
     TCT_Unprotect();
 }
 
 /* start a 32-bit memory copy on channel ch; cb(flags, arg) runs when it ends. */
 void dma_start(unsigned int ch, unsigned int src, unsigned int dst, unsigned int len,
-               unsigned int cb, unsigned int arg)
+               void (*cb)(unsigned int flags, unsigned int arg), unsigned int arg)
 {
     dma_set_callback(ch, cb, arg);
     DMA_CH(ch, cfg) &= ~DMA_CFG_MASK_ABORT;
@@ -100,26 +106,24 @@ void dma_start(unsigned int ch, unsigned int src, unsigned int dst, unsigned int
     DMA_CH(ch, csr) |= DMA_CSR_ENABLE;
 }
 
-/* finish channel ch: run its callback with the result (bit 0 done, 8 abort, 16 error) and clear its interrupts. */
+/* finish channel ch: run its callback with the result and clear its interrupts. */
 void dma_ch_irq_handler(unsigned int ch)
 {
-    struct DmaTbl *tbl = (struct DmaTbl *)g_dma_callbacks;
     void (*cb)(unsigned int, unsigned int);
     unsigned int flags = 0;
     unsigned int arg = 0;
     unsigned int mask;
 
-    TCT_Protect(&tbl->lock);
-    cb = tbl->cb[ch];
+    TCT_Protect(&g_dma_callbacks.lock);
+    cb = g_dma_callbacks.cb[ch];
     if (cb) {
-        unsigned int tc = DMA->int_done;
-        unsigned int err_a = DMA->int_error;
-        unsigned int err_b = DMA->int_error;
-        flags = (((err_b >> ch) << 16) & 0x10000u)
-              | ((tc >> ch) & 1u)
-              | (((err_a >> ch) >> 8) & 0x100u);
-        arg = tbl->arg[ch];
-        tbl->cb[ch] = 0;
+        unsigned int done = DMA->int_done >> ch;
+        unsigned int abort = DMA->int_error >> ch >> 16;
+        unsigned int error = DMA->int_error >> ch;
+
+        flags = (done & DMA_RESULT_DONE) | ((abort << 8) & DMA_RESULT_ABORT) | ((error << 16) & DMA_RESULT_ERROR);
+        arg = g_dma_callbacks.arg[ch];
+        g_dma_callbacks.cb[ch] = 0;
     }
     TCT_Unprotect();
     if (cb)
@@ -133,7 +137,7 @@ void dma_ch_irq_handler(unsigned int ch)
 /* disable the DMA controller and remove its interrupt handler. */
 void dma_hisr_delete(void)
 {
-    unsigned int dummy;
+    void (*dummy)();
     DMA->ctrl &= ~1u;
     TCC_Delete_HISR(g_dma_hisr_obj);
     TCC_Register_LISR(vic_get_irq_bit(3u), 0, &dummy);
@@ -142,14 +146,14 @@ void dma_hisr_delete(void)
 /* create DMA_HISR, register DMA LISR on IRQ 3, and unmask controller. */
 int dma_hisr_init(void)
 {
-    unsigned int old;
+    void (*old)();
     int rc;
 
-    rc = TCC_Create_HISR((unsigned char *)g_dma_hisr_obj, "DMA_HISR", (unsigned int)dma_irq_dispatch,
-                      1u, (unsigned int)g_dma_hisr_stack, 2048u);
+    rc = TCC_Create_HISR(g_dma_hisr_obj, "DMA_HISR", dma_irq_dispatch,
+                      1u, g_dma_hisr_stack, 2048u);
     if (rc != 0)
         return rc;
-    rc = TCC_Register_LISR((int)vic_get_irq_bit(3), (unsigned int)dma_hisr_trigger, &old);
+    rc = TCC_Register_LISR((int)vic_get_irq_bit(3), dma_hisr_trigger, &old);
     if (rc != 0)
         return rc;
     vic_select_irq(3);

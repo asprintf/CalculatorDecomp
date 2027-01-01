@@ -19,7 +19,7 @@ void TMI_Initialize(void)
     TMD_Time_Slice_State = 1u;
     TMD_Created_List_Protect = 0u;
     TMD_HISR[3] = 0u;
-    if (TCC_Create_HISR((unsigned char *)TMD_HISR, "SYSTEM H", (unsigned int)TMC_Timer_HISR, TMD_HISR_Priority, TMD_HISR_Stack_Ptr, TMD_HISR_Stack_Size) != 0)
+    if (TCC_Create_HISR(TMD_HISR, "SYSTEM H", TMC_Timer_HISR, TMD_HISR_Priority, TMD_HISR_Stack_Ptr, TMD_HISR_Stack_Size) != 0)
         fatal_error_handler(1);
 }
 

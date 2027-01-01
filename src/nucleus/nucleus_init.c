@@ -58,12 +58,12 @@ void SMI_Initialize(void)
 }
 
 /* initialize task timer control node. */
-void TMC_Init_Task_Timer(unsigned int *node, unsigned int arg)
+void TMC_Init_Task_Timer(struct NuTimer *tmr, void *task)
 {
-    node[4] = 0;
-    node[2] = arg;
-    node[0] = 0;
-    node[3] = 0;
+    tmr->prev = 0;
+    tmr->info = task;
+    tmr->type = 0;
+    tmr->next = 0;
 }
 
 /* initialize dynamic memory pool list and protect state. */

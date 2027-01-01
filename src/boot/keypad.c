@@ -178,7 +178,7 @@ int keypad_only_digit(unsigned int n)
 }
 
 /* return 1 once the first key scan has finished. */
-unsigned int keypad_scan_done(void)
+int keypad_scan_done(void)
 {
     return g_keypad_state.scan_done;
 }
@@ -215,7 +215,7 @@ void boot_keypad_init(void)
 {
     struct KeypadState *st = &g_keypad_state;
     unsigned int i;
-    unsigned int old;
+    void (*old)();
 
     KEYPAD->ctrl &= ~3u;
     KEYPAD->size = 0xFFFF0B09u;
@@ -226,9 +226,9 @@ void boot_keypad_init(void)
     KEYPAD->gpio[1] = 0u;
     KEYPAD->gpio[3] = 0x000FFFFFu;
     KEYPAD->touchpad_int_enable = 0u;
-    if (TCC_Create_HISR(st->hisr, "keypadH", (unsigned int)keypad_hisr_handler,
+    if (TCC_Create_HISR(st->hisr, "keypadH", keypad_hisr_handler,
                      st->hisr_prio, st->stack, 2048u) == 0) {
-        if (TCC_Register_LISR((int)vic_get_irq_bit(17), (unsigned int)keypad_irq_activate, &old) == 0) {
+        if (TCC_Register_LISR((int)vic_get_irq_bit(17), keypad_irq_activate, &old) == 0) {
             KEYPAD->int_enable = KEYPAD_INT_SCAN_DONE;
             KEYPAD->ctrl = ~0xC000u;
             memset(st->lock, 0, 8u);
