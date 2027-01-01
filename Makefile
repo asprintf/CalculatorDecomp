@@ -48,16 +48,16 @@ match-s: check-rom
 match-lib: check-rom
 	python3 tools/match_lib.py $(ROM)
 
-match-unpack:
+match-rom: check-rom
+	python3 tools/link_rom.py --rom $(ROM) --check
+
+unpack:
 	@test -n "$(IMG)" || { echo "use make unpack IMG=path/to/bootloader.img"; exit 1; }
 	python3 tools/unpack_img.py $(IMG) $(LOADER)
 
 match-loader:
 	@test -f "$(LOADER)" || { echo "no boot loader at $(LOADER): use make unpack IMG=path/to/bootloader.img"; exit 1; }
 	TARGET=bootloader python3 tools/match_c.py $(LOADER) --write
-
-rom: check-rom
-	python3 tools/link_rom.py --rom $(ROM) --check
 
 rom: check-rom
 	python3 tools/link_rom.py --rom $(ROM) --mirror $(if $(KEYS),--keys $(KEYS))
