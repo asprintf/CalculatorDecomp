@@ -122,16 +122,17 @@ void isrmgr_hisr_trigger(void)
 void isrmgr_hisr_handler(void)
 {
     int i;
+    unsigned int slot;
 
-    for (i = 0; i < 33; i++) {
-        unsigned char idx = (unsigned char)i;
-        if (drv18_cmd_3f0(idx) == 1) {
-            void (*cb)(unsigned int) = (void (*)(unsigned int))g_isrmgr.slots[idx].cb;
+    for (i = 0, slot = 0; i < 33; i++, slot = (unsigned char)(slot + 1)) {
+        if (drv18_cmd_3f0(slot) == 1) {
+            void (*cb)(unsigned int) = (void (*)(unsigned int))g_isrmgr.slots[slot].cb;
+
             if (cb) {
-                cb(idx);
+                cb(slot);
             } else {
-                drv18_cmd_3f4(idx);
-                drv18_cmd_3f2(idx);
+                drv18_cmd_3f4(slot);
+                drv18_cmd_3f2(slot);
             }
         }
     }

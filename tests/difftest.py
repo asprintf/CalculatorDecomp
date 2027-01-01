@@ -5389,8 +5389,15 @@ def main():
              0x00010F98: STUB_BX_LR, syms["fill_64k_pages"]: STUB_BX_LR,
              0x00011344: STUB_BX_LR, syms["mmu_set_l1_section"]: STUB_BX_LR,
              0x00011060: STUB_BX_LR, syms["mmu_unmap_ap0_sections"]: STUB_BX_LR,
+          }),
+          # Real table helpers: compare all three L2 tables and the 16 words below them.
+          ((), {
+             0x00010FD4: STUB_RET_VAL(64), syms["get_cached_clamp127"]: STUB_RET_VAL(64),
+             0x00011344: stub_log_add(0, 1), syms["mmu_set_l1_section"]: stub_log_add(0, 1),
+             0x00011060: STUB_BX_LR, syms["mmu_unmap_ap0_sections"]: STUB_BX_LR,
+             0xA402DFC0: b"\x5A" * 0xC40,
           })],
-         []),
+         [(0xA402DFC0, 0xC40), (CALL_LOG + 16, 4)]),
         ("boot_verify_signed_block", ROM_BASE + 0x000032B0,
          [((BUF_BASE, BUF_BASE + 0x40), {
              BUF_BASE + 0x40: struct.pack("<I", 128),

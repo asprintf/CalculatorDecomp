@@ -266,7 +266,7 @@
   "00002D98": {
    "name": "isrmgr_hisr_handler",
    "status": "differs",
-   "score": 0.627
+   "score": 0.926
   },
   "00002E08": {
    "name": "drv_get_handle_23",
@@ -1515,8 +1515,8 @@
   },
   "000089BC": {
    "name": "uart_tx_write_buf",
-   "status": "differs",
-   "score": 0.596
+   "status": "match",
+   "score": 1.0
   },
   "00008A1C": {
    "name": "uart_hw_configure",
@@ -1660,8 +1660,8 @@
   },
   "000094DC": {
    "name": "timer_save_sp804_all",
-   "status": "differs",
-   "score": 0.136
+   "status": "match",
+   "score": 1.0
   },
   "0000960C": {
    "name": "poll_until_timeout",
@@ -2616,7 +2616,7 @@
   "000110A4": {
    "name": "mmu_init_sdram_tables",
    "status": "differs",
-   "score": 0.428
+   "score": 0.8
   },
   "000112A4": {
    "name": "mmu_get_l1_entry",

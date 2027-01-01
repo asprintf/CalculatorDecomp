@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 939/973 functions byte-matched (96.5%), 85.9% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 941/973 functions byte-matched (96.7%), 86.2% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">973/973 reconstructed, 955 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">939</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">34</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">941</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">32</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="110.8" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f0 sep1" x="21.0" y="131.4" width="26.1" height="25.1"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -461,7 +461,7 @@
 <rect class="f0 sep1" x="346.0" y="310.5" width="18.9" height="20.4"><title>000099FC SMC_Obtain_Semaphore, 204 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="346.0" y="330.9" width="18.9" height="19.6"><title>00009AD0 SMC_Delete_Semaphore, 196 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="346.0" y="350.5" width="18.9" height="19.2"><title>0000992C SMC_Create_Semaphore, 192 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="346.0" y="369.8" width="18.9" height="18.0"><title>000094DC timer_save_sp804_all, 180 bytes, tested</title></rect>
+<rect class="f0 sep1" x="346.0" y="369.8" width="18.9" height="18.0"><title>000094DC timer_save_sp804_all, 180 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="346.0" y="387.8" width="18.9" height="15.2"><title>00008644 console_vprintf_ch, 152 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="364.9" y="310.5" width="18.1" height="15.9"><title>000096D0 Application_Initialize, 152 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="383.0" y="310.5" width="17.6" height="15.9"><title>00008B98 uart_read_status_regs, 148 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -471,7 +471,7 @@
 <rect class="f0 sep1" x="364.9" y="326.4" width="15.0" height="14.6"><title>000098B4 SMC_Release_Semaphore, 116 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="364.9" y="341.0" width="15.0" height="13.6"><title>00009814 fatal_error_handler, 108 bytes, tested</title></rect>
 <rect class="f0 sep1" x="364.9" y="354.6" width="15.0" height="13.1"><title>000082D8 drv7_cmd_3e9_write_buf, 104 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="364.9" y="367.7" width="15.0" height="12.1"><title>000089BC uart_tx_write_buf, 96 bytes, tested</title></rect>
+<rect class="f0 sep1" x="364.9" y="367.7" width="15.0" height="12.1"><title>000089BC uart_tx_write_buf, 96 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="364.9" y="379.8" width="15.0" height="11.6"><title>00008264 drv7_cmd_3ea_write_str, 92 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="364.9" y="391.4" width="15.0" height="11.6"><title>000083A0 uart_irq_dispatch, 92 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="379.9" y="326.4" width="13.6" height="12.8"><title>000084E4 uart_hisr_handler, 92 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1046,6 +1046,6 @@
 <text class="m" font-size="11" x="20" y="576">00004DB8</text><text font-size="11" x="86" y="576">spi_nand_program_page</text><rect class="f1" x="250" y="567" width="60.6" height="9" rx="2"/><text font-size="11" x="316.6" y="576">512, 48%</text>
 <text class="m" font-size="11" x="20" y="593">00019A48</text><text font-size="11" x="86" y="593">c2i_ASN1_INTEGER</text><rect class="f1" x="250" y="584" width="60.6" height="9" rx="2"/><text font-size="11" x="316.6" y="593">512, 97%</text>
 <text class="m" font-size="11" x="20" y="610">00016544</text><text font-size="11" x="86" y="610">double_extract_frac_digits</text><rect class="f1" x="250" y="601" width="58.7" height="9" rx="2"/><text font-size="11" x="314.7" y="610">496, 28%</text>
-<text class="m" font-size="11" x="20" y="627">000110A4</text><text font-size="11" x="86" y="627">mmu_init_sdram_tables</text><rect class="f1" x="250" y="618" width="53.5" height="9" rx="2"/><text font-size="11" x="309.5" y="627">452, 43%</text>
+<text class="m" font-size="11" x="20" y="627">000110A4</text><text font-size="11" x="86" y="627">mmu_init_sdram_tables</text><rect class="f1" x="250" y="618" width="53.5" height="9" rx="2"/><text font-size="11" x="309.5" y="627">452, 80%</text>
 <text class="m" font-size="11" x="20" y="644">0000F548</text><text font-size="11" x="86" y="644">xmodem_recv_packet</text><rect class="f1" x="250" y="635" width="50.7" height="9" rx="2"/><text font-size="11" x="306.7" y="644">428, 99%</text>
 </svg>

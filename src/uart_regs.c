@@ -223,13 +223,18 @@ void uart_hisr_handler(void)
 /* 0x000089BC: acquire UART mutex and transmit buffer byte-by-byte with sleep backoff. */
 int uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int len)
 {
-    int rc = thunk_obtain_sem_add8(ctx);
+    int rc;
     unsigned int i;
+    int st;
 
+    rc = thunk_obtain_sem_add8(ctx);
     if (rc == 0) {
-        for (i = 0u; i < len; i++) {
-            while (uart_tx_enqueue_byte(ctx, buf[i]) != 0)
+        for (i = 0; i < len; i++) {
+            st = uart_tx_enqueue_byte(ctx, buf[i]);
+            while (st != 0) {
                 TCC_Task_Sleep(1u);
+                st = uart_tx_enqueue_byte(ctx, buf[i]);
+            }
         }
         thunk_release_sem_add8(ctx);
     }

@@ -633,9 +633,11 @@ int uart_slot_init_irq(unsigned int ch, unsigned int irq)
 
 extern unsigned char g_isrmgr_prio;
 extern unsigned char g_isrmgr_stack[];
-extern unsigned char g_mmu_l2_table_0[];
-extern unsigned char g_mmu_l2_table_1[];
-extern unsigned char g_mmu_l2_table_2[];
+extern unsigned int g_mmu_l2_tables[3][256];
+/* Linker symbols: the ROM loads these addresses from its literal pool. */
+extern unsigned char g_mmu_va_11e00000[];
+extern unsigned char g_mmu_va_17f00000[];
+extern unsigned char g_mmu_va_18000000[];
 
 /* isrmgr_init moved to src/isrmgr.c. */
 
@@ -643,57 +645,60 @@ extern unsigned char g_mmu_l2_table_2[];
 /* 0x000110A4: build L2 page tables and map SDRAM top/bottom sections in L1 MMU table. */
 void mmu_init_sdram_tables(void)
 {
-    unsigned int sdram_end = (get_cached_clamp127() << 20) + 0x10000000u;
-    unsigned int pa = sdram_end - 0x10000u;
-    unsigned int count, i, rem, cur_idx;
+    unsigned int end = (unsigned int)g_sdram_base + (get_cached_clamp127() << 20);
+    unsigned int pa;
+    unsigned int pa2;
+    unsigned int n;
+    unsigned int i;
+    unsigned int rem;
+    unsigned int idx;
 
-    zero_u32_array((unsigned int *)g_mmu_l2_table_0, 256u);
-    zero_u32_array((unsigned int *)g_mmu_l2_table_1, 256u);
-    zero_u32_array((unsigned int *)g_mmu_l2_table_2, 256u);
-    count = div_ceil_64k(0x100000u);
-    for (i = count; i != 0u; i--) {
-        fill_64k_pages(g_mmu_l2_table_1, i - 1u, (pa & 0xFFFF0000u) | 0xFF1u);
+    zero_u32_array(g_mmu_l2_tables[0], 256u);
+    zero_u32_array(g_mmu_l2_tables[1], 256u);
+    zero_u32_array(g_mmu_l2_tables[2], 256u);
+    n = div_ceil_64k(0x100000u);
+    pa = end - 0x10000u;
+    i = n;
+    rem = n;
+    while (i != 0u && rem != 0u) {
+        fill_64k_pages(g_mmu_l2_tables[1], i - 1u, (pa & 0xFFFF0000u) | 0xFF1u);
+        rem--;
         pa -= 0x10000u;
+        i--;
+    }
+    /* rem is already 0 here, so the ROM never runs this loop. */
+    i = n;
+    while (rem != 0u && i != 0u) {
+        fill_64k_pages(g_mmu_l2_tables[0], i - 1u, (pa & 0xFFFF0000u) | 0xFF1u);
+        rem--;
+        pa -= 0x10000u;
+        i--;
     }
     rem = div_ceil_64k(65024u);
-    {
-        unsigned int pa2 = pa;
-        unsigned int idx = count;
-        unsigned int e0 = count;
-        unsigned int n2 = rem;
-        while (idx != 0u && n2 != 0u) {
-            fill_64k_pages(g_mmu_l2_table_0, idx - 1u, (pa2 & 0xFFFF0000u) | 0xFF1u);
-            pa2 -= 0x10000u;
-            idx--;
-            n2--;
-        }
-        pa = pa2;
-        cur_idx = idx - 1u - rem;
-        pa2 -= (rem << 16);
-        e0 = idx;
-        while (e0 != 0u && cur_idx < count) {
-            fill_64k_pages(g_mmu_l2_table_0, cur_idx, (pa2 & 0xFFFF0000u) | 0xFFDu);
-            cur_idx--;
-            pa2 -= 0x10000u;
-            e0--;
-        }
+    idx = i - 1u - rem;
+    pa2 = pa - (rem << 16);
+    /* idx has no lower bound: the last pass writes the 16 words below table 0. */
+    while (i != 0u) {
+        fill_64k_pages(g_mmu_l2_tables[0], idx, (pa2 & 0xFFFF0000u) | 0xFFDu);
+        i--;
+        pa2 -= 0x10000u;
+        idx--;
     }
-    for (i = rem; i != 0u; i--) {
-        fill_64k_pages(g_mmu_l2_table_2, i - 1u, (pa & 0xFFFF0000u) | 0xFFDu);
+    while (rem != 0u) {
+        fill_64k_pages(g_mmu_l2_tables[2], rem - 1u, (pa & 0xFFFF0000u) | 0xFFDu);
         pa -= 0x10000u;
+        rem--;
     }
-    mmu_set_l1_section(0x18000000u, ((unsigned int)g_mmu_l2_table_2 & 0xFFFFFC00u) | 0x11u);
-    mmu_set_l1_section(sdram_end - 0x100000u, ((unsigned int)g_mmu_l2_table_1 & 0xFFFFFC00u) | 0x11u);
-    mmu_set_l1_section(sdram_end - 0x200000u, ((unsigned int)g_mmu_l2_table_0 & 0xFFFFFC00u) | 0x11u);
-    {
-        unsigned int va = sdram_end - 0x300000u;
-        while (va >= 0x11E00000u) {
-            mmu_set_l1_section(va, (va & 0xFFF00000u) | 0xC1Eu);
-            va -= 0x100000u;
-        }
+    mmu_set_l1_section((unsigned int)g_mmu_va_18000000, ((unsigned int)g_mmu_l2_tables[2] & 0xFFFFFC00u) | 0x11u);
+    mmu_set_l1_section(end - 0x100000u, ((unsigned int)g_mmu_l2_tables[1] & 0xFFFFFC00u) | 0x11u);
+    mmu_set_l1_section(end - 0x200000u, ((unsigned int)g_mmu_l2_tables[0] & 0xFFFFFC00u) | 0x11u);
+    end -= 0x300000u;
+    while (end >= (unsigned int)g_mmu_va_11e00000) {
+        mmu_set_l1_section(end, (end & 0xFFF00000u) | 0xC1Eu);
+        end -= 0x100000u;
     }
     mmu_unmap_ap0_sections();
-    mmu_set_l1_section(0x17F00000u, 0x17F00032u);
+    mmu_set_l1_section((unsigned int)g_mmu_va_17f00000, ((unsigned int)g_mmu_va_17f00000 & 0xFFF00000u) | 0x32u);
 }
 
 
@@ -780,34 +785,22 @@ int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap)
 /* 0x000094DC: snapshot 3 SP804 dual-timer blocks and clear enable bit 7. */
 void timer_save_sp804_all(unsigned int *out)
 {
-    static volatile unsigned int * const init_bases[3] = {
-        (volatile unsigned int *)0x90010000u,
-        (volatile unsigned int *)0x900C0000u,
-        (volatile unsigned int *)0x900D0000u,
-    };
-    volatile unsigned int *bases[3];
+    unsigned int bases[3] = { 0x90010000u, 0x900C0000u, 0x900D0000u };
     unsigned char i;
-    unsigned char idx;
+    unsigned char j;
+    unsigned char idx = 0;
 
-    bases[0] = init_bases[0];
-    bases[1] = init_bases[1];
-    bases[2] = init_bases[2];
     if (out == 0)
         return;
-    idx = 0u;
-    for (i = 0u; i < 3u; i++) {
-        volatile unsigned int *b = bases[i];
-        unsigned char j;
+    for (i = 0; i < 3; i++) {
+        unsigned int b = bases[i];
 
-        out[12u + i] = b[0x80u / 4u];
-        for (j = 0u; j < 2u; j++) {
-            unsigned int ctrl_off = (j != 0u) ? 0x28u : 0x08u;
-            unsigned int load_off = (j != 0u) ? 0x20u : 0x00u;
-
-            out[idx] = *(volatile unsigned int *)((volatile unsigned char *)b + ctrl_off);
-            out[idx + 6u] = *(volatile unsigned int *)((volatile unsigned char *)b + load_off);
-            *(volatile unsigned int *)((volatile unsigned char *)b + ctrl_off) &= ~0x80u;
-            idx = (unsigned char)(idx + 1u);
+        out[i + 12] = *(volatile unsigned int *)(b + 0x80u);
+        for (j = 0; j < 2; j++) {
+            out[idx] = *(volatile unsigned int *)(b + (j == 0 ? 0x08u : 0x28u));
+            out[idx + 6] = *(volatile unsigned int *)(b + (j ? 0x20u : 0x00u));
+            *(volatile unsigned int *)(b + (j == 0 ? 0x08u : 0x28u)) &= ~0x80u;
+            idx++;
         }
     }
 }

@@ -167,9 +167,7 @@ addr	name
 0xA402FCEC	g_nu_fcec
 0xA402956C	g_isrmgr_prio
 0xA40295C8	g_isrmgr_stack
-0xA402E000	g_mmu_l2_table_0
-0xA402E400	g_mmu_l2_table_1
-0xA402E800	g_mmu_l2_table_2
+0xA402E000	g_mmu_l2_tables
 0xA402A5DC	g_cb_a5dc
 0xA402A5E0	g_cb_a5e0
 0xA4028168	g_nu_prio_lut_8168
@@ -189,3 +187,6 @@ addr	name
 0xA402A728	g_uart_tx_buf
 0xA402FE48	g_ncs_fe48
 0xA402A5CC	g_tlv_cbs
+0x11E00000	g_mmu_va_11e00000
+0x17F00000	g_mmu_va_17f00000
+0x18000000	g_mmu_va_18000000
