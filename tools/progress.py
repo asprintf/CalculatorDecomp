@@ -11,6 +11,10 @@ Separately, "byte-matched" counts reconstructed functions whose GCC 4.4.1 build 
 the ROM: C/library functions recorded as matching in docs/progress/match.json plus
 assembly files.
 
+With TARGET=bootloader the boot loader is measured instead: a function counts only after
+its bytes were compared with the boot loader itself (match.json of that target), and
+functions shared with the boot ROM are counted apart from new ones.
+
 usage: progress.py [--ref GITREF] [--out DIR] [--checklist FILE]
        (default: working tree, output docs/progress)
 Adapted from IndestructibleDecomp's progress tracker.
@@ -18,9 +22,12 @@ Adapted from IndestructibleDecomp's progress tracker.
 import argparse, csv, io, json, re, subprocess
 from pathlib import Path
 
+import target
+
 ROOT = Path(__file__).resolve().parent.parent
 STAGES = ("tested", "reconstructed", "named", "unidentified")
-ROM_BASE = 0x00000000
+TARGET = target.get()
+ROM_BASE = TARGET.base
 # Intentionally omitted region (none — 0x00000100..0x000007D4 is reconstructed in src/startup/early_boot.S).
 OMITTED_SPAN = None
 # Verified libgcc.a object spans from tools/match_lib.py / docs/NOTES.md.
@@ -92,7 +99,46 @@ def addrs(text, by_name=None):
         found |= {int(m, 16) for m in re.findall(r"0x([0-9A-Fa-f]{8})", line, re.I)}
     return found
 
+def own_files(src, suffix):
+    """Files below src/ that belong to the boot ROM"""
+    return [f for f in src.list("src", suffix) if not f.startswith("src/bootloader/")]
+
+def measure_loader(src):
+    """Like measure() for the boot loader, with "shared" and "new" counts added."""
+    rel = lambda p: str(p.relative_to(ROOT))
+    sizes = {}
+    for l in src.text(rel(TARGET.decomp / "funcs.txt")).splitlines():
+        p = l.split()
+        if len(p) == 3 and not p[0].startswith("#"): sizes[int(p[0], 16)] = int(p[2])
+    if not sizes: return None
+    named = {int(r["addr"], 16): (r["name"], r["evidence"]) for r in
+             csv.DictReader(io.StringIO(src.text(rel(TARGET.decomp / "names.tsv"))), delimiter="\t")}
+    mj = src.text(rel(TARGET.progress / "match.json"))
+    done = {int(a, 16): r for a, r in (json.loads(mj)["functions"] if mj else {}).items() if int(a, 16) in sizes}
+    tested = {TARGET.base + int(x, 16) for x in
+              re.findall(r"^0x([0-9A-Fa-f]+)", src.text(rel(TARGET.decomp / "tested.txt")), re.M)}
+    matched = {a for a, r in done.items() if r["status"] in ("match", "library", "assembly")}
+    written = {a for a, r in done.items() if r.get("file", "").startswith("src/bootloader/")} | matched
+    # Shared: the boot ROM has the same function, so its source is used as it is.
+    shared = {a for a in matched if not done[a].get("file", "").startswith("src/bootloader/")
+              and done[a]["status"] != "library"}
+    library = {a for a in matched if done[a]["status"] == "library"}
+    new = set(sizes) - shared - library
+    status = {a: "tested" if a in written and (a in tested or a in library) else "reconstructed" if a in written else
+              "named" if a in named else "unidentified" for a in sizes}
+    counts = {k: sum(v == k for v in status.values()) for k in STAGES}
+    counts.update(total=len(sizes), omitted=0, matched=len(matched))
+    counts["bytes"] = {k: sum(sizes[a] for a in sizes if status[a] == k) for k in STAGES}
+    counts["bytes"].update(total=sum(sizes.values()), omitted=0, matched=sum(sizes[a] for a in matched))
+    counts["groups"] = {n: {"total": len(g), "matched": len(g & matched), "bytes": sum(sizes[a] for a in g),
+                            "matched_bytes": sum(sizes[a] for a in g & matched)}
+                        for n, g in (("shared", shared), ("library", library), ("new", new))}
+    return {"counts": counts, "status": status, "matched": matched, "scores": {a: r.get("score", 0.0) for a, r in done.items()},
+            "funcs": {a: "ARM" for a in sizes}, "sizes": sizes, "named": named, "omitted": [], "outside_list": [],
+            "groups": {"shared": shared, "library": library, "new": new}}
+
 def measure(src):
+    if TARGET.name != "bootrom": return measure_loader(src)
     funcs, sizes = {}, {}
     for l in src.text("decomp/funcs.txt").splitlines():
         p = l.split()
@@ -107,9 +153,9 @@ def measure(src):
     by_name = {name: addr for addr, (name, _) in named.items()}
     recon = set()
     asm_spans = []
-    for f in src.list("src", ".c"):
+    for f in own_files(src, ".c"):
         recon |= addrs(src.text(f), by_name)
-    for f in src.list("src", ".S"):
+    for f in own_files(src, ".S"):
         txt = src.text(f)
         recon |= addrs(txt, by_name)
         m = ASM_SPAN.search(txt)
@@ -118,7 +164,7 @@ def measure(src):
             asm_spans.append((base, base + size))
     tests = src.text("tests/difftest.py")
     tested = {ROM_BASE + int(m, 16) for m in re.findall(r"ROM_BASE \+ 0x([0-9A-Fa-f]+)", tests)}
-    for f in src.list("src", ".S"):
+    for f in own_files(src, ".S"):
         tested |= addrs(src.text(f), by_name)
     matched, scores, lib_matched = set(), {}, set()
     mj = src.text("docs/progress/match.json")
@@ -183,7 +229,7 @@ def measure(src):
     counts["bytes"]["total"] = sum(sizes[a] for a in active)
     counts["bytes"]["omitted"] = sum(sizes[a] for a in omitted)
     matched |= lib_matched
-    for f in src.list("src", ".S"):
+    for f in own_files(src, ".S"):
         matched |= addrs(src.text(f), by_name)
     matched = {a for a in matched if status.get(a) in ("tested", "reconstructed")}
     counts["matched"] = len(matched)
@@ -273,10 +319,12 @@ def progress_svg(m):
     head = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" role="img" aria-label="Reconstruction progress: %.1f%% of functions, %.1f%% of code bytes">'
             % (W, ty + 22 + 12 * 17, percent(c), byte_percent(c)), STYLE,
             '<rect class="bg" width="%d" height="%d" rx="8"/>' % (W, ty + 22 + 12 * 17),
-            '<text x="%d" y="26" font-size="15" font-weight="600">CX II BootROM: %d/%d functions byte-matched (%.1f%%), %.1f%% of code bytes</text>'
-            % (pad, c["matched"], c["total"], match_percent(c), match_byte_percent(c)),
+            '<text x="%d" y="26" font-size="15" font-weight="600">CX II %s: %d/%d functions byte-matched (%.1f%%), %.1f%% of code bytes</text>'
+            % (pad, "BootROM" if TARGET.name == "bootrom" else TARGET.title, c["matched"], c["total"], match_percent(c), match_byte_percent(c)),
             '<text class="m" font-size="11" x="%d" y="46">%d/%d reconstructed, %d tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>'
-            % (pad, c["tested"] + c["reconstructed"], c["total"], c["tested"])]
+            % (pad, c["tested"] + c["reconstructed"], c["total"], c["tested"]) if "groups" not in c else
+            '<text class="m" font-size="11" x="%d" y="46">Byte-matched: %d functions shared with the boot ROM, %d from libgcc, %d of %d new. Tiles: 8 KB bands; cells: functions sized by bytes.</text>'
+            % (pad, c["groups"]["shared"]["matched"], c["groups"]["library"]["matched"], c["groups"]["new"]["matched"], c["groups"]["new"]["total"])]
     lx = pad
     for name in SHOWN:
         n = sum(1 for a in funcs if shown(m, a) == name)
@@ -310,7 +358,23 @@ def badge_svg(label, value, color="#257de0"):
             '<text x="%d" y="14">%s</text><text x="%d" y="14">%s</text></g></svg>'
             % (lw + vw, esc(label), esc(value), lw, lw, vw, color, lw // 2, esc(label), lw + vw // 2, esc(value)))
 
+def checklist_loader(m):
+    c, g, named = m["counts"], m["groups"], m["named"]
+    out = ["# Boot loader function checklist", "",
+           "Generated by `tools/progress.py` -- do not edit by hand. A checked function compiles to the bytes of the boot loader.", "",
+           "| Group | Functions | Byte-matched | Bytes | Matched bytes |", "|---|---:|---:|---:|---:|"]
+    titles = {"shared": "Shared with the boot ROM", "library": "libgcc.a", "new": "New or changed"}
+    for k, t in titles.items():
+        r = c["groups"][k]; out.append("| %s | %d | %d | %d | %d |" % (t, r["total"], r["matched"], r["bytes"], r["matched_bytes"]))
+    out.append("| **Total** | **%d** | **%d** | **%d** | **%d** |" % (c["total"], c["matched"], c["bytes"]["total"], c["bytes"]["matched"]))
+    for k in ("new", "shared", "library"):
+        rows = [a for a in sorted(g[k]) if a in named]
+        out += ["", "## %s (%d%s)" % (titles[k], len(g[k]), ", %d without a name yet" % (len(g[k]) - len(rows)) if len(rows) < len(g[k]) else ""), ""]
+        out += ["- [%s] `%08X` %s -- %s" % ("x" if a in m["matched"] else " ", a, *named[a]) for a in rows]
+    return "\n".join(out) + "\n"
+
 def checklist_md(m):
+    if "groups" in m: return checklist_loader(m)
     c, st, named, funcs = m["counts"], m["status"], m["named"], m["funcs"]
     out = ["# Function checklist", "",
            "Generated by `tools/progress.py` -- do not edit by hand.", "",
@@ -347,7 +411,7 @@ def checklist_md(m):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ref", help="measure this git ref instead of the working tree")
-    ap.add_argument("--out", type=Path, default=ROOT / "docs" / "progress")
+    ap.add_argument("--out", type=Path, default=TARGET.progress)
     ap.add_argument("--checklist", type=Path, help="also write the checklist markdown here")
     a = ap.parse_args(argv)
     m = measure(GitRef(a.ref) if a.ref else WorkTree(ROOT))

@@ -1,0 +1,43 @@
+{
+ "counts": {
+  "tested": 15,
+  "reconstructed": 921,
+  "named": 39,
+  "unidentified": 1731,
+  "total": 2706,
+  "omitted": 0,
+  "matched": 936,
+  "bytes": {
+   "tested": 7368,
+   "reconstructed": 104420,
+   "named": 5380,
+   "unidentified": 393008,
+   "total": 510176,
+   "omitted": 0,
+   "matched": 111788
+  },
+  "groups": {
+   "shared": {
+    "total": 921,
+    "matched": 921,
+    "bytes": 104420,
+    "matched_bytes": 104420
+   },
+   "library": {
+    "total": 15,
+    "matched": 15,
+    "bytes": 7368,
+    "matched_bytes": 7368
+   },
+   "new": {
+    "total": 1770,
+    "matched": 0,
+    "bytes": 398388,
+    "matched_bytes": 0
+   }
+  }
+ },
+ "percent_reconstructed": 34.59,
+ "percent_bytes": 21.91,
+ "percent_matched": 34.59
+}

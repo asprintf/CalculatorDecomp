@@ -16,6 +16,8 @@ import os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import target
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OPT = ["-O2", "-funroll-loops", "--param", "max-unroll-times=2"]
 BASE_CFLAGS = [
@@ -67,7 +69,8 @@ def file_cflags(path):
     m = CFLAGS_OVERRIDE.search(head)
     opt = m.group(1).split() if m else DEFAULT_OPT
     base = [f for f in BASE_CFLAGS if not (f == "-fomit-frame-pointer" and ("-fno-omit-frame-pointer" in opt or "-mapcs-frame" in opt))]
-    return opt + base + include_flags()
+    define = ["-DBOOTLOADER"] if target.get().name == "bootloader" else []
+    return opt + base + define + include_flags()
 
 
 def compile_c(tc_bin, out_dir, c_files=None):
@@ -79,7 +82,9 @@ def compile_c(tc_bin, out_dir, c_files=None):
 
     def compile_one(rel):
         src = ROOT / rel
-        obj = out_dir / (Path(rel).stem + ".o")
+        # src/bootloader/ may hold its own version of a shared file: keep the object names apart
+        prefix = "bl_" if Path(rel).parts[:2] == ("src", "bootloader") else ""
+        obj = out_dir / (prefix + Path(rel).stem + ".o")
         cflags = file_cflags(src)
         cmd = [str(gcc)] + cflags + ["-c", str(src), "-o", str(obj)]
         res = subprocess.run(cmd, capture_output=True, text=True)

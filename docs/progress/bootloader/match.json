@@ -1,0 +1,5842 @@
+{
+ "compiler": "Sourcery G++ Lite 2009q3-68 (arm-none-eabi-gcc 4.4.1)",
+ "flags": "-O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-strict-aliasing -fno-inline-small-functions -fno-builtin -ffreestanding -nostdlib -Wall",
+ "generated_by": "tools/match_c.py",
+ "functions": {
+  "11201B74": {
+   "name": "boot_seed_rand_chip_id",
+   "status": "differs",
+   "score": 0.044,
+   "file": "src/boot/update.c"
+  },
+  "11201C30": {
+   "name": "batt_read_stub",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/platform/sys_stubs.c"
+  },
+  "11203B4C": {
+   "name": "auth_set_prod_tables",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_tables.c"
+  },
+  "11203B74": {
+   "name": "auth_set_dev_tables",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_tables.c"
+  },
+  "11203B9C": {
+   "name": "auth_get_root_table",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_tables.c"
+  },
+  "11203BC8": {
+   "name": "auth_get_entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_tables.c"
+  },
+  "11203C0C": {
+   "name": "auth_is_dev_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_tables.c"
+  },
+  "11203C1C": {
+   "name": "auth_toggle_dev_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_tables.c"
+  },
+  "11203C38": {
+   "name": "auth_clear_dev_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_tables.c"
+  },
+  "11203C4C": {
+   "name": "auth_set_dev_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_tables.c"
+  },
+  "11203C60": {
+   "name": "auth_toggle_table_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_tables.c"
+  },
+  "11203C7C": {
+   "name": "auth_entry_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_tables.c"
+  },
+  "11203DA8": {
+   "name": "auth_key_size_a",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_keys.c"
+  },
+  "11203DB4": {
+   "name": "auth_get_key_a0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_keys.c"
+  },
+  "11203DC0": {
+   "name": "auth_get_key_a1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_keys.c"
+  },
+  "11203DCC": {
+   "name": "auth_get_key_a2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_keys.c"
+  },
+  "11203DD8": {
+   "name": "auth_key_size_b",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_keys.c"
+  },
+  "11203DE4": {
+   "name": "auth_get_key_b0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_keys.c"
+  },
+  "11203DF0": {
+   "name": "auth_get_key_b1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_keys.c"
+  },
+  "11203DFC": {
+   "name": "auth_get_key_b2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/auth_keys.c"
+  },
+  "11203E08": {
+   "name": "sha256_hw_read_digest",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "11203E64": {
+   "name": "crypt_sha_read_digest",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "11203E74": {
+   "name": "sha256_hw_process_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "11203F00": {
+   "name": "crypt_sha_process_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "11203F10": {
+   "name": "crypt_sha_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "11203F78": {
+   "name": "crypt_sha_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "11203FAC": {
+   "name": "crypt_sha_cmd_process_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "11203FE4": {
+   "name": "sha256_update",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "11204044": {
+   "name": "crypt_sha_cmd_read_digest",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "1120407C": {
+   "name": "sha256_final",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "11204198": {
+   "name": "sha256_reset",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "112041D0": {
+   "name": "sha256_hash_chunked",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/crypt_sha.c"
+  },
+  "11204A90": {
+   "name": "efuse_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/efuse.c"
+  },
+  "11204AC4": {
+   "name": "efuse_get_id",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/efuse.c"
+  },
+  "11204B1C": {
+   "name": "efuse_read_id",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/efuse.c"
+  },
+  "11204B4C": {
+   "name": "efuse_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/efuse.c"
+  },
+  "1120523C": {
+   "name": "gpio_is_valid",
+   "status": "differs",
+   "score": 0.75,
+   "file": "src/drivers/gpio.c"
+  },
+  "1120524C": {
+   "name": "gpio_save_int_masks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "112052B8": {
+   "name": "gpio_restore_int_masks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "11205318": {
+   "name": "gpio_snapshot_regs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "11205548": {
+   "name": "gpio_init_hw",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "1120560C": {
+   "name": "gpio_deinit_hw",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "11205610": {
+   "name": "gpio_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "1120615C": {
+   "name": "gpio_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "11206190": {
+   "name": "gpio_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "112061B8": {
+   "name": "gpio_get_snapshot",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "112061F8": {
+   "name": "gpio_get_pin_number",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "1120624C": {
+   "name": "gpio_int_disable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "11206290": {
+   "name": "gpio_int_enable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "112062D8": {
+   "name": "gpio_int_ack",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "11206320": {
+   "name": "gpio_int_raw",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "11206370": {
+   "name": "gpio_int_pending",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "112063BC": {
+   "name": "gpio_get_input",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "1120640C": {
+   "name": "gpio_set_output",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "11206458": {
+   "name": "gpio_set_reg24",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "112064A4": {
+   "name": "gpio_set_sticky",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "112064EC": {
+   "name": "gpio_set_invert",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "11206538": {
+   "name": "gpio_set_direction",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "11206584": {
+   "name": "gpio_configure",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/gpio.c"
+  },
+  "112066F0": {
+   "name": "isrmgr_register_slot",
+   "status": "differs",
+   "score": 0.82,
+   "file": "src/drivers/isrmgr.c"
+  },
+  "1120676C": {
+   "name": "isrmgr_init",
+   "status": "differs",
+   "score": 0.78,
+   "file": "src/drivers/isrmgr.c"
+  },
+  "1120686C": {
+   "name": "isrmgr_hisr_trigger",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/isrmgr.c"
+  },
+  "11208C68": {
+   "name": "mf_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/mf_data.c"
+  },
+  "11208C9C": {
+   "name": "mf_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/mf_data.c"
+  },
+  "11208D34": {
+   "name": "mf_cmd_get_code_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/mf_data.c"
+  },
+  "11208E70": {
+   "name": "mf_cmd_get_str_5300",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/mf_data.c"
+  },
+  "11208F44": {
+   "name": "mf_cmd_get_model_id",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/mf_data.c"
+  },
+  "11208FA8": {
+   "name": "boot_set_tlv_cbs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/mf_data.c"
+  },
+  "11209108": {
+   "name": "sha256_hash",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/mf_data.c"
+  },
+  "11209178": {
+   "name": "mf_verify_signed_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/mf_data.c"
+  },
+  "11209A38": {
+   "name": "sdram_bank_size_mb",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209A50": {
+   "name": "sdram_total_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209A8C": {
+   "name": "sdram_init_done",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209AA4": {
+   "name": "sdram_set_init_table",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209B1C": {
+   "name": "sdram_replay_init_table",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209BB8": {
+   "name": "sdram_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209CE0": {
+   "name": "sdram_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209D14": {
+   "name": "sdram_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209D3C": {
+   "name": "sdram_cmd_get_size_mb",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209D70": {
+   "name": "sdram_cmd_get_size_bytes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209D80": {
+   "name": "sdram_cmd_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209DA4": {
+   "name": "sdram_cmd_get_init_table",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209DCC": {
+   "name": "sdram_cmd_get_init_count",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209E00": {
+   "name": "sdram_cmd_set_init_table",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/sdram.c"
+  },
+  "11209E2C": {
+   "name": "sdram_size_mb_cx2",
+   "status": "differs",
+   "score": 0.714,
+   "file": "src/drivers/sdram.c"
+  },
+  "1120A00C": {
+   "name": "nand_geom_get",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_geom.c"
+  },
+  "1120A018": {
+   "name": "nand_geom_page_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_geom.c"
+  },
+  "1120A030": {
+   "name": "nand_geom_spare_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_geom.c"
+  },
+  "1120A040": {
+   "name": "nand_geom_page_align_down",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_geom.c"
+  },
+  "1120A058": {
+   "name": "nand_geom_align_down_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_geom.c"
+  },
+  "1120A078": {
+   "name": "nand_geom_block_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_geom.c"
+  },
+  "1120A094": {
+   "name": "nand_geom_block_pages",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_geom.c"
+  },
+  "1120A0A4": {
+   "name": "nand_geom_block_count",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_geom.c"
+  },
+  "1120A0B4": {
+   "name": "nand_geom_user_spare_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_geom.c"
+  },
+  "1120A0C4": {
+   "name": "nand_probe_otp_geom",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_geom.c"
+  },
+  "1120A1EC": {
+   "name": "nand_ctx_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand.c"
+  },
+  "1120A224": {
+   "name": "nand_ctx_deinit",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand.c"
+  },
+  "1120A22C": {
+   "name": "nand_drv_lock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand.c"
+  },
+  "1120A278": {
+   "name": "nand_drv_unlock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand.c"
+  },
+  "1120A6A0": {
+   "name": "spi_nand_build_cmd",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120A7EC": {
+   "name": "nand_page_number",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120A808": {
+   "name": "spi_nand_read_status_ecc",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120A87C": {
+   "name": "spi_nand_unlock_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120A914": {
+   "name": "nand_plane_select",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120A938": {
+   "name": "spi_nand_wait_ready",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120A9E8": {
+   "name": "spi_nand_write_spare_page",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120AB4C": {
+   "name": "nand_write_spare_pages",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120AC38": {
+   "name": "spi_nand_read_page_bytes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120AD08": {
+   "name": "spi_nand_read_spare_bytes",
+   "status": "differs",
+   "score": 0.051,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120AD64": {
+   "name": "nand_get_oob_wear_state",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120AE50": {
+   "name": "spi_nand_read_full_page",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120AE98": {
+   "name": "spi_nand_read_otp_page1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120AFF8": {
+   "name": "spi_nand_program_page",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120B204": {
+   "name": "nand_read_pages_retry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120B330": {
+   "name": "nand_spare_scatter",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120B3C0": {
+   "name": "nand_write_pages_spare",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120B4C4": {
+   "name": "nand_spare_gather",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120B7CC": {
+   "name": "nand_is_bad_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120B85C": {
+   "name": "nand_print_bad_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120B900": {
+   "name": "nand_erase_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120BA2C": {
+   "name": "nand_erase_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/spi_nand.c"
+  },
+  "1120D24C": {
+   "name": "nand_part_get_start",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D25C": {
+   "name": "nand_part_get_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D26C": {
+   "name": "nand_part_set_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D27C": {
+   "name": "nand_part_restore_limit",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D290": {
+   "name": "nand_part_get_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D2AC": {
+   "name": "nand_part_set_next_start",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D2DC": {
+   "name": "nand_part_limit_to_chip",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D308": {
+   "name": "nand_part_add_bad_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D368": {
+   "name": "nand_part_skip_bad_start",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D3A0": {
+   "name": "nand_part_locate_next",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D3C8": {
+   "name": "nand_part_locate_all",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D4B0": {
+   "name": "nand_part_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D5B8": {
+   "name": "nand_part_clear_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D5CC": {
+   "name": "nand_part_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D600": {
+   "name": "nand_part_cmd_restore_limit",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D634": {
+   "name": "nand_part_cmd_limit_to_chip",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D668": {
+   "name": "nand_part_cmd_set_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D6A8": {
+   "name": "nand_part_cmd_locate_all",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D6D8": {
+   "name": "nand_part_cmd_get_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D718": {
+   "name": "nand_part_cmd_get_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D758": {
+   "name": "nand_part_cmd_get_start",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_parts.c"
+  },
+  "1120D798": {
+   "name": "pmu_calc_pll_freq",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120D7C8": {
+   "name": "pmu_get_clock_freq",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120D87C": {
+   "name": "pmu_nop_1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120D880": {
+   "name": "pmu_nop_2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120D884": {
+   "name": "pmu_periph_is_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120D8DC": {
+   "name": "pmu_rail0_is_ready",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120D8FC": {
+   "name": "pmu_rail1_is_ready",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120D968": {
+   "name": "pmu_wakeup_ack_all",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120D97C": {
+   "name": "pmu_get_on_key_level",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120DA84": {
+   "name": "pmu_encode_clk_freq_code",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120DE84": {
+   "name": "pmu_set_800_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120DEF0": {
+   "name": "pmu_clr_800_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120DF5C": {
+   "name": "pmu_set_804_bit8",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120DF74": {
+   "name": "pmu_clear_804_bit8",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120DF8C": {
+   "name": "pmu_set_830_834_field",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E000": {
+   "name": "pmu_prepare_sleep",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E06C": {
+   "name": "pmu_periph_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E104": {
+   "name": "pmu_periph_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E1AC": {
+   "name": "pmu_wakeup_ack",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E1C8": {
+   "name": "pmu_set_818_bit4",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E1EC": {
+   "name": "pmu_rail0_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E214": {
+   "name": "pmu_rail1_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E23C": {
+   "name": "pmu_rail0_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E26C": {
+   "name": "pmu_rail1_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E29C": {
+   "name": "pmu_set_rail_state",
+   "status": "differs",
+   "score": 0.938,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E2DC": {
+   "name": "pmu_rails_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E8E4": {
+   "name": "pmu_set_direct_clock_reads",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E8F4": {
+   "name": "mmio_bic_locked",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E91C": {
+   "name": "mmio_orr_locked",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E944": {
+   "name": "pmu_install_sleep_code",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E998": {
+   "name": "clock_read_apb",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E9A0": {
+   "name": "clock_read_ahb",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E9A8": {
+   "name": "clock_read_cpu",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120E9B0": {
+   "name": "pmu_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120E9E4": {
+   "name": "pmu_cmd_set_830_834_field",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EA1C": {
+   "name": "pmu_cmd_prepare_sleep",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EA48": {
+   "name": "pmu_cmd_1016",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EA74": {
+   "name": "pmu_cmd_1015",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EAA0": {
+   "name": "pmu_cmd_get_rail",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EAD0": {
+   "name": "pmu_cmd_set_rail",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EB00": {
+   "name": "pmu_cmd_get_on_key_level",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EB30": {
+   "name": "pmu_cmd_clear_804_bit8",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EB5C": {
+   "name": "pmu_cmd_set_804_bit8",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EB88": {
+   "name": "pmu_cmd_set_800_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EBB8": {
+   "name": "pmu_cmd_get_810_bit4",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EBE8": {
+   "name": "pmu_cmd_get_810_bit0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EC18": {
+   "name": "pmu_cmd_810_bit0_is_clear",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EC2C": {
+   "name": "pmu_cmd_restore_clocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EC58": {
+   "name": "pmu_cmd_enter_sleep",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EC88": {
+   "name": "pmu_cmd_apply_pending_freq",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120ECB8": {
+   "name": "pmu_cmd_1030",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120ECE8": {
+   "name": "pmu_cmd_1029",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120ED18": {
+   "name": "pmu_cmd_set_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120ED44": {
+   "name": "pmu_cmd_get_freq_step",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120ED70": {
+   "name": "pmu_cmd_set_818_bit4",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120ED9C": {
+   "name": "pmu_cmd_get_clock_reg",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EDCC": {
+   "name": "pmu_cmd_get_pll_clock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EE28": {
+   "name": "pmu_cmd_reset",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EE44": {
+   "name": "pmu_cmd_get_apb_clock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EE70": {
+   "name": "clock_get_apb",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EE8C": {
+   "name": "pmu_cmd_get_ahb_clock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EEBC": {
+   "name": "clock_get_ahb",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EED8": {
+   "name": "pmu_cmd_get_cpu_clock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EF08": {
+   "name": "clock_get_cpu",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EF24": {
+   "name": "pmu_cmd_1009",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EFC0": {
+   "name": "pmu_cmd_wakeup_ack_all",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120EFEC": {
+   "name": "pmu_cmd_wakeup_ack",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120F014": {
+   "name": "pmu_cmd_wakeup_disable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120F040": {
+   "name": "pmu_cmd_wakeup_enable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120F06C": {
+   "name": "pmu_cmd_rails_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120F094": {
+   "name": "pmu_cmd_periph_is_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120F0C4": {
+   "name": "pmu_cmd_1012",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120F0EC": {
+   "name": "pmu_cmd_1011",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120F118": {
+   "name": "pmu_cmd_periph_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120F144": {
+   "name": "pmu_cmd_periph_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu_client.c"
+  },
+  "1120F170": {
+   "name": "ptt_clear_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/ptt_data.c"
+  },
+  "1120F184": {
+   "name": "ptt_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/ptt_data.c"
+  },
+  "1120F1B8": {
+   "name": "ptt_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/ptt_data.c"
+  },
+  "1120F1E0": {
+   "name": "ptt_cmd_read_first_u16",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/ptt_data.c"
+  },
+  "1120F224": {
+   "name": "ptt_cmd_write_entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/ptt_data.c"
+  },
+  "1120F268": {
+   "name": "ptt_cmd_read_entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/ptt_data.c"
+  },
+  "1120F2C4": {
+   "name": "ptt_cmd_reload",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/ptt_data.c"
+  },
+  "1120F2EC": {
+   "name": "ptt_clear_entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/ptt_data.c"
+  },
+  "1120F300": {
+   "name": "ptt_read_last_entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/ptt_data.c"
+  },
+  "1120F368": {
+   "name": "ptt_append_entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/ptt_data.c"
+  },
+  "1120F3E8": {
+   "name": "ptt_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/ptt_data.c"
+  },
+  "1120FDB4": {
+   "name": "serial_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial.c"
+  },
+  "11210114": {
+   "name": "RingBuf_Pop",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial.c"
+  },
+  "11210174": {
+   "name": "RingBuf_Push",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial.c"
+  },
+  "112101D4": {
+   "name": "RingBuf_Status",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial.c"
+  },
+  "11210208": {
+   "name": "RingBuf_Init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial.c"
+  },
+  "11210254": {
+   "name": "console_get_port",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "11210264": {
+   "name": "serial_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "112102B0": {
+   "name": "serial_set_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "11210334": {
+   "name": "serial_get_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "1121037C": {
+   "name": "serial_clear_stats",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "112103C0": {
+   "name": "console_clear_stats",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "112103D0": {
+   "name": "serial_has_data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "1121041C": {
+   "name": "console_has_data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "1121042C": {
+   "name": "serial_read_byte",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "11210478": {
+   "name": "console_read_into",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "1121048C": {
+   "name": "serial_write_byte",
+   "status": "differs",
+   "score": 0.829,
+   "file": "src/drivers/serial_client.c"
+  },
+  "112104D8": {
+   "name": "console_write_byte",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "112104EC": {
+   "name": "serial_write_str",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "1121054C": {
+   "name": "console_puts",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "11210560": {
+   "name": "serial_write_buf",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "112105CC": {
+   "name": "console_write_buf",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "112105E8": {
+   "name": "console_set_port",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_client.c"
+  },
+  "11210628": {
+   "name": "uart_irq_dispatch",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "1121068C": {
+   "name": "uart_rx_drain_fifo",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210714": {
+   "name": "uart_tx_pump_fifo",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "1121076C": {
+   "name": "uart_hisr_handler",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "112107C8": {
+   "name": "uart_slot_init_irq",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "112108CC": {
+   "name": "console_vprintf_ch",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210968": {
+   "name": "console_printf_ch",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210990": {
+   "name": "console_printf",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "112109BC": {
+   "name": "uart_clear_stats",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "112109DC": {
+   "name": "uart_reset_stats_save",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210A00": {
+   "name": "uart_deinit",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210A1C": {
+   "name": "uart_tx_empty",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210A34": {
+   "name": "uart_rx_empty",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210A4C": {
+   "name": "uart_rx_has_data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210A60": {
+   "name": "uart_tx_unlock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210A68": {
+   "name": "uart_tx_lock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210A74": {
+   "name": "uart_write_buf",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210A78": {
+   "name": "uart_write_byte",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210A94": {
+   "name": "uart_write_str",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210ABC": {
+   "name": "uart_read_byte",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210AC4": {
+   "name": "uart_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210B14": {
+   "name": "uart_set_baud_divisor",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210B70": {
+   "name": "uart_save_regs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210BA0": {
+   "name": "uart_restore_regs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210BE8": {
+   "name": "uart_tx_enqueue_byte",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210C44": {
+   "name": "uart_tx_write_buf",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210CA4": {
+   "name": "uart_hw_configure",
+   "status": "differs",
+   "score": 0.871,
+   "file": "src/drivers/uart.c"
+  },
+  "11210D24": {
+   "name": "uart_irq_disable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "11210D68": {
+   "name": "uart_irq_enable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/uart.c"
+  },
+  "112127E0": {
+   "name": "sfc_set_xip",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212824": {
+   "name": "sfc_rx_ready",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212838": {
+   "name": "sfc_tx_ready",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212848": {
+   "name": "sfc_cmd_complete",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212858": {
+   "name": "sfc_read_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "112128EC": {
+   "name": "sfc_abort",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212914": {
+   "name": "sfc_set_clk_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212940": {
+   "name": "sfc_set_clk_div",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "1121296C": {
+   "name": "sfc_reset",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "1121299C": {
+   "name": "sfc_read_fifo",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "112129E4": {
+   "name": "sfc_write_fifo",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212A30": {
+   "name": "sfc_write_cmd_regs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212A5C": {
+   "name": "sfc_wait_cmd_complete",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212ABC": {
+   "name": "sfc_start_cmd",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212C10": {
+   "name": "sfc_read_flash_status",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212C68": {
+   "name": "sfc_wait_rx_ready",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212C90": {
+   "name": "sfc_wait_tx_ready",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212CB8": {
+   "name": "sfc_read_data",
+   "status": "differs",
+   "score": 0.5,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212DB0": {
+   "name": "sfc_write_data",
+   "status": "differs",
+   "score": 0.5,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "11212EA8": {
+   "name": "sfc_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash.c"
+  },
+  "112133F0": {
+   "name": "timer_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/timer.c"
+  },
+  "112134C0": {
+   "name": "timer2_read_inv16",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/timer.c"
+  },
+  "112134E0": {
+   "name": "delay_ms",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/timer.c"
+  },
+  "11213520": {
+   "name": "delay_ms_thunk",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/timer.c"
+  },
+  "11213524": {
+   "name": "timer_save_sp804_all",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/timer.c"
+  },
+  "112135DC": {
+   "name": "timer_restore_sp804_all",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/timer.c"
+  },
+  "11213654": {
+   "name": "poll_until_timeout",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/timer.c"
+  },
+  "11213990": {
+   "name": "run_init_array",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/app_init.c"
+  },
+  "112139BC": {
+   "name": "nu_nop",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/app_init.c"
+  },
+  "112139C0": {
+   "name": "init_mem_pools",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/app_init.c"
+  },
+  "112139EC": {
+   "name": "nu_elapsed_ticks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/app_init.c"
+  },
+  "11213A08": {
+   "name": "Application_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/app_init.c"
+  },
+  "11213AB4": {
+   "name": "boot_stage1_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/app_init.c"
+  },
+  "11213FC4": {
+   "name": "thunk_wdog_disable_a",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/boot/boot.c"
+  },
+  "11214020": {
+   "name": "boot_fatal_error_hook",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/boot/boot.c"
+  },
+  "11214070": {
+   "name": "thunk_wdog_disable_b",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/boot/boot.c"
+  },
+  "11214100": {
+   "name": "boot_check_nand",
+   "status": "differs",
+   "score": 0.011,
+   "file": "src/boot/boot.c"
+  },
+  "11214420": {
+   "name": "boot_kernel_error",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot.c"
+  },
+  "1121444C": {
+   "name": "sys_create_mem_pools",
+   "status": "differs",
+   "score": 0.095,
+   "file": "src/boot/boot.c"
+  },
+  "1121463C": {
+   "name": "boot_get_stage",
+   "status": "differs",
+   "score": 0.5,
+   "file": "src/platform/sys_stubs.c"
+  },
+  "11214644": {
+   "name": "boot_stage_banner",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/update.c"
+  },
+  "11214650": {
+   "name": "fatal_set_hook0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/fatal_err.c"
+  },
+  "1121466C": {
+   "name": "fatal_set_hook1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/fatal_err.c"
+  },
+  "11214688": {
+   "name": "fatal_set_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/fatal_err.c"
+  },
+  "112146A4": {
+   "name": "fatal_get_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/fatal_err.c"
+  },
+  "112146C0": {
+   "name": "fatal_error_handler",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/fatal_err.c"
+  },
+  "11214ADC": {
+   "name": "SMC_Cleanup",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/smc.c"
+  },
+  "11214B04": {
+   "name": "SMC_Release_Semaphore",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/smc.c"
+  },
+  "11214B7C": {
+   "name": "SMC_Create_Semaphore",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/smc.c"
+  },
+  "11214C4C": {
+   "name": "SMC_Obtain_Semaphore",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/smc.c"
+  },
+  "11214D20": {
+   "name": "SMC_Delete_Semaphore",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/smc.c"
+  },
+  "1121507C": {
+   "name": "DMC_Memory_Block_Size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/dmc.c"
+  },
+  "112150F8": {
+   "name": "DMC_Resize_Memory",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/dmc.c"
+  },
+  "112152F0": {
+   "name": "DMC_Cleanup",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/dmc.c"
+  },
+  "11215320": {
+   "name": "DMC_Deallocate_Memory",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/dmc.c"
+  },
+  "11215610": {
+   "name": "DMC_Delete_Memory_Pool",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/dmc.c"
+  },
+  "112156EC": {
+   "name": "DMC_Create_Memory_Pool",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/dmc.c"
+  },
+  "11215838": {
+   "name": "DMC_Allocate_Memory",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/dmc.c"
+  },
+  "11215DD0": {
+   "name": "CSC_Place_On_List",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/csc.c"
+  },
+  "11215E00": {
+   "name": "CSC_Priority_Place_On_List",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/csc.c"
+  },
+  "11215E78": {
+   "name": "CSC_Remove_From_List",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/csc.c"
+  },
+  "11215EAC": {
+   "name": "DMF_Established_Memory_Pools",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/dmf.c"
+  },
+  "11215EC4": {
+   "name": "DMF_Memory_Pool_Information",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/dmf.c"
+  },
+  "11215FD0": {
+   "name": "DMF_Memory_Pool_Pointers",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/dmf.c"
+  },
+  "11216030": {
+   "name": "TMC_Init_Task_Timer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "11216048": {
+   "name": "TMC_Stop_Timer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tmc.c"
+  },
+  "112160CC": {
+   "name": "TMC_Stop_Task_Timer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tmc.c"
+  },
+  "112160DC": {
+   "name": "TMC_Start_Timer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tmc.c"
+  },
+  "11216238": {
+   "name": "TMC_Timer_Expiration",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tmc.c"
+  },
+  "11216378": {
+   "name": "TMC_Timer_HISR",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tmc.c"
+  },
+  "112163D8": {
+   "name": "TMC_Start_Task_Timer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tmc.c"
+  },
+  "112163DC": {
+   "name": "TCC_Current_Task_Pointer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11216414": {
+   "name": "TCC_Current_HISR_Pointer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "1121644C": {
+   "name": "TCC_Register_LISR",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "1121657C": {
+   "name": "TCC_Dispatch_LISR",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "112165CC": {
+   "name": "TCC_Time_Slice",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11216654": {
+   "name": "TCC_Signal_Shell",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11216824": {
+   "name": "TCC_Relinquish",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11216898": {
+   "name": "TCC_Suspend_Task",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11216ABC": {
+   "name": "TCC_Task_Shell",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11216B10": {
+   "name": "TCC_Task_Sleep",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11216B58": {
+   "name": "TCC_Suspend_Service",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11216BA0": {
+   "name": "TCC_Resume_Task",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11216D64": {
+   "name": "TCC_Task_Timeout",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11216E30": {
+   "name": "TCC_Resume_Service",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11216EA8": {
+   "name": "TCC_Terminate_Task",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "1121700C": {
+   "name": "TCC_Reset_Task",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11217084": {
+   "name": "TCC_Delete_HISR",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "112170D4": {
+   "name": "TCC_Delete_Task",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11217124": {
+   "name": "TCC_Create_HISR",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11217214": {
+   "name": "TCC_Create_Task",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tcc.c"
+  },
+  "11218F04": {
+   "name": "dmc_free_if_in_pool",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/pool_alloc.c"
+  },
+  "11218F28": {
+   "name": "pool_set_fallback",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/pool_alloc.c"
+  },
+  "11218F3C": {
+   "name": "pool_alloc_or_fallback",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/pool_alloc.c"
+  },
+  "11218FC0": {
+   "name": "pool_add_range",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/pool_alloc.c"
+  },
+  "1121903C": {
+   "name": "pool_check_range_min",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/pool_alloc.c"
+  },
+  "11219150": {
+   "name": "pool_alloc_from_ranges",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/pool_alloc.c"
+  },
+  "112191D0": {
+   "name": "pool_free_by_range",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/pool_alloc.c"
+  },
+  "112192D0": {
+   "name": "snprintf_wrapper",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_core.c"
+  },
+  "1121939C": {
+   "name": "thunk_vsprintf_ext_0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_core.c"
+  },
+  "112193A4": {
+   "name": "vsprintf_ext",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_core.c"
+  },
+  "11219D28": {
+   "name": "vsnprintf_bounded",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_core.c"
+  },
+  "1121B404": {
+   "name": "memcmp",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/libc.c"
+  },
+  "1121B49C": {
+   "name": "memcpy",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/libc.c"
+  },
+  "1121B4A0": {
+   "name": "memset",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/libc.c"
+  },
+  "1121B604": {
+   "name": "strlen",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/libc.c"
+  },
+  "1121B62C": {
+   "name": "strncpy",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/libc.c"
+  },
+  "1121B814": {
+   "name": "reverse_bytes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/libc.c"
+  },
+  "1121B8A4": {
+   "name": "fmt_decimal_digits",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_fmt.c"
+  },
+  "1121BAF8": {
+   "name": "fmt_scientific_exp",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_fmt.c"
+  },
+  "1121BC00": {
+   "name": "va_arg_double_abs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/libc.c"
+  },
+  "1121BC58": {
+   "name": "fmt_double_efg",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_fmt.c"
+  },
+  "1121BF40": {
+   "name": "err_tbl_lookup_str",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_fmt.c"
+  },
+  "1121C478": {
+   "name": "strcpy_inline",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/libc.c"
+  },
+  "1121C494": {
+   "name": "double_normalize_pow10",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_fmt.c"
+  },
+  "1121CA24": {
+   "name": "get_pow10_table",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_fmt.c"
+  },
+  "1121CA30": {
+   "name": "get_pow10_neg_table",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_fmt.c"
+  },
+  "1121CA3C": {
+   "name": "double_extract_frac_digits",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/printf_fmt.c"
+  },
+  "1121CD14": {
+   "name": "get_errno_addr",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/platform/sys_stubs.c"
+  },
+  "11235DCC": {
+   "name": "nand_erase_good_blocks",
+   "status": "differs",
+   "score": 0.333,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11235E74": {
+   "name": "nand_read_skip_bad",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11235F9C": {
+   "name": "nand_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11235FD0": {
+   "name": "nand_cmd_get_io_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236004": {
+   "name": "nand_cmd_set_io_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236030": {
+   "name": "nand_cmd_read_pages_raw",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236080": {
+   "name": "nand_cmd_get_wear_state",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112360C8": {
+   "name": "nand_cmd_is_bad_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236104": {
+   "name": "nand_cmd_erase_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236144": {
+   "name": "nand_cmd_erase_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236180": {
+   "name": "nand_cmd_write_spare_user",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112361E0": {
+   "name": "nand_cmd_read_spare_user",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236240": {
+   "name": "nand_cmd_write_spare",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "1123628C": {
+   "name": "nand_cmd_read_spare",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112362DC": {
+   "name": "nand_cmd_write_pages",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "1123633C": {
+   "name": "nand_cmd_read_pages",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "1123639C": {
+   "name": "nand_cmd_print_bad_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112363CC": {
+   "name": "nand_load_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "1123643C": {
+   "name": "nand_page_align_down",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236460": {
+   "name": "nand_block_align_down",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "1123648C": {
+   "name": "nand_get_info_byte1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112364A4": {
+   "name": "nand_get_info_byte0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112364BC": {
+   "name": "nand_get_name",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112364D4": {
+   "name": "nand_get_block_count",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112364EC": {
+   "name": "nand_get_pages_per_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236504": {
+   "name": "nand_get_user_spare_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "1123651C": {
+   "name": "nand_get_spare_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236534": {
+   "name": "nand_get_page_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236554": {
+   "name": "nand_get_block_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "1123656C": {
+   "name": "nand_pages_to_block_end",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112365A8": {
+   "name": "nand_reset_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112365CC": {
+   "name": "nand_raw_is_bad_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112365DC": {
+   "name": "nand_raw_erase_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112365F0": {
+   "name": "nand_raw_erase_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236600": {
+   "name": "nand_raw_write_spare",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "1123661C": {
+   "name": "nand_raw_read_spare",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236638": {
+   "name": "nand_write_units",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11236764": {
+   "name": "nand_read_units",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "112368B0": {
+   "name": "nor_open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nor_client.c"
+  },
+  "112368BC": {
+   "name": "nor_cmd_1040",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nor_client.c"
+  },
+  "112368E8": {
+   "name": "nor_cmd_1030",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nor_client.c"
+  },
+  "1123692C": {
+   "name": "nor_cmd_erase",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nor_client.c"
+  },
+  "1123695C": {
+   "name": "nor_cmd_1021",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nor_client.c"
+  },
+  "11236990": {
+   "name": "nor_cmd_1020",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nor_client.c"
+  },
+  "112369BC": {
+   "name": "nor_cmd_write",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nor_client.c"
+  },
+  "11236A04": {
+   "name": "nor_cmd_1001",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nor_client.c"
+  },
+  "11236A4C": {
+   "name": "nor_cmd_1000",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nor_client.c"
+  },
+  "11236A90": {
+   "name": "nor_cmd_1031",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nor_client.c"
+  },
+  "11236AC0": {
+   "name": "sfc_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash_client.c"
+  },
+  "11236AF4": {
+   "name": "sfc_cmd_xip_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash_client.c"
+  },
+  "11236B24": {
+   "name": "sfc_cmd_xip_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash_client.c"
+  },
+  "11236B54": {
+   "name": "sfc_cmd_read_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash_client.c"
+  },
+  "11236B80": {
+   "name": "sfc_cmd_read_flash_status",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash_client.c"
+  },
+  "11236BD8": {
+   "name": "sfc_cmd_read_data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash_client.c"
+  },
+  "11236C34": {
+   "name": "sfc_cmd_write_data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash_client.c"
+  },
+  "11236C8C": {
+   "name": "sfc_cmd_start",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/serial_flash_client.c"
+  },
+  "112378D0": {
+   "name": "boot_xmodem_update_nor",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/update.c"
+  },
+  "112379EC": {
+   "name": "boot_xmodem_download",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/update.c"
+  },
+  "11237B9C": {
+   "name": "popcount_u32",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237BC4": {
+   "name": "keypad_total_pressed",
+   "status": "differs",
+   "score": 0.889,
+   "file": "src/boot/keypad.c"
+  },
+  "11237BFC": {
+   "name": "keypad_is_key_pressed",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237C18": {
+   "name": "keypad_match_chord",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237C88": {
+   "name": "keypad_only_ctrl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237C98": {
+   "name": "keypad_chord_recovery",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237CAC": {
+   "name": "keypad_chord_mfg_data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237CC0": {
+   "name": "keypad_chord_doc_enter_ee",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237CD4": {
+   "name": "keypad_chord_boot_loader",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237CE8": {
+   "name": "keypad_chord_doc_enter_2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237CFC": {
+   "name": "keypad_chord_doc_enter_minus",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237D10": {
+   "name": "keypad_chord_esc_menu_minus",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237D24": {
+   "name": "keypad_only_enter",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237D64": {
+   "name": "keypad_only_digit",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237DB8": {
+   "name": "keypad_scan_done",
+   "status": "differs",
+   "score": 0.571,
+   "file": "src/boot/keypad.c"
+  },
+  "11237FA8": {
+   "name": "keypad_wait_ready",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/keypad.c"
+  },
+  "11237FD4": {
+   "name": "boot_runs_from_sdram",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_image.c"
+  },
+  "11237FF4": {
+   "name": "call_fn_ptr",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_image.c"
+  },
+  "11238000": {
+   "name": "boot_jump_to_image",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_image.c"
+  },
+  "11238064": {
+   "name": "boot_load_and_exec_part",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_image.c"
+  },
+  "11238A80": {
+   "name": "boot_decompress_image",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/decompress.c"
+  },
+  "11238B7C": {
+   "name": "boot_load_nand_image",
+   "status": "differs",
+   "score": 0.838,
+   "file": "src/boot/boot_image.c"
+  },
+  "11238E28": {
+   "name": "nand_part_load_image",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_image.c"
+  },
+  "11238E48": {
+   "name": "nand_part_write",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_image.c"
+  },
+  "11238E70": {
+   "name": "nand_part_erase",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_image.c"
+  },
+  "11238E94": {
+   "name": "nand_print_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_image.c"
+  },
+  "11239088": {
+   "name": "decomp_write_halfwords",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/decompress.c"
+  },
+  "1123913C": {
+   "name": "decomp_feed_header",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/decompress.c"
+  },
+  "112391E4": {
+   "name": "decomp_feed_data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/decompress.c"
+  },
+  "11239214": {
+   "name": "decomp_finish",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/battery.c"
+  },
+  "11239218": {
+   "name": "decomp_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/battery.c"
+  },
+  "11239238": {
+   "name": "boot_print_device_id",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/battery.c"
+  },
+  "1123928C": {
+   "name": "batt_is_low",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/battery.c"
+  },
+  "112392B0": {
+   "name": "batt_is_ok",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/battery.c"
+  },
+  "112392D4": {
+   "name": "boot_check_battery",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/battery.c"
+  },
+  "11239324": {
+   "name": "on_key_is_pressed",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/battery.c"
+  },
+  "11239338": {
+   "name": "on_key_wait_release",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/battery.c"
+  },
+  "11239368": {
+   "name": "boot_power_off",
+   "status": "differs",
+   "score": 0.696,
+   "file": "src/boot/battery.c"
+  },
+  "112393D4": {
+   "name": "boot_reboot_or_poweroff",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239448": {
+   "name": "boot_countdown_reboot",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "112394AC": {
+   "name": "thunk_wait_on_key_reset",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "112394B0": {
+   "name": "boot_fatal_error",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "112394D8": {
+   "name": "sum8_checksum",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "1123950C": {
+   "name": "console_has_data_u8",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "1123951C": {
+   "name": "thunk_console_write_byte",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239520": {
+   "name": "xmodem_send_nak",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239528": {
+   "name": "xmodem_send_ack",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239530": {
+   "name": "xmodem_send_can",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239538": {
+   "name": "console_read_byte",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "1123954C": {
+   "name": "console_read_byte_timeout",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239620": {
+   "name": "console_drain_input",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239658": {
+   "name": "xmodem_recv_packet",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239818": {
+   "name": "xmodem_recv_stream",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239910": {
+   "name": "console_reset_and_flush",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239964": {
+   "name": "boot_before_jump_hook",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239A0C": {
+   "name": "boot_save_load_time",
+   "status": "differs",
+   "score": 0.375,
+   "file": "src/boot/xmodem.c"
+  },
+  "11239BE8": {
+   "name": "nand_find_erased_page",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11239C6C": {
+   "name": "nand_find_last_written_page",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "11239CC8": {
+   "name": "dma_set_callback",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/dma.c"
+  },
+  "11239CFC": {
+   "name": "dma_start",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/dma.c"
+  },
+  "11239DD4": {
+   "name": "dma_ch_irq_handler",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/dma.c"
+  },
+  "11239E94": {
+   "name": "dma_hisr_delete",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/dma.c"
+  },
+  "11239ECC": {
+   "name": "dma_hisr_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/dma.c"
+  },
+  "11239F54": {
+   "name": "dma_irq_dispatch",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/dma.c"
+  },
+  "11239F90": {
+   "name": "dma_hisr_trigger",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/dma.c"
+  },
+  "11239FC0": {
+   "name": "Drv_Common_Ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A128": {
+   "name": "drv_table_count",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A144": {
+   "name": "drv_table_start",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A150": {
+   "name": "drv_open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A1DC": {
+   "name": "drv_open_disabled",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A25C": {
+   "name": "misc_set_field_8",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/model.c"
+  },
+  "1123A26C": {
+   "name": "set_verbose_log",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/console.c"
+  },
+  "1123A284": {
+   "name": "drv_get_nu_driver",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/model.c"
+  },
+  "1123A2A0": {
+   "name": "misc_cache_chip_id",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/model.c"
+  },
+  "1123A2D8": {
+   "name": "is_aladdin",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/model.c"
+  },
+  "1123A304": {
+   "name": "is_firebird",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/model.c"
+  },
+  "1123A330": {
+   "name": "is_phoenix",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/model.c"
+  },
+  "1123A354": {
+   "name": "is_phoenix_tag0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/model.c"
+  },
+  "1123A390": {
+   "name": "return_one",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/model.c"
+  },
+  "1123A398": {
+   "name": "return_zero",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/model.c"
+  },
+  "1123A3A0": {
+   "name": "hex_nibble",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/console.c"
+  },
+  "1123A3B4": {
+   "name": "u32_to_dec_str",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/console.c"
+  },
+  "1123A43C": {
+   "name": "console_puts_if_enabled",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/console.c"
+  },
+  "1123A458": {
+   "name": "log_u32_dec",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/console.c"
+  },
+  "1123A4A8": {
+   "name": "log_u32_hex",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/console.c"
+  },
+  "1123A52C": {
+   "name": "console_puts_if_verbose",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/console.c"
+  },
+  "1123A544": {
+   "name": "log_if_enabled",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/console.c"
+  },
+  "1123A584": {
+   "name": "drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A5C4": {
+   "name": "drv_get_periph_id",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A604": {
+   "name": "drv_get_primecell_id",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A644": {
+   "name": "drv_set_verbose",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A670": {
+   "name": "drv_set_disabled",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A69C": {
+   "name": "drv_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A6F8": {
+   "name": "drv_register_and_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A8D8": {
+   "name": "Drv_Query_Max_Busy",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A960": {
+   "name": "Drv_Broadcast_Request",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123A9E8": {
+   "name": "drv_broadcast_ready",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123AA10": {
+   "name": "drv_broadcast_verbose",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123AA40": {
+   "name": "drv_close_all",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "1123AA8C": {
+   "name": "drv_init_all",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/drv_mgr.c"
+  },
+  "11240C24": {
+   "name": "pool_table_get_default",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/pool_table.c"
+  },
+  "11240C54": {
+   "name": "pool_table_get",
+   "status": "differs",
+   "score": 0.857,
+   "file": "src/platform/pool_table.c"
+  },
+  "11240C80": {
+   "name": "efuse_get_rev",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/device_id.c"
+  },
+  "11240CA0": {
+   "name": "device_id_format_chip_hex",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/device_id.c"
+  },
+  "11240D20": {
+   "name": "device_id_format",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/device_id.c"
+  },
+  "11240DC4": {
+   "name": "device_id_get_tail",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/device_id.c"
+  },
+  "11240E64": {
+   "name": "device_get_model_id",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/device_id.c"
+  },
+  "11240E68": {
+   "name": "device_get_tag_5200",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/boot/device_id.c"
+  },
+  "11240E84": {
+   "name": "device_get_id_prefix",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/device_id.c"
+  },
+  "11240EA8": {
+   "name": "div10_u8",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/device_id.c"
+  },
+  "11240EBC": {
+   "name": "mod10_u8",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/device_id.c"
+  },
+  "11240ED0": {
+   "name": "version_major",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11240ED8": {
+   "name": "version_minor",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11240EE4": {
+   "name": "version_build",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11240EF0": {
+   "name": "boot_empty_str",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11240EFC": {
+   "name": "boot_build_date_str",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11240F08": {
+   "name": "boot_copyright_str",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11240F14": {
+   "name": "boot_info_get_46",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11240F3C": {
+   "name": "boot_info_get_44",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11240F64": {
+   "name": "boot_info_get_4c",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11240F8C": {
+   "name": "boot_info_get_04",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11240FDC": {
+   "name": "boot_info_get_00",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "112410C0": {
+   "name": "boot_get_version_str",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "112411F4": {
+   "name": "boot_get_version_u32",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11241264": {
+   "name": "boot_get_version_if_stage5",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11241284": {
+   "name": "boot_print_clocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "112412EC": {
+   "name": "boot_print_banner_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11241948": {
+   "name": "memchr_nz",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11241984": {
+   "name": "boot_const_290",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "1124198C": {
+   "name": "boot_const_2a0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/boot_info.c"
+  },
+  "11241994": {
+   "name": "crypto_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "112419AC": {
+   "name": "crypto_verify_sig",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "112419F8": {
+   "name": "crypto_verify_sig_sizes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241A3C": {
+   "name": "tlv_read_len",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241AE4": {
+   "name": "asn1_hdr_len",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241B28": {
+   "name": "asn1_skip_hdr",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241B40": {
+   "name": "read_be16_mask",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241B70": {
+   "name": "tlv_next_entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241BE0": {
+   "name": "tlv_find_tag",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241C44": {
+   "name": "tlv_find_subtag_2a0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241CB8": {
+   "name": "tlv_read_uint",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241D68": {
+   "name": "asn1_decode_80a0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241DA4": {
+   "name": "tlv_parse_u32_pair_8080",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241E58": {
+   "name": "tlv_read_tag_80e0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241EB8": {
+   "name": "tlv_match_model_id",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241F00": {
+   "name": "tlv_read_str_8040",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11241FA0": {
+   "name": "version_parse_dotted",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11242088": {
+   "name": "tlv_parse_version_flags",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11242194": {
+   "name": "ascii_parse_uint_bounded",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "1124220C": {
+   "name": "tlv_verify_cert_header",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "112423C0": {
+   "name": "tlv_verify_signed_image",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11242654": {
+   "name": "hex_str_to_u16",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11242698": {
+   "name": "tlv_collect_tags_8010",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11242724": {
+   "name": "tlv_init_header_desc",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "112427DC": {
+   "name": "tlv_parse_header_desc",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "1124293C": {
+   "name": "u32_to_hex_str",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "11242984": {
+   "name": "hex_char_to_nibble",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/tlv.c"
+  },
+  "112429C0": {
+   "name": "div_ceil_u32",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "112429F0": {
+   "name": "div_ceil_64k",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "112429F8": {
+   "name": "div_ceil_4k",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242A00": {
+   "name": "fill_64k_pages",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242A3C": {
+   "name": "sdram_size_mb_clamped",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242A74": {
+   "name": "sdram_top_region_1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242A9C": {
+   "name": "sdram_top_region_2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242AC8": {
+   "name": "mmu_unmap_ap0_sections",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242B0C": {
+   "name": "mmu_init_sdram_tables",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242D0C": {
+   "name": "mmu_get_l1_entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242D20": {
+   "name": "zero_u32_array",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242D44": {
+   "name": "Dyn_Alloc_Zero_Words",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242D94": {
+   "name": "alloc_4k_table",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242DA0": {
+   "name": "alloc_1k_table",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242DAC": {
+   "name": "mmu_set_l1_section",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11242E30": {
+   "name": "__stack_chk_fail",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/model.c"
+  },
+  "11242E38": {
+   "name": "stack_guard_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/model.c"
+  },
+  "11243E04": {
+   "name": "crc32_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/crc32.c"
+  },
+  "11243E0C": {
+   "name": "crc32_finish",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/crc32.c"
+  },
+  "11243E14": {
+   "name": "crc32_update_byte",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/crc32.c"
+  },
+  "11243E2C": {
+   "name": "crc32_buf_strided",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/boot/crc32.c"
+  },
+  "11243EAC": {
+   "name": "idle_swap_sleep_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/board.c"
+  },
+  "11244230": {
+   "name": "drv_broadcast_cmd_102",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/board.c"
+  },
+  "11244260": {
+   "name": "drv_broadcast_resume",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/board.c"
+  },
+  "1124428C": {
+   "name": "drv_broadcast_suspend",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/board.c"
+  },
+  "112446E8": {
+   "name": "mmu_restore_boot_rom",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11244730": {
+   "name": "mmu_map_boot_rom",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/startup/mmu.c"
+  },
+  "11244788": {
+   "name": "sha256_clock_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/board.c"
+  },
+  "1124478C": {
+   "name": "sha256_hw_test_reg8",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/board.c"
+  },
+  "1124479C": {
+   "name": "sha256_clock_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/board.c"
+  },
+  "11244AF4": {
+   "name": "vic_init_irq_map",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244B18": {
+   "name": "vic_save_state",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244B74": {
+   "name": "vic_restore_state",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244BD4": {
+   "name": "vic_enable_irq",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244BF8": {
+   "name": "vic_select_fiq",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244C20": {
+   "name": "vic_select_irq",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244C48": {
+   "name": "vic_disable_irq",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244C6C": {
+   "name": "vic_softint_set",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244C90": {
+   "name": "vic_softint_clear",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244CB4": {
+   "name": "vic_get_irq_bit",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244CC8": {
+   "name": "vic_get_intenable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244CD4": {
+   "name": "vic_set_intenable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244CE0": {
+   "name": "vic_clear_all_irqs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244CF0": {
+   "name": "vic_get_periph_id",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244D28": {
+   "name": "vic_raw_pending",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244D4C": {
+   "name": "vic_choose_irq_map",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/platform/vic.c"
+  },
+  "11244D88": {
+   "name": "wdog_disable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/watchdog.c"
+  },
+  "11244E2C": {
+   "name": "wdog_sp805_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/watchdog.c"
+  },
+  "11248268": {
+   "name": "INC_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/inc.c"
+  },
+  "112482CC": {
+   "name": "IOC_Request_Driver",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/ioc.c"
+  },
+  "112482F4": {
+   "name": "IOC_Suspend_Driver",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/ioc.c"
+  },
+  "11248364": {
+   "name": "IOC_Resume_Driver",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/ioc.c"
+  },
+  "112483E8": {
+   "name": "IOC_Delete_Driver",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/ioc.c"
+  },
+  "11248438": {
+   "name": "IOC_Create_Driver",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/ioc.c"
+  },
+  "112484E0": {
+   "name": "IOF_Established_Drivers",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/iof.c"
+  },
+  "112484F8": {
+   "name": "IOF_Driver_Pointers",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/iof.c"
+  },
+  "11248558": {
+   "name": "IOI_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "11248B84": {
+   "name": "MBI_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "11248BB0": {
+   "name": "PII_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "11248BDC": {
+   "name": "PMC_Cleanup",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/pmc.c"
+  },
+  "11248C0C": {
+   "name": "PMC_Deallocate_Partition",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/pmc.c"
+  },
+  "11248CA8": {
+   "name": "PMC_Create_Partition_Pool",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/pmc.c"
+  },
+  "11248DE4": {
+   "name": "PMC_Allocate_Partition",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/pmc.c"
+  },
+  "11248EE8": {
+   "name": "PMC_Delete_Partition_Pool",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/pmc.c"
+  },
+  "11248FC4": {
+   "name": "PMI_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "11248FF0": {
+   "name": "QUI_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "1124901C": {
+   "name": "RLC_Release_Information",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "11249028": {
+   "name": "SMI_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "112495C8": {
+   "name": "TMI_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/tmi.c"
+  },
+  "112496CC": {
+   "name": "DMS_Allocate_Aligned_Memory",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/dms.c"
+  },
+  "112499D4": {
+   "name": "DMI_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "11249A00": {
+   "name": "ERI_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "11249A14": {
+   "name": "EVI_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "11249A40": {
+   "name": "HII_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_init.c"
+  },
+  "11249A84": {
+   "name": "ncs_crypto_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_free.c"
+  },
+  "11249AA4": {
+   "name": "ncs_free_result",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_free.c"
+  },
+  "11249AE4": {
+   "name": "ncs_crypto_malloc",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_mem.c"
+  },
+  "11249B28": {
+   "name": "Dyn_Reallocate",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_mem.c"
+  },
+  "11249B74": {
+   "name": "Ncs_Init_Sems",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_mem.c"
+  },
+  "11249C24": {
+   "name": "ncs_sig_call_fn0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_sign.c"
+  },
+  "11249CA0": {
+   "name": "ncs_sig_sign",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_sign.c"
+  },
+  "11249D38": {
+   "name": "ncs_sig_verify",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_sign.c"
+  },
+  "11249DD8": {
+   "name": "rsa_verify_raw",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_sign.c"
+  },
+  "11249EEC": {
+   "name": "rsa_verify_pkcs1_digest",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_sign.c"
+  },
+  "1124A068": {
+   "name": "rsa_priv_op_with_key",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_sign.c"
+  },
+  "1124A154": {
+   "name": "rsa_sign_digest_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_sign.c"
+  },
+  "1124A2C8": {
+   "name": "ncs_des3_stub0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A2D0": {
+   "name": "ncs_des3_stub1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A2D8": {
+   "name": "ncs_des3_stub2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A2DC": {
+   "name": "ncs_des3_stub3",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A2E0": {
+   "name": "ncs_des3_stub4",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A2E4": {
+   "name": "ncs_des3_stub5",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A2E8": {
+   "name": "ncs_cast_stub0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A2F0": {
+   "name": "ncs_cast_stub1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A2F8": {
+   "name": "ncs_cast_stub2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A2FC": {
+   "name": "ncs_cast_stub3",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A300": {
+   "name": "ncs_cast_stub4",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A304": {
+   "name": "ncs_cast_stub5",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A308": {
+   "name": "ncs_des_stub0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A310": {
+   "name": "ncs_des_stub1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A318": {
+   "name": "ncs_des_stub_unused",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A31C": {
+   "name": "ncs_des_stub2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A320": {
+   "name": "ncs_des_stub3",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A324": {
+   "name": "ncs_des_stub4",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A328": {
+   "name": "ncs_des_stub5",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A32C": {
+   "name": "ncs_md4_stub_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A334": {
+   "name": "ncs_md4_stub_update",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A33C": {
+   "name": "ncs_md4_stub_final",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A344": {
+   "name": "ncs_md5_stub_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A34C": {
+   "name": "ncs_md5_stub_update",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A354": {
+   "name": "ncs_md5_stub_final",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A35C": {
+   "name": "SHA1_Init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A364": {
+   "name": "SHA1_Update",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A36C": {
+   "name": "SHA1_Final",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A374": {
+   "name": "SHA1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A37C": {
+   "name": "ncs_sha256_stub_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A384": {
+   "name": "ncs_sha256_stub_update",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A38C": {
+   "name": "ncs_sha256_stub_final",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A394": {
+   "name": "ncs_blowfish_stub0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A39C": {
+   "name": "ncs_blowfish_stub1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3A4": {
+   "name": "ncs_blowfish_stub2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3A8": {
+   "name": "ncs_blowfish_stub3",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3AC": {
+   "name": "ncs_blowfish_stub4",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3B0": {
+   "name": "ncs_blowfish_stub5",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3B4": {
+   "name": "ncs_sig_stub",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3BC": {
+   "name": "X509_SIG_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3C0": {
+   "name": "i2d_X509_SIG",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3C8": {
+   "name": "d2i_X509_SIG",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3D0": {
+   "name": "RAND_bytes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3D8": {
+   "name": "BN_RECP_CTX_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3DC": {
+   "name": "BN_RECP_CTX_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3E0": {
+   "name": "BN_RECP_CTX_set",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3E8": {
+   "name": "BN_mod_mul_reciprocal",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3F0": {
+   "name": "OBJ_nid2obj",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A3F8": {
+   "name": "OBJ_obj2nid",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A400": {
+   "name": "ncs_rc2_stub0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A408": {
+   "name": "ncs_rc2_stub1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A410": {
+   "name": "ncs_rc2_stub2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A414": {
+   "name": "ncs_rc2_stub3",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A418": {
+   "name": "ncs_rc4_stub0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A420": {
+   "name": "ncs_rc4_stub1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A428": {
+   "name": "ncs_rc4_stub2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A42C": {
+   "name": "ncs_unknown_stub0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A434": {
+   "name": "ncs_unknown_stub1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A43C": {
+   "name": "ncs_unknown_stub2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A444": {
+   "name": "ncs_aes_stub0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A44C": {
+   "name": "ncs_aes_stub1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A454": {
+   "name": "ncs_aes_stub_unused0",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A45C": {
+   "name": "ncs_aes_stub_unused1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A464": {
+   "name": "ncs_aes_stub_unused2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A468": {
+   "name": "ncs_aes_stub_unused3",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A46C": {
+   "name": "ncs_aes_stub2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A470": {
+   "name": "ncs_aes_stub3",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A474": {
+   "name": "ncs_aes_stub4",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A478": {
+   "name": "ncs_aes_stub5",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_stubs.c"
+  },
+  "1124A47C": {
+   "name": "i2d_RSAPrivateKey",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124A648": {
+   "name": "i2d_RSAPublicKey",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124A7B8": {
+   "name": "d2i_RSAPrivateKey",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124AC10": {
+   "name": "d2i_RSAPublicKey",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124ADD4": {
+   "name": "RSA_public_encrypt",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124ADF0": {
+   "name": "RSA_private_encrypt",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124AE0C": {
+   "name": "RSA_private_decrypt",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124AE28": {
+   "name": "RSA_public_decrypt",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124AE44": {
+   "name": "RSA_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124AE64": {
+   "name": "RSA_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124AF68": {
+   "name": "RSA_new",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124B07C": {
+   "name": "ASN1_check_infinite_end",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B0C0": {
+   "name": "ASN1_put_object",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B1CC": {
+   "name": "ASN1_object_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B20C": {
+   "name": "asn1_Finish",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B27C": {
+   "name": "asn1_add_error",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B28C": {
+   "name": "ASN1_STRING_cmp",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B2C8": {
+   "name": "ASN1_STRING_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B2F8": {
+   "name": "ASN1_STRING_type_new",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B354": {
+   "name": "ASN1_STRING_new",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B35C": {
+   "name": "ASN1_get_object",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B494": {
+   "name": "asn1_GetSequence",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B53C": {
+   "name": "ASN1_STRING_set",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B5EC": {
+   "name": "ASN1_STRING_dup",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B63C": {
+   "name": "ASN1_INTEGER_get",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B6BC": {
+   "name": "ASN1_INTEGER_to_BN",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B724": {
+   "name": "ASN1_INTEGER_new",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B72C": {
+   "name": "BN_to_ASN1_INTEGER",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B7D0": {
+   "name": "ASN1_INTEGER_set",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124B8DC": {
+   "name": "d2i_ASN1_UINTEGER",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124BA3C": {
+   "name": "c2i_ASN1_INTEGER",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124BC44": {
+   "name": "d2i_ASN1_INTEGER",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124BCDC": {
+   "name": "i2c_ASN1_INTEGER",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124BE38": {
+   "name": "i2d_ASN1_INTEGER",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_asn1.c"
+  },
+  "1124BEA8": {
+   "name": "BN_value_one",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124BEB4": {
+   "name": "highest_bit_u8",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124BEDC": {
+   "name": "BN_num_bits_word",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124BF30": {
+   "name": "BN_num_bits",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124BF5C": {
+   "name": "BN_get_word",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124BFA0": {
+   "name": "BN_bn2bin",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124BFFC": {
+   "name": "BN_ucmp",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C05C": {
+   "name": "BN_cmp",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C11C": {
+   "name": "BN_is_bit_set",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C154": {
+   "name": "BN_mask_bits",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C1FC": {
+   "name": "BN_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C268": {
+   "name": "BN_new",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C2C8": {
+   "name": "bn_expand_internal",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C33C": {
+   "name": "bn_expand2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C398": {
+   "name": "BN_set_bit",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C438": {
+   "name": "BN_bin2bn",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C554": {
+   "name": "BN_set_word",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C5B0": {
+   "name": "BN_copy",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C624": {
+   "name": "BN_dup",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C664": {
+   "name": "BN_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C670": {
+   "name": "BN_clear_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124C6FC": {
+   "name": "ncs_free_locks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_lock.c"
+  },
+  "1124C734": {
+   "name": "ncs_init_locks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_lock.c"
+  },
+  "1124C76C": {
+   "name": "CRYPTO_lock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_lock.c"
+  },
+  "1124C7B8": {
+   "name": "CRYPTO_add_lock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_lock.c"
+  },
+  "1124C7F4": {
+   "name": "ncs_locks_attach",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_lock.c"
+  },
+  "1124C810": {
+   "name": "ERR_put_error",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_lock.c"
+  },
+  "1124C828": {
+   "name": "nu_release_sem",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_lock.c"
+  },
+  "1124C83C": {
+   "name": "nu_obtain_sem",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_lock.c"
+  },
+  "1124C85C": {
+   "name": "nu_delete_sem_and_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_lock.c"
+  },
+  "1124C884": {
+   "name": "Ncs_Create_Ssl_Sem",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_lock.c"
+  },
+  "1124C8D4": {
+   "name": "RSA_eay_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124C8EC": {
+   "name": "RSA_eay_finish",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124C92C": {
+   "name": "RSA_eay_mod_exp",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124CCB8": {
+   "name": "RSA_eay_public_decrypt",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124CEE4": {
+   "name": "RSA_eay_private_decrypt",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124D114": {
+   "name": "RSA_eay_private_encrypt",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124D330": {
+   "name": "RSA_eay_public_encrypt",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124D5AC": {
+   "name": "RSA_padding_check_SSLv23",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124D654": {
+   "name": "RSA_padding_check_PKCS1_type_2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124D6D4": {
+   "name": "RSA_padding_check_PKCS1_type_1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124D768": {
+   "name": "copy_if_len_eq",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124D78C": {
+   "name": "RSA_padding_add_PKCS1_type_2",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124D838": {
+   "name": "RSA_padding_add_PKCS1_type_1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124D8A4": {
+   "name": "RSA_padding_check_none",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124D8FC": {
+   "name": "MGF1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124D9C4": {
+   "name": "RSA_padding_check_PKCS1_OAEP",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124DB98": {
+   "name": "RSA_padding_add_PKCS1_OAEP",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_rsa.c"
+  },
+  "1124DD04": {
+   "name": "BN_usub",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn_add.c"
+  },
+  "1124DE44": {
+   "name": "BN_uadd",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn_add.c"
+  },
+  "1124DF4C": {
+   "name": "BN_sub",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn_add.c"
+  },
+  "1124E044": {
+   "name": "BN_add",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn_add.c"
+  },
+  "1124E0FC": {
+   "name": "bn_mul_add_words",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124E298": {
+   "name": "bn_mul_words",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124E408": {
+   "name": "bn_sqr_words",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124E51C": {
+   "name": "bn_add_words",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124E60C": {
+   "name": "bn_div_words",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124E71C": {
+   "name": "BN_CTX_start",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124E740": {
+   "name": "BN_CTX_get",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124E78C": {
+   "name": "BN_CTX_end",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124E7D0": {
+   "name": "BN_CTX_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn_ctx.c"
+  },
+  "1124E828": {
+   "name": "BN_CTX_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn_ctx.c"
+  },
+  "1124E834": {
+   "name": "BN_CTX_new",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn_ctx.c"
+  },
+  "1124E87C": {
+   "name": "BN_div",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn_div.c"
+  },
+  "1124ED7C": {
+   "name": "BN_mod_exp_mont",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124F1D0": {
+   "name": "BN_mod_exp_recp",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124F578": {
+   "name": "BN_mod_exp",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124F5E0": {
+   "name": "BN_nnmod",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124F660": {
+   "name": "BN_mod_mul",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124F6F4": {
+   "name": "BN_MONT_CTX_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124F720": {
+   "name": "BN_MONT_CTX_set",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124F8E4": {
+   "name": "BN_MONT_CTX_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124F930": {
+   "name": "BN_MONT_CTX_new",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124F978": {
+   "name": "BN_from_montgomery",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124FBD4": {
+   "name": "BN_mod_mul_montgomery",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124FC68": {
+   "name": "bn_mul_normal",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124FD3C": {
+   "name": "BN_mul",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124FE70": {
+   "name": "BN_rshift",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1124FFD4": {
+   "name": "BN_lshift",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "11250138": {
+   "name": "bn_sqr_normal",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "11250210": {
+   "name": "BN_sqr",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "11250344": {
+   "name": "BN_mul_word",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "112503C8": {
+   "name": "BN_add_word",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1125049C": {
+   "name": "BN_sub_word",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "1125057C": {
+   "name": "BN_div_word",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "11250604": {
+   "name": "BN_mod_word",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn.c"
+  },
+  "112506A8": {
+   "name": "BN_mod_inverse",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn_gcd.c"
+  },
+  "11250CD0": {
+   "name": "euclid",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn_gcd.c"
+  },
+  "11250E14": {
+   "name": "BN_gcd",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/crypto/ncs_bn_gcd.c"
+  },
+  "112511C0": {
+   "name": "TCI_Initialize",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/nucleus/inc.c"
+  },
+  "11275B5C": {
+   "name": "isdigit",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/ctype.c"
+  },
+  "11275B70": {
+   "name": "isxdigit",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/ctype.c"
+  },
+  "11275BAC": {
+   "name": "toupper",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/ctype.c"
+  },
+  "11275ED8": {
+   "name": "atoi_simple",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/libc.c"
+  },
+  "1127609C": {
+   "name": "isspace",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/libc/ctype.c"
+  },
+  "1127C300": {
+   "name": "nand_write_skip_bad",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/nand_client.c"
+  },
+  "1120004C": {
+   "name": "irq_default_handler",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/vectors.S"
+  },
+  "1120027C": {
+   "name": "pwr_idle_ddr_refresh",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/platform/sleep.S"
+  },
+  "11200348": {
+   "name": "pwr_ddr_self_refresh_enter",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/platform/sleep.S"
+  },
+  "11200368": {
+   "name": "pwr_ddr_self_refresh_exit",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/platform/sleep.S"
+  },
+  "11217480": {
+   "name": "reset_entry",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "112174E4": {
+   "name": "startup_get_boot_flag",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "112174F0": {
+   "name": "vic_set_handler",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217530": {
+   "name": "vic_get_handler",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217578": {
+   "name": "irq_dispatch_tail",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217608": {
+   "name": "runtime_init_data_bss",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217618": {
+   "name": "runtime_copy_data",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217644": {
+   "name": "runtime_zero_bss",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217660": {
+   "name": "setup_mode_stacks",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "112176FC": {
+   "name": "early_hw_init",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217744": {
+   "name": "init_icache_mmu",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217760": {
+   "name": "vic_irq_stub",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "112177AC": {
+   "name": "fiq_entry",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "112177BC": {
+   "name": "vic_init_vectors",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/startup/startup.S"
+  },
+  "1121780C": {
+   "name": "cache_clean_inv_drain_b",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217830": {
+   "name": "vic_enable_irq19",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217854": {
+   "name": "early_platform_init",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217880": {
+   "name": "detect_model_id",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217900": {
+   "name": "mmu_init_tables",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217A88": {
+   "name": "mmu_set_l1_entry",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217B20": {
+   "name": "undef_entry",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217B5C": {
+   "name": "swi_entry",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217B98": {
+   "name": "pabt_entry",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217BD4": {
+   "name": "dabt_entry",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217CAC": {
+   "name": "reserved_entry",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217DA4": {
+   "name": "soc_init_v1",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/startup/startup.S"
+  },
+  "11217F8C": {
+   "name": "soc_init_timer_v1",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "112180BC": {
+   "name": "soc_init_v2",
+   "status": "differs",
+   "score": 0.0,
+   "file": "src/startup/startup.S"
+  },
+  "1121823C": {
+   "name": "soc_init_timer_v2",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/startup.S"
+  },
+  "112182AC": {
+   "name": "rtos_set_idle_cb",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "112182C4": {
+   "name": "rtos_set_switch_cb",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218310": {
+   "name": "TCT_Control_Interrupts",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218358": {
+   "name": "TCT_Build_Task_Stack",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218404": {
+   "name": "TCT_Build_HISR_Stack",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "112184F0": {
+   "name": "TCT_Check_Stack",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "1121854C": {
+   "name": "TCT_Schedule",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218630": {
+   "name": "TCT_Control_To_System",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "112186A8": {
+   "name": "TCT_Signal_Exit",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218710": {
+   "name": "TCT_Current_Thread",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "1121871C": {
+   "name": "TCT_Set_Execute_Task",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218728": {
+   "name": "TCT_Protect",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218790": {
+   "name": "TCT_Unprotect",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "112187F0": {
+   "name": "TCT_Unprotect_Specific",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218884": {
+   "name": "TCT_Set_Current_Protect",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218898": {
+   "name": "TCT_Protect_Switch",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "112188E0": {
+   "name": "TCT_Schedule_Protected",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218940": {
+   "name": "TCT_Interrupt_Context_Save",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218AA0": {
+   "name": "TCT_Activate_HISR",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218B30": {
+   "name": "TCT_HISR_Shell",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218C44": {
+   "name": "TMT_Retrieve_Clock",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218C50": {
+   "name": "TMT_Read_Timer",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218C5C": {
+   "name": "TMT_Enable_Timer",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218C74": {
+   "name": "TMT_Adjust_Timer",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218C98": {
+   "name": "TMT_Disable_Timer",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218CA8": {
+   "name": "TMT_Retrieve_TS_Task",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "11218CCC": {
+   "name": "TMT_Timer_Interrupt",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/nucleus/nucleus_port.S"
+  },
+  "1121B704": {
+   "name": "memcpy_words",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/libc/memcpy.S"
+  },
+  "11242CEC": {
+   "name": "mmu_tlb_inv_mva",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/startup/tlb.S"
+  },
+  "11231BBC": {
+   "name": "__aeabi_uidiv",
+   "status": "library",
+   "score": 1.0
+  },
+  "11231CD0": {
+   "name": "__aeabi_idiv",
+   "status": "library",
+   "score": 1.0
+  },
+  "11231E1C": {
+   "name": "__aeabi_drsub",
+   "status": "library",
+   "score": 1.0
+  },
+  "11232238": {
+   "name": "__aeabi_dmul",
+   "status": "library",
+   "score": 1.0
+  },
+  "112326D4": {
+   "name": "__gedf2",
+   "status": "library",
+   "score": 1.0
+  },
+  "11232818": {
+   "name": "__aeabi_d2iz",
+   "status": "library",
+   "score": 1.0
+  },
+  "11232874": {
+   "name": "__aeabi_d2uiz",
+   "status": "library",
+   "score": 1.0
+  },
+  "1127B1E8": {
+   "name": "__aeabi_frsub",
+   "status": "library",
+   "score": 1.0
+  },
+  "1127B494": {
+   "name": "__aeabi_fmul",
+   "status": "library",
+   "score": 1.0
+  },
+  "1127B78C": {
+   "name": "__aeabi_ldivmod",
+   "status": "library",
+   "score": 1.0
+  },
+  "1127B7D0": {
+   "name": "__aeabi_uldivmod",
+   "status": "library",
+   "score": 1.0
+  },
+  "1127B80C": {
+   "name": "__gnu_uldivmod_helper",
+   "status": "library",
+   "score": 1.0
+  },
+  "1127B894": {
+   "name": "__divdi3",
+   "status": "library",
+   "score": 1.0
+  },
+  "1127BD24": {
+   "name": "__udivdi3",
+   "status": "library",
+   "score": 1.0
+  },
+  "1127C160": {
+   "name": "__clzsi2",
+   "status": "library",
+   "score": 1.0
+  }
+ }
+}

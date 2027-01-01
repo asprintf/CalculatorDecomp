@@ -37,7 +37,8 @@ def collect(ref, cache_path=None, worktree=False):
     points = []
     for day, sha in daily_commits(ref):
         if sha not in cache:
-            cache[sha] = P.measure(P.GitRef(sha))["counts"]
+            cache[sha] = (P.measure(P.GitRef(sha)) or {"counts": None})["counts"]
+        if cache[sha] is None: continue      # the target did not exist yet
         points.append({"day": day, "sha": sha[:10], **cache[sha]})
     if cache_path: Path(cache_path).write_text(json.dumps(cache))
     if worktree:
@@ -108,7 +109,7 @@ def table_md(points):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--ref", default="HEAD"); ap.add_argument("--out", type=Path, default=P.ROOT / "docs" / "progress")
+    ap.add_argument("--ref", default="HEAD"); ap.add_argument("--out", type=Path, default=P.TARGET.progress)
     ap.add_argument("--cache", type=Path); ap.add_argument("--worktree", action="store_true", help="append today's uncommitted state")
     a = ap.parse_args(argv)
     points = collect(a.ref, a.cache, a.worktree)

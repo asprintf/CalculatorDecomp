@@ -5,6 +5,11 @@ Run manually in IDA GUI:
 
 Does not modify IDA config or your IDB. Exports JSON metadata (and optional
 Hex-Rays pseudocode if available) to <repo>/ida_export/.
+
+Headless use reads these environment variables (defaults are the boot ROM):
+  EXPORT_OUT    output directory (default <repo>/ida_export)
+  EXPORT_CODE   START-END hex addresses of the code to search for call targets
+  EXPORT_FUNCS  TSV of "addr<TAB>size<TAB>name": create and name exactly these functions first
 """
 
 import json
@@ -16,6 +21,7 @@ import ida_funcs
 import ida_ida
 import ida_idp
 import ida_kernwin
+import ida_name
 import ida_pro
 import ida_segregs
 import ida_segment
@@ -32,7 +38,7 @@ except Exception:
 def get_output_dir():
     script_dir = os.path.dirname(os.path.abspath(__file__))
     repo_root = os.path.dirname(script_dir)
-    out_dir = os.path.join(repo_root, "ida_export")
+    out_dir = os.environ.get("EXPORT_OUT") or os.path.join(repo_root, "ida_export")
     os.makedirs(out_dir, exist_ok=True)
     return out_dir
 
@@ -151,12 +157,12 @@ def export_pseudocode(out_dir, funcs):
     return ok, fail
 
 
-def ensure_btrom_layout():
+def ensure_btrom_layout(base=0):
     # Ensure 32-bit ARM mode (not AArch64) and map SRAM so data xrefs resolve nicely.
     ida_ida.inf_set_64bit(False)
     ida_ida.inf_set_32bit(True)
     ida_ida.inf_set_app_bitness(32)
-    base_seg = ida_segment.getseg(0x0)
+    base_seg = ida_segment.getseg(base)
     if base_seg:
         ida_segment.set_segm_addressing(base_seg, 1)  # 32-bit
         ida_segregs.set_default_sreg_value(base_seg, ida_idp.str2reg("T"), 0)  # ARM mode (not Thumb)
@@ -169,36 +175,57 @@ def ensure_btrom_layout():
         ida_segment.add_segm_ex(seg, "SRAM", "BSS", ida_segment.ADDSEG_NOSREG)
 
 
+def seed_functions(lo, hi, base):
+    """Make functions of the vector targets and of every bl target in lo..hi."""
+    ida_bytes.create_dword(base + 0x20, 0x20, True)
+    for off in range(0x00, 0x20, 4):
+        ida_auto.auto_make_code(base + off)
+    for off in range(0x20, 0x40, 4):
+        tgt = ida_bytes.get_dword(base + off)
+        if base < tgt < hi:
+            ida_auto.auto_make_code(tgt)
+            ida_funcs.add_func(tgt)
+    for ea in range(lo, hi, 4):
+        w = ida_bytes.get_dword(ea)
+        if (w & 0x0f000000) == 0x0b000000 and w >> 28 != 15:
+            imm = w & 0xffffff
+            if imm & 0x800000:
+                imm -= 0x1000000
+            tgt = ea + 8 + imm * 4
+            if lo <= tgt < hi:
+                ida_auto.auto_make_code(tgt)
+                ida_funcs.add_func(tgt)
+
+
+def apply_function_list(path):
+    """Create and name the functions of a list made by tools/find_funcs.py."""
+    bad = 0
+    with open(path, encoding="utf-8") as f:
+        rows = [l.rstrip("\n").split("\t") for l in f if l.strip() and not l.startswith(("#", "addr"))]
+    for addr, size, name in rows:
+        ea = int(addr, 16)
+        func = ida_funcs.get_func(ea)
+        if func and func.start_ea != ea:
+            ida_funcs.set_func_end(func.start_ea, ea)
+        ida_auto.auto_make_code(ea)
+        ida_auto.auto_wait()
+        if not ida_funcs.add_func(ea) and not ida_funcs.get_func(ea):
+            bad += 1
+        if name:
+            ida_name.set_name(ea, name, ida_name.SN_FORCE | ida_name.SN_NOWARN)
+    print(f"[export_ida] function list: {len(rows)} entries, {bad} not created")
+
+
 def main():
     headless = not ida_kernwin.is_idaq()
     if headless:
-        ensure_btrom_layout()
-        # Convert ARM vector table & seed known entry functions (0x20..0x3f + 0x1000..0x1fc70).
-        import struct
-        ida_bytes.create_dword(0x20, 0x20, True)
-        for off in range(0x00, 0x20, 4):
-            ida_auto.auto_make_code(off)
-        for off in range(0x20, 0x40, 4):
-            raw = ida_bytes.get_bytes(off, 4)
-            if raw and len(raw) == 4:
-                tgt = struct.unpack("<I", raw)[0]
-                if 0 < tgt < 0x40000:
-                    ida_auto.auto_make_code(tgt)
-                    ida_funcs.add_func(tgt)
-        # Seed every bl target inside 0x1000..0x1fc70 so IDA finds all C/libgcc functions cleanly.
-        for off in range(0x1000, 0x1fc70, 4):
-            raw = ida_bytes.get_bytes(off, 4)
-            if not raw or len(raw) != 4:
-                continue
-            w = struct.unpack("<I", raw)[0]
-            if (w & 0x0f000000) == 0x0b000000:
-                imm = w & 0xffffff
-                if imm & 0x800000:
-                    imm -= 0x1000000
-                tgt = off + 8 + imm * 4
-                if 0x1000 <= tgt < 0x1fc70:
-                    ida_auto.auto_make_code(tgt)
-                    ida_funcs.add_func(tgt)
+        lo, hi = (int(x, 16) for x in os.environ.get("EXPORT_CODE", "1000-1fc70").split("-"))
+        base = ida_ida.inf_get_min_ea()
+        ensure_btrom_layout(base)
+        if os.environ.get("EXPORT_FUNCS"):
+            apply_function_list(os.environ["EXPORT_FUNCS"])
+        else:
+            seed_functions(lo, hi, base)
         ida_auto.auto_wait()
         # Second pass after auto-analysis settles.
         ida_auto.auto_wait()

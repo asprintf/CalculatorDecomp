@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Per-function byte match of src/*.c against btrom.img.tns using GCC 4.4.1.
+"""Per-function byte match of src/*.c against an image using GCC 4.4.1.
 
-usage: tools/match_c.py path/to/btrom.img.tns [--write] [-v] [NAME ...]
+usage: [TARGET=bootloader] tools/match_c.py IMAGE [--write] [-v] [NAME ...]
 
 Compiles src/*.c via tools/build.py, then compares every function listed in
-decomp/names.tsv against the first 256 KB of btrom.img.tns (ARM mode, base 0x0).
+the target's names.tsv against the image (see tools/target.py). For the boot loader the
+same files are compared with the boot loader's own bytes, src/bootloader/ wins over a shared
+file that defines the same function, and shared assembly is compared function by function.
 Link-dependent fields are compared by meaning:
   - BL / B (external): callee symbol name
   - LDR [pc, #imm]: loaded word or referenced symbol name
   - ADR: destination register only
+String literals are compared by their text.
 Trailing literal pool words referenced by the code are allowed.
 
---write  record results in docs/progress/match.json (read by tools/progress.py)
+--write  record results in match.json of the target (read by tools/progress.py)
 -v       print one line per function
 NAME ... check only these functions and show a unified diff on mismatch
 """
@@ -20,16 +23,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build, match_lib, progress
+import build, match_lib, progress, target
 
-BASE = 0x00000000
-ROM_SIZE = 0x40000
+TARGET = target.get()
+BASE = TARGET.base
 
-with open(ROOT / "decomp/names.tsv") as _f:
-    FUNC_ADDRS = {r["name"]: int(r["addr"], 16) for r in csv.DictReader(_f, delimiter="\t")}
-_ds = ROOT / "decomp/data_syms.tsv"
-DATA_SYMS = ({r["name"]: int(r["addr"], 16) for r in csv.DictReader(_ds.open(), delimiter="\t")}
-             if _ds.is_file() else {})
+FUNC_ADDRS = TARGET.names()
+DATA_SYMS = TARGET.data_syms()
 DATA_ADDRS = {}
 for _name, _addr in DATA_SYMS.items():
     DATA_ADDRS.setdefault(_addr, _name)
@@ -46,12 +46,8 @@ def c_functions(path):
 
 class Rom:
     def __init__(self, data):
-        self.data = data[:ROM_SIZE]
-        self.funcs = {}
-        for l in open(ROOT / "decomp/funcs.txt"):
-            p = l.split()
-            if len(p) >= 3 and not p[0].startswith("#"):
-                self.funcs[int(p[0], 16)] = (p[1] == "1", int(p[2]))
+        self.data = data[:TARGET.size]
+        self.funcs = {a: (False, n) for a, n in TARGET.funcs().items()}
         self.name = {addr: name for name, addr in FUNC_ADDRS.items()}
 
     def u32(self, a):
@@ -70,6 +66,9 @@ class Rom:
         if BASE <= v < BASE + len(self.data):
             return "<rom-data>"
         return v
+
+    def has_string(self, a, text):
+        return self.data[a - BASE:a - BASE + len(text)] == text if BASE <= a < BASE + len(self.data) else False
 
 
 def _find_jt_words(code, start, jt_check=None):
@@ -168,6 +167,9 @@ class ObjFuncs:
             if osh == sh and (oinfo & 0xF) == 1 and on in DATA_SYMS and ov <= t < ov + self.o.sizes[k]:
                 on = ALIASES.get(on, on)
                 return on if t == ov else (on, t - ov)
+        if self.o.secs[sh][0].startswith(".rodata.str"):
+            text = self.o.data[sh][t:]
+            return "<string>", text[:text.index(b"\0") + 1]
         return "<rom-data>"
 
 
@@ -205,6 +207,10 @@ def compare(rom, obj, name, addr):
     def _norm_sym_off(toks_m, toks_r, raw_lits):
         out_m = []
         for (idx, (tm, tr)) in enumerate(zip(toks_m, toks_r)):
+            if (isinstance(tm, tuple) and tm[0] == "LDR" and isinstance(tm[3], tuple) and tm[3][0] == "<string>"
+                    and isinstance(tr, tuple) and tr[0] == "LDR" and rom.has_string(raw_lits.get(idx, 0), tm[3][1])):
+                out_m.append(tr)
+                continue
             if (isinstance(tm, tuple) and tm[0] == "LDR" and isinstance(tm[3], tuple)
                     and len(tm[3]) == 2 and tm[3][0] in DATA_SYMS
                     and isinstance(tr, tuple) and tr[0] == "LDR"
@@ -253,6 +259,39 @@ def compare(rom, obj, name, addr):
     return "differs", score, note, (mine, full_theirs)
 
 
+def library_functions(rom):
+    """{address: name} of the libgcc.a functions whose bytes are in this image"""
+    import find_funcs
+    return {BASE + 4 * i: syms[0][1] if syms else member
+            for member, i, _, syms in find_funcs.find_libgcc(find_funcs.Search(find_funcs.words(rom.data)))}
+
+
+def shared_assembly(tc, rom):
+    """{address: (name, file, status)} of the src/*.S functions this image has too.
+
+    The .S files are assembled at their boot ROM addresses (`make match-s` checks them against
+    the boot ROM); here each function is compared with the image, its links by meaning."""
+    import carry_names, match_s
+    boot = target.get("bootrom")
+    files = [(str(p.relative_to(ROOT)), match_s.parse_span(p)) for p in sorted((ROOT / "src").rglob("*.S"))]
+    built = match_s.collect_global_addrs(tc, files, {**boot.data_syms(), **boot.names()})
+    data = bytearray(boot.size)
+    for rel, (base, _) in files:
+        data[base:base + len(built[rel])] = built[rel]
+    W = carry_names.words(rom.data)
+    out, known = {}, {**DATA_SYMS, **FUNC_ADDRS}
+    for name, (f, pat, links) in carry_names.assembly_functions(
+            bytes(data), boot.names(), boot.funcs(), boot.data_syms()).items():
+        if name not in FUNC_ADDRS or FUNC_ADDRS[name] not in rom.funcs:
+            continue
+        at = (FUNC_ADDRS[name] - BASE) // 4
+        syms = carry_names.solve(W, BASE, links, at)
+        same = syms is not None and all(known.get(n, v) == v for n, v in syms.items()) \
+            and all(W[at + i] & m == v & m for i, (v, m) in enumerate(pat))
+        out[FUNC_ADDRS[name]] = (name, f, "assembly" if same else "differs")
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("rom")
@@ -265,7 +304,7 @@ def main(argv=None):
         print("match_c: GCC 4.4.1 not found (set GCC441_BIN or unpack to /tmp/cs441): skipped")
         return 0
     rom = Rom(Path(a.rom).read_bytes())
-    c_files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "src").rglob("*.c"))
+    c_files = TARGET.c_files()
     if a.names:
         c_files = [f for f in c_files if any(n in a.names for n, _ in c_functions(ROOT / f))]
     results = {}
@@ -275,6 +314,8 @@ def main(argv=None):
             obj = ObjFuncs(objs[f])
             for name, addr in c_functions(ROOT / f):
                 if addr not in rom.funcs or (a.names and name not in a.names):
+                    continue
+                if addr in results and results[addr][1].startswith("src/bootloader/"):
                     continue
                 if name not in obj.funcs:
                     results[addr] = (name, f, "missing", 0.0, "not in object", None)
@@ -299,6 +340,12 @@ def main(argv=None):
                       for addr, r in sorted(results.items())}
         # Credit libgcc functions verified byte-for-byte by tools/match_lib.py
         libgcc_funcs = {addr: name for name, addr in FUNC_ADDRS.items() if name.startswith("__aeabi_")}
+        if TARGET.name != "bootrom":
+            for addr, r in results.items():
+                funcs_json[f"{addr:08X}"]["file"] = r[1]
+            libgcc_funcs = library_functions(rom)
+            for addr, (name, f, st) in sorted(shared_assembly(tc, rom).items()):
+                funcs_json[f"{addr:08X}"] = {"name": name, "status": st, "score": float(st == "assembly"), "file": f}
         for addr, name in sorted(libgcc_funcs.items()):
             funcs_json[f"{addr:08X}"] = {"name": name, "status": "library", "score": 1.0}
         out = {
@@ -307,7 +354,7 @@ def main(argv=None):
             "generated_by": "tools/match_c.py",
             "functions": funcs_json,
         }
-        p = ROOT / "docs/progress/match.json"
+        p = TARGET.progress / "match.json"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(out, indent=1) + "\n")
         print("match_c: wrote", p.relative_to(ROOT), f"(+{len(libgcc_funcs)} libgcc library matches)")

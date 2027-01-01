@@ -14,6 +14,7 @@
 #include "nucleus/nucleus.h"
 #include "timer.h"
 #include "uart.h"
+#include "version.h"
 #include "xmodem.h"
 
 
@@ -48,10 +49,10 @@ void thunk_memcpy(void *dst, const void *src, unsigned int len) { memcpy(dst, sr
 
 void thunk_memset(void *dst, int val, unsigned int len) { memset(dst, val, len); }
 
-/* return ROM string "Boot ROM Stage  ". */
+/* name of this boot stage, for the banner. */
 const char *boot_stage_banner(void)
 {
-    return "Boot ROM Stage  ";
+    return VER_STAGE;
 }
 
 /* receive a new BootROM image over XMODEM and program it into NOR flash. */

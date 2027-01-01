@@ -10,6 +10,7 @@
 #include "sys_stubs.h"
 #include "uart.h"
 #include "update.h"
+#include "version.h"
 
 char g_ver_str_buf[16] = {0};
 
@@ -28,12 +29,12 @@ const char *boot_empty_str(void) { return ""; }
 /* build date line of the banner. */
 const char *boot_build_date_str(void)
 {
-    return "Build: 2018/3/2, 14:16:20";
+    return VER_BUILD_DATE;
 }
 
 const char *boot_copyright_str(void)
 {
-    return "Copyright (c) 2006-2018 Texas Instruments Incorporated";
+    return VER_COPYRIGHT;
 }
 
 unsigned short boot_info_get_46(void) { return BOOT_INFO->half_46; }
@@ -46,12 +47,12 @@ unsigned int boot_info_get_04(void) { return BOOT_INFO->word_04; }
 
 unsigned int boot_info_get_00(void) { return BOOT_INFO->version; }
 
-/* lazily format boot version string "5.0.0.42" into g_ver_str_buf. */
+/* lazily format boot version string (boot ROM: "5.0.0.42") into g_ver_str_buf. */
 char *boot_get_version_str(void)
 {
-    const char *major = "5";
-    const char *minor = "00";
-    const char *build = "42";
+    const char *major = VER_MAJOR_STR;
+    const char *minor = VER_MINOR_STR;
+    const char *build = VER_BUILD_STR;
     char *buf = g_ver_str_buf;
     int pos = 0;
     int i, j;
@@ -77,10 +78,10 @@ char *boot_get_version_str(void)
     return buf;
 }
 
-/* parse ROM build number string ("42") into (5 << 24) | num. */
+/* pack the version as major << 24 | minor << 16 | build. */
 unsigned int boot_get_version_u32(void)
 {
-    char *s = (char *)"42";
+    char *s = (char *)VER_BUILD_STR;
     unsigned int i = 0u;
     unsigned int val = 0u;
 
@@ -93,7 +94,7 @@ unsigned int boot_get_version_u32(void)
     }
     if (strlen(s) != 0u)
         val = (unsigned int)atoi_simple(s);
-    return (val & 0xFFFFu) | 0x05000000u;
+    return (val & 0xFFFFu) | (unsigned int)VER_MAJOR << 24 | VER_MINOR << 16;
 }
 
 unsigned int thunk_boot_get_version_u32(void) { return boot_get_version_u32(); }

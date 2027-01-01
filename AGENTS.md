@@ -1,9 +1,16 @@
 # AGENTS.md — CalculatorDecomp
 
-Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`).
+Byte-matching decompilation of the **TI-Nspire CX II** firmware: the boot ROM (`btrom.img.tns`, complete) and the boot loader 6.20.7 (`bootloader.img`, in progress).
 
-## Target & Compiler
-- **Image:** `rom/btrom.img.tns` (512 KB, two identical 256 KB halves; real size is `0x40000` bytes at base `0x00000000`, ARM926EJ-S, ARMv5TE, little-endian, ARM mode)
+## Images
+- `tools/target.py` describes both. Tools use the boot ROM unless `TARGET=bootloader` is set.
+- **Boot loader:** `rom/bootloader.bin`, unpacked with `make unpack IMG=path/to/bootloader.img` from TI's OS update 6.4.0.74. 643,568 bytes at `0x11200000`, code up to `0x1127E638`.
+- Its lists are in `decomp/bootloader/`, its progress files in `docs/progress/bootloader/`. Boot ROM files stay where they are: `tools/progress_history.py` reads old commits by path.
+- Shared code stays in `src/<folder>/` and must keep matching both images. New code, and the boot loader's version of a function that changed, goes to `src/bootloader/<folder>/`; a definition there wins over the shared one. Use `#ifdef BOOTLOADER` only for constants and strings (`boot/version.h`).
+- A boot loader function counts only after it was compared with the boot loader itself.
+
+## Boot ROM & Compiler
+- **Boot ROM image:** `rom/btrom.img.tns` (512 KB, two identical 256 KB halves; real size is `0x40000` bytes at base `0x00000000`, ARM926EJ-S, ARMv5TE, little-endian, ARM mode)
 - **SRAM globals:** `0xA402xxxx` (internal SRAM at `0xA4000000`, size `0x40000`)
 - **Compiler:** `arm-none-eabi-gcc (Sourcery G++ Lite 2009q3-68) 4.4.1` (default ARMv4T `libgcc.a`, no `CLZ` instructions; bundled `gas 2.19.51` keeps `ldmfd sp!, {pc}` as `0xE8BD8000`)
 - **Baseline flags (`tools/build.py`):**
@@ -23,10 +30,11 @@ Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`
 make match        # compile src/*.c with GCC 4.4.1, compare vs ROM, write docs/progress/match.json
 make match-rom    # link every function, table and string at its ROM address, compare all 256 KB
 make rom          # build out/rom/btrom.img.tns (key bytes come from your ROM; KEYS=image adds the 3DES key block)
+make match-loader # compare src/ with the boot loader, write docs/progress/bootloader/match.json
 make match-lib    # byte-check all 7 libgcc.a objects (3,256 / 3,256 bytes)
 make test         # link out/test.elf and run Unicorn differential tests + deterministic fuzzing (.venv/bin/python)
 FAST=1 make test  # smoke cases only (no fuzz) — OK while iterating, NOT sufficient before a commit
-make progress     # regenerate CHECKLIST.md and docs/progress/*
+make progress     # regenerate CHECKLIST.md and docs/progress/* for both images
 make clean        # remove out/
 ```
 Environment variables: `ROM` (default `rom/btrom.img.tns`), `PYTHON` (default `.venv/bin/python`), `GCC441_BIN` (default `toolchain/arm-2009q3/bin`).
@@ -37,7 +45,7 @@ Environment variables: `ROM` (default `rom/btrom.img.tns`), `PYTHON` (default `.
 3. Register new symbols in `decomp/names.tsv` (and new SRAM/MMIO globals in `decomp/data_syms.tsv`).
 4. Add Unicorn differential test cases to `tests/difftest.py` (use `ROM_BASE + 0x...` so `tools/progress.py` marks them tested).
 5. New string literals or moved strings: run `python3 tools/link_rom.py --rom rom/btrom.img.tns --update-strings` to refresh `decomp/strings.tsv` (generated, never hand-edit).
-6. Run `make match && make match-rom && make test && make progress` before committing. Use the full `make test` (with fuzz, ~20-30 s) — `FAST=1` is only for quick iteration and must never be the last test run before a commit.
+6. Run `make match && make match-rom && make match-loader && make test && make progress` before committing. Use the full `make test` (with fuzz, ~20-30 s) — `FAST=1` is only for quick iteration and must never be the last test run before a commit.
 
 ## Hard Rules
 - **Prefer headers over duplicate `extern`s:** never copy-paste `extern` function prototypes across `.c` files when a header exists or multiple TUs call the symbol; mismatched return/parameter types break GCC 4.4.1 byte-matching silently.

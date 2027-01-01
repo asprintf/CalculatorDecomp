@@ -1,37 +1,62 @@
 # CalculatorDecomp
 
-Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`).
+Byte-matching decompilation of the **TI-Nspire CX II** firmware, one image at a time.
 
-- **Target:** ARM926EJ-S (ARMv5TE), base `0x00000000`, SRAM `0xa402xxxx`, little-endian ARM mode
-- **Image:** 512 KB (two identical 256 KB halves)
-- **Compiler:** `arm-none-eabi-gcc (Sourcery G++ Lite 2009q3-68) 4.4.1` (see [docs/NOTES.md](docs/NOTES.md))
-- **Flags:** `-O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-strict-aliasing -fno-inline-small-functions -fno-builtin`
-- **This repository does not contain the ROM.** Supply your own dump in `rom/btrom.img.tns` (ignored by git).
+| Image | What it does | Status |
+|---|---|---|
+| **Boot ROM** (`btrom.img.tns`, 5.0.0.42) | first code after reset: sets up the hardware, checks and starts the boot loader | done: all 262,144 bytes rebuilt from source and your key tables |
+| **Boot loader** (`bootloader.img`, 6.20.7) | display, touchpad, file systems; installs and starts the OS | in progress |
 
-## Progress
+Both images use the same CPU (ARM926EJ-S, ARMv5TE, little-endian, ARM mode), the same compiler and a lot of the same code: about a third of the boot loader's functions come straight from the boot ROM source in `src/`.
 
-![functions](docs/progress/badge.svg) ![code bytes](docs/progress/badge-bytes.svg) ![GCC byte match](docs/progress/badge-match.svg) ![last 7 days](docs/progress/badge-week.svg)
+- **Compiler:** `arm-none-eabi-gcc (Sourcery G++ Lite 2009q3-68) 4.4.1`, see [docs/NOTES.md](docs/NOTES.md)
+- **This repository contains no firmware and no keys.** You supply the images, see [below](#getting-the-images).
+
+## Boot ROM
+
+![functions](docs/progress/badge.svg) ![code bytes](docs/progress/badge-bytes.svg) ![GCC byte match](docs/progress/badge-match.svg)
 
 ![progress](docs/progress/progress.svg)
 
 [Per-function checklist](CHECKLIST.md) | [History](docs/progress/history.md)
 
-![history](docs/progress/history.svg)
+Loads at `0x00000000`, globals in SRAM at `0xA402xxxx`. The dump is 512 KB: two identical 256 KB halves.
 
-Everything above is generated from the repository itself, never edited by hand:
+## Boot loader
+
+![functions](docs/progress/bootloader/badge.svg) ![code bytes](docs/progress/bootloader/badge-bytes.svg) ![GCC byte match](docs/progress/bootloader/badge-match.svg) ![last 7 days](docs/progress/bootloader/badge-week.svg)
+
+![progress](docs/progress/bootloader/progress.svg)
+
+[Per-function checklist](docs/progress/bootloader/CHECKLIST.md) | [History](docs/progress/bootloader/history.md)
+
+Loads at `0x11200000` in SDRAM, 643,568 bytes unpacked. A function counts only after its bytes were compared with the boot loader itself, also when its source is shared with the boot ROM.
+
+## Getting the images
+| File | Where it comes from |
+|---|---|
+| `rom/btrom.img.tns` | a dump of your own calculator |
+| `rom/bootloader.bin` | TI's CX II OS update 6.4.0.74: open the `.tcc` / `.tco` file as a zip, take `bootloader.img`, run `make unpack IMG=path/to/bootloader.img` |
+
+Everything in `rom/` is ignored by git.
+
+## Building
 ```sh
-python3 tools/progress.py --checklist CHECKLIST.md   # counts, bar, badges, checklist
-python3 tools/progress_history.py --worktree         # one point per UTC day, read from git, plus the current tree
+make toolchain      # download GCC 4.4.1 into toolchain/
+make match          # boot ROM: compare every function
+make match-rom      # boot ROM: link the full image and compare all 256 KB
+make match-loader   # boot loader: compare every function
+make test           # run the boot ROM functions against the dump in an emulator
+make progress       # regenerate the charts and checklists; never edit them by hand
 ```
 
 ## Layout
-- `src/`               C and assembly, sorted into `startup/ drivers/ platform/ nucleus/ boot/ libc/ crypto/`
-- `decomp/funcs.txt`   function address / mode / size list
-- `decomp/names.tsv`   identified function names + evidence
-- `decomp/data_syms.tsv`, `decomp/strings.tsv` addresses of globals and string literals
-- `docs/NOTES.md`      compiler identification, `libgcc` proof, memory map
-- `docs/progress/`     generated SVGs, JSON, and history
-- `tools/link_rom.py`  links the full image at the original addresses (`make rom`, `make match-rom`)
-- `tools/export_ida.py` IDAPython 9.x export script (supports GUI and headless `idat`)
-- `tools/progress.py`  progress tracker & SVG treemap generator
-- `tools/progress_history.py` git-history progress chart generator
+- `src/` C and assembly, sorted into `startup/ drivers/ platform/ nucleus/ boot/ libc/ crypto/`; both images use these files
+- `src/bootloader/` code only the boot loader has, and its own versions of functions that changed
+- `decomp/` function lists, names, globals and strings of the boot ROM; `decomp/bootloader/` the same for the boot loader
+- `docs/NOTES.md`, `docs/MMIO.md` compiler identification, memory map, hardware registers
+- `docs/progress/` generated charts and data; `docs/progress/bootloader/` for the boot loader
+- `tools/target.py` describes the images; most tools take `TARGET=bootloader`
+- `tools/match_c.py` compares functions, `tools/link_rom.py` links the full boot ROM
+- `tools/find_funcs.py` lists the functions of an image, `tools/carry_names.py` finds boot ROM functions in another image
+- `tools/export_ida.py` headless IDA export; `tools/progress.py`, `tools/progress_history.py` charts
