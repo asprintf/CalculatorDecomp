@@ -4417,8 +4417,10 @@ def main():
          []),
         ("fatal_error_handler", ROM_BASE + 0x00009814,
          [((5,), {0xA402CAA8: struct.pack("<3I", 0, 0, 1), 0xA402F70C: struct.pack("<I", 0), 0x900A0008: struct.pack("<I", 0)}),
-          ((12,), {0xA402CAA8: struct.pack("<3I", INIT_CB_ADDR, INIT_CB_ADDR + 0x40, 1), 0xA402F70C: struct.pack("<I", 0), 0x900A0008: struct.pack("<I", 0), INIT_CB_ADDR: stub_log_add(0, 1), INIT_CB_ADDR + 0x40: stub_log_add(0, 2)})],
-         [(0xA402F70C, 4), (0x900A0008, 4), (CALL_LOG + 16, 4)]),
+          ((12,), {0xA402CAA8: struct.pack("<3I", INIT_CB_ADDR, INIT_CB_ADDR + 0x40, 1), 0xA402F70C: struct.pack("<I", 0), 0x900A0008: struct.pack("<I", 0), INIT_CB_ADDR: stub_log_add(0, 1), INIT_CB_ADDR + 0x40: stub_log_add(0, 2)}),
+          # Hook 0 alone: the logged first argument must be the error code.
+          ((7,), {0xA402CAA8: struct.pack("<3I", INIT_CB_ADDR, 0, 1), 0xA402F70C: struct.pack("<I", 0), 0x900A0008: struct.pack("<I", 0), INIT_CB_ADDR: stub_log(0, 1)})],
+         [(0xA402F70C, 4), (0x900A0008, 4), (CALL_LOG, 4), (CALL_LOG + 16, 4)]),
         ("boot_stage1_init", ROM_BASE + 0x0000977C,
          [((), {
              0x00009658: stub_log_add(0, 1), syms["run_init_array"]: stub_log_add(0, 1),

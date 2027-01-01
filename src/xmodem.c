@@ -137,19 +137,21 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
     unsigned char tag, pkt_num, pkt_inv, csum;
     unsigned short pkt_len, i, retries;
     signed short rc;
+    int got;
 
     if (avail < 1024u) {
         poll_f43c_5120();
         return -3;
     }
     retries = 0u;
-    for (;;) {
-        for (;;) {
-            if (abort_cb && abort_cb()) {
-                rc = -5;
-                goto ret;
-            }
-            if (serial_rx_read_byte_timeout(&tag, 10) == 0) {
+    rc = 0;
+    while (rc == 0) {
+        got = 0;
+        while (!got) {
+            if (abort_cb && abort_cb())
+                return -5;
+            got = serial_rx_read_byte_timeout(&tag, 10u);
+            if (!got) {
                 retries++;
                 poll_f43c_5120();
                 xmodem_send_nak();
@@ -157,8 +159,6 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
                     rc = -1;
                     goto out;
                 }
-            } else {
-                break;
             }
         }
         if (tag == 4u) {
@@ -194,15 +194,12 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
         }
         if (pkt_num == exp_pkt) {
             rc = (signed short)pkt_len;
-            goto out;
-        }
-        if (pkt_num == exp_pkt - 1) {
+        } else if (pkt_num == exp_pkt - 1) {
             xmodem_send_ack();
             retries = 0u;
-            continue;
+        } else {
+            rc = -2;
         }
-        rc = -2;
-        goto out;
     }
 out:
     if (rc == 128 || (rc >= 0 && rc <= 1) || rc == 1024) {
@@ -213,7 +210,6 @@ out:
         poll_f43c_5120();
         xmodem_send_nak();
     }
-ret:
     return rc;
 }
 

@@ -8,10 +8,9 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 971/973 functions byte-matched (99.8%), 99.5% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 973/973 functions byte-matched (100.0%), 100.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">973/973 reconstructed, 955 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">971</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">2</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">973</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="110.8" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="21.0" y="131.4" width="26.1" height="25.1"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -469,7 +468,7 @@
 <rect class="f0 sep1" x="416.7" y="310.5" width="15.7" height="15.9"><title>00008018 drv7_set_config_32, 132 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="432.4" y="310.5" width="14.3" height="15.9"><title>00008A1C uart_hw_configure, 120 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="364.9" y="326.4" width="15.0" height="14.6"><title>000098B4 SMC_Release_Semaphore, 116 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="364.9" y="341.0" width="15.0" height="13.6"><title>00009814 fatal_error_handler, 108 bytes, tested</title></rect>
+<rect class="f0 sep1" x="364.9" y="341.0" width="15.0" height="13.6"><title>00009814 fatal_error_handler, 108 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="364.9" y="354.6" width="15.0" height="13.1"><title>000082D8 drv7_cmd_3e9_write_buf, 104 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="364.9" y="367.7" width="15.0" height="12.1"><title>000089BC uart_tx_write_buf, 96 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="364.9" y="379.8" width="15.0" height="11.6"><title>00008264 drv7_cmd_3ea_write_str, 92 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -595,7 +594,7 @@
 </g>
 <g><title>0x00E000: 86 of 86 functions reconstructed</title>
 <rect class="f0 sep1" x="448.7" y="203.1" width="28.3" height="42.0"><title>0000E8BC boot_load_nand_image, 624 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="448.7" y="245.1" width="28.3" height="28.8"><title>0000F548 xmodem_recv_packet, 428 bytes, tested</title></rect>
+<rect class="f0 sep1" x="448.7" y="245.1" width="28.3" height="28.8"><title>0000F548 xmodem_recv_packet, 428 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="448.7" y="273.9" width="28.3" height="25.8"><title>0000E09C boot_xmodem_download, 384 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="477.0" y="203.1" width="20.6" height="27.0"><title>0000FC30 boot_get_version_str, 292 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="477.0" y="230.2" width="20.6" height="23.7"><title>0000EE90 sdram_run_memtest, 256 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1036,6 +1035,4 @@
 <rect class="f0 sep1" x="795.1" y="394.9" width="3.9" height="8.1"><title>000239CC pwr_ddr_self_refresh_enter, 16 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 </g>
 <text x="20" y="430" font-size="13" font-weight="600">Largest functions not yet byte-matched (bytes, GCC match score)</text>
-<text class="m" font-size="11" x="20" y="457">0000F548</text><text font-size="11" x="86" y="457">xmodem_recv_packet</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">428, 99%</text>
-<text class="m" font-size="11" x="20" y="474">00009814</text><text font-size="11" x="86" y="474">fatal_error_handler</text><rect class="f1" x="250" y="465" width="106.0" height="9" rx="2"/><text font-size="11" x="362.0" y="474">108, 82%</text>
 </svg>

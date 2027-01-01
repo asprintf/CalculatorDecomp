@@ -30,25 +30,23 @@ unsigned int fatal_get_mode(void)
     return g_nu_caa8[2];
 }
 
-/* 0x00009814: record fatal error code, invoke hooks, spin or trigger reset. */
+/* 0x00009814: record fatal error code, invoke hooks, spin or trigger reset.
+   Hook 0 receives the error code (boot_kernel_error prints it); hook 1 takes no argument. */
 void fatal_error_handler(int code)
 {
     ERD_Error_Code = (unsigned int)code;
-    if ((int)g_nu_caa8[2] != 1 && code > 8)
-        goto hang1;
-    if (g_nu_caa8[0])
-        ((void (*)(void))g_nu_caa8[0])();
-    if (g_nu_caa8[1])
-        ((void (*)(void))g_nu_caa8[1])();
-    if ((int)g_nu_caa8[2] != 1)
-        goto hang2;
-    goto reset;
-hang2:
-    for (;;)
-        ;
-hang1:
-    for (;;)
-        ;
-reset:
+    if ((int)g_nu_caa8[2] == 1 || code <= 8) {
+        if (g_nu_caa8[0])
+            ((void (*)(int))g_nu_caa8[0])(code);
+        if (g_nu_caa8[1])
+            ((void (*)(void))g_nu_caa8[1])();
+        if ((int)g_nu_caa8[2] != 1) {
+            for (;;)
+                ;
+        }
+    } else {
+        for (;;)
+            ;
+    }
     *(volatile unsigned int *)0x900A0008u = 2u;
 }

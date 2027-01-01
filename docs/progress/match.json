@@ -1725,8 +1725,8 @@
   },
   "00009814": {
    "name": "fatal_error_handler",
-   "status": "differs",
-   "score": 0.815
+   "status": "match",
+   "score": 1.0
   },
   "0000988C": {
    "name": "SMC_Cleanup",
@@ -2315,8 +2315,8 @@
   },
   "0000F548": {
    "name": "xmodem_recv_packet",
-   "status": "differs",
-   "score": 0.991
+   "status": "match",
+   "score": 1.0
   },
   "0000F708": {
    "name": "xmodem_recv_stream",
