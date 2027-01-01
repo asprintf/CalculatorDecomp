@@ -265,8 +265,8 @@
   },
   "00002D98": {
    "name": "isrmgr_hisr_handler",
-   "status": "differs",
-   "score": 0.926
+   "status": "match",
+   "score": 1.0
   },
   "00002E08": {
    "name": "drv_get_handle_23",
@@ -1665,8 +1665,8 @@
   },
   "0000960C": {
    "name": "poll_until_timeout",
-   "status": "differs",
-   "score": 0.973
+   "status": "match",
+   "score": 1.0
   },
   "00009658": {
    "name": "run_init_array",
@@ -1870,8 +1870,8 @@
   },
   "0000D2E0": {
    "name": "fastboot_cache_get",
-   "status": "differs",
-   "score": 0.875
+   "status": "match",
+   "score": 1.0
   },
   "0000D32C": {
    "name": "fastboot_cache_clear",
@@ -2415,8 +2415,8 @@
   },
   "0000FC30": {
    "name": "boot_get_version_str",
-   "status": "differs",
-   "score": 0.717
+   "status": "match",
+   "score": 1.0
   },
   "0000FD64": {
    "name": "boot_get_version_u32",
@@ -2600,8 +2600,8 @@
   },
   "00010F98": {
    "name": "fill_64k_pages",
-   "status": "differs",
-   "score": 0.897
+   "status": "match",
+   "score": 1.0
   },
   "00010FD4": {
    "name": "get_cached_clamp127",

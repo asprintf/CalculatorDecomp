@@ -7,7 +7,7 @@
 #include "pmu.h"
 #include "rom_misc.h"
 
-extern char g_ver_str_buf[];
+char g_ver_str_buf[16] = {0};
 extern const char g_boot_100_msg[];
 extern const char g_build_date_str[];
 
@@ -42,28 +42,32 @@ int tlv_match_model_id(const unsigned char *ctx)
 /* 0x0000FC30: lazily format boot version string "5.0.0.42" into g_ver_str_buf. */
 char *boot_get_version_str(void)
 {
-    unsigned int pos = 0;
-    unsigned int i;
+    const char *major = "5";
+    const char *minor = "00";
+    const char *build = "42";
+    char *buf = g_ver_str_buf;
+    int pos = 0;
+    int i, j;
 
-    if (g_ver_str_buf[0] == '\0') {
-        for (i = 0; i < strlen("5"); i++)
-            g_ver_str_buf[pos++] = "5"[i];
-        g_ver_str_buf[pos++] = '.';
-        if (strlen("00") <= 1u) {
-            g_ver_str_buf[pos++] = '0';
+    if (buf[0] == '\0') {
+        for (i = 0; i < strlen(major); i++)
+            buf[pos++] = major[i];
+        buf[pos++] = '.';
+        if (strlen(minor) < 2) {
+            buf[pos++] = '0';
             i = 0;
         } else {
-            for (i = 0; i < strlen("00") - 1u; i++)
-                g_ver_str_buf[pos++] = "00"[i];
+            for (i = 0; i < strlen(minor) - 1; i++)
+                buf[pos++] = minor[i];
         }
-        g_ver_str_buf[pos++] = '.';
-        g_ver_str_buf[pos++] = "00"[i];
-        g_ver_str_buf[pos++] = '.';
-        for (i = 0; i < strlen("42"); i++)
-            g_ver_str_buf[pos++] = "42"[i];
-        g_ver_str_buf[pos] = '\0';
+        buf[pos++] = '.';
+        buf[pos++] = minor[i];
+        buf[pos++] = '.';
+        for (j = 0; j < strlen(build); j++)
+            buf[pos++] = build[j];
+        buf[pos] = '\0';
     }
-    return g_ver_str_buf;
+    return buf;
 }
 
 /* 0x0000FFD4: decode big-endian tag/length integer (13=u8, 14=u16, 15=u32). */

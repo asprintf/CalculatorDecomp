@@ -185,14 +185,13 @@ int get_init_table_count(void)
 int poll_until_timeout(int (*pred)(void *), void *arg, unsigned int timeout)
 {
     unsigned int t0 = timer2_read_inv16();
-    int r;
+    int r = 0;
 
-    while (timeout > (unsigned short)(timer2_read_inv16() - t0)) {
+    while (!r && timeout > (unsigned short)(timer2_read_inv16() - t0))
         r = pred(arg);
-        if (r != 0)
-            return r;
-    }
-    return pred(arg);
+    if (!r)
+        r = pred(arg);
+    return r;
 }
 
 /* 0x00006FC4: copy sleep stub from 0x00023718, clean D-cache, drain WB, inv I-cache. */

@@ -121,8 +121,8 @@ void isrmgr_hisr_trigger(void)
 /* 0x00002D98: run active IRQ slot handlers (0..32) and enable VIC IRQ 8. */
 void isrmgr_hisr_handler(void)
 {
-    int i;
     unsigned int slot;
+    int i;
 
     for (i = 0, slot = 0; i < 33; i++, slot = (unsigned char)(slot + 1)) {
         if (drv18_cmd_3f0(slot) == 1) {

@@ -65,12 +65,10 @@ unsigned int cx2_mmu_remap_cached(void)
 /* 0x00010F98: fill 4KB-page-count array slice at dst[pages*idx..] with val. */
 void fill_64k_pages(unsigned int *dst, unsigned int idx, unsigned int val)
 {
-    unsigned int pages = div_ceil_4k(0x10000u);
-    unsigned int *p = dst + pages * idx;
-    while (pages != 0) {
-        p++;
-        p[-1] = val;
-        pages--;
-    }
+    unsigned int n = div_ceil_4k(0x10000u);
+    unsigned int i;
+
+    for (i = n * idx; n != 0; n--, i++)
+        dst[i] = val;
 }
 

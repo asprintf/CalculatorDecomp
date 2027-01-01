@@ -4,13 +4,6 @@
 #include "rom_misc.h"
 #include "vic_fastboot.h"
 
-struct FastbootCache {
-    unsigned int loaded;
-    unsigned int data[64];
-    unsigned int f104;
-    unsigned int f108;
-};
-
 struct VicSave {
     unsigned int vect_def;
     unsigned int vect_addr[16];
@@ -19,21 +12,24 @@ struct VicSave {
 
 extern volatile unsigned int g_vic[];
 extern volatile unsigned int g_fastboot_ram[];
-extern struct FastbootCache g_fastboot_cache_loaded;
-extern unsigned int g_fastboot_cache[];
 extern struct VicSave g_vic_save_34;
 extern unsigned int g_var_ec58[];
+
+/* Copy of the 256-byte Fastboot RAM header, and the result of checking it. */
+unsigned int g_fastboot_cache_loaded = 0;
+unsigned int g_fastboot_cache[64] = {0};
+unsigned int g_fastboot_cache_f104 = 0;
+unsigned int g_fastboot_cache_f108 = 0;
 
 /* 0x0000D2E0: lazily cache 256 bytes of Fastboot RAM (0x90030000). */
 unsigned int *fastboot_cache_get(void)
 {
-    if (!g_fastboot_cache_loaded.loaded) {
-        unsigned int *dst = g_fastboot_cache_loaded.data;
-        unsigned int off;
-        for (off = 0u; off < 256u; off += 4u)
-            *(unsigned int *)((unsigned char *)dst + off) =
-                *(volatile unsigned int *)((unsigned char *)g_fastboot_ram + off);
-        g_fastboot_cache_loaded.loaded = 1;
+    int i;
+
+    if (!g_fastboot_cache_loaded) {
+        for (i = 0; i < 64; i++)
+            g_fastboot_cache[i] = ((unsigned int *)g_fastboot_ram)[i];
+        g_fastboot_cache_loaded = 1;
     }
     return g_fastboot_cache;
 }
@@ -43,8 +39,8 @@ void fastboot_cache_clear(void)
 {
     unsigned int off;
 
-    g_fastboot_cache_loaded.f104 = 0;
-    g_fastboot_cache_loaded.f108 = 0;
+    g_fastboot_cache_f104 = 0;
+    g_fastboot_cache_f108 = 0;
     for (off = 0; off < 256u; off += 4u)
         *(volatile unsigned int *)((volatile unsigned char *)g_fastboot_ram + off) = 0;
 }
@@ -81,9 +77,8 @@ void vic_restore_state(void)
 unsigned int fastboot_header_valid(void)
 {
     unsigned int *hdr = fastboot_cache_get();
-    unsigned int *fb = (unsigned int *)&g_fastboot_cache_loaded;
 
-    if (!fb[0x104 / 4]) {
+    if (!g_fastboot_cache_f104) {
         if (hdr[1] == 1u && hdr[0] == 0xB1A7E3B1u) {
             unsigned int expect = hdr[10];
             unsigned int seed = hdr[9];
@@ -92,11 +87,11 @@ unsigned int fastboot_header_valid(void)
             got = crc32_buf_strided((const unsigned char *)hdr, 0x100u, seed);
             *(volatile unsigned int *)0x90030004u = 0u;
             if (got == expect)
-                fb[0x108 / 4] = 1u;
+                g_fastboot_cache_f108 = 1u;
         }
-        fb[0x104 / 4] = 1u;
+        g_fastboot_cache_f104 = 1u;
     }
-    return fb[0x108 / 4];
+    return g_fastboot_cache_f108;
 }
 
 

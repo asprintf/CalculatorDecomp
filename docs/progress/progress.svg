@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 953/973 functions byte-matched (97.9%), 90.5% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 958/973 functions byte-matched (98.5%), 91.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">973/973 reconstructed, 955 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">953</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">20</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">958</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">15</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="110.8" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f0 sep1" x="21.0" y="131.4" width="26.1" height="25.1"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -418,7 +418,7 @@
 <rect class="f0 sep1" x="436.8" y="245.0" width="9.9" height="12.3"><title>000119F4 drv_get_u32_79, 64 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="396.7" y="257.4" width="12.0" height="10.2"><title>00011A34 drv_get_u32_78, 64 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="396.7" y="267.5" width="12.0" height="9.5"><title>00010F1C hex_char_to_nibble, 60 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="396.7" y="277.1" width="12.0" height="9.5"><title>00010F98 fill_64k_pages, 60 bytes, tested</title></rect>
+<rect class="f0 sep1" x="396.7" y="277.1" width="12.0" height="9.5"><title>00010F98 fill_64k_pages, 60 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="396.7" y="286.6" width="12.0" height="8.9"><title>00010300 asn1_decode_80a0, 56 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="408.7" y="257.4" width="10.1" height="9.8"><title>00010FD4 get_cached_clamp127, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="418.8" y="257.4" width="9.3" height="9.8"><title>00010F58 div_ceil_u32, 48 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -484,7 +484,7 @@
 <rect class="f0 sep1" x="379.9" y="367.0" width="12.0" height="12.0"><title>00008194 drv7_cmd_3ec_read, 76 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="379.9" y="379.0" width="12.0" height="12.0"><title>0000883C uart_tx_task, 76 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="379.9" y="391.0" width="12.0" height="12.0"><title>00008D24 uart_write_fifo_cb, 76 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="391.9" y="339.2" width="11.6" height="12.4"><title>0000960C poll_until_timeout, 76 bytes, tested</title></rect>
+<rect class="f0 sep1" x="391.9" y="339.2" width="11.6" height="12.4"><title>0000960C poll_until_timeout, 76 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="403.5" y="339.2" width="11.0" height="12.4"><title>0000809C drv7_get_config_32, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="414.4" y="339.2" width="11.0" height="12.4"><title>00008138 drv7_cmd_3ed_check, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="425.4" y="339.2" width="11.0" height="12.4"><title>00008CDC uart_read_fifo_cb, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -597,7 +597,7 @@
 <rect class="f0 sep1" x="448.7" y="203.1" width="28.3" height="42.0"><title>0000E8BC boot_load_nand_image, 624 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="448.7" y="245.1" width="28.3" height="28.8"><title>0000F548 xmodem_recv_packet, 428 bytes, tested</title></rect>
 <rect class="f0 sep1" x="448.7" y="273.9" width="28.3" height="25.8"><title>0000E09C boot_xmodem_download, 384 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="477.0" y="203.1" width="20.6" height="27.0"><title>0000FC30 boot_get_version_str, 292 bytes, tested</title></rect>
+<rect class="f0 sep1" x="477.0" y="203.1" width="20.6" height="27.0"><title>0000FC30 boot_get_version_str, 292 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="477.0" y="230.2" width="20.6" height="23.7"><title>0000EE90 sdram_run_memtest, 256 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="477.0" y="253.9" width="20.6" height="23.0"><title>0000E7C0 bit_encode_stream, 248 bytes, tested</title></rect>
 <rect class="f0 sep1" x="477.0" y="276.8" width="20.6" height="23.0"><title>0000F708 xmodem_recv_stream, 248 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -813,7 +813,7 @@
 <rect class="f0 sep1" x="747.6" y="163.0" width="11.6" height="12.1"><title>0000D9A0 boot_xmodem_update_or_reboot, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="747.6" y="175.1" width="11.6" height="12.1"><title>0000DCCC boot_maybe_start_wdog, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="747.6" y="187.2" width="11.6" height="11.4"><title>0000CBE0 TCT_Unprotect_Specific, 68 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="747.6" y="198.6" width="11.6" height="10.7"><title>0000D2E0 fastboot_cache_get, 64 bytes, tested</title></rect>
+<rect class="f0 sep1" x="747.6" y="198.6" width="11.6" height="10.7"><title>0000D2E0 fastboot_cache_get, 64 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="759.2" y="163.0" width="10.4" height="11.9"><title>0000D4D8 boot_d4d8, 64 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="769.6" y="163.0" width="10.4" height="11.9"><title>0000D5DC boot_enter_recovery, 64 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="780.1" y="163.0" width="9.8" height="11.9"><title>0000C09C reserved_entry, 60 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -867,7 +867,7 @@
 <rect class="f0 sep1" x="711.8" y="224.3" width="16.3" height="16.0"><title>00003B24 sdram_replay_init_table, 140 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="646.5" y="240.3" width="14.5" height="15.5"><title>00002C00 isrmgr_register_slot, 120 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="646.5" y="255.8" width="14.5" height="15.0"><title>00003AAC sdram_set_init_table, 116 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="646.5" y="270.8" width="14.5" height="13.9"><title>00002D98 isrmgr_hisr_handler, 108 bytes, tested</title></rect>
+<rect class="f0 sep1" x="646.5" y="270.8" width="14.5" height="13.9"><title>00002D98 isrmgr_hisr_handler, 108 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="646.5" y="284.7" width="14.5" height="13.9"><title>00003240 sha256_hash, 108 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="646.5" y="298.6" width="14.5" height="10.3"><title>00002708 drv18_cmd_3f5, 80 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="661.0" y="240.3" width="11.4" height="12.5"><title>00002830 drv18_cmd_3f1, 76 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1044,8 +1044,8 @@
 <text class="m" font-size="11" x="20" y="542">000110A4</text><text font-size="11" x="86" y="542">mmu_init_sdram_tables</text><rect class="f1" x="250" y="533" width="53.5" height="9" rx="2"/><text font-size="11" x="309.5" y="542">452, 80%</text>
 <text class="m" font-size="11" x="20" y="559">0000F548</text><text font-size="11" x="86" y="559">xmodem_recv_packet</text><rect class="f1" x="250" y="550" width="50.7" height="9" rx="2"/><text font-size="11" x="306.7" y="559">428, 99%</text>
 <text class="m" font-size="11" x="20" y="576">00005480</text><text font-size="11" x="86" y="576">nand_read_pages_spare_retr</text><rect class="f1" x="250" y="567" width="34.6" height="9" rx="2"/><text font-size="11" x="290.6" y="576">292, 78%</text>
-<text class="m" font-size="11" x="20" y="593">0000FC30</text><text font-size="11" x="86" y="593">boot_get_version_str</text><rect class="f1" x="250" y="584" width="34.6" height="9" rx="2"/><text font-size="11" x="290.6" y="593">292, 72%</text>
-<text class="m" font-size="11" x="20" y="610">00011EF0</text><text font-size="11" x="86" y="610">nand_read_skip_bad</text><rect class="f1" x="250" y="601" width="32.7" height="9" rx="2"/><text font-size="11" x="288.7" y="610">276, 84%</text>
-<text class="m" font-size="11" x="20" y="627">0000E7C0</text><text font-size="11" x="86" y="627">bit_encode_stream</text><rect class="f1" x="250" y="618" width="29.4" height="9" rx="2"/><text font-size="11" x="285.4" y="627">248, 77%</text>
-<text class="m" font-size="11" x="20" y="644">0000EC8C</text><text font-size="11" x="86" y="644">sdram_addr_bus_test</text><rect class="f1" x="250" y="635" width="26.0" height="9" rx="2"/><text font-size="11" x="282.0" y="644">220, 89%</text>
+<text class="m" font-size="11" x="20" y="593">00011EF0</text><text font-size="11" x="86" y="593">nand_read_skip_bad</text><rect class="f1" x="250" y="584" width="32.7" height="9" rx="2"/><text font-size="11" x="288.7" y="593">276, 84%</text>
+<text class="m" font-size="11" x="20" y="610">0000E7C0</text><text font-size="11" x="86" y="610">bit_encode_stream</text><rect class="f1" x="250" y="601" width="29.4" height="9" rx="2"/><text font-size="11" x="285.4" y="610">248, 77%</text>
+<text class="m" font-size="11" x="20" y="627">0000EC8C</text><text font-size="11" x="86" y="627">sdram_addr_bus_test</text><rect class="f1" x="250" y="618" width="26.0" height="9" rx="2"/><text font-size="11" x="282.0" y="627">220, 89%</text>
+<text class="m" font-size="11" x="20" y="644">00001574</text><text font-size="11" x="86" y="644">sha256_hash_chunked</text><rect class="f1" x="250" y="635" width="22.7" height="9" rx="2"/><text font-size="11" x="278.7" y="644">192, 75%</text>
 </svg>
