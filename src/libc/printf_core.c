@@ -1,8 +1,6 @@
-/* CFLAGS: -O2 -funroll-loops --param max-unroll-times=2 -fno-strict-aliasing */
-/* snprintf_wrapper, vsprintf_ext,
- * and vsnprintf_bounded. */
+/* CFLAGS: -O2 -fno-strict-aliasing */
+/* printf core. */
 
-#include <stdarg.h>
 #include "libc.h"
 #include "rom_misc.h"
 
@@ -21,6 +19,8 @@ int snprintf_wrapper(char *dst, unsigned int len, const char *fmt, ...)
     va_end(ap);
     return r;
 }
+
+void thunk_vsprintf_ext_0(char *out, const char *fmt, va_list ap) { vsprintf_ext(out, fmt, ap, 0); }
 
 /* vsprintf-style formatter with optional custom specifier callback. */
 int vsprintf_ext(char *out, const char *fmt, va_list ap, int (*ext_cb)(int, char *, va_list *))

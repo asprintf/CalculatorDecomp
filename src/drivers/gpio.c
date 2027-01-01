@@ -1,20 +1,25 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
-/* GPIO controller save/restore/init/ioctl helpers. */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* gpio driver (18): save, restore, interrupt setup, commands and client wrappers. */
 
 #include "rom_misc.h"
-extern unsigned int g_arr_9420[];
+#include "drv.h"
 
 #define GPIO_BANK_OFF(pin) \
     ((pin) <= 7 ? 0x00u : (pin) <= 15 ? 0x40u : (pin) <= 23 ? 0x80u : (pin) <= 31 ? 0xC0u : 0x140u)
-
 #define GPIO_BANK_OFF_U(pin) \
     ((pin) <= 7u ? 0x00u : (pin) <= 15u ? 0x40u : (pin) <= 23u ? 0x80u : (pin) <= 31u ? 0xC0u : 0x140u)
-
 #define GPIO_REG8(base, off, pin) \
     (*(volatile unsigned char *)((unsigned int)(base) + (off) + GPIO_BANK_OFF(pin)))
-
 #define GPIO_REG8_U(base, off, pin) \
     (*(volatile unsigned char *)((unsigned int)(base) + (off) + GPIO_BANK_OFF_U(pin)))
+
+extern unsigned int g_arr_9420[];
+
+/* return 1 if IRQ slot index is within 0..32. */
+int is_valid_slot_32(unsigned int slot)
+{
+    return slot <= 32U;
+}
 
 /* snapshot 5 spaced bytes from base+8 into g_arr_9420[0..4]. */
 void gpio_save_row_bytes(const unsigned char *base)
@@ -82,6 +87,8 @@ int gpio_hw_init_isrmgr(unsigned int *obj)
     }
     return isrmgr_init();
 }
+
+int thunk_isrmgr_deinit(void) { return isrmgr_deinit(); }
 
 /* GPIO driver ioctl dispatcher (cmds 1, 7, 100, 101, 1001..1014). */
 void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
@@ -218,4 +225,206 @@ void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[2] = (unsigned int)-6;
         break;
     }
+}
+
+void *drv_get_handle_18(void)
+{
+    if (!g_arr_9420[5])
+        g_arr_9420[5] = (unsigned int)drv_open(18, -1);
+    return (void *)g_arr_9420[5];
+}
+
+int drv_ioctl_18(struct DrvReq *req)
+{
+    void *h = drv_get_handle_18();
+    if (!h)
+        return -6;
+    drv_ioctl(h, req);
+    return req->status;
+}
+
+int drv18_cmd_3f6(void *ptr)
+{
+    struct DrvReq req;
+    if (!ptr)
+        return -15;
+    req.cmd = 0x3F6u;
+    req.flags = 0;
+    req.arg0 = 0;
+    req.arg1 = (unsigned int)ptr;
+    return drv_ioctl_18(&req);
+}
+
+int drv18_cmd_3f5(unsigned int arg)
+{
+    struct DrvReq req;
+
+    if (!is_valid_slot_32(arg))
+        return -113;
+    req.cmd = 0x3F5u;
+    req.arg0 = arg;
+    req.flags = 0;
+    req.arg1 = 0;
+    if (drv_ioctl_18(&req) != 0)
+        return -113;
+    return (int)req.arg0;
+}
+
+/* drv18 ioctl 0x3F4 for IRQ slot 0..32. */
+int drv18_cmd_3f4(unsigned int slot)
+{
+    struct DrvReq req;
+    if (!is_valid_slot_32(slot))
+        return -113;
+    req.cmd = 0x3F4u;
+    req.arg0 = slot;
+    req.flags = 0;
+    req.arg1 = 0;
+    return drv_ioctl_18(&req);
+}
+
+/* drv18 ioctl 0x3F3 for IRQ slot 0..32. */
+int drv18_cmd_3f3(unsigned int slot)
+{
+    struct DrvReq req;
+    if (!is_valid_slot_32(slot))
+        return -113;
+    req.cmd = 0x3F3u;
+    req.arg0 = slot;
+    req.flags = 0;
+    req.arg1 = 0;
+    return drv_ioctl_18(&req);
+}
+
+/* drv18 ioctl 0x3F2 for IRQ slot 0..32. */
+int drv18_cmd_3f2(unsigned int slot)
+{
+    struct DrvReq req;
+    if (!is_valid_slot_32(slot))
+        return -113;
+    req.cmd = 0x3F2u;
+    req.arg0 = slot;
+    req.flags = 0;
+    req.arg1 = 0;
+    return drv_ioctl_18(&req);
+}
+
+int drv18_cmd_3f1(unsigned int arg)
+{
+    struct DrvReq req;
+
+    if (!is_valid_slot_32(arg))
+        return 143;
+    req.cmd = 0x3F1u;
+    req.arg0 = arg;
+    req.flags = 0;
+    if (drv_ioctl_18(&req) != 0)
+        return 0;
+    return (unsigned char)req.arg0;
+}
+
+int drv18_cmd_3f0(unsigned int arg)
+{
+    struct DrvReq req;
+
+    if (!is_valid_slot_32(arg))
+        return 143;
+    req.cmd = 0x3F0u;
+    req.arg0 = arg;
+    req.flags = 0;
+    if (drv_ioctl_18(&req) != 0)
+        return 0;
+    return (unsigned char)req.arg0;
+}
+
+int drv18_cmd_3ef(unsigned int arg)
+{
+    struct DrvReq req;
+
+    if (!is_valid_slot_32(arg))
+        return 143;
+    req.cmd = 0x3EFu;
+    req.arg0 = arg;
+    req.flags = 0;
+    if (drv_ioctl_18(&req) != 0)
+        return 0;
+    return (unsigned char)req.arg0;
+}
+
+int drv18_cmd_3ee(unsigned int slot, unsigned int arg)
+{
+    struct DrvReq req;
+
+    if (!is_valid_slot_32(slot))
+        return -113;
+    req.cmd = 0x3EEu;
+    req.flags = 0;
+    req.arg0 = slot;
+    req.arg1 = arg;
+    return drv_ioctl_18(&req);
+}
+
+int drv18_cmd_3ed(unsigned int slot, unsigned int arg)
+{
+    struct DrvReq req;
+
+    if (!is_valid_slot_32(slot))
+        return -113;
+    req.cmd = 0x3EDu;
+    req.flags = 0;
+    req.arg0 = slot;
+    req.arg1 = arg;
+    return drv_ioctl_18(&req);
+}
+
+int drv18_cmd_3ec(unsigned int slot, unsigned int arg)
+{
+    struct DrvReq req;
+
+    if (!is_valid_slot_32(slot))
+        return -113;
+    req.cmd = 0x3ECu;
+    req.flags = 0;
+    req.arg0 = slot;
+    req.arg1 = arg;
+    return drv_ioctl_18(&req);
+}
+
+int drv18_cmd_3eb(unsigned int slot, unsigned int arg)
+{
+    struct DrvReq req;
+
+    if (!is_valid_slot_32(slot))
+        return -113;
+    req.cmd = 0x3EBu;
+    req.flags = 0;
+    req.arg0 = slot;
+    req.arg1 = arg;
+    return drv_ioctl_18(&req);
+}
+
+int drv18_cmd_3ea(unsigned int slot, unsigned int arg)
+{
+    struct DrvReq req;
+
+    if (!is_valid_slot_32(slot))
+        return -113;
+    req.cmd = 0x3EAu;
+    req.flags = 0;
+    req.arg0 = slot;
+    req.arg1 = arg;
+    return drv_ioctl_18(&req);
+}
+
+/* drv18 ioctl 0x3E9 with non-NULL ptr check. */
+int drv18_cmd_3e9(unsigned int a, void *ptr)
+{
+    struct DrvReq req;
+    if (!ptr)
+        return -15;
+    req.cmd = 0x3E9u;
+    req.flags = 0;
+    req.arg0 = a;
+    req.arg1 = (unsigned int)ptr;
+    return drv_ioctl_18(&req);
 }

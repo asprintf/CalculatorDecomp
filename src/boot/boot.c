@@ -1,236 +1,30 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* Main boot flow: reboot, recovery, option keys, NAND check and memory pools. */
 
-#include <stdarg.h>
 #include "drv.h"
 #include "fatal_err.h"
-#include "libc.h"
-#include "nand.h"
-#include "nand_geom.h"
-#include "ncs.h"
 #include "pmu.h"
 #include "rom_misc.h"
-#include "tlv.h"
-#include "uart.h"
-#include "vic.h"
-#include "vic_fastboot.h"
+#include "fastboot.h"
 #include "nucleus/nucleus.h"
 
-extern struct MiscIdCache g_misc_id;
-extern volatile unsigned int g_mmio_misc;
-extern unsigned int g_var_ec58;
-extern unsigned int g_vic_irq_map[];
-extern unsigned int g_vtable_89c4[];
 extern unsigned int g_fastboot_cache_loaded[];
-extern unsigned int g_wdog_state[];
-extern unsigned int g_var_dc00;
-extern volatile unsigned int __stack_chk_guard;
-extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
-
-struct MiscIdCache {
-    unsigned int id;
-    unsigned char tag;
-    unsigned int field_08;
-};
-
 extern unsigned char g_sdram_base[];
 extern unsigned char g_boot_info_word14[]; /* linker constant; its address is the value */
-
-/* update region 8 mapping under IRQ lock. */
-void boot_d4d8(unsigned int arg)
-{
-    unsigned int old = TCT_Control_Interrupts(~0u);
-    unsigned int prev = cx2_mmu_remap_cached();
-    sec_svc_call(8u, arg, 0u);
-    mmu_remap(prev);
-    TCT_Control_Interrupts(old);
-}
-
-
-/* unlock, clear, disable, and clock-gate SP805 watchdog timer. */
-int wdog_disable(void)
-{
-    volatile unsigned int *wdog = (volatile unsigned int *)0x90060000u;
-
-    wdog[0xC00 / 4] = 0x1ACCE551u;
-    wdog[0x00C / 4] = 1u;
-    wdog[0xC00 / 4] = 0u;
-    wdog[0xC00 / 4] = 0x1ACCE551u;
-    wdog[0x008 / 4] = 0u;
-    wdog[0xC00 / 4] = 0u;
-    drv15_set_u32_3e9(13u);
-    return 0;
-}
-
-
-void misc_cache_chip_id(void)
-{
-    if (g_misc_id.id)
-        return;
-    g_misc_id.id = g_mmio_misc & 0x00FFFFFFU;
-    g_misc_id.tag = (unsigned char)(g_mmio_misc >> 24);
-}
-
+extern unsigned char g_nu_fc68[];
+extern unsigned char g_nu_cc18[];
+extern unsigned char g_sram_base[];
+extern unsigned char g_sdram_pool_base[];
+extern unsigned char g_sdram_pool_size[];
 
 void nop_d364(unsigned int a) { (void)a; }
 
-
-/* busy-wait delay using 32.768 kHz SP804 timer2. */
-void delay_ms(unsigned int ms)
+/* report a failed check and enter the panic handler. */
+void boot_assert_failed(const char *file, int line)
 {
-    unsigned int start = timer2_read_inv16();
-    unsigned short ticks = (unsigned short)__aeabi_uidiv(ms << 15, 1000u);
-    if (ticks == 0)
-        return;
-    while ((unsigned short)(timer2_read_inv16() - start) < ticks)
-        ;
+    console_printf("error at %s:%d\r\n", file, line);
+    boot_f3a0("Kernel error.", "panic.ldf");
 }
-
-
-/* read u16 from drv25_read_u16_3eb, returning 0 on error. */
-unsigned short read_u16_d958(void)
-{
-    unsigned short v = 0;
-    if (drv25_read_u16_3eb(&v) != 0) {
-        v = 0;
-        console_printf("\n\rRead of bootdata failed\n\r");
-    }
-    return v;
-}
-
-
-int nand_part_load_image(unsigned int a, unsigned int b, unsigned int c)
-{
-    return boot_load_nand_image(drv24_get_u32_3e9(a), (unsigned int *)b, c);
-}
-
-
-int nand_part_write(unsigned int a, unsigned int b, unsigned int c)
-{
-    unsigned int v = drv24_get_u32_3e9(a);
-    return nand_write_skip_bad((const unsigned char *)b, c, v);
-}
-
-
-int nand_part_erase(unsigned int a)
-{
-    unsigned int v = drv24_get_u32_3ea(a);
-    return nand_check_erase_blocks(drv24_get_u32_3e9(a), v);
-}
-
-
-/* pack two nibble readings from thunk_drv23_get_u16_3ea and thunk_drv23_get_u16_3eb. */
-unsigned short pack_nibbles_fad8(void)
-{
-    unsigned int hi = thunk_drv23_get_u16_3ea();
-    unsigned int lo = thunk_drv23_get_u16_3eb() & 0xFu;
-    return (unsigned short)((hi << 4) + lo);
-}
-
-
-/* pass IRQ 4 handler to Ncs_Init_Sems. */
-int irq4_dispatch_ff2c(void)
-{
-    return Ncs_Init_Sems(irq_table_get_handler(4u, 0u));
-}
-
-
-/* one-time CX II pointer setup in g_var_ec58. */
-void init_ec58_once(void)
-{
-    if (g_var_ec58)
-        return;
-    g_var_ec58 = 1u;
-    if (is_model_cx2())
-        g_vic_irq_map[0] = (unsigned int)g_vic_irq_map + 0x7Cu;
-}
-
-
-/* return ROM string "Boot ROM Stage  ". */
-const char *boot_stage_banner(void)
-{
-    return "Boot ROM Stage  ";
-}
-
-
-/* format 64-bit chip ID as 16 uppercase hex chars with model bit 31. */
-signed char device_id_format_chip_hex(char *out, unsigned int max_len)
-{
-    unsigned int lo, hi;
-    unsigned char flag;
-
-    if (max_len <= 32u)
-        return -1;
-    drv17_get_info_3e8(&lo, &hi, &flag);
-    if (is_model_101())
-        hi |= 0x80000000u;
-    if (is_model_cx2())
-        hi &= ~0x80000000u;
-    u32_to_hex_str(hi, out, 8);
-    u32_to_hex_str(lo, out + 8, 8);
-    return 16;
-}
-
-
-/* return ROM build timestamp banner string. */
-const char *boot_print_banner(void)
-{
-    return "Build: 2018/3/2, 14:16:20";
-}
-
-
-/* validate descriptor and dispatch g_vtable_89c4[ch].fn1. */
-int vtable89c4_call_fn1(unsigned char *d)
-{
-    unsigned int out_len;
-    unsigned char ch;
-    int rc;
-
-    if (!d)
-        return -5251;
-    ch = d[20];
-    if (ch > 1u)
-        return -5251;
-    if (!*(unsigned int *)(d + 4) || !*(unsigned short *)(d + 14) ||
-        !*(unsigned int *)(d + 8) || !*(unsigned short *)(d + 16))
-        return -5251;
-    {
-        typedef int (*Fn1)(unsigned int, unsigned int, unsigned int, void *,
-                           void *, unsigned int, unsigned int);
-        Fn1 fn = (Fn1)((unsigned int (*)[3])g_vtable_89c4)[ch][1];
-        rc = fn(*(unsigned short *)(d + 18), *(unsigned int *)(d + 8),
-                *(unsigned short *)(d + 16), d,
-                &out_len, *(unsigned int *)(d + 4), *(unsigned short *)(d + 14));
-    }
-    *(unsigned short *)(d + 12) = (unsigned short)out_len;
-    return rc;
-}
-
-
-/* validate descriptor and dispatch g_vtable_89c4[ch].fn2. */
-int vtable89c4_call_fn2(unsigned char *d)
-{
-    unsigned char ch;
-
-    if (!d)
-        return -5251;
-    ch = d[20];
-    if (ch > 1u)
-        return -5251;
-    if (!*(unsigned int *)(d + 4) || !*(unsigned short *)(d + 14) ||
-        !*(unsigned int *)(d + 8) || !*(unsigned short *)(d + 16) ||
-        !*(unsigned int *)d || !*(unsigned short *)(d + 12))
-        return -5251;
-    {
-        typedef int (*Fn2)(unsigned int, unsigned int, unsigned int, unsigned int,
-                           unsigned int, unsigned int, unsigned int);
-        Fn2 fn = (Fn2)g_vtable_89c4[ch * 3u + 2u];
-        return fn(*(unsigned short *)(d + 18), *(unsigned int *)(d + 8),
-                  *(unsigned short *)(d + 16), *(unsigned int *)d,
-                  *(unsigned short *)(d + 12), *(unsigned int *)(d + 4),
-                  *(unsigned short *)(d + 14));
-    }
-}
-
 
 /* print system error code and enter panic handler. */
 void boot_kernel_error(int code)
@@ -239,6 +33,20 @@ void boot_kernel_error(int code)
     boot_f3a0("Kernel error.", "panic.ldf");
 }
 
+void thunk_wdog_disable_a(void) { wdog_disable(); }
+
+void thunk_wdog_disable_b(void) { wdog_disable(); }
+
+void boot_reboot(void)
+{
+    boot_reboot_or_poweroff(0, 0);
+}
+
+void boot_d3d8(void)
+{
+    wdog_disable();
+    thunk_wait_on_key_reset();
+}
 
 /* set ship-mode GPIO pin 12 and log state. */
 void boot_set_ship_mode(int on)
@@ -253,6 +61,37 @@ void boot_set_ship_mode(int on)
     }
 }
 
+/* disable watchdog, wait for ON key, clear ship mode, reset/sleep. */
+int boot_wait_on_key_reset(void)
+{
+    unsigned short i = 10u;
+
+    wdog_disable();
+    while (i-- != 0u)
+        TCC_Task_Sleep(100u);
+    boot_set_ship_mode(1);
+    while (pmu_flag_7180_is_zero() == 0)
+        TCC_Task_Sleep(5u);
+    console_printf("On key pressed!\r\n");
+    boot_set_ship_mode(0);
+    return boot_reboot_or_poweroff(0, 0);
+}
+
+void boot_set_delay_d4a8(int val)
+{
+    unsigned short *base = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
+    base[7] = (unsigned short)(val + 1000);
+}
+
+/* update region 8 mapping under IRQ lock. */
+void boot_d4d8(unsigned int arg)
+{
+    unsigned int old = TCT_Control_Interrupts(~0u);
+    unsigned int prev = cx2_mmu_remap_cached();
+    sec_svc_call(8u, arg, 0u);
+    mmu_remap(prev);
+    TCT_Control_Interrupts(old);
+}
 
 /* print selected boot option based on keypad chords. */
 void boot_print_option(void)
@@ -276,105 +115,119 @@ done:
     console_printf("\r\n");
 }
 
-
-/* optionally start watchdog after boot timeout if CPU clock <= 60 MHz. */
-void boot_maybe_start_wdog(void)
+/* print recovery banner, wait 60x100ms, enter recovery mode. */
+void boot_enter_recovery(void)
 {
-    struct FbCacheW {
-        unsigned int pad[0x10C / 4];
-        volatile unsigned int started;
-    };
-    struct FbCacheW *s = (struct FbCacheW *)g_fastboot_cache_loaded;
+    unsigned int i = 60u;
 
-    if (s->started)
-        return;
-    if (drv15_get_3fa_dispatch() <= 0x03938700u) {
-        if (TMT_Retrieve_Clock() <= 600u)
-            return;
-        wdog_disable();
-        wdog_sp805_init(2u);
+    console_printf("Entering Recovery Mode.\r\n");
+    wdog_disable();
+    while (i-- != 0u) {
+        console_printf("Waiting to connect...\r\n");
+        TCC_Task_Sleep(100u);
     }
-    s->started = 1u;
+    wdog_sp805_init(2u);
+    thunk_wait_on_key_reset();
 }
 
-
-/* print boot timing summary, sleep, mask IRQs, and jump to image. */
-void boot_jump_to_image(const char *hdr)
+/* allocate buffer from pool 3, run drv23 cmd 0x3FE, invoke handler. */
+void boot_run_drv23_exec(void)
 {
-    console_printf("\r\nBOOT: loading complete (%d", nu_elapsed_ticks());
-    if (hdr) {
-        console_printf(" ticks), launching <%s> image.\r\n", hdr + 112);
-    } else {
-        console_printf(" ticks), launching image.\r\n");
+    unsigned int sz = drv23_get_u32_3fd();
+    void *buf;
+
+    if (sz != 0u) {
+        if (DMC_Allocate_Memory(irq_table_get_handler(3u, 0u), &buf, sz, 0u) == 0) {
+            if (drv23_cmd_3fe(buf) == 0)
+                call_fn_ptr((void (*)(void))buf);
+            DMC_Deallocate_Memory((void *)(buf));
+        }
     }
-    record_elapsed_f858();
-    nop_f854();
-    TCC_Task_Sleep(10u);
-    TCT_Control_Interrupts((unsigned int)-1);
-    thunk_wdog_disable_b();
 }
 
-
-/* clear SDRAM word range [start, end) with word stride, returning ticks. */
-unsigned int boot_clear_sdram(unsigned int *start, unsigned int *end, unsigned int word_stride)
+/* load drv23 table into drv22, init SDRAM, print size in MB. */
+void boot_init_dram_table(void)
 {
-    unsigned int t0;
-    unsigned int t1;
+    unsigned int count = drv23_get_u32_3ec();
+    unsigned int bytes = count << 3;
+    unsigned int size_mb;
+    void *buf;
 
-    console_printf("Clearing SDRAM...");
-    t0 = TMT_Retrieve_Clock();
-    while (start < end) {
-        *start = 0u;
-        start += word_stride;
+    if (bytes != 0u) {
+        unsigned int pool = irq_table_get_handler(3u, 0u);
+        if (DMC_Allocate_Memory(
+                pool, &buf, bytes, 0u) == 0) {
+            if (drv23_cmd_3ed(buf) == 0)
+                drv22_set_pair_3e9(count, buf);
+            DMC_Deallocate_Memory((void *)(buf));
+            buf = 0;
+        }
     }
-    t1 = TMT_Retrieve_Clock();
-    console_printf("Done.\r\n");
-    return t1 - t0;
+    drv22_set_u32_3ec(fastboot_header_valid() == 0 ? 1u : 0u);
+    size_mb = drv22_get_u32_3ed();
+    mmu_init_sdram_tables();
+    console_printf("DRAM size: %d MB\r\n", size_mb);
 }
 
-
-/* block until battery level is OK. */
-void boot_check_battery(void)
+/* run SDRAM memory test and print Pass/FAIL reason. */
+int boot_sdram_memtest(void)
 {
-    console_printf("Checking battery level.\r\n");
-    if (!batt_is_ok()) {
-        console_printf("Battery is low - need to charge.\r\n");
-        while (!batt_is_ok())
-            TCC_Task_Sleep(100u);
+    int rc;
+
+    console_printf("SDRAM memory test:   ");
+    TMT_Retrieve_Clock();
+    rc = (int)(signed char)(unsigned char)sdram_run_memtest();
+    TMT_Retrieve_Clock();
+    if (rc == 0) {
+        console_printf("Pass");
+        console_printf("\n\r");
+        return 1;
     }
-    console_printf("Battery level is OK.\r\n");
+    console_printf("FAIL");
+    switch (rc) {
+    case -1: console_printf(" TI_B1_DATA_0"); break;
+    case -2: console_printf(" TI_B1_DATA_1"); break;
+    case -3: console_printf(" TI_B1_ADDRESS_0"); break;
+    case -4: console_printf(" TI_B1_ADDRESS_1"); break;
+    case -5: console_printf(" TI_B1_DATA_ARRAY"); break;
+    default: break;
+    }
+    console_printf("\r\n");
+    return 0;
 }
 
-
-/* shut down peripherals, configure wake IRQ 16, and trigger power-off. */
-void boot_power_off(void)
+/* read u16 from drv25_read_u16_3eb, returning 0 on error. */
+unsigned short read_u16_d958(void)
 {
-    console_printf("Turning device off\n\r");
-    boot_d3d8();
-    wait_pmu_flag_7180();
-    drv15_set_u32_3ed(15u);
-    drv15_set_u32_3ed(6u);
-    TCT_Control_Interrupts((unsigned int)-1);
-    drv_11cb0_cmd_64();
-    vic_clear_all_irqs();
-    vic_select_irq(16);
-    vic_enable_irq(16);
-    gpio_pin28_reset_12();
+    unsigned short v = 0;
+    if (drv25_read_u16_3eb(&v) != 0) {
+        v = 0;
+        console_printf("\n\rRead of bootdata failed\n\r");
+    }
+    return v;
 }
 
-
-/* run init array, IRQ init, driver init, and boot NAND check. */
-void boot_stage1_init(void)
+void boot_d990(void)
 {
-    run_init_array();
-    int r = irq4_dispatch_ff2c();
-    if (r != 0)
-        fatal_error_handler(r);
-    drv_init_all();
-    init_ec00_once();
-    boot_check_nand();
+    boot_d4d8(read_u16_d958());
 }
 
+/* flush UART and download via XMODEM, reboot or enter error handler. */
+void boot_xmodem_update_or_reboot(unsigned int a0, unsigned int a1)
+{
+    console_reset_and_flush();
+    if (boot_xmodem_download(a0, a1, 0u, 0u) != 0)
+        boot_countdown_reboot(5u, 3u, 0u);
+    else
+        thunk_wait_on_key_reset();
+}
+
+void boot_mfg_install_msg(void)
+{
+    wdog_disable();
+    console_printf("\n\rKeypad request - installing Manufacturing Data software...\n\n\r");
+    boot_xmodem_update_or_reboot(0, "Manufacturing Data");
+}
 
 void boot_check_nand(void)
 {
@@ -453,146 +306,49 @@ void boot_check_nand(void)
     thunk_wait_on_key_reset();
 }
 
-
-int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int cb)
+/* optionally start watchdog after boot timeout if CPU clock <= 60 MHz. */
+void boot_maybe_start_wdog(void)
 {
-    struct FwImgHdr *hdr = (struct FwImgHdr *)hdr_out;
-    unsigned int max_addr;
-    unsigned int max_size;
-    const unsigned char *cert;
-    unsigned int off;
+    struct FbCacheW {
+        unsigned int pad[0x10C / 4];
+        volatile unsigned int started;
+    };
+    struct FbCacheW *s = (struct FbCacheW *)g_fastboot_cache_loaded;
 
-    if (nand_read_skip_bad(g_sdram_base, 0x4000, src, 0u, 0u, 0) == 0)
-        return 0;
-    if (tlv_parse_header_desc(g_sdram_base, 0x4000u, (unsigned int *)hdr) == 0)
-        return 0;
-    if (stub_zero_df6c() != 0) {
-        max_addr = 0x13E00000u;
-        max_size = 0xA402FCACu;
-    } else {
-        max_addr = 0x11E00000u;
-        max_size = 0x00C00000u;
+    if (s->started)
+        return;
+    if (drv15_get_3fa_dispatch() <= 0x03938700u) {
+        if (TMT_Retrieve_Clock() <= 600u)
+            return;
+        wdog_disable();
+        wdog_sp805_init(2u);
     }
-    if (hdr->load_addr < (unsigned int)g_sdram_base || hdr->load_addr > max_addr)
-        return 0;
-    if (hdr->data_len + hdr->certs_len > max_size)
-        return 0;
-    if (hdr->payload_off > 0x4000u)
-        return 0;
-    if (tlv_match_model_id((const unsigned char *)hdr) == 0)
-        return 0;
-    hdr->certs_len = 2048u;
-    hdr->certs = g_sdram_base + hdr->data_len;
-    hdr->prefix = g_sdram_base + hdr->data_len + 3072u;
-    hdr->data = g_sdram_base;
-    memcpy((void *)hdr->prefix, g_sdram_base, hdr->prefix_len);
-    memset(g_sdram_base, 0, 0x4000u);
-    if (nand_read_skip_bad((unsigned char *)hdr->data, hdr->data_len + hdr->certs_len, src + hdr->payload_off, 0u, 20u, cb) == 0)
-        return 0;
-    cert = tlv_find_tag(hdr->certs, hdr->certs_len, 832u);
-    if (cert == 0)
-        return 0;
-    off = (unsigned int)(cert - hdr->certs);
-    if (tlv_verify_cert_header(832, cert, hdr->certs_len - off) == 0)
-        return 0;
-    hdr->key = tlv_find_subtag_2a0(cert, (unsigned short)(hdr->certs_len - off), (unsigned short *)&hdr->key_len);
-    if (tlv_verify_signed_image(*hdr, 20u, (hdr->flags & 5u) ? 60u : 100u, (void (*)(unsigned short))cb) == 0) {
-        memset((void *)hdr->data, 0, hdr->data_len);
-        memset((void *)hdr->prefix, 0, hdr->prefix_len);
-        memset((void *)hdr->certs, 0, hdr->certs_len);
-        return 0;
+    s->started = 1u;
+}
+
+void boot_print_pct_dd1c(int pct)
+{
+    console_printf("\r%d%%", pct);
+    if (pct == 100)
+        console_printf("\r\n");
+    boot_maybe_start_wdog();
+}
+
+/* create SYSMEM/DPRMEM pools, register in IRQ table, clear SDRAM tail. */
+int sys_create_mem_pools(void *sysmem_base)
+{
+    int r = DMC_Create_Memory_Pool(g_nu_fc68, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
+
+    if (r == 0)
+        r = DMC_Create_Memory_Pool(g_nu_cc18, "DPRMEM", g_sdram_pool_base, (unsigned int)g_sdram_pool_size, 50u, 6u);
+    irq_table_set_default(0u, g_nu_fc68);
+    irq_table_set_default(1u, g_nu_fc68);
+    irq_table_set_handler(3u, g_nu_cc18);
+    if (r == 0) {
+        set_var_a70c(1u);
+        r = wdog_sp805_init(2u);
+        set_var_a70c(0u);
     }
-    if (hdr->flags & 4u) {
-        memset((void *)hdr->data, 0, hdr->data_len);
-    } else if (hdr->flags & 1u) {
-        bit_encode_stream(hdr, 60u, 100u, (void (*)(unsigned short))cb);
-        memset((void *)hdr->data, 0, hdr->data_len);
-    } else {
-        memcpy((void *)hdr->load_addr, hdr->data, hdr->data_len);
-        memset((void *)hdr->data, 0, hdr->data_len);
-    }
-    return 1;
-}
-
-
-unsigned int boot_seed_rand_chip_id(void)
-{
-    unsigned int a;
-    unsigned int b;
-    unsigned int crc;
-    unsigned char c;
-
-    drv17_get_info_3e8(&a, &b, &c);
-    crc = 0x37A52D19u;
-    crc = crc32_update_byte(crc, (unsigned char)(a & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((a >> 8) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((a >> 16) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((a >> 24) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)(b & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((b >> 8) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((b >> 16) & 0xFFu));
-    crc = crc32_update_byte(crc, (unsigned char)((b >> 24) & 0xFFu));
-    crc = crc32_finish(crc);
-    srand(timer2_read_inv16_thunk() + crc);
-    {
-        unsigned int hi = (unsigned int)rand();
-        hi <<= 16;
-        hi |= (unsigned int)rand();
-        return hi;
-    }
-}
-
-/* report a failed check and enter the panic handler. */
-void boot_assert_failed(const char *file, int line)
-{
-    console_printf("error at %s:%d\r\n", file, line);
-    boot_f3a0("Kernel error.", "panic.ldf");
-}
-
-void boot_reboot(void)
-{
-    boot_reboot_or_poweroff(0, 0);
-}
-
-/* point the VIC map at the IRQ number table that follows it. */
-void vic_init_irq_map(void)
-{
-    g_var_ec58 = 0;
-    g_vic_irq_map[0] = (unsigned int)&g_vic_irq_map[1];
-}
-
-/* validate descriptor and dispatch g_vtable_89c4[ch].fn0. */
-int vtable89c4_call_fn0(unsigned char *d)
-{
-    unsigned char ch;
-    int rc;
-
-    if (!d)
-        return -5251;
-    ch = d[15];
-    if (ch > 1u)
-        return -5251;
-    if (!*(unsigned int *)(d + 8) || !*(unsigned int *)(d + 4) ||
-        !d[14] || !*(unsigned short *)(d + 12))
-        return -5251;
-    {
-        typedef int (*Fn0)(unsigned int, unsigned int, unsigned int, unsigned int *);
-        Fn0 fn = (Fn0)((unsigned int (*)[3])g_vtable_89c4)[ch][0];
-        rc = fn(*(unsigned short *)(d + 12), *(unsigned int *)(d + 4), d[14],
-                *(unsigned int **)(d + 8));
-    }
-    *(unsigned int *)d = **(unsigned int **)(d + 8);
-    return rc;
-}
-
-/* override the cached chip ID. */
-void misc_set_chip_id(unsigned int id, unsigned char tag)
-{
-    g_misc_id.id = id;
-    g_misc_id.tag = tag;
-}
-
-void misc_set_field_8(unsigned int val)
-{
-    g_misc_id.field_08 = val;
+    mmu_set_l1_section((unsigned int)g_sram_base, (((unsigned int)g_sram_base >> 20) << 20) | 0xC1Au);
+    return r;
 }

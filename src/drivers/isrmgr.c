@@ -1,10 +1,12 @@
-/* CFLAGS: -Os */
-/* IRQ slot manager (ISRMGR). */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* GPIO interrupt slot manager (ISRMGR). */
 
 #include "vic.h"
 #include "nucleus/nucleus.h"
 #include "drv.h"
 #include "rom_misc.h"
+
+#define g_isrmgr g_irq_tbl_9438
 
 struct IsrSlot {
     unsigned int id;
@@ -23,9 +25,6 @@ struct IsrMgr {
 
 extern struct IsrMgr g_irq_tbl_9438;
 extern unsigned char g_hisr_9570[];
-#define g_isrmgr g_irq_tbl_9438
-
-
 void isrmgr_hisr_trigger(void);
 void isrmgr_hisr_handler(void);
 

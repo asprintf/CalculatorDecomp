@@ -1,7 +1,9 @@
-/* CFLAGS: -Os */
-/* Authentication table slot selection. */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* Root key tables: production or development set, chosen at run time. */
 
 #include "drv.h"
+#include "rom_misc.h"
+
 struct AuthTables {
     int use_dev;
     int mode;
@@ -12,6 +14,7 @@ struct AuthTables {
 };
 
 extern struct AuthTables g_auth;
+extern void auth_set_dev_tables(void *root, void *entries);
 
 /* select prod mode and set prod/dev root table pointers. */
 void auth_set_prod_tables(void *root, void *entries)
@@ -33,6 +36,14 @@ void auth_set_dev_tables(void *root, void *entries)
         g_auth.dev_entries = entries;
 }
 
+void *auth_get_root_table(void)
+{
+    if (g_auth.use_dev) {
+        if (g_auth.dev_root)
+            return g_auth.dev_root;
+    }
+    return g_auth.prod_root;
+}
 
 /* return pointer to auth entry idx (0..31), stride 0x10E bytes. */
 unsigned char *auth_get_entry(unsigned int idx)
@@ -62,12 +73,6 @@ void auth_clear_dev_mode(void)
     g_auth.use_dev = 0;
 }
 
-/* return byte size of one auth table entry (0x10E). */
-int auth_entry_size(void)
-{
-    return 0x10e;
-}
-
 /* select the dev auth table. */
 void auth_set_dev_mode(void)
 {
@@ -78,4 +83,16 @@ void auth_set_dev_mode(void)
 void auth_toggle_table_mode(void)
 {
     g_auth.mode = !g_auth.mode;
+}
+
+/* return byte size of one auth table entry (0x10E). */
+int auth_entry_size(void)
+{
+    return 0x10e;
+}
+
+/* register development auth root table pointer. */
+void init_auth_tables(void)
+{
+    auth_set_dev_tables((void *)0x0001FC70u, 0);
 }

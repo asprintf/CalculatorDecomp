@@ -1,5 +1,5 @@
-/* CFLAGS: -Os */
-/* SDRAM bus, address-line, and pattern tests. */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* SDRAM tests: data bus, address lines and pattern. */
 
 #include "libc.h"
 #include "nucleus/nucleus.h"
@@ -32,6 +32,16 @@ unsigned int sdram_addr_pattern(int bit, int set_bit)
     return (off & 0x00FFFFFEu) + (unsigned int)g_sdram_base;
 }
 
+/* floor(log2(x)) (0 for x == 0 or 1). */
+unsigned char bit_length_u32(unsigned int x)
+{
+    unsigned char n = 0;
+
+    while ((x >>= 1) != 0)
+        n++;
+    return n;
+}
+
 /* SDRAM address-line walking test across 16 MB power-of-two offsets. */
 int sdram_addr_bus_test(unsigned int base)
 {
@@ -54,6 +64,23 @@ int sdram_addr_bus_test(unsigned int base)
         *(volatile unsigned short *)sdram_addr_pattern(i, base) = skip_val;
     }
     return 1;
+}
+
+/* clear SDRAM word range [start, end) with word stride, returning ticks. */
+unsigned int boot_clear_sdram(unsigned int *start, unsigned int *end, unsigned int word_stride)
+{
+    unsigned int t0;
+    unsigned int t1;
+
+    console_printf("Clearing SDRAM...");
+    t0 = TMT_Retrieve_Clock();
+    while (start < end) {
+        *start = 0u;
+        start += word_stride;
+    }
+    t1 = TMT_Retrieve_Clock();
+    console_printf("Done.\r\n");
+    return t1 - t0;
 }
 
 /* copy 514-byte SDRAM pattern across [0x10000000..0x11000000) with stride. */

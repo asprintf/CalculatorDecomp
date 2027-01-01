@@ -11,7 +11,7 @@ addr	align	text
 0x0002044F	4	"Not Present"
 0x0002045B	1	"NAND"
 0x00020460	1	"Serial NAND Flash"
-0x00020474	4	@src/drv_clients2.c
+0x00020474	4	@src/drivers/spi_nand.c
 0x00020480	1	"Write Load: 0x%x Success!\r\n"
 0x0002049C	1	"Write Load: 0x%x Error: %d\r\n"
 0x000204B9	1	"Read status error at location: 0x%x Error: TI_ECC_UNCORRECTABLE\r\n"
@@ -21,7 +21,7 @@ addr	align	text
 0x00020573	1	"-- Bad Block list end --\r\n"
 0x0002058E	1	"Reset Device failed! Status: 0x%x\r\n"
 0x000205B2	1	"Flash Partition Manager"
-0x000205CC	4	@src/drivers/pmu_ext.c
+0x000205CC	4	@src/drivers/pmu.c
 0x0002072C	1	"Aladdin PMU"
 0x00020780	1	"TI_PMU_wakeupStatus"
 0x00020794	1	"**unknown**"
@@ -53,7 +53,7 @@ addr	align	text
 0x0002090D	1	"uart_tx"
 0x00020915	1	"Serial Flash Controller"
 0x0002092D	1	"timer"
-0x00020934	4	@src/hw_helpers.c
+0x00020934	4	@src/drivers/timer.c
 0x0002094C	1	"Main"
 0x00020951	1	"error at %s:%d\r\n"
 0x00020962	1	"Kernel error."
@@ -152,7 +152,7 @@ addr	align	text
 0x0002184B	1	"  FAIL       "
 0x00021859	1	"  OK         "
 0x00021867	1	"Driver initialization complete.\r\n"
-0x0002188C	4	@src/drivers/pmu_helpers.c
+0x0002188C	4	@src/platform/board.c
 0x00021890	4	"00000008"
 0x00021898	4	""
 0x0002189C	4	"null"

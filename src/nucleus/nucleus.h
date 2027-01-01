@@ -61,7 +61,7 @@ void CSC_Place_On_List(struct NuNode **head, struct NuNode *node);
 void CSC_Priority_Place_On_List(struct NuNode **head, struct NuNode *node);
 void CSC_Remove_From_List(struct NuNode **head, struct NuNode *node);
 
-/* C helpers (src/nucleus/nucleus_helpers.c) */
+/* C helpers */
 void run_init_array(void);
 void nu_nop(void);
 unsigned int nu_elapsed_ticks(void);

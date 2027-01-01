@@ -1,7 +1,8 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
-/* Nucleus PLUS v1.15 tmc.c reconstruction. */
+/* Nucleus timer component. */
 
 #include "nu_internal.h"
+#include "nucleus/nucleus.h"
 
 /* Active timer, linked into a circular delta list. */
 struct NuTimer {
@@ -26,12 +27,6 @@ struct NuAppTimer {
     struct NuTimer timer;          /* +0x30 */
 };
 
-void TMC_Stop_Task_Timer(unsigned int *obj)
-{
-    if (obj[3])
-        TMC_Stop_Timer(obj);
-}
-
 /* unlink timer node from active delta list g_nu_fd50. */
 void TMC_Stop_Timer(unsigned int *tmr_p)
 {
@@ -52,24 +47,67 @@ void TMC_Stop_Timer(unsigned int *tmr_p)
     tmr->prev = 0;
 }
 
-/* SYSTEM H timer HISR entry — expire delta timers and run task time-slice rotation. */
-void TMC_Timer_HISR(void)
+void TMC_Stop_Task_Timer(unsigned int *obj)
 {
-    unsigned int task;
+    if (obj[3])
+        TMC_Stop_Timer(obj);
+}
 
-    if (g_nu_fd68 != 2u) {
-        task = TMT_Retrieve_TS_Task();
-        if (task == 0u)
-            return;
+/* insert software timer node into delta list and arm hardware timer. */
+void TMC_Start_Timer(unsigned int *node_p, unsigned int time)
+{
+    struct NuTimer *node = (struct NuTimer *)node_p;
+    struct NuTimer *cur;
+    unsigned int elapsed;
+    int done;
+
+    if (g_nu_fd50 != 0) {
+        cur = g_nu_fd50;
+        if (g_nu_fd48 == 0u) {
+            elapsed = g_nu_fcec - TMT_Read_Timer();
+            g_nu_fcec = g_nu_fcec - elapsed;
+            if (elapsed < cur->remaining)
+                cur->remaining = cur->remaining - elapsed;
+            else
+                cur->remaining = 0u;
+        }
+        done = 0;
+        do {
+            if (time < cur->remaining) {
+                cur->remaining = cur->remaining - time;
+                if (cur == g_nu_fd50)
+                    g_nu_fd50 = node;
+                done = 1;
+            } else {
+                time = time - cur->remaining;
+                cur = cur->next;
+                if (cur == g_nu_fd50)
+                    done = 1;
+            }
+        } while (!done);
+        node->next = cur;
+        node->prev = cur->prev;
+        node->remaining = time;
+        cur->prev->next = node;
+        cur->prev = node;
+        if (g_nu_fd48 == 0u && g_nu_fd50->remaining <= g_nu_fcec) {
+            g_nu_fcec = g_nu_fd50->remaining;
+            if (g_nu_fcec != 0u)
+                TMT_Adjust_Timer(g_nu_fcec);
+            else
+                g_nu_fd68 = 2u;
+        }
     } else {
-        TMC_Timer_Expiration();
-        task = TMT_Retrieve_TS_Task();
-        if (task == 0u)
-            return;
+        node->next = node;
+        node->prev = node;
+        g_nu_fd50 = node;
+        g_nu_fcec = time;
+        node->remaining = time;
+        if (time != 0u)
+            TMT_Enable_Timer(g_nu_fcec);
+        else
+            g_nu_fd68 = 2u;
     }
-    g_nu_fcd8 = 1u;
-    TCC_Time_Slice((unsigned char *)task);
-    g_nu_fd54 = 0u;
 }
 
 /* process expired software timers and reschedule next tick. */
@@ -136,60 +174,24 @@ void TMC_Timer_Expiration(void)
     TCT_Unprotect();
 }
 
-/* insert software timer node into delta list and arm hardware timer. */
-void TMC_Start_Timer(unsigned int *node_p, unsigned int time)
+/* SYSTEM H timer HISR entry — expire delta timers and run task time-slice rotation. */
+void TMC_Timer_HISR(void)
 {
-    struct NuTimer *node = (struct NuTimer *)node_p;
-    struct NuTimer *cur;
-    unsigned int elapsed;
-    int done;
+    unsigned int task;
 
-    if (g_nu_fd50 != 0) {
-        cur = g_nu_fd50;
-        if (g_nu_fd48 == 0u) {
-            elapsed = g_nu_fcec - TMT_Read_Timer();
-            g_nu_fcec = g_nu_fcec - elapsed;
-            if (elapsed < cur->remaining)
-                cur->remaining = cur->remaining - elapsed;
-            else
-                cur->remaining = 0u;
-        }
-        done = 0;
-        do {
-            if (time < cur->remaining) {
-                cur->remaining = cur->remaining - time;
-                if (cur == g_nu_fd50)
-                    g_nu_fd50 = node;
-                done = 1;
-            } else {
-                time = time - cur->remaining;
-                cur = cur->next;
-                if (cur == g_nu_fd50)
-                    done = 1;
-            }
-        } while (!done);
-        node->next = cur;
-        node->prev = cur->prev;
-        node->remaining = time;
-        cur->prev->next = node;
-        cur->prev = node;
-        if (g_nu_fd48 == 0u && g_nu_fd50->remaining <= g_nu_fcec) {
-            g_nu_fcec = g_nu_fd50->remaining;
-            if (g_nu_fcec != 0u)
-                TMT_Adjust_Timer(g_nu_fcec);
-            else
-                g_nu_fd68 = 2u;
-        }
+    if (g_nu_fd68 != 2u) {
+        task = TMT_Retrieve_TS_Task();
+        if (task == 0u)
+            return;
     } else {
-        node->next = node;
-        node->prev = node;
-        g_nu_fd50 = node;
-        g_nu_fcec = time;
-        node->remaining = time;
-        if (time != 0u)
-            TMT_Enable_Timer(g_nu_fcec);
-        else
-            g_nu_fd68 = 2u;
+        TMC_Timer_Expiration();
+        task = TMT_Retrieve_TS_Task();
+        if (task == 0u)
+            return;
     }
+    g_nu_fcd8 = 1u;
+    TCC_Time_Slice((unsigned char *)task);
+    g_nu_fd54 = 0u;
 }
 
+void thunk_tmc_start_timer(unsigned int *node, unsigned int time) { TMC_Start_Timer(node, time); }

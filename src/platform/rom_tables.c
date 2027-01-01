@@ -1,5 +1,7 @@
 /* Standard ROM .rodata tables and strings moved out of link_rom.py splice. */
 
+#include "vic.h"
+
 const unsigned int g_table_3a40[6] = {
     0x8u, 0x10u, 0x20u, 0x40u, 0x80u, 0x100u
 };
@@ -158,18 +160,17 @@ unsigned int g_drv_info_8364[11] = {
 
 unsigned int g_var_8390 = 3u;
 
-/* pointer to the active table, then the VIC source for each logical interrupt:
-   one table for the older models and one for the CX II (see init_ec58_once). 31 = unused. */
-unsigned int g_vic_irq_map[61] = {
-    (unsigned int)&g_vic_irq_map[1],
-    /* older models */
+/* init_ec58_once switches to the CX II table. */
+struct VicIrqMap g_vic_irq_map = {
+    g_vic_irq_map.old,
+    { /* older models */
      0,  1, 31,  2,  3,  4,  5,  6,  7,  8,
      9, 10, 31, 11, 13, 14, 15, 16, 17, 18,
-    19, 20, 21, 22, 23, 24, 25, 26, 31, 31,
-    /* CX II */
+    19, 20, 21, 22, 23, 24, 25, 26, 31, 31 },
+    { /* CX II */
      0,  1, 27,  2,  3,  4, 31,  6,  7,  8,
      9, 10, 28, 11, 13, 14, 15, 16, 17, 18,
-    19, 20, 21, 31, 23, 24, 25, 26,  5, 29
+    19, 20, 21, 31, 23, 24, 25, 26,  5, 29 }
 };
 
 extern unsigned int g_nu_fc68;

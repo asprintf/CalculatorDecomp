@@ -1,4 +1,5 @@
-/* Range-based partition pool wrappers with dynamic fallback. */
+/* CFLAGS: -O2 */
+/* Partition pools by address range, with a dynamic memory fallback. */
 
 #include "fatal_err.h"
 #include "nucleus/nucleus.h"
@@ -20,22 +21,20 @@ struct PoolRangeTable {
 extern struct PoolRangeTable g_range_tbl_ed80;
 extern unsigned int g_pool_8488;
 
-/* allocate from first matching pool in g_range_tbl_ed80. */
-void *pool_alloc_from_ranges(unsigned int size)
-{
-    unsigned int s = size;
-    int i;
-    void *out;
+void *pool_alloc_from_ranges(unsigned int size);
 
-    if (g_range_tbl_ed80.count == 0)
-        return (void *)0;
-    for (i = 0; i < g_range_tbl_ed80.count; i++) {
-        if (s <= g_range_tbl_ed80.entries[i].limit) {
-            if (PMC_Allocate_Partition((unsigned char *)g_range_tbl_ed80.entries[i].pool, &out, 0) == 0)
-                return out;
-        }
-    }
-    return (void *)0;
+/* call DMC_Deallocate_Memory(p) if p and pool_free_by_range(p) are non-zero. */
+void dmc_free_if_in_pool(void *p)
+{
+    if (p && pool_free_by_range((unsigned int)p))
+        DMC_Deallocate_Memory(p);
+}
+
+/* set the pool used when no range matches. */
+void pool_set_fallback(unsigned int pool)
+{
+    if (pool)
+        g_pool_8488 = pool;
 }
 
 /* allocate bytes from pool table or fallback pool g_pool_8488. */
@@ -68,6 +67,25 @@ unsigned int pool_alloc_or_fallback(int size)
     }
 }
 
+/* register a partition pool that serves requests of up to limit bytes. */
+int pool_add_range(unsigned int pool, unsigned char *start, unsigned int size, unsigned int limit)
+{
+    int n;
+
+    if (pool == 0 || start == 0 || size == 0)
+        return -13;
+    n = g_range_tbl_ed80.count;
+    if (n > 9 || limit == 0)
+        return -13;
+    g_range_tbl_ed80.entries[n].pool = pool;
+    g_range_tbl_ed80.entries[n].start = (unsigned int)start;
+    g_range_tbl_ed80.entries[n].end = (unsigned int)start + size;
+    g_range_tbl_ed80.entries[n].rsvd = size;
+    g_range_tbl_ed80.entries[n].limit = limit;
+    g_range_tbl_ed80.count = n + 1;
+    return 0;
+}
+
 /* look up addr in g_range_tbl_ed80 and verify threshold min_val. */
 int pool_check_range_min(unsigned int addr, unsigned int min_val)
 {
@@ -82,6 +100,24 @@ int pool_check_range_min(unsigned int addr, unsigned int min_val)
             return g_range_tbl_ed80.entries[i].limit < min_val ? -9603 : 0;
     }
     return -9602;
+}
+
+/* allocate from first matching pool in g_range_tbl_ed80. */
+void *pool_alloc_from_ranges(unsigned int size)
+{
+    unsigned int s = size;
+    int i;
+    void *out;
+
+    if (g_range_tbl_ed80.count == 0)
+        return (void *)0;
+    for (i = 0; i < g_range_tbl_ed80.count; i++) {
+        if (s <= g_range_tbl_ed80.entries[i].limit) {
+            if (PMC_Allocate_Partition((unsigned char *)g_range_tbl_ed80.entries[i].pool, &out, 0) == 0)
+                return out;
+        }
+    }
+    return (void *)0;
 }
 
 /* look up addr in g_range_tbl_ed80 and invoke PMC_Deallocate_Partition. */
@@ -100,30 +136,4 @@ int pool_free_by_range(unsigned int addr)
         }
     }
     return -9602;
-}
-
-/* set the pool used when no range matches. */
-void pool_set_fallback(unsigned int pool)
-{
-    if (pool)
-        g_pool_8488 = pool;
-}
-
-/* register a partition pool that serves requests of up to limit bytes. */
-int pool_add_range(unsigned int pool, unsigned char *start, unsigned int size, unsigned int limit)
-{
-    int n;
-
-    if (pool == 0 || start == 0 || size == 0)
-        return -13;
-    n = g_range_tbl_ed80.count;
-    if (n > 9 || limit == 0)
-        return -13;
-    g_range_tbl_ed80.entries[n].pool = pool;
-    g_range_tbl_ed80.entries[n].start = (unsigned int)start;
-    g_range_tbl_ed80.entries[n].end = (unsigned int)start + size;
-    g_range_tbl_ed80.entries[n].rsvd = size;
-    g_range_tbl_ed80.entries[n].limit = limit;
-    g_range_tbl_ed80.count = n + 1;
-    return 0;
 }

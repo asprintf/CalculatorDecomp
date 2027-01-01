@@ -1,30 +1,53 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
-/* Keypad scan buffer, chord checks, and IRQ handling. */
+/* Keypad driver: key state, chords, digits and interrupts. */
 
-#include <stdarg.h>
-#include "drv.h"
-#include "fatal_err.h"
 #include "libc.h"
-#include "nand.h"
-#include "nand_geom.h"
-#include "ncs.h"
-#include "pmu.h"
 #include "rom_misc.h"
-#include "tlv.h"
-#include "uart.h"
 #include "vic.h"
-#include "vic_fastboot.h"
 #include "nucleus/nucleus.h"
 
-unsigned char g_keypad_state[0x87C] = { 0 };
-extern unsigned int g_keypad_ptr;
-extern const unsigned char g_keypad_keys[];
 struct KeyPair { unsigned char row, col; };
+
 struct KeypadTable {
     struct KeyPair chords_00[6][4];
     struct KeyPair key_30;
     struct KeyPair digits[10];
 };
+
+struct KeypadState {
+    unsigned short rows[60];   /* +0x00..0x77 */
+    unsigned int field_78;     /* +0x78 */
+};
+
+extern unsigned int g_keypad_ptr;
+extern const unsigned char g_keypad_keys[];
+
+unsigned char g_keypad_state[0x87C] = { 0 };
+
+/* wait until <= 4 keys pressed (up to 20 x 10 ms). */
+void keypad_wait_release(void)
+{
+    unsigned int i = 0;
+
+    keypad_wait_ready();
+    while (keypad_total_pressed() > 4u && i < 20u) {
+        i++;
+        TCC_Task_Sleep(10);
+        keypad_wait_ready();
+    }
+}
+
+/* count set bits in a 32-bit integer. */
+unsigned char popcount_u32(unsigned int x)
+{
+    unsigned char count = 0;
+
+    while (x != 0) {
+        count += (unsigned char)(x & 1u);
+        x >>= 1;
+    }
+    return count;
+}
 
 /* sum popcounts across 9 keypad halfwords. */
 unsigned char keypad_total_pressed(void)
@@ -37,6 +60,11 @@ unsigned char keypad_total_pressed(void)
     return total;
 }
 
+/* test whether keypad matrix key (row, col) is pressed. */
+unsigned int keypad_is_key_pressed(unsigned int row, unsigned int col)
+{
+    return (((const struct KeypadState *)g_keypad_state)->rows[row] & (1U << col));
+}
 
 /* check whether keypad matches exact chord of (row, col) pairs terminated by 0xFF. */
 int keypad_match_chord(const struct KeyPair *pairs)
@@ -56,6 +84,11 @@ int keypad_match_chord(const struct KeyPair *pairs)
     return keypad_total_pressed() == i;
 }
 
+int keypad_get_00(void)
+{
+    return keypad_match_chord((const struct KeyPair *)g_keypad_ptr);
+}
+
 int keypad_get_4e(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x4Eu));
@@ -66,9 +99,67 @@ int keypad_get_46(void)
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x46u));
 }
 
+int keypad_get_20(void)
+{
+    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x20u));
+}
+
 int keypad_get_56(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x56u));
+}
+
+int keypad_get_18(void)
+{
+    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x18u));
+}
+
+int keypad_get_10(void)
+{
+    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x10u));
+}
+
+int keypad_get_08(void)
+{
+    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x08u));
+}
+
+/* check that the key at table offset 0x30 is the only one pressed. */
+int keypad_only_key_30(void)
+{
+    const struct KeypadTable *tbl = (const struct KeypadTable *)g_keypad_ptr;
+    unsigned char col = tbl->key_30.col;
+    unsigned char row = tbl->key_30.row;
+
+    if (keypad_total_pressed() != 1u)
+        return 0;
+    return keypad_is_key_pressed(row, col) != 0;
+}
+
+/* check that digit key n (0..9) is the only one pressed. */
+int keypad_only_digit(unsigned int n)
+{
+    if (n <= 9u) {
+        const struct KeypadTable *tbl = (const struct KeypadTable *)g_keypad_ptr;
+        unsigned char col = tbl->digits[n].col;
+        unsigned char row = tbl->digits[n].row;
+
+        if (keypad_total_pressed() == 1u)
+            return keypad_is_key_pressed(row, col) != 0;
+    }
+    return 0;
+}
+
+/* return keypad state field at offset +0x78. */
+unsigned int keypad_get_78(void)
+{
+    return ((const struct KeypadState *)g_keypad_state)->field_78;
+}
+
+/* replace the saved key matrix. */
+void keypad_set_state(const void *src)
+{
+    memcpy(g_keypad_state, src, 18);
 }
 
 void keypad_copy_state(void *dst)
@@ -138,74 +229,4 @@ int keypad_wait_ready(void)
 {
     poll_until_timeout((int (*)(void *))keypad_get_78, 0, 0x666u);
     return keypad_total_pressed() != 0;
-}
-
-/* wait until <= 4 keys pressed (up to 20 x 10 ms). */
-void keypad_wait_release(void)
-{
-    unsigned int i = 0;
-
-    keypad_wait_ready();
-    while (keypad_total_pressed() > 4u && i < 20u) {
-        i++;
-        TCC_Task_Sleep(10);
-        keypad_wait_ready();
-    }
-}
-
-int keypad_get_00(void)
-{
-    return keypad_match_chord((const struct KeyPair *)g_keypad_ptr);
-}
-
-int keypad_get_20(void)
-{
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x20u));
-}
-
-int keypad_get_18(void)
-{
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x18u));
-}
-
-int keypad_get_10(void)
-{
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x10u));
-}
-
-int keypad_get_08(void)
-{
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x08u));
-}
-
-/* check that the key at table offset 0x30 is the only one pressed. */
-int keypad_only_key_30(void)
-{
-    const struct KeypadTable *tbl = (const struct KeypadTable *)g_keypad_ptr;
-    unsigned char col = tbl->key_30.col;
-    unsigned char row = tbl->key_30.row;
-
-    if (keypad_total_pressed() != 1u)
-        return 0;
-    return keypad_is_key_pressed(row, col) != 0;
-}
-
-/* check that digit key n (0..9) is the only one pressed. */
-int keypad_only_digit(unsigned int n)
-{
-    if (n <= 9u) {
-        const struct KeypadTable *tbl = (const struct KeypadTable *)g_keypad_ptr;
-        unsigned char col = tbl->digits[n].col;
-        unsigned char row = tbl->digits[n].row;
-
-        if (keypad_total_pressed() == 1u)
-            return keypad_is_key_pressed(row, col) != 0;
-    }
-    return 0;
-}
-
-/* replace the saved key matrix. */
-void keypad_set_state(const void *src)
-{
-    memcpy(g_keypad_state, src, 18);
 }

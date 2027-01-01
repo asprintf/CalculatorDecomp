@@ -25,6 +25,7 @@ python3 tools/progress_history.py --worktree         # one point per UTC day, re
 ```
 
 ## Layout
+- `src/`               C and assembly, sorted into `startup/ drivers/ platform/ nucleus/ boot/ libc/ crypto/`
 - `decomp/funcs.txt`   function address / mode / size list
 - `decomp/names.tsv`   identified function names + evidence
 - `decomp/data_syms.tsv`, `decomp/strings.tsv` addresses of globals and string literals

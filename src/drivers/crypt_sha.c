@@ -1,11 +1,10 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
-/* SHA-256 hardware engine wrapper. */
+/* crypt_sha driver (14): SHA-256 engine, driver commands and client wrappers. */
 
 #include "libc.h"
 #include "nucleus/nucleus.h"
 #include "drv.h"
 #include "rom_misc.h"
-
 
 /* byte-swap 8 SHA-256 digest words from 0xCC000060..0xCC00007C into dst. */
 void sha256_hw_read_digest(unsigned char *dst)
@@ -20,6 +19,14 @@ void sha256_hw_read_digest(unsigned char *dst)
         *(unsigned int *)(dst + ((unsigned int)src - 0xCC000060u)) = v;
         src++;
     }
+}
+
+/* SHA-256 ioctl 1007 — read hardware digest if buffer non-NULL. */
+void crypt_sha_cmd_1007(unsigned int *req)
+{
+    void *p = (void *)req[4];
+    if (p)
+        sha256_hw_read_digest(p);
 }
 
 /* submit 64-byte block to SHA-256 hardware engine (0xCC000000). */
@@ -42,6 +49,56 @@ int sha256_hw_process_block(unsigned char *ctx)
     return TCT_Control_Interrupts(saved);
 }
 
+/* SHA-256 ioctl 1006 — feed hardware block if buffer non-NULL. */
+void crypt_sha_cmd_1006(unsigned int *req)
+{
+    void *p = (void *)req[4];
+    if (p)
+        sha256_hw_process_block(p);
+}
+
+/* hardware SHA-256 driver ioctl dispatch (1, 7, 100, 101, 1006, 1007). */
+void crypt_sha_drv_ioctl(void *drv, unsigned int *req)
+{
+    int cmd = (int)req[0];
+    (void)drv;
+    req[2] = 0u;
+    switch (cmd) {
+    case 1:
+    case 7:
+    case 100:
+    case 101:
+        return;
+    case 1006:
+        crypt_sha_cmd_1006(req);
+        return;
+    case 1007:
+        crypt_sha_cmd_1007(req);
+        return;
+    default:
+        req[2] = (unsigned int)-6;
+        return;
+    }
+}
+
+void *drv_get_handle_14(void)
+{
+    if (!g_drv_h_14)
+        g_drv_h_14 = drv_open(14, -1);
+    return g_drv_h_14;
+}
+
+void drv14_cmd_3ee(unsigned int arg)
+{
+    void *h = drv_get_handle_14();
+    if (h) {
+        struct DrvReq req;
+        req.cmd = 0x3EEu;
+        req.arg1 = arg;
+        drv_ioctl(h, &req);
+    }
+}
+
 /* append bytes to SHA-256 staging buffer, flushing full 64-byte blocks. */
 int sha256_update(struct Sha256Ctx *ctx, const unsigned char *data, unsigned int len)
 {
@@ -54,6 +111,17 @@ int sha256_update(struct Sha256Ctx *ctx, const unsigned char *data, unsigned int
             drv14_cmd_3ee((unsigned int)ctx);
     }
     return 0;
+}
+
+void drv14_cmd_3ef(unsigned int arg)
+{
+    void *h = drv_get_handle_14();
+    if (h) {
+        struct DrvReq req;
+        req.cmd = 0x3EFu;
+        req.arg1 = arg;
+        drv_ioctl(h, &req);
+    }
 }
 
 /* pad and finalize SHA-256 hash into out (requires *out_len >= 32). */

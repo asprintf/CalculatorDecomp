@@ -9,7 +9,7 @@ extern void TCC_Suspend_Task(void *task, unsigned int reason, unsigned int a, un
 extern int DMC_Deallocate_Memory(void *p);
 extern void TMC_Stop_Timer(unsigned int *tmr);
 extern void *ncs_crypto_malloc(unsigned int size);
-extern void memcpy(void *dst, const void *src, unsigned int len);
+extern void *memcpy(void *dst, const void *src, unsigned int n);
 extern unsigned int IOF_Established_Drivers(void);
 extern int IOC_Request_Driver(unsigned int *obj, unsigned int arg);
 extern void TCT_Build_HISR_Stack(void *hisr);
@@ -40,17 +40,17 @@ extern int startup_get_boot_flag(void);
 extern unsigned int vic_get_handler(int vec);
 extern void vic_set_handler(int vec, unsigned int h);
 extern unsigned char g_dma_hisr_stack[];
-extern unsigned int g_ncs_fe40;
+extern unsigned int *g_ncs_fe40;
 extern void dma_irq_dispatch(void);
 extern void dma_hisr_trigger(void);
 extern unsigned char g_ncs_init_f6e0;
-extern unsigned char g_ncs_sem1_fdf0[];
+extern unsigned int g_ncs_sem1_fdf0[];
 extern unsigned char g_ncs_sem2_fe18[];
-extern unsigned char g_ncs_sem3_fdc8[];
+extern unsigned int g_ncs_sem3_fdc8[];
 extern void *memset(void *dst, int val, unsigned int n);
 extern int nu_alloc_cb_a360(unsigned int handle, void **out, unsigned int size);
 extern void BN_CTX_init(void *p);
-extern void BN_MONT_CTX_init(void *p);
+extern void BN_MONT_CTX_init(unsigned char *p);
 
 /* Nucleus PLUS v1.15 internal structs (offsets verified from ROM). */
 struct NuSem {
@@ -210,7 +210,7 @@ extern unsigned int g_nu_fcb4;
 extern unsigned int g_nu_fd68;
 extern unsigned int g_nu_fcd8;
 extern unsigned int g_nu_fd54;
-extern void zero_u32_array(void *p, unsigned int count);
+extern void zero_u32_array(unsigned int *dst, unsigned int n);
 extern void IOI_Initialize(void);
 extern void MBI_Initialize(void);
 extern void PII_Initialize(void);
@@ -250,7 +250,7 @@ extern void TMT_Adjust_Timer(unsigned int val);
 extern unsigned char g_nu_prio_lut_8168[];
 extern void TCT_Build_Task_Stack(void *task);
 extern void TCT_Protect_Switch(void *task);
-extern void thunk_tmc_start_timer(void *tmr, int timeout);
+extern void thunk_tmc_start_timer(unsigned int *node, unsigned int time);
 extern unsigned int g_nu_fce0;
 extern unsigned int g_nu_fce4;
 extern unsigned int g_nu_fcf0[];

@@ -4,6 +4,7 @@
 #include "ncs_bn.h"
 #include "nucleus/nucleus.h"
 #include "rom_misc.h"
+#include "ncs.h"
 
 struct NcsBn {
     unsigned int *d;

@@ -1,71 +1,96 @@
-/* CFLAGS: -Os -fstack-protector */
-/* Boot version strings and TLV certificate/image verification. */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* TLV parsing, certificate and signed image verification. */
 
 #include "libc.h"
 #include "tlv.h"
 #include "drv.h"
-#include "pmu.h"
 #include "rom_misc.h"
 
-char g_ver_str_buf[16] = {0};
+/* build 21-byte descriptor on stack and dispatch vtable89c4_call_fn2. */
+struct Desc21 {
+    unsigned int a2;
+    unsigned int a4;
+    unsigned int a0;
+    unsigned short a3;
+    unsigned short a5;
+    unsigned short a1;
+    unsigned short c10;
+    unsigned char c1;
+};
 
-/* skip ASN.1 tag/length header. */
-unsigned char *asn1_skip_hdr(unsigned char *p)
+/* collect hex u16 entries for all TLV tags 0x8010 into out[104..]. */
+struct Tlv8010 {
+    unsigned char pad[100];
+    unsigned int count;
+    unsigned short tags[1];
+};
+
+extern const unsigned int g_asn1_len_lut[3];
+
+/* Hash a prefix block followed by the payload in 32 KB chunks, reporting progress. */
+static inline int sha256_hash_progress(const unsigned char *prefix, unsigned int prefix_len,
+                                       const unsigned char *data, unsigned int len,
+                                       unsigned char *out, unsigned int *out_len,
+                                       unsigned char pct_start, unsigned char pct_end,
+                                       void (*progress_cb)(unsigned short))
 {
-    return p + asn1_hdr_len(p) + 2;
-}
+    struct Sha256Ctx ctx;
+    unsigned int rem = len;
+    unsigned int err;
 
-/* read big-endian u16 masked with 0xFFF0. */
-unsigned int read_be16_mask(const void *p)
-{
-    unsigned short v;
-    memcpy(&v, p, 2u);
-    return (unsigned int)(((v >> 8) | (v << 8)) & 0xFFF0u);
-}
+    sha256_reset(&ctx);
+    err = sha256_update(&ctx, prefix, prefix_len);
+    while (rem != 0u && err == 0u) {
+        unsigned short chunk = rem < 0x8000u ? rem : 0x8000u;
 
-/* check whether thunk_drv23_get_u16_3ea() matches any entry at ctx[104 + 2*i]. */
-int tlv_match_model_id(const unsigned char *ctx)
-{
-    unsigned int v = thunk_drv23_get_u16_3ea();
-    unsigned int count = *(const unsigned int *)(ctx + 100);
-    unsigned int i;
+        err = sha256_update(&ctx, data, chunk);
+        rem -= chunk;
+        if (progress_cb != 0) {
+            unsigned short pct = (len - rem) * (pct_end - pct_start) / len;
 
-    for (i = 0; i < count; i++) {
-        if (v == ctx[104 + 2 * i])
-            return 1;
-    }
-    return 0;
-}
-
-/* lazily format boot version string "5.0.0.42" into g_ver_str_buf. */
-char *boot_get_version_str(void)
-{
-    const char *major = "5";
-    const char *minor = "00";
-    const char *build = "42";
-    char *buf = g_ver_str_buf;
-    int pos = 0;
-    int i, j;
-
-    if (buf[0] == '\0') {
-        for (i = 0; i < strlen(major); i++)
-            buf[pos++] = major[i];
-        buf[pos++] = '.';
-        if (strlen(minor) < 2) {
-            buf[pos++] = '0';
-            i = 0;
-        } else {
-            for (i = 0; i < strlen(minor) - 1; i++)
-                buf[pos++] = minor[i];
+            pct += pct_start;
+            progress_cb(pct);
         }
-        buf[pos++] = '.';
-        buf[pos++] = minor[i];
-        buf[pos++] = '.';
-        for (j = 0; j < strlen(build); j++)
-            buf[pos++] = build[j];
-        buf[pos] = '\0';
+        data += chunk;
     }
-    return buf;
+    if (err == 0u) {
+        if (sha256_final(&ctx, out, out_len) == 0)
+            return 0;
+    } else {
+        nop_12e7c();
+    }
+    return 0xFF;
+}
+
+/* pass IRQ 4 handler to Ncs_Init_Sems. */
+int irq4_dispatch_ff2c(void)
+{
+    return Ncs_Init_Sems(irq_table_get_handler(4u, 0u));
+}
+
+int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
+                 unsigned int a4, unsigned short a5)
+{
+    struct Desc21 desc;
+
+    desc.a1 = a1;
+    desc.a4 = a4;
+    desc.a0 = a0;
+    desc.a3 = a3;
+    desc.a5 = a5;
+    desc.a2 = a2;
+    desc.c10 = 10u;
+    desc.c1 = 1u;
+    return -(vtable89c4_call_fn2((unsigned int)&desc) != 0);
+}
+
+/* validate expected buffer sizes (32, 256, 270) and dispatch crypto_dispatch_desc21. */
+int crypto_verify_sig_sizes(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3,
+                 unsigned int a4, unsigned short a5)
+{
+    if (a3 == 256u && a5 == 0x10Eu && a1 == 32u)
+        return crypto_dispatch_desc21(a0, 32u, a2, 256u, a4, 0x10Eu);
+    return -1;
 }
 
 /* decode big-endian tag/length integer (13=u8, 14=u16, 15=u32). */
@@ -93,51 +118,30 @@ unsigned int tlv_read_len(const unsigned char *p)
     }
 }
 
-/* parse ROM build number string ("42") into (5 << 24) | num. */
-unsigned int boot_get_version_u32(void)
+/* lookup ASN.1 header length delta for tag codes 13..15. */
+unsigned int asn1_hdr_len(const void *p)
 {
-    char *s = (char *)"42";
-    unsigned int i = 0u;
-    unsigned int val = 0u;
-
-    while (i < strlen(s)) {
-        if (!isdigit((unsigned char)s[i])) {
-            s[i] = '\0';
-            break;
-        }
-        i++;
-    }
-    if (strlen(s) != 0u)
-        val = (unsigned int)atoi_simple(s);
-    return (val & 0xFFFFu) | 0x05000000u;
+    unsigned short v;
+    unsigned short code;
+    memcpy(&v, p, 2u);
+    code = (unsigned short)(((v >> 8) & 0xFu) - 13u);
+    if (code <= 2u)
+        return g_asn1_len_lut[code];
+    return 0;
 }
 
-/* build 21-byte descriptor on stack and dispatch vtable89c4_call_fn2. */
-struct Desc21 {
-    unsigned int a2;
-    unsigned int a4;
-    unsigned int a0;
-    unsigned short a3;
-    unsigned short a5;
-    unsigned short a1;
-    unsigned short c10;
-    unsigned char c1;
-};
-
-int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
-                 unsigned int a4, unsigned short a5)
+/* skip ASN.1 tag/length header. */
+unsigned char *asn1_skip_hdr(unsigned char *p)
 {
-    struct Desc21 desc;
+    return p + asn1_hdr_len(p) + 2;
+}
 
-    desc.a1 = a1;
-    desc.a4 = a4;
-    desc.a0 = a0;
-    desc.a3 = a3;
-    desc.a5 = a5;
-    desc.a2 = a2;
-    desc.c10 = 10u;
-    desc.c1 = 1u;
-    return -(vtable89c4_call_fn2((unsigned int)&desc) != 0);
+/* read big-endian u16 masked with 0xFFF0. */
+unsigned int read_be16_mask(const void *p)
+{
+    unsigned short v;
+    memcpy(&v, p, 2u);
+    return (unsigned int)(((v >> 8) | (v << 8)) & 0xFFF0u);
 }
 
 /* advance past current TLV entry if it stays within bound len. */
@@ -155,71 +159,6 @@ const unsigned char *tlv_next_entry(const unsigned char *p, unsigned int bound)
     if (off >= bound)
         return 0;
     return p + off;
-}
-
-/* decode 1/2/4-byte integer field from TLV entry into *out. */
-int tlv_read_uint(const unsigned char *p, unsigned int *out)
-{
-    unsigned int len;
-    unsigned char b;
-    unsigned short h;
-    unsigned int w;
-
-    if (!p || !out)
-        return 0;
-    len = tlv_read_len(p) & 0xFFu;
-    switch (len) {
-    case 1u:
-        memcpy(&b, asn1_skip_hdr((unsigned char *)p), 1u);
-        *out = b;
-        break;
-    case 2u:
-        memcpy(&h, asn1_skip_hdr((unsigned char *)p), 2u);
-        *out = h;
-        break;
-    case 4u:
-        memcpy(&w, asn1_skip_hdr((unsigned char *)p), 4u);
-        *out = w;
-        break;
-    default:
-        return 0;
-    }
-    return 1;
-}
-
-/* parse bounded ASCII decimal integer (len <= 99) with canary check. */
-int ascii_parse_uint_bounded(const char *s, unsigned int len)
-{
-    char buf[100];
-    int val;
-
-    if (len > 99u) {
-        val = 0;
-    } else {
-        memset(buf, 0, 100u);
-        memcpy(buf, s, len);
-        val = atoi_simple(buf);
-    }
-    return val;
-}
-
-/* print CPU/AHB/APB clock frequencies in MHz. */
-void boot_print_clocks(void)
-{
-    unsigned int cpu = drv15_get_3fa_dispatch() / 1000000u;
-    unsigned int ahb = drv15_get_3fb_dispatch() / 1000000u;
-    unsigned int apb = drv15_get_3fc_dispatch() / 1000000u;
-
-    console_printf("Clocks:  CPU = %d MHz AHB = %d MHz APB = %d MHz\r\n\r\n", cpu, ahb, apb);
-}
-
-/* validate expected buffer sizes (32, 256, 270) and dispatch crypto_dispatch_desc21. */
-int crypto_verify_sig_sizes(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3,
-                 unsigned int a4, unsigned short a5)
-{
-    if (a3 == 256u && a5 == 0x10Eu && a1 == 32u)
-        return crypto_dispatch_desc21(a0, 32u, a2, 256u, a4, 0x10Eu);
-    return -1;
 }
 
 /* scan TLV stream for target tag within bound length. */
@@ -254,6 +193,71 @@ const unsigned char *tlv_find_subtag_2a0(const unsigned char *buf, unsigned shor
     return asn1_skip_hdr((unsigned char *)found);
 }
 
+/* decode 1/2/4-byte integer field from TLV entry into *out. */
+int tlv_read_uint(const unsigned char *p, unsigned int *out)
+{
+    unsigned int len;
+    unsigned char b;
+    unsigned short h;
+    unsigned int w;
+
+    if (!p || !out)
+        return 0;
+    len = tlv_read_len(p) & 0xFFu;
+    switch (len) {
+    case 1u:
+        memcpy(&b, asn1_skip_hdr((unsigned char *)p), 1u);
+        *out = b;
+        break;
+    case 2u:
+        memcpy(&h, asn1_skip_hdr((unsigned char *)p), 2u);
+        *out = h;
+        break;
+    case 4u:
+        memcpy(&w, asn1_skip_hdr((unsigned char *)p), 4u);
+        *out = w;
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+
+/* match ASN.1 tag 0x80A0 and decode into obj+0x44. */
+int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj)
+{
+    int r = tlv_find_tag(a, b, 0x80A0u);
+    if (!r) {
+        *(unsigned int *)(obj + 0x44) = 0xFFFFFFFFu;
+        return 1;
+    }
+    return tlv_read_uint(r, (unsigned int *)(obj + 0x44)) != 0;
+}
+
+/* parse big-endian u32 pair from TLV tag 0x8080. */
+int tlv_parse_u32_pair_8080(unsigned int data, unsigned int len, unsigned int *out)
+{
+    const unsigned char *tag = tlv_find_tag((const unsigned char *)data, len, 0x8080u);
+    const unsigned char *p;
+    unsigned int v;
+
+    if (!tag)
+        return 0;
+    p = asn1_skip_hdr((unsigned char *)tag);
+    memcpy(&out[8], p, 4u);
+    v = out[8];
+    out[8] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
+    if (tlv_read_len(tag) > 4u) {
+        p = asn1_skip_hdr((unsigned char *)tag) + 4u;
+        memcpy(&out[9], p, 4u);
+        v = out[9];
+        out[9] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
+    } else {
+        out[9] = 0u;
+    }
+    return 1;
+}
+
 /* find TLV tag 0x80E0 and copy up to 4 bytes into out+96 (len at out+92). */
 int tlv_read_tag_80e0(const unsigned char *buf, unsigned int bound, unsigned char *out)
 {
@@ -270,6 +274,46 @@ int tlv_read_tag_80e0(const unsigned char *buf, unsigned int bound, unsigned cha
     } else {
         *(unsigned int *)(out + 92) = 0u;
         return 0;
+    }
+}
+
+/* check whether thunk_drv23_get_u16_3ea() matches any entry at ctx[104 + 2*i]. */
+int tlv_match_model_id(const unsigned char *ctx)
+{
+    unsigned int v = thunk_drv23_get_u16_3ea();
+    unsigned int count = *(const unsigned int *)(ctx + 100);
+    unsigned int i;
+
+    for (i = 0; i < count; i++) {
+        if (v == ctx[104 + 2 * i])
+            return 1;
+    }
+    return 0;
+}
+
+/* extract and right-trim ASCII field from TLV tag 0x8040. */
+void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out)
+{
+    unsigned char *dst = out + 112u;
+    const unsigned char *tag;
+
+    memset(dst, 0, 17u);
+    tag = tlv_find_tag((const unsigned char *)data, len, 0x8040u);
+    if (tag) {
+        unsigned int n = tlv_read_len(tag);
+        if (n > 16u)
+            n = 16u;
+        memcpy(dst, asn1_skip_hdr((unsigned char *)tag), n);
+        {
+            unsigned char *p = out + 112u + n;
+            while (n-- != 0u) {
+                if (p[-1] != ' ')
+                    break;
+                *--p = 0u;
+            }
+        }
+    } else {
+        dst[0] = '?';
     }
 }
 
@@ -301,59 +345,6 @@ unsigned int version_parse_dotted(const char *s, unsigned int len)
         }
     }
     return v;
-}
-
-/* collect hex u16 entries for all TLV tags 0x8010 into out[104..]. */
-struct Tlv8010 {
-    unsigned char pad[100];
-    unsigned int count;
-    unsigned short tags[1];
-};
-
-int tlv_collect_tags_8010(const unsigned char *buf, unsigned int bound, unsigned char *out_p)
-{
-    struct Tlv8010 *out = (struct Tlv8010 *)out_p;
-    const unsigned char *p = buf;
-    unsigned int rem = bound;
-    const unsigned char *found;
-
-    out->count = 0u;
-    while ((found = tlv_find_tag(p, rem, 0x8010u)) != 0) {
-        unsigned char *val;
-        unsigned int len;
-        rem = (unsigned int)((buf - found) + bound);
-        val = asn1_skip_hdr((unsigned char *)found);
-        len = tlv_read_len(found);
-        out->tags[out->count++] = hex_str_to_u16(val, len);
-        p = tlv_next_entry(found, rem);
-        if (!p)
-            break;
-    }
-    return 1;
-}
-
-/* parse big-endian u32 pair from TLV tag 0x8080. */
-int tlv_parse_u32_pair_8080(unsigned int data, unsigned int len, unsigned int *out)
-{
-    const unsigned char *tag = tlv_find_tag((const unsigned char *)data, len, 0x8080u);
-    const unsigned char *p;
-    unsigned int v;
-
-    if (!tag)
-        return 0;
-    p = asn1_skip_hdr((unsigned char *)tag);
-    memcpy(&out[8], p, 4u);
-    v = out[8];
-    out[8] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
-    if (tlv_read_len(tag) > 4u) {
-        p = asn1_skip_hdr((unsigned char *)tag) + 4u;
-        memcpy(&out[9], p, 4u);
-        v = out[9];
-        out[9] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
-    } else {
-        out[9] = 0u;
-    }
-    return 1;
 }
 
 /* parse version/flag/extra TLV tags 0x8020, 0x10, 0x8220. */
@@ -393,94 +384,20 @@ int tlv_parse_version_flags(const unsigned char *data, unsigned int len, unsigne
     return 1;
 }
 
-/* initialize and populate 132-byte TLV descriptor struct. */
-int tlv_init_header_desc(unsigned int data, unsigned int len, unsigned int *out)
+/* parse bounded ASCII decimal integer (len <= 99) with canary check. */
+int ascii_parse_uint_bounded(const char *s, unsigned int len)
 {
-    int rc = 0;
+    char buf[100];
+    int val;
 
-    memset(out, 0, 132u);
-    out[10] = data;
-    out[11] = len;
-    tlv_read_str_8040(data, len, (unsigned char *)out);
-    if (tlv_parse_u32_pair_8080(data, len, out)
-        && asn1_decode_80a0(data, len, out)
-        && tlv_parse_version_flags(data, len, out)
-        && tlv_collect_tags_8010((const unsigned char *)data, len, (unsigned char *)out)) {
-        tlv_read_tag_80e0((const unsigned char *)data, len, (unsigned char *)out);
-        rc = 1;
-    }
-    return rc;
-}
-
-/* extract and right-trim ASCII field from TLV tag 0x8040. */
-void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out)
-{
-    unsigned char *dst = out + 112u;
-    const unsigned char *tag;
-
-    memset(dst, 0, 17u);
-    tag = tlv_find_tag((const unsigned char *)data, len, 0x8040u);
-    if (tag) {
-        unsigned int n = tlv_read_len(tag);
-        if (n > 16u)
-            n = 16u;
-        memcpy(dst, asn1_skip_hdr((unsigned char *)tag), n);
-        {
-            unsigned char *p = out + 112u + n;
-            while (n-- != 0u) {
-                if (p[-1] != ' ')
-                    break;
-                *--p = 0u;
-            }
-        }
+    if (len > 99u) {
+        val = 0;
     } else {
-        dst[0] = '?';
+        memset(buf, 0, 100u);
+        memcpy(buf, s, len);
+        val = atoi_simple(buf);
     }
-}
-
-/* parse full TLV header descriptor via tlv_init_header_desc and sub-tags. */
-int tlv_parse_header_desc(const unsigned char *data, unsigned int len, unsigned int *out)
-{
-    const unsigned char *tag;
-
-    if (!tlv_init_header_desc((unsigned int)data, len, out))
-        return 0;
-    tag = tlv_find_tag(data, len, 0x8000u);
-    if (!tag)
-        return 0;
-    out[0] = asn1_hdr_len(tag) + tlv_read_len(tag) + 2u;
-    tag = tlv_find_tag(data, len, 0x8200u);
-    if (tag) {
-        out[6] = tlv_read_len(tag);
-        out[5] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - (unsigned int)data;
-    } else {
-        out[5] = 0u;
-        out[6] = 0u;
-    }
-    tag = tlv_find_tag(data, len, 0x8210u);
-    if (tag) {
-        const unsigned char *p = asn1_skip_hdr((unsigned char *)tag);
-        unsigned int v;
-        memcpy(&out[7], p, 4u);
-        v = out[7];
-        out[7] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
-    } else {
-        out[7] = 0u;
-    }
-    if (out[6] == 0u) {
-        tag = tlv_find_tag(data, len, 0x8070u);
-        if (!tag)
-            return 0;
-        out[3] = tlv_read_len(tag);
-        out[1] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - (unsigned int)data;
-    } else {
-        unsigned int off = out[6] + out[5] + 6u;
-        out[3] = out[0] - off;
-        out[1] = off;
-    }
-    out[10] = (unsigned int)data;
-    out[11] = out[6] == 0u ? out[1] : out[5];
-    return 1;
+    return val;
 }
 
 /* verify signed TLV certificate/header with SHA-256 and RSA key table. */
@@ -530,41 +447,6 @@ done:
     return ok;
 }
 
-/* Hash a prefix block followed by the payload in 32 KB chunks, reporting progress. */
-static inline int sha256_hash_progress(const unsigned char *prefix, unsigned int prefix_len,
-                                       const unsigned char *data, unsigned int len,
-                                       unsigned char *out, unsigned int *out_len,
-                                       unsigned char pct_start, unsigned char pct_end,
-                                       void (*progress_cb)(unsigned short))
-{
-    struct Sha256Ctx ctx;
-    unsigned int rem = len;
-    unsigned int err;
-
-    sha256_reset(&ctx);
-    err = sha256_update(&ctx, prefix, prefix_len);
-    while (rem != 0u && err == 0u) {
-        unsigned short chunk = rem < 0x8000u ? rem : 0x8000u;
-
-        err = sha256_update(&ctx, data, chunk);
-        rem -= chunk;
-        if (progress_cb != 0) {
-            unsigned short pct = (len - rem) * (pct_end - pct_start) / len;
-
-            pct += pct_start;
-            progress_cb(pct);
-        }
-        data += chunk;
-    }
-    if (err == 0u) {
-        if (sha256_final(&ctx, out, out_len) == 0)
-            return 0;
-    } else {
-        nop_12e7c();
-    }
-    return 0xFF;
-}
-
 /* verify signed firmware image hash and RSA signature against TLV table. */
 int tlv_verify_signed_image(struct FwImgHdr hdr, unsigned char pct_start, unsigned char pct_end, void (*progress_cb)(unsigned short))
 {
@@ -612,33 +494,126 @@ done:
     return rc >= 0;
 }
 
-/* match ASN.1 tag 0x80A0 and decode into obj+0x44. */
-int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj)
+/* parse len hex characters into a 16-bit unsigned integer. */
+unsigned short hex_str_to_u16(const char *s, unsigned int len)
 {
-    int r = tlv_find_tag(a, b, 0x80A0u);
-    if (!r) {
-        *(unsigned int *)(obj + 0x44) = 0xFFFFFFFFu;
-        return 1;
+    unsigned short acc = 0;
+    unsigned int i;
+
+    for (i = 0; i < len; i++)
+        acc = (unsigned short)((acc << 4) + hex_char_to_nibble((unsigned char)s[i]));
+    return acc;
+}
+
+int tlv_collect_tags_8010(const unsigned char *buf, unsigned int bound, unsigned char *out_p)
+{
+    struct Tlv8010 *out = (struct Tlv8010 *)out_p;
+    const unsigned char *p = buf;
+    unsigned int rem = bound;
+    const unsigned char *found;
+
+    out->count = 0u;
+    while ((found = tlv_find_tag(p, rem, 0x8010u)) != 0) {
+        unsigned char *val;
+        unsigned int len;
+        rem = (unsigned int)((buf - found) + bound);
+        val = asn1_skip_hdr((unsigned char *)found);
+        len = tlv_read_len(found);
+        out->tags[out->count++] = hex_str_to_u16(val, len);
+        p = tlv_next_entry(found, rem);
+        if (!p)
+            break;
     }
-    return tlv_read_uint(r, (unsigned int *)(obj + 0x44)) != 0;
+    return 1;
 }
 
-/* print Boot ROM banner, version, build date, and key mode. */
-void boot_print_banner_info(void)
+/* initialize and populate 132-byte TLV descriptor struct. */
+int tlv_init_header_desc(unsigned int data, unsigned int len, unsigned int *out)
 {
-    console_puts("\n\n\n\r");
-    console_puts(boot_stage_banner());
-    console_puts("(");
-    console_puts(boot_get_version_str());
-    console_puts(")\r\n");
-    console_puts(boot_print_banner());
-    console_puts("\r\n");
-    console_puts(get_build_date_str());
-    console_puts("\r\n\r\n");
-    if (auth_is_dev_mode())
-        console_puts("Using developer keys.\r\n");
-    else
-        console_puts("Using production keys.\r\n");
-    console_puts("\r\n");
+    int rc = 0;
+
+    memset(out, 0, 132u);
+    out[10] = data;
+    out[11] = len;
+    tlv_read_str_8040(data, len, (unsigned char *)out);
+    if (tlv_parse_u32_pair_8080(data, len, out)
+        && asn1_decode_80a0(data, len, out)
+        && tlv_parse_version_flags(data, len, out)
+        && tlv_collect_tags_8010((const unsigned char *)data, len, (unsigned char *)out)) {
+        tlv_read_tag_80e0((const unsigned char *)data, len, (unsigned char *)out);
+        rc = 1;
+    }
+    return rc;
 }
 
+/* parse full TLV header descriptor via tlv_init_header_desc and sub-tags. */
+int tlv_parse_header_desc(const unsigned char *data, unsigned int len, unsigned int *out)
+{
+    const unsigned char *tag;
+
+    if (!tlv_init_header_desc((unsigned int)data, len, out))
+        return 0;
+    tag = tlv_find_tag(data, len, 0x8000u);
+    if (!tag)
+        return 0;
+    out[0] = asn1_hdr_len(tag) + tlv_read_len(tag) + 2u;
+    tag = tlv_find_tag(data, len, 0x8200u);
+    if (tag) {
+        out[6] = tlv_read_len(tag);
+        out[5] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - (unsigned int)data;
+    } else {
+        out[5] = 0u;
+        out[6] = 0u;
+    }
+    tag = tlv_find_tag(data, len, 0x8210u);
+    if (tag) {
+        const unsigned char *p = asn1_skip_hdr((unsigned char *)tag);
+        unsigned int v;
+        memcpy(&out[7], p, 4u);
+        v = out[7];
+        out[7] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
+    } else {
+        out[7] = 0u;
+    }
+    if (out[6] == 0u) {
+        tag = tlv_find_tag(data, len, 0x8070u);
+        if (!tag)
+            return 0;
+        out[3] = tlv_read_len(tag);
+        out[1] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - (unsigned int)data;
+    } else {
+        unsigned int off = out[6] + out[5] + 6u;
+        out[3] = out[0] - off;
+        out[1] = off;
+    }
+    out[10] = (unsigned int)data;
+    out[11] = out[6] == 0u ? out[1] : out[5];
+    return 1;
+}
+
+/* format val as fixed-width uppercase hex string; returns 1 if val fits. */
+int u32_to_hex_str(unsigned int val, char *out, unsigned int width)
+{
+    unsigned char i = 0;
+    char *p = out + width;
+
+    *p = 0;
+    while (i < width) {
+        unsigned int nib = val & 0xFu;
+        *--p = (char)(nib > 9u ? nib + '7' : nib + '0');
+        val >>= 4;
+        i++;
+    }
+    return val == 0;
+}
+
+/* convert ASCII hex char to nibble (0..15), returning 0 if invalid. */
+unsigned char hex_char_to_nibble(int c)
+{
+    unsigned char u = (unsigned char)toupper(c);
+    if (isdigit(u))
+        return (unsigned char)(u - '0');
+    if (isxdigit(u))
+        return (unsigned char)(u - '7');
+    return 0;
+}

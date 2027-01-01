@@ -1,7 +1,15 @@
 /* CFLAGS: -O2 */
-/* Nucleus PLUS v1.15 ioc.c reconstruction. */
+/* Nucleus I/O driver component: requests, creation and deletion. */
 
 #include "nu_internal.h"
+
+/* check stack then invoke obj->cb(obj, arg). */
+int IOC_Request_Driver(unsigned int *obj, unsigned int arg)
+{
+    TCT_Check_Stack();
+    ((int (*)(unsigned int *, unsigned int))obj[9])(obj, arg);
+    return 0;
+}
 
 /* remove driver from created list and decrement count. */
 int IOC_Delete_Driver(unsigned int *drv)
@@ -32,4 +40,3 @@ int IOC_Create_Driver(unsigned char *drv, const char *name, unsigned int assign_
     TCT_Unprotect();
     return 0;
 }
-

@@ -1,8 +1,52 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
-/* Minimal C string/memory helpers. */
+/* Minimal C string and memory functions. */
 
-#include <stdarg.h>
 #include "libc.h"
+#include "rom_misc.h"
+
+/* standard atoi (skip whitespace, optional +/- sign, decimal digits). */
+int atoi_simple(const char *s)
+{
+    int neg = 0;
+    unsigned int val = 0;
+    int c = *s;
+
+    while (isspace(c))
+        c = *++s;
+    if (c == '-') {
+        neg = 1;
+        c = *++s;
+    } else if (c == '+') {
+        c = *++s;
+    }
+    while (isdigit(c)) {
+        val = val * 10u + (unsigned int)(c - '0');
+        c = *++s;
+    }
+    return __builtin_expect(neg, 0) ? -(int)val : (int)val;
+}
+
+/* byte-wise memory comparison returning -1, 0, or 1. */
+int memcmp(const void *a, const void *b, unsigned int n)
+{
+    const unsigned char *p = (const unsigned char *)a;
+    const unsigned char *q = (const unsigned char *)b;
+    const unsigned char *end = p + n;
+
+    while (p < end) {
+        if (*p != *q)
+            return *p < *q ? -1 : 1;
+        p++;
+        q++;
+    }
+    return 0;
+}
+
+/* trampoline to memcpy_words. */
+void *memcpy(void *dst, const void *src, unsigned int n)
+{
+    return memcpy_words(dst, src, n);
+}
 
 void *memset(void *dst, int val, unsigned int n)
 {
@@ -62,44 +106,6 @@ char *strncpy(char *dst, const char *src, unsigned int n)
     return dst;
 }
 
-/* byte-wise memory comparison returning -1, 0, or 1. */
-int memcmp(const void *a, const void *b, unsigned int n)
-{
-    const unsigned char *p = (const unsigned char *)a;
-    const unsigned char *q = (const unsigned char *)b;
-    const unsigned char *end = p + n;
-
-    while (p < end) {
-        if (*p != *q)
-            return *p < *q ? -1 : 1;
-        p++;
-        q++;
-    }
-    return 0;
-}
-
-/* standard atoi (skip whitespace, optional +/- sign, decimal digits). */
-int atoi_simple(const char *s)
-{
-    int neg = 0;
-    unsigned int val = 0;
-    int c = *s;
-
-    while (isspace(c))
-        c = *++s;
-    if (c == '-') {
-        neg = 1;
-        c = *++s;
-    } else if (c == '+') {
-        c = *++s;
-    }
-    while (isdigit(c)) {
-        val = val * 10u + (unsigned int)(c - '0');
-        c = *++s;
-    }
-    return __builtin_expect(neg, 0) ? -(int)val : (int)val;
-}
-
 /* reverse buf[0..len-1] in place. */
 void reverse_bytes(unsigned char *buf, unsigned int len)
 {
@@ -126,4 +132,17 @@ int va_arg_double_abs(va_list *ap, double *out)
         return 1;
     }
     return 0;
+}
+
+/* copy NUL-terminated string from src to dst. */
+void strcpy_inline(char *dst, const char *src)
+{
+    unsigned int i = 0;
+    char c;
+
+    do {
+        c = src[i];
+        dst[i] = c;
+        i++;
+    } while (c != 0);
 }

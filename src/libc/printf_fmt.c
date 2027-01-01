@@ -1,36 +1,20 @@
-/* CFLAGS: -O2 -funroll-loops --param max-unroll-times=2 -fno-strict-aliasing */
-/* Floating-point printf formatting helpers. */
+/* CFLAGS: -O2 -fno-strict-aliasing -fno-inline */
+/* Floating-point formatting for printf, and the error message lookup. */
 
 #include "libc.h"
 #include "rom_misc.h"
 
+/* format double for printf specifiers 'e', 'f', 'g'. */
+typedef void (*FmtFn)(char *, const char *, int, int, int, int);
+
 extern unsigned int g_var_fcb0;
 extern const unsigned int g_err_msg_table[];
-
-/* look up key in g_err_msg_table (12-byte entries) and copy string to dst. */
-unsigned int err_tbl_lookup_str(unsigned int key, char *dst)
-{
-    const unsigned int *ent = g_err_msg_table;
-    const char *src;
-    unsigned int i = 0;
-
-    while ((src = (const char *)ent[2]) != 0) {
-        if (ent[0] == key) {
-            while (src[i] != '\0') {
-                dst[i] = src[i];
-                i++;
-            }
-            return i;
-        }
-        ent += 3;
-    }
-    return 0u;
-}
-
 char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6);
 void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags);
 int double_extract_frac_digits(double x, int digits, char *out);
 double double_normalize_pow10(double x, int *exp);
+extern unsigned int g_var_8830;
+extern unsigned int g_var_8878;
 
 /* format digit string with decimal exponent and precision (max 78 chars). */
 char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6)
@@ -92,10 +76,7 @@ void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags)
     *buf = '\0';
 }
 
-/* format double for printf specifiers 'e', 'f', 'g'. */
-typedef void (*FmtFn)(char *, const char *, int, int, int, int);
-
-unsigned int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags)
+int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags)
 {
     int exp;
     double v;
@@ -167,6 +148,26 @@ unsigned int fmt_double_efg(int spec, char *buf, const double *valp, int prec, i
     return strlen(buf);
 }
 
+/* look up key in g_err_msg_table (12-byte entries) and copy string to dst. */
+unsigned int err_tbl_lookup_str(unsigned int key, char *dst)
+{
+    const unsigned int *ent = g_err_msg_table;
+    const char *src;
+    unsigned int i = 0;
+
+    while ((src = (const char *)ent[2]) != 0) {
+        if (ent[0] == key) {
+            while (src[i] != '\0') {
+                dst[i] = src[i];
+                i++;
+            }
+            return i;
+        }
+        ent += 3;
+    }
+    return 0u;
+}
+
 /* normalize positive/negative double into [1.0, 10.0) using base-10 power tables. */
 double double_normalize_pow10(double x, int *exp)
 {
@@ -207,6 +208,12 @@ double double_normalize_pow10(double x, int *exp)
         x = -x;
     return x;
 }
+
+/* return address of g_var_8830. */
+unsigned int *get_var_8830_addr(void) { return &g_var_8830; }
+
+/* return address of g_var_8878. */
+unsigned int *get_var_8878_addr(void) { return &g_var_8878; }
 
 /* extract fractional decimal digits from double in [0, 1) with rounding. */
 int double_extract_frac_digits(double x, int digits, char *out)

@@ -1,10 +1,8 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
-/* Bit accumulator / 16-bit stream codec. */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* Bit accumulator and 16-bit stream codec. */
 
 #include "rom_misc.h"
 #include "tlv.h"
-
-extern unsigned int g_enc_cnt_d4dc[];
 
 struct BitAcc {
     unsigned int hdr;          /* +0x00 */
@@ -18,6 +16,44 @@ struct BitAcc {
     unsigned short bits;       /* +0x9A */
     unsigned int acc;          /* +0x9C */
 };
+
+extern unsigned int g_enc_cnt_d4dc[];
+
+/* run a firmware payload through the bit accumulator into its load address. */
+void bit_encode_stream(struct FwImgHdr *hdr, unsigned short pct_start, unsigned short pct_end,
+                       void (*progress_cb)(unsigned short))
+{
+    struct BitAcc state;
+    const unsigned char *p = hdr->data;
+    const unsigned char *end = hdr->data + hdr->data_len;
+
+    zero_160_set_88((unsigned int *)&state, hdr->load_addr);
+
+    /* Header word and table first. */
+    while (state.full == 0u) {
+        bit_acc_feed_byte(&state, *p++);
+        g_enc_cnt_d4dc[0]++;
+    }
+
+    while (p < end) {
+        bit_acc_push_f0f0(&state, *p++);
+        if (progress_cb != 0) {
+            g_enc_cnt_d4dc[1]++;
+            g_enc_cnt_d4dc[0]++;
+            if (g_enc_cnt_d4dc[1] > 16384u) {
+                unsigned short pct = g_enc_cnt_d4dc[0] * (pct_end - pct_start) / hdr->data_len;
+
+                pct += pct_start;
+                progress_cb(pct);
+                g_enc_cnt_d4dc[1] = 0u;
+            }
+        }
+    }
+    nop_f120();
+    hdr->stream_hdr = state.hdr;
+    if (progress_cb != 0)
+        progress_cb(pct_end);
+}
 
 /* flush bit accumulator in state struct into u16 output stream. */
 void bit_acc_flush_u16(struct BitAcc *s)
@@ -79,40 +115,4 @@ void bit_acc_push_f0f0(struct BitAcc *s, unsigned int byte)
     s->acc = (s->acc << 8) + byte;
     s->pushed++;
     bit_acc_flush_u16(s);
-}
-
-/* run a firmware payload through the bit accumulator into its load address. */
-void bit_encode_stream(struct FwImgHdr *hdr, unsigned short pct_start, unsigned short pct_end,
-                       void (*progress_cb)(unsigned short))
-{
-    struct BitAcc state;
-    const unsigned char *p = hdr->data;
-    const unsigned char *end = hdr->data + hdr->data_len;
-
-    zero_160_set_88((unsigned int *)&state, hdr->load_addr);
-
-    /* Header word and table first. */
-    while (state.full == 0u) {
-        bit_acc_feed_byte(&state, *p++);
-        g_enc_cnt_d4dc[0]++;
-    }
-
-    while (p < end) {
-        bit_acc_push_f0f0(&state, *p++);
-        if (progress_cb != 0) {
-            g_enc_cnt_d4dc[1]++;
-            g_enc_cnt_d4dc[0]++;
-            if (g_enc_cnt_d4dc[1] > 16384u) {
-                unsigned short pct = g_enc_cnt_d4dc[0] * (pct_end - pct_start) / hdr->data_len;
-
-                pct += pct_start;
-                progress_cb(pct);
-                g_enc_cnt_d4dc[1] = 0u;
-            }
-        }
-    }
-    nop_f120();
-    hdr->stream_hdr = state.hdr;
-    if (progress_cb != 0)
-        progress_cb(pct_end);
 }

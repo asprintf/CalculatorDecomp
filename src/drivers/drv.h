@@ -49,7 +49,7 @@ extern void * volatile g_drv_h_24;
 extern void * volatile g_drv_h_25;
 extern struct DrvInfo8364 g_drv_info_8364;
 
-/* Device table helpers (src/hw_helpers.c) */
+/* Device table helpers */
 extern struct DrvObj **get_var_8ba8_addr(void);
 extern int get_init_table_count(void);
 extern void *obj_get_name(struct DrvObj *drv);
@@ -64,7 +64,7 @@ int drv_cmd_6e_6f(struct DrvObj *drv, int flag);
 int drv_cmd_2_3(struct DrvObj *drv, int flag);
 int drv_close(struct DrvObj *drv);
 
-/* Client wrappers (src/drv_clients.c) */
+/* Client wrappers (the driver files and *_client.c) */
 void *drv_get_handle_14(void);
 void *drv_get_handle_17(void);
 void *drv_get_handle_18(void);

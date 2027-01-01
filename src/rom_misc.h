@@ -5,8 +5,9 @@
 
 struct BitAcc;
 struct KeyPair;
+struct NcsStream;
 struct SerialWrap;
-struct UartCtx;
+struct SerialFlashCtx;
 struct UartIrqCtx;
 
 void *Ncs_Create_Ssl_Sem(unsigned int init_count);
@@ -183,7 +184,7 @@ int CRYPTO_add_lock(int *ptr, int delta, int type);
 void BN_CTX_end(struct NcsStream *s);
 void BN_RECP_CTX_free(void *recp);
 void BN_RECP_CTX_init(void *recp);
-unsigned int ncs_crypto_malloc(unsigned int size);
+void *ncs_crypto_malloc(unsigned int size);
 void CRYPTO_lock(int mode, int type);
 void X509_SIG_free(void *p);
 void nop_12e7c(void);
@@ -274,9 +275,9 @@ void tlv_parse_fw_header(const unsigned char *buf, unsigned int len, struct MfDe
 char *u32_to_dec_str(unsigned int val, char *dst);
 void uart_irq_disable(struct UartIrqCtx *u);
 void uart_irq_enable(struct UartIrqCtx *u);
-void uart_set_loopback_en(struct UartCtx *ctx, int en);
-void uart_trigger_reg10_bit8(struct UartCtx *ctx);
-int uart_wait_reg9_bit0(struct UartCtx *ctx, unsigned int ms);
+void uart_set_loopback_en(struct SerialFlashCtx *ctx, int en);
+void uart_trigger_reg10_bit8(struct SerialFlashCtx *ctx);
+int uart_wait_reg9_bit0(struct SerialFlashCtx *ctx, unsigned int ms);
 int uart_wait_rx_ready(void *ctx);
 int uart_wait_tx_ready(void *ctx);
 int va_arg_double_abs(va_list *ap, double *out);
@@ -293,5 +294,21 @@ void zero_160_set_88(unsigned int *p, unsigned int val);
 void BN_init(void *p);
 void BN_CTX_init(void *p);
 void zero_pair_struct(unsigned int *p);
+
+unsigned int boot_clear_sdram(unsigned int *start, unsigned int *end, unsigned int word_stride);
+void call_fn_ptr(void (*fn)(void));
+int drv20_cmd_3f2(unsigned int idx, unsigned int a, unsigned int in1, unsigned int *io);
+int drv20_cmd_3fe(unsigned int idx);
+int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags);
+int irq4_dispatch_ff2c(void);
+void *memcpy_words(void *dst, const void *src, unsigned int n);
+int nand_write_spare_pages(unsigned char *req, unsigned int flags);
+int serial_tx_write_byte(unsigned char arg);
+int uart_has_60(unsigned char *ctx);
+int uart_not_has_44(unsigned char *ctx);
+int uart_slot_init_irq(unsigned int ch, unsigned int irq);
+void uart_unlock_8778(unsigned char *ctx);
+int uart_write_byte(void *ctx, unsigned char b);
+int uart_write_str(void *ctx, const char *s);
 
 #endif /* ROM_MISC_H */

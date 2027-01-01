@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 -fno-schedule-insns */
-/* Nucleus PLUS v1.15 data initializers, stubs, and small helpers. */
+/* Nucleus component data initialisers. */
 
 #include "nucleus.h"
 
@@ -41,6 +41,12 @@ void QUI_Initialize(void)
     QUD_List_Protect = 0;
     g_nu_fd90 = 0;
     g_nu_fd94 = 0;
+}
+
+/* return pointer to Nucleus PLUS banner string. */
+const char *RLC_Release_Information(void)
+{
+    return "Copyright MGC 2005 - Nucleus PLUS - v. 1.15";
 }
 
 /* initialize semaphore list and protect state. */
@@ -90,40 +96,4 @@ void HII_Initialize(void)
     g_nu_fdb8 = 0;
     g_nu_fdc4 = 0;
     g_nu_fdb0 = 0;
-}
-
-/* unused OpenSSL/crypto stubs returning 0. */
-int SHA1_Init(void *ctx) { (void)ctx; return 0; }
-int SHA1_Update(void *ctx, const void *data, unsigned int len) { (void)ctx; (void)data; (void)len; return 0; }
-int SHA1_Final(void *ctx, void *md) { (void)ctx; (void)md; return 0; }
-int SHA1(const unsigned char *d, unsigned int n, unsigned char *md) { (void)d; (void)n; (void)md; return 0; }
-int i2d_X509_SIG(void *di, unsigned char **pp) { (void)di; (void)pp; return 0; }
-void **d2i_X509_SIG(int a, unsigned char **pp, int len) { (void)a; (void)pp; (void)len; return 0; }
-int RAND_bytes(unsigned char *buf, int num) { (void)buf; (void)num; return 0; }
-/* Kept out of ncs_bn.c: its callers would drop calls to empty functions in the same file. */
-void BN_RECP_CTX_init(void *recp) { (void)recp; }
-void BN_RECP_CTX_free(void *recp) { (void)recp; }
-int BN_RECP_CTX_set(void *recp, const void *m, void *ctx) { (void)recp; (void)m; (void)ctx; return 0; }
-int BN_mod_mul_reciprocal(void *r, const void *a, const void *b, void *recp, void *ctx)
-{
-    (void)r; (void)a; (void)b; (void)recp; (void)ctx;
-    return 0;
-}
-unsigned int OBJ_nid2obj(int nid) { (void)nid; return 0; }
-int OBJ_obj2nid(void *obj) { (void)obj; return 0; }
-
-/* record last NCS/OpenSSL error code into g_ncs_fe44. */
-void ERR_put_error(int a, int b, int c, int d, unsigned int val)
-{
-    (void)a;
-    (void)b;
-    (void)c;
-    (void)d;
-    g_ncs_fe44 = val;
-}
-
-/* return pointer to Nucleus PLUS banner string. */
-const char *RLC_Release_Information(void)
-{
-    return "Copyright MGC 2005 - Nucleus PLUS - v. 1.15";
 }

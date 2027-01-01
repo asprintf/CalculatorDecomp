@@ -6492,7 +6492,7 @@ def main():
               (1036, 0), (1037, 0), (1038, 0), (999, 0),
           )],
          [(BUF_BASE + 0x108, 8), (BUF_BASE + 0x300 + 56, 32), (0x90140020, 4), (0x9014083C, 8), (0x90140804, 4)]),
-        # --- src/rom_init_ctors.c (20 funcs) ---
+        # --- driver commands, constructors and callbacks (20 funcs) ---
         ("init_auth_tables", ROM_BASE + 0x0000113C,
          [((), {
              0x00001028: STUB_BX_LR, syms["auth_set_dev_tables"]: STUB_BX_LR,

@@ -1,13 +1,10 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
-/* NAND/flash geometry: accessors and the OTP probe that fills it in. */
+/* NAND geometry and the probe that fills it in. */
 
 #include "libc.h"
 #include "nand_geom.h"
 #include "rom_misc.h"
 #include "drv.h"
-
-struct NandGeom g_nand_geom = {0};
-char g_nand_name[64] = {0};
 
 /* First 100 bytes of the chip's OTP parameter page. */
 struct NandOtpPage {
@@ -19,6 +16,9 @@ struct NandOtpPage {
     unsigned int block_pages;  /* +0x5C */
     unsigned int blocks;       /* +0x60 */
 };
+
+struct NandGeom g_nand_geom = {0};
+char g_nand_name[64] = {0};
 
 struct NandGeom *nand_geom_get(void)
 {
@@ -43,6 +43,12 @@ unsigned int nand_geom_page_align_down(unsigned int addr)
 unsigned int nand_geom_align_down_block(unsigned int addr)
 {
     return addr & -(g_nand_geom.field_14 << g_nand_geom.page_shift);
+}
+
+/* NAND block size = page_size * pages_per_block. */
+unsigned int nand_geom_block_size(void)
+{
+    return nand_geom_page_size() * g_nand_geom.field_14;
 }
 
 /* pages per erase block. */

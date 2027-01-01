@@ -1,0 +1,134 @@
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* Software update over XMODEM, and the boot stage banner. */
+
+#include "drv.h"
+#include "libc.h"
+#include "rom_misc.h"
+#include "nucleus/nucleus.h"
+
+extern unsigned char g_sdram_base[];
+
+unsigned int boot_seed_rand_chip_id(void)
+{
+    unsigned int a;
+    unsigned int b;
+    unsigned int crc;
+    unsigned char c;
+
+    drv17_get_info_3e8(&a, &b, &c);
+    crc = 0x37A52D19u;
+    crc = crc32_update_byte(crc, (unsigned char)(a & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((a >> 8) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((a >> 16) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((a >> 24) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)(b & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 8) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 16) & 0xFFu));
+    crc = crc32_update_byte(crc, (unsigned char)((b >> 24) & 0xFFu));
+    crc = crc32_finish(crc);
+    srand(timer2_read_inv16_thunk() + crc);
+    {
+        unsigned int hi = (unsigned int)rand();
+        hi <<= 16;
+        hi |= (unsigned int)rand();
+        return hi;
+    }
+}
+
+void thunk_memcpy(void *dst, const void *src, unsigned int len) { memcpy(dst, src, len); }
+
+void thunk_memset(void *dst, int val, unsigned int len) { memset(dst, val, len); }
+
+/* return ROM string "Boot ROM Stage  ". */
+const char *boot_stage_banner(void)
+{
+    return "Boot ROM Stage  ";
+}
+
+/* receive a new BootROM image over XMODEM and program it into NOR flash. */
+int boot_xmodem_update_nor(int check_batt, int (*abort_cb)(void))
+{
+    int received;
+    unsigned char err;
+
+    console_printf("\n\rReady to download BootROM software...\n\n\r");
+    console_printf("Begin XMODEM file transfer.\n\r");
+    err = xmodem_recv_stream(g_sdram_base, 0x28400, &received, abort_cb);
+    if (err == 0) {
+        TCC_Task_Sleep(20u);
+        if (check_batt != 0 && batt_is_ok() == 0) {
+            console_printf("batteries are low - NOR not programmed.");
+            return 0;
+        }
+        console_printf("Erasing NOR.\n\r");
+        if (drv20_cmd_3fe(0u) == 0) {
+            console_printf("Updating NOR with %d bytes.\n\r", received);
+            if (drv20_cmd_3f2(0u, 0u, (unsigned int)g_sdram_base, (unsigned int *)&received) == 0) {
+                console_printf("NOR has been updated.");
+                return 1;
+            }
+            console_printf("Fatal error updating NOR.");
+            return 0;
+        }
+        console_printf("Fatal error erasing NOR");
+    } else {
+        console_printf("Download error: %d", err);
+        console_printf("\n\rHalting due to download error.\n\r");
+        memset(g_sdram_base, 0, 0x28000u);
+    }
+    return 0;
+}
+
+/* download partition image over XMODEM, erase partition, and flash. */
+int boot_xmodem_download(unsigned int part, const char *name, int check_batt, int (*abort_cb)(void))
+{
+    int received;
+    unsigned char *buf = g_sdram_base;
+    int ok;
+
+    if (part == 0u) {
+        unsigned int pool = irq_table_get_handler(3u, 0u);
+        unsigned int sz = drv24_get_u32_3eb(0u);
+        if (DMC_Allocate_Memory(
+                pool, &buf, sz, 0u) != 0) {
+            console_printf("Could not allocate buffer for download. Abort transfer.\r\n");
+            return 0;
+        }
+    }
+    console_printf("\n\rReady to download %s software...\n\n\r", name);
+    console_printf("Begin XMODEM file transfer.\n\r");
+    {
+        unsigned char err = xmodem_recv_stream(buf, (int)(drv24_get_u32_3eb(part) + 1024u), &received, abort_cb);
+
+        if (err == 0) {
+            TCC_Task_Sleep(20u);
+            if (check_batt != 0 && batt_is_ok() == 0) {
+                console_printf("batteries are low - NAND not programmed.");
+                ok = 0;
+            } else {
+                console_printf("Erasing %s partition.\n\r", name);
+                ok = nand_part_erase(part);
+                if (ok != 0) {
+                    console_printf("Updating %s partition with %d bytes.\n\r", name, received);
+                    ok = nand_part_write(part, buf, (unsigned int)received);
+                    if (ok != 0) {
+                        console_printf("%s partition has been updated.", name);
+                        ok = 1;
+                    } else {
+                        console_printf("Fatal error updating %s partition.", name);
+                    }
+                } else {
+                    console_printf("Fatal error erasing %s partition", name);
+                }
+            }
+        } else {
+            console_printf("Download error: %d", err);
+            console_printf("\n\rHalting due to download error.\n\r");
+            memset(buf, 0, drv24_get_u32_3eb(part));
+            ok = 0;
+        }
+    }
+    if (part == 0u)
+        DMC_Deallocate_Memory((void *)(buf));
+    return ok;
+}

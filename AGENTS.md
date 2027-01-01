@@ -10,9 +10,11 @@ Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`
   ```text
   -O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin -ffreestanding -nostdlib -Wall
   ```
-- **Per-component flags** (override with `/* CFLAGS: -Os */` near the top of a `.c` file):
-  - Nucleus PLUS v1.15, `libc`, `ctype`, `rand`: baseline `-O2 -funroll-loops --param max-unroll-times=2`
-  - Driver modules (`nand_geom.c`, `vic.c`, `pmu.c`, `uart_regs.c`, `misc_leaf.c`, `misc_leaf2.c`, `irq_table.c`): `-Os`
+- **Per-file flags:** the `/* CFLAGS: ... */` line at the top of a `.c` file replaces the default.
+  - Most of `boot/`, `drivers/`, `platform/`, `startup/`: `-Os -fno-strict-aliasing -fstack-protector`
+  - `nucleus/` and `libc/`: `-O2`, mostly with `-fno-strict-aliasing`
+  - `crypto/`: `-Os -fno-strict-aliasing`, without the stack protector
+- **Layout of `src/`:** `startup/` (vectors, MMU), `drivers/` (one file per driver, `*_client.c` for the calls into it), `platform/` (interrupt controller, model, board, tables), `nucleus/`, `boot/` (boot flow, update, TLV, keypad), `libc/`, `crypto/`. Files follow ROM order: put a function in the file that owns its address range. Headers are included by name alone.
 - See `docs/NOTES.md` for `libgcc.a` proof, subsystem anchors, and the CX II MMIO map.
 
 ## Commands
@@ -30,7 +32,7 @@ Environment variables: `ROM` (default `rom/btrom.img.tns`), `PYTHON` (default `.
 
 ## Workflow for Adding Functions
 1. Pick functions from `decomp/funcs.txt` / `CHECKLIST.md` (and cross-check `docs/NOTES.md` for subsystem/MMIO names).
-2. Write clean C in `src/<module>.c`. Include existing shared headers (`src/libc/libc.h`, `src/drivers/drv.h`, `src/drivers/pmu.h`, `src/boot/fatal_err.h`, `src/nucleus/nucleus.h`, `src/nucleus/nu_internal.h`, etc.) instead of repeating `extern` prototypes across `.c` files; add new shared prototypes to the defining subsystem's header (and keep global declarations matching `decomp/data_syms.tsv`).
+2. Write clean C in `src/<folder>/<module>.c`. Include existing shared headers (`src/libc/libc.h`, `src/drivers/drv.h`, `src/drivers/pmu.h`, `src/boot/fatal_err.h`, `src/nucleus/nucleus.h`, `src/nucleus/nu_internal.h`, etc.) instead of repeating `extern` prototypes across `.c` files; add new shared prototypes to the defining subsystem's header (and keep global declarations matching `decomp/data_syms.tsv`).
 3. Register new symbols in `decomp/names.tsv` (and new SRAM/MMIO globals in `decomp/data_syms.tsv`).
 4. Add Unicorn differential test cases to `tests/difftest.py` (use `ROM_BASE + 0x...` so `tools/progress.py` marks them tested).
 5. New string literals or moved strings: run `python3 tools/link_rom.py --rom rom/btrom.img.tns --update-strings` to refresh `decomp/strings.tsv` (generated, never hand-edit).

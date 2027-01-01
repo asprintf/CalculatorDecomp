@@ -20,11 +20,10 @@ Identified and verified byte-for-byte:
   -O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin
   ```
 - **Per-component optimization levels observed:**
-  - Nucleus PLUS v1.15 (`src/nucleus/{csc,dmf,inc,ioc,tmc,tmi}.c`), `libc` (`src/libc/libc.c`), `ctype` (`src/libc/ctype.c`): `-O2` (or `-O2 -fno-strict-aliasing` on `dmc.c`, `dms.c`, `iof.c`, `nucleus_part.c`, `pmc.c`, `smc.c`, `tcc.c`, `libc.c`)
-  - `printf_core.c`, `printf_fmt.c`: `-O2 -funroll-loops --param max-unroll-times=2 -fno-strict-aliasing`
-  - Driver modules (`nand_geom.c`, `vic.c`, `pmu.c`, `uart_regs.c`, `irq_table.c`, etc.): `-Os` (or `-Os -fno-strict-aliasing`)
-  - OpenSSL 0.9.7m (`src/crypto/ncs_asn1.c`, `src/ncs_bn*.c`, `src/crypto/ncs_rsa.c`): `-Os -fno-strict-aliasing`
-  - Stack-canary TUs (`src/boot/device_id.c`, `src/boot/tlv.c`, `src/drivers/sha256.c`): `-Os -fstack-protector` (`-fno-strict-aliasing` on `sha256.c`)
+  - Nucleus PLUS v1.15 (`src/nucleus/`) and `libc` (`src/libc/`): `-O2`, mostly with `-fno-strict-aliasing`
+  - Boot code, drivers, platform and startup code: `-Os -fno-strict-aliasing -fstack-protector` for most files
+  - OpenSSL 0.9.7m (`src/crypto/`): `-Os -fno-strict-aliasing`, without the stack protector
+  - The exact flags of each file are in its `/* CFLAGS: ... */` line. The level changes from `-O2` to `-Os` at `0x17AF0` (`src/crypto/ncs_free.c` / `src/crypto/ncs_mem.c`), so an original file ended there.
 - **Multilib:** default ARMv4T `libgcc.a` (no `CLZ` instructions anywhere in the ROM)
 
 ### `libgcc.a` Byte-for-Byte Verification (3,256 / 3,256 non-relocated bytes)
@@ -44,7 +43,7 @@ Identified and verified byte-for-byte:
 - `0x15624` (`strncpy`): exact 8 `strb`s and unroll-by-2 copy + zero-fill loops (73.4%, +4 B)
 - `0x156fc` (`memcpy_words`, called by `memcpy` at `0x15494`): hand-written ARM assembly in `src/libc/memcpy.S` (byte-matching 100.0%, 8/8 `.S` files)
 - `0x010c0`, `0x010d0`, `0x010ec`: exact matches including `rsbs; movcc` logical NOT and redundant `ldrne r3, [pc, #4]` reloads
-- Fully byte-matched modules: `src/drv_clients.c` (73/73), `src/nucleus/nucleus_init.c` (24/24), `src/drivers/drv_mgr.c` (20/20), `src/drivers/gpio.c` (5/5), `src/drivers/dma.c` (4/4), `src/crypto/ncs_bn_add.c` (4/4), `src/crypto/ncs_bn_gcd.c` (3/3), `src/crypto/ncs_bn_ctx.c` (2/2), `src/crypto/ncs_bn_div.c` (1/1), `src/nucleus/smc.c` (5/5), `src/nucleus/inc.c` (2/2), `src/nucleus/ioc.c` (2/2), `src/nucleus/tmi.c` (1/1)
+- Every C function byte-matches; `docs/progress/matches.md` lists them by file.
 - OpenSSL 0.9.x modules: `src/crypto/ncs_asn1.c` (18/19), `src/crypto/ncs_bn.c` (56/56), `src/crypto/ncs_rsa.c` (28/29). Functions use their OpenSSL names; vendor-only helpers keep the `ncs_` prefix. `i2d_RSAPrivateKey` / `d2i_RSAPrivateKey` follow the 0.9.6 macro-style sources (`i2d_r_pr.c`, `d2i_r_pr.c`), which 0.9.7 no longer has, and `RSA_eay_private_decrypt` lacks the local-blinding block of 0.9.6m / 0.9.7m.
 
 ## Rough Memory Map (first 256 KB)
@@ -77,7 +76,7 @@ Identified and verified byte-for-byte:
 - `0x15494`–`0x157FF`: `libc` (`memcpy`, `memset`, `strlen`, `strncpy`, `memcpy_words`) — note: `strlen` matches 100% **with** `ivopts` enabled
 - `0x1695C`: `DMA_HISR`
 - `0x171F0`: Nucleus PLUS v1.15 banner xref
-- `0x19304`–`0x19C50+`: OpenSSL 0.9.7m ASN.1 / bignum (`src/crypto/ncs_asn1.c`, `src/ncs_bn*.c`, `src/crypto/ncs_rsa.c`)
+- `0x19304`–`0x19C50+`: OpenSSL 0.9.7m ASN.1 / bignum (`src/crypto/ncs_asn1.c`, `src/crypto/ncs_bn*.c`, `src/crypto/ncs_rsa.c`)
 - `0x1F0A0`–`0x1FC3F`: `libgcc` (`_divsi3.o`, `_arm_addsubdf3.o`, `_arm_muldivdf3.o`, `_arm_cmpdf2.o`, `_arm_fixdfsi.o`)
 
 ## Hardware Map Notes (CX II MMIO, from Hackspire)

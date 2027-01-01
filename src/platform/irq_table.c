@@ -1,5 +1,5 @@
-/* CFLAGS: -Os */
-/* Dispatch/callback table helpers. */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* Interrupt handler table. */
 
 struct IrqTable {
     unsigned int defaults[2];     /* +0x00..0x07 */
