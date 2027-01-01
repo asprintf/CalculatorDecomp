@@ -35,17 +35,22 @@ unsigned int sdram_addr_pattern(int bit, int set_bit)
 int sdram_addr_bus_test(unsigned int base)
 {
     unsigned char bits = bit_length_u32(0x01000000u);
-    unsigned short i, j;
+    unsigned int i;
+    unsigned char j;
+    unsigned short skip_val, val;
 
-    for (i = 0; (unsigned char)i < bits; i++)
-        *(volatile unsigned short *)sdram_addr_pattern(i, base) = i;
-    for (i = 0; i < bits; i++) {
-        *(volatile unsigned short *)sdram_addr_pattern(i, base) = (unsigned short)(~i);
-        for (j = 0; (unsigned char)j < bits; j++) {
-            if (j != i && *(volatile unsigned short *)sdram_addr_pattern(j, base) != j)
+    /* Write each address line's own number to its test address. */
+    for (j = 0, val = 0; j < bits; j++, val++)
+        *(volatile unsigned short *)sdram_addr_pattern(j, base) = val;
+
+    /* Invert one location at a time; all the others must keep their number. */
+    for (i = 0, skip_val = 0; i < bits; i++, skip_val++) {
+        *(volatile unsigned short *)sdram_addr_pattern(i, base) = ~skip_val;
+        for (j = 0, val = 0; j < bits; j++, val++) {
+            if (j != i && *(volatile unsigned short *)sdram_addr_pattern(j, base) != val)
                 return 0;
         }
-        *(volatile unsigned short *)sdram_addr_pattern(i, base) = i;
+        *(volatile unsigned short *)sdram_addr_pattern(i, base) = skip_val;
     }
     return 1;
 }

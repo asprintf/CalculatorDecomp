@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 958/973 functions byte-matched (98.5%), 91.0% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 960/973 functions byte-matched (98.7%), 91.6% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">973/973 reconstructed, 955 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">958</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">15</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">960</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">13</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="110.8" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f0 sep1" x="21.0" y="131.4" width="26.1" height="25.1"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -377,7 +377,7 @@
 </g>
 <g><title>0x010000: 72 of 72 functions reconstructed</title>
 <rect class="f1 sep1" x="295.5" y="199.7" width="30.6" height="40.8"><title>00010958 tlv_verify_signed_image, 656 bytes, tested</title></rect>
-<rect class="f1 sep1" x="295.5" y="240.5" width="30.6" height="28.1"><title>000110A4 mmu_init_sdram_tables, 452 bytes, tested</title></rect>
+<rect class="f0 sep1" x="295.5" y="240.5" width="30.6" height="28.1"><title>000110A4 mmu_init_sdram_tables, 452 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="295.5" y="268.6" width="30.6" height="26.9"><title>000107A4 tlv_verify_cert_header, 432 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="326.0" y="199.7" width="24.6" height="27.8"><title>000113E8 Drv_Common_Ioctl, 360 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="326.0" y="227.5" width="24.6" height="26.6"><title>00010D74 tlv_parse_header_desc, 344 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -602,7 +602,7 @@
 <rect class="f1 sep1" x="477.0" y="253.9" width="20.6" height="23.0"><title>0000E7C0 bit_encode_stream, 248 bytes, tested</title></rect>
 <rect class="f0 sep1" x="477.0" y="276.8" width="20.6" height="23.0"><title>0000F708 xmodem_recv_stream, 248 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="497.5" y="203.1" width="21.8" height="21.0"><title>0000E49C boot_keypad_init, 240 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="519.3" y="203.1" width="19.9" height="21.0"><title>0000EC8C sdram_addr_bus_test, 220 bytes, tested</title></rect>
+<rect class="f0 sep1" x="519.3" y="203.1" width="19.9" height="21.0"><title>0000EC8C sdram_addr_bus_test, 220 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="539.2" y="203.1" width="18.9" height="21.0"><title>0000F43C serial_rx_read_byte_timeout, 208 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="558.1" y="203.1" width="16.3" height="21.0"><title>0000EF94 bit_acc_flush_u16, 180 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="574.4" y="203.1" width="15.2" height="21.0"><title>0000F048 bit_acc_feed_byte, 168 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1041,11 +1041,11 @@
 <text class="m" font-size="11" x="20" y="491">00003430</text><text font-size="11" x="86" y="491">tlv_parse_fw_header</text><rect class="f1" x="250" y="482" width="96.6" height="9" rx="2"/><text font-size="11" x="352.6" y="491">816, 64%</text>
 <text class="m" font-size="11" x="20" y="508">00010958</text><text font-size="11" x="86" y="508">tlv_verify_signed_image</text><rect class="f1" x="250" y="499" width="77.7" height="9" rx="2"/><text font-size="11" x="333.7" y="508">656, 64%</text>
 <text class="m" font-size="11" x="20" y="525">00016544</text><text font-size="11" x="86" y="525">double_extract_frac_digits</text><rect class="f1" x="250" y="516" width="58.7" height="9" rx="2"/><text font-size="11" x="314.7" y="525">496, 32%</text>
-<text class="m" font-size="11" x="20" y="542">000110A4</text><text font-size="11" x="86" y="542">mmu_init_sdram_tables</text><rect class="f1" x="250" y="533" width="53.5" height="9" rx="2"/><text font-size="11" x="309.5" y="542">452, 80%</text>
-<text class="m" font-size="11" x="20" y="559">0000F548</text><text font-size="11" x="86" y="559">xmodem_recv_packet</text><rect class="f1" x="250" y="550" width="50.7" height="9" rx="2"/><text font-size="11" x="306.7" y="559">428, 99%</text>
-<text class="m" font-size="11" x="20" y="576">00005480</text><text font-size="11" x="86" y="576">nand_read_pages_spare_retr</text><rect class="f1" x="250" y="567" width="34.6" height="9" rx="2"/><text font-size="11" x="290.6" y="576">292, 78%</text>
-<text class="m" font-size="11" x="20" y="593">00011EF0</text><text font-size="11" x="86" y="593">nand_read_skip_bad</text><rect class="f1" x="250" y="584" width="32.7" height="9" rx="2"/><text font-size="11" x="288.7" y="593">276, 84%</text>
-<text class="m" font-size="11" x="20" y="610">0000E7C0</text><text font-size="11" x="86" y="610">bit_encode_stream</text><rect class="f1" x="250" y="601" width="29.4" height="9" rx="2"/><text font-size="11" x="285.4" y="610">248, 77%</text>
-<text class="m" font-size="11" x="20" y="627">0000EC8C</text><text font-size="11" x="86" y="627">sdram_addr_bus_test</text><rect class="f1" x="250" y="618" width="26.0" height="9" rx="2"/><text font-size="11" x="282.0" y="627">220, 89%</text>
-<text class="m" font-size="11" x="20" y="644">00001574</text><text font-size="11" x="86" y="644">sha256_hash_chunked</text><rect class="f1" x="250" y="635" width="22.7" height="9" rx="2"/><text font-size="11" x="278.7" y="644">192, 75%</text>
+<text class="m" font-size="11" x="20" y="542">0000F548</text><text font-size="11" x="86" y="542">xmodem_recv_packet</text><rect class="f1" x="250" y="533" width="50.7" height="9" rx="2"/><text font-size="11" x="306.7" y="542">428, 99%</text>
+<text class="m" font-size="11" x="20" y="559">00005480</text><text font-size="11" x="86" y="559">nand_read_pages_spare_retr</text><rect class="f1" x="250" y="550" width="34.6" height="9" rx="2"/><text font-size="11" x="290.6" y="559">292, 78%</text>
+<text class="m" font-size="11" x="20" y="576">00011EF0</text><text font-size="11" x="86" y="576">nand_read_skip_bad</text><rect class="f1" x="250" y="567" width="32.7" height="9" rx="2"/><text font-size="11" x="288.7" y="576">276, 84%</text>
+<text class="m" font-size="11" x="20" y="593">0000E7C0</text><text font-size="11" x="86" y="593">bit_encode_stream</text><rect class="f1" x="250" y="584" width="29.4" height="9" rx="2"/><text font-size="11" x="285.4" y="593">248, 77%</text>
+<text class="m" font-size="11" x="20" y="610">00001574</text><text font-size="11" x="86" y="610">sha256_hash_chunked</text><rect class="f1" x="250" y="601" width="22.7" height="9" rx="2"/><text font-size="11" x="278.7" y="610">192, 75%</text>
+<text class="m" font-size="11" x="20" y="627">000152C8</text><text font-size="11" x="86" y="627">atoi_simple</text><rect class="f1" x="250" y="618" width="16.1" height="9" rx="2"/><text font-size="11" x="272.1" y="627">136, 76%</text>
+<text class="m" font-size="11" x="20" y="644">0000D7F4</text><text font-size="11" x="86" y="644">boot_fastboot_resume</text><rect class="f1" x="250" y="635" width="15.6" height="9" rx="2"/><text font-size="11" x="271.6" y="644">132, 97%</text>
 </svg>

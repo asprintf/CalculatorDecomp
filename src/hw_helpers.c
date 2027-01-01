@@ -605,53 +605,45 @@ extern unsigned char g_mmu_va_18000000[];
 /* 0x000110A4: build L2 page tables and map SDRAM top/bottom sections in L1 MMU table. */
 void mmu_init_sdram_tables(void)
 {
-    unsigned int end = (unsigned int)g_sdram_base + (get_cached_clamp127() << 20);
-    unsigned int pa;
-    unsigned int pa2;
-    unsigned int n;
-    unsigned int i;
-    unsigned int rem;
-    unsigned int idx;
+    unsigned int end = (get_cached_clamp127() << 20) + (unsigned int)g_sdram_base;
+    unsigned int (*tbl)[256];
+    unsigned int n, i, rem;
+    unsigned int pa, pa2, idx, idx2;
 
     zero_u32_array(g_mmu_l2_tables[0], 256u);
     zero_u32_array(g_mmu_l2_tables[1], 256u);
     zero_u32_array(g_mmu_l2_tables[2], 256u);
+
     n = div_ceil_64k(0x100000u);
     pa = end - 0x10000u;
-    i = n;
     rem = n;
-    while (i != 0u && rem != 0u) {
-        fill_64k_pages(g_mmu_l2_tables[1], i - 1u, (pa & 0xFFFF0000u) | 0xFF1u);
-        rem--;
+    for (i = n, idx = n - 1u; rem != 0u && i != 0u; i--, idx--, rem--) {
+        fill_64k_pages(g_mmu_l2_tables[1], idx, (pa & 0xFFFF0000u) | 0xFF1u);
         pa -= 0x10000u;
-        i--;
     }
     /* rem is already 0 here, so the ROM never runs this loop. */
-    i = n;
-    while (rem != 0u && i != 0u) {
-        fill_64k_pages(g_mmu_l2_tables[0], i - 1u, (pa & 0xFFFF0000u) | 0xFF1u);
-        rem--;
+    for (i = n, idx = n - 1u; rem != 0u && i != 0u; i--, idx--, rem--) {
+        fill_64k_pages(g_mmu_l2_tables[0], idx, (pa & 0xFFFF0000u) | 0xFF1u);
         pa -= 0x10000u;
-        i--;
     }
+
     rem = div_ceil_64k(65024u);
-    idx = i - 1u - rem;
+    idx2 = idx - rem;
     pa2 = pa - (rem << 16);
-    /* idx has no lower bound: the last pass writes the 16 words below table 0. */
-    while (i != 0u) {
-        fill_64k_pages(g_mmu_l2_tables[0], idx, (pa2 & 0xFFFF0000u) | 0xFFDu);
-        i--;
+    /* idx2 has no lower bound: the last pass writes the 16 words below table 0. */
+    for (; i != 0u; i--) {
+        fill_64k_pages(g_mmu_l2_tables[0], idx2--, (pa2 & 0xFFFF0000u) | 0xFFDu);
         pa2 -= 0x10000u;
-        idx--;
     }
-    while (rem != 0u) {
-        fill_64k_pages(g_mmu_l2_tables[2], rem - 1u, (pa & 0xFFFF0000u) | 0xFFDu);
+    tbl = g_mmu_l2_tables;
+    for (idx = rem - 1u; rem != 0u; rem--, idx--) {
+        fill_64k_pages(tbl[2], idx, (pa & 0xFFFF0000u) | 0xFFDu);
         pa -= 0x10000u;
-        rem--;
     }
-    mmu_set_l1_section((unsigned int)g_mmu_va_18000000, ((unsigned int)g_mmu_l2_tables[2] & 0xFFFFFC00u) | 0x11u);
-    mmu_set_l1_section(end - 0x100000u, ((unsigned int)g_mmu_l2_tables[1] & 0xFFFFFC00u) | 0x11u);
-    mmu_set_l1_section(end - 0x200000u, ((unsigned int)g_mmu_l2_tables[0] & 0xFFFFFC00u) | 0x11u);
+
+    mmu_set_l1_section((unsigned int)g_mmu_va_18000000, ((unsigned int)tbl[2] & 0xFFFFFC00u) | 0x11u);
+    mmu_set_l1_section(end - 0x100000u, ((unsigned int)tbl[1] & 0xFFFFFC00u) | 0x11u);
+    mmu_set_l1_section(end - 0x200000u, ((unsigned int)tbl[0] & 0xFFFFFC00u) | 0x11u);
     end -= 0x300000u;
     while (end >= (unsigned int)g_mmu_va_11e00000) {
         mmu_set_l1_section(end, (end & 0xFFF00000u) | 0xC1Eu);

@@ -2170,8 +2170,8 @@
   },
   "0000EC8C": {
    "name": "sdram_addr_bus_test",
-   "status": "differs",
-   "score": 0.891
+   "status": "match",
+   "score": 1.0
   },
   "0000ED6C": {
    "name": "boot_clear_sdram",
@@ -2615,8 +2615,8 @@
   },
   "000110A4": {
    "name": "mmu_init_sdram_tables",
-   "status": "differs",
-   "score": 0.8
+   "status": "match",
+   "score": 1.0
   },
   "000112A4": {
    "name": "mmu_get_l1_entry",
