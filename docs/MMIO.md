@@ -27,7 +27,7 @@ Only names and facts were taken from these sources, no text or code.
 | `0x90000000` | GPIO | `drivers/gpio.c` | Code, Hackspire |
 | `0x90010000`, `0x900C0000`, `0x900D0000` | Timers 0, 1, 2 (SP804) | `drivers/timer.h` | Confirmed |
 | `0x90020000`, `0x90070000` | UART 1, 2 (PL011) | `drivers/uart.h` | Confirmed |
-| `0x90030000` | Fastboot RAM, 4 KiB, survives a reset | `boot/fastboot.c` | Code, Hackspire |
+| `0x90030000` | Fastboot RAM, 4 KiB, survives a reset | `boot/boot.c` | Code, Hackspire |
 | `0x90040000`, `0x90080000` | FTSSP010 SPI (LCD, cradle) | not used | Likely |
 | `0x90050000` | I2C (touchpad) | not used | Likely |
 | `0x90060000` | Watchdog (SP805) | `drivers/watchdog.c` | Confirmed |

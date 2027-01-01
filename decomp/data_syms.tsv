@@ -44,6 +44,7 @@ addr	name
 0xA402CB0C	g_fastboot_cache
 0xA402CC0C	g_fastboot_checked
 0xA402CC10	g_fastboot_valid
+0xA402CC14	g_boot_wdog_checked
 0xA402CC5C	g_errno
 0xA402CC60	g_keypad_state
 0xA402DC00	g_sdram_size_mb

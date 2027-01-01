@@ -1,12 +1,12 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
-/* Main boot flow: reboot, recovery, option keys, NAND check and memory pools. */
+/* Main boot flow: reboot, recovery, resume from an image in RAM, option keys, NAND check, memory pools. */
 
 #include "boot.h"
 #include "battery.h"
 #include "board.h"
 #include "boot_image.h"
 #include "boot_info.h"
-#include "fastboot.h"
+#include "crc32.h"
 #include "fatal_err.h"
 #include "gpio.h"
 #include "pool_table.h"
@@ -22,17 +22,74 @@
 #include "sdram_test.h"
 #include "startup.h"
 #include "uart.h"
+#include "timer.h"
 #include "update.h"
+#include "vic.h"
 #include "watchdog.h"
 #include "xmodem.h"
 
-extern unsigned int g_fastboot_cache_loaded[];
+/* A piece of the image left in RAM. */
+struct FastbootSegment {
+    const unsigned char *start;
+    const unsigned char *end;
+    unsigned int crc_seed;
+    unsigned int crc;
+};
+
+/* Header at the start of Fastboot RAM, 256 bytes. */
+struct FastbootHeader {
+    unsigned int magic;                     /* +0x00: FASTBOOT_MAGIC */
+    unsigned int version;                   /* +0x04: 1 */
+    void (*resume)(void);                   /* +0x08 */
+    unsigned int pad_0c[3];
+    unsigned int segment_count;             /* +0x18: one more than the segments listed */
+    unsigned int pad_1c[2];
+    unsigned int crc_seed;                  /* +0x24 */
+    unsigned int crc;                       /* +0x28: of these 256 bytes, with this field as 0 */
+    struct FastbootSegment segments[13];    /* +0x2C */
+    unsigned int pad_fc;
+};
+
+#define FASTBOOT_MAGIC  0xB1A7E3B1u
+
+extern unsigned int g_fastboot_ram[];
 extern unsigned char g_boot_svc_table[]; /* linker constant: the address of svc_dispatch_table (early_boot.S), which
    later boot stages call through the boot info block */
 extern unsigned char g_dprmem_pool[];
 extern unsigned char g_sram_base[];
 extern unsigned char g_sdram_pool_base[];
 extern unsigned char g_sdram_pool_size[];
+
+/* Copy of the header in Fastboot RAM, and the result of checking it. */
+unsigned int g_fastboot_cache_loaded = 0;
+struct FastbootHeader g_fastboot_cache = { 0 };
+unsigned int g_fastboot_checked = 0;
+unsigned int g_fastboot_valid = 0;
+unsigned int g_boot_wdog_checked = 0;
+
+/* copy the header out of Fastboot RAM the first time it is needed. */
+struct FastbootHeader *fastboot_cache_get(void)
+{
+    int i;
+
+    if (!g_fastboot_cache_loaded) {
+        for (i = 0; i < 64; i++)
+            ((unsigned int *)&g_fastboot_cache)[i] = g_fastboot_ram[i];
+        g_fastboot_cache_loaded = 1;
+    }
+    return &g_fastboot_cache;
+}
+
+/* clear the header in Fastboot RAM and forget the cached result. */
+void fastboot_cache_clear(void)
+{
+    int i;
+
+    g_fastboot_checked = 0;
+    g_fastboot_valid = 0;
+    for (i = 0; i < 64; i++)
+        g_fastboot_ram[i] = 0;
+}
 
 void boot_fatal_error_hook(unsigned int a) { (void)a; }
 
@@ -161,6 +218,47 @@ void boot_run_mf_code(void)
     }
 }
 
+/* return 1 if the header is valid. It is checked once, and its version is cleared so that it is used only once. */
+unsigned int fastboot_header_valid(void)
+{
+    struct FastbootHeader *hdr = fastboot_cache_get();
+
+    if (!g_fastboot_checked) {
+        if (hdr->version == 1u && hdr->magic == FASTBOOT_MAGIC) {
+            unsigned int expect = hdr->crc;
+            unsigned int seed = hdr->crc_seed;
+            unsigned int got;
+
+            hdr->crc = 0u;
+            got = crc32_buf_strided((const unsigned char *)hdr, sizeof(*hdr), seed);
+            g_fastboot_ram[1] = 0u;
+            if (got == expect)
+                g_fastboot_valid = 1u;
+        }
+        g_fastboot_checked = 1u;
+    }
+    return g_fastboot_valid;
+}
+
+/* check the CRC of every segment; *bad_segment gets the number of the first wrong one, from 1. */
+int fastboot_verify_segments_crc(unsigned int *bad_segment)
+{
+    const struct FastbootHeader *hdr = fastboot_cache_get();
+    unsigned int i;
+
+    for (i = 1u; i < hdr->segment_count; i++) {
+        const struct FastbootSegment *seg = &hdr->segments[i - 1u];
+        unsigned int crc = crc32_buf_strided(seg->start, seg->end - seg->start, seg->crc_seed);
+
+        if (crc != seg->crc) {
+            if (bad_segment)
+                *bad_segment = i;
+            return 0;
+        }
+    }
+    return 1;
+}
+
 /* hand the SDRAM init table from the manufacturing data to the SDRAM driver, start the SDRAM and map it. */
 void boot_init_dram_table(void)
 {
@@ -183,6 +281,31 @@ void boot_init_dram_table(void)
     size_mb = sdram_cmd_get_size_mb();
     mmu_init_sdram_tables();
     console_printf("DRAM size: %d MB\r\n", size_mb);
+}
+
+/* if an intact image was left in RAM, jump to its resume function. Otherwise clear its header. */
+void boot_fastboot_resume(void)
+{
+    struct FastbootHeader *hdr = fastboot_cache_get();
+    unsigned int bad_segment = 0;
+
+    if (!fastboot_header_valid())
+        return;
+    if (fastboot_verify_segments_crc(&bad_segment)) {
+        if (hdr->resume) {
+            console_printf("Fastboot resuming\r\n");
+            wdog_disable();
+            vic_clear_all_irqs();
+            TIMER2->int_clear1 = 1u;
+            hdr->resume();
+        } else {
+            console_printf("No resume function, revert to normal boot\r\n");
+            fastboot_cache_clear();
+        }
+    } else {
+        console_printf("CRC mismatch for block: %d ...Going for normal boot\r\n", bad_segment);
+        fastboot_cache_clear();
+    }
 }
 
 /* run SDRAM memory test and print Pass/FAIL reason. */
@@ -315,24 +438,18 @@ void boot_check_nand(void)
     thunk_wait_on_key_reset();
 }
 
-/* optionally start watchdog after boot timeout if CPU clock <= 60 MHz. */
+/* start the watchdog if the CPU runs at 60 MHz or less and booting takes longer than 600 ticks. */
 void boot_maybe_start_wdog(void)
 {
-    struct FbCacheW {
-        unsigned int pad[0x10C / 4];
-        volatile unsigned int started;
-    };
-    struct FbCacheW *s = (struct FbCacheW *)g_fastboot_cache_loaded;
-
-    if (s->started)
-        return;
-    if (clock_get_cpu() <= 0x03938700u) {
-        if (TMT_Retrieve_Clock() <= 600u)
-            return;
-        wdog_disable();
-        wdog_sp805_init(2u);
+    if (!g_boot_wdog_checked) {
+        if (clock_get_cpu() > 60000000u) {
+            g_boot_wdog_checked = 1u;
+        } else if (TMT_Retrieve_Clock() > 600u) {
+            wdog_disable();
+            wdog_sp805_init(2u);
+            g_boot_wdog_checked = 1u;
+        }
     }
-    s->started = 1u;
 }
 
 void boot_print_percent(int pct)
