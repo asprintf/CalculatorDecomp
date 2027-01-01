@@ -3,6 +3,7 @@
 #define NU_INTERNAL_H
 
 #include "nucleus.h"
+#include "pool_table.h"
 #include "vic.h"
 
 extern void TCC_Suspend_Task(void *task, unsigned int reason, unsigned int a, unsigned int b, unsigned int ticks);
@@ -185,7 +186,6 @@ extern void Application_Initialize(unsigned int arg);
 extern void TMC_Timer_Expiration(void);
 extern unsigned int TCD_System_Protect;
 extern unsigned int TCD_Unhandled_Interrupt;
-extern unsigned int g_sysmem_pool;
 extern unsigned int INC_Initialize_State;
 extern unsigned int TMD_Timer_State;
 extern unsigned int TMD_Time_Slice_State;

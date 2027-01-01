@@ -11,8 +11,6 @@
 #include "nucleus/nucleus.h"
 #include "vic.h"
 
-extern unsigned int g_init_tbl_start;
-extern unsigned int g_init_tbl_end;
 
 /* commands every driver has: 1 init, 2/3 enable and disable, 110/111 logging off and on, 120/121 PrimeCell
    and peripheral ID. The rest go to the driver. */
@@ -87,11 +85,11 @@ void Drv_Common_Ioctl(struct NuDriver *nu, struct DrvReq *req)
 /* number of entries in the device table. */
 int drv_table_count(void)
 {
-    return (int)(&g_init_tbl_end - &g_init_tbl_start);
+    return g_init_tbl_end - g_init_tbl_start;
 }
 
 /* first entry of the device table. */
-struct Driver **drv_table_start(void) { return (struct Driver **)&g_init_tbl_start; }
+struct Driver **drv_table_start(void) { return g_init_tbl_start; }
 
 struct Driver *drv_open(unsigned int id, unsigned int sub_id)
 {

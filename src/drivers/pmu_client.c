@@ -6,8 +6,6 @@
 #include "pmu.h"
 #include "sys_stubs.h"
 
-/* [0] read the clock registers directly, [1] the driver handle */
-extern unsigned int volatile g_pmu_client[];
 
 void *pmu_get_handle(void)
 {

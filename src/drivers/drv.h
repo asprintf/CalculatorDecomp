@@ -78,6 +78,10 @@ extern void * volatile g_nand_part_handle;
 extern void * volatile g_ptt_handle;
 extern struct NandInfo g_nand_info;
 
+/* The device table (drv_table.c) runs from start to end. */
+extern struct Driver *g_init_tbl_start[];
+extern struct Driver *g_init_tbl_end[];
+
 void Drv_Common_Ioctl(struct NuDriver *nu, struct DrvReq *req);
 int drv_table_count(void);
 struct Driver **drv_table_start(void);

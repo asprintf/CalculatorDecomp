@@ -1,6 +1,7 @@
 /* Standard ROM .rodata tables and strings moved out of link_rom.py splice. */
 
 #include "vic.h"
+#include "pool_table.h"
 
 const unsigned int g_sdram_bank_sizes_mb[6] = {
     0x8u, 0x10u, 0x20u, 0x40u, 0x80u, 0x100u
@@ -171,7 +172,6 @@ struct VicIrqMap g_vic_irq_map = {
     19, 20, 21, 31, 23, 24, 25, 26,  5, 29 }
 };
 
-extern unsigned int g_sysmem_pool;
 unsigned int g_sysmem_pool_ptr = (unsigned int)&g_sysmem_pool;
 unsigned int g_rand_seed = 1;
 

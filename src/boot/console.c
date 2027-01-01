@@ -23,8 +23,8 @@ unsigned int hex_nibble(unsigned int v)
 char *u32_to_dec_str(unsigned int val, char *dst)
 {
     char *p = dst;
-    int started = 0;
     unsigned int div = 1000000000u;
+    int started = 0;
     int i;
 
     if (val == 0u) {

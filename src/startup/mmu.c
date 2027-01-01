@@ -2,6 +2,7 @@
 /* MMU tables: identity map, SDRAM pages, sections and remaps. */
 
 #include "mmu.h"
+#include "pool_table.h"
 #include "boot_info.h"
 #include "model.h"
 #include "nucleus/nucleus.h"
@@ -19,7 +20,6 @@ extern unsigned char g_mmu_va_11e00000[];
 extern unsigned char g_mmu_va_17f00000[];
 extern unsigned char g_mmu_va_18000000[];
 extern void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align);
-extern unsigned int g_sysmem_pool;
 
 unsigned int div_ceil_u32(unsigned int n, unsigned int d)
 {

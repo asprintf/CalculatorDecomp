@@ -11,8 +11,6 @@
 #include "timer.h"
 #include "vic.h"
 
-extern unsigned int g_pmu_client;
-extern unsigned int g_init_tbl_end;
 
 /* PLL setting of the lowest frequency step, 32 MHz. */
 #define PMU_PLL_SLOWEST  0x04030003u
@@ -810,7 +808,7 @@ unsigned int pmu_wakeup_source_name(unsigned int idx)
 }
 
 /* while set, clock_get_* read the registers directly. Used before the PMU driver is running. */
-void pmu_set_direct_clock_reads(unsigned int val) { g_pmu_client = val; }
+void pmu_set_direct_clock_reads(unsigned int val) { g_pmu_client[0] = val; }
 
 /* atomically clear mask bits in *reg under RTOS IRQ lock. */
 void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask)
@@ -845,7 +843,7 @@ void pmu_install_sleep_code(void *dst, void *end)
         "   str r0, [%0]\n"
         "   mov r0, #0\n"
         "   mcr p15, 0, r0, c7, c5, 0\n"
-        :: "r"(&g_init_tbl_end) : "r0", "cc", "memory"
+        :: "r"(g_init_tbl_end) : "r0", "cc", "memory"
     );
     TCT_Control_Interrupts(old);
 }

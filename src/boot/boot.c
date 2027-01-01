@@ -29,7 +29,6 @@
 extern unsigned int g_fastboot_cache_loaded[];
 extern unsigned char g_boot_svc_table[]; /* linker constant: the address of svc_dispatch_table (early_boot.S), which
    later boot stages call through the boot info block */
-extern unsigned char g_sysmem_pool[];
 extern unsigned char g_dprmem_pool[];
 extern unsigned char g_sram_base[];
 extern unsigned char g_sdram_pool_base[];
@@ -347,12 +346,12 @@ void boot_print_percent(int pct)
 /* create SYSMEM/DPRMEM pools, register in IRQ table, clear SDRAM tail. */
 int sys_create_mem_pools(void *sysmem_base)
 {
-    int r = DMC_Create_Memory_Pool(g_sysmem_pool, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
+    int r = DMC_Create_Memory_Pool(&g_sysmem_pool, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
 
     if (r == 0)
         r = DMC_Create_Memory_Pool(g_dprmem_pool, "DPRMEM", g_sdram_pool_base, (unsigned int)g_sdram_pool_size, 50u, 6u);
-    pool_table_set_default(0u, g_sysmem_pool);
-    pool_table_set_default(1u, g_sysmem_pool);
+    pool_table_set_default(0u, (unsigned int)&g_sysmem_pool);
+    pool_table_set_default(1u, (unsigned int)&g_sysmem_pool);
     pool_table_set(3u, g_dprmem_pool);
     if (r == 0) {
         pmu_set_direct_clock_reads(1u);
