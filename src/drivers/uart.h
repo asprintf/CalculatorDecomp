@@ -26,6 +26,7 @@
 #define UART_FR_TX_FULL     0x20u
 
 #define UART_LCRH_FIFO      0x10u
+#define UART_LCRH_8BIT      0x60u
 
 #define UART_CR_ENABLE      0x001u
 #define UART_CR_TX          0x100u
@@ -36,27 +37,26 @@
 #define UART_INT_RX_TIMEOUT 0x40u
 #define UART_INT_ALL        0x7FFu
 
-struct UartCtx;
-struct UartIrqCtx;
+struct SerialPriv;
 
 void uart_hisr_handler(void);
 int uart_slot_init_irq(unsigned int ch, unsigned int irq);
 int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap);
 int console_printf(const char *fmt, ...);
-void uart_clear_stats(unsigned int *p);
-void uart_deinit(unsigned char *ctx);
-int uart_tx_empty(unsigned char *ctx);
-int uart_rx_has_data(unsigned char *ctx);
-void uart_tx_unlock(unsigned char *p);
-int uart_tx_lock(unsigned char *p);
-int uart_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int len);
-int uart_write_byte(void *ctx, unsigned char b);
-int uart_write_str(void *ctx, const char *s);
-int uart_read_byte(unsigned char *p, unsigned char *out);
-int uart_init(unsigned char *ctx);
-void uart_save_regs(struct UartCtx *u);
-int uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int len);
-void uart_irq_disable(struct UartIrqCtx *u);
-void uart_irq_enable(struct UartIrqCtx *u);
+void uart_clear_stats(struct SerialPriv *uart);
+void uart_deinit(struct SerialPriv *uart);
+int uart_tx_empty(struct SerialPriv *uart);
+int uart_rx_has_data(struct SerialPriv *uart);
+void uart_tx_unlock(struct SerialPriv *uart);
+int uart_tx_lock(struct SerialPriv *uart);
+int uart_write_buf(struct SerialPriv *uart, const unsigned char *buf, unsigned int len);
+int uart_write_byte(struct SerialPriv *uart, unsigned char b);
+int uart_write_str(struct SerialPriv *uart, const char *s);
+int uart_read_byte(struct SerialPriv *uart, unsigned char *out);
+int uart_init(struct SerialPriv *uart);
+void uart_save_regs(struct SerialPriv *uart);
+int uart_tx_write_buf(struct SerialPriv *uart, const unsigned char *buf, unsigned int len);
+void uart_irq_disable(struct SerialPriv *uart);
+void uart_irq_enable(struct SerialPriv *uart);
 
 #endif /* UART_H */

@@ -3,6 +3,13 @@
 
 /* gpio driver (18): save, restore, interrupt setup, commands and client wrappers. */
 
+/* Private data of the driver. */
+struct GpioPriv {
+    unsigned char *pin_map;      /* pin number of each GPIO */
+    unsigned int base;           /* registers */
+    void (*init)(void);          /* called first by gpio_init_hw, if set */
+};
+
 struct DrvReq;
 
 int gpio_is_valid(unsigned int slot);

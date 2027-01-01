@@ -87,10 +87,10 @@ void gpio_snapshot_regs(const unsigned char *src, unsigned char *dst)
 }
 
 /* disable and acknowledge every GPIO interrupt, then start the interrupt manager. */
-int gpio_init_hw(unsigned int *obj)
+int gpio_init_hw(struct GpioPriv *gpio)
 {
-    void (*cb)(void) = (void (*)(void))obj[2];
-    unsigned char *base = (unsigned char *)obj[1];
+    void (*cb)(void) = gpio->init;
+    unsigned int base = gpio->base;
     short pin;
 
     if (cb)
@@ -109,36 +109,36 @@ void gpio_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
     int cmd;
     struct Driver *drv;
-    unsigned int *ctx;
+    struct GpioPriv *gpio;
     unsigned int raw_pin;
     unsigned int pin;
     unsigned int base;
 
     req->status = -15;
     drv = (struct Driver *)nu->info;
-    ctx = drv->priv;
+    gpio = (struct GpioPriv *)drv->priv;
     raw_pin = req->arg0;
-    if (ctx == 0)
+    if (gpio == 0)
         return;
     cmd = (int)req->cmd;
     raw_pin &= 0xFFu;
-    pin = *(const unsigned char *)(ctx[0] + raw_pin);
-    base = ctx[1];
+    pin = gpio->pin_map[raw_pin];
+    base = gpio->base;
     req->status = 0;
 
     switch (cmd) {
     case 1u:
         drv->verbose = 0u;
-        req->status = gpio_init_hw(ctx);
+        req->status = gpio_init_hw(gpio);
         break;
     case 7u:
         req->status = gpio_deinit_hw();
         break;
     case 100u:
-        gpio_save_int_masks((const unsigned char *)ctx[1]);
+        gpio_save_int_masks((const unsigned char *)gpio->base);
         break;
     case 101u:
-        gpio_restore_int_masks((unsigned char *)ctx[1]);
+        gpio_restore_int_masks((unsigned char *)gpio->base);
         break;
     case 1001u: {
         unsigned char *cfg = (unsigned char *)req->arg1;

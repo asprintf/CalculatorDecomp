@@ -23,7 +23,7 @@ extern struct SerialGlobalState g_uart_err;
 void serial_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
     struct Driver *drv = (struct Driver *)nu->info;
-    unsigned int *ctx = drv->priv;
+    struct SerialPriv *uart = (struct SerialPriv *)drv->priv;
     unsigned int pool;
     unsigned int flag;
 
@@ -39,22 +39,22 @@ void serial_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         if (drv->registered != 0u)
             break;
         pool = req->len;
-        DMC_Allocate_Memory(pool, &g_uart_err.tx_buf, ctx[31], 0u);
+        DMC_Allocate_Memory(pool, &g_uart_err.tx_buf, uart->tx_size, 0u);
         if (g_uart_err.tx_buf == 0u) {
             g_uart_err.err = 3u;
         } else {
-            DMC_Allocate_Memory(pool, &g_uart_err.rx_buf, ctx[32], 0u);
+            DMC_Allocate_Memory(pool, &g_uart_err.rx_buf, uart->rx_size, 0u);
             if (g_uart_err.rx_buf == 0u) {
                 g_uart_err.err = 3u;
             } else {
-                if (RingBuf_Init(ctx + 24, g_uart_err.tx_buf, ctx[31]) != 0)
+                if (RingBuf_Init(&uart->tx, g_uart_err.tx_buf, uart->tx_size) != 0)
                     g_uart_err.err = 3u;
-                if (RingBuf_Init(ctx + 17, g_uart_err.rx_buf, ctx[32]) != 0)
+                if (RingBuf_Init(&uart->rx, g_uart_err.rx_buf, uart->rx_size) != 0)
                     g_uart_err.err = 3u;
-                uart_clear_stats(ctx);
-                if (uart_slot_init_irq((unsigned char)drv->sub_id, ctx[1]) != 0)
+                uart_clear_stats(uart);
+                if (uart_slot_init_irq((unsigned char)drv->sub_id, uart->irq) != 0)
                     g_uart_err.err = 1u;
-                if (uart_init(ctx) != 0)
+                if (uart_init(uart) != 0)
                     g_uart_err.err = 4u;
                 flag = BOOT_INFO->console_port;
                 if (flag == 1u) {
@@ -74,7 +74,7 @@ void serial_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         break;
     case 7:
         if (drv->registered != 0u) {
-            while (uart_tx_empty((unsigned char *)ctx) == 0)
+            while (uart_tx_empty(uart) == 0)
                 ;
             if (g_uart_err.tx_buf != 0u) {
                 DMC_Deallocate_Memory((void *)g_uart_err.tx_buf);
@@ -84,28 +84,28 @@ void serial_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
                 DMC_Deallocate_Memory((void *)g_uart_err.rx_buf);
                 g_uart_err.rx_buf = 0u;
             }
-            uart_deinit((unsigned char *)ctx);
+            uart_deinit(uart);
         }
         break;
     case 103:
-        req->arg0 = ((((unsigned int *)ctx[0])[UART_FR] & UART_FR_BUSY) != 0u) ? 2u : 0u;
+        req->arg0 = ((uart->regs[UART_FR] & UART_FR_BUSY) != 0u) ? 2u : 0u;
         break;
     /* The shared "err = 5" tail stays in case 1002 only with this mix of break styles. */
     case 1002:
         if (req->buf) {
-            if (uart_write_str(ctx, (const char *)req->buf) != 0)
+            if (uart_write_str(uart, (const char *)req->buf) != 0)
                 g_uart_err.err = 5u;
         }
         break;
     case 1001:
         if (!req->buf || req->len == 0u)
             break;
-        if (uart_write_buf(ctx, (const void *)req->buf, req->len) != 0)
+        if (uart_write_buf(uart, (const void *)req->buf, req->len) != 0)
             g_uart_err.err = 5u;
         break;
     case 1003:
         if (req->buf) {
-            if (uart_write_byte(ctx, *(const unsigned char *)req->buf) == 0)
+            if (uart_write_byte(uart, *(const unsigned char *)req->buf) == 0)
                 break;
             g_uart_err.err = 5u;
         }
@@ -115,15 +115,15 @@ void serial_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
             g_uart_err.err = 7u;
             break;
         }
-        if (uart_read_byte(ctx, req->buf) != 0)
+        if (uart_read_byte(uart, req->buf) != 0)
             g_uart_err.err = 6u;
         break;
     case 1005:
-        if (uart_rx_has_data((unsigned char *)ctx) == 0)
+        if (uart_rx_has_data(uart) == 0)
             g_uart_err.err = 8u;
         break;
     case 1006:
-        uart_clear_stats(ctx);
+        uart_clear_stats(uart);
         break;
     default:
         g_uart_err.err = 1u;
@@ -136,16 +136,16 @@ void serial_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 }
 
 /* pop one byte from ring buffer under TCT_Protect. */
-int RingBuf_Pop(unsigned int *rb, unsigned char *out)
+int RingBuf_Pop(struct RingBuf *rb, unsigned char *out)
 {
     int rc;
 
-    TCT_Protect(rb);
-    if ((int)rb[6] > 0) {
+    TCT_Protect(rb->lock);
+    if ((int)rb->count > 0) {
         rc = 0;
-        *out = ((const unsigned char *)rb[2])[rb[4]];
-        rb[4] = (rb[4] + 1u) % rb[3];
-        rb[6]--;
+        *out = rb->data[rb->read_pos];
+        rb->read_pos = (rb->read_pos + 1u) % rb->size;
+        rb->count--;
     } else {
         rc = -51;
     }
@@ -154,16 +154,16 @@ int RingBuf_Pop(unsigned int *rb, unsigned char *out)
 }
 
 /* push one byte into ring buffer under TCT_Protect. */
-int RingBuf_Push(unsigned int *rb, unsigned char byte)
+int RingBuf_Push(struct RingBuf *rb, unsigned char byte)
 {
     int rc;
 
-    TCT_Protect(rb);
-    if (rb[6] < rb[3]) {
+    TCT_Protect(rb->lock);
+    if (rb->count < rb->size) {
         rc = 0;
-        ((unsigned char *)rb[2])[rb[5]] = byte;
-        rb[5] = (rb[5] + 1u) % rb[3];
-        rb[6]++;
+        rb->data[rb->write_pos] = byte;
+        rb->write_pos = (rb->write_pos + 1u) % rb->size;
+        rb->count++;
     } else {
         rc = -51;
     }
@@ -172,14 +172,14 @@ int RingBuf_Push(unsigned int *rb, unsigned char byte)
 }
 
 /* return 0 if the buffer is empty, 1 if it holds data, 2 if it is full. */
-int RingBuf_Status(unsigned int *obj)
+int RingBuf_Status(struct RingBuf *rb)
 {
     unsigned int a, b;
     int res = 0;
 
-    TCT_Protect(obj);
-    b = obj[6];
-    a = obj[3];
+    TCT_Protect(rb->lock);
+    b = rb->count;
+    a = rb->size;
     if (b == a)
         res = 2;
     else if (b != 0)
@@ -189,16 +189,16 @@ int RingBuf_Status(unsigned int *obj)
 }
 
 /* set the storage of a ring buffer and empty it. */
-int RingBuf_Init(unsigned int *obj, unsigned int a2, unsigned int a3)
+int RingBuf_Init(struct RingBuf *rb, unsigned char *data, unsigned int size)
 {
-    if (!a2 || !a3)
+    if (!data || !size)
         return -11;
-    TCT_Protect(obj);
-    obj[2] = a2;
-    obj[3] = a3;
-    obj[4] = 0;
-    obj[5] = 0;
-    obj[6] = 0;
+    TCT_Protect(rb->lock);
+    rb->data = data;
+    rb->size = size;
+    rb->read_pos = 0;
+    rb->write_pos = 0;
+    rb->count = 0;
     TCT_Unprotect();
     return 0;
 }

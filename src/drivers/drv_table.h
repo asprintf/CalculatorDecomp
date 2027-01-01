@@ -5,23 +5,12 @@
 
 #include "drv.h"
 
-struct GpioPriv { unsigned char *pin_map; unsigned int base; unsigned int field_08; };
+struct GpioPriv;
 struct MfDataPriv { unsigned int *state; unsigned int *defaults; unsigned int field_08; };
 struct PmuPriv;
 struct NandPriv;
 
-struct SerialPriv {
-    unsigned int base;          /* +0x00 */
-    unsigned int irq;           /* +0x04 */
-    unsigned int pad_08[29];    /* +0x08 */
-    unsigned int tx_size;       /* +0x7C */
-    unsigned int rx_size;       /* +0x80 */
-    unsigned int pad_84;        /* +0x84 */
-    unsigned int field_88;      /* +0x88 */
-    unsigned int baud;          /* +0x8C */
-    unsigned int line_ctrl;     /* +0x90 */
-    unsigned int pad_94[6];     /* +0x94 */
-};
+struct SerialPriv;
 
 extern struct GpioPriv g_gpio_priv;
 extern struct MfDataPriv g_mf_data_priv;

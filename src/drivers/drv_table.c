@@ -3,7 +3,10 @@
    g_init_tbl_start order by drv_init_all. Descriptors are followed by driver private data. */
 
 #include "drv_table.h"
+#include "gpio.h"
 #include "pmu.h"
+#include "serial.h"
+#include "uart.h"
 #include "model.h"
 #include "serial_flash.h"
 
@@ -160,23 +163,23 @@ struct Driver g_drv_serial1 = {
 };
 
 struct SerialPriv g_serial2_priv = {
-    .base = UART2_BASE,
+    .regs = (volatile unsigned int *)UART2_BASE,
     .irq = 2u,
     .tx_size = 0x1000u,
     .rx_size = 0x200u,
     .field_88 = 1u,
     .baud = 115200u,
-    .line_ctrl = 0x60u,
+    .word_len = UART_LCRH_8BIT,
 };
 
 struct SerialPriv g_serial1_priv = {
-    .base = UART1_BASE,
+    .regs = (volatile unsigned int *)UART1_BASE,
     .irq = 1u,
     .tx_size = 0x1000u,
     .rx_size = 0x200u,
     .field_88 = 1u,
     .baud = 115200u,
-    .line_ctrl = 0x60u,
+    .word_len = UART_LCRH_8BIT,
 };
 
 struct Driver g_drv_serial_flash = {
