@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Client wrappers for the NOR flash driver (20). It is not in the device table, so these calls fail on this
    model. */
 

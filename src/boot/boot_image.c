@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Load boot images from NAND and jump to them. */
 
 #include "startup.h"

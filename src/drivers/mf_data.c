@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* mf-data driver (23): manufacturing data, boot image headers and signed block checks. */
 
 #include "mf_data.h"

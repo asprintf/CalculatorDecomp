@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-inline */
+/* CFLAGS: -Os */
 /* Version fields, banner text and the boot info block in SRAM. */
 
 #include "boot_info.h"

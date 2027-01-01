@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 -fno-strict-aliasing -fno-inline */
+/* CFLAGS: -O2 */
 /* Floating-point formatting for printf, and the error message lookup. */
 
 #include "libc.h"

@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Software update over XMODEM, and the boot stage banner. */
 
 #include "startup.h"

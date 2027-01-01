@@ -1,52 +1,56 @@
-/* CFLAGS: -O2 -fno-omit-frame-pointer -mapcs-frame -fno-reorder-blocks -fno-strict-aliasing */
+/* CFLAGS: -O2 -fno-omit-frame-pointer -mapcs-frame */
 /* Fatal error hook registration and reset handler. */
 
 #include "fatal_err.h"
 #include "model.h"
 #include "nucleus/nucleus.h"
 
-/* [0] hook that gets the error code, [1] hook without arguments, [2] mode */
-extern unsigned int g_fatal_state[];
+struct FatalState {
+    void (*code_hook)(int code);
+    void (*hook)(void);
+    int mode;                       /* 1 = run the hooks for every code, then reset */
+};
+
+extern struct FatalState g_fatal_state;
 
 /* set the hook that receives the error code. */
-void fatal_set_hook0(unsigned int val)
+void fatal_set_hook0(void (*hook)(int code))
 {
-    g_fatal_state[0] = val;
+    g_fatal_state.code_hook = hook;
 }
 
 /* set the second hook, called without arguments. */
-void fatal_set_hook1(unsigned int val)
+void fatal_set_hook1(void (*hook)(void))
 {
-    g_fatal_state[1] = val;
+    g_fatal_state.hook = hook;
 }
 
-/* set the fatal error mode (1 = run the hooks for every code, then reset). */
-void fatal_set_mode(unsigned int val)
+/* set the fatal error mode. */
+void fatal_set_mode(int mode)
 {
-    g_fatal_state[2] = val;
+    g_fatal_state.mode = mode;
 }
 
 /* return the fatal error mode. */
-unsigned int fatal_get_mode(void)
+int fatal_get_mode(void)
 {
-    return g_fatal_state[2];
+    return g_fatal_state.mode;
 }
 
-/* record fatal error code, invoke hooks, spin or trigger reset.
-   Hook 0 receives the error code (boot_kernel_error prints it); hook 1 takes no argument. */
+/* record a fatal error, run the hooks and reset. Without mode 1 it stops here instead of resetting, and
+   codes above 8 do not even run the hooks. */
 void fatal_error_handler(int code)
 {
     ERD_Error_Code = (unsigned int)code;
-    if ((int)g_fatal_state[2] == 1 || code <= 8) {
-        if (g_fatal_state[0])
-            ((void (*)(int))g_fatal_state[0])(code);
-        if (g_fatal_state[1])
-            ((void (*)(void))g_fatal_state[1])();
-        if ((int)g_fatal_state[2] != 1) {
-            for (;;)
-                ;
-        }
-    } else {
+    if (g_fatal_state.mode != 1 && code > 8) {
+        for (;;)
+            ;
+    }
+    if (g_fatal_state.code_hook)
+        g_fatal_state.code_hook(code);
+    if (g_fatal_state.hook)
+        g_fatal_state.hook();
+    if (g_fatal_state.mode != 1) {
         for (;;)
             ;
     }

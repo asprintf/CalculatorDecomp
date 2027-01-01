@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 -fno-strict-aliasing */
+/* CFLAGS: -O2 */
 /* Nucleus partition memory component. */
 
 #include "nucleus/nucleus.h"

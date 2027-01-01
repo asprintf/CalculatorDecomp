@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Keypad driver: key state, chords, digits and interrupts. */
 
 #include "keypad.h"

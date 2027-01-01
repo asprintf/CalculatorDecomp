@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* NCS bigint GCD and modular inverse (OpenSSL 0.9.7m BN_gcd.c). */
 
 #include "ncs.h"

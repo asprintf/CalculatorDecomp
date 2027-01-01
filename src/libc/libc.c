@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 -fno-strict-aliasing */
+/* CFLAGS: -O2 */
 /* Minimal C string and memory functions. */
 
 #include "libc.h"

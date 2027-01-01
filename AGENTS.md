@@ -8,12 +8,13 @@ Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`
 - **Compiler:** `arm-none-eabi-gcc (Sourcery G++ Lite 2009q3-68) 4.4.1` (default ARMv4T `libgcc.a`, no `CLZ` instructions; bundled `gas 2.19.51` keeps `ldmfd sp!, {pc}` as `0xE8BD8000`)
 - **Baseline flags (`tools/build.py`):**
   ```text
-  -O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin -ffreestanding -nostdlib -Wall
+  -O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-strict-aliasing -fno-inline-small-functions -fno-builtin -ffreestanding -nostdlib -Wall
   ```
-- **Per-file flags:** the `/* CFLAGS: ... */` line at the top of a `.c` file replaces the default.
-  - Most of `boot/`, `drivers/`, `platform/`, `startup/`: `-Os -fno-strict-aliasing -fstack-protector`
-  - `nucleus/` and `libc/`: `-O2`, mostly with `-fno-strict-aliasing`
-  - `crypto/`: `-Os -fno-strict-aliasing`, without the stack protector
+- **Per-file flags:** the `/* CFLAGS: ... */` line at the top of a `.c` file replaces the default `-O2 -funroll-loops --param max-unroll-times=2`. Only the lines below are in use; if a function seems to need another flag, the C is wrong (usually a wrong type or a split expression).
+  - Most of `boot/`, `drivers/`, `platform/`, `startup/`: `-Os -fstack-protector`
+  - `nucleus/` and `libc/`: `-O2`
+  - `crypto/`: `-Os`, without the stack protector
+  - `boot/fatal_err.c`: `-O2 -fno-omit-frame-pointer -mapcs-frame`, the only code with APCS frames
 - **Layout of `src/`:** `startup/` (vectors, MMU), `drivers/` (one file per driver, `*_client.c` for the calls into it), `platform/` (interrupt controller, model, board, tables), `nucleus/`, `boot/` (boot flow, update, TLV, keypad), `libc/`, `crypto/`. Files follow ROM order: put a function in the file that owns its address range. Headers are included by name alone.
 - See `docs/NOTES.md` for `libgcc.a` proof, subsystem anchors, and the CX II MMIO map.
 

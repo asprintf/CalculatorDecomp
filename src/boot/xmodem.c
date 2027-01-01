@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Reboot countdown and XMODEM-1K/CRC receiver. */
 
 #include "xmodem.h"

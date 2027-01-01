@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* MMU tables: identity map, SDRAM pages, sections and remaps. */
 
 #include "mmu.h"

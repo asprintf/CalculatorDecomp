@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* RSA keys, RSA operations and PKCS#1/OAEP padding. */
 
 #include "ncs_bn.h"

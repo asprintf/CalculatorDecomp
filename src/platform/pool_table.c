@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Memory pool table: which pool each driver allocates from. */
 
 #include "pool_table.h"

@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-inline-small-functions -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Aladdin PMU driver (15): clocks, sleep and wake-up. */
 
 #include "pmu.h"

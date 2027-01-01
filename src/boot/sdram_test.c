@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* SDRAM tests: data bus, address lines and pattern. */
 
 #include "sdram_test.h"

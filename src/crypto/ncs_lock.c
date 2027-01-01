@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* OpenSSL locking callbacks on Nucleus semaphores. */
 
 #include "ncs.h"

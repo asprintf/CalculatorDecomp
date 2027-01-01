@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* timer driver (6): delays, SP804 save and restore, polling with a timeout. */
 
 #include "startup.h"

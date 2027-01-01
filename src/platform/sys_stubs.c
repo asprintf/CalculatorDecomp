@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Hooks that this boot ROM build leaves empty. The ones without a caller are named by address. */
 
 #include "sys_stubs.h"

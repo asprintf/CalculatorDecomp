@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Constructors, memory pools and Application_Initialize. */
 
 #include "app_init.h"
@@ -58,8 +58,8 @@ void Application_Initialize(unsigned int arg)
 
     b->tick = TMT_Retrieve_Clock();
     b->arg = arg;
-    fatal_set_hook0((unsigned int)nu_nop);
-    fatal_set_mode(1u);
+    fatal_set_hook0((void (*)(int))nu_nop);
+    fatal_set_mode(1);
     r = TCC_Create_Task(b->tcb, "Main", boot_stage1_init, 0u, 0,
                     b->stack, 0x2000u, 20u, 5u, 10u, 12u);
     if (r != 0)

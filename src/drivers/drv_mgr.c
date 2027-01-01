@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-inline -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* Driver manager: registration, open, close, commands and broadcasts. */
 
 #include "drv.h"

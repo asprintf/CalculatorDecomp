@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* crypt_sha driver (14): SHA-256 engine, driver commands and client wrappers. */
 
 #include "crypt_sha.h"

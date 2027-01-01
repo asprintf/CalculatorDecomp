@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* PL011 UART access: interrupts, FIFOs, line setup and formatted output. */
 
 #include "uart.h"

@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* GPIO interrupt manager (ISRMGR): one handler per GPIO. */
 
 #include "isrmgr.h"

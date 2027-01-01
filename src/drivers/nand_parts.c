@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fno-inline */
+/* CFLAGS: -Os */
 /* Flash Partition Manager driver (24): where each partition starts and how many blocks it has, with client
    wrappers. */
 

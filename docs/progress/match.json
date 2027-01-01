@@ -1,6 +1,6 @@
 {
  "compiler": "Sourcery G++ Lite 2009q3-68 (arm-none-eabi-gcc 4.4.1)",
- "flags": "-O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin -ffreestanding -nostdlib -Wall",
+ "flags": "-O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-strict-aliasing -fno-inline-small-functions -fno-builtin -ffreestanding -nostdlib -Wall",
  "generated_by": "tools/match_c.py",
  "functions": {
   "00001000": {

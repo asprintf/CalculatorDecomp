@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fno-inline */
+/* CFLAGS: -Os */
 /* Big numbers: basics, shifts, words, multiplication, Montgomery and exponentiation. */
 
 #include "ncs.h"

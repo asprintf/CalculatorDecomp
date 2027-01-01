@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Client wrappers for the NAND driver (8): reads and writes that skip bad blocks. */
 
 #include "startup.h"

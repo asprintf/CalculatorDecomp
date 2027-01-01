@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Client wrappers for the serial ports, and the console port built on them. */
 
 #include "serial_client.h"

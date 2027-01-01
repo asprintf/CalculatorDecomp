@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Root key tables: production or development set, chosen at run time. */
 
 #include "auth_tables.h"

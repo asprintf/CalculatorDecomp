@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* NAND geometry and the probe that fills it in. */
 
 #include "nand_geom.h"

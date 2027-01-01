@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 -fno-strict-aliasing */
+/* CFLAGS: -O2 */
 /* printf core. */
 
 #include "libc.h"

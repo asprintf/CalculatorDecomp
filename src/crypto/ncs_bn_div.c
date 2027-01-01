@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* NCS bigint division (OpenSSL 0.9.7m BN_div.c). */
 
 #include "ncs.h"

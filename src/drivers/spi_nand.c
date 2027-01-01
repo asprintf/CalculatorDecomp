@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Serial NAND chip access: page and spare transfers, ECC status, bad blocks, erase. */
 
 #include "startup.h"

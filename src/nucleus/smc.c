@@ -1,4 +1,4 @@
-/* CFLAGS: -O2 -fno-strict-aliasing */
+/* CFLAGS: -O2 */
 /* Nucleus PLUS v1.15 smc.c reconstruction. */
 
 #include "nucleus/nucleus.h"

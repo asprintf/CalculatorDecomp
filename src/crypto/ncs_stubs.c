@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Algorithms left out of this NCS build. The method tables in ncs_methods.c still point at most of them,
    so they are named by address unless the OpenSSL name is known. */
 

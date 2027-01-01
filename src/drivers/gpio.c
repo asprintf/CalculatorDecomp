@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* gpio driver (18): save, restore, interrupt setup, commands and client wrappers. */
 
 #include "gpio.h"

@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Serial NAND Flash driver (8): setup and commands. */
 
 #include "nand.h"

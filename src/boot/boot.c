@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Main boot flow: reboot, recovery, resume from an image in RAM, option keys, NAND check, memory pools. */
 
 #include "boot.h"
@@ -422,7 +422,7 @@ void boot_check_nand(void)
     boot_clear_sdram((unsigned int *)0x11FDA800u, (unsigned int *)0x12000000u, 1u);
     boot_clear_sdram((unsigned int *)g_sdram_base, (unsigned int *)0x11F00000u, 8u);
     boot_set_progress(70);
-    fatal_set_hook0((unsigned int)boot_kernel_error);
+    fatal_set_hook0(boot_kernel_error);
     boot_print_option();
     boot_apply_bootdata();
     if (keypad_chord_boot_loader() == 0) {

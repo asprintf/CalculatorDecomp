@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Client wrappers for the Serial Flash Controller (16). */
 
 #include "serial_flash_client.h"

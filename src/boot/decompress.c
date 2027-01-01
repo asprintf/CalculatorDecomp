@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Decompress a boot image: a header word, a table of 64 halfwords, then a bit stream. */
 
 #include "decompress.h"

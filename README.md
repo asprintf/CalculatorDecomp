@@ -5,7 +5,7 @@ Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`
 - **Target:** ARM926EJ-S (ARMv5TE), base `0x00000000`, SRAM `0xa402xxxx`, little-endian ARM mode
 - **Image:** 512 KB (two identical 256 KB halves)
 - **Compiler:** `arm-none-eabi-gcc (Sourcery G++ Lite 2009q3-68) 4.4.1` (see [docs/NOTES.md](docs/NOTES.md))
-- **Flags:** `-O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-builtin`
+- **Flags:** `-O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-strict-aliasing -fno-inline-small-functions -fno-builtin`
 - **This repository does not contain the ROM.** Supply your own dump in `rom/btrom.img.tns` (ignored by git).
 
 ## Progress

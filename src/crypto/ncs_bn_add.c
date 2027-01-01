@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing */
+/* CFLAGS: -Os */
 /* NCS bigint addition and subtraction (OpenSSL 0.9.7m BN_add.c). */
 
 #include "libc.h"

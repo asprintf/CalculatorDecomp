@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* PTT Data driver (25): boot data kept in the PTT area, with client wrappers. */
 
 #include "ptt_data.h"

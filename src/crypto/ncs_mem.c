@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-tree-ter */
+/* CFLAGS: -Os */
 /* NCS memory allocation and semaphores on top of Nucleus. */
 
 #include "ncs.h"
@@ -21,14 +21,15 @@ void *ncs_crypto_malloc(unsigned int size)
 void *Dyn_Reallocate(void *ptr, unsigned int new_size)
 {
     void *np = ncs_crypto_malloc(new_size);
+    unsigned int old_size;
 
-    if (ptr && np) {
-        unsigned int old_size = *(unsigned int *)((unsigned char *)ptr - 16) - (unsigned int)ptr;
-        if (old_size > new_size)
-            old_size = new_size;
-        memcpy(np, ptr, old_size);
-        ncs_crypto_free(ptr);
-    }
+    if (!ptr || !np)
+        return np;
+    old_size = *(unsigned int *)((unsigned char *)ptr - 16) - (unsigned int)ptr;
+    if (old_size > new_size)
+        old_size = new_size;
+    memcpy(np, ptr, old_size);
+    ncs_crypto_free(ptr);
     return np;
 }
 

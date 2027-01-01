@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-inline */
+/* CFLAGS: -Os */
 /* CRC-32. */
 
 #include "crc32.h"

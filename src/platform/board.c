@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* Board GPIO pins, sleep while idle, and suspend and resume broadcasts. */
 
 #include "board.h"

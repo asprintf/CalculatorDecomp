@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fno-sched-interblock */
+/* CFLAGS: -Os */
 /* Serial Flash Controller driver (16): FIFO transfers and commands. */
 
 #include "serial_flash.h"
@@ -192,23 +192,24 @@ int sfc_read_data(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int *
 {
     unsigned int rem = count;
     int rc;
+    unsigned int chunk;
+    unsigned int n;
 
     sfc_start_cmd(sfc, cfg, 0u);
     rc = -50;
     while ((int)rem > 0) {
-        unsigned int fifo;
-        unsigned int chunk;
-        unsigned int n;
-
         rc = sfc_wait_rx_ready(sfc);
         if (rc != 0)
             break;
-        fifo = SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]);
-        chunk = (rem >= fifo) ? SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]) : rem;
+        if (rem >= SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]))
+            chunk = SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]);
+        else
+            chunk = rem;
         n = chunk;
         while (n != 0u) {
             n = sfc->read_fifo(sfc, buf, n);
             buf++;
+            continue;   /* does nothing, but the compiled code depends on it */
         }
         rem -= chunk;
     }
@@ -228,23 +229,24 @@ int sfc_write_data(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int 
 {
     unsigned int rem = count;
     int rc;
+    unsigned int chunk;
+    unsigned int n;
 
     sfc_start_cmd(sfc, cfg, 0u);
     rc = -50;
     while ((int)rem > 0) {
-        unsigned int fifo;
-        unsigned int chunk;
-        unsigned int n;
-
         rc = sfc_wait_tx_ready(sfc);
         if (rc != 0)
             break;
-        fifo = SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]);
-        chunk = (rem >= fifo) ? SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]) : rem;
+        if (rem >= SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]))
+            chunk = SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]);
+        else
+            chunk = rem;
         n = chunk;
         while (n != 0u) {
             n = sfc->write_fifo(sfc, buf, n);
             buf++;
+            continue;   /* does nothing, but the compiled code depends on it */
         }
         rem -= chunk;
     }

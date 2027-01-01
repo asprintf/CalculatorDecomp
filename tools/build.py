@@ -24,6 +24,8 @@ BASE_CFLAGS = [
     "-mfloat-abi=soft",
     "-marm",
     "-fomit-frame-pointer",
+    "-fno-strict-aliasing",
+    "-fno-inline-small-functions",
     "-fno-builtin",
     "-ffreestanding",
     "-nostdlib",

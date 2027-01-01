@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* CFLAGS: -Os -fstack-protector */
 /* MEMC-FTDDR3030 driver (22): SDRAM controller setup and size. */
 
 #include "sdram.h"
