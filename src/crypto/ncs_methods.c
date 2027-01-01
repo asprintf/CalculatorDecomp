@@ -78,9 +78,6 @@ void ncs_stub_18388();
 void ncs_stub_18390();
 void ncs_stub_18398();
 void ncs_stub_183c0();
-int rsa_verify_raw();
-int RSA_eay_init();
-int RSA_eay_finish();
 
 struct CipherMethod g_ncs_des_method = {
     { ncs_stub_18314, ncs_stub_1831c, ncs_stub_18328,

@@ -1,12 +1,15 @@
 /* CFLAGS: -Os -fno-inline */
 /* Driver manager: registration, open, close, commands and broadcasts. */
 
-#include "model.h"
 #include "drv.h"
+#include "boot_info.h"
+#include "console.h"
+#include "dma.h"
+#include "irq_table.h"
 #include "libc.h"
-#include "tlv.h"
+#include "model.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
+#include "vic.h"
 
 extern unsigned int g_verbose_log;
 extern unsigned int g_var_8ba8;

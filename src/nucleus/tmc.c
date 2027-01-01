@@ -1,8 +1,8 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
 /* Nucleus timer component. */
 
-#include "nu_internal.h"
 #include "nucleus/nucleus.h"
+#include "nu_internal.h"
 
 /* Active timer, linked into a circular delta list. */
 struct NuTimer {

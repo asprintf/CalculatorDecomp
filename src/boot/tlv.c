@@ -1,10 +1,16 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* TLV parsing, certificate and signed image verification. */
 
-#include "libc.h"
 #include "tlv.h"
-#include "drv.h"
-#include "rom_misc.h"
+#include "auth_tables.h"
+#include "board.h"
+#include "boot_info.h"
+#include "crypt_sha.h"
+#include "device_id.h"
+#include "irq_table.h"
+#include "libc.h"
+#include "ncs.h"
+#include "sys_stubs.h"
 
 /* build 21-byte descriptor on stack and dispatch vtable89c4_call_fn2. */
 struct Desc21 {

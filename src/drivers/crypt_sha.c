@@ -1,10 +1,11 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* crypt_sha driver (14): SHA-256 engine, driver commands and client wrappers. */
 
+#include "crypt_sha.h"
+#include "board.h"
+#include "drv.h"
 #include "libc.h"
 #include "nucleus/nucleus.h"
-#include "drv.h"
-#include "rom_misc.h"
 
 /* byte-swap 8 SHA-256 digest words from 0xCC000060..0xCC00007C into dst. */
 void sha256_hw_read_digest(unsigned char *dst)

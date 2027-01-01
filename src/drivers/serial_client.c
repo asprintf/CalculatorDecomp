@@ -1,10 +1,11 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Client wrappers for the serial ports, and the console port built on them. */
 
+#include "serial_client.h"
 #include "console.h"
 #include "drv.h"
 #include "libc.h"
-#include "rom_misc.h"
+#include "model.h"
 
 /* serial port the console uses (0 or 1). */
 unsigned char console_get_port(void)

@@ -1,10 +1,11 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Keypad driver: key state, chords, digits and interrupts. */
 
+#include "keypad.h"
 #include "libc.h"
-#include "rom_misc.h"
-#include "vic.h"
 #include "nucleus/nucleus.h"
+#include "timer.h"
+#include "vic.h"
 
 struct KeyPair { unsigned char row, col; };
 

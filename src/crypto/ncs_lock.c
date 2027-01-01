@@ -1,10 +1,10 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* OpenSSL locking callbacks on Nucleus semaphores. */
 
-#include "nucleus/nucleus.h"
-#include "rom_misc.h"
-#include "nucleus.h"
+#include "ncs.h"
+#include "libc.h"
 #include "nu_internal.h"
+#include "nucleus/nucleus.h"
 
 void *g_ncs_locks[10] = { 0 };
 

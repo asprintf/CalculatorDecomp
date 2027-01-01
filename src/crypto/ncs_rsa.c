@@ -1,29 +1,12 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
 /* RSA keys, RSA operations and PKCS#1/OAEP padding. */
 
-#include "libc.h"
+#include "ncs_bn.h"
 #include "ncs.h"
+#include "libc.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
 
 typedef int (*Vt5Fn)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
-
-struct NcsBn {
-    unsigned int *d;
-    int top;
-    int dmax;
-    int neg;
-    int flags;
-};
-
-struct NcsMont {
-    struct NcsBn rr;
-    struct NcsBn n;
-    struct NcsBn ni;
-    unsigned int n0;
-    unsigned int flags;
-    int ri;
-};
 
 struct NcsRsaMeth {
     unsigned int pad[4];
@@ -55,31 +38,6 @@ struct NcsRsa {
 extern const unsigned int g_rsa_eay_method[];
 extern unsigned int *g_ncs_fe40;
 extern unsigned int g_ncs_sem1_fdf0[];
-int RSA_size(unsigned int *obj);
-int RSA_padding_check_none(unsigned char *dst, int dst_len, const void *src, int src_len, unsigned int err_val);
-int RSA_public_encrypt(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4);
-int RSA_private_encrypt(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4);
-int RSA_private_decrypt(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4);
-int RSA_public_decrypt(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4);
-int RSA_padding_check_SSLv23(unsigned char *to, int tlen, const unsigned char *from, int flen, int num);
-int RSA_padding_check_PKCS1_type_2(unsigned char *to, int tlen, const unsigned char *from, int flen, int num);
-int RSA_padding_check_PKCS1_type_1(unsigned char *to, int tlen, const unsigned char *from, int flen, int num);
-int RSA_padding_add_PKCS1_type_2(unsigned char *to, int tlen, const unsigned char *from, int flen);
-int RSA_padding_add_PKCS1_type_1(unsigned char *to, int tlen, const unsigned char *from, int flen);
-int MGF1(unsigned char *mask, int len, const unsigned char *seed, int seedlen);
-void RSA_free(unsigned int *obj);
-unsigned int *RSA_new(void);
-int i2d_RSAPublicKey(const unsigned int *obj, unsigned char **pp);
-int RSA_padding_add_PKCS1_OAEP(unsigned char *to, int tlen, const unsigned char *from, int flen, const unsigned char *param, int plen);
-int i2d_RSAPrivateKey(const unsigned int *obj, unsigned char **pp);
-unsigned int *d2i_RSAPublicKey(unsigned int **out_pp, const unsigned char **pp, int max_len);
-int RSA_eay_public_decrypt(int flen, const unsigned char *from, unsigned char *to, unsigned int *rsa, int pad);
-int RSA_eay_private_decrypt(int flen, const unsigned char *from, unsigned char *to, unsigned int *rsa, int pad);
-int RSA_padding_check_PKCS1_OAEP(unsigned char *out, int out_len, const unsigned char *em, int em_len, int num, const unsigned char *param, int plen);
-int RSA_eay_private_encrypt(int in_len, const unsigned char *in, unsigned char *out, unsigned int *rsa, int pad);
-int RSA_eay_public_encrypt(int in_len, const unsigned char *in, unsigned char *out, unsigned int *rsa, int pad);
-int RSA_eay_mod_exp(unsigned int *out_raw, unsigned int *in_raw, unsigned int *rsa_raw);
-unsigned int *d2i_RSAPrivateKey(unsigned int **out, const unsigned char **pp, int len);
 
 /* measure and DER-encode an RSA private key SEQUENCE (version + 8 bigints). */
 int i2d_RSAPrivateKey(const unsigned int *obj, unsigned char **pp)

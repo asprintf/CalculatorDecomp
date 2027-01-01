@@ -2,7 +2,6 @@
 /* Floating-point formatting for printf, and the error message lookup. */
 
 #include "libc.h"
-#include "rom_misc.h"
 
 /* format double for printf specifiers 'e', 'f', 'g'. */
 typedef void (*FmtFn)(char *, const char *, int, int, int, int);

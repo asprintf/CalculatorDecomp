@@ -1,24 +1,9 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
 /* NCS bigint addition and subtraction (OpenSSL 0.9.7m BN_add.c). */
 
+#include "ncs.h"
 #include "libc.h"
 #include "ncs_bn.h"
-
-struct NcsBn {
-    unsigned int *d;
-    int top;
-    int dmax;
-    int neg;
-    int flags;
-};
-
-#define NCS_BN_FIX_TOP(a) do { \
-    unsigned int *ftl; \
-    if ((a)->top > 0) { \
-        for (ftl = &((a)->d[(a)->top - 1]); (a)->top > 0; (a)->top--) \
-            if (*(ftl--) != 0u) break; \
-    } \
-} while (0)
 
 #define NCS_BN_WEXPAND(a, words) \
     (((words) <= (a)->dmax) ? (void *)(a) : bn_expand2((a), (unsigned int)(words)))

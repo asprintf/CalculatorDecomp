@@ -1,10 +1,14 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Constructors, memory pools and Application_Initialize. */
 
+#include "app_init.h"
+#include "boot.h"
 #include "drv.h"
-#include "nucleus/nucleus.h"
-#include "rom_misc.h"
+#include "fatal_err.h"
+#include "model.h"
 #include "nu_internal.h"
+#include "nucleus/nucleus.h"
+#include "tlv.h"
 
 struct MemPoolBase {
     unsigned char pad[0x20AC];

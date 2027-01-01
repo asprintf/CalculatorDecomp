@@ -1,10 +1,16 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Battery checks and power off. */
 
-#include "drv.h"
+#include "battery.h"
+#include "board.h"
+#include "boot.h"
+#include "device_id.h"
 #include "libc.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
+#include "pmu_client.h"
+#include "sys_stubs.h"
+#include "timer.h"
+#include "uart.h"
 #include "vic.h"
 
 /* empty no-op callback. */

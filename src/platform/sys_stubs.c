@@ -2,7 +2,7 @@
 /* System call and battery hooks that this BootROM build leaves empty. Most have no caller, so they are
    named by address. */
 
-#include "rom_misc.h"
+#include "sys_stubs.h"
 
 extern unsigned int g_var_cc5c;
 

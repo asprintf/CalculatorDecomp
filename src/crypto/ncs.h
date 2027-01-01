@@ -74,4 +74,70 @@ int RSA_eay_public_encrypt(int in_len, const unsigned char *in, unsigned char *o
 int RSA_eay_mod_exp(unsigned int *out_raw, unsigned int *in_raw, unsigned int *rsa_raw);
 unsigned int *d2i_RSAPrivateKey(unsigned int **out, const unsigned char **pp, int len);
 
+/* Memory, locks, stubs and helpers */
+struct NcsStream;
+void ncs_crypto_free(void *p);
+void *ncs_crypto_malloc(unsigned int size);
+void *Dyn_Reallocate(void *ptr, unsigned int new_size);
+int Ncs_Init_Sems(unsigned int alloc_handle);
+int vtable89c4_call_fn1(unsigned char *d);
+int vtable89c4_call_fn2(unsigned char *d);
+int SHA1_Init(void *ctx);
+int SHA1_Update(void *ctx, const void *data, unsigned int len);
+int SHA1_Final(void *ctx, void *md);
+int SHA1(const unsigned char *d, unsigned int n, unsigned char *md);
+void X509_SIG_free(void *p);
+int i2d_X509_SIG(void *di, unsigned char **pp);
+void **d2i_X509_SIG(int a, unsigned char **pp, int len);
+int RAND_bytes(unsigned char *buf, int num);
+void BN_RECP_CTX_init(void *recp);
+void BN_RECP_CTX_free(void *recp);
+int BN_RECP_CTX_set(void *recp, const void *m, void *ctx);
+int BN_mod_mul_reciprocal(void *r, const void *a, const void *b, void *recp, void *ctx);
+unsigned int OBJ_nid2obj(int nid);
+int OBJ_obj2nid(void *obj);
+int ASN1_object_size(int constructed, int length, int tag);
+void ASN1_STRING_free(void **obj);
+void *get_var_89f4_addr(void);
+int highest_bit_u8(int x);
+int BN_is_bit_set(unsigned int **bs, int bit);
+void BN_init(void *p);
+void CRYPTO_lock(int mode, int type);
+int CRYPTO_add_lock(int *ptr, int delta, int type);
+void ERR_put_error(int a, int b, int c, int d, unsigned int val);
+int nu_release_sem(void *p);
+int nu_obtain_sem(void *p, int val);
+int nu_delete_sem_and_free(void *p);
+void *Ncs_Create_Ssl_Sem(unsigned int init_count);
+int copy_if_len_eq(void *dst, unsigned int expected, const void *src, unsigned int len);
+void BN_CTX_start(struct NcsStream *s);
+void BN_CTX_end(struct NcsStream *s);
+void BN_CTX_init(void *p);
+
+/* src/crypto/ncs_asn1.c */
+void asn1_add_error(unsigned char *address, int offset);
+int ASN1_STRING_cmp(const struct Asn1Int *a, const struct Asn1Int *b);
+void *ASN1_STRING_new(void);
+long ASN1_INTEGER_get(const struct Asn1Int *a);
+void *ASN1_INTEGER_new(void);
+void ASN1_INTEGER_free(void **a);
+int ASN1_INTEGER_cmp(const struct Asn1Int *a, const struct Asn1Int *b);
+
+/* src/crypto/ncs_free.c */
+int ncs_free_result(unsigned int *p);
+
+/* src/crypto/ncs_lock.c */
+void ncs_free_locks(void);
+void ncs_init_locks(void);
+int ncs_locks_attach(int reason);
+void *CRYPTO_thread_id(void);
+
+/* src/crypto/ncs_rsa.c */
+int RSA_eay_init(unsigned int *obj);
+int RSA_eay_finish(unsigned int *obj);
+
+/* src/crypto/ncs_sign.c */
+int vtable89c4_call_fn0(unsigned char *d);
+int rsa_verify_raw(unsigned int err_init, const unsigned char *msg, int msg_len, const unsigned char *sig, int sig_len, const unsigned char *key_data, unsigned short key_len);
+
 #endif /* NCS_H */

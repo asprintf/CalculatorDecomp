@@ -1,9 +1,9 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fno-inline */
 /* Flash Partition Manager driver (24): partition map, wear statistics, client wrappers. */
 
+#include "nand_parts.h"
 #include "drv.h"
-#include "nand.h"
-#include "rom_misc.h"
+#include "nand_client.h"
 
 extern unsigned int g_nand_stats[];
 extern unsigned int g_nand_map[];

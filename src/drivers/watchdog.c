@@ -1,8 +1,9 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* SP805 watchdog. */
 
-#include "drv.h"
-#include "rom_misc.h"
+#include "watchdog.h"
+#include "irq_table.h"
+#include "pmu_client.h"
 
 extern unsigned int g_wdog_state[];
 extern unsigned int g_var_8390;

@@ -4,7 +4,7 @@
 #include "model.h"
 #include "drv.h"
 #include "fatal_err.h"
-#include "rom_misc.h"
+#include "update.h"
 
 struct NamedObj {
     unsigned char pad0[0x24];  /* +0x00..0x23 */
@@ -16,7 +16,6 @@ struct NamedObj {
 
 extern unsigned int __stack_chk_guard;
 extern volatile unsigned int g_mmio_misc;
-extern void misc_cache_chip_id(void);
 
 void __stack_chk_fail(void) { fatal_error_handler(16); }
 

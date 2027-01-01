@@ -1,7 +1,7 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* timer driver (6): delays, SP804 save and restore, polling with a timeout. */
 
-#include "rom_misc.h"
+#include "timer.h"
 
 extern volatile unsigned int g_timer2[];
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);

@@ -1,9 +1,10 @@
 /* CFLAGS: -Os -fno-tree-ter */
 /* NCS memory allocation and semaphores on top of Nucleus. */
 
-#include "nucleus/nucleus.h"
-#include "rom_misc.h"
+#include "ncs.h"
+#include "libc.h"
 #include "nu_internal.h"
+#include "nucleus/nucleus.h"
 
 extern unsigned char g_ncs_init_f6e0;
 extern unsigned int g_ncs_sem1_fdf0[];

@@ -1,12 +1,16 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Serial NAND Flash driver (8): setup and commands. */
 
-#include "drv.h"
-#include "libc.h"
 #include "nand.h"
+#include "drv.h"
+#include "gpio.h"
+#include "libc.h"
+#include "mf_data.h"
+#include "model.h"
 #include "nand_geom.h"
-#include "rom_misc.h"
 #include "nucleus/nucleus.h"
+#include "spi_nand.h"
+#include "timer.h"
 
 /* init object at +0x10 and clear +0x38. */
 int obj_init_402c(unsigned char *obj)

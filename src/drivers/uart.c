@@ -1,12 +1,13 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* PL011 UART access: interrupts, FIFOs, line setup and formatted output. */
 
+#include "uart.h"
 #include "drv.h"
 #include "libc.h"
-#include "vic.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
-#include "uart.h"
+#include "serial.h"
+#include "serial_client.h"
+#include "vic.h"
 
 struct IrqSlotA738 {
     unsigned int irq;

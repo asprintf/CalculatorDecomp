@@ -1,9 +1,11 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* SDRAM tests: data bus, address lines and pattern. */
 
+#include "sdram_test.h"
 #include "libc.h"
+#include "mmu.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
+#include "uart.h"
 
 extern const unsigned char g_sdram_test_pattern[];
 extern unsigned char g_sdram_base[];

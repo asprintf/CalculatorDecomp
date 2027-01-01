@@ -3,7 +3,51 @@
 
 /* NCS (OpenSSL 0.9.7m) multi-precision bigint prototypes. */
 
-struct NcsBn;
+struct NcsBn {
+    unsigned int *d;
+    int top;
+    int dmax;
+    int neg;
+    int flags;
+};
+
+struct NcsMont {
+    struct NcsBn rr;
+    struct NcsBn n;
+    struct NcsBn ni;
+    unsigned int n0;
+    unsigned int flags;
+    int ri;
+};
+
+#define NCS_LO(a) ((a) & 0xFFFFu)
+
+#define NCS_HI(a) (((a) & 0xFFFF0000u) >> 16)
+
+#define NCS_L2H(a) (((a) << 16) & 0xFFFF0000u)
+
+#define NCS_MUL64(l, h, bl, bh) do { \
+    unsigned int m, m1, lt, ht; \
+    lt = (l); ht = (h); \
+    m = (bh) * lt; \
+    lt = (bl) * lt; \
+    m1 = (bl) * ht; \
+    ht = (bh) * ht; \
+    m = m + m1; if (m < m1) ht += 0x10000u; \
+    ht += NCS_HI(m); \
+    m1 = NCS_L2H(m); \
+    lt = lt + m1; if (lt < m1) ht++; \
+    (l) = lt; (h) = ht; \
+} while (0)
+
+#define NCS_BN_FIX_TOP(a) do { \
+    unsigned int *ftl; \
+    if ((a)->top > 0) { \
+        for (ftl = &((a)->d[(a)->top - 1]); (a)->top > 0; (a)->top--) \
+            if (*(ftl--) != 0u) break; \
+    } \
+} while (0)
+
 struct NcsBnCtx;
 
 void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb);
@@ -58,5 +102,10 @@ int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
 struct NcsBn *BN_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const struct NcsBn *n, void *ctx);
 unsigned int *BN_CTX_new(void);
 void *BN_MONT_CTX_new(void);
+
+/* src/crypto/ncs_bn.c */
+int BN_mask_bits(struct NcsBn *a, int n);
+void *BN_dup(const void *src);
+int BN_mod_exp(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *p, const struct NcsBn *m, unsigned int *ctx);
 
 #endif /* NCS_BN_H */

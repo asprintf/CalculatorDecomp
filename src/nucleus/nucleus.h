@@ -1,7 +1,7 @@
 #ifndef NUCLEUS_H
 #define NUCLEUS_H
 
-/* Nucleus PLUS v1.15 shared types, globals, and prototypes. */
+/* Nucleus PLUS v1.15 types, globals and functions. */
 
 struct NuNode {
     struct NuNode *prev;
@@ -48,87 +48,55 @@ extern unsigned int g_ncs_fe44;
 extern unsigned int g_init_array_start;
 extern unsigned int g_init_array_end;
 
-/* Port layer (src/nucleus/nucleus_port.S) */
-extern unsigned int TCT_Check_Stack(void);
-extern void TCT_Protect(void *p);
-extern void TCT_Unprotect(void);
-extern void TCT_Activate_HISR(void *hisr);
-extern unsigned int TMT_Retrieve_Clock(void);
-extern unsigned int TCT_Control_Interrupts(unsigned int mask);
-
-/* List helpers (src/nucleus/csc.c) */
+void SMC_Cleanup(struct NuWaitNode *n);
+int SMC_Release_Semaphore(unsigned int *sem_p);
+int SMC_Create_Semaphore(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type);
+int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend);
+int SMC_Delete_Semaphore(unsigned int *sem_p);
+void DMC_Cleanup(struct NuWaitNode *n);
+int DMC_Deallocate_Memory(void *mem);
+int DMC_Create_Memory_Pool(unsigned char *pool_p, const unsigned char *name, unsigned int *mem_p, unsigned int size, unsigned int min_alloc, unsigned char suspend_type);
+int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int suspend);
 void CSC_Place_On_List(struct NuNode **head, struct NuNode *node);
 void CSC_Priority_Place_On_List(struct NuNode **head, struct NuNode *node);
 void CSC_Remove_From_List(struct NuNode **head, struct NuNode *node);
-
-/* C helpers */
-void run_init_array(void);
-void nu_nop(void);
-unsigned int nu_elapsed_ticks(void);
-void SMC_Cleanup(struct NuWaitNode *n);
-void DMC_Cleanup(struct NuWaitNode *n);
 unsigned int DMF_Established_Memory_Pools(void);
 void *TCC_Current_HISR_Pointer(void);
-void nu_set_pair_ee4c(int idx, unsigned int a, unsigned int b);
-void dma_hisr_trigger(void);
-int IOC_Request_Driver(unsigned int *obj, unsigned int arg);
-int IOC_Delete_Driver(unsigned int *drv);
-unsigned int IOF_Established_Drivers(void);
-void PMC_Cleanup(struct NuWaitNode *n);
-void TMC_Stop_Task_Timer(unsigned int *obj);
-void ncs_crypto_free(void *p);
-int nu_release_sem(void *p);
-int nu_obtain_sem(void *p, int val);
-int nu_delete_sem_and_free(void *p);
+int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out);
 void TCC_Task_Sleep(unsigned int ticks);
 int TCC_Suspend_Service(void *task);
 int TCC_Delete_HISR(unsigned int *obj);
-
-/* Data initializers and stubs (src/nucleus/nucleus_init.c) */
+int TCC_Create_HISR(unsigned char *hisr, const char *name, unsigned int entry, unsigned int prio, unsigned int stack_addr, unsigned int stack_size);
+int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void), unsigned int argc, void *argv, void *stack, unsigned int stack_size, unsigned char prio, unsigned int slice, unsigned char preempt, unsigned char auto_start);
+void rtos_set_idle_cb(void (*cb)(void));
+void rtos_set_switch_cb(void (*cb)(void));
+unsigned int TCT_Control_Interrupts(unsigned int mask);
+unsigned int TCT_Check_Stack(void);
+void TCT_Protect(void *p);
+void TCT_Unprotect(void);
+void TCT_Activate_HISR(void *hisr);
+unsigned int TMT_Retrieve_Clock(void);
+int IOC_Request_Driver(unsigned int *obj, unsigned int arg);
+int IOC_Delete_Driver(unsigned int *drv);
+int IOC_Create_Driver(unsigned char *drv, const char *name, unsigned int assign_fn);
+unsigned int IOF_Established_Drivers(void);
+unsigned int IOF_Driver_Pointers(unsigned int *out, unsigned int max);
 void IOI_Initialize(void);
 void MBI_Initialize(void);
 void PII_Initialize(void);
+void PMC_Cleanup(struct NuWaitNode *n);
+int PMC_Deallocate_Partition(void *ptr);
+int PMC_Allocate_Partition(unsigned char *pool_p, void **out, int suspend);
 void PMI_Initialize(void);
 void QUI_Initialize(void);
 void SMI_Initialize(void);
 void TMC_Init_Task_Timer(unsigned int *node, unsigned int arg);
+void TMC_Stop_Task_Timer(unsigned int *obj);
+void TMC_Start_Timer(unsigned int *node, unsigned int time);
+int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
 void DMI_Initialize(void);
 void ERI_Initialize(void);
 void EVI_Initialize(void);
 void HII_Initialize(void);
-int SHA1_Init(void *ctx);
-int SHA1_Update(void *ctx, const void *data, unsigned int len);
-int SHA1_Final(void *ctx, void *md);
-int SHA1(const unsigned char *d, unsigned int n, unsigned char *md);
-int i2d_X509_SIG(void *di, unsigned char **pp);
-void **d2i_X509_SIG(int a, unsigned char **pp, int len);
-int RAND_bytes(unsigned char *buf, int num);
-int BN_RECP_CTX_set(void *recp, const void *m, void *ctx);
-int BN_mod_mul_reciprocal(void *r, const void *a, const void *b, void *recp, void *ctx);
-unsigned int OBJ_nid2obj(int nid);
-int OBJ_obj2nid(void *obj);
-void ERR_put_error(int a, int b, int c, int d, unsigned int val);
-void BN_CTX_start(struct NcsStream *s);
-
-
-int IOC_Create_Driver(unsigned char *drv, const char *name, unsigned int assign_fn);
-unsigned int IOF_Driver_Pointers(unsigned int *out, unsigned int max);
-int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int suspend);
-int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend);
-int DMC_Create_Memory_Pool(unsigned char *pool_p, const unsigned char *name, unsigned int *mem_p, unsigned int size, unsigned int min_alloc, unsigned char suspend_type);
-int DMC_Deallocate_Memory(void *mem);
-void *Dyn_Reallocate(void *ptr, unsigned int new_size);
-int TCC_Create_HISR(unsigned char *hisr, const char *name, unsigned int entry, unsigned int prio, unsigned int stack_addr, unsigned int stack_size);
-int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out);
-int PMC_Allocate_Partition(unsigned char *pool_p, void **out, int suspend);
-int PMC_Deallocate_Partition(void *ptr);
-int SMC_Create_Semaphore(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type);
-int SMC_Delete_Semaphore(unsigned int *sem_p);
-int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend);
-int SMC_Release_Semaphore(unsigned int *sem_p);
-int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void), unsigned int argc, void *argv, void *stack, unsigned int stack_size, unsigned char prio, unsigned int slice, unsigned char preempt, unsigned char auto_start);
-void TMC_Start_Timer(unsigned int *node, unsigned int time);
-void rtos_set_idle_cb(void (*cb)(void));
-void rtos_set_switch_cb(void (*cb)(void));
 
 #endif /* NUCLEUS_H */

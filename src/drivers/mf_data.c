@@ -1,11 +1,15 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* mf-data driver (23): manufacturing data, boot image headers and signed block checks. */
 
+#include "mf_data.h"
+#include "crypt_sha.h"
 #include "drv.h"
-#include "rom_misc.h"
 #include "libc.h"
-#include "tlv.h"
+#include "nand_client.h"
+#include "nand_parts.h"
 #include "nucleus/nucleus.h"
+#include "sys_stubs.h"
+#include "tlv.h"
 
 #define BSWAP32(v) (((v) >> 24) | (((v) & 0x00FF0000u) >> 8) | (((v) & 0x0000FF00u) << 8) | ((v) << 24))
 
@@ -37,9 +41,7 @@ struct MfDesc {
 };
 
 extern unsigned char *(*g_tlv_cbs[6])(unsigned int data, unsigned int len);
-extern int stub_zero_df6c(void);
 void boot_desc_copy(struct MfDesc *desc);
-int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io);
 int boot_read_image_payload(const struct MfDesc *desc, unsigned char *dst);
 void boot_load_mf_data(unsigned int *ctx, struct MfDesc *desc);
 

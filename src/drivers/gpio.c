@@ -1,8 +1,9 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* gpio driver (18): save, restore, interrupt setup, commands and client wrappers. */
 
-#include "rom_misc.h"
+#include "gpio.h"
 #include "drv.h"
+#include "isrmgr.h"
 
 #define GPIO_BANK_OFF(pin) \
     ((pin) <= 7 ? 0x00u : (pin) <= 15 ? 0x40u : (pin) <= 23 ? 0x80u : (pin) <= 31 ? 0xC0u : 0x140u)

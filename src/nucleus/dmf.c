@@ -1,6 +1,7 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
 /* Nucleus PLUS v1.15 dmf.c reconstruction. */
 
+#include "nucleus/nucleus.h"
 #include "nu_internal.h"
 
 unsigned int DMF_Established_Memory_Pools(void)

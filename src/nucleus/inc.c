@@ -1,6 +1,7 @@
 /* CFLAGS: -O2 */
 /* Nucleus PLUS v1.15 inc.c reconstruction. */
 
+#include "nucleus/nucleus.h"
 #include "nu_internal.h"
 
 /* zero-initialize Nucleus task/HISR/LISR scheduler globals. */

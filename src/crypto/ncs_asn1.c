@@ -1,10 +1,9 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* ASN.1 strings, integers and DER headers. */
 
-#include "libc.h"
 #include "ncs.h"
+#include "libc.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
 
 static int asn1_get_length(unsigned char **pp, int *inf, int *rl, int max)
 {

@@ -1,6 +1,7 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
 /* Nucleus PLUS v1.15 dms.c reconstruction. */
 
+#include "nucleus/nucleus.h"
 #include "nu_internal.h"
 
 /* allocate aligned block from Nucleus dynamic pool (DMCE_Allocate_Aligned_Memory). */

@@ -2,9 +2,12 @@
 /* Aladdin PMU driver (15): clocks, sleep and wake-up. */
 
 #include "pmu.h"
+#include "board.h"
 #include "libc.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
+#include "startup.h"
+#include "sys_stubs.h"
+#include "timer.h"
 #include "vic.h"
 
 struct PmuState {

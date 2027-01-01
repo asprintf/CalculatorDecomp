@@ -1,10 +1,12 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Serial port driver (7): commands and ring buffers. */
 
-#include "drv.h"
-#include "tlv.h"
+#include "serial.h"
+#include "boot_info.h"
+#include "console.h"
+#include "model.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
+#include "serial_client.h"
 #include "uart.h"
 
 /* UART/serial driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1006). */

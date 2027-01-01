@@ -1,6 +1,7 @@
 /* CFLAGS: -O2 */
 /* Nucleus I/O driver component: requests, creation and deletion. */
 
+#include "nucleus/nucleus.h"
 #include "nu_internal.h"
 
 /* check stack then invoke obj->cb(obj, arg). */

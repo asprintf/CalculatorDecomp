@@ -2,7 +2,7 @@
 /* PL190 interrupt controller. */
 
 #include "vic.h"
-#include "rom_misc.h"
+#include "model.h"
 
 #define VIC_BASE       0xDC000000U
 #define VIC_INTSELECT  (*(volatile unsigned int *)(VIC_BASE + 0x0CU))

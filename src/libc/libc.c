@@ -2,7 +2,6 @@
 /* Minimal C string and memory functions. */
 
 #include "libc.h"
-#include "rom_misc.h"
 
 /* standard atoi (skip whitespace, optional +/- sign, decimal digits). */
 int atoi_simple(const char *s)

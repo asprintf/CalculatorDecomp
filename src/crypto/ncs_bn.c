@@ -1,27 +1,11 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fno-inline */
 /* Big numbers: basics, shifts, words, multiplication, Montgomery and exponentiation. */
 
+#include "ncs.h"
 #include "libc.h"
 #include "ncs_bn.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
 
-#define NCS_LO(a) ((a) & 0xFFFFu)
-#define NCS_HI(a) (((a) & 0xFFFF0000u) >> 16)
-#define NCS_L2H(a) (((a) << 16) & 0xFFFF0000u)
-#define NCS_MUL64(l, h, bl, bh) do { \
-    unsigned int m, m1, lt, ht; \
-    lt = (l); ht = (h); \
-    m = (bh) * lt; \
-    lt = (bl) * lt; \
-    m1 = (bl) * ht; \
-    ht = (bh) * ht; \
-    m = m + m1; if (m < m1) ht += 0x10000u; \
-    ht += NCS_HI(m); \
-    m1 = NCS_L2H(m); \
-    lt = lt + m1; if (lt < m1) ht++; \
-    (l) = lt; (h) = ht; \
-} while (0)
 #define NCS_MUL_ADD_STEP(r, a, bl, bh, c) do { \
     unsigned int l, h; \
     h = (a); l = NCS_LO(h); h = NCS_HI(h); \
@@ -49,32 +33,8 @@
     l = l + m; if (l < m) h++; \
     (lo) = l; (ho) = h; \
 } while (0)
-#define NCS_BN_FIX_TOP(a) do { \
-    unsigned int *ftl; \
-    if ((a)->top > 0) { \
-        for (ftl = &((a)->d[(a)->top - 1]); (a)->top > 0; (a)->top--) \
-            if (*(ftl--) != 0u) break; \
-    } \
-} while (0)
 #define NCS_BN_EXPAND(a, bits) (((((((bits) + 32) - 1) / 32)) <= (a)->dmax) ? (void *)(a) : bn_expand2((unsigned int *)(a), (unsigned int)(((bits) / 32) + 1)))
 #define NCS_BN_WEXPAND(a, words) (((words) <= (a)->dmax) ? (void *)(a) : bn_expand2((unsigned int *)(a), (unsigned int)(words)))
-
-struct NcsBn {
-    unsigned int *d;
-    int top;
-    int dmax;
-    int neg;
-    int flags;
-};
-
-struct NcsMont {
-    struct NcsBn rr;
-    struct NcsBn n;
-    struct NcsBn ni;
-    unsigned int n0;
-    unsigned int flags;
-    int ri;
-};
 
 struct Stream8 {
     int val;
@@ -97,8 +57,6 @@ struct NcsRecp {
 extern unsigned int *g_ncs_fe40;
 extern unsigned int g_ncs_fe44;
 extern unsigned int g_ncs_sem3_fdc8[];
-void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb);
-void BN_CTX_start(struct NcsStream *s);
 extern struct NcsBn g_ncs_fe48[];
 extern unsigned int g_var_89f4;
 

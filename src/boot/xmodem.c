@@ -1,21 +1,21 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Reboot countdown and XMODEM-1K/CRC receiver. */
 
-#include "libc.h"
+#include "xmodem.h"
+#include "app_init.h"
+#include "battery.h"
+#include "boot.h"
+#include "model.h"
 #include "nucleus/nucleus.h"
-#include "drv.h"
-#include "rom_misc.h"
-
-unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt);
-int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units);
-unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int check_batt);
-unsigned int poll_f43c_5120(void);
+#include "pmu_client.h"
+#include "serial_client.h"
+#include "sys_stubs.h"
+#include "uart.h"
 
 /* Serial receive buffer; the three variables share one section anchor. */
 unsigned short g_serial_rx_rd = 0;
 unsigned short g_serial_rx_wr = 0;
 unsigned char g_serial_rx_data[1040] = { 0 };
-signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void));
 
 /* record boot mode, check battery/off condition, disable IRQs, call drv15. */
 unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)

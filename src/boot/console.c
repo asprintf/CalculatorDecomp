@@ -1,7 +1,9 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Number formatting and logging helpers for the console. */
 
-#include "rom_misc.h"
+#include "console.h"
+#include "serial_client.h"
+#include "uart.h"
 
 extern unsigned int g_verbose_log;
 

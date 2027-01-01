@@ -1,10 +1,13 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Board GPIO pins, idle measurement and driver broadcasts. */
 
+#include "board.h"
 #include "drv.h"
+#include "gpio.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
 #include "pmu.h"
+#include "pmu_client.h"
+#include "timer.h"
 
 extern unsigned char g_var_ec1c;
 extern unsigned long long g_stat_ec38;

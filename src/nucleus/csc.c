@@ -2,7 +2,7 @@
 /* Reconstruction of Nucleus PLUS circular doubly-linked list helpers
  * (csc.c equivalent). */
 
-#include "nucleus.h"
+#include "nucleus/nucleus.h"
 
 void CSC_Place_On_List(struct NuNode **head, struct NuNode *node)
 {

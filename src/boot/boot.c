@@ -1,12 +1,30 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Main boot flow: reboot, recovery, option keys, NAND check and memory pools. */
 
-#include "drv.h"
-#include "fatal_err.h"
-#include "pmu.h"
-#include "rom_misc.h"
+#include "boot.h"
+#include "battery.h"
+#include "board.h"
+#include "boot_image.h"
+#include "boot_info.h"
 #include "fastboot.h"
+#include "fatal_err.h"
+#include "gpio.h"
+#include "irq_table.h"
+#include "keypad.h"
+#include "mf_data.h"
+#include "mmu.h"
+#include "model.h"
 #include "nucleus/nucleus.h"
+#include "pmu.h"
+#include "pmu_client.h"
+#include "ptt_data.h"
+#include "sdram.h"
+#include "sdram_test.h"
+#include "startup.h"
+#include "uart.h"
+#include "update.h"
+#include "watchdog.h"
+#include "xmodem.h"
 
 extern unsigned int g_fastboot_cache_loaded[];
 extern unsigned char g_sdram_base[];

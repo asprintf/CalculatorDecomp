@@ -1,6 +1,7 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* efuse driver (17): chip ID and fuse values. */
 
+#include "efuse.h"
 #include "drv.h"
 
 void *drv_get_handle_17(void)

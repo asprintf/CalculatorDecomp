@@ -1,9 +1,10 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Client wrappers for the PMU driver (15). */
 
+#include "pmu_client.h"
 #include "drv.h"
-#include "rom_misc.h"
 #include "pmu.h"
+#include "sys_stubs.h"
 
 extern unsigned int volatile g_var_a70c[];
 

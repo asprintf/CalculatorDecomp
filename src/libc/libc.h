@@ -1,27 +1,36 @@
 #ifndef LIBC_H
 #define LIBC_H
 
-/* Freestanding C library and ctype prototypes. */
+/* Minimal C string and memory functions. */
 
-void *memset(void *dst, int val, unsigned int n);
-unsigned int strlen(const char *s);
-char *strncpy(char *dst, const char *src, unsigned int n);
-int memcmp(const void *a, const void *b, unsigned int n);
-void reverse_bytes(unsigned char *buf, unsigned int len);
-void *memcpy(void *dst, const void *src, unsigned int n);
+#include <stdarg.h>
 
 int isdigit(int c);
 int isxdigit(int c);
 int toupper(int c);
+void dmc_free_if_in_pool(void *p);
+unsigned int pool_alloc_or_fallback(int size);
+int pool_free_by_range(unsigned int addr);
+int snprintf_wrapper(char *dst, unsigned int len, const char *fmt, ...);
+void thunk_vsprintf_ext_0(char *out, const char *fmt, va_list ap);
+int vsprintf_ext(char *out, const char *fmt, va_list ap, int (*ext_cb)(int, char *, va_list *));
+int vsnprintf_bounded(char *dst, const char *fmt, va_list ap, int max_len);
+int atoi_simple(const char *s);
+int rand(void);
+void srand(unsigned int seed);
+int memcmp(const void *a, const void *b, unsigned int n);
+void *memcpy(void *dst, const void *src, unsigned int n);
+void *memset(void *dst, int val, unsigned int n);
+unsigned int strlen(const char *s);
+char *strncpy(char *dst, const char *src, unsigned int n);
+void *memcpy_words(void *dst, const void *src, unsigned int n);
 int isspace(int c);
-
-unsigned char popcount_u32(unsigned int x);
-unsigned char bit_length_u32(unsigned int x);
-unsigned char sum8_checksum(const unsigned char *buf, unsigned short len);
-unsigned int crc32_update_byte(unsigned int crc, unsigned char b);
-const unsigned char *memchr_nz(const unsigned char *s, unsigned int max, unsigned char target);
-int u32_to_hex_str(unsigned int val, char *out, unsigned int width);
-void zero_u32_array(unsigned int *dst, unsigned int n);
+void reverse_bytes(unsigned char *buf, unsigned int len);
+int va_arg_double_abs(va_list *ap, double *out);
+int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags);
+unsigned int err_tbl_lookup_str(unsigned int key, char *dst);
 void strcpy_inline(char *dst, const char *src);
+unsigned int *get_var_8830_addr(void);
+unsigned int *get_var_8878_addr(void);
 
 #endif /* LIBC_H */

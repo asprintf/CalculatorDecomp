@@ -1,7 +1,7 @@
 /* CFLAGS: -O2 -fno-schedule-insns */
 /* Nucleus component data initialisers. */
 
-#include "nucleus.h"
+#include "nucleus/nucleus.h"
 
 /* initialize I/O driver manager list and protect state. */
 void IOI_Initialize(void)

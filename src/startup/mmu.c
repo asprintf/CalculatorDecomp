@@ -1,10 +1,13 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* MMU tables: identity map, SDRAM pages, sections and remaps. */
 
-#include "drv.h"
-#include "libc.h"
-#include "rom_misc.h"
+#include "mmu.h"
+#include "model.h"
 #include "nucleus/nucleus.h"
+#include "pmu_client.h"
+#include "sdram.h"
+#include "serial_flash_client.h"
+#include "startup.h"
 
 extern unsigned int g_mmu_l1_table[];
 extern unsigned int g_var_dc00;

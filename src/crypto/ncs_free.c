@@ -1,7 +1,9 @@
 /* CFLAGS: -O2 */
 /* Free NCS memory and the buffers NCS calls return. */
 
+#include "ncs.h"
 #include "nu_internal.h"
+#include "nucleus/nucleus.h"
 
 void ncs_crypto_free(void *p)
 {

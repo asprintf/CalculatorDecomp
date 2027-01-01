@@ -1,8 +1,8 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fno-sched-interblock */
 /* Serial Flash Controller driver (16): FIFO transfers and commands. */
 
-#include "rom_misc.h"
-#include "uart.h"
+#include "serial_flash.h"
+#include "timer.h"
 
 /* Driver context of the serial flash controller. */
 struct SerialFlashCtx {

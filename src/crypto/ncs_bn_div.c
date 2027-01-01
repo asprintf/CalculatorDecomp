@@ -1,36 +1,10 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
 /* NCS bigint division (OpenSSL 0.9.7m BN_div.c). */
 
+#include "ncs.h"
+#include "libc.h"
 #include "ncs_bn.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
-#include "ncs.h"
-
-struct NcsBn {
-    unsigned int *d;
-    int top;
-    int dmax;
-    int neg;
-    int flags;
-};
-
-#define NCS_LO(a) ((a) & 0xFFFFu)
-#define NCS_HI(a) (((a) & 0xFFFF0000u) >> 16)
-#define NCS_L2H(a) (((a) << 16) & 0xFFFF0000u)
-
-#define NCS_MUL64(l, h, bl, bh) do { \
-    unsigned int m, m1, lt, ht; \
-    lt = (l); ht = (h); \
-    m = (bh) * lt; \
-    lt = (bl) * lt; \
-    m1 = (bl) * ht; \
-    ht = (bh) * ht; \
-    m = m + m1; if (m < m1) ht += 0x10000u; \
-    ht += NCS_HI(m); \
-    m1 = NCS_L2H(m); \
-    lt = lt + m1; if (lt < m1) ht++; \
-    (l) = lt; (h) = ht; \
-} while (0)
 
 #define NCS_BN_WEXPAND(a, words) (((words) <= (a)->dmax) ? (void *)(a) : bn_expand2((a), (unsigned int)(words)))
 

@@ -1,6 +1,7 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
 /* Nucleus PLUS v1.15 dmc.c reconstruction. */
 
+#include "nucleus/nucleus.h"
 #include "nu_internal.h"
 
 /* remove suspended node from owner's wait list at +0x40. */

@@ -1,10 +1,19 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Software update over XMODEM, and the boot stage banner. */
 
-#include "drv.h"
+#include "update.h"
+#include "battery.h"
+#include "boot_image.h"
+#include "crc32.h"
+#include "drv20_client.h"
+#include "efuse.h"
+#include "irq_table.h"
 #include "libc.h"
-#include "rom_misc.h"
+#include "nand_parts.h"
 #include "nucleus/nucleus.h"
+#include "timer.h"
+#include "uart.h"
+#include "xmodem.h"
 
 extern unsigned char g_sdram_base[];
 

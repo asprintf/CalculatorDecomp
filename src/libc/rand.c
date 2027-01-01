@@ -1,6 +1,8 @@
 /* CFLAGS: -O2 */
 /* Minimal LCG random numbers. */
 
+#include "libc.h"
+
 extern unsigned int g_rand_seed;
 
 int rand(void)

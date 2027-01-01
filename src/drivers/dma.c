@@ -1,9 +1,10 @@
 /* CFLAGS: -Os -fno-tree-ter -fno-tree-reassoc */
 /* FTDMAC020 DMA controller. */
 
-#include "rom_misc.h"
-#include "nucleus/nucleus.h"
+#include "dma.h"
 #include "nu_internal.h"
+#include "nucleus/nucleus.h"
+#include "vic.h"
 
 #define DMA_CH_REG(ch, off) (*(volatile unsigned int *)(0xBC000100u + (off) + (ch) * 0x20u))
 #define DMA_CH_CSR(ch)  DMA_CH_REG(ch, 0x00u)

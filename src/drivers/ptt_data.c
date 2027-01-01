@@ -1,9 +1,11 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* PTT Data driver (25): boot data kept in the PTT area, with client wrappers. */
 
+#include "ptt_data.h"
 #include "drv.h"
-#include "rom_misc.h"
 #include "libc.h"
+#include "nand_client.h"
+#include "nand_parts.h"
 
 /* One entry of the boot data log in the PTT area. */
 struct NvLogEntry {

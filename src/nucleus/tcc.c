@@ -1,6 +1,8 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
 /* Nucleus PLUS v1.15 tcc.c reconstruction. */
 
+#include "nucleus/nucleus.h"
+#include "fatal_err.h"
 #include "nu_internal.h"
 
 /* return current thread if its ID is "HISR", else NULL. */

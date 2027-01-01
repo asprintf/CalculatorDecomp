@@ -1,7 +1,8 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Bit accumulator and 16-bit stream codec. */
 
-#include "rom_misc.h"
+#include "bit_acc.h"
+#include "battery.h"
 #include "tlv.h"
 
 struct BitAcc {

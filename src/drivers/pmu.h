@@ -1,7 +1,7 @@
 #ifndef PMU_H
 #define PMU_H
 
-/* Aladdin PMU (0x90140000) registers, lookup tables, and helpers. */
+/* Aladdin PMU driver (15): clocks, sleep and wake-up. */
 
 struct AladdinPmu {
     unsigned int wakeup_reason;  /* +0x000: R/W1C wakeup reason */
@@ -47,59 +47,67 @@ struct PmuPllEntry {
     unsigned int flag;
 };
 
-extern volatile struct AladdinPmu g_pmu;
 struct PmuFreqTbl {
     struct PmuFreqEntry entries[6];
     struct PmuPllEntry pll[14];
 };
 
+extern volatile struct AladdinPmu g_pmu;
 extern const struct PmuFreqTbl g_pmu_freq_tbl;
 extern const unsigned int g_pmu_lut_6f48[17];
 extern unsigned long long g_stat_ec30;
 
-void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask);
-void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask);
-
+unsigned int clock_calc_5e24(unsigned int cfg);
+unsigned int pmu_get_clock_freq(unsigned int sel);
+int pmu_is_periph_disabled(const unsigned char *map, int idx);
 int pmu_check_bits_2_3(void);
 int pmu_check_bits_4_5(void);
+unsigned char pmu_get_tbl_byte_56(const unsigned char *base, int idx);
+unsigned char pmu_find_wakeup_bit(const unsigned char *map);
 void pmu_clear_wakeup(void);
 unsigned int pmu_get_810_bit8(void);
+int pmu_find_freq_band(unsigned int freq);
+unsigned int pmu_freq_to_code(unsigned int freq);
+unsigned int pmu_pll_idx_to_code(int idx);
+unsigned int pmu_pack_pll_cfg(int idx);
+unsigned int pmu_encode_clk_freq_code(unsigned int cfg);
 unsigned int pmu_inc_clamp_32(unsigned int v);
 unsigned int pmu_dec_floor_3(unsigned int v);
 unsigned int pmu_get_810_bit0(void);
-void pmu_set_804_bit8(void);
-void pmu_clear_804_bit8(void);
-void pmu_prepare_sleep(void);
-
-int pmu_is_periph_disabled(const unsigned char *map, int idx);
-unsigned char pmu_get_tbl_byte_56(const unsigned char *base, int idx);
-unsigned char pmu_find_wakeup_bit(const unsigned char *map);
-int pmu_find_freq_band(unsigned int freq);
-unsigned int pmu_freq_to_code(unsigned int freq);
-unsigned int pmu_pack_pll_cfg(int idx);
 void pmu_set_800_mode(unsigned int mode);
 void pmu_clr_800_mode(unsigned int mode);
+void pmu_set_804_bit8(void);
+void pmu_clear_804_bit8(void);
 void pmu_set_830_834_field(int unused, int sel, const unsigned char *cfg);
-unsigned int pmu_get_table(unsigned int idx);
+void pmu_prepare_sleep(void);
+int pmu_check_flags_56_57(const unsigned char *p);
 void pmu_periph_enable_bit(const unsigned char *map, int idx);
+void pmu_clear_wakeup_mask_bit(unsigned int base, int a2);
 void pmu_periph_disable_bit(const unsigned char *map, int idx);
+void pmu_enable_wakeup_mask_bit(unsigned int base, int idx);
 void pmu_set_wakeup_mask_bit(const unsigned char *map, int idx);
 void pmu_set_818_bit4(int unused, int on);
 void pmu_setup_8_c00(void);
 void pmu_setup_8_3000(void);
-unsigned int pmu_encode_clk_freq_code(unsigned int cfg);
+void pmu_mode_654c(unsigned char *obj, unsigned char mode);
 unsigned int pmu_step_clk_div(unsigned int ctx, int up);
-void pmu_step_freq_down(unsigned int ctx);
 void pmu_transition_band(unsigned int ctx, int idx);
-
-
-unsigned char TI_PMU_wakeupStatus(void);
 int pmu_apply_pending_freq(unsigned int ctx);
-void pmu_clear_wakeup_mask_bit(unsigned int base, int a2);
-void pmu_enable_wakeup_mask_bit(unsigned int base, int idx);
-unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode);
-unsigned int pmu_get_clock_freq(unsigned int sel);
+void pmu_step_freq_down(unsigned int ctx);
 void pmu_step_freq_up(unsigned int ctx);
-
+void pmu_check_clk_685c(unsigned int ctx);
+unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode);
+unsigned int pmu_wait_c00_68f4(void);
+unsigned int pmu_wait_3000_6924(void);
+void pmu_set_rail_state(unsigned char *obj, unsigned int rail, unsigned int state);
+void pmu_pair_6954(unsigned char *ctx);
+unsigned int pmu_get_table(unsigned int idx);
+void set_var_a70c(unsigned int val);
+void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask);
+void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask);
+void pmu_install_sleep_stub(void *dst, void *end);
+unsigned int clk_get_3(void);
+unsigned int clk_get_2(void);
+unsigned int clk_get_1(void);
 
 #endif /* PMU_H */

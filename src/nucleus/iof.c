@@ -1,6 +1,7 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
 /* Nucleus PLUS v1.15 iof.c reconstruction. */
 
+#include "nucleus/nucleus.h"
 #include "nu_internal.h"
 
 unsigned int IOF_Established_Drivers(void)

@@ -1,9 +1,10 @@
 /* CFLAGS: -O2 */
 /* Partition pools by address range, with a dynamic memory fallback. */
 
+#include "libc.h"
 #include "fatal_err.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
+#include "sys_stubs.h"
 
 struct PoolRange {
     unsigned int pool;

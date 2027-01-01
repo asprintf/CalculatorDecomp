@@ -1,23 +1,13 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* PKCS#1 signing and verification entry points. */
 
-#include "libc.h"
 #include "ncs.h"
-#include "rom_misc.h"
+#include "libc.h"
 #include "nucleus/nucleus.h"
 
 extern unsigned int g_vtable_89c4[];
 extern unsigned int g_ncs_fe44;
 extern unsigned int *g_ncs_fe40;
-int RSA_size(unsigned int *obj);
-int RSA_private_encrypt(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4);
-int RSA_public_decrypt(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int *a3, unsigned int a4);
-void RSA_free(unsigned int *obj);
-int rsa_priv_op_with_key(unsigned int err, unsigned int a1, unsigned int a2, void **out_buf, int *out_len, const void *key_data, unsigned short key_len);
-int rsa_verify_pkcs1_digest(int nid, const unsigned char *digest, int digest_len, unsigned int sig, unsigned int sig_len, const void *key_data, unsigned short key_len);
-int rsa_sign_digest_info(int nid, const void *digest, int digest_len, void **out_buf, int *out_len, const void *key_data, unsigned short key_len);
-unsigned int *d2i_RSAPublicKey(unsigned int **out_pp, const unsigned char **pp, int max_len);
-unsigned int *d2i_RSAPrivateKey(unsigned int **out, const unsigned char **pp, int len);
 
 /* validate descriptor and dispatch g_vtable_89c4[ch].fn0. */
 int vtable89c4_call_fn0(unsigned char *d)

@@ -1,10 +1,9 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* NAND geometry and the probe that fills it in. */
 
-#include "libc.h"
 #include "nand_geom.h"
-#include "rom_misc.h"
-#include "drv.h"
+#include "libc.h"
+#include "spi_nand.h"
 
 /* First 100 bytes of the chip's OTP parameter page. */
 struct NandOtpPage {

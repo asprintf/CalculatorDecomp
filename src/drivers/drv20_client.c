@@ -1,8 +1,8 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Client wrappers for driver 20, which is not in the driver table. */
 
+#include "drv20_client.h"
 #include "drv.h"
-#include "rom_misc.h"
 
 struct DrvObj *drv20_open(unsigned int arg) { return drv_open(20, arg); }
 

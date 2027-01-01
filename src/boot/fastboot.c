@@ -1,9 +1,11 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Resume from an image left in RAM: cached header, CRC checks and jump. */
 
-#include "rom_misc.h"
 #include "fastboot.h"
+#include "crc32.h"
+#include "uart.h"
 #include "vic.h"
+#include "watchdog.h"
 
 extern volatile unsigned int g_fastboot_ram[];
 

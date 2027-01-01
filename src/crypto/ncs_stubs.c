@@ -2,9 +2,7 @@
 /* Algorithms left out of this NCS build. The method tables in ncs_methods.c still point at most of them,
    so they are named by address unless the OpenSSL name is known. */
 
-#include "nucleus.h"
-#include "nucleus/nucleus.h"
-#include "rom_misc.h"
+#include "ncs.h"
 
 int ncs_stub_182d4(void) { return 0; }
 

@@ -1,0 +1,28 @@
+#ifndef BOOT_H
+#define BOOT_H
+
+/* Main boot flow: reboot, recovery, option keys, NAND check and memory pools. */
+
+void nop_d364(unsigned int a);
+void thunk_wdog_disable_a(void);
+void thunk_wdog_disable_b(void);
+void boot_d3d8(void);
+void boot_set_ship_mode(int on);
+int boot_wait_on_key_reset(void);
+void boot_set_delay_d4a8(int val);
+void boot_d4d8(unsigned int arg);
+void boot_print_option(void);
+void boot_enter_recovery(void);
+void boot_run_drv23_exec(void);
+void boot_init_dram_table(void);
+int boot_sdram_memtest(void);
+unsigned short read_u16_d958(void);
+void boot_d990(void);
+void boot_xmodem_update_or_reboot(unsigned int a0, unsigned int a1);
+void boot_mfg_install_msg(void);
+void boot_check_nand(void);
+void boot_maybe_start_wdog(void);
+void boot_print_pct_dd1c(int pct);
+int sys_create_mem_pools(void *sysmem_base);
+
+#endif /* BOOT_H */

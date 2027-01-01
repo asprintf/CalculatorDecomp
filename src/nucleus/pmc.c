@@ -1,8 +1,8 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
 /* Nucleus partition memory component. */
 
+#include "nucleus/nucleus.h"
 #include "nu_internal.h"
-#include "nucleus.h"
 
 /* remove suspended node from owner's wait list at +0x38. */
 void PMC_Cleanup(struct NuWaitNode *n)

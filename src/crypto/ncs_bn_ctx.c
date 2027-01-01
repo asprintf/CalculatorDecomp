@@ -1,18 +1,10 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Big number scratch contexts. */
 
+#include "ncs.h"
 #include "libc.h"
 #include "ncs_bn.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
-
-struct NcsBn {
-    unsigned int *d;
-    int top;
-    int dmax;
-    int neg;
-    int flags;
-};
 
 struct NcsBnCtx {
     unsigned int tos;

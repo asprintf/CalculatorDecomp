@@ -1,8 +1,7 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Root key tables: production or development set, chosen at run time. */
 
-#include "drv.h"
-#include "rom_misc.h"
+#include "auth_tables.h"
 
 struct AuthTables {
     int use_dev;

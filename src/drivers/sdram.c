@@ -1,10 +1,12 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* MEMC-FTDDR3030 driver (22): SDRAM controller setup and size. */
 
+#include "sdram.h"
 #include "drv.h"
 #include "libc.h"
-#include "rom_misc.h"
+#include "model.h"
 #include "nucleus/nucleus.h"
+#include "timer.h"
 
 extern volatile unsigned int g_sdram_ctrl[];
 extern unsigned int g_sdram_init_table[];

@@ -1,13 +1,13 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Serial NAND chip access: page and spare transfers, ECC status, bad blocks, erase. */
 
-#include "drv.h"
-#include "libc.h"
-#include "nand.h"
-#include "nand_geom.h"
-#include "rom_misc.h"
 #include "spi_nand.h"
+#include "console.h"
+#include "libc.h"
+#include "nand_client.h"
+#include "nand_geom.h"
 #include "nucleus/nucleus.h"
+#include "serial_flash_client.h"
 
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 

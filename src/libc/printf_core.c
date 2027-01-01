@@ -2,7 +2,6 @@
 /* printf core. */
 
 #include "libc.h"
-#include "rom_misc.h"
 
 /* wrapper forwarding buffer + length to vsnprintf_bounded. */
 int snprintf_wrapper(char *dst, unsigned int len, const char *fmt, ...)

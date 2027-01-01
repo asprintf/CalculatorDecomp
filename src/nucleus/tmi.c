@@ -1,6 +1,8 @@
 /* CFLAGS: -O2 */
 /* Nucleus PLUS v1.15 tmi.c reconstruction. */
 
+#include "nucleus/nucleus.h"
+#include "fatal_err.h"
 #include "nu_internal.h"
 
 void TMI_Initialize(void)

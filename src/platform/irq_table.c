@@ -1,6 +1,8 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Interrupt handler table. */
 
+#include "irq_table.h"
+
 struct IrqTable {
     unsigned int defaults[2];     /* +0x00..0x07 */
     unsigned int handlers[38];    /* +0x08..0x9F */

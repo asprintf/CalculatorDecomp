@@ -1,9 +1,10 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Client wrappers for the NAND driver (8): reads and writes that skip bad blocks. */
 
+#include "nand_client.h"
 #include "drv.h"
 #include "libc.h"
-#include "rom_misc.h"
+#include "nand_parts.h"
 #include "nucleus/nucleus.h"
 
 extern unsigned int g_drv8_info_initialized;

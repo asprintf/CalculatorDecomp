@@ -1,10 +1,15 @@
 /* CFLAGS: -Os -fno-inline */
 /* Version fields, banner text and the boot info block in SRAM. */
 
+#include "boot_info.h"
+#include "auth_tables.h"
 #include "libc.h"
-#include "rom_misc.h"
-#include "drv.h"
-#include "tlv.h"
+#include "model.h"
+#include "pmu_client.h"
+#include "serial_client.h"
+#include "sys_stubs.h"
+#include "uart.h"
+#include "update.h"
 
 #define BOOT_INFO ((struct BootInfo *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u))
 

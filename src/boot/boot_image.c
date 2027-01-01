@@ -1,11 +1,19 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
 /* Load boot images from NAND and jump to them. */
 
-#include "drv.h"
+#include "boot_image.h"
+#include "app_init.h"
+#include "bit_acc.h"
+#include "boot.h"
 #include "libc.h"
-#include "tlv.h"
+#include "model.h"
+#include "nand_client.h"
+#include "nand_parts.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
+#include "sys_stubs.h"
+#include "tlv.h"
+#include "uart.h"
+#include "xmodem.h"
 
 extern unsigned char g_sdram_base[];
 

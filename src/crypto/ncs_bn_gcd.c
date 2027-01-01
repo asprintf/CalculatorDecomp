@@ -1,18 +1,9 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
 /* NCS bigint GCD and modular inverse (OpenSSL 0.9.7m BN_gcd.c). */
 
-#include "libc.h"
+#include "ncs.h"
 #include "ncs_bn.h"
 #include "nucleus/nucleus.h"
-#include "rom_misc.h"
-
-struct NcsBn {
-    unsigned int *d;
-    int top;
-    int dmax;
-    int neg;
-    int flags;
-};
 
 /* compute GCD of two NCS bigints via euclid. */
 int BN_gcd(struct NcsBn *r, const struct NcsBn *a_in, const struct NcsBn *b_in, void *ctx)

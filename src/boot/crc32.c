@@ -1,8 +1,7 @@
 /* CFLAGS: -Os -fno-inline */
 /* CRC-32. */
 
-#include "libc.h"
-#include "rom_misc.h"
+#include "crc32.h"
 
 /* single-byte CRC32 update step. */
 extern const unsigned int g_crc32_table[256];
