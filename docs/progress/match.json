@@ -650,8 +650,8 @@
   },
   "00005480": {
    "name": "nand_read_pages_spare_retry",
-   "status": "differs",
-   "score": 0.781
+   "status": "match",
+   "score": 1.0
   },
   "000055A4": {
    "name": "nand_is_bad_block",

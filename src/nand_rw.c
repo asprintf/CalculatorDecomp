@@ -166,30 +166,30 @@ int nand_read_pages_spare_retry(unsigned int flags, unsigned int addr, unsigned 
     unsigned int cur = nand_geom_page_align_down(addr);
     unsigned char *h = (unsigned char *)drv_get_handle_8();
     unsigned char *buf;
-    unsigned int i;
+    unsigned short i;
     int ok = 0;
+    unsigned int n_read = 0u;
 
     if (!spare_out)
         spare_stride = 0u;
     if (DMC_Allocate_Memory(*(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
         return 0;
-    for (i = 0u; (unsigned short)i < *count_io; i++) {
-        int tries = 0;
-        do {
-            ok = spi_nand_read_page_ecc(cur, buf, flags, (int)arg6);
+    for (i = 0u; i < *count_io; i++) {
+        int tries;
+        for (tries = 0; tries < 5; tries++) {
+            ok = spi_nand_read_page_ecc(cur, buf, flags, (int)arg6) != 0;
             if (ok) {
-                ok = 1;
-                memcpy(data_out + (unsigned short)i * nand_geom_page_size(), buf, nand_geom_page_size());
-                nand_spare_gather(buf + nand_geom_page_size(), spare_out + spare_stride * (unsigned short)i, spare_stride, flags);
+                memcpy(data_out + i * nand_geom_page_size(), buf, nand_geom_page_size());
+                nand_spare_gather(buf + nand_geom_page_size(), spare_out + i * spare_stride, spare_stride, flags);
                 cur += nand_geom_page_size();
+                n_read++;
                 break;
             }
-            tries++;
-        } while (tries < 5);
+        }
         if (!ok)
             break;
     }
     DMC_Deallocate_Memory((void *)(buf));
-    *count_io = i;
+    *count_io = (unsigned short)n_read;
     return ok;
 }
