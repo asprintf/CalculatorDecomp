@@ -43,7 +43,7 @@ match-lib: check-rom
 
 progress:
 	python3 tools/progress.py --checklist CHECKLIST.md
-	python3 tools/progress_history.py
+	python3 tools/progress_history.py --worktree
 	python3 tools/match_table.py
 
 toolchain:

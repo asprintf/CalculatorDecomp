@@ -21,7 +21,7 @@ Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`
 Everything above is generated from the repository itself, never edited by hand:
 ```sh
 python3 tools/progress.py --checklist CHECKLIST.md   # counts, bar, badges, checklist
-python3 tools/progress_history.py                    # one point per UTC day, read from git
+python3 tools/progress_history.py --worktree         # one point per UTC day, read from git, plus the current tree
 ```
 
 ## Layout
