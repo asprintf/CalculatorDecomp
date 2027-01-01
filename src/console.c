@@ -99,7 +99,7 @@ void console_printf_ch(unsigned int ch, const char *fmt, ...)
 
 
 /* 0x00008708: formatted print to default channel via console_vprintf_ch. */
-void console_printf(const char *fmt, ...)
+int console_printf(const char *fmt, ...)
 {
     va_list ap;
 

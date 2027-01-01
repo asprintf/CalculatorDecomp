@@ -57,7 +57,7 @@ void nand_print_info(void)
 
 
 /* 0x00005994: walk blocks skipping bad ones while accumulating skipped size in stats[idx2]. */
-unsigned int nand_skip_bad_blocks_stat(int idx1, int idx2)
+void nand_skip_bad_blocks_stat(int idx1, int idx2)
 {
     unsigned int addr = g_nand_stats[idx1];
     unsigned int need = nand_map_get(idx1);
@@ -70,7 +70,6 @@ unsigned int nand_skip_bad_blocks_stat(int idx1, int idx2)
             good++;
         addr += drv_get_total_size();
     }
-    return addr;
 }
 
 

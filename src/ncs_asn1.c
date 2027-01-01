@@ -5,66 +5,10 @@
 #include "rom_misc.h"
 /* NCS ASN.1 DER/INTEGER codec (0x000192D4..0x0001A068). */
 
-extern unsigned int g_ncs_fe40;
-extern unsigned int g_ncs_fe48[];
-extern unsigned int g_ncs_sem3_fdc8[];
 extern const unsigned int g_asn1_len_lut[3];
-extern unsigned int g_var_22408[];
-extern void *nu_alloc_zero_8(unsigned int size);
 extern void *ncs_default_rsa_meth_get(void);
 extern int ncs_bn_ctx_get_stub(void);
 
-struct NcsBn {
-    unsigned int *d;
-    int top;
-    int dmax;
-    int neg;
-    int flags;
-};
-
-struct NcsMont {
-    struct NcsBn rr;
-    struct NcsBn n;
-    struct NcsBn ni;
-    unsigned int n0;
-    unsigned int flags;
-    int ri;
-};
-
-struct NcsRsaMeth {
-    unsigned int pad[4];
-    int (*crt_exp)(struct NcsBn *out, struct NcsBn *in, void *rsa);
-    int (*bn_mod_exp)(struct NcsBn *r, const struct NcsBn *a,
-                      const struct NcsBn *p, const struct NcsBn *m,
-                      unsigned int *ctx, struct NcsMont *m_ctx);
-};
-
-struct NcsRsa {
-    unsigned int pad_00;
-    unsigned int version;
-    struct NcsRsaMeth *meth;
-    struct NcsBn *n;
-    struct NcsBn *e;
-    struct NcsBn *d;
-    struct NcsBn *p;
-    struct NcsBn *q;
-    struct NcsBn *dmp1;
-    struct NcsBn *dmq1;
-    struct NcsBn *iqmp;
-    unsigned int pad_2c;
-    unsigned int flags;
-    struct NcsMont *mont_n;
-    struct NcsMont *mont_p;
-    struct NcsMont *mont_q;
-};
-
-struct Asn1Int {
-    int length;
-    int type;
-    unsigned char *data;
-};
-unsigned int i2c_ASN1_INTEGER(const unsigned int *obj, unsigned char **pp);
-void *c2i_ASN1_INTEGER(void *out_v, const char **pp, unsigned int len_u);
 
 /* 0x00019088: consume a two-zero-byte "empty" marker from *pp when n > 1. */
 int ASN1_check_infinite_end(unsigned char **pp, int n)
@@ -97,19 +41,19 @@ void *ASN1_STRING_type_new(int a1)
 }
 
 /* 0x00019218: validate ASN.1 node buffer/length constraints, setting error code at node+8. */
-int asn1_Finish(int *node)
+int asn1_Finish(struct Asn1Ctx *c)
 {
     int ok = 1;
 
-    if (node[3] == 33 && node[1] == 0) {
-        if (!ASN1_check_infinite_end((unsigned char **)node, (unsigned int)node[6])) {
-            node[2] = 9;
+    if (c->inf == 33 && c->eos == 0) {
+        if (!ASN1_check_infinite_end((unsigned char **)&c->p, (unsigned int)c->slen)) {
+            c->error = 9;
             return 0;
         }
     }
-    if (node[6] != 0) {
-        if ((node[3] & 1) == 0 || node[6] < 0) {
-            node[2] = 8;
+    if (c->slen != 0) {
+        if ((c->inf & 1) == 0 || c->slen < 0) {
+            c->error = 8;
             ok = 0;
         }
     }
@@ -313,28 +257,27 @@ int ASN1_INTEGER_set(void *a_raw, int v)
 }
 
 /* 0x000194A0: decode ASN.1 SEQUENCE header and track remaining buffer length. */
-int asn1_GetSequence(int *ctx, int *rem)
+int asn1_GetSequence(struct Asn1Ctx *c, int *length)
 {
-    int start = ctx[0];
-    int rc = ASN1_get_object((unsigned char **)ctx, ctx + 6, ctx + 4, ctx + 5, *rem);
+    const unsigned char *q = c->p;
 
-    ctx[3] = rc;
-    if (rc & 0x80) {
-        ctx[2] = 6;
+    c->inf = ASN1_get_object((unsigned char **)&c->p, (int *)&c->slen, &c->tag, &c->xclass, *length);
+    if (c->inf & 0x80) {
+        c->error = 6;
         return 0;
     }
-    if (ctx[4] != 16) {
-        ctx[2] = 7;
+    if (c->tag != 16) {
+        c->error = 7;
         return 0;
     }
-    *rem -= (unsigned int)(ctx[0] - start);
-    if (ctx[7] != 0 && *rem < 0) {
-        ctx[2] = 8;
+    *length -= c->p - q;
+    if (c->max != 0 && *length < 0) {
+        c->error = 8;
         return 0;
     }
-    if (ctx[3] == 33)
-        ctx[6] = *rem;
-    ctx[1] = 0;
+    if (c->inf == 33)
+        c->slen = *length;
+    c->eos = 0;
     return 1;
 }
 
@@ -424,7 +367,7 @@ void *d2i_ASN1_INTEGER(void *out, const char **pp, unsigned int max)
         i = 113;
         goto err;
     }
-    res = c2i_ASN1_INTEGER(out, &p, (unsigned int)len);
+    res = c2i_ASN1_INTEGER(out, (const unsigned char **)&p, len);
     if (res)
         *pp = p;
     return res;
@@ -494,40 +437,35 @@ err:
 }
 
 /* 0x00019A48: DER-decode ASN.1 INTEGER (two's complement) into NCS object. */
-void *c2i_ASN1_INTEGER(void *out_v, const char **pp, unsigned int len_u)
+struct Asn1Int *c2i_ASN1_INTEGER(struct Asn1Int **a, const unsigned char **pp, long len)
 {
-    unsigned int **out = (unsigned int **)out_v;
-    unsigned int *ret = 0;
-    int i;
-    unsigned char *to, *s;
-    int len;
+    struct Asn1Int *ret = 0;
     const unsigned char *p, *pend;
+    unsigned char *to, *s;
+    int i;
 
-    if ((out == 0) || (*out == 0)) {
-        if ((ret = (unsigned int *)ASN1_STRING_type_new(2)) == 0)
+    if ((a == 0) || (*a == 0)) {
+        if ((ret = ASN1_STRING_type_new(2)) == 0)
             return 0;
-        ret[1] = 2u;
+        ret->type = 2;
     } else {
-        ret = *out;
+        ret = *a;
     }
-    p = (const unsigned char *)*pp;
-    pend = p + len_u;
-    s = (unsigned char *)ncs_crypto_malloc(len_u + 1u);
+    p = *pp;
+    pend = p + len;
+    s = (unsigned char *)ncs_crypto_malloc((int)len + 1);
     if (s == 0) {
         i = 33;
         goto err;
     }
     to = s;
-    if (!len_u) {
-        ret[1] = 2u;
-        len = (int)len_u;
+    if (!len) {
+        ret->type = 2;
     } else if (*p & 0x80) {
-        ret[1] = 0x102u;
-        if ((len_u != 1u) & (*p == 0xFF)) {
+        ret->type = 0x102;
+        if ((*p == 0xFF) && (len != 1)) {
             p++;
-            len = (int)len_u - 1;
-        } else {
-            len = (int)len_u;
+            len--;
         }
         i = len;
         p += i - 1;
@@ -542,46 +480,38 @@ void *c2i_ASN1_INTEGER(void *out_v, const char **pp, unsigned int len_u)
             s[len] = 0;
             len++;
         } else {
-            *(to--) = (unsigned char)((*(p--) ^ 0xFF) + 1);
+            *(to--) = (*(p--) ^ 0xFF) + 1;
             i--;
             for (; i > 0; i--)
-                *(to--) = (unsigned char)(*(p--) ^ 0xFF);
+                *(to--) = *(p--) ^ 0xFF;
         }
     } else {
-        ret[1] = 2u;
-        if ((len_u != 1u) & (*p == 0)) {
+        ret->type = 2;
+        if ((*p == 0) && (len != 1)) {
             p++;
-            len = (int)len_u - 1;
-        } else {
-            len = (int)len_u;
+            len--;
         }
-        memcpy(s, p, (unsigned int)len);
+        memcpy(s, p, (int)len);
     }
-    if (ret[2] != 0u) {
-        ncs_crypto_free((void *)ret[2]);
-        ret[2] = (unsigned int)s;
-    } else {
-        ret[2] = (unsigned int)s;
-    }
-    ret[0] = (unsigned int)len;
-    if (out != 0)
-        *out = ret;
-    *pp = (const char *)pend;
+    if (ret->data != 0)
+        ncs_crypto_free(ret->data);
+    ret->data = s;
+    ret->length = (int)len;
+    if (a != 0)
+        *a = ret;
+    *pp = pend;
     return ret;
 err:
     ERR_put_error(13, 128, i, (int)"src/ncs_a_int.c", 332);
-    if ((out == 0) || (*out != ret))
+    if ((a == 0) || (*a != ret))
         ASN1_STRING_free((void **)ret);
-    ret = 0;
-    return ret;
+    return 0;
 }
 
 /* 0x00019CE8: encode ASN.1 INTEGER value bytes (two's complement if negative). */
-unsigned int i2c_ASN1_INTEGER(const unsigned int *a_raw, unsigned char **pp)
+int i2c_ASN1_INTEGER(const struct Asn1Int *a, unsigned char **pp)
 {
-    const struct Asn1Int *a = (const struct Asn1Int *)a_raw;
-    unsigned int pad = 0, ret;
-    int i, neg;
+    int pad = 0, ret, i, neg;
     unsigned char *p, *n, pb = 0;
 
     if ((a == 0) || (a->data == 0))
@@ -590,7 +520,7 @@ unsigned int i2c_ASN1_INTEGER(const unsigned int *a_raw, unsigned char **pp)
     if (a->length == 0) {
         ret = 1;
     } else {
-        ret = (unsigned int)a->length;
+        ret = a->length;
         i = a->data[0];
         if (!neg && (i > 127)) {
             pad = 1;

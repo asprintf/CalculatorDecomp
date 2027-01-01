@@ -62,26 +62,6 @@ struct NcsRsa {
     struct NcsMont *mont_q;
 };
 
-struct Asn1Int {
-    int length;
-    int type;
-    unsigned char *data;
-    long flags;
-};
-
-struct Asn1Ctx {
-    const unsigned char *p;
-    int eos;
-    int error;
-    int inf;
-    int tag;
-    int xclass;
-    long slen;
-    const unsigned char *max;
-    const unsigned char *q;
-    const unsigned char **pp;
-    int line;
-};
 
 int RSA_size(unsigned int *obj);
 int RSA_padding_check_none(unsigned char *dst, int dst_len, const void *src, int src_len, unsigned int err_val);
@@ -657,7 +637,7 @@ unsigned int *d2i_RSAPublicKey(unsigned int **out_pp, const unsigned char **pp, 
     }
     c.p = *pp;
     c.max = (length == 0) ? 0 : (c.p + length);
-    if (!asn1_GetSequence((int *)&c, &length)) {
+    if (!asn1_GetSequence(&c, &length)) {
         c.line = 157;
         goto err;
     }
@@ -681,7 +661,7 @@ unsigned int *d2i_RSAPublicKey(unsigned int **out_pp, const unsigned char **pp, 
         goto err;
     ASN1_STRING_free((void **)os);
     os = 0;
-    if (!asn1_Finish((int *)&c)) {
+    if (!asn1_Finish(&c)) {
         c.line = 174;
         goto err;
     }
@@ -1123,7 +1103,7 @@ unsigned int *d2i_RSAPrivateKey(unsigned int **out_pp, const unsigned char **pp,
     }
     c.p = *pp;
     c.max = (length == 0) ? 0 : (c.p + length);
-    if (!asn1_GetSequence((int *)&c, &length)) {
+    if (!asn1_GetSequence(&c, &length)) {
         c.line = 222;
         goto err;
     }
@@ -1211,7 +1191,7 @@ unsigned int *d2i_RSAPrivateKey(unsigned int **out_pp, const unsigned char **pp,
         goto err;
     ASN1_STRING_free((void **)os);
     os = 0;
-    if (!asn1_Finish((int *)&c)) {
+    if (!asn1_Finish(&c)) {
         c.line = 284;
         goto err;
     }

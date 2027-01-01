@@ -241,7 +241,7 @@ void Drv_Broadcast_Request(const void *req_in, int reverse)
 }
 
 /* 0x00011C28: query up to 50 drivers with command 0x67, returning max byte value. */
-unsigned int Drv_Query_Max_Cmd67(void)
+unsigned char Drv_Query_Max_Cmd67(void)
 {
     unsigned int *ptrs[50];
     unsigned int req[10];

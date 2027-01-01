@@ -715,8 +715,8 @@
   },
   "00005994": {
    "name": "nand_skip_bad_blocks_stat",
-   "status": "differs",
-   "score": 0.739
+   "status": "match",
+   "score": 1.0
   },
   "000059F4": {
    "name": "nand_stats_accum",
@@ -2260,8 +2260,8 @@
   },
   "0000F338": {
    "name": "boot_countdown_reboot",
-   "status": "differs",
-   "score": 0.93
+   "status": "match",
+   "score": 1.0
   },
   "0000F39C": {
    "name": "thunk_wait_on_key_reset",
@@ -3105,8 +3105,8 @@
   },
   "00012F20": {
    "name": "pmu_idle_measure_cb",
-   "status": "differs",
-   "score": 0.732
+   "status": "match",
+   "score": 1.0
   },
   "00013030": {
    "name": "gpio_pin28_set",
@@ -3705,8 +3705,8 @@
   },
   "000187C4": {
    "name": "d2i_RSAPrivateKey",
-   "status": "differs",
-   "score": 0.971
+   "status": "match",
+   "score": 1.0
   },
   "00018C1C": {
    "name": "d2i_RSAPublicKey",
@@ -3820,8 +3820,8 @@
   },
   "00019A48": {
    "name": "c2i_ASN1_INTEGER",
-   "status": "differs",
-   "score": 0.575
+   "status": "match",
+   "score": 1.0
   },
   "00019C50": {
    "name": "d2i_ASN1_INTEGER",

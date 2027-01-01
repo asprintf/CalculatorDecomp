@@ -97,7 +97,7 @@ extern struct DrvObj *drv20_open(unsigned int arg);
 
 void Drv_Broadcast_Request(const void *req_in, int reverse);
 void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req);
-unsigned int Drv_Query_Max_Cmd67(void);
+unsigned char Drv_Query_Max_Cmd67(void);
 int RingBuf_Init(unsigned int *obj, unsigned int a2, unsigned int a3);
 int RingBuf_Pop(unsigned int *rb, unsigned char *out);
 int RingBuf_Push(unsigned int *rb, unsigned char byte);

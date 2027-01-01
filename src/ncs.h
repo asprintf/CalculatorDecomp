@@ -8,20 +8,41 @@
 /* ASN.1 (src/ncs_asn1.c) */
 int ASN1_check_infinite_end(unsigned char **pp, int n);
 void *ASN1_STRING_type_new(int a1);
-int asn1_Finish(int *node);
+struct Asn1Int {
+    int length;
+    int type;
+    unsigned char *data;
+    long flags;
+};
+
+struct Asn1Ctx {
+    const unsigned char *p;
+    int eos;
+    int error;
+    int inf;
+    int tag;
+    int xclass;
+    long slen;
+    const unsigned char *max;
+    const unsigned char *q;
+    const unsigned char **pp;
+    int line;
+};
+
+int asn1_Finish(struct Asn1Ctx *c);
 int ASN1_STRING_set(unsigned int *str, const char *src, int len);
 void ASN1_put_object(unsigned char **pp, int constructed, int len, int tag, int tag_class);
 int ASN1_get_object(unsigned char **pp, int *out_len, int *out_tag, int *out_class, int max_len);
 int ASN1_INTEGER_set(void *a, int v);
-int asn1_GetSequence(int *ctx, int *rem);
+int asn1_GetSequence(struct Asn1Ctx *c, int *length);
 int *ASN1_STRING_dup(const int *src);
 int *BN_to_ASN1_INTEGER(const unsigned int *bn, int *dst);
 unsigned int *ASN1_INTEGER_to_BN(unsigned int *ctx, unsigned int key);
 unsigned int i2d_ASN1_INTEGER(const void *obj, unsigned char **out);
 void *d2i_ASN1_INTEGER(void *out, const char **pp, unsigned int max);
 unsigned int *d2i_ASN1_UINTEGER(unsigned int **out_pp, char **pp, int max_len);
-unsigned int i2c_ASN1_INTEGER(const unsigned int *obj, unsigned char **pp);
-void *c2i_ASN1_INTEGER(void *out_v, const char **pp, unsigned int len_u);
+int i2c_ASN1_INTEGER(const struct Asn1Int *a, unsigned char **pp);
+struct Asn1Int *c2i_ASN1_INTEGER(struct Asn1Int **a, const unsigned char **pp, long len);
 
 /* RSA & PKCS#1 / OAEP (src/ncs_rsa.c) */
 int RSA_size(unsigned int *obj);
