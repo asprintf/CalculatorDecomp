@@ -786,11 +786,11 @@ void drv8_init_info_3e8(void)
 /* 0x00003240: simple one-shot SHA-256 hash with canary check. */
 void sha256_hash(const unsigned char *data, unsigned int len, void *out, unsigned int *out_len)
 {
-    unsigned char ctx[72];
+    struct Sha256Ctx ctx;
 
-    sha256_reset(ctx);
-    sha256_update(ctx, data, len);
-    sha256_final(ctx, out, out_len);
+    sha256_reset(&ctx);
+    sha256_update(&ctx, data, len);
+    sha256_final(&ctx, out, out_len);
 }
 
 /* 0x00008018: update 32-byte key/config in drv7 handle and invoke lifecycle callbacks. */

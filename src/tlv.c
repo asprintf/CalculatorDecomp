@@ -533,30 +533,38 @@ done:
 }
 
 /* Hash a prefix block followed by the payload in 32 KB chunks, reporting progress. */
-static inline int sha256_hash_progress(const unsigned char *data, unsigned int len, const unsigned char *prefix, unsigned int prefix_len,
-                                unsigned char *out, unsigned int *out_len,
-                                unsigned char pct_start, unsigned char pct_end, void (*progress_cb)(unsigned short))
+static inline int sha256_hash_progress(const unsigned char *prefix, unsigned int prefix_len,
+                                       const unsigned char *data, unsigned int len,
+                                       unsigned char *out, unsigned int *out_len,
+                                       unsigned char pct_start, unsigned char pct_end,
+                                       void (*progress_cb)(unsigned short))
 {
-    unsigned char ctx[72];
+    struct Sha256Ctx ctx;
     unsigned int rem = len;
-    int rc;
+    unsigned int err;
 
-    sha256_reset(ctx);
-    rc = sha256_update(ctx, prefix, prefix_len);
-    while (rem != 0u && rc == 0) {
-        unsigned short chunk = (unsigned short)(rem < 0x8000u ? rem : 0x8000u);
+    sha256_reset(&ctx);
+    err = sha256_update(&ctx, prefix, prefix_len);
+    while (rem != 0u && err == 0u) {
+        unsigned short chunk = rem < 0x8000u ? rem : 0x8000u;
 
-        rc = sha256_update(ctx, data, chunk);
+        err = sha256_update(&ctx, data, chunk);
         rem -= chunk;
-        if (progress_cb != 0)
-            progress_cb((unsigned short)((len - rem) * (unsigned int)(pct_end - pct_start) / len + pct_start));
+        if (progress_cb != 0) {
+            unsigned short pct = (len - rem) * (pct_end - pct_start) / len;
+
+            pct += pct_start;
+            progress_cb(pct);
+        }
         data += chunk;
     }
-    if (rc == 0)
-        rc = sha256_final(ctx, out, out_len);
-    else
+    if (err == 0u) {
+        if (sha256_final(&ctx, out, out_len) == 0)
+            return 0;
+    } else {
         nop_12e7c();
-    return rc;
+    }
+    return 0xFF;
 }
 
 /* 0x00010958: verify signed firmware image hash and RSA signature against TLV table. */
@@ -564,18 +572,17 @@ int tlv_verify_signed_image(struct FwImgHdr hdr, unsigned char pct_start, unsign
 {
     unsigned int hash_len = 32u;
     unsigned char hash[32];
-    const unsigned char *sig_tlv;
-    unsigned int sig_len;
     const unsigned char *sig;
+    unsigned int sig_len;
     const unsigned char *key;
     unsigned short key_len;
     signed char rc;
 
-    sig_tlv = tlv_find_tag(hdr.certs, hdr.certs_len, 656u);
-    if (sig_tlv == 0 || tlv_next_entry(sig_tlv, (unsigned int)(hdr.certs - sig_tlv) + hdr.certs_len) == 0)
+    sig = tlv_find_tag(hdr.certs, hdr.certs_len, 656u);
+    if (sig == 0 || tlv_next_entry(sig, (unsigned int)(hdr.certs - sig) + hdr.certs_len) == 0)
         return 0;
-    sig_len = tlv_read_len(sig_tlv);
-    sig = asn1_skip_hdr((unsigned char *)sig_tlv);
+    sig_len = tlv_read_len(sig);
+    sig = asn1_skip_hdr((unsigned char *)sig);
     if (hdr.key == 0)
         return 0;
     if (stub_zero_df6c() != 0) {
@@ -583,12 +590,12 @@ int tlv_verify_signed_image(struct FwImgHdr hdr, unsigned char pct_start, unsign
         key_len = hdr.key_len;
     } else {
         const unsigned char *cert = tlv_find_tag(hdr.certs, hdr.certs_len, 832u);
-        unsigned int cert_len;
+        unsigned int cert_off, cert_len;
 
         if (cert == 0)
             return 0;
-        cert_len = (unsigned int)(cert - hdr.certs);
-        cert_len = hdr.certs_len - cert_len;
+        cert_off = (unsigned int)(cert - hdr.certs);
+        cert_len = hdr.certs_len - cert_off;
         if (tlv_verify_cert_header(832, cert, cert_len) == 0)
             return 0;
         key = tlv_find_subtag_2a0(cert, (unsigned short)cert_len, &key_len);
@@ -597,7 +604,7 @@ int tlv_verify_signed_image(struct FwImgHdr hdr, unsigned char pct_start, unsign
         memcpy(hash, hdr.preset_hash, hash_len);
         if (progress_cb != 0)
             progress_cb(pct_end);
-    } else if (sha256_hash_progress(hdr.data, hdr.data_len, hdr.prefix, hdr.prefix_len,
+    } else if (sha256_hash_progress(hdr.prefix, hdr.prefix_len, hdr.data, hdr.data_len,
                                     hash, &hash_len, pct_start, pct_end, progress_cb) != 0) {
         rc = -1;
         goto done;

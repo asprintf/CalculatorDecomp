@@ -105,8 +105,8 @@
   },
   "00001574": {
    "name": "sha256_hash_chunked",
-   "status": "differs",
-   "score": 0.75
+   "status": "match",
+   "score": 1.0
   },
   "00001638": {
    "name": "drv_get_handle_17",
@@ -370,8 +370,8 @@
   },
   "00003430": {
    "name": "tlv_parse_fw_header",
-   "status": "differs",
-   "score": 0.636
+   "status": "match",
+   "score": 1.0
   },
   "00003768": {
    "name": "boot_load_mf_data",
@@ -2550,8 +2550,8 @@
   },
   "00010958": {
    "name": "tlv_verify_signed_image",
-   "status": "differs",
-   "score": 0.642
+   "status": "match",
+   "score": 1.0
   },
   "00010BEC": {
    "name": "hex_str_to_u16",
@@ -3286,12 +3286,12 @@
   "00013B50": {
    "name": "vsprintf_ext",
    "status": "differs",
-   "score": 0.109
+   "score": 0.088
   },
   "000144D4": {
    "name": "vsnprintf_bounded",
    "status": "differs",
-   "score": 0.044
+   "score": 0.05
   },
   "000152C8": {
    "name": "atoi_simple",

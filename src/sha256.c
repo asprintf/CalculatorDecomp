@@ -42,14 +42,6 @@ int sha256_hw_process_block(unsigned char *ctx)
     return TCT_Control_Interrupts(saved);
 }
 
-struct Sha256Ctx {
-    unsigned char buf[64];
-    unsigned char is_first;
-    unsigned char pos;
-    unsigned char pad[2];
-    unsigned int total_len;
-};
-
 /* 0x00001388: append bytes to SHA-256 staging buffer, flushing full 64-byte blocks. */
 int sha256_update(struct Sha256Ctx *ctx, const unsigned char *data, unsigned int len)
 {
@@ -116,17 +108,20 @@ int sha256_reset(struct Sha256Ctx *ctx)
 int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, unsigned int out_len)
 {
     struct Sha256Ctx ctx;
+    unsigned int rem = len;
     int rc;
 
     rc = sha256_reset(&ctx);
-    while (len != 0u && rc == 0) {
-        unsigned int chunk = len < 0x8000u ? len : 0x8000u;
+    while (rem != 0u && rc == 0) {
+        unsigned int chunk = rem < 0x8000u ? rem : 0x8000u;
+
         rc = sha256_update(&ctx, data, chunk);
-        len -= chunk;
+        rem -= chunk;
         data += chunk;
     }
     if (rc == 0) {
         unsigned int olen = out_len;
+
         rc = sha256_final(&ctx, out, &olen);
     } else {
         nop_12e7c();

@@ -6,7 +6,6 @@
 struct BitAcc;
 struct KeyPair;
 struct SerialWrap;
-struct Sha256Ctx;
 struct UartCtx;
 struct UartIrqCtx;
 
@@ -232,6 +231,13 @@ unsigned int serial_status_bit1(struct SerialWrap *s);
 void set_verbose_log_flag(unsigned int val);
 void set_verbose_log(unsigned int val);
 void set_var_a70c(unsigned int val);
+struct Sha256Ctx {
+    unsigned char buf[64];
+    unsigned char is_first;
+    unsigned char pos;
+    unsigned char pad[2];
+    unsigned int total_len;
+};
 int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len);
 int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, unsigned int out_len);
 int sha256_reset(struct Sha256Ctx *ctx);
@@ -264,7 +270,8 @@ void thunk_wait_on_key_reset(void);
 unsigned int thunk_boot_get_version_u32(void);
 unsigned int timer2_read_inv16(void);
 unsigned int timer2_read_inv16_thunk(void);
-void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg);
+struct MfDesc;
+void tlv_parse_fw_header(const unsigned char *buf, unsigned int len, struct MfDesc *desc);
 char *u32_to_dec_str(unsigned int val, char *dst);
 void uart_irq_disable(struct UartIrqCtx *u);
 void uart_irq_enable(struct UartIrqCtx *u);
