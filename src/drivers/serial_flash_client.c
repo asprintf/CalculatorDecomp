@@ -3,7 +3,6 @@
 
 #include "serial_flash_client.h"
 #include "drv.h"
-#include "spi_nand.h"
 
 void *sfc_get_handle(void)
 {
@@ -28,60 +27,60 @@ int sfc_cmd_xip_on(void)
     return req.status;
 }
 
-int sfc_cmd_read_info(unsigned int val)
+int sfc_cmd_read_info(struct SfcInfo *out)
 {
     struct DrvReq req;
     req.cmd = 0x3E8u;
-    req.arg1 = val;
+    req.arg1 = (unsigned int)out;
     drv_ioctl(sfc_get_handle(), &req);
     return req.status;
 }
 
-int sfc_cmd_read_flash_status(struct SpiDesc desc, unsigned char *a6, unsigned int a7)
+int sfc_cmd_read_flash_status(struct SfcCmd cmd, unsigned char *status, unsigned int ms)
 {
     struct DrvReq req;
 
-    req.arg1 = (unsigned int)&desc;
+    req.arg1 = (unsigned int)&cmd;
     req.cmd = 0x3EBu;
-    req.flags = a7;
+    req.timeout = ms;
     drv_ioctl(sfc_get_handle(), &req);
-    *a6 = (unsigned char)req.arg0;
+    *status = (unsigned char)req.arg0;
     return req.status;
 }
 
-int sfc_cmd_read_data(struct SpiDesc desc, void *buf, unsigned int a7, unsigned int a8)
+int sfc_cmd_read_data(struct SfcCmd cmd, void *buf, unsigned int len, unsigned int ms)
 {
     struct DrvReq req;
 
-    req.arg1 = (unsigned int)&desc;
+    req.arg1 = (unsigned int)&cmd;
     req.cmd = 0x3EAu;
-    req.flags = a8;
-    req.in1 = (unsigned int)buf;
-    req.arg3 = a7;
+    req.timeout = ms;
+    req.buf = buf;
+    req.len = len;
     drv_ioctl(sfc_get_handle(), &req);
     return req.status;
 }
 
-int sfc_cmd_write_data(struct SpiDesc desc, const void *buf, unsigned int a7, unsigned int a8)
+int sfc_cmd_write_data(struct SfcCmd cmd, const void *buf, unsigned int len, unsigned int ms)
 {
     struct DrvReq req;
 
     req.cmd = 0x3ECu;
-    req.arg1 = (unsigned int)&desc;
-    req.flags = a8;
-    req.in1 = (unsigned int)buf;
-    req.arg3 = a7;
+    req.arg1 = (unsigned int)&cmd;
+    req.timeout = ms;
+    req.buf = (void *)buf;
+    req.len = len;
     drv_ioctl(sfc_get_handle(), &req);
     return req.status;
 }
 
-int sfc_cmd_start(struct SpiDesc desc, unsigned int a6)
+int sfc_cmd_start(struct SfcCmd cmd, unsigned int ms)
 {
     struct DrvReq req;
 
-    req.arg1 = (unsigned int)&desc;
+    req.arg1 = (unsigned int)&cmd;
     req.cmd = 0x3E9u;
-    req.flags = a6;
+    req.timeout = ms;
     drv_ioctl(sfc_get_handle(), &req);
     return req.status;
 }

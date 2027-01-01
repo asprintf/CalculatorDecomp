@@ -70,7 +70,7 @@ int mf_cmd_read_code(void *ptr)
     if (!ptr)
         return -15;
     req.cmd = 0x3FEu;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg1 = (unsigned int)ptr;
     return mf_ioctl(&req);
 }
@@ -79,7 +79,7 @@ unsigned int mf_cmd_get_code_size(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FDu;
-    req.flags = 0;
+    req.timeout = 0;
     return mf_ioctl(&req) == 0 ? req.arg0 : 0u;
 }
 
@@ -87,7 +87,7 @@ unsigned int mf_cmd_get_nand_quad(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FCu;
-    req.flags = 0;
+    req.timeout = 0;
     return mf_ioctl(&req) == 0 ? req.arg0 : 0u;
 }
 
@@ -95,7 +95,7 @@ int mf_cmd_1019(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FBu;
-    req.flags = 0;
+    req.timeout = 0;
     return mf_ioctl(&req);
 }
 
@@ -103,7 +103,7 @@ unsigned char mf_cmd_get_state(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FAu;
-    req.flags = 0;
+    req.timeout = 0;
     return mf_ioctl(&req) == 0 ? (unsigned char)req.arg0 : 0u;
 }
 
@@ -111,7 +111,7 @@ unsigned short mf_cmd_1012(void)
 {
     struct DrvReq req;
     req.cmd = 0x3F4u;
-    req.flags = 0;
+    req.timeout = 0;
     return mf_ioctl(&req) == 0 ? (unsigned short)req.arg0 : 0u;
 }
 
@@ -121,7 +121,7 @@ int mf_cmd_get_tags_57xx(void *ptr)
     if (!ptr)
         return -15;
     req.cmd = 0x3F9u;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg1 = (unsigned int)ptr;
     return mf_ioctl(&req);
 }
@@ -132,7 +132,7 @@ int mf_cmd_get_str_5300(void *ptr)
     if (!ptr)
         return -15;
     req.cmd = 0x3EEu;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg1 = (unsigned int)ptr;
     return mf_ioctl(&req);
 }
@@ -143,7 +143,7 @@ int mf_cmd_read_dram_table(void *ptr)
     if (!ptr)
         return -15;
     req.cmd = 0x3EDu;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg1 = (unsigned int)ptr;
     return mf_ioctl(&req);
 }
@@ -152,7 +152,7 @@ unsigned int mf_cmd_get_dram_table_count(void)
 {
     struct DrvReq req;
     req.cmd = 0x3ECu;
-    req.flags = 0;
+    req.timeout = 0;
     return mf_ioctl(&req) == 0 ? req.arg0 : 0u;
 }
 
@@ -160,7 +160,7 @@ unsigned short mf_cmd_get_tag_5200(void)
 {
     struct DrvReq req;
     req.cmd = 0x3EBu;
-    req.flags = 0;
+    req.timeout = 0;
     return mf_ioctl(&req) == 0 ? (unsigned short)req.arg0 : 0u;
 }
 
@@ -168,7 +168,7 @@ unsigned short mf_cmd_get_model_id(void)
 {
     struct DrvReq req;
     req.cmd = 0x3EAu;
-    req.flags = 0;
+    req.timeout = 0;
     return mf_ioctl(&req) == 0 ? (unsigned short)req.arg0 : 0u;
 }
 

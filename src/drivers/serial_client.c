@@ -41,7 +41,7 @@ int serial_set_config(unsigned int idx, const void *src)
     set_verbose_log(0);
     ((void (*)(void *, unsigned int, unsigned int))h[0])(h, h[5], h[6]);
     set_verbose_log(1);
-    drv_set_verbose((struct DrvObj *)h, 1);
+    drv_set_verbose((struct Driver *)h, 1);
     return 0;
 }
 
@@ -70,8 +70,8 @@ int serial_clear_stats(unsigned int idx)
     if (!h)
         return -6;
     req.cmd = 0x3EEu;
-    req.flags = 0;
-    req.in1 = 0;
+    req.timeout = 0;
+    req.buf = 0;
     drv_ioctl(h, &req);
     return req.status;
 }
@@ -91,8 +91,8 @@ int serial_has_data(unsigned int idx)
     if (!h)
         return -6;
     req.cmd = 0x3EDu;
-    req.flags = 0;
-    req.in1 = 0;
+    req.timeout = 0;
+    req.buf = 0;
     drv_ioctl(h, &req);
     return req.status == 0 ? 1 : 0;
 }
@@ -114,8 +114,8 @@ int serial_read_byte(unsigned int idx, void *out)
     if (!h)
         return -6;
     req.cmd = 0x3ECu;
-    req.flags = 0;
-    req.in1 = (unsigned int)out;
+    req.timeout = 0;
+    req.buf = out;
     drv_ioctl(h, &req);
     return req.status;
 }
@@ -137,8 +137,8 @@ int serial_write_byte(unsigned int id, unsigned char arg)
     if (!h)
         return -6;
     req.cmd = 0x3EBu;
-    req.flags = 0;
-    req.in1 = (unsigned int)&arg;
+    req.timeout = 0;
+    req.buf = &arg;
     drv_ioctl(h, &req);
     return req.status;
 }
@@ -163,8 +163,8 @@ int serial_write_str(unsigned int idx, const char *s)
     if (!h)
         return -6;
     req.cmd = 0x3EAu;
-    req.flags = 0;
-    req.in1 = (unsigned int)s;
+    req.timeout = 0;
+    req.buf = (void *)s;
     drv_ioctl(h, &req);
     return req.status;
 }
@@ -188,9 +188,9 @@ int serial_write_buf(unsigned int idx, const unsigned char *buf, unsigned int le
     if (!h)
         return -6;
     req.cmd = 0x3E9u;
-    req.flags = 0;
-    req.arg3 = len;
-    req.in1 = (unsigned int)buf;
+    req.timeout = 0;
+    req.len = len;
+    req.buf = (void *)buf;
     drv_ioctl(h, &req);
     return req.status;
 }

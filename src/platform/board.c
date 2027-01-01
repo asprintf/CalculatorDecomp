@@ -129,7 +129,7 @@ int drv_broadcast_cmd_102(void)
 {
     struct DrvReq req;
     req.cmd = 0x66u;
-    req.flags = 0;
+    req.timeout = 0;
     Drv_Broadcast_Request(&req, 1);
     return req.status;
 }
@@ -138,7 +138,7 @@ int drv_broadcast_resume(void)
 {
     struct DrvReq req;
     req.cmd = 0x65u;
-    req.flags = 0;
+    req.timeout = 0;
     Drv_Broadcast_Request(&req, 0);
     return req.status;
 }
@@ -147,7 +147,7 @@ int drv_broadcast_suspend(void)
 {
     struct DrvReq req;
     req.cmd = 0x64u;
-    req.flags = 0;
+    req.timeout = 0;
     Drv_Broadcast_Request(&req, 1);
     return req.status;
 }

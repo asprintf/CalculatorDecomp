@@ -11,61 +11,61 @@
 #include "serial_flash_client.h"
 
 
-/* fill in the serial flash controller command (struct SfcCmd) for a NAND opcode. */
-void spi_nand_build_cmd(struct SpiDesc *desc, unsigned char op, unsigned int arg0, unsigned int arg2)
+/* fill in the serial flash controller command for a NAND opcode. */
+void spi_nand_build_cmd(struct SfcCmd *out, unsigned char op, unsigned int addr, unsigned int len)
 {
-    volatile unsigned char *d = (volatile unsigned char *)desc;
+    volatile struct SfcCmd *cmd = out;
 
-    memset(desc, 0, 20u);
-    d[16] = 0;
-    d[17] = 1;
-    d[19] = op;
-    d[6] = 1;
-    d[12] = 0;
-    d[15] = 0;
+    memset(out, 0, sizeof(*out));
+    cmd->io_mode = 0;
+    cmd->chip_select = 1;
+    cmd->opcode = op;
+    cmd->opcode_len = 1;
+    cmd->write = 0;
+    cmd->dtr = 0;
     switch (op) {
     case 0x10:
     case 0x13:
     case 0xD8:
-        d[4] = 3;
-        *(volatile unsigned int *)d = arg0;
+        cmd->addr_len = 3;
+        cmd->addr = addr;
         /* fall through */
     case 0x04:
     case 0x06:
     case 0xFF:
-        d[12] = 1;
+        cmd->write = 1;
         break;
     case 0x1F:
-        *(volatile unsigned int *)(d + 8) = arg2;
-        *(volatile unsigned int *)d = arg0;
-        d[12] = 1;
-        d[4] = 1;
+        cmd->data_len = len;
+        cmd->addr = addr;
+        cmd->write = 1;
+        cmd->addr_len = 1;
         break;
     case 0x0F:
-        d[14] = 1;
-        *(volatile unsigned int *)d = arg0;
-        d[4] = 1;
-        d[13] = 1;
+        cmd->status_mode = 1;
+        cmd->addr = addr;
+        cmd->addr_len = 1;
+        cmd->read_status = 1;
         break;
     case 0x32:
     case 0x34:
-        d[16] = 2;
+        cmd->io_mode = 2;
         /* fall through */
     case 0x02:
     case 0x84:
-        d[12] = 1;
-        *(volatile unsigned int *)(d + 8) = arg2;
-        d[4] = 2;
-        *(volatile unsigned int *)d = arg0;
+        cmd->write = 1;
+        cmd->data_len = len;
+        cmd->addr_len = 2;
+        cmd->addr = addr;
         break;
     case 0x6B:
-        d[16] = 2;
+        cmd->io_mode = 2;
         /* fall through */
     case 0x0B:
-        d[5] = 8;
-        *(volatile unsigned int *)(d + 8) = arg2;
-        d[4] = 2;
-        *(volatile unsigned int *)d = arg0;
+        cmd->dummy_cycles = 8;
+        cmd->data_len = len;
+        cmd->addr_len = 2;
+        cmd->addr = addr;
         break;
     default:
         break;
@@ -81,7 +81,7 @@ unsigned int nand_page_number(unsigned int n)
 unsigned int spi_nand_read_status_ecc(void)
 {
     static const unsigned int tbl[3] = { 0u, 0u, 0xFFFFFFFFu };
-    struct SpiDesc desc;
+    struct SfcCmd desc;
     unsigned char st;
 
     spi_nand_build_cmd(&desc, 15u, 0xC0u, 0u);
@@ -96,7 +96,7 @@ unsigned int spi_nand_read_status_ecc(void)
 /* check SPI NAND block-lock feature reg 0xA0 and clear if set. */
 int spi_nand_unlock_blocks(void)
 {
-    struct SpiDesc desc;
+    struct SfcCmd desc;
     unsigned char st = 0u;
 
     spi_nand_build_cmd(&desc, 15u, 0xA0u, 0u);
@@ -117,7 +117,7 @@ unsigned int nand_plane_select(unsigned int n)
 int spi_nand_wait_ready(unsigned int timeout)
 {
     unsigned int start = TMT_Retrieve_Clock();
-    struct SpiDesc desc;
+    struct SfcCmd desc;
     unsigned char st;
     int err;
 
@@ -142,7 +142,7 @@ int spi_nand_write_spare_page(unsigned int addr, unsigned char *buf, int quad, u
 {
     unsigned int col = nand_geom_page_size();
     unsigned int op = !quad ? 0x02u : 0x32u;
-    struct SpiDesc desc;
+    struct SfcCmd desc;
     unsigned char st;
     int rc;
 
@@ -213,7 +213,7 @@ int nand_write_spare_pages(unsigned char *req, unsigned int flags)
 int spi_nand_read_page_bytes(unsigned int addr, void *buf, unsigned int col, unsigned int len, int quad)
 {
     unsigned char op = !quad ? 11u : 107u;
-    struct SpiDesc desc;
+    struct SfcCmd desc;
     int rc;
 
     rc = spi_nand_wait_ready(100u);
@@ -277,7 +277,7 @@ int spi_nand_read_full_page(unsigned int addr, void *buf, int quad)
 /* read 100 bytes from SPI NAND OTP page 1 with reg 0xB0 save/restore. */
 int spi_nand_read_otp_page1(void *buf)
 {
-    struct SpiDesc desc;
+    struct SfcCmd desc;
     unsigned char val;
     unsigned char saved;
     int rc;
@@ -309,7 +309,7 @@ out:
 /* write NAND page and OOB area with retries and status check. */
 int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *oob, unsigned int magic, int mode)
 {
-    struct SpiDesc desc;
+    struct SfcCmd desc;
     unsigned char st;
     unsigned int page_size = nand_geom_page_size();
     unsigned int cmd_main;
@@ -628,7 +628,7 @@ unsigned int nand_print_bad_blocks(unsigned int arg)
 int nand_erase_block(unsigned int tag, unsigned int addr, unsigned int arg2)
 {
     unsigned int blk = nand_geom_align_down_block(addr);
-    struct SpiDesc desc;
+    struct SfcCmd desc;
     unsigned char st;
     int rc;
 
@@ -672,7 +672,7 @@ int nand_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count, u
 /* issue SPI NAND reset command (0xFF), sleep 2 ticks, wait ready. */
 int spi_nand_reset(void)
 {
-    struct SpiDesc desc;
+    struct SfcCmd desc;
     int rc;
 
     spi_nand_build_cmd(&desc, 0xFFu, 0u, 0u);

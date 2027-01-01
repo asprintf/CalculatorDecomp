@@ -570,7 +570,7 @@
 <rect class="f0 sep1" x="433.1" y="371.5" width="6.7" height="8.6"><title>000112B8 zero_u32_array, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="410.4" y="380.0" width="7.2" height="8.0"><title>000113B0 stack_guard_init, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="410.4" y="388.0" width="7.2" height="8.0"><title>00011760 is_model_10, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="410.4" y="396.0" width="7.2" height="7.0"><title>000116B4 obj_get_name, 28 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="410.4" y="396.0" width="7.2" height="7.0"><title>000116B4 drv_get_nu_driver, 28 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="417.6" y="380.0" width="8.7" height="5.8"><title>0001186C console_puts_if_enabled, 28 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="426.2" y="380.0" width="7.4" height="5.8"><title>000100C0 asn1_skip_hdr, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="433.6" y="380.0" width="6.2" height="5.8"><title>00011550 drv_table_count, 20 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>

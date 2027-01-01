@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-inline */
+/* CFLAGS: -Os -fno-inline -fno-strict-aliasing */
 /* Driver manager: registration, open, close, commands and broadcasts. */
 
 #include "drv.h"
@@ -16,75 +16,72 @@ extern unsigned int g_init_tbl_end;
 
 /* commands every driver has: 1 init, 2/3 enable and disable, 110/111 logging off and on, 120/121 PrimeCell
    and peripheral ID. The rest go to the driver. */
-void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req)
+void Drv_Common_Ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
-    unsigned int *ctx;
-    unsigned int cmd;
+    struct Driver *drv;
 
     if (!req)
         return;
-    if (!drv || !(ctx = (unsigned int *)drv[7])) {
-        req[2] = (unsigned int)-4;
+    if (!nu || !(drv = (struct Driver *)nu->info)) {
+        req->status = -4;
         return;
     }
-    cmd = req[0];
-    req[2] = (unsigned int)-51;
-    switch ((int)cmd) {
-    case 1u:
-        if (ctx[0x74 / 4])
-            ctx[0x80 / 4] = (unsigned int)drv;
+    req->status = -51;
+    switch ((int)req->cmd) {
+    case 1:
+        if (drv->use_ext_nu)
+            drv->ext_nu = nu;
         break;
-    case 2u:
-        ctx[0x10 / 4] = 0u;
-        req[2] = 0u;
+    case 2:
+        drv->disabled = 0u;
+        req->status = 0;
         break;
-    case 3u:
-        ctx[0x10 / 4] = 1u;
-        req[2] = 0u;
+    case 3:
+        drv->disabled = 1u;
+        req->status = 0;
         break;
-    case 110u:
-        ctx[0x50 / 4] = 0u;
-        req[2] = 0u;
+    case 110:
+        drv->verbose = 0u;
+        req->status = 0;
         break;
-    case 111u:
-        ctx[0x50 / 4] = 1u;
-        req[2] = 0u;
+    case 111:
+        drv->verbose = 1u;
+        req->status = 0;
         break;
-    case 120u:
-        if (ctx[0x84 / 4]) {
-            volatile const unsigned int *buf = (volatile const unsigned int *)ctx[0x84 / 4];
-            unsigned int b3 = buf[0xFFC / 4];
-            unsigned int b2 = buf[0xFF8 / 4];
-            unsigned int b1 = buf[0xFF4 / 4];
-            unsigned int b0 = buf[0xFF0 / 4];
-            req[3] = ((b3 << 24) | (b0 & 0xFFu)) | ((b2 & 0xFFu) << 16) | ((b1 & 0xFFu) << 8);
-            req[2] = 0u;
+    case 120:
+        if (drv->base) {
+            volatile const unsigned int *regs = (volatile const unsigned int *)drv->base;
+            unsigned int b3 = regs[0xFFC / 4];
+            unsigned int b2 = regs[0xFF8 / 4];
+            unsigned int b1 = regs[0xFF4 / 4];
+            unsigned int b0 = regs[0xFF0 / 4];
+            req->arg0 = ((b3 << 24) | (b0 & 0xFFu)) | ((b2 & 0xFFu) << 16) | ((b1 & 0xFFu) << 8);
+            req->status = 0;
         }
         break;
-    case 121u:
-        if (ctx[0x84 / 4]) {
-            volatile const unsigned int *buf = (volatile const unsigned int *)ctx[0x84 / 4];
-            unsigned int b3 = buf[0xFEC / 4];
-            unsigned int b2 = buf[0xFE8 / 4];
-            unsigned int b1 = buf[0xFE4 / 4];
-            unsigned int b0 = buf[0xFE0 / 4];
-            req[3] = ((b3 << 24) | (b0 & 0xFFu)) | ((b2 & 0xFFu) << 16) | ((b1 & 0xFFu) << 8);
-            req[2] = 0u;
+    case 121:
+        if (drv->base) {
+            volatile const unsigned int *regs = (volatile const unsigned int *)drv->base;
+            unsigned int b3 = regs[0xFEC / 4];
+            unsigned int b2 = regs[0xFE8 / 4];
+            unsigned int b1 = regs[0xFE4 / 4];
+            unsigned int b0 = regs[0xFE0 / 4];
+            req->arg0 = ((b3 << 24) | (b0 & 0xFFu)) | ((b2 & 0xFFu) << 16) | ((b1 & 0xFFu) << 8);
+            req->status = 0;
         }
         break;
     default:
         break;
     }
-    if (req[0] != 1u) {
-        if (ctx[0x0C / 4] == 0u)
+    if (req->cmd != 1u) {
+        if (!drv->registered)
             return;
     } else {
-        if (ctx[0x0C / 4] != 0u)
+        if (drv->registered)
             return;
     }
-    if (ctx[0x70 / 4] != 0u && req[2] != 0u) {
-        ((void (*)(unsigned int *, unsigned int *))ctx[0x70 / 4])(drv, req);
-    }
+    if (drv->ioctl && req->status != 0)
+        drv->ioctl(nu, req);
 }
 
 /* number of entries in the device table. */
@@ -94,54 +91,54 @@ int drv_table_count(void)
 }
 
 /* first entry of the device table. */
-struct DrvObj **drv_table_start(void) { return (struct DrvObj **)&g_init_tbl_start; }
+struct Driver **drv_table_start(void) { return (struct Driver **)&g_init_tbl_start; }
 
-struct DrvObj *drv_open(unsigned int id, unsigned int sub_id)
+struct Driver *drv_open(unsigned int id, unsigned int sub_id)
 {
-    struct DrvObj **tbl = drv_table_start();
+    struct Driver **tbl = drv_table_start();
     int count = drv_table_count();
     int i;
 
     for (i = 0; i < count; i++) {
-        struct DrvObj *drv = tbl[i];
+        struct Driver *drv = tbl[i];
         if (id == drv->id &&
             (sub_id == 0xFFFFFFFFu || sub_id == (drv->sub_id & 0x7FFFFFFFu)) &&
             drv->disabled == 0 &&
-            drv->is_present(drv) != 0)
+            drv->present(drv) != 0)
             return tbl[i];
     }
     return 0;
 }
 
-struct DrvObj *drv_open_disabled(unsigned int id, unsigned int sub_id)
+struct Driver *drv_open_disabled(unsigned int id, unsigned int sub_id)
 {
-    struct DrvObj **tbl = drv_table_start();
+    struct Driver **tbl = drv_table_start();
     int count = drv_table_count();
     int i;
 
     for (i = 0; i < count; i++) {
-        struct DrvObj *drv = tbl[i];
+        struct Driver *drv = tbl[i];
         if (id == drv->id &&
             sub_id == drv->sub_id &&
             drv->disabled != 0 &&
-            drv->is_present(drv) != 0)
+            drv->present(drv) != 0)
             return tbl[i];
     }
     return 0;
 }
 
-int drv_ioctl(struct DrvObj *drv, struct DrvReq *req)
+int drv_ioctl(struct Driver *drv, struct DrvReq *req)
 {
     if (!drv)
         return -4;
     if (!req)
         return -15;
-    if (!drv->nu_drv)
+    if (!drv->registered)
         return -51;
-    return IOC_Request_Driver((unsigned int *)obj_get_name(drv), (unsigned int)req);
+    return IOC_Request_Driver((unsigned int *)drv_get_nu_driver(drv), (unsigned int)req);
 }
 
-int drv_get_periph_id(struct DrvObj *drv, unsigned int *out)
+int drv_get_periph_id(struct Driver *drv, unsigned int *out)
 {
     struct DrvReq req;
     int ret;
@@ -155,7 +152,7 @@ int drv_get_periph_id(struct DrvObj *drv, unsigned int *out)
     return ret;
 }
 
-int drv_get_primecell_id(struct DrvObj *drv, unsigned int *out)
+int drv_get_primecell_id(struct Driver *drv, unsigned int *out)
 {
     struct DrvReq req;
     int ret;
@@ -169,7 +166,7 @@ int drv_get_primecell_id(struct DrvObj *drv, unsigned int *out)
     return ret;
 }
 
-int drv_set_verbose(struct DrvObj *drv, int flag)
+int drv_set_verbose(struct Driver *drv, int flag)
 {
     struct DrvReq req;
 
@@ -177,7 +174,7 @@ int drv_set_verbose(struct DrvObj *drv, int flag)
     return drv_ioctl(drv, &req);
 }
 
-int drv_set_disabled(struct DrvObj *drv, int flag)
+int drv_set_disabled(struct Driver *drv, int flag)
 {
     struct DrvReq req;
 
@@ -185,56 +182,55 @@ int drv_set_disabled(struct DrvObj *drv, int flag)
     return drv_ioctl(drv, &req);
 }
 
-int drv_close(struct DrvObj *drv)
+int drv_close(struct Driver *drv)
 {
     struct DrvReq req;
 
     if (!drv)
         return -4;
-    if (!drv->nu_drv)
+    if (!drv->registered)
         return 0;
     req.cmd = 7u;
-    IOC_Request_Driver((unsigned int *)obj_get_name(drv), (unsigned int)&req);
-    IOC_Delete_Driver((unsigned int *)obj_get_name(drv));
-    drv->nu_drv = 0;
+    IOC_Request_Driver((unsigned int *)drv_get_nu_driver(drv), (unsigned int)&req);
+    IOC_Delete_Driver((unsigned int *)drv_get_nu_driver(drv));
+    drv->registered = 0;
     return 0;
 }
 
 /* register and initialize a driver descriptor, logging OK/FAIL. */
-int drv_register_and_init(unsigned int *drv, unsigned int arg1, unsigned int arg2)
+int drv_register_and_init(struct Driver *drv, unsigned int pool0, unsigned int pool1)
 {
-    unsigned int req[10];
+    struct DrvReq req;
     int rc;
 
     if (!drv)
         return -4;
-    if (!drv[0x6C / 4] || !drv[0x70 / 4])
+    if (!drv->name || !drv->ioctl)
         return -6;
-    if (drv[3] != 0u)
+    if (drv->registered)
         return 0;
-    rc = IOC_Create_Driver((unsigned char *)(drv + 9), (const char *)drv[0x6C / 4],
-                      (unsigned int)Drv_Common_Ioctl);
+    rc = IOC_Create_Driver((unsigned char *)&drv->nu, drv->name, (unsigned int)Drv_Common_Ioctl);
     if (rc != 0)
         return rc;
-    drv[0x40 / 4] = (unsigned int)drv;
-    drv[5] = arg1;
-    drv[6] = arg2;
-    drv[0x50 / 4] = g_verbose_log;
-    drv[0x58 / 4] = g_misc_id.field_08;
-    req[1] = 0u;
-    req[7] = arg1;
-    req[0] = 1u;
-    req[4] = arg2;
-    IOC_Request_Driver(drv + 9, (unsigned int)req);
-    rc = (int)req[2];
+    drv->nu.info = drv;
+    drv->pools[0] = pool0;
+    drv->pools[1] = pool1;
+    drv->verbose = g_verbose_log;
+    drv->field_58 = g_misc_id.field_08;
+    req.timeout = 0u;
+    req.len = pool0;
+    req.cmd = 1u;
+    req.arg1 = pool1;
+    IOC_Request_Driver((unsigned int *)&drv->nu, (unsigned int)&req);
+    rc = req.status;
     if (rc == 0) {
-        drv[3] = 1u;
+        drv->registered = 1u;
         console_puts_if_verbose("  OK         ");
     } else {
-        IOC_Delete_Driver(drv + 9);
+        IOC_Delete_Driver((unsigned int *)&drv->nu);
         console_puts_if_verbose("  FAIL       ");
     }
-    console_puts_if_verbose((const char *)drv[0x6C / 4]);
+    console_puts_if_verbose(drv->name);
     console_puts_if_verbose("\r\n");
     return rc;
 }
@@ -242,8 +238,8 @@ int drv_register_and_init(unsigned int *drv, unsigned int arg1, unsigned int arg
 /* ask every driver how busy it is (command 103) and return the highest answer; 2 rules out deep sleep. */
 unsigned char Drv_Query_Max_Busy(void)
 {
-    unsigned int *ptrs[50];
-    unsigned int req[10];
+    struct NuDriver *ptrs[50];
+    struct DrvReq req;
     unsigned int n = IOF_Established_Drivers();
     unsigned int max = 0;
     unsigned int i;
@@ -252,13 +248,13 @@ unsigned char Drv_Query_Max_Busy(void)
         n = 50u;
     n = IOF_Driver_Pointers((unsigned int *)ptrs, n);
     for (i = 0; i < n; i++) {
-        unsigned int *drv = ptrs[i];
-        unsigned int *vt = (unsigned int *)drv[7];
-        if (vt[0x5C / 4]) {
-            req[3] = 0u;
-            req[0] = 0x67u;
-            if (IOC_Request_Driver(drv, (unsigned int)req) == 0 && req[3] > max)
-                max = req[3] & 0xFFu;
+        struct NuDriver *nu = ptrs[i];
+        struct Driver *drv = (struct Driver *)nu->info;
+        if (drv->reports_busy) {
+            req.arg0 = 0u;
+            req.cmd = 103u;
+            if (IOC_Request_Driver((unsigned int *)nu, (unsigned int)&req) == 0 && req.arg0 > max)
+                max = req.arg0 & 0xFFu;
         }
     }
     return max;
@@ -267,8 +263,8 @@ unsigned char Drv_Query_Max_Busy(void)
 /* send a request to every registered driver, in registration order or in reverse. */
 void Drv_Broadcast_Request(const void *req_in, int reverse)
 {
-    unsigned int *ptrs[50];
-    unsigned int req[10];
+    struct NuDriver *ptrs[50];
+    struct DrvReq req;
     unsigned int n = IOF_Established_Drivers();
     unsigned int i;
     int idx;
@@ -278,8 +274,8 @@ void Drv_Broadcast_Request(const void *req_in, int reverse)
     n = IOF_Driver_Pointers((unsigned int *)ptrs, n);
     idx = reverse ? (int)(n - 1u) : 0;
     for (i = 0; i < n; i++) {
-        memcpy(req, req_in, 40u);
-        IOC_Request_Driver(ptrs[idx], (unsigned int)req);
+        memcpy(&req, req_in, sizeof(req));
+        IOC_Request_Driver((unsigned int *)ptrs[idx], (unsigned int)&req);
         if (!reverse)
             idx++;
         else
@@ -305,14 +301,14 @@ void drv_broadcast_verbose(int flag)
 /* close every open driver, then the DMA interrupt. */
 void drv_close_all(void)
 {
-    void **tbl = (void **)drv_table_start();
+    struct Driver **tbl = drv_table_start();
     int count = drv_table_count();
     int i;
 
     for (i = 0; i < count; i++) {
-        unsigned int *obj = (unsigned int *)tbl[i];
-        if (obj[3] != 0)
-            ((void (*)(void *))obj[1])(obj);
+        struct Driver *drv = tbl[i];
+        if (drv->registered)
+            drv->close(drv);
     }
     dma_hisr_delete();
 }
@@ -320,20 +316,19 @@ void drv_close_all(void)
 /* probe and initialize all drivers in the registration table. */
 void drv_init_all(void)
 {
-    unsigned int *tbl = (unsigned int *)drv_table_start();
-    int count = (int)drv_table_count();
+    struct Driver **tbl = drv_table_start();
+    int count = drv_table_count();
     int i;
 
     vic_choose_irq_map();
     dma_hisr_init();
     for (i = 0; i < count; i++) {
-        unsigned char *drv = (unsigned char *)tbl[i];
-        if (*(unsigned int *)(drv + 16) == 0u
-            && (*(int (**)(void *))(drv + 8))(drv) != 0) {
-            unsigned int h0 = pool_table_get(drv[96], 0u);
-            unsigned int h1 = pool_table_get(drv[97], 1u);
-            (*(void (**)(void *, unsigned int, unsigned int))(drv + 0))(drv, h0, h1);
-            drv_broadcast_ready(*(unsigned int *)(drv + 100));
+        struct Driver *drv = tbl[i];
+        if (!drv->disabled && drv->present(drv)) {
+            unsigned int pool0 = pool_table_get(drv->pool_ids[0], 0u);
+            unsigned int pool1 = pool_table_get(drv->pool_ids[1], 1u);
+            drv->init(drv, pool0, pool1);
+            drv_broadcast_ready(drv->id);
         }
     }
     if (g_verbose_log != 0u)

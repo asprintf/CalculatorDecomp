@@ -186,7 +186,7 @@ void nand_part_cmd_set_blocks(unsigned int a, unsigned int b)
         struct DrvReq req;
         req.cmd = 0x3EDu;
         req.arg0 = a;
-        req.arg3 = b;
+        req.len = b;
         drv_ioctl(h, &req);
     }
 }

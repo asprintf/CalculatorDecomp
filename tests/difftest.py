@@ -726,7 +726,7 @@ def main():
         ("drv_table_start", ROM_BASE + 0x0001156C, [((), {})], []),
         ("set_verbose_log", ROM_BASE + 0x00011694,
          [((v,), {0xA4028360: bytes(4)}) for v in (0, 1, 0xCAFEBABE)], [(0xA4028360, 4)]),
-        ("obj_get_name", ROM_BASE + 0x000116B4,
+        ("drv_get_nu_driver", ROM_BASE + 0x000116B4,
          [((0,), {}),
           ((BUF_BASE,), {BUF_BASE + 0x74: struct.pack("<I", 0), BUF_BASE + 0x80: struct.pack("<I", 0x50001000)}),
           ((BUF_BASE,), {BUF_BASE + 0x74: struct.pack("<I", 1), BUF_BASE + 0x80: struct.pack("<I", 0x50001000)})],

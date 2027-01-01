@@ -723,7 +723,7 @@ addr	name	evidence
 0x00011694	set_verbose_log	sets g_var_8360 = val
 0x000116A4	stub_zero_116a4	src/platform/model.c
 0x000116AC	stub_zero_116ac	src/platform/model.c
-0x000116B4	obj_get_name	returns name_ptr or inline name at +0x24
+0x000116B4	drv_get_nu_driver	src/platform/model.c: Nucleus driver that requests to a driver go to
 0x000116D0	misc_cache_chip_id	src/platform/model.c
 0x00011708	is_model_cx2	src/platform/model.c
 0x00011734	is_model_101	src/platform/model.c

@@ -2,337 +2,318 @@
 /* Serial Flash Controller driver (16): FIFO transfers and commands. */
 
 #include "serial_flash.h"
+#include "drv.h"
+#include "drv_table.h"
 #include "timer.h"
 
-/* Driver context of the serial flash controller. */
-struct SerialFlashCtx {
-    volatile unsigned int *regs;  /* +0x00 */
-    unsigned int pad[5];          /* +0x04..0x17 */
-    int xip;                 /* +0x18 */
-    unsigned int clk_mode;       /* +0x1C */
-    unsigned int clk_div;     /* +0x20 */
-};
-
+/* What sfc_read_info reports. The meaning of feature bits 29-31 is not known. */
 struct SfcInfo {
     unsigned int revision;
-    unsigned int b31;
-    unsigned int b30;
-    unsigned int b29;
-    unsigned int b25;
-    unsigned int b24;
-    unsigned int byte1;
-    unsigned int byte0;
+    unsigned int feature_b31;
+    unsigned int feature_b30;
+    unsigned int feature_b29;
+    unsigned int clk_sync;        /* feature bit 25 */
+    unsigned int dtr_supported;   /* feature bit 24 */
+    unsigned int rx_fifo_size;
+    unsigned int tx_fifo_size;
 };
 
-struct SerialWrap {
-    volatile unsigned int *regs;
-};
-
-void sfc_set_xip(struct SerialFlashCtx *ctx, int en)
+/* switch XIP mode (flash readable through the memory map) on or off. */
+void sfc_set_xip(struct SerialFlashPriv *sfc, int en)
 {
-    if (en == ctx->xip)
+    if (en == sfc->xip)
         return;
     if (en)
-        ctx->regs[0x10 / 4] |= 0x100000u;
+        sfc->regs[SFC_CTRL] |= SFC_CTRL_XIP;
     else
-        ctx->regs[0x10 / 4] &= ~0x100000u;
-    while (ctx->regs[0x10 / 4] & 0x100u)
+        sfc->regs[SFC_CTRL] &= ~SFC_CTRL_XIP;
+    while (sfc->regs[SFC_CTRL] & SFC_CTRL_ABORT)
         ;
-    ctx->xip = en;
+    sfc->xip = en;
 }
 
 /* return 1 if the receive FIFO has data. */
-unsigned int sfc_rx_ready(struct SerialWrap *s)
+int sfc_rx_ready(struct SerialFlashPriv *sfc)
 {
-    return (s->regs[6] >> 1) & 1U;
+    return (sfc->regs[SFC_STATUS] >> 1) & 1U;
 }
 
 /* return 1 if the transmit FIFO has room. */
-unsigned int sfc_tx_ready(struct SerialWrap *s)
+int sfc_tx_ready(struct SerialFlashPriv *sfc)
 {
-    return s->regs[6] & 1U;
+    return sfc->regs[SFC_STATUS] & SFC_STATUS_TX_READY;
 }
 
 /* return 1 if the command has finished. */
-unsigned int sfc_cmd_complete(struct SerialWrap *s)
+int sfc_cmd_complete(struct SerialFlashPriv *sfc)
 {
-    return s->regs[9] & 1U;
+    return sfc->regs[SFC_INT_STATUS] & SFC_INT_STATUS_CMD_COMPLETE;
 }
 
-void sfc_read_info(struct SerialFlashCtx *ctx, struct SfcInfo *out)
+void sfc_read_info(struct SerialFlashPriv *sfc, struct SfcInfo *out)
 {
-    out->revision = ctx->regs[0x50 / 4];
-    out->b31 = ctx->regs[0x54 / 4] >> 31;
-    out->b29 = (ctx->regs[0x54 / 4] >> 29) & 1u;
-    out->b24 = (ctx->regs[0x54 / 4] >> 24) & 1u;
-    out->b30 = (ctx->regs[0x54 / 4] >> 30) & 1u;
-    out->b25 = (ctx->regs[0x54 / 4] >> 25) & 1u;
-    out->byte1 = (ctx->regs[0x54 / 4] >> 8) & 0xFFu;
-    out->byte0 = ctx->regs[0x54 / 4] & 0xFFu;
+    out->revision = sfc->regs[SFC_REVISION];
+    out->feature_b31 = sfc->regs[SFC_FEATURE] >> 31;
+    out->feature_b29 = (sfc->regs[SFC_FEATURE] >> 29) & 1u;
+    out->dtr_supported = (sfc->regs[SFC_FEATURE] >> 24) & 1u;
+    out->feature_b30 = (sfc->regs[SFC_FEATURE] >> 30) & 1u;
+    out->clk_sync = (sfc->regs[SFC_FEATURE] >> 25) & 1u;
+    out->rx_fifo_size = SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]);
+    out->tx_fifo_size = SFC_FEATURE_TX_FIFO_SIZE(sfc->regs[SFC_FEATURE]);
 }
 
-void sfc_abort(struct SerialFlashCtx *ctx)
+void sfc_abort(struct SerialFlashPriv *sfc)
 {
-    ctx->regs[0x10 / 4] |= 0x100u;
-    while (ctx->regs[0x10 / 4] & 0x100u)
+    sfc->regs[SFC_CTRL] |= SFC_CTRL_ABORT;
+    while (sfc->regs[SFC_CTRL] & SFC_CTRL_ABORT)
         ;
 }
 
-void sfc_set_clk_mode(struct SerialFlashCtx *u)
+/* select SPI mode 0 or 3. */
+void sfc_set_clk_mode(struct SerialFlashPriv *sfc)
 {
-    u->regs[4] &= ~0x10U;
-    u->regs[4] |= (u->clk_mode & 1U) << 4;
+    sfc->regs[SFC_CTRL] &= ~SFC_CTRL_CLK_MODE;
+    sfc->regs[SFC_CTRL] |= (sfc->clk_mode & 1U) << 4;
 }
 
-void sfc_set_clk_div(struct SerialFlashCtx *u)
+/* set the clock divider to 2 * (clk_div + 1). */
+void sfc_set_clk_div(struct SerialFlashPriv *sfc)
 {
-    u->regs[4] &= ~3U;
-    u->regs[4] |= u->clk_div & 3U;
+    sfc->regs[SFC_CTRL] &= ~SFC_CTRL_CLK_DIV;
+    sfc->regs[SFC_CTRL] |= sfc->clk_div & SFC_CTRL_CLK_DIV;
 }
 
 /* leave XIP mode, abort any command and set the clock up again. */
-int sfc_reset(void *ctx)
+int sfc_reset(struct SerialFlashPriv *sfc)
 {
-    sfc_set_xip(ctx, 0);
-    sfc_abort(ctx);
-    sfc_set_clk_mode(ctx);
-    sfc_set_clk_div(ctx);
+    sfc_set_xip(sfc, 0);
+    sfc_abort(sfc);
+    sfc_set_clk_mode(sfc);
+    sfc_set_clk_div(sfc);
     return 0;
 }
 
-unsigned int sfc_read_fifo(unsigned int **ctx, unsigned char *dst, unsigned int len)
+/* read a word, or the last 1-3 bytes, from the FIFO; returns how many bytes are still to come. */
+unsigned int sfc_read_fifo(struct SerialFlashPriv *sfc, void *dst, unsigned int len)
 {
     unsigned int i = 0;
     if (len <= 3u) {
         while (len != 0u) {
-            dst[i++] = *(volatile unsigned char *)((unsigned char *)ctx[0] + 0x100);
+            ((unsigned char *)dst)[i++] = *(volatile unsigned char *)&sfc->regs[SFC_DATA];
             len--;
         }
     } else {
-        *(unsigned int *)dst = *(volatile unsigned int *)((unsigned char *)ctx[0] + 0x100);
+        *(unsigned int *)dst = sfc->regs[SFC_DATA];
         len -= 4u;
     }
     return len;
 }
 
-unsigned int sfc_write_fifo(unsigned int **ctx, const unsigned char *src, unsigned int len)
+/* write a word, or the last 1-3 bytes, to the FIFO; returns how many bytes are still to come. */
+unsigned int sfc_write_fifo(struct SerialFlashPriv *sfc, const void *src, unsigned int len)
 {
     unsigned int i = 0;
     if (len <= 3u) {
         while (len != 0u) {
-            unsigned char b = src[i];
+            unsigned char b = ((const unsigned char *)src)[i];
             len--;
             i++;
-            *(volatile unsigned char *)((unsigned char *)ctx[0] + 0x100) = b;
+            *(volatile unsigned char *)&sfc->regs[SFC_DATA] = b;
         }
     } else {
-        *(volatile unsigned int *)((unsigned char *)ctx[0] + 0x100) = *(const unsigned int *)src;
+        sfc->regs[SFC_DATA] = *(const unsigned int *)src;
         len -= 4u;
     }
     return len;
 }
 
-int sfc_write_cmd_regs(volatile unsigned int * volatile *ctx, unsigned int a, unsigned int b, unsigned int c, unsigned int d)
+int sfc_write_cmd_regs(struct SerialFlashPriv *sfc, unsigned int cmd0, unsigned int cmd1, unsigned int cmd2,
+                       unsigned int cmd3)
 {
-    ctx[0][0] = a;
-    ctx[0][1] = b;
-    ctx[0][2] = c;
-    ctx[0][3] = d;
+    sfc->regs[SFC_CMD0] = cmd0;
+    sfc->regs[SFC_CMD1] = cmd1;
+    sfc->regs[SFC_CMD2] = cmd2;
+    sfc->regs[SFC_CMD3] = cmd3;
     return 0;
 }
 
 /* wait up to ms for the command to finish, then acknowledge it. */
-int sfc_wait_cmd_complete(struct SerialFlashCtx *ctx, unsigned int ms)
+int sfc_wait_cmd_complete(struct SerialFlashPriv *sfc, unsigned int ms)
 {
     unsigned short timeout = (unsigned short)((ms << 15) / 1000u);
 
-    if (poll_until_timeout(sfc_cmd_complete, ctx, timeout)) {
-        ctx->regs[9] |= 1u;
-        ctx->regs[8] &= ~2u;
+    if (poll_until_timeout(sfc_cmd_complete, sfc, timeout)) {
+        sfc->regs[SFC_INT_STATUS] |= SFC_INT_STATUS_CMD_COMPLETE;
+        sfc->regs[SFC_INT_CTRL] &= ~SFC_INT_CTRL_CMD_COMPLETE;
         return 0;
     }
     return -50;
 }
 
-/* start a flash command; with wait_flag (in ms), also wait for it to finish. */
-int sfc_start_cmd(unsigned int *ctx, struct SfcCmd cfg, unsigned int wait_flag)
+/* start a flash command; if ms is not 0, also wait up to that long for it to finish. */
+int sfc_start_cmd(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int ms)
 {
-    typedef void (*SfcWriteCmdFn)(void *, unsigned int, unsigned int, unsigned int, unsigned int);
-    volatile unsigned int *regs;
-    unsigned int w1, w2;
+    unsigned int cmd1, cmd3;
 
-    sfc_set_xip(ctx, 0);
+    sfc_set_xip(sfc, 0);
 
-    w2 = (((unsigned int)cfg.continuous & 1u) << 28) | (((unsigned int)cfg.opcode_len & 3u) << 24) |
-         ((unsigned int)cfg.dummy_cycles << 16) | (cfg.addr_len & 7u);
-    regs = (volatile unsigned int *)ctx[0];
-    regs[0x24 / 4] |= 1u;
-    w1 = ((unsigned int)cfg.opcode << 24) | ((unsigned int)cfg.continue_code << 16) |
-         (((unsigned int)cfg.chip_select & 3u) << 8) | (((unsigned int)cfg.io_mode << 5) & 0xFFu) |
-         (((unsigned int)cfg.dtr & 1u) << 4) | (((unsigned int)cfg.status_mode & 1u) << 3) |
-         (((unsigned int)cfg.read_status & 1u) << 2) | (((unsigned int)cfg.write & 1u) << 1);
+    cmd1 = (((unsigned int)cfg.continuous & 1u) << 28) | (((unsigned int)cfg.opcode_len & 3u) << 24) |
+           ((unsigned int)cfg.dummy_cycles << 16) | (cfg.addr_len & 7u);
+    sfc->regs[SFC_INT_STATUS] |= SFC_INT_STATUS_CMD_COMPLETE;
+    cmd3 = ((unsigned int)cfg.opcode << 24) | ((unsigned int)cfg.continue_code << 16) |
+           (((unsigned int)cfg.chip_select & 3u) << 8) | (((unsigned int)cfg.io_mode << 5) & 0xFFu) |
+           (((unsigned int)cfg.dtr & 1u) << 4) | (((unsigned int)cfg.status_mode & 1u) << 3) |
+           (((unsigned int)cfg.read_status & 1u) << 2) | (((unsigned int)cfg.write & 1u) << 1);
 
-    ((SfcWriteCmdFn)ctx[3])(ctx, cfg.addr, w2, cfg.data_len, w1);
-    regs = (volatile unsigned int *)ctx[0];
-    regs[0x20 / 4] |= 2u;
-    if (wait_flag)
-        return sfc_wait_cmd_complete(ctx, wait_flag);
+    sfc->write_cmd_regs(sfc, cfg.addr, cmd1, cfg.data_len, cmd3);
+    sfc->regs[SFC_INT_CTRL] |= SFC_INT_CTRL_CMD_COMPLETE;
+    if (ms)
+        return sfc_wait_cmd_complete(sfc, ms);
     return 0;
 }
 
 /* run a status command and return the flash status byte, or a negative error. */
-int sfc_read_flash_status(unsigned int *ctx, struct SfcCmd cfg, unsigned int wait_flag)
+int sfc_read_flash_status(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int ms)
 {
-    int rc = sfc_start_cmd(ctx, cfg, wait_flag);
+    int rc = sfc_start_cmd(sfc, cfg, ms);
 
-    if (rc == 0) {
-        volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
-        return (int)(regs[0x28 / 4] & 0xFFu);
-    }
+    if (rc == 0)
+        return (int)(sfc->regs[SFC_FLASH_STATUS] & 0xFFu);
     return rc;
 }
 
-int sfc_wait_rx_ready(void *ctx)
+int sfc_wait_rx_ready(struct SerialFlashPriv *sfc)
 {
-    return poll_until_timeout(sfc_rx_ready, ctx, 0xA3u) ? 0 : -50;
+    return poll_until_timeout(sfc_rx_ready, sfc, 0xA3u) ? 0 : -50;
 }
 
 /* run a read command and fetch count bytes; returns the number read. */
-int sfc_read_data(unsigned int *ctx, struct SfcCmd cfg, unsigned int *buf,
-                 unsigned int count, unsigned int flag)
+int sfc_read_data(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int *buf, unsigned int count, unsigned int ms)
 {
     unsigned int rem = count;
     int rc;
 
-    sfc_start_cmd(ctx, cfg, 0u);
+    sfc_start_cmd(sfc, cfg, 0u);
     rc = -50;
     while ((int)rem > 0) {
         unsigned int fifo;
         unsigned int chunk;
         unsigned int n;
-        volatile unsigned int *regs;
 
-        rc = sfc_wait_rx_ready(ctx);
+        rc = sfc_wait_rx_ready(sfc);
         if (rc != 0)
             break;
-        regs = (volatile unsigned int *)ctx[0];
-        fifo = (regs[0x54 / 4] >> 8) & 0xFFu;
-        chunk = ((unsigned int)rem >= fifo) ? ((regs[0x54 / 4] >> 8) & 0xFFu) : (unsigned int)rem;
+        fifo = SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]);
+        chunk = (rem >= fifo) ? SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]) : rem;
         n = chunk;
         while (n != 0u) {
-            n = ((unsigned int (*)(unsigned int *, unsigned int *, unsigned int))ctx[1])(ctx, buf, n);
+            n = sfc->read_fifo(sfc, buf, n);
             buf++;
         }
-        rem -= (int)chunk;
+        rem -= chunk;
     }
-    if (rc == 0 && sfc_wait_cmd_complete(ctx, flag) != 0)
-        rem = (int)count;
-    return (int)count - rem;
+    if (rc == 0 && sfc_wait_cmd_complete(sfc, ms) != 0)
+        rem = count;
+    return (int)(count - rem);
 }
 
-int sfc_wait_tx_ready(void *ctx)
+int sfc_wait_tx_ready(struct SerialFlashPriv *sfc)
 {
-    return poll_until_timeout(sfc_tx_ready, ctx, 0xA3u) ? 0 : -50;
+    return poll_until_timeout(sfc_tx_ready, sfc, 0xA3u) ? 0 : -50;
 }
 
-/* run a write command and send count bytes; returns the number written. Like the read side, it takes the
-   FIFO size from bits 8-15. */
-int sfc_write_data(unsigned int *ctx, struct SfcCmd cfg, unsigned int *buf,
-                 unsigned int count, unsigned int flag)
+/* run a write command and send count bytes; returns the number written. Like the read side, it uses the
+   size of the receive FIFO. */
+int sfc_write_data(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int *buf, unsigned int count, unsigned int ms)
 {
     unsigned int rem = count;
     int rc;
 
-    sfc_start_cmd(ctx, cfg, 0u);
+    sfc_start_cmd(sfc, cfg, 0u);
     rc = -50;
     while ((int)rem > 0) {
         unsigned int fifo;
         unsigned int chunk;
         unsigned int n;
-        volatile unsigned int *regs;
 
-        rc = sfc_wait_tx_ready(ctx);
+        rc = sfc_wait_tx_ready(sfc);
         if (rc != 0)
             break;
-        regs = (volatile unsigned int *)ctx[0];
-        fifo = (regs[0x54 / 4] >> 8) & 0xFFu;
-        chunk = ((unsigned int)rem >= fifo) ? ((regs[0x54 / 4] >> 8) & 0xFFu) : (unsigned int)rem;
+        fifo = SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]);
+        chunk = (rem >= fifo) ? SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]) : rem;
         n = chunk;
         while (n != 0u) {
-            n = ((unsigned int (*)(unsigned int *, unsigned int *, unsigned int))ctx[2])(ctx, buf, n);
+            n = sfc->write_fifo(sfc, buf, n);
             buf++;
         }
-        rem -= (int)chunk;
+        rem -= chunk;
     }
-    if (rc == 0 && sfc_wait_cmd_complete(ctx, flag) != 0)
-        rem = (int)count;
-    return (int)count - rem;
+    if (rc == 0 && sfc_wait_cmd_complete(sfc, ms) != 0)
+        rem = count;
+    return (int)(count - rem);
 }
 
 /* commands of the serial flash controller. */
-void sfc_drv_ioctl(unsigned int *drv, unsigned int *req)
+void sfc_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
-    int cmd = (int)req[0];
-    unsigned int *wrap;
+    struct Driver *drv;
+    int cmd = (int)req->cmd;
 
-    req[2] = 0u;
-    wrap = (unsigned int *)drv[7];
+    req->status = 0;
+    drv = (struct Driver *)nu->info;
     switch (cmd) {
     case 1:
-        sfc_reset((void *)wrap[19]);
+        sfc_reset(drv->priv);
         break;
     case 7:
         return;
     case 1000:
-        sfc_read_info((void *)wrap[19], (void *)req[4]);
+        sfc_read_info(drv->priv, (struct SfcInfo *)req->arg1);
         break;
     case 1001: {
-        int *p = (int *)req[4];
+        const struct SfcCmd *flash_cmd = (const struct SfcCmd *)req->arg1;
 
-        req[2] = (unsigned int)sfc_start_cmd(
-            (void *)wrap[19], *(const struct SfcCmd *)p, req[1]);
+        req->status = sfc_start_cmd(drv->priv, *flash_cmd, req->timeout);
         break;
     }
     case 1002: {
-        int *p = (int *)req[4];
-        unsigned int n = (unsigned int)sfc_read_data(
-            (void *)wrap[19], *(const struct SfcCmd *)p, (unsigned int *)req[9], req[7], req[1]);
+        const struct SfcCmd *flash_cmd = (const struct SfcCmd *)req->arg1;
+        unsigned int n = sfc_read_data(drv->priv, *flash_cmd, (unsigned int *)req->buf, req->len, req->timeout);
 
-        req[8] = n;
-        if (n != req[7])
-            req[2] = (unsigned int)-50;
+        req->done = n;
+        if (n != req->len)
+            req->status = -50;
         break;
     }
     case 1003: {
-        int *p = (int *)req[4];
+        const struct SfcCmd *flash_cmd = (const struct SfcCmd *)req->arg1;
 
-        req[2] = (unsigned int)sfc_read_flash_status((void *)wrap[19], *(const struct SfcCmd *)p, req[1]);
-        if ((int)req[2] >= 0) {
-            req[3] = req[2];
-            req[2] = 0u;
+        req->status = sfc_read_flash_status(drv->priv, *flash_cmd, req->timeout);
+        if (req->status >= 0) {
+            req->arg0 = req->status;
+            req->status = 0;
         } else {
-            req[3] = 0u;
+            req->arg0 = 0u;
         }
         break;
     }
     case 1004: {
-        int *p = (int *)req[4];
-        unsigned int n = (unsigned int)sfc_write_data(
-            (void *)wrap[19], *(const struct SfcCmd *)p, (unsigned int *)req[9], req[7], req[1]);
+        const struct SfcCmd *flash_cmd = (const struct SfcCmd *)req->arg1;
+        unsigned int n = sfc_write_data(drv->priv, *flash_cmd, (unsigned int *)req->buf, req->len, req->timeout);
 
-        req[8] = n;
-        if (n != req[7])
-            req[2] = (unsigned int)-50;
+        req->done = n;
+        if (n != req->len)
+            req->status = -50;
         break;
     }
     case 1005:
-        sfc_set_xip((void *)wrap[19], 1);
+        sfc_set_xip(drv->priv, 1);
         break;
     case 1006:
-        sfc_set_xip((void *)wrap[19], 0);
+        sfc_set_xip(drv->priv, 0);
         break;
     default:
-        req[2] = (unsigned int)-6;
+        req->status = -6;
         break;
     }
 }

@@ -57,10 +57,10 @@ void boot_fatal_error(unsigned int a, unsigned int b)
 unsigned char sum8_checksum(const unsigned char *buf, unsigned short len)
 {
     unsigned char sum = 0;
-    unsigned int i;
+    unsigned short i;
 
-    for (i = 0; (unsigned short)i < len; i++)
-        sum = (unsigned char)(sum + buf[i]);
+    for (i = 0; i < len; i++)
+        sum += buf[i];
     return sum;
 }
 

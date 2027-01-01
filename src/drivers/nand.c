@@ -165,17 +165,17 @@ void nand_drv_ioctl(unsigned int *drv, unsigned int *req_raw)
 }
 
 /* look for the flash chip once (CX II only). GPIO 29 is driven low before the probe. */
-unsigned int cx2_nand_hw_probe(unsigned char *drv)
+int cx2_nand_hw_probe(struct Driver *drv)
 {
-    unsigned int *ctx = *(unsigned int **)(drv + 76);
+    unsigned int *ctx = (unsigned int *)drv->priv;
 
     if (is_model_cx2() && ctx[0] == 0u) {
         gpio_set_direction(29u, 0u);
         gpio_set_output(29u, 0u);
         delay_ms_thunk(2u);
         if (nand_probe_otp_geom() == 0)
-        ctx[1] = 1u;
-    ctx[0] = 1u;
+            ctx[1] = 1u;
+        ctx[0] = 1u;
     }
     return ctx[1];
 }

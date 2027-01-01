@@ -3,6 +3,8 @@
    g_init_tbl_start order by drv_init_all. Descriptors are followed by driver private data. */
 
 #include "drv_table.h"
+#include "model.h"
+#include "serial_flash.h"
 
 struct Driver g_drv_crypt_sha = {
     .init = drv_register_and_init,
@@ -46,7 +48,7 @@ struct Driver g_drv_mf_data = {
     .close = drv_close,
     .present = thunk_is_model_cx2,
     .priv = &g_mf_data_priv,
-    .field_60 = 3u,
+    .pool_ids = { 3u, 0u },
     .id = 23u,
     .name = "mf-data{default}",
     .ioctl = mf_data_drv_ioctl,
@@ -75,7 +77,7 @@ struct Driver g_drv_nand = {
     .close = drv_close,
     .present = cx2_nand_hw_probe,
     .priv = g_nand_priv,
-    .field_5c = 1u,
+    .reports_busy = 1u,
     .id = 8u,
     .name = "Serial NAND Flash",
     .ioctl = nand_drv_ioctl,
@@ -98,7 +100,7 @@ struct Driver g_drv_pmu = {
     .close = drv_close,
     .present = thunk_is_model_cx2,
     .priv = &g_pmu_priv,
-    .field_5c = 1u,
+    .reports_busy = 1u,
     .id = 15u,
     .name = "Aladdin PMU",
     .ioctl = pmu_drv_ioctl,
@@ -129,7 +131,7 @@ struct Driver g_drv_serial2 = {
     .close = drv_close,
     .present = thunk_is_model_cx2,
     .priv = &g_serial2_priv,
-    .field_5c = 1u,
+    .reports_busy = 1u,
     .id = 7u,
     .sub_id = 1u,
     .name = "Serial Port 2",
@@ -142,7 +144,7 @@ struct Driver g_drv_serial1 = {
     .close = drv_close,
     .present = return_one,
     .priv = &g_serial1_priv,
-    .field_5c = 1u,
+    .reports_busy = 1u,
     .id = 7u,
     .name = "Serial Port 1",
     .ioctl = serial_drv_ioctl,
@@ -180,7 +182,13 @@ struct Driver g_drv_serial_flash = {
 };
 
 struct SerialFlashPriv g_serial_flash_priv = {
-    0xB8000000u, sfc_read_fifo, sfc_write_fifo, sfc_write_cmd_regs, { 0u, 0u, 1u, 1u, 1u }
+    .regs = (volatile unsigned int *)0xB8000000u,
+    .read_fifo = sfc_read_fifo,
+    .write_fifo = sfc_write_fifo,
+    .write_cmd_regs = sfc_write_cmd_regs,
+    .xip = 1,
+    .clk_mode = 1u,
+    .clk_div = 1u,
 };
 
 struct Driver g_drv_timer = {

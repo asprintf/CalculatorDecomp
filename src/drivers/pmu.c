@@ -608,13 +608,13 @@ unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode)
 unsigned int pmu_rail0_on(void)
 {
     mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x01000C00u);
-    return poll_until_timeout((volatile unsigned int *)pmu_rail0_is_ready, 0, 163);
+    return poll_until_timeout(pmu_rail0_is_ready, 0, 163);
 }
 
 unsigned int pmu_rail1_on(void)
 {
     mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x01003000u);
-    return poll_until_timeout((volatile unsigned int *)pmu_rail1_is_ready, 0, 163);
+    return poll_until_timeout(pmu_rail1_is_ready, 0, 163);
 }
 
 /* switch rail 0 or 1 on (state 0) or off (1 or 2). What the two rails feed is not known. */

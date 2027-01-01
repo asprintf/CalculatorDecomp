@@ -7,6 +7,6 @@ unsigned int timer2_read_inv16(void);
 unsigned int timer2_read_inv16_thunk(void);
 void delay_ms(unsigned int ms);
 void delay_ms_thunk(unsigned int ms);
-int poll_until_timeout(int (*pred)(void *), void *arg, unsigned int timeout);
+int poll_until_timeout(int (*pred)(), void *arg, unsigned int timeout);
 
 #endif /* TIMER_H */

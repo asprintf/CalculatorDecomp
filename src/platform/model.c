@@ -6,14 +6,6 @@
 #include "fatal_err.h"
 #include "update.h"
 
-struct NamedObj {
-    unsigned char pad0[0x24];  /* +0x00..0x23 */
-    unsigned char inline_name[0x50]; /* +0x24..0x73 */
-    unsigned int use_ptr;      /* +0x74 */
-    unsigned int pad1[2];      /* +0x78..0x7F */
-    unsigned char *name_ptr;   /* +0x80 */
-};
-
 extern unsigned int __stack_chk_guard;
 extern volatile unsigned int g_mmio_misc;
 
@@ -41,15 +33,14 @@ int stub_zero_116a4(void) { return 0; }
 
 int stub_zero_116ac(void) { return 0; }
 
-/* return object inline name or external name pointer. */
-void *obj_get_name(struct DrvObj *drv)
+/* return the Nucleus driver that requests to drv go to: its own, or an external one. */
+struct NuDriver *drv_get_nu_driver(struct Driver *drv)
 {
-    struct NamedObj *o = (struct NamedObj *)drv;
-    if (!o)
+    if (!drv)
         return 0;
-    if (o->use_ptr)
-        return o->name_ptr;
-    return o->inline_name;
+    if (drv->use_ext_nu)
+        return drv->ext_nu;
+    return &drv->nu;
 }
 
 void misc_cache_chip_id(void)

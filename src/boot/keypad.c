@@ -248,6 +248,6 @@ void keypad_hisr_handler(void)
 
 int keypad_wait_ready(void)
 {
-    poll_until_timeout((int (*)(void *))keypad_scan_done, 0, 0x666u);
+    poll_until_timeout(keypad_scan_done, 0, 0x666u);
     return keypad_total_pressed() != 0;
 }

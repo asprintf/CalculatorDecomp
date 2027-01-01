@@ -1,29 +1,9 @@
 #ifndef DRV_TABLE_H
 #define DRV_TABLE_H
 
-/* Driver descriptor and private data layouts used by the device table (src/drivers/drv_table.c).
-   The driver entry points are declared without parameters: the table stores them untyped. */
+/* Private data layouts and driver entry points used by the device table (drv_table.c). */
 
-typedef void (*DrvFn)();
-
-struct Driver {
-    DrvFn init;                 /* +0x00 */
-    DrvFn close;                /* +0x04 */
-    DrvFn present;              /* +0x08: returns 1 if the hardware exists */
-    unsigned int registered;    /* +0x0C */
-    unsigned int disabled;      /* +0x10 */
-    unsigned int pad_14[14];    /* +0x14: Nucleus driver block and open arguments */
-    void *priv;                 /* +0x4C */
-    unsigned int pad_50[3];     /* +0x50 */
-    unsigned int field_5c;      /* +0x5C */
-    unsigned int field_60;      /* +0x60 */
-    unsigned int id;            /* +0x64 */
-    unsigned int sub_id;        /* +0x68 */
-    const char *name;           /* +0x6C */
-    DrvFn ioctl;                /* +0x70 */
-    unsigned int pad_74[4];     /* +0x74 */
-    unsigned int base;          /* +0x84: register base (serial ports only) */
-};
+#include "drv.h"
 
 struct GpioPriv { unsigned char *pin_map; unsigned int base; unsigned int field_08; };
 struct MfDataPriv { unsigned int *state; unsigned int *defaults; unsigned int field_08; };
@@ -42,23 +22,14 @@ struct SerialPriv {
     unsigned int pad_94[6];     /* +0x94 */
 };
 
-struct SerialFlashPriv {
-    unsigned int base;
-    DrvFn read_cb, write_cb, set_regs_cb;
-    unsigned int words[5];
-};
-
 extern struct GpioPriv g_gpio_priv;
 extern struct MfDataPriv g_mf_data_priv;
 extern struct PmuPriv g_pmu_priv;
 extern struct SerialPriv g_serial1_priv, g_serial2_priv;
-extern struct SerialFlashPriv g_serial_flash_priv;
 extern unsigned int g_nand_priv[], g_ptt_data_priv[], g_mf_data_state[];
 
+int cx2_nand_hw_probe(struct Driver *drv);
 void crypt_sha_drv_ioctl();
-void cx2_nand_hw_probe();
-void drv_close();
-void drv_register_and_init();
 void efuse_drv_ioctl();
 void gpio_drv_ioctl();
 void mf_data_drv_ioctl();
@@ -66,14 +37,9 @@ void nand_drv_ioctl();
 void nand_part_drv_ioctl();
 void ptt_drv_ioctl();
 void pmu_drv_ioctl();
-void return_one();
 void sdram_drv_ioctl();
 void serial_drv_ioctl();
-void thunk_is_model_cx2();
 void timer_drv_ioctl();
 void sfc_drv_ioctl();
-void sfc_read_fifo();
-void sfc_write_cmd_regs();
-void sfc_write_fifo();
 
 #endif

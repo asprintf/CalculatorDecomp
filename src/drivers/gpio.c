@@ -250,7 +250,7 @@ int gpio_get_snapshot(void *ptr)
     if (!ptr)
         return -15;
     req.cmd = 0x3F6u;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg0 = 0;
     req.arg1 = (unsigned int)ptr;
     return gpio_ioctl(&req);
@@ -264,7 +264,7 @@ int gpio_get_pin_number(unsigned int arg)
         return -113;
     req.cmd = 0x3F5u;
     req.arg0 = arg;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg1 = 0;
     if (gpio_ioctl(&req) != 0)
         return -113;
@@ -279,7 +279,7 @@ int gpio_int_disable(unsigned int slot)
         return -113;
     req.cmd = 0x3F4u;
     req.arg0 = slot;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg1 = 0;
     return gpio_ioctl(&req);
 }
@@ -292,7 +292,7 @@ int gpio_int_enable(unsigned int slot)
         return -113;
     req.cmd = 0x3F3u;
     req.arg0 = slot;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg1 = 0;
     return gpio_ioctl(&req);
 }
@@ -305,7 +305,7 @@ int gpio_int_ack(unsigned int slot)
         return -113;
     req.cmd = 0x3F2u;
     req.arg0 = slot;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg1 = 0;
     return gpio_ioctl(&req);
 }
@@ -318,7 +318,7 @@ int gpio_int_raw(unsigned int arg)
         return 143;
     req.cmd = 0x3F1u;
     req.arg0 = arg;
-    req.flags = 0;
+    req.timeout = 0;
     if (gpio_ioctl(&req) != 0)
         return 0;
     return (unsigned char)req.arg0;
@@ -332,7 +332,7 @@ int gpio_int_pending(unsigned int arg)
         return 143;
     req.cmd = 0x3F0u;
     req.arg0 = arg;
-    req.flags = 0;
+    req.timeout = 0;
     if (gpio_ioctl(&req) != 0)
         return 0;
     return (unsigned char)req.arg0;
@@ -346,7 +346,7 @@ int gpio_get_input(unsigned int arg)
         return 143;
     req.cmd = 0x3EFu;
     req.arg0 = arg;
-    req.flags = 0;
+    req.timeout = 0;
     if (gpio_ioctl(&req) != 0)
         return 0;
     return (unsigned char)req.arg0;
@@ -359,7 +359,7 @@ int gpio_set_output(unsigned int slot, unsigned int arg)
     if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3EEu;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg0 = slot;
     req.arg1 = arg;
     return gpio_ioctl(&req);
@@ -372,7 +372,7 @@ int gpio_set_reg24(unsigned int slot, unsigned int arg)
     if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3EDu;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg0 = slot;
     req.arg1 = arg;
     return gpio_ioctl(&req);
@@ -385,7 +385,7 @@ int gpio_set_sticky(unsigned int slot, unsigned int arg)
     if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3ECu;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg0 = slot;
     req.arg1 = arg;
     return gpio_ioctl(&req);
@@ -398,7 +398,7 @@ int gpio_set_invert(unsigned int slot, unsigned int arg)
     if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3EBu;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg0 = slot;
     req.arg1 = arg;
     return gpio_ioctl(&req);
@@ -411,7 +411,7 @@ int gpio_set_direction(unsigned int slot, unsigned int arg)
     if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3EAu;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg0 = slot;
     req.arg1 = arg;
     return gpio_ioctl(&req);
@@ -424,7 +424,7 @@ int gpio_configure(unsigned int a, void *ptr)
     if (!ptr)
         return -15;
     req.cmd = 0x3E9u;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg0 = a;
     req.arg1 = (unsigned int)ptr;
     return gpio_ioctl(&req);

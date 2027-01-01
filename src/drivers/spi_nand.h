@@ -3,11 +3,9 @@
 
 /* Serial NAND chip access: page and spare transfers, ECC status, bad blocks, erase. */
 
-struct SpiDesc {
-    unsigned int w[5];
-};
+struct SfcCmd;
 
-void spi_nand_build_cmd(struct SpiDesc *desc, unsigned char op, unsigned int arg0, unsigned int arg2);
+void spi_nand_build_cmd(struct SfcCmd *out, unsigned char op, unsigned int addr, unsigned int len);
 unsigned int nand_page_number(unsigned int n);
 unsigned int spi_nand_read_status_ecc(void);
 int spi_nand_unlock_blocks(void);

@@ -45,7 +45,7 @@ int ptt_cmd_read_first_u16(unsigned short *out)
         unsigned int c;
     } tmp;
     req.cmd = 0x3EBu;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg1 = (unsigned int)&tmp;
     ptt_ioctl(&req);
     *out = tmp.a;
@@ -62,7 +62,7 @@ int ptt_cmd_write_entry(unsigned short a, unsigned short b, unsigned int c)
         unsigned int c;
     } pkt;
     req.cmd = 0x3EAu;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg1 = (unsigned int)&pkt;
     pkt.a = a;
     pkt.b = b;
@@ -81,7 +81,7 @@ unsigned int ptt_cmd_read_entry(unsigned short *a1, unsigned short *a2, unsigned
     } out;
 
     req.cmd = 0x3E9u;
-    req.flags = 0;
+    req.timeout = 0;
     req.arg1 = (unsigned int)&out;
     ptt_ioctl(&req);
     *a1 = out.w0;
@@ -94,7 +94,7 @@ void ptt_cmd_reload(void)
 {
     struct DrvReq req;
     req.cmd = 0x3ECu;
-    req.flags = 0;
+    req.timeout = 0;
     ptt_ioctl(&req);
 }
 

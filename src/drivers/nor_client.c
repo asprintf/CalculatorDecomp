@@ -5,7 +5,7 @@
 #include "nor_client.h"
 #include "drv.h"
 
-struct DrvObj *nor_open(unsigned int arg) { return drv_open(20, arg); }
+struct Driver *nor_open(unsigned int arg) { return drv_open(20, arg); }
 
 int nor_cmd_1040(unsigned int idx, unsigned int arg)
 {
@@ -21,10 +21,10 @@ int nor_cmd_1030(unsigned int idx, unsigned int in1, unsigned int *io)
 {
     struct DrvReq req;
     req.cmd = 0x406u;
-    req.arg3 = *io;
-    req.in1 = in1;
+    req.len = *io;
+    req.buf = (void *)in1;
     drv_ioctl(nor_open(idx), &req);
-    *io = req.out0;
+    *io = req.done;
     return req.status;
 }
 
@@ -41,7 +41,7 @@ int nor_cmd_1021(unsigned int idx, unsigned int a, unsigned int b)
     struct DrvReq req;
     req.cmd = 0x3FDu;
     req.arg0 = a;
-    req.arg3 = b;
+    req.len = b;
     drv_ioctl(nor_open(idx), &req);
     return req.status;
 }
@@ -61,10 +61,10 @@ int nor_cmd_write(unsigned int idx, unsigned int a, unsigned int in1, unsigned i
     struct DrvReq req;
     req.cmd = 0x3F2u;
     req.arg0 = a;
-    req.arg3 = *io;
-    req.in1 = in1;
+    req.len = *io;
+    req.buf = (void *)in1;
     drv_ioctl(nor_open(idx), &req);
-    *io = req.out0;
+    *io = req.done;
     return req.status;
 }
 
@@ -74,10 +74,10 @@ int nor_cmd_1001(unsigned int idx, unsigned int a, unsigned int in1, unsigned in
     struct DrvReq req;
     req.cmd = 0x3E9u;
     req.arg0 = a;
-    req.arg3 = *io;
-    req.in1 = in1;
+    req.len = *io;
+    req.buf = (void *)in1;
     drv_ioctl(nor_open(idx), &req);
-    *io = req.out0;
+    *io = req.done;
     return req.status;
 }
 
@@ -87,10 +87,10 @@ int nor_cmd_1000(unsigned int idx, unsigned int a, unsigned int in1, unsigned in
     struct DrvReq req;
     req.cmd = 0x3E8u;
     req.arg0 = a;
-    req.arg3 = *io;
-    req.in1 = in1;
+    req.len = *io;
+    req.buf = (void *)in1;
     drv_ioctl(nor_open(idx), &req);
-    *io = req.out0;
+    *io = req.done;
     return req.status;
 }
 

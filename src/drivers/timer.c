@@ -119,7 +119,7 @@ void timer_restore_sp804_all(const unsigned int *in)
 }
 
 /* poll pred(arg) until nonzero or timer2-based timeout expires. */
-int poll_until_timeout(int (*pred)(void *), void *arg, unsigned int timeout)
+int poll_until_timeout(int (*pred)(), void *arg, unsigned int timeout)
 {
     unsigned int t0 = timer2_read_inv16();
     int r = 0;
