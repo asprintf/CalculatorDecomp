@@ -19,7 +19,8 @@ Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`
 ```sh
 make match        # compile src/*.c with GCC 4.4.1, compare vs ROM, write docs/progress/match.json
 make match-lib    # byte-check all 6 libgcc.a objects (3,252 / 3,252 bytes)
-make test         # link out/test.elf and run Unicorn differential tests (.venv/bin/python)
+make test         # link out/test.elf and run Unicorn differential tests + deterministic fuzzing (.venv/bin/python)
+FAST=1 make test  # smoke cases only (no fuzz) — OK while iterating, NOT sufficient before a commit
 make progress     # regenerate CHECKLIST.md and docs/progress/*
 make clean        # remove out/
 ```
@@ -27,14 +28,15 @@ Environment variables: `ROM` (default `rom/btrom.img.tns`), `PYTHON` (default `.
 
 ## Workflow for Adding Functions
 1. Pick functions from `decomp/funcs.txt` / `CHECKLIST.md` (and cross-check `docs/NOTES.md` for subsystem/MMIO names).
-2. Write clean C in `src/<module>.c` (using `extern` declarations matching `decomp/data_syms.tsv`).
+2. Write clean C in `src/<module>.c`. Include existing shared headers (`src/libc.h`, `src/drv.h`, `src/pmu.h`, `src/fatal_err.h`, `src/nucleus/nucleus.h`, `src/nucleus/nu_internal.h`, etc.) instead of repeating `extern` prototypes across `.c` files; add new shared prototypes to the defining subsystem's header (and keep global declarations matching `decomp/data_syms.tsv`).
 3. Register new symbols in `decomp/names.tsv` (and new SRAM/MMIO globals in `decomp/data_syms.tsv`).
 4. Add Unicorn differential test cases to `tests/difftest.py` (use `ROM_BASE + 0x...` so `tools/progress.py` marks them tested).
-5. Run `make match && make test && make progress` before committing.
+5. Run `make match && make test && make progress` before committing. Use the full `make test` (with fuzz, ~20-30 s) — `FAST=1` is only for quick iteration and must never be the last test run before a commit.
 
 ## Hard Rules
+- **Prefer headers over duplicate `extern`s:** never copy-paste `extern` function prototypes across `.c` files when a header exists or multiple TUs call the symbol; mismatched return/parameter types break GCC 4.4.1 byte-matching silently.
 - **Never commit** ROM dumps (`rom/`, `*.img*`, `*.bin`), IDA databases/logs, or raw mechanical decompiler output (`ida_export/`).
-- **Never include** decryption keys, key offsets, or key-extraction code anywhere in the repository, docs, or comments. Users must supply their own dump.
+- **Never commit** the decryption keys themselves (the key bytes). Key offsets and tools that copy keys from a user's own dump, such as `tools/inject_keys.py`, are fine. Users must supply their own dump.
 - **Never use** conventional commit prefixes (`feat:`, `chore:`, `fix:`, etc.) — write plain, descriptive commit messages.
 - **Nucleus PLUS v1.15:** this is **not** a clean-room project (earlier work consulted real Nucleus PLUS v1.14 source), so never describe it as one in code, docs, or commit messages. Still do not paste proprietary Nucleus source code into the repo.
 - Keep `tools/progress.py` / `docs/progress/*` / `CHECKLIST.md` generated — never hand-edit them.
