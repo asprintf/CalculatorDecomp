@@ -3,6 +3,7 @@
 
 #include "startup.h"
 #include "nand_client.h"
+#include "nand.h"
 #include "drv.h"
 #include "libc.h"
 #include "nand_parts.h"
@@ -116,207 +117,187 @@ int nand_cmd_set_io_mode(unsigned int arg)
     return req.status;
 }
 
-int nand_cmd_read_pages_raw(unsigned int a1, unsigned int a2, unsigned int a3, unsigned short *a4)
+int nand_cmd_read_pages_raw(unsigned int addr, unsigned char *data, unsigned char *spare, unsigned short *count)
 {
     struct DrvReq req;
-    struct {
-        unsigned int pad0;
-        unsigned int f04;
-        unsigned int pad1;
-        unsigned int f0c;
-        unsigned int f10;
-        unsigned int pad2;
-        unsigned short f18;
-    } p;
+    struct NandPageReq page;
 
     req.cmd = 0x3F0u;
-    p.f04 = a2;
-    p.f0c = a3;
-    req.arg1 = (unsigned int)&p;
-    p.f10 = a1;
-    p.f18 = *a4;
+    page.data = data;
+    page.spare = spare;
+    req.arg1 = (unsigned int)&page;
+    page.addr = addr;
+    page.count = *count;
     drv_ioctl(nand_get_handle(), &req);
-    *a4 = p.f18;
+    *count = page.count;
     return req.status;
 }
 
-/* classify the state byte in the spare area of the page at b (see nand_get_oob_wear_state). */
-int nand_cmd_get_wear_state(unsigned int a, unsigned int b, unsigned int *out)
+/* classify the state byte in the spare area of the page at addr (see nand_get_oob_wear_state). */
+int nand_cmd_get_wear_state(unsigned int tag, unsigned int addr, unsigned int *out)
 {
     struct DrvReq req;
-    unsigned int buf[3];
+    struct NandBlockReq block;
+
     req.cmd = 0x3F3u;
-    buf[0] = a;
-    buf[1] = b;
-    req.arg1 = (unsigned int)buf;
+    block.tag = tag;
+    block.addr = addr;
+    req.arg1 = (unsigned int)&block;
     drv_ioctl(nand_get_handle(), &req);
-    *out = buf[2];
+    *out = block.value;
     return req.status;
 }
 
-unsigned int nand_cmd_is_bad_block(unsigned int a, unsigned int b)
+unsigned int nand_cmd_is_bad_block(unsigned int tag, unsigned int addr)
 {
     struct DrvReq req;
-    unsigned int pair[3];
-    pair[0] = a;
-    pair[1] = b;
+    struct NandBlockReq block;
+
+    block.tag = tag;
+    block.addr = addr;
     req.cmd = 0x3EFu;
-    req.arg1 = (unsigned int)pair;
+    req.arg1 = (unsigned int)&block;
     drv_ioctl(nand_get_handle(), &req);
     return req.arg0;
 }
 
-/* erase c blocks from address b on; a is the access tag. */
-int nand_cmd_erase_blocks(unsigned int a, unsigned int b, unsigned int c)
+/* erase count blocks from addr on. */
+int nand_cmd_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count)
 {
     struct DrvReq req;
-    unsigned int args[3];
-    args[0] = a;
-    args[1] = b;
-    args[2] = c;
+    struct NandBlockReq block;
+
+    block.tag = tag;
+    block.addr = addr;
+    block.value = count;
     req.cmd = 0x3EEu;
-    req.arg1 = (unsigned int)args;
+    req.arg1 = (unsigned int)&block;
     drv_ioctl(nand_get_handle(), &req);
     return req.status;
 }
 
-int nand_cmd_erase_block(unsigned int a, unsigned int b)
+int nand_cmd_erase_block(unsigned int tag, unsigned int addr)
 {
     struct DrvReq req;
-    unsigned int pair[3];
-    pair[0] = a;
-    pair[1] = b;
+    struct NandBlockReq block;
+
+    block.tag = tag;
+    block.addr = addr;
     req.cmd = 0x3EDu;
-    req.arg1 = (unsigned int)pair;
+    req.arg1 = (unsigned int)&block;
     drv_ioctl(nand_get_handle(), &req);
     return req.status;
 }
 
-int nand_cmd_write_spare_user(unsigned int a0, unsigned int a1, unsigned int a2, unsigned char a3, unsigned short *p)
+int nand_cmd_write_spare_user(unsigned int tag, unsigned int addr, unsigned char *user, unsigned char user_len,
+                              unsigned short *count)
 {
     struct DrvReq req;
-    unsigned int args[6];
+    struct NandSpareReq spare;
 
     req.cmd = 0x3F2u;
-    req.arg1 = (unsigned int)args;
-    args[4] = a2;
-    args[1] = a1;
-    args[2] = 0;
-    args[0] = a0;
-    ((unsigned char *)args)[20] = a3;
-    ((unsigned short *)args)[11] = *p;
+    req.arg1 = (unsigned int)&spare;
+    spare.user = user;
+    spare.addr = addr;
+    spare.spare = 0;
+    spare.tag = tag;
+    spare.user_len = user_len;
+    spare.count = *count;
     drv_ioctl(nand_get_handle(), &req);
-    *p = ((unsigned short *)args)[11];
+    *count = spare.count;
     return req.status;
 }
 
-int nand_cmd_read_spare_user(unsigned int a0, unsigned int a1, unsigned int a2, unsigned char a3, unsigned short *p)
+int nand_cmd_read_spare_user(unsigned int tag, unsigned int addr, unsigned char *user, unsigned char user_len,
+                              unsigned short *count)
 {
     struct DrvReq req;
-    unsigned int args[6];
+    struct NandSpareReq spare;
 
     req.cmd = 0x3F1u;
-    req.arg1 = (unsigned int)args;
-    args[4] = a2;
-    args[1] = a1;
-    args[2] = 0;
-    args[0] = a0;
-    ((unsigned char *)args)[20] = a3;
-    ((unsigned short *)args)[11] = *p;
+    req.arg1 = (unsigned int)&spare;
+    spare.user = user;
+    spare.addr = addr;
+    spare.spare = 0;
+    spare.tag = tag;
+    spare.user_len = user_len;
+    spare.count = *count;
     drv_ioctl(nand_get_handle(), &req);
-    *p = ((unsigned short *)args)[11];
+    *count = spare.count;
     return req.status;
 }
 
-int nand_cmd_write_spare(unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4)
+int nand_cmd_write_spare(unsigned int tag, unsigned int addr, unsigned char *buf, unsigned short count)
 {
     struct DrvReq req;
-    struct {
-        unsigned int f00;
-        unsigned int f04;
-        unsigned int f08;
-        unsigned int pad0;
-        unsigned int f10;
-        unsigned char f14;
-        unsigned char pad1;
-        unsigned short f16;
-    } p;
+    struct NandSpareReq spare;
 
     req.cmd = 0x3ECu;
-    p.f00 = a1;
-    p.f08 = a3;
-    p.f04 = a2;
-    req.arg1 = (unsigned int)&p;
-    p.f10 = 0;
-    p.f14 = 0;
-    p.f16 = a4;
+    spare.tag = tag;
+    spare.spare = buf;
+    spare.addr = addr;
+    req.arg1 = (unsigned int)&spare;
+    spare.user = 0;
+    spare.user_len = 0;
+    spare.count = count;
     drv_ioctl(nand_get_handle(), &req);
     return req.status;
 }
 
-int nand_cmd_read_spare(unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4)
+int nand_cmd_read_spare(unsigned int tag, unsigned int addr, unsigned char *buf, unsigned short count)
 {
     struct DrvReq req;
-    struct {
-        unsigned int f00;
-        unsigned int f04;
-        unsigned int f08;
-        unsigned int pad0;
-        unsigned int f10;
-        unsigned char f14;
-        unsigned char pad1;
-        unsigned short f16;
-    } p;
+    struct NandSpareReq spare;
 
     req.cmd = 0x3EBu;
-    p.f00 = a1;
-    p.f08 = a3;
-    p.f04 = a2;
-    req.arg1 = (unsigned int)&p;
-    p.f10 = 0;
-    p.f14 = 0;
-    p.f16 = a4;
+    spare.tag = tag;
+    spare.spare = buf;
+    spare.addr = addr;
+    req.arg1 = (unsigned int)&spare;
+    spare.user = 0;
+    spare.user_len = 0;
+    spare.count = count;
     drv_ioctl(nand_get_handle(), &req);
     return req.status;
 }
 
-int nand_cmd_write_pages(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4, unsigned short *p, unsigned int a6)
+int nand_cmd_write_pages(unsigned int tag, unsigned int addr, unsigned char *data, unsigned char *user,
+                         unsigned short user_len, unsigned short *count, unsigned int unused)
 {
     struct DrvReq req;
-    unsigned int args[7];
+    struct NandPageReq page;
 
-    (void)a6;
-
+    (void)unused;
     req.cmd = 0x3EAu;
-    req.arg1 = (unsigned int)args;
-    args[0] = a0;
-    args[1] = a2;
-    args[2] = a3;
-    args[4] = a1;
-    args[5] = a4;
-    ((unsigned short *)args)[12] = *p;
+    req.arg1 = (unsigned int)&page;
+    page.tag = tag;
+    page.data = data;
+    page.user = user;
+    page.addr = addr;
+    page.user_len = user_len;
+    page.count = *count;
     drv_ioctl(nand_get_handle(), &req);
-    *p = ((unsigned short *)args)[12];
+    *count = page.count;
     return req.status;
 }
 
-int nand_cmd_read_pages(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4, unsigned short *p, unsigned int a6)
+int nand_cmd_read_pages(unsigned int tag, unsigned int addr, unsigned char *data, unsigned char *user,
+                         unsigned short user_len, unsigned short *count, unsigned int unused)
 {
     struct DrvReq req;
-    unsigned int args[7];
+    struct NandPageReq page;
 
-    (void)a6;
-
+    (void)unused;
     req.cmd = 0x3E9u;
-    req.arg1 = (unsigned int)args;
-    args[0] = a0;
-    args[1] = a2;
-    args[2] = a3;
-    args[4] = a1;
-    args[5] = a4;
-    ((unsigned short *)args)[12] = *p;
+    req.arg1 = (unsigned int)&page;
+    page.tag = tag;
+    page.data = data;
+    page.user = user;
+    page.addr = addr;
+    page.user_len = user_len;
+    page.count = *count;
     drv_ioctl(nand_get_handle(), &req);
-    *p = ((unsigned short *)args)[12];
+    *count = page.count;
     return req.status;
 }
 
@@ -466,7 +447,7 @@ int nand_write_units(unsigned int addr, const void *src, unsigned int len)
         wbuf = src;
         len = count * nand_get_page_size();
     }
-    rc = nand_cmd_write_pages(0x20524157u, aligned, (unsigned int)wbuf, 0u, 0u, &count, 1u);
+    rc = nand_cmd_write_pages(0x20524157u, aligned, wbuf, 0u, 0u, &count, 1u);
     if (tmp)
         DMC_Deallocate_Memory((void *)(tmp));
     if (rc != 0)

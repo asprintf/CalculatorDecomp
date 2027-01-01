@@ -106,32 +106,32 @@ void nand_part_locate_all(void)
 }
 
 /* commands of the partition manager. */
-void nand_part_drv_ioctl(void *unused, unsigned int *req)
+void nand_part_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
-    int cmd = (int)req[0];
+    int cmd = (int)req->cmd;
 
-    (void)unused;
-    req[2] = 0u;
+    (void)nu;
+    req->status = 0;
     switch (cmd) {
     case 100:
     case 101:
     case 7:
         break;
     case 0x3E9:
-        req[3] = nand_part_get_start(((const unsigned char *)req)[12]);
+        req->arg0 = nand_part_get_start((unsigned char)req->arg0);
         break;
     case 0x3EA:
-        req[3] = nand_part_get_blocks(((const unsigned char *)req)[12]);
+        req->arg0 = nand_part_get_blocks((unsigned char)req->arg0);
         break;
     case 0x3EB:
-        req[3] = nand_part_get_size(((const unsigned char *)req)[12]);
+        req->arg0 = nand_part_get_size((unsigned char)req->arg0);
         break;
     case 0x3EC:
     case 1:
         nand_part_locate_all();
         break;
     case 0x3ED:
-        nand_part_set_blocks(((const unsigned char *)req)[12], req[7]);
+        nand_part_set_blocks((unsigned char)req->arg0, req->len);
         break;
     case 0x3EE:
         nand_part_limit_to_chip();
@@ -140,7 +140,7 @@ void nand_part_drv_ioctl(void *unused, unsigned int *req)
         nand_part_restore_limit();
         break;
     default:
-        req[2] = (unsigned int)-6;
+        req->status = -6;
         break;
     }
 }

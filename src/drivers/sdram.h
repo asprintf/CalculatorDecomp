@@ -4,11 +4,12 @@
 /* MEMC-FTDDR3030 driver (22): SDRAM controller setup and size. */
 
 struct DrvReq;
+struct Driver;
 
 unsigned int sdram_bank_size_mb(unsigned int idx);
 unsigned int sdram_total_size(void);
 int sdram_init_done(void *unused);
-void sdram_set_init_table(const unsigned int *ctx, unsigned int count, const void *src);
+void sdram_set_init_table(const struct Driver *drv, unsigned int count, const void *src);
 void sdram_replay_init_table(int mode);
 void *sdram_get_handle(void);
 int sdram_ioctl(struct DrvReq *req);

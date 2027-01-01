@@ -2,24 +2,25 @@
 /* timer driver (6): delays, SP804 save and restore, polling with a timeout. */
 
 #include "startup.h"
+#include "drv.h"
 #include "timer.h"
 
-void timer_drv_ioctl(unsigned int *drv, unsigned int *req)
+void timer_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
-    unsigned int *priv;
+    struct Driver *drv;
     int cmd;
 
-    if (!drv || !req)
+    if (!nu || !req)
         return;
-    priv = (unsigned int *)drv[7];
-    if (!priv)
+    drv = (struct Driver *)nu->info;
+    if (!drv)
         return;
-    cmd = (int)req[0];
-    req[2] = 0u;
+    cmd = (int)req->cmd;
+    req->status = 0;
     switch (cmd) {
     case 1:
-        priv[5] = req[7];
-        priv[6] = req[4];
+        drv->pools[0] = req->len;
+        drv->pools[1] = req->arg1;
         return;
     case 6:
     case 7:
@@ -27,25 +28,25 @@ void timer_drv_ioctl(unsigned int *drv, unsigned int *req)
     case 101:
         return;
     case 1001: {
-        unsigned short *p = (unsigned short *)req[9];
+        unsigned short *p = (unsigned short *)req->buf;
         if (!p) {
-            req[2] = (unsigned int)-1;
+            req->status = -1;
             return;
         }
         *p = (unsigned short)timer2_read_inv16();
         return;
     }
     case 1002: {
-        unsigned short *p = (unsigned short *)req[9];
+        unsigned short *p = (unsigned short *)req->buf;
         if (!p) {
-            req[2] = (unsigned int)-1;
+            req->status = -1;
             return;
         }
         delay_ms(*p);
         return;
     }
     default:
-        req[2] = (unsigned int)-6;
+        req->status = -6;
         return;
     }
 }

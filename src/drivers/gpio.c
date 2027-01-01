@@ -105,34 +105,34 @@ int gpio_init_hw(unsigned int *obj)
 int gpio_deinit_hw(void) { return isrmgr_deinit(); }
 
 /* GPIO driver ioctl dispatcher (cmds 1, 7, 100, 101, 1001..1014). */
-void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
+void gpio_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
     int cmd;
-    unsigned int wrap;
+    struct Driver *drv;
     unsigned int *ctx;
     unsigned int raw_pin;
     unsigned int pin;
     unsigned int base;
 
-    req[2] = (unsigned int)-15;
-    wrap = drv[7];
-    ctx = *(unsigned int **)(wrap + 76);
-    raw_pin = req[3];
+    req->status = -15;
+    drv = (struct Driver *)nu->info;
+    ctx = drv->priv;
+    raw_pin = req->arg0;
     if (ctx == 0)
         return;
-    cmd = (int)req[0];
+    cmd = (int)req->cmd;
     raw_pin &= 0xFFu;
     pin = *(const unsigned char *)(ctx[0] + raw_pin);
     base = ctx[1];
-    req[2] = 0u;
+    req->status = 0;
 
     switch (cmd) {
     case 1u:
-        *(unsigned int *)(wrap + 80) = 0u;
-        req[2] = (unsigned int)gpio_init_hw(ctx);
+        drv->verbose = 0u;
+        req->status = gpio_init_hw(ctx);
         break;
     case 7u:
-        req[2] = (unsigned int)gpio_deinit_hw();
+        req->status = gpio_deinit_hw();
         break;
     case 100u:
         gpio_save_int_masks((const unsigned char *)ctx[1]);
@@ -141,9 +141,9 @@ void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
         gpio_restore_int_masks((unsigned char *)ctx[1]);
         break;
     case 1001u: {
-        unsigned char *cfg = (unsigned char *)req[4];
+        unsigned char *cfg = (unsigned char *)req->arg1;
         if (cfg == 0) {
-            req[2] = (unsigned int)-15;
+            req->status = -15;
             break;
         }
         if (cfg[0] != 2u) {
@@ -173,47 +173,47 @@ void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
         }
         if (*(void **)(cfg + 4) != 0) {
             unsigned int prev = 0u;
-            req[2] = (unsigned int)isrmgr_register_slot(raw_pin, *(void **)(cfg + 4), &prev);
+            req->status = isrmgr_register_slot(raw_pin, *(void **)(cfg + 4), &prev);
         }
         break;
     }
     case 1002u:
-        if (((unsigned char)req[4]) == 1u)
+        if (((unsigned char)req->arg1) == 1u)
             GPIO_REG8_U(base, GPIO_DIRECTION, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_DIRECTION, pin) | (1u << (pin & 7u)));
         else
             GPIO_REG8_U(base, GPIO_DIRECTION, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_DIRECTION, pin) & ~(1u << (pin & 7u)));
         break;
     case 1003u:
-        if (((unsigned char)req[4]) == 1u)
+        if (((unsigned char)req->arg1) == 1u)
             GPIO_REG8_U(base, GPIO_INVERT, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_INVERT, pin) | (1u << (pin & 7u)));
         else
             GPIO_REG8_U(base, GPIO_INVERT, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_INVERT, pin) & ~(1u << (pin & 7u)));
         break;
     case 1004u:
-        if (((unsigned char)req[4]) == 1u)
+        if (((unsigned char)req->arg1) == 1u)
             GPIO_REG8_U(base, GPIO_STICKY, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_STICKY, pin) | (1u << (pin & 7u)));
         else
             GPIO_REG8_U(base, GPIO_STICKY, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_STICKY, pin) & ~(1u << (pin & 7u)));
         break;
     case 1005u:
-        if (((unsigned char)req[4]) == 1u)
+        if (((unsigned char)req->arg1) == 1u)
             GPIO_REG8_U(base, GPIO_REG_24, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_REG_24, pin) | (1u << (pin & 7u)));
         else
             GPIO_REG8_U(base, GPIO_REG_24, pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_REG_24, pin) & ~(1u << (pin & 7u)));
         break;
     case 1006u:
-        GPIO_REG8_U(base, GPIO_OUTPUT, pin) = (((unsigned char)req[4]) == 0u)
+        GPIO_REG8_U(base, GPIO_OUTPUT, pin) = (((unsigned char)req->arg1) == 0u)
             ? (unsigned char)(GPIO_REG8_U(base, GPIO_OUTPUT, pin) & ~(1u << (pin & 7u)))
             : (unsigned char)(GPIO_REG8_U(base, GPIO_OUTPUT, pin) | (1u << (pin & 7u)));
         break;
     case 1007u:
-        req[3] = ((GPIO_REG8_U(base, GPIO_INPUT, pin)) >> (pin & 7u)) & 1u;
+        req->arg0 = ((GPIO_REG8_U(base, GPIO_INPUT, pin)) >> (pin & 7u)) & 1u;
         break;
     case 1008u:
-        req[3] = (unsigned char)(((int)(GPIO_REG8_U(base, GPIO_INT_PENDING, pin) & (1u << (pin & 7u)))) >> (pin & 7u));
+        req->arg0 = (unsigned char)(((int)(GPIO_REG8_U(base, GPIO_INT_PENDING, pin) & (1u << (pin & 7u)))) >> (pin & 7u));
         break;
     case 1009u:
-        req[3] = (unsigned char)(((int)(GPIO_REG8_U(base, GPIO_INT_STATUS, pin) & (1u << (pin & 7u)))) >> (pin & 7u));
+        req->arg0 = (unsigned char)(((int)(GPIO_REG8_U(base, GPIO_INT_STATUS, pin) & (1u << (pin & 7u)))) >> (pin & 7u));
         break;
     case 1010u:
         GPIO_REG8_U(base, GPIO_INT_STATUS, pin) = (unsigned char)(1u << (pin & 7u));
@@ -227,16 +227,16 @@ void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
         GPIO_REG8_U(base, GPIO_INT_STATUS, pin) = (unsigned char)(1u << (pin & 7u));
         break;
     case 1013u:
-        req[3] = pin;
+        req->arg0 = pin;
         break;
     case 1014u:
-        if (req[4] != 0u)
-            gpio_snapshot_regs((const unsigned char *)base, (unsigned char *)req[4]);
+        if (req->arg1 != 0u)
+            gpio_snapshot_regs((const unsigned char *)base, (unsigned char *)req->arg1);
         else
-            req[2] = (unsigned int)-15;
+            req->status = -15;
         break;
     default:
-        req[2] = (unsigned int)-6;
+        req->status = -6;
         break;
     }
 }

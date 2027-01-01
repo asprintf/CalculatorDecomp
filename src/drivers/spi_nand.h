@@ -3,6 +3,7 @@
 
 /* Serial NAND chip access: page and spare transfers, ECC status, bad blocks, erase. */
 
+struct NandSpareReq;
 struct SfcCmd;
 
 void spi_nand_build_cmd(struct SfcCmd *out, unsigned char op, unsigned int addr, unsigned int len);
@@ -11,7 +12,7 @@ unsigned int spi_nand_read_status_ecc(void);
 int spi_nand_unlock_blocks(void);
 unsigned int nand_plane_select(unsigned int n);
 int spi_nand_wait_ready(unsigned int timeout);
-int nand_write_spare_pages(unsigned char *req, unsigned int flags);
+int nand_write_spare_pages(struct NandSpareReq *req, unsigned int flags);
 int spi_nand_read_page_bytes(unsigned int addr, void *buf, unsigned int col, unsigned int len, int quad);
 int spi_nand_read_spare_bytes(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e);
 int nand_get_oob_wear_state(unsigned int unused, unsigned int addr, unsigned int *out, unsigned int arg3);
@@ -26,7 +27,7 @@ int nand_write_pages_spare(unsigned int flags, unsigned int addr, const unsigned
                            const unsigned char *spare, unsigned int spare_stride,
                            unsigned short *count_io, unsigned int arg6);
 void nand_spare_gather(const unsigned char *spare, unsigned char *dst, unsigned int len, unsigned int flags);
-int nand_read_spare_pages(unsigned int *req, unsigned int arg1);
+int nand_read_spare_pages(struct NandSpareReq *req, unsigned int arg1);
 int nand_read_pages_spare_retry(unsigned int flags, unsigned int addr, unsigned char *data_out,
                                 unsigned char *spare_out, unsigned int spare_stride,
                                 unsigned short *count_io, unsigned int arg6);

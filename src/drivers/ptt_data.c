@@ -147,13 +147,13 @@ int ptt_append_entry(void *cur_entry, const void *new_entry)
 }
 
 /* commands of the PTT data driver. */
-void ptt_drv_ioctl(const unsigned int *drv, unsigned int *req)
+void ptt_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
-    unsigned short *state = *(unsigned short **)(drv[7] + 76u);
-    unsigned short *arg = (unsigned short *)req[4];
+    unsigned short *state = (((struct Driver *)nu->info)->priv);
+    unsigned short *arg = (unsigned short *)req->arg1;
 
-    req[2] = 0u;
-    switch ((int)req[0]) {
+    req->status = 0;
+    switch ((int)req->cmd) {
     case 1:
     case 1004:
         ptt_read_last_entry(state);
@@ -163,18 +163,18 @@ void ptt_drv_ioctl(const unsigned int *drv, unsigned int *req)
     case 101:
         break;
     case 1001:
-        req[3] = 0u;
+        req->arg0 = 0u;
         memcpy(arg, state, 8u);
         break;
     case 1002:
-        req[3] = (unsigned int)ptt_append_entry(state, arg);
+        req->arg0 = (unsigned int)ptt_append_entry(state, arg);
         break;
     case 1003:
-        req[3] = 0u;
+        req->arg0 = 0u;
         *arg = *state;
         break;
     default:
-        req[2] = (unsigned int)-6;
+        req->status = -6;
         break;
     }
 }

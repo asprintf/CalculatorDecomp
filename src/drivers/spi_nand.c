@@ -5,6 +5,7 @@
 #include "spi_nand.h"
 #include "console.h"
 #include "libc.h"
+#include "nand.h"
 #include "nand_client.h"
 #include "nand_geom.h"
 #include "nucleus/nucleus.h"
@@ -174,30 +175,30 @@ out:
 }
 
 /* program spare data across consecutive NAND pages. */
-int nand_write_spare_pages(unsigned char *req, unsigned int flags)
+int nand_write_spare_pages(struct NandSpareReq *req, unsigned int flags)
 {
-    unsigned char *spare = *(unsigned char **)(req + 8);
+    unsigned char *spare = req->spare;
     unsigned int addr;
     unsigned int count;
-    unsigned int opt;
+    unsigned char *user;
     unsigned char tmp[128];
     unsigned int i;
     int rc;
 
-    addr = *(unsigned int *)(req + 4);
-    count = *(unsigned short *)(req + 22);
-    opt = *(unsigned int *)(req + 16);
+    addr = req->addr;
+    count = req->count;
+    user = req->user;
     if (!spare) {
         spare = tmp;
         memset(tmp, 0xFF, 128u);
     }
-    if (opt == 0u)
-        req[20] = 0u;
+    if (!user)
+        req->user_len = 0u;
     addr = nand_geom_page_align_down(addr);
     i = 0u;
     rc = -51;
     for (; i < count; i++, addr += nand_geom_page_size()) {
-        rc = spi_nand_write_spare_page(addr, spare, (int)flags, *(unsigned int *)req);
+        rc = spi_nand_write_spare_page(addr, spare, (int)flags, req->tag);
         if (rc != 0)
             break;
         if (spare != tmp)
@@ -205,7 +206,7 @@ int nand_write_spare_pages(unsigned char *req, unsigned int flags)
         else
             memset(spare, 0xFF, 128u);
     }
-    *(unsigned short *)(req + 22) = (unsigned short)i;
+    req->count = (unsigned short)i;
     return rc;
 }
 
@@ -499,12 +500,12 @@ void nand_spare_gather(const unsigned char *spare, unsigned char *dst, unsigned 
 }
 
 /* read NAND spare bytes for `count` pages and gather via nand_spare_gather. */
-int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
+int nand_read_spare_pages(struct NandSpareReq *req, unsigned int arg1)
 {
     unsigned char tmp[128];
-    unsigned int p = req[1];
-    unsigned char *spare = (unsigned char *)req[2];
-    unsigned char *dst = (unsigned char *)req[4];
+    unsigned int p = req->addr;
+    unsigned char *spare = req->spare;
+    unsigned char *dst = req->user;
     unsigned int addr;
     unsigned short count;
     unsigned int i;
@@ -513,8 +514,8 @@ int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
     if (!spare)
         spare = tmp;
     if (!dst)
-        ((unsigned char *)req)[20] = 0u;
-    count = *(const unsigned short *)((const unsigned char *)req + 22);
+        req->user_len = 0u;
+    count = req->count;
     addr = nand_geom_page_align_down(p);
     i = 0u;
     rc = -51;
@@ -523,15 +524,15 @@ int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
         if (rc != 0)
             break;
         {
-            unsigned char n = ((const unsigned char *)req)[20];
-            nand_spare_gather(spare, dst + i * n, n, req[0]);
+            unsigned char n = req->user_len;
+            nand_spare_gather(spare, dst + i * n, n, req->tag);
         }
         if (spare != tmp)
             spare += nand_geom_spare_size();
         addr += nand_geom_page_size();
         i++;
     }
-    *(unsigned short *)((unsigned char *)req + 22) = (unsigned short)i;
+    req->count = (unsigned short)i;
     return rc;
 }
 

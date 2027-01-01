@@ -59,17 +59,33 @@ struct PmuRegs {
 #define PMU_RAIL0_READY      0x0000000Cu
 #define PMU_RAIL1_READY      0x00000030u
 
+/* Private data of the driver. */
+struct PmuPriv {
+    unsigned char periph_bits[29];   /* +0x00: bit of each peripheral (0x80 = periph_en0, else periph_en1; 0xFF = none) */
+    unsigned char wakeup_bits[17];   /* +0x1D: bit of each wake-up source (0xFF = none) */
+    unsigned char bytes_2e[10];      /* +0x2E: 0, 1, 2, 3; not used here */
+    unsigned int saved_int_enable;   /* +0x38: interrupts enabled before a suspend */
+    unsigned int wakeup_enable;      /* +0x3C: last value written to PMU->wakeup_enable */
+    unsigned int pad_40[4];          /* +0x40 */
+    unsigned int saved_pll;          /* +0x50: PLL setting from before the clock was slowed down */
+    unsigned char freq_step;         /* +0x54: frequency step in use, 14 if not one of the table */
+    unsigned char next_freq_step;    /* +0x55: step asked for, 14 = none */
+    unsigned char rail_state[2];     /* +0x56: 0 = on, 1 or 2 = off */
+    unsigned int pad_58;             /* +0x58 */
+};
+
 struct PmuFreqEntry {
     unsigned int min_freq;
-    unsigned int pad1;
-    unsigned int pad2;
+    unsigned int pll_ctrl;      /* value for PMU->pll_ctrl */
+    unsigned int code;          /* see pmu_freq_to_code */
 };
 
 struct PmuPllEntry {
-    unsigned int en;
+    unsigned int enable;
+    unsigned int mul;
     unsigned int div;
-    unsigned int pad[2];
-    unsigned int flag;
+    unsigned int pad_0c;
+    unsigned int bypass;        /* run from the 24 MHz oscillator */
 };
 
 struct PmuFreqTbl {
@@ -83,11 +99,11 @@ extern unsigned long long g_idle_ticks_mode9;
 
 unsigned int pmu_calc_pll_freq(unsigned int cfg);
 unsigned int pmu_get_clock_freq(unsigned int sel);
-int pmu_periph_is_off(const unsigned char *map, int idx);
+int pmu_periph_is_off(struct PmuPriv *pmu, int idx);
 int pmu_rail0_is_ready(void);
 int pmu_rail1_is_ready(void);
-unsigned char pmu_get_rail_state(const unsigned char *base, int idx);
-unsigned char pmu_find_wakeup_source(const unsigned char *map);
+unsigned char pmu_get_rail_state(struct PmuPriv *pmu, int idx);
+unsigned char pmu_find_wakeup_source(struct PmuPriv *pmu);
 void pmu_wakeup_ack_all(void);
 unsigned int pmu_get_on_key_level(void);
 int pmu_find_freq_band(unsigned int freq);
@@ -102,29 +118,29 @@ void pmu_set_800_mode(unsigned int mode);
 void pmu_clr_800_mode(unsigned int mode);
 void pmu_set_804_bit8(void);
 void pmu_clear_804_bit8(void);
-void pmu_set_830_834_field(int unused, int sel, const unsigned char *cfg);
+void pmu_set_830_834_field(struct PmuPriv *pmu, int sel, const unsigned char *cfg);
 void pmu_prepare_sleep(void);
-int pmu_get_busy_level(const unsigned char *p);
-void pmu_periph_off(const unsigned char *map, int idx);
-void pmu_wakeup_disable(unsigned int base, int idx);
-void pmu_periph_on(const unsigned char *map, int idx);
-void pmu_wakeup_enable(unsigned int base, int idx);
-void pmu_wakeup_ack(const unsigned char *map, int idx);
-void pmu_set_818_bit4(int unused, int on);
+int pmu_get_busy_level(struct PmuPriv *pmu);
+void pmu_periph_off(struct PmuPriv *pmu, int idx);
+void pmu_wakeup_disable(struct PmuPriv *pmu, int idx);
+void pmu_periph_on(struct PmuPriv *pmu, int idx);
+void pmu_wakeup_enable(struct PmuPriv *pmu, int idx);
+void pmu_wakeup_ack(struct PmuPriv *pmu, int idx);
+void pmu_set_818_bit4(struct PmuPriv *pmu, int on);
 void pmu_rail0_off(void);
 void pmu_rail1_off(void);
-void pmu_set_mode(unsigned char *obj, unsigned char mode);
-unsigned int pmu_step_clk_div(unsigned int ctx, int up);
-void pmu_transition_band(unsigned int ctx, int idx);
-int pmu_apply_pending_freq(unsigned int ctx);
-void pmu_step_freq_down(unsigned int ctx);
-void pmu_step_freq_up(unsigned int ctx);
-void pmu_restore_clocks(unsigned int ctx);
-unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode);
+void pmu_set_mode(struct PmuPriv *pmu, unsigned char mode);
+unsigned int pmu_step_clk_div(struct PmuPriv *pmu, int up);
+void pmu_transition_band(struct PmuPriv *pmu, int idx);
+int pmu_apply_pending_freq(struct PmuPriv *pmu);
+void pmu_step_freq_down(struct PmuPriv *pmu);
+void pmu_step_freq_up(struct PmuPriv *pmu);
+void pmu_restore_clocks(struct PmuPriv *pmu);
+unsigned int pmu_enter_sleep_mode(struct PmuPriv *pmu, unsigned int mode);
 unsigned int pmu_rail0_on(void);
 unsigned int pmu_rail1_on(void);
-void pmu_set_rail_state(unsigned char *obj, unsigned int rail, unsigned int state);
-void pmu_rails_off(unsigned char *ctx);
+void pmu_set_rail_state(struct PmuPriv *pmu, unsigned int rail, unsigned int state);
+void pmu_rails_off(struct PmuPriv *pmu);
 unsigned int pmu_wakeup_source_name(unsigned int idx);
 void pmu_set_direct_clock_reads(unsigned int val);
 void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask);

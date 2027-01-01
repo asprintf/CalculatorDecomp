@@ -2,6 +2,7 @@
 /* Serial port driver (7): commands and ring buffers. */
 
 #include "serial.h"
+#include "drv.h"
 #include "boot_info.h"
 #include "console.h"
 #include "model.h"
@@ -19,25 +20,25 @@ struct SerialGlobalState {
 
 extern struct SerialGlobalState g_uart_err;
 
-void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
+void serial_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
-    unsigned int wrap = drv[7];
-    unsigned int *ctx = *(unsigned int **)(wrap + 76);
+    struct Driver *drv = (struct Driver *)nu->info;
+    unsigned int *ctx = drv->priv;
     unsigned int pool;
     unsigned int flag;
 
     g_uart_err.err = 0u;
-    req[2] = 0u;
-    req[6] = (unsigned int)&g_uart_err.err;
+    req->status = 0;
+    req->arg2 = (unsigned int)&g_uart_err.err;
 
-    switch ((int)req[0]) {
+    switch ((int)req->cmd) {
     case 100:
     case 101:
         break;
     case 1:
-        if (*(unsigned int *)(wrap + 12) != 0u)
+        if (drv->registered != 0u)
             break;
-        pool = req[7];
+        pool = req->len;
         DMC_Allocate_Memory(pool, &g_uart_err.tx_buf, ctx[31], 0u);
         if (g_uart_err.tx_buf == 0u) {
             g_uart_err.err = 3u;
@@ -51,7 +52,7 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
                 if (RingBuf_Init(ctx + 17, g_uart_err.rx_buf, ctx[32]) != 0)
                     g_uart_err.err = 3u;
                 uart_clear_stats(ctx);
-                if (uart_slot_init_irq(*(unsigned char *)(wrap + 104), ctx[1]) != 0)
+                if (uart_slot_init_irq((unsigned char)drv->sub_id, ctx[1]) != 0)
                     g_uart_err.err = 1u;
                 if (uart_init(ctx) != 0)
                     g_uart_err.err = 4u;
@@ -62,17 +63,17 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
                     console_set_port(0);
                     flag = 0u;
                 }
-                if (*(unsigned int *)(wrap + 104) != flag)
+                if (drv->sub_id != flag)
                     break;
-                *(unsigned int *)(wrap + 12) = 1u;
-                if (*(unsigned int *)(wrap + 80) != 0u)
+                drv->registered = 1u;
+                if (drv->verbose != 0u)
                     boot_print_banner_info();
-                console_puts_if_enabled(wrap, "\r\nBeginning driver initialization...\r\n");
+                console_puts_if_enabled(drv, "\r\nBeginning driver initialization...\r\n");
             }
         }
         break;
     case 7:
-        if (*(unsigned int *)(wrap + 12) != 0u) {
+        if (drv->registered != 0u) {
             while (uart_tx_empty((unsigned char *)ctx) == 0)
                 ;
             if (g_uart_err.tx_buf != 0u) {
@@ -87,34 +88,34 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
         }
         break;
     case 103:
-        req[3] = ((((unsigned int *)ctx[0])[UART_FR] & UART_FR_BUSY) != 0u) ? 2u : 0u;
+        req->arg0 = ((((unsigned int *)ctx[0])[UART_FR] & UART_FR_BUSY) != 0u) ? 2u : 0u;
         break;
     /* The shared "err = 5" tail stays in case 1002 only with this mix of break styles. */
     case 1002:
-        if (req[9] != 0u) {
-            if (uart_write_str(ctx, (const char *)req[9]) != 0)
+        if (req->buf) {
+            if (uart_write_str(ctx, (const char *)req->buf) != 0)
                 g_uart_err.err = 5u;
         }
         break;
     case 1001:
-        if (req[9] == 0u || req[7] == 0u)
+        if (!req->buf || req->len == 0u)
             break;
-        if (uart_write_buf(ctx, (const void *)req[9], req[7]) != 0)
+        if (uart_write_buf(ctx, (const void *)req->buf, req->len) != 0)
             g_uart_err.err = 5u;
         break;
     case 1003:
-        if (req[9] != 0u) {
-            if (uart_write_byte(ctx, *(const unsigned char *)req[9]) == 0)
+        if (req->buf) {
+            if (uart_write_byte(ctx, *(const unsigned char *)req->buf) == 0)
                 break;
             g_uart_err.err = 5u;
         }
         break;
     case 1004:
-        if (req[9] == 0u) {
+        if (!req->buf) {
             g_uart_err.err = 7u;
             break;
         }
-        if (uart_read_byte(ctx, req[9]) != 0)
+        if (uart_read_byte(ctx, req->buf) != 0)
             g_uart_err.err = 6u;
         break;
     case 1005:
@@ -126,12 +127,12 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
         break;
     default:
         g_uart_err.err = 1u;
-        req[2] = (unsigned int)-6;
+        req->status = -6;
         return;
     }
 
     if (g_uart_err.err != 0u)
-        req[2] = (unsigned int)-1;
+        req->status = -1;
 }
 
 /* pop one byte from ring buffer under TCT_Protect. */

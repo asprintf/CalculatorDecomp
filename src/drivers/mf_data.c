@@ -43,7 +43,7 @@ struct MfDesc {
 extern unsigned char *(*g_tlv_cbs[6])(unsigned int data, unsigned int len);
 void mf_set_defaults(struct MfDesc *desc);
 int mf_read_dram_table(const struct MfDesc *desc, unsigned char *dst);
-void mf_load(unsigned int *ctx, struct MfDesc *desc);
+void mf_load(struct Driver *drv, struct MfDesc *desc);
 
 const unsigned char *tlv_find_290(const unsigned char *buf, unsigned int bound);
 const unsigned char *tlv_find_340(const unsigned char *buf, unsigned int bound);
@@ -218,12 +218,12 @@ int mf_read_dram_table(const struct MfDesc *desc, unsigned char *dst)
 }
 
 /* read the code block that boot_run_mf_code runs. */
-int mf_read_code(unsigned int *ctx, unsigned int arg)
+int mf_read_code(struct MfDesc *desc, void *dst)
 {
-    unsigned int *sub = (unsigned int *)ctx[0];
-    unsigned int base = sub[5];
-    unsigned int off = nand_part_cmd_get_start(0u) + sub[6];
-    int ok = nand_read_skip_bad((unsigned char *)arg, (int)base, off, 0u, 0u, 0);
+    struct MfInfo *info = desc->info;
+    unsigned int len = info->code_len;
+    unsigned int off = nand_part_cmd_get_start(0u) + info->code_off;
+    int ok = nand_read_skip_bad((unsigned char *)dst, (int)len, off, 0u, 0u, 0);
 
     return (ok & 0xFF) ? 0 : -104;
 }
@@ -337,19 +337,19 @@ void mf_parse_block(const unsigned char *buf, unsigned int len, struct MfDesc *d
 }
 
 /* load, validate, and process mf-data partition. */
-void mf_load(unsigned int *ctx, struct MfDesc *desc)
+void mf_load(struct Driver *drv, struct MfDesc *desc)
 {
     void *buf = 0;
     unsigned int len = nand_part_cmd_get_size(0u);
     int st;
 
-    st = DMC_Allocate_Memory(ctx[5], &buf, len, 0u);
+    st = DMC_Allocate_Memory(drv->pools[0], &buf, len, 0u);
     if (st == 0) {
         st = (unsigned char)nand_read_skip_bad(buf, len, nand_part_cmd_get_start(0u), 0u, 0u, 0);
         if (st != 0) {
             st = mf_verify_signed_block(buf, &len);
             if (st != 0) {
-                ctx[27] = (unsigned int)"mf-data{validated}";
+                drv->name = "mf-data{validated}";
                 mf_parse_block(buf, len, desc);
             } else {
                 memset(buf, st, len);
@@ -362,24 +362,24 @@ void mf_load(unsigned int *ctx, struct MfDesc *desc)
         DMC_Deallocate_Memory(buf);
 }
 
-void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
+void mf_data_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
-    unsigned int *priv;
-    unsigned int *ctx;
+    struct Driver *drv;
+    struct MfDesc *desc;
     int cmd;
-    unsigned int *hdr;
+    struct MfInfo *info;
 
-    req[2] = (unsigned int)-15;
-    priv = (unsigned int *)drv[7];
-    ctx = (unsigned int *)priv[19];
-    if (!ctx)
+    req->status = -15;
+    drv = (struct Driver *)nu->info;
+    desc = (struct MfDesc *)drv->priv;
+    if (!desc)
         return;
-    cmd = (int)req[0];
-    req[2] = 0u;
-    hdr = (unsigned int *)ctx[0];
+    cmd = (int)req->cmd;
+    req->status = 0;
+    info = desc->info;
     switch (cmd) {
     case 1: {
-        priv[27] = (unsigned int)"mf-data{default}";
+        drv->name = "mf-data{default}";
         if (boot_get_stage() == 0) {
             g_tlv_cbs[4] = g_tlv_cbs[0];
             g_tlv_cbs[5] = g_tlv_cbs[1];
@@ -387,58 +387,58 @@ void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
             g_tlv_cbs[4] = g_tlv_cbs[2];
             g_tlv_cbs[5] = g_tlv_cbs[3];
         }
-        mf_set_defaults(ctx);
-        mf_load(priv, ctx);
+        mf_set_defaults(desc);
+        mf_load(drv, desc);
         return;
     }
     case 7: {
         g_tlv_cbs[4] = 0;
         g_tlv_cbs[5] = 0;
-        ((unsigned char *)ctx)[8] = 0u;
+        desc->state = 0u;
         return;
     }
     case 100:
     case 101:
         return;
     case 1001:
-        mf_set_defaults(ctx);
+        mf_set_defaults(desc);
         return;
     case 1002:
-        req[3] = *(unsigned short *)hdr;
+        req->arg0 = info->model_id;
         return;
     case 1003:
-        req[3] = ((unsigned short *)hdr)[1];
+        req->arg0 = info->val_5200;
         return;
     case 1004:
-        req[3] = hdr[7] >> 3;
+        req->arg0 = info->dram_table_len >> 3;
         return;
     case 1005:
-        req[2] = (unsigned int)mf_read_dram_table(ctx, (void *)req[4]);
+        req->status = mf_read_dram_table(desc, (void *)req->arg1);
         return;
     case 1006:
-        memcpy((void *)req[4], hdr + 1, 8u);
+        memcpy((void *)req->arg1, info->str_5300, 8u);
         return;
     case 1018:
-        req[3] = ((unsigned char *)ctx)[8];
+        req->arg0 = desc->state;
         return;
     case 1019:
         return;
     case 1020:
-        req[3] = hdr[4];
+        req->arg0 = info->nand_quad;
         return;
     case 1021:
-        req[3] = hdr[5];
+        req->arg0 = info->code_len;
         return;
     case 1022:
-        req[2] = (unsigned int)-106;
-        if (hdr[5] != 0u)
-            req[2] = (unsigned int)mf_read_code(ctx, (void *)req[4]);
+        req->status = -106;
+        if (info->code_len != 0u)
+            req->status = mf_read_code(desc, (void *)req->arg1);
         return;
     case 1017:
-        memcpy((void *)req[4], hdr + 9, 16u);
+        memcpy((void *)req->arg1, &info->val_5710, 16u);
         return;
     default:
-        req[2] = (unsigned int)-6;
+        req->status = -6;
         return;
     }
 }

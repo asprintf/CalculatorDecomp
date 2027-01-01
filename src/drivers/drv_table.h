@@ -7,7 +7,8 @@
 
 struct GpioPriv { unsigned char *pin_map; unsigned int base; unsigned int field_08; };
 struct MfDataPriv { unsigned int *state; unsigned int *defaults; unsigned int field_08; };
-struct PmuPriv { unsigned char map[52]; unsigned int words[10]; };
+struct PmuPriv;
+struct NandPriv;
 
 struct SerialPriv {
     unsigned int base;          /* +0x00 */
@@ -26,7 +27,8 @@ extern struct GpioPriv g_gpio_priv;
 extern struct MfDataPriv g_mf_data_priv;
 extern struct PmuPriv g_pmu_priv;
 extern struct SerialPriv g_serial1_priv, g_serial2_priv;
-extern unsigned int g_nand_priv[], g_ptt_data_priv[], g_mf_data_state[];
+extern struct NandPriv g_nand_priv;
+extern unsigned int g_ptt_data_priv[], g_mf_data_state[];
 
 int cx2_nand_hw_probe(struct Driver *drv);
 void crypt_sha_drv_ioctl();

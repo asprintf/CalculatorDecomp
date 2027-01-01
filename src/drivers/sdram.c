@@ -49,7 +49,7 @@ int sdram_init_done(void *unused)
 }
 
 /* reallocate SDRAM init table array and copy count 8-byte pairs. */
-void sdram_set_init_table(const unsigned int *ctx, unsigned int count, const void *src)
+void sdram_set_init_table(const struct Driver *drv, unsigned int count, const void *src)
 {
     if (g_sdram_init_table[0] != 0u) {
         DMC_Deallocate_Memory((void *)(g_sdram_init_table[0]));
@@ -59,7 +59,7 @@ void sdram_set_init_table(const unsigned int *ctx, unsigned int count, const voi
     if (count != 0u) {
         unsigned int bytes = count << 3;
         DMC_Allocate_Memory(
-            ctx[5], &g_sdram_init_table[0], bytes, 0u);
+            drv->pools[0], &g_sdram_init_table[0], bytes, 0u);
         if (g_sdram_init_table[0] != 0u) {
             g_sdram_init_table[1] = count;
             memcpy((void *)g_sdram_init_table[0], src, bytes);
@@ -93,13 +93,13 @@ void sdram_replay_init_table(int mode)
 }
 
 /* SDRAM init driver ioctl dispatch (1, 7, 100..101, 1001..1005). */
-void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
+void sdram_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
-    unsigned int cmd = req[0];
-    const unsigned int *ctx = (const unsigned int *)drv[7];
+    int cmd = (int)req->cmd;
+    struct Driver *drv = (struct Driver *)nu->info;
 
-    req[2] = 0u;
-    switch ((int)cmd) {
+    req->status = 0;
+    switch (cmd) {
     case 1u:
         g_sdram_init_table[1] = 0u;
         if (g_sdram_init_table[0]) {
@@ -117,25 +117,25 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
     case 101u:
         break;
     case 1001u:
-        sdram_set_init_table(ctx, req[3], (const void *)req[4]);
+        sdram_set_init_table(drv, req->arg0, (const void *)req->arg1);
         break;
     case 1002u:
-        req[3] = g_sdram_init_table[1];
+        req->arg0 = g_sdram_init_table[1];
         break;
     case 1003u:
-        if (g_sdram_init_table[0] && req[4])
-            memcpy((void *)req[4], (const void *)g_sdram_init_table[0], g_sdram_init_table[1] << 3);
+        if (g_sdram_init_table[0] && req->arg1)
+            memcpy((void *)req->arg1, (const void *)g_sdram_init_table[0], g_sdram_init_table[1] << 3);
         else
-            req[2] = (unsigned int)-15;
+            req->status = -15;
         break;
     case 1004u:
-        sdram_replay_init_table(req[3]);
+        sdram_replay_init_table(req->arg0);
         break;
     case 1005u:
-        req[3] = sdram_total_size();
+        req->arg0 = sdram_total_size();
         break;
     default:
-        req[2] = (unsigned int)-6;
+        req->status = -6;
         break;
     }
 }

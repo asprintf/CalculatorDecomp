@@ -23,9 +23,9 @@ void sha256_hw_read_digest(unsigned char *dst)
 }
 
 /* command 1007: read the digest. */
-void crypt_sha_read_digest(unsigned int *req)
+void crypt_sha_read_digest(struct DrvReq *req)
 {
-    void *p = (void *)req[4];
+    void *p = (void *)req->arg1;
     if (p)
         sha256_hw_read_digest(p);
 }
@@ -51,19 +51,19 @@ int sha256_hw_process_block(unsigned char *ctx)
 }
 
 /* command 1006: process one 64-byte block. */
-void crypt_sha_process_block(unsigned int *req)
+void crypt_sha_process_block(struct DrvReq *req)
 {
-    void *p = (void *)req[4];
+    void *p = (void *)req->arg1;
     if (p)
         sha256_hw_process_block(p);
 }
 
 /* hardware SHA-256 driver ioctl dispatch (1, 7, 100, 101, 1006, 1007). */
-void crypt_sha_drv_ioctl(void *drv, unsigned int *req)
+void crypt_sha_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
-    int cmd = (int)req[0];
-    (void)drv;
-    req[2] = 0u;
+    int cmd = (int)req->cmd;
+    (void)nu;
+    req->status = 0;
     switch (cmd) {
     case 1:
     case 7:
@@ -77,7 +77,7 @@ void crypt_sha_drv_ioctl(void *drv, unsigned int *req)
         crypt_sha_read_digest(req);
         return;
     default:
-        req[2] = (unsigned int)-6;
+        req->status = -6;
         return;
     }
 }

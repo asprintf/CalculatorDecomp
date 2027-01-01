@@ -13,153 +13,154 @@
 #include "timer.h"
 
 /* create the NAND semaphore, reset the wait count and unlock the chip's blocks. */
-int nand_ctx_init(unsigned char *obj)
+int nand_ctx_init(struct NandPriv *nand)
 {
-    int r = SMC_Create_Semaphore(obj + 0x10, "NAND", 0, 11);
-    *(unsigned int *)(obj + 0x38) = 0;
+    int r = SMC_Create_Semaphore(nand->sema, "NAND", 0, 11);
+
+    nand->waiters = 0;
     spi_nand_unlock_blocks();
     return r;
 }
 
-void nand_ctx_deinit(unsigned char *p) { SMC_Delete_Semaphore(p + 16); }
+void nand_ctx_deinit(struct NandPriv *nand) { SMC_Delete_Semaphore(nand->sema); }
 
 /* wait until the NAND driver is free, then take it. */
-void nand_drv_lock(unsigned char *drv)
+void nand_drv_lock(struct Driver *drv)
 {
-    unsigned int *ctx = *(unsigned int **)(drv + 76);
+    struct NandPriv *nand = (struct NandPriv *)drv->priv;
     unsigned int wait;
 
-    TCT_Protect(drv + 28);
-    if (ctx[3] != 0u)
-        ctx[56 / 4]++;
-    wait = ctx[56 / 4];
-    ctx[3] = 1u;
+    TCT_Protect(drv->lock);
+    if (nand->busy != 0u)
+        nand->waiters++;
+    wait = nand->waiters;
+    nand->busy = 1u;
     TCT_Unprotect();
     if (wait != 0u)
-        SMC_Obtain_Semaphore(ctx + 4, -1);
+        SMC_Obtain_Semaphore(nand->sema, -1);
 }
 
 /* release the NAND driver and wake the next waiting task. */
-void nand_drv_unlock(unsigned char *drv)
+void nand_drv_unlock(struct Driver *drv)
 {
-    unsigned char *ctx = *(unsigned char **)(drv + 0x4C);
+    struct NandPriv *nand = (struct NandPriv *)drv->priv;
     int notify = 0;
 
-    TCT_Protect(drv + 0x1C);
-    if (*(unsigned int *)(ctx + 0x38) != 0) {
-        (*(unsigned int *)(ctx + 0x38))--;
+    TCT_Protect(drv->lock);
+    if (nand->waiters != 0) {
+        nand->waiters--;
         notify = 1;
     } else {
-        *(unsigned int *)(ctx + 0x0C) = 0;
+        nand->busy = 0;
     }
     TCT_Unprotect();
     if (notify)
-        SMC_Release_Semaphore(ctx + 0x10);
+        SMC_Release_Semaphore(nand->sema);
 }
 
 /* NAND driver ioctl dispatcher (cmds 1, 7, 100..103, 130, 1000..1014). */
-void nand_drv_ioctl(unsigned int *drv, unsigned int *req_raw)
+void nand_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
-    struct DrvReq *req = (struct DrvReq *)req_raw;
-    unsigned int wrap;
-    unsigned int *ctx;
-    unsigned int *p;
+    struct Driver *drv;
+    struct NandPriv *nand;
+    struct NandPageReq *page;
+    struct NandBlockReq *block;
 
     req->status = 0;
-    wrap = drv[7];
-    ctx = *(unsigned int **)(wrap + 76);
+    drv = (struct Driver *)nu->info;
+    nand = (struct NandPriv *)drv->priv;
     switch ((int)req->cmd) {
     case 1u:
-        nand_ctx_init(ctx);
+        nand_ctx_init(nand);
         break;
     case 7u:
-        nand_ctx_deinit(ctx);
+        nand_ctx_deinit(nand);
         break;
     case 100u:
         gpio_set_output(0x1Du, 1);
         break;
     case 130u:
         if (req->arg0 == 23u)
-            ctx[2] = mf_cmd_get_nand_quad();
+            nand->quad = mf_cmd_get_nand_quad();
         break;
     case 101u:
         break;
     case 103u:
-        req->arg0 = (ctx[3] != 0u) ? 2u : 0u;
+        req->arg0 = (nand->busy != 0u) ? 2u : 0u;
         break;
     case 1000u:
         memcpy((void *)req->arg1, nand_geom_get(), 44u);
         break;
     case 1001u:
-        p = (unsigned int *)req->arg1;
-        nand_drv_lock((unsigned char *)wrap);
-        if (nand_read_pages_spare_retry(p[0], p[4], (unsigned char *)p[1], (unsigned char *)p[2], p[5], (unsigned short *)(p + 6), ctx[2]) == 0)
-            req->status = (unsigned int)-1;
-        nand_drv_unlock(wrap);
+        page = (struct NandPageReq *)req->arg1;
+        nand_drv_lock(drv);
+        if (nand_read_pages_spare_retry(page->tag, page->addr, page->data, page->user, page->user_len, &page->count, nand->quad) == 0)
+            req->status = -1;
+        nand_drv_unlock(drv);
         break;
     case 1002u:
-        p = (unsigned int *)req->arg1;
-        nand_drv_lock((unsigned char *)wrap);
-        req->status = (unsigned int)nand_write_pages_spare(p[0], p[4], (const unsigned char *)p[1], (const unsigned char *)p[2], p[5], (unsigned short *)(p + 6), ctx[2]);
-        nand_drv_unlock(wrap);
+        page = (struct NandPageReq *)req->arg1;
+        nand_drv_lock(drv);
+        req->status = nand_write_pages_spare(page->tag, page->addr, page->data, page->user, page->user_len, &page->count, nand->quad);
+        nand_drv_unlock(drv);
         break;
     case 1005u:
-        p = (unsigned int *)req->arg1;
-        nand_drv_lock((unsigned char *)wrap);
-        if (nand_erase_block(p[0], p[1], ctx[2]) == 0)
-            req->status = (unsigned int)-1;
-        nand_drv_unlock(wrap);
+        block = (struct NandBlockReq *)req->arg1;
+        nand_drv_lock(drv);
+        if (nand_erase_block(block->tag, block->addr, nand->quad) == 0)
+            req->status = -1;
+        nand_drv_unlock(drv);
         break;
     case 1007u:
-        p = (unsigned int *)req->arg1;
-        nand_drv_lock((unsigned char *)wrap);
-        req->arg0 = (unsigned int)nand_is_bad_block(p[0], p[1], ctx[2]);
-        nand_drv_unlock(wrap);
+        block = (struct NandBlockReq *)req->arg1;
+        nand_drv_lock(drv);
+        req->arg0 = nand_is_bad_block(block->tag, block->addr, nand->quad);
+        nand_drv_unlock(drv);
         break;
     case 1011u:
-        p = (unsigned int *)req->arg1;
-        nand_drv_lock((unsigned char *)wrap);
-        req->status = (unsigned int)nand_get_oob_wear_state(p[0], p[1], p + 2, ctx[2]);
-        nand_drv_unlock(wrap);
+        block = (struct NandBlockReq *)req->arg1;
+        nand_drv_lock(drv);
+        req->status = nand_get_oob_wear_state(block->tag, block->addr, &block->value, nand->quad);
+        nand_drv_unlock(drv);
         break;
     case 1003u:
     case 1009u:
-        nand_drv_lock((unsigned char *)wrap);
-        req->status = (unsigned int)nand_read_spare_pages(req->arg1, ctx[2]);
-        nand_drv_unlock(wrap);
+        nand_drv_lock(drv);
+        req->status = nand_read_spare_pages((struct NandSpareReq *)req->arg1, nand->quad);
+        nand_drv_unlock(drv);
         break;
     case 1004u:
     case 1010u:
-        nand_drv_lock((unsigned char *)wrap);
-        req->status = (unsigned int)nand_write_spare_pages((unsigned char *)req->arg1, ctx[2]);
-        nand_drv_unlock(wrap);
+        nand_drv_lock(drv);
+        req->status = nand_write_spare_pages((struct NandSpareReq *)req->arg1, nand->quad);
+        nand_drv_unlock(drv);
         break;
     case 1006u:
-        p = (unsigned int *)req->arg1;
-        nand_drv_lock((unsigned char *)wrap);
-        if (nand_erase_blocks(p[0], p[1], p[2], ctx[2]) == 0)
-            req->status = (unsigned int)-1;
-        nand_drv_unlock(wrap);
+        block = (struct NandBlockReq *)req->arg1;
+        nand_drv_lock(drv);
+        if (nand_erase_blocks(block->tag, block->addr, block->value, nand->quad) == 0)
+            req->status = -1;
+        nand_drv_unlock(drv);
         break;
     case 1008u:
-        p = (unsigned int *)req->arg1;
-        nand_drv_lock((unsigned char *)wrap);
-        req->status = (unsigned int)nand_read_pages_retry(p[4], (unsigned char *)p[1], (unsigned char *)p[3], (unsigned short *)(p + 6), ctx[2]);
-        nand_drv_unlock(wrap);
+        page = (struct NandPageReq *)req->arg1;
+        nand_drv_lock(drv);
+        req->status = nand_read_pages_retry(page->addr, page->data, page->spare, &page->count, nand->quad);
+        nand_drv_unlock(drv);
         break;
     case 1012u:
-        if (req->arg0 == 2u) ctx[2] = 1u; else ctx[2] = 0u;
+        if (req->arg0 == 2u) nand->quad = 1u; else nand->quad = 0u;
         break;
     case 1013u:
-        req->arg0 = (ctx[2] != 0u) ? 2u : 1u;
+        req->arg0 = (nand->quad != 0u) ? 2u : 1u;
         break;
     case 1014u:
-        nand_drv_lock((unsigned char *)wrap);
-        req->arg0 = (unsigned int)nand_print_bad_blocks(ctx[2]);
-        nand_drv_unlock(wrap);
+        nand_drv_lock(drv);
+        req->arg0 = nand_print_bad_blocks(nand->quad);
+        nand_drv_unlock(drv);
         break;
     default:
-        req->status = (unsigned int)-6;
+        req->status = -6;
         break;
     }
 }
@@ -167,15 +168,15 @@ void nand_drv_ioctl(unsigned int *drv, unsigned int *req_raw)
 /* look for the flash chip once (CX II only). GPIO 29 is driven low before the probe. */
 int cx2_nand_hw_probe(struct Driver *drv)
 {
-    unsigned int *ctx = (unsigned int *)drv->priv;
+    struct NandPriv *nand = (struct NandPriv *)drv->priv;
 
-    if (is_aladdin() && ctx[0] == 0u) {
+    if (is_aladdin() && nand->probed == 0u) {
         gpio_set_direction(29u, 0u);
         gpio_set_output(29u, 0u);
         delay_ms_thunk(2u);
         if (nand_probe_otp_geom() == 0)
-            ctx[1] = 1u;
-        ctx[0] = 1u;
+            nand->present = 1u;
+        nand->probed = 1u;
     }
-    return ctx[1];
+    return nand->present;
 }

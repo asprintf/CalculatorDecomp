@@ -44,11 +44,11 @@ void efuse_read_id(unsigned int *out_hi, unsigned int *out_lo, unsigned char *ou
 }
 
 /* eFuse driver ioctl dispatch (1, 7, 100, 101, 1000). */
-void efuse_drv_ioctl(void *drv, unsigned int *req)
+void efuse_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 {
-    int cmd = (int)req[0];
-    (void)drv;
-    req[2] = 0u;
+    int cmd = (int)req->cmd;
+    (void)nu;
+    req->status = 0;
     switch (cmd) {
     case 1:
     case 7:
@@ -56,12 +56,12 @@ void efuse_drv_ioctl(void *drv, unsigned int *req)
     case 101:
         return;
     case 1000: {
-        unsigned int *p = (unsigned int *)req[4];
+        unsigned int *p = (unsigned int *)req->arg1;
         efuse_read_id(p + 1, p, (unsigned char *)(p + 2));
         return;
     }
     default:
-        req[2] = (unsigned int)-6;
+        req->status = -6;
         return;
     }
 }
