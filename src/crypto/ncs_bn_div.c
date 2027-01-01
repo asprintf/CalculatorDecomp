@@ -9,7 +9,7 @@
 #define NCS_BN_WEXPAND(a, words) (((words) <= (a)->dmax) ? (void *)(a) : bn_expand2((a), (unsigned int)(words)))
 
 /* multi-precision division dv = num / divisor, rm = num % divisor. */
-int BN_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const struct NcsBn *divisor, void *ctx)
+int BN_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const struct NcsBn *divisor, struct NcsBnCtx *ctx)
 {
     int norm_shift, i, j, loop;
     struct NcsBn *tmp, wnum, *snum, *sdiv, *res;
@@ -25,10 +25,10 @@ int BN_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const st
                 return 0;
         }
         if (dv != 0)
-            return BN_set_word((unsigned int *)dv, 0u) != 0;
+            return BN_set_word(dv, 0u) != 0;
         return 1;
     }
-    BN_CTX_start((struct NcsStream *)ctx);
+    BN_CTX_start(ctx);
     tmp = BN_CTX_get(ctx);
     snum = BN_CTX_get(ctx);
     sdiv = BN_CTX_get(ctx);
@@ -39,7 +39,7 @@ int BN_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const st
     if (sdiv == 0 || res == 0)
         goto err;
     tmp->neg = 0;
-    norm_shift = 32 - ((int)BN_num_bits((unsigned int **)divisor) % 32);
+    norm_shift = 32 - ((int)BN_num_bits(divisor) % 32);
     if (!BN_lshift(sdiv, divisor, norm_shift))
         goto err;
     sdiv->neg = 0;
@@ -136,9 +136,9 @@ int BN_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const st
         if (!((rm->top == 1 && rm->d[0] == 0u) || rm->top == 0))
             rm->neg = neg;
     }
-    BN_CTX_end((struct NcsStream *)ctx);
+    BN_CTX_end(ctx);
     return 1;
 err:
-    BN_CTX_end((struct NcsStream *)ctx);
+    BN_CTX_end(ctx);
     return 0;
 }

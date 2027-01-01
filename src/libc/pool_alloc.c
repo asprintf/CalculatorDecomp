@@ -22,8 +22,6 @@ struct PoolRangeTable {
 extern struct PoolRangeTable g_pool_ranges;
 extern void *g_sysmem_pool_ptr;
 
-void *pool_alloc_from_ranges(unsigned int size);
-
 /* call DMC_Deallocate_Memory(p) if p and pool_free_by_range(p) are non-zero. */
 void dmc_free_if_in_pool(void *p)
 {

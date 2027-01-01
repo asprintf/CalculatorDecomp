@@ -164,33 +164,34 @@ int ASN1_STRING_cmp(const struct Asn1Int *a, const struct Asn1Int *b)
     return i;
 }
 
-/* free child at +8 (if any) then free obj via ncs_crypto_free. */
-void ASN1_STRING_free(void **obj)
+/* free an ASN.1 string and its data. */
+void ASN1_STRING_free(struct Asn1Int *a)
 {
-    if (!obj)
+    if (!a)
         return;
-    if (obj[2])
-        ncs_crypto_free(obj[2]);
-    obj[2] = 0;
-    ncs_crypto_free(obj);
+    if (a->data)
+        ncs_crypto_free(a->data);
+    a->data = 0;
+    ncs_crypto_free(a);
 }
 
-/* allocate a 16-byte ASN.1 object; on alloc failure record arg 0x1A2. */
-void *ASN1_STRING_type_new(int a1)
+/* allocate an empty ASN.1 string of a type. */
+struct Asn1Int *ASN1_STRING_type_new(int type)
 {
-    unsigned int *p = (unsigned int *)ncs_crypto_malloc(16);
-    if (!p) {
-        ERR_put_error(13, 116, 33, (int)"src/ncs_asn1_lib.c", 0x1a2);
+    struct Asn1Int *a = ncs_crypto_malloc(sizeof(*a));
+
+    if (!a) {
+        ERR_put_error(13, 116, 33, "src/ncs_asn1_lib.c", 0x1a2);
     } else {
-        p[0] = 0;
-        p[1] = (unsigned int)a1;
-        p[2] = 0;
-        p[3] = 0;
+        a->length = 0;
+        a->type = type;
+        a->data = 0;
+        a->flags = 0;
     }
-    return p;
+    return a;
 }
 
-void *ASN1_STRING_new(void)
+struct Asn1Int *ASN1_STRING_new(void)
 {
     return ASN1_STRING_type_new(4);
 }
@@ -236,7 +237,7 @@ int ASN1_get_object(unsigned char **pp, int *out_len, int *out_tag, int *out_cla
     *pp = p;
     return ret | inf;
 err:
-    ERR_put_error(13, 107, 120, (int)"src/ncs_asn1_lib.c", 160u);
+    ERR_put_error(13, 107, 120, "src/ncs_asn1_lib.c", 160u);
     return 0x80;
 }
 
@@ -265,50 +266,50 @@ int asn1_GetSequence(struct Asn1Ctx *c, int *length)
     return 1;
 }
 
-/* assign/resize dynamic byte string struct {len, pad, ptr}. */
-int ASN1_STRING_set(unsigned int *str, const char *src, int len)
+/* copy data into an ASN.1 string, making room for it and a final zero. */
+int ASN1_STRING_set(struct Asn1Int *str, const void *src, int len)
 {
-    void *old;
+    unsigned char *old;
 
     if (len < 0) {
         if (!src)
             return 0;
         len = (int)strlen(src);
     }
-    if ((int)str[0] < len || str[2] == 0u) {
-        old = (void *)str[2];
+    if (str->length < len || str->data == 0) {
+        old = str->data;
         if (!old)
-            str[2] = (unsigned int)ncs_crypto_malloc((unsigned int)(len + 1));
+            str->data = ncs_crypto_malloc((unsigned int)(len + 1));
         else
-            str[2] = (unsigned int)Dyn_Reallocate(old, (unsigned int)(len + 1));
-        if (str[2] == 0u) {
-            str[2] = (unsigned int)old;
+            str->data = Dyn_Reallocate(old, (unsigned int)(len + 1));
+        if (str->data == 0) {
+            str->data = old;
             return 0;
         }
     }
-    str[0] = (unsigned int)len;
+    str->length = len;
     if (src) {
-        memcpy((void *)str[2], src, (unsigned int)len);
-        ((unsigned char **)str)[2][len] = '\0';
+        memcpy(str->data, src, (unsigned int)len);
+        str->data[len] = '\0';
     }
     return 1;
 }
 
 /* duplicate ASN.1 octet/string object. */
-int *ASN1_STRING_dup(const int *src)
+struct Asn1Int *ASN1_STRING_dup(const struct Asn1Int *src)
 {
-    int *dst;
+    struct Asn1Int *dst;
 
     if (!src)
         return 0;
-    dst = (int *)ASN1_STRING_type_new(src[1]);
+    dst = ASN1_STRING_type_new(src->type);
     if (!dst)
         return 0;
-    if (!ASN1_STRING_set((unsigned int *)dst, (const char *)src[2], src[0])) {
-        ASN1_STRING_free((void **)dst);
+    if (!ASN1_STRING_set(dst, src->data, src->length)) {
+        ASN1_STRING_free(dst);
         return 0;
     }
-    dst[3] = src[3];
+    dst->flags = src->flags;
     return dst;
 }
 
@@ -339,56 +340,54 @@ long ASN1_INTEGER_get(const struct Asn1Int *a)
     return r;
 }
 
-unsigned int *ASN1_INTEGER_to_BN(unsigned int *ctx, unsigned int key)
+struct NcsBn *ASN1_INTEGER_to_BN(const struct Asn1Int *a, struct NcsBn *bn)
 {
-    unsigned int *entry = BN_bin2bn((const unsigned char *)ctx[2], (int)ctx[0], (unsigned int *)key);
+    struct NcsBn *ret = BN_bin2bn(a->data, a->length, bn);
 
-    if (!entry) {
-        ERR_put_error(13u, 112u, 107u, (int)"src/ncs_a_int.c", 0x202u);
-    } else if (ctx[1] == 0x102u) {
-        entry[3] = 1u;
-    }
-    return entry;
+    if (!ret)
+        ERR_put_error(13, 112, 107, "src/ncs_a_int.c", 0x202u);
+    else if (a->type == 0x102)
+        ret->neg = 1;
+    return ret;
 }
 
-void *ASN1_INTEGER_new(void)
+struct Asn1Int *ASN1_INTEGER_new(void)
 {
     return ASN1_STRING_type_new(2);
 }
 
 /* convert multi-precision bignum to ASN.1 INTEGER object. */
-int *BN_to_ASN1_INTEGER(const unsigned int *bn, int *dst)
+struct Asn1Int *BN_to_ASN1_INTEGER(const struct NcsBn *bn, struct Asn1Int *dst)
 {
     int bits;
     int sz;
 
     if (!dst) {
-        dst = (int *)ASN1_STRING_type_new(2);
+        dst = ASN1_STRING_type_new(2);
         if (!dst) {
-            ERR_put_error(13, 122, 4, (int)"src/ncs_a_int.c", 492u);
+            ERR_put_error(13, 122, 4, "src/ncs_a_int.c", 492u);
             return 0;
         }
     }
-    if (bn[3])
-        dst[1] = 0x102;
+    if (bn->neg)
+        dst->type = 0x102;
     else
-        dst[1] = 2;
-    bits = BN_num_bits((unsigned int **)bn);
+        dst->type = 2;
+    bits = BN_num_bits(bn);
     sz = (bits == 0) ? 0 : ((bits / 8) + 1);
-    dst[2] = (int)ncs_crypto_malloc((unsigned int)(sz + 4));
-    dst[0] = BN_bn2bin(bn, (unsigned char *)dst[2]);
+    dst->data = ncs_crypto_malloc((unsigned int)(sz + 4));
+    dst->length = BN_bn2bin(bn, dst->data);
     return dst;
 }
 
-void ASN1_INTEGER_free(void **a)
+void ASN1_INTEGER_free(struct Asn1Int *a)
 {
     ASN1_STRING_free(a);
 }
 
 /* assign signed 32-bit integer into ASN.1 INTEGER object. */
-int ASN1_INTEGER_set(void *a_raw, int v)
+int ASN1_INTEGER_set(struct Asn1Int *a, int v)
 {
-    struct Asn1Int *a = (struct Asn1Int *)a_raw;
     int j, k;
     unsigned int i;
     unsigned char buf[5];
@@ -399,12 +398,12 @@ int ASN1_INTEGER_set(void *a_raw, int v)
     if (a->length < 5) {
         if (a->data != 0)
             ncs_crypto_free(a->data);
-        a->data = (unsigned char *)ncs_crypto_malloc(5u);
+        a->data = ncs_crypto_malloc(5u);
         if (a->data != 0)
             memset(a->data, 0, 5u);
     }
     if (a->data == 0) {
-        ERR_put_error(13, 111, 33, (int)"src/ncs_a_int.c", 0x1A9u);
+        ERR_put_error(13, 111, 33, "src/ncs_a_int.c", 0x1A9u);
         return 0;
     }
     d = v;
@@ -426,9 +425,9 @@ int ASN1_INTEGER_set(void *a_raw, int v)
 }
 
 /* decode DER INTEGER into ASN.1 string struct. */
-unsigned int *d2i_ASN1_UINTEGER(unsigned int **out_pp, char **pp, int max_len)
+struct Asn1Int *d2i_ASN1_UINTEGER(struct Asn1Int **out_pp, const unsigned char **pp, int max_len)
 {
-    unsigned int *obj;
+    struct Asn1Int *obj;
     const unsigned char *p;
     unsigned char *s;
     int len;
@@ -436,13 +435,13 @@ unsigned int *d2i_ASN1_UINTEGER(unsigned int **out_pp, char **pp, int max_len)
     int i;
 
     if (!out_pp || !(obj = *out_pp)) {
-        if (!(obj = (unsigned int *)ASN1_STRING_type_new(2)))
+        if (!(obj = ASN1_STRING_type_new(2)))
             return 0;
-        obj[1] = 2u;
+        obj->type = 2;
     } else {
         obj = *out_pp;
     }
-    p = (const unsigned char *)*pp;
+    p = *pp;
     inf = ASN1_get_object((unsigned char **)&p, &len, &tag, &xclass, max_len);
     if (inf & 0x80) {
         i = 101;
@@ -452,12 +451,12 @@ unsigned int *d2i_ASN1_UINTEGER(unsigned int **out_pp, char **pp, int max_len)
         i = 113;
         goto err;
     }
-    s = (unsigned char *)ncs_crypto_malloc((unsigned int)(len + 1));
+    s = ncs_crypto_malloc((unsigned int)(len + 1));
     if (!s) {
         i = 33;
         goto err;
     }
-    obj[1] = 2u;
+    obj->type = 2;
     if (len) {
         if ((*p == 0) && (len != 1)) {
             p++;
@@ -466,19 +465,16 @@ unsigned int *d2i_ASN1_UINTEGER(unsigned int **out_pp, char **pp, int max_len)
         memcpy(s, p, (unsigned int)len);
         p += len;
     }
-    if (obj[2]) {
-        ncs_crypto_free((void *)obj[2]);
-        obj[2] = (unsigned int)s;
-    } else {
-        obj[2] = (unsigned int)s;
-    }
-    obj[0] = (unsigned int)len;
+    if (obj->data)
+        ncs_crypto_free(obj->data);
+    obj->data = s;
+    obj->length = len;
     if (out_pp)
         *out_pp = obj;
-    *pp = (char *)p;
+    *pp = p;
     return obj;
 err:
-    ERR_put_error(13, 280, i, (int)"src/ncs_a_int.c", 401u);
+    ERR_put_error(13, 280, i, "src/ncs_a_int.c", 401u);
     if (!out_pp || *out_pp != obj)
         ASN1_STRING_free(obj);
     obj = 0;
@@ -502,7 +498,7 @@ struct Asn1Int *c2i_ASN1_INTEGER(struct Asn1Int **a, const unsigned char **pp, l
     }
     p = *pp;
     pend = p + len;
-    s = (unsigned char *)ncs_crypto_malloc((int)len + 1);
+    s = ncs_crypto_malloc((int)len + 1);
     if (s == 0) {
         i = 33;
         goto err;
@@ -551,20 +547,20 @@ struct Asn1Int *c2i_ASN1_INTEGER(struct Asn1Int **a, const unsigned char **pp, l
     *pp = pend;
     return ret;
 err:
-    ERR_put_error(13, 128, i, (int)"src/ncs_a_int.c", 332);
+    ERR_put_error(13, 128, i, "src/ncs_a_int.c", 332);
     if ((a == 0) || (*a != ret))
-        ASN1_STRING_free((void **)ret);
+        ASN1_STRING_free(ret);
     return 0;
 }
 
 /* decode ASN.1 integer tag and delegate to c2i_ASN1_INTEGER. */
-void *d2i_ASN1_INTEGER(void *out, const char **pp, unsigned int max)
+struct Asn1Int *d2i_ASN1_INTEGER(struct Asn1Int **a, const unsigned char **pp, long max)
 {
-    const char *p = *pp;
+    const unsigned char *p = *pp;
     int len, tag, xclass, i;
-    void *res;
+    struct Asn1Int *res;
 
-    if (ASN1_get_object((unsigned char **)&p, &len, &tag, &xclass, (int)max) & 0x80) {
+    if (ASN1_get_object((unsigned char **)&p, &len, &tag, &xclass, max) & 0x80) {
         i = 101;
         goto err;
     }
@@ -572,12 +568,12 @@ void *d2i_ASN1_INTEGER(void *out, const char **pp, unsigned int max)
         i = 113;
         goto err;
     }
-    res = c2i_ASN1_INTEGER(out, (const unsigned char **)&p, len);
+    res = c2i_ASN1_INTEGER(a, &p, len);
     if (res)
         *pp = p;
     return res;
 err:
-    ERR_put_error(13, 128, i, (int)"src/ncs_a_int.c", 0xF4u);
+    ERR_put_error(13, 128, i, "src/ncs_a_int.c", 0xF4u);
     return 0;
 }
 
@@ -642,7 +638,7 @@ int i2c_ASN1_INTEGER(const struct Asn1Int *a, unsigned char **pp)
 }
 
 /* compute ASN.1 encoded size and optionally encode obj into out. */
-unsigned int i2d_ASN1_INTEGER(const void *obj, unsigned char **out)
+unsigned int i2d_ASN1_INTEGER(const struct Asn1Int *obj, unsigned char **out)
 {
     unsigned int len;
     unsigned int total;

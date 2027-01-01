@@ -33,32 +33,13 @@
     l = l + m; if (l < m) h++; \
     (lo) = l; (ho) = h; \
 } while (0)
-#define NCS_BN_EXPAND(a, bits) (((((((bits) + 32) - 1) / 32)) <= (a)->dmax) ? (void *)(a) : bn_expand2((unsigned int *)(a), (unsigned int)(((bits) / 32) + 1)))
-#define NCS_BN_WEXPAND(a, words) (((words) <= (a)->dmax) ? (void *)(a) : bn_expand2((unsigned int *)(a), (unsigned int)(words)))
-
-struct Stream8 {
-    int val;
-    struct NcsBn bns[32];
-    unsigned int pad_284;
-    int count;
-    int hist[12];
-    int overflow;
-};
-
-/* Reciprocal context (52 bytes; every call that takes it is a stub in this ROM). */
-struct NcsRecp {
-    struct NcsBn n;
-    struct NcsBn nr;
-    int num_bits;
-    int shift;
-    int flags;
-};
+#define NCS_BN_EXPAND(a, bits) (((((((bits) + 32) - 1) / 32)) <= (a)->dmax) ? (void *)(a) : bn_expand2((a), (unsigned int)(((bits) / 32) + 1)))
+#define NCS_BN_WEXPAND(a, words) (((words) <= (a)->dmax) ? (void *)(a) : bn_expand2((a), (unsigned int)(words)))
 
 extern struct NcsBn g_ncs_exp_window[];
-extern unsigned int g_bn_one;
 
 /* return the constant 1. */
-void *BN_value_one(void) { return &g_bn_one; }
+const struct NcsBn *BN_value_one(void) { return &g_bn_one; }
 
 /* highest set bit index (1..8) of byte, or 0. */
 int highest_bit_u8(int x)
@@ -85,37 +66,32 @@ int BN_num_bits_word(unsigned int x)
 }
 
 /* bit length of bignum array. */
-unsigned int BN_num_bits(unsigned int **bn)
+unsigned int BN_num_bits(const struct NcsBn *bn)
 {
-    unsigned int n = (unsigned int)bn[1];
-    if (n == 0)
+    int i = bn->top - 1;
+
+    if (bn->top == 0)
         return 0;
-    n--;
-    return BN_num_bits_word((unsigned int)bn[0][n]) + (n << 5);
+    return BN_num_bits_word(bn->d[i]) + i * 32;
 }
 
 /* last word of a bignum array, or -1 when its bit length exceeds 32. */
-int BN_get_word(unsigned int **bn)
+unsigned int BN_get_word(const struct NcsBn *bn)
 {
+    unsigned int ret = 0;
+    int i;
+
     if ((int)BN_num_bits(bn) > 32)
-        return -1;
-    {
-        int n = (int)bn[1];
-        int off = 4 * (n - 1);
-        int res = 0;
-        while (--n >= 0) {
-            res = *(int *)((char *)bn[0] + off);
-            off -= 4;
-        }
-        return res;
-    }
+        return 0xFFFFFFFFu;
+    for (i = bn->top - 1; i >= 0; i--)
+        ret = bn->d[i];
+    return ret;
 }
 
 /* serialize little-endian limb bignum to big-endian byte array. */
-int BN_bn2bin(const unsigned int *bn_raw, unsigned char *out)
+int BN_bn2bin(const struct NcsBn *bn, unsigned char *out)
 {
-    const struct NcsBn *bn = (const struct NcsBn *)bn_raw;
-    int n = ((int)BN_num_bits((unsigned int **)bn) + 7) / 8;
+    int n = ((int)BN_num_bits(bn) + 7) / 8;
     int i = n;
 
     while (i-- > 0) {
@@ -184,15 +160,16 @@ int BN_cmp(const struct NcsBn *a, const struct NcsBn *b)
 }
 
 /* get bit n from bitstring (returns 0 if out of range). */
-int BN_is_bit_set(unsigned int **bs, int bit)
+int BN_is_bit_set(const struct NcsBn *bn, int bit)
 {
-    int word_idx;
+    int i;
+
     if (bit < 0)
         return 0;
-    word_idx = bit >> 5;
-    if ((int)bs[1] <= word_idx)
+    i = bit / 32;
+    if (bn->top <= i)
         return 0;
-    return (int)((bs[0][word_idx] >> (bit & 31)) & 1u);
+    return (bn->d[i] >> (bit % 32)) & 1u;
 }
 
 /* truncate a to its lowest n bits. */
@@ -219,40 +196,39 @@ int BN_mask_bits(struct NcsBn *a, int n)
 }
 
 /* free NCS bigint buffer/struct according to ownership flags. */
-void BN_free(unsigned int *bn)
+void BN_free(struct NcsBn *bn)
 {
     if (!bn)
         return;
-    if (bn[0] != 0u && !(bn[4] & 2u)) {
-        if (DMC_Deallocate_Memory((void *)bn[0]) != 0)
+    if (bn->d && !(bn->flags & NCS_BN_FLG_STATIC_DATA)) {
+        if (DMC_Deallocate_Memory(bn->d) != 0)
             g_ncs_last_error = 2u;
     }
-    bn[4] |= 0x8000u;
-    if (bn[4] & 1u) {
+    bn->flags |= NCS_BN_FLG_FREE;
+    if (bn->flags & NCS_BN_FLG_MALLOCED) {
         if (DMC_Deallocate_Memory(bn) != 0)
             g_ncs_last_error = 2u;
     }
 }
 
 /* allocate and initialize a 20-byte NCS bigint header (flags = 1). */
-unsigned int *BN_new(void)
+struct NcsBn *BN_new(void)
 {
-    unsigned int *p = 0;
+    struct NcsBn *bn = 0;
 
-    if (DMC_Allocate_Memory(g_ncs_mem_pool, &p, 20u, 0u) == 0) {
-        p[4] = 1u;
-        p[1] = 0u;
-        p[3] = 0u;
-        p[2] = 0u;
-        p[0] = 0u;
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&bn, sizeof(*bn), 0u) == 0) {
+        bn->flags = NCS_BN_FLG_MALLOCED;
+        bn->top = 0;
+        bn->neg = 0;
+        bn->dmax = 0;
+        bn->d = 0;
     }
-    return p;
+    return bn;
 }
 
 /* allocate and clone an NCS bigint word array to (words + 1) words. */
-void *bn_expand_internal(unsigned int *bn_raw, int words)
+void *bn_expand_internal(struct NcsBn *bn, int words)
 {
-    struct NcsBn *bn = (struct NcsBn *)bn_raw;
     void *p;
     void *res = 0;
     unsigned int bytes;
@@ -272,11 +248,11 @@ void *bn_expand_internal(unsigned int *bn_raw, int words)
 void *bn_expand2(struct NcsBn *bn, unsigned int words)
 {
     if ((int)words > bn->dmax) {
-        void *np = bn_expand_internal((unsigned int *)bn, (int)words);
+        void *np = bn_expand_internal(bn, (int)words);
         if (np) {
             if (bn->d != 0 && DMC_Deallocate_Memory(bn->d) != 0)
                 g_ncs_last_error = 2u;
-            bn->d = (unsigned int *)np;
+            bn->d = np;
             bn->dmax = (int)words;
         } else {
             bn = 0;
@@ -286,14 +262,13 @@ void *bn_expand2(struct NcsBn *bn, unsigned int words)
 }
 
 /* set bit index bit_idx in NCS bigint word array, growing as needed. */
-int BN_set_bit(unsigned int *bn_raw, int bit_idx)
+int BN_set_bit(struct NcsBn *bn, int bit_idx)
 {
-    struct NcsBn *bn = (struct NcsBn *)bn_raw;
     int word = bit_idx / 32;
 
     if (bn->top <= word) {
         int i;
-        if (word >= bn->dmax && !bn_expand2((unsigned int *)bn, (unsigned int)(word + 1)))
+        if (word >= bn->dmax && !bn_expand2(bn, (unsigned int)(word + 1)))
             return 0;
         for (i = bn->top; i < word + 1; i++)
             bn->d[i] = 0u;
@@ -304,52 +279,48 @@ int BN_set_bit(unsigned int *bn_raw, int bit_idx)
 }
 
 /* decode big-endian byte string into NCS bigint. */
-unsigned int *BN_bin2bn(const unsigned char *s, int len, unsigned int *ret)
+struct NcsBn *BN_bin2bn(const unsigned char *s, int len, struct NcsBn *ret)
 {
-    struct NcsBn *bn;
     unsigned int i, m, n, l;
 
     if (!ret)
         ret = BN_new();
     if (!ret)
         return 0;
-    bn = (struct NcsBn *)ret;
     l = 0u;
     n = (unsigned int)len;
     if (n == 0u) {
-        bn->top = 0;
+        ret->top = 0;
         return ret;
     }
-    if (NCS_BN_EXPAND(bn, (int)(n + 2) * 8) == 0)
+    if (NCS_BN_EXPAND(ret, (int)(n + 2) * 8) == 0)
         return 0;
     i = ((n - 1u) / 4u) + 1u;
     m = (n - 1u) % 4u;
-    bn->top = (int)i;
-    bn->neg = 0;
+    ret->top = (int)i;
+    ret->neg = 0;
     while (n-- > 0u) {
         l = (l << 8) | *(s++);
         if (m-- == 0u) {
-            bn->d[--i] = l;
+            ret->d[--i] = l;
             l = 0u;
             m = 3u;
         }
     }
-    NCS_BN_FIX_TOP(bn);
+    NCS_BN_FIX_TOP(ret);
     return ret;
 }
 
 /* assign a single 32-bit word value to an NCS bigint. */
-int BN_set_word(unsigned int *bn, unsigned int val)
+int BN_set_word(struct NcsBn *bn, unsigned int val)
 {
-    if ((int)bn[2] <= 0 && !bn_expand2(bn, 2u))
+    if (bn->dmax <= 0 && !bn_expand2(bn, 2u))
         return 0;
-    bn[1] = 0u;
-    bn[3] = 0u;
-    *(unsigned int *)bn[0] = val;
-    if (*(unsigned int *)bn[0] != 0u) {
-        bn[1] = 1u;
-        return 1;
-    }
+    bn->top = 0;
+    bn->neg = 0;
+    bn->d[0] = val;
+    if (bn->d[0] != 0u)
+        bn->top = 1;
     return 1;
 }
 
@@ -369,45 +340,41 @@ struct NcsBn *BN_copy(struct NcsBn *dst, const struct NcsBn *src)
 }
 
 /* allocate and copy object via BN_new/BN_copy, freeing on failure. */
-void *BN_dup(const void *src)
+struct NcsBn *BN_dup(const struct NcsBn *src)
 {
-    unsigned int *dst;
-    unsigned int *res;
-    if (!src) {
-        res = 0;
-    } else {
-        dst = BN_new();
-        if (!dst) {
-            res = 0;
-        } else {
-            res = BN_copy(dst, (const unsigned int *)src);
-            if (!res)
-                BN_free(dst);
-        }
-    }
-    return res;
+    struct NcsBn *dst;
+    struct NcsBn *ret;
+
+    if (!src)
+        return 0;
+    dst = BN_new();
+    if (!dst)
+        return 0;
+    ret = BN_copy(dst, src);
+    if (!ret)
+        BN_free(dst);
+    return ret;
 }
 
-void BN_init(void *p) { memset(p, 0, 20); }
+void BN_init(struct NcsBn *bn) { memset(bn, 0, sizeof(*bn)); }
 
 /* zero-wipe and free an NCS bigint buffer and struct. */
-void BN_clear_free(struct NcsBn *bn_s)
+void BN_clear_free(struct NcsBn *bn)
 {
-    unsigned int *bn = (unsigned int *)bn_s;
-    unsigned int dyn;
+    int malloced;
 
     if (!bn)
         return;
-    if (bn[0] != 0u) {
-        memset((void *)bn[0], 0, bn[2] << 2);
-        if (!(bn[4] & 2u)) {
-            if (DMC_Deallocate_Memory((void *)bn[0]) != 0)
+    if (bn->d) {
+        memset(bn->d, 0, (unsigned int)bn->dmax * sizeof(bn->d[0]));
+        if (!(bn->flags & NCS_BN_FLG_STATIC_DATA)) {
+            if (DMC_Deallocate_Memory(bn->d) != 0)
                 g_ncs_last_error = 2u;
         }
     }
-    dyn = bn[4] & 1u;
-    memset(bn, 0, 20u);
-    if (dyn) {
+    malloced = bn->flags & NCS_BN_FLG_MALLOCED;
+    memset(bn, 0, sizeof(*bn));
+    if (malloced) {
         if (DMC_Deallocate_Memory(bn) != 0)
             g_ncs_last_error = 2u;
     }
@@ -562,66 +529,55 @@ unsigned int bn_div_words(unsigned int h, unsigned int l, unsigned int d)
     return ret;
 }
 
-/* push current val onto stream history if count <= 11 and increment count. */
-void BN_CTX_start(struct NcsStream *s)
+/* begin a level of temporary numbers. */
+void BN_CTX_start(struct NcsBnCtx *ctx)
 {
-    if (s->count <= 11) {
-        s->hist[s->count] = s->val;
-    }
-    s->count = ((volatile struct NcsStream *)s)->count + 1;
+    if (ctx->depth < NCS_BN_CTX_NUM_POS)
+        ctx->pos[ctx->depth] = ctx->tos;
+    ctx->depth++;
 }
 
-/* reserve the next 20-byte stream slot (val <= 31, count <= 12). */
-struct NcsBn *BN_CTX_get(void *s_raw)
+/* take the next temporary number, or 0 if there are too many. */
+struct NcsBn *BN_CTX_get(struct NcsBnCtx *ctx)
 {
-    struct Stream8 *s = (struct Stream8 *)s_raw;
-    if (s->count > 12 || s->val > 31) {
-        if (s->overflow == 0)
-            s->overflow = 1;
+    if (ctx->depth > NCS_BN_CTX_NUM_POS || ctx->tos >= NCS_BN_CTX_NUM) {
+        if (!ctx->too_many)
+            ctx->too_many = 1;
         return 0;
     }
-    {
-        char *r = (char *)s + (s->val * 20);
-        s->val = s->val + 1;
-        return (struct NcsBn *)(r + 4);
-    }
+    return &ctx->bn[ctx->tos++];
 }
 
-/* pop the last pushed stream value back into val, clearing overflow. */
-void BN_CTX_end(struct NcsStream *s)
+/* end a level: its numbers can be used again. */
+void BN_CTX_end(struct NcsBnCtx *ctx)
 {
-    if (s) {
-        int nv;
-        if (s->count == 0)
-            BN_CTX_start(s);
-        nv = (int)s->count - 1;
-        s->overflow = 0;
-        s->count = (unsigned int)nv;
-        if (nv <= 11)
-            s->val = s->hist[nv];
-    }
+    if (!ctx)
+        return;
+    if (ctx->depth == 0)
+        BN_CTX_start(ctx);
+    ctx->too_many = 0;
+    ctx->depth--;
+    if (ctx->depth < NCS_BN_CTX_NUM_POS)
+        ctx->tos = ctx->pos[ctx->depth];
 }
 
 /* Montgomery sliding-window modular exponentiation (NCS bigint). */
 /* The order of the local declarations here decides GCC's register choice. */
-int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int *p, unsigned int *m_raw, unsigned int *ctx, unsigned int *mont_in_raw)
+int BN_mod_exp_mont(struct NcsBn *rr, const struct NcsBn *a, const struct NcsBn *p, const struct NcsBn *m,
+                    struct NcsBnCtx *ctx, struct NcsMont *in_mont)
 {
-    struct NcsBn *rr = (struct NcsBn *)r_raw;
-    struct NcsBn *a = (struct NcsBn *)a_raw;
-    struct NcsBn *m = (struct NcsBn *)m_raw;
-    struct NcsMont *in_mont = (struct NcsMont *)mont_in_raw;
     int i;
     int j;
     int window;
     int wstart;
-    struct NcsBn *aa;
+    const struct NcsBn *aa;
     struct NcsBn *d;
     int ts = 0;
     int wvalue;
     struct NcsMont *mont = 0;
     int ret = 0;
     int bits;
-    struct NcsBn *val = (struct NcsBn *)g_ncs_exp_window;
+    struct NcsBn *val = g_ncs_exp_window;
     int start = 1;
     int wend;
     struct NcsBn *r;
@@ -630,22 +586,22 @@ int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
 
     if ((m->d[0] & 1u) == 0u)
         return 0;
-    bits = (int)BN_num_bits((unsigned int **)p);
+    bits = (int)BN_num_bits(p);
     if (bits == 0) {
-        ret = BN_set_word((unsigned int *)rr, 1u);
+        ret = BN_set_word(rr, 1u);
         return ret;
     }
-    BN_CTX_start((struct NcsStream *)ctx);
-    d = (struct NcsBn *)BN_CTX_get((struct Stream8 *)ctx);
-    r = (struct NcsBn *)BN_CTX_get((struct Stream8 *)ctx);
+    BN_CTX_start(ctx);
+    d = BN_CTX_get(ctx);
+    r = BN_CTX_get(ctx);
     if (d == 0 || r == 0)
         goto err;
     if (in_mont != 0)
         mont = in_mont;
     else {
-        if ((mont = (struct NcsMont *)BN_MONT_CTX_new()) == 0)
+        if ((mont = BN_MONT_CTX_new()) == 0)
             goto err;
-        if (!BN_MONT_CTX_set((unsigned int *)mont, (unsigned int *)m, ctx))
+        if (!BN_MONT_CTX_set(mont, m, ctx))
             goto err;
     }
     if (SMC_Obtain_Semaphore(g_ncs_sem3, -1) != 0) {
@@ -654,18 +610,18 @@ int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
     }
     BN_init(&val[0]);
     ts = 1;
-    if (a->neg || BN_ucmp((const unsigned int *)a, (const unsigned int *)m) >= 0) {
-        if (!BN_nnmod((unsigned int *)&val[0], (unsigned int *)a, (unsigned int *)m, ctx))
+    if (a->neg || BN_ucmp(a, m) >= 0) {
+        if (!BN_nnmod(&val[0], a, m, ctx))
             goto err;
         aa = &val[0];
     } else {
         aa = a;
     }
     if ((aa->top == 1 && aa->d[0] == 0u) || aa->top == 0) {
-        ret = BN_set_word((unsigned int *)rr, 0u);
+        ret = BN_set_word(rr, 0u);
         goto err;
     }
-    if (!BN_mod_mul_montgomery((unsigned int *)&val[0], (int)aa, (int)&mont->rr, (unsigned int *)mont, ctx))
+    if (!BN_mod_mul_montgomery(&val[0], aa, &mont->rr, mont, ctx))
         goto err;
     if (bits >= 672)
         window = 6;
@@ -678,7 +634,7 @@ int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
     else
         window = 1;
     if (window > 1) {
-        if (!BN_mod_mul_montgomery((unsigned int *)d, (int)&val[0], (int)&val[0], (unsigned int *)mont, ctx))
+        if (!BN_mod_mul_montgomery(d, &val[0], &val[0], mont, ctx))
             goto err;
         j = 1 << (window - 1);
         prev = val;
@@ -687,7 +643,7 @@ int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
             cur = prev + 1;
             BN_init(cur);
             i++;
-            if (!BN_mod_mul_montgomery((unsigned int *)cur, (int)prev, (int)d, (unsigned int *)mont, ctx))
+            if (!BN_mod_mul_montgomery(cur, prev, d, mont, ctx))
                 goto err;
             prev = cur;
         }
@@ -697,12 +653,12 @@ int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
     wvalue = 0;
     wstart = bits - 1;
     wend = 0;
-    if (!BN_mod_mul_montgomery((unsigned int *)r, (int)BN_value_one(), (int)&mont->rr, (unsigned int *)mont, ctx))
+    if (!BN_mod_mul_montgomery(r, BN_value_one(), &mont->rr, mont, ctx))
         goto err;
     for (;;) {
         if (BN_is_bit_set(p, wstart) == 0) {
             if (!start) {
-                if (!BN_mod_mul_montgomery((unsigned int *)r, (int)r, (int)r, (unsigned int *)mont, ctx))
+                if (!BN_mod_mul_montgomery(r, r, r, mont, ctx))
                     goto err;
             }
             if (wstart == 0)
@@ -725,11 +681,11 @@ int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
         j = wend + 1;
         if (!start) {
             for (i = 0; i < j; i++) {
-                if (!BN_mod_mul_montgomery((unsigned int *)r, (int)r, (int)r, (unsigned int *)mont, ctx))
+                if (!BN_mod_mul_montgomery(r, r, r, mont, ctx))
                     goto err;
             }
         }
-        if (!BN_mod_mul_montgomery((unsigned int *)r, (int)r, (int)&val[wvalue >> 1], (unsigned int *)mont, ctx))
+        if (!BN_mod_mul_montgomery(r, r, &val[wvalue >> 1], mont, ctx))
             goto err;
         wstart -= wend + 1;
         wvalue = 0;
@@ -737,24 +693,23 @@ int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
         if (wstart < 0)
             break;
     }
-    if (!BN_from_montgomery((unsigned int *)rr, (int)r, (unsigned int *)mont, ctx))
+    if (!BN_from_montgomery(rr, r, mont, ctx))
         goto err;
     ret = 1;
 err:
     if (in_mont == 0 && mont != 0)
-        BN_MONT_CTX_free((unsigned int *)mont);
-    BN_CTX_end((struct Stream8 *)ctx);
+        BN_MONT_CTX_free(mont);
+    BN_CTX_end(ctx);
     for (i = 0; i < ts; i++)
-        BN_clear_free((unsigned int *)&val[i]);
+        BN_clear_free(&val[i]);
     if (SMC_Release_Semaphore(g_ncs_sem3) != 0)
         g_ncs_last_error = 2u;
     return ret;
 }
 
 /* The order of the local declarations here decides GCC's register choice. */
-int BN_mod_exp_recp(unsigned int *r_raw, unsigned int a, const unsigned int *p, const unsigned int *m_raw, unsigned int *ctx)
+int BN_mod_exp_recp(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *p, const struct NcsBn *m, struct NcsBnCtx *ctx)
 {
-    struct NcsBn *r = (struct NcsBn *)r_raw;
     int i;
     struct NcsBn *prev;
     int j;
@@ -763,7 +718,6 @@ int BN_mod_exp_recp(unsigned int *r_raw, unsigned int a, const unsigned int *p, 
     int wstart;
     int wvalue;
     int wend;
-    const struct NcsBn *m = (const struct NcsBn *)m_raw;
     struct NcsRecp recp;
     int start = 1;
     struct NcsBn *aa;
@@ -772,17 +726,17 @@ int BN_mod_exp_recp(unsigned int *r_raw, unsigned int a, const unsigned int *p, 
     int ts = 0;
     int ret = 0;
 
-    bits = (int)BN_num_bits((unsigned int **)p);
+    bits = (int)BN_num_bits(p);
     if (bits == 0) {
-        ret = BN_set_word((unsigned int *)r, 1u);
+        ret = BN_set_word(r, 1u);
         return ret;
     }
-    BN_CTX_start((struct NcsStream *)ctx);
-    if ((aa = (struct NcsBn *)BN_CTX_get((struct Stream8 *)ctx)) == 0)
+    BN_CTX_start(ctx);
+    if ((aa = BN_CTX_get(ctx)) == 0)
         goto err;
     BN_RECP_CTX_init(&recp);
     if (m->neg) {
-        if (!BN_copy((unsigned int *)aa, (const unsigned int *)m))
+        if (!BN_copy(aa, m))
             goto err;
         aa->neg = 0;
         if (BN_RECP_CTX_set(&recp, aa, ctx) <= 0)
@@ -797,10 +751,10 @@ int BN_mod_exp_recp(unsigned int *r_raw, unsigned int a, const unsigned int *p, 
     }
     BN_init(&g_ncs_exp_window[0]);
     ts = 1;
-    if (!BN_nnmod((unsigned int *)&g_ncs_exp_window[0], (unsigned int *)a, (unsigned int *)m, ctx))
+    if (!BN_nnmod(&g_ncs_exp_window[0], a, m, ctx))
         goto err;
     if ((g_ncs_exp_window[0].top == 1 && g_ncs_exp_window[0].d[0] == 0u) || g_ncs_exp_window[0].top == 0) {
-        ret = BN_set_word((unsigned int *)r, 0u);
+        ret = BN_set_word(r, 0u);
         goto err;
     }
     if (bits >= 672)
@@ -831,7 +785,7 @@ int BN_mod_exp_recp(unsigned int *r_raw, unsigned int a, const unsigned int *p, 
     wvalue = 0;
     wstart = bits - 1;
     wend = 0;
-    if (!BN_set_word((unsigned int *)r, 1u))
+    if (!BN_set_word(r, 1u))
         goto err;
     for (;;) {
         if (BN_is_bit_set(p, wstart) == 0) {
@@ -873,9 +827,9 @@ int BN_mod_exp_recp(unsigned int *r_raw, unsigned int a, const unsigned int *p, 
     }
     ret = 1;
 err:
-    BN_CTX_end((struct Stream8 *)ctx);
+    BN_CTX_end(ctx);
     for (i = 0; i < ts; i++)
-        BN_clear_free((unsigned int *)&g_ncs_exp_window[i]);
+        BN_clear_free(&g_ncs_exp_window[i]);
     if (SMC_Release_Semaphore(g_ncs_sem3) != 0)
         g_ncs_last_error = 2u;
     BN_RECP_CTX_free(&recp);
@@ -884,69 +838,69 @@ err:
 
 /* r = a^p mod m, with Montgomery reduction if m is odd. */
 int BN_mod_exp(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *p,
-               const struct NcsBn *m, unsigned int *ctx)
+               const struct NcsBn *m, struct NcsBnCtx *ctx)
 {
     int ret;
 
     if (m->top > 0 && (m->d[0] & 1u))
-        ret = BN_mod_exp_mont((unsigned int *)r, (unsigned int *)a, (const unsigned int *)p,
-                              (unsigned int *)m, ctx, 0);
+        ret = BN_mod_exp_mont(r, a, p,
+                              m, ctx, 0);
     else
-        ret = BN_mod_exp_recp((unsigned int *)r, (unsigned int)a, (const unsigned int *)p,
-                              (const unsigned int *)m, ctx);
+        ret = BN_mod_exp_recp(r, a, p,
+                              m, ctx);
     return ret;
 }
 
 /* multiply a*b mod ctx and adjust negative sign by adding m. */
-int BN_nnmod(unsigned int *r, unsigned int *a, unsigned int *m, unsigned int *ctx)
+int BN_nnmod(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *m, struct NcsBnCtx *ctx)
 {
     if (!BN_div(0, r, a, m, ctx))
         return 0;
-    if (r[3] == 0u)
+    if (!r->neg)
         return 1;
-    if (m[3] != 0u)
+    if (m->neg)
         return BN_sub(r, r, m);
     return BN_add(r, r, m);
 }
 
 /* compute bigint op on ctx stack and apply BN_nnmod. */
-int BN_mod_mul(unsigned int *r, int a, int b, unsigned int *m, unsigned int *ctx)
+int BN_mod_mul(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b, const struct NcsBn *m, struct NcsBnCtx *ctx)
 {
-    int *tmp;
-    int ok = 0;
+    struct NcsBn *t;
+    int ret = 0;
 
-    BN_CTX_start((struct NcsStream *)ctx);
-    tmp = (int *)BN_CTX_get((struct Stream8 *)ctx);
-    if (tmp) {
-        int step;
-        if (a == b)
-            step = BN_sqr((unsigned int *)tmp, (const unsigned int *)a, (struct Stream8 *)ctx);
-        else
-            step = BN_mul((unsigned int *)tmp, (const unsigned int *)a, (const unsigned int *)b, (struct Stream8 *)ctx);
-        if (step && BN_nnmod(r, (unsigned int *)tmp, m, ctx))
-            ok = 1;
-        else
-            ok = 0;
+    BN_CTX_start(ctx);
+    t = BN_CTX_get(ctx);
+    if (t == 0)
+        goto err;
+    if (a == b) {
+        if (!BN_sqr(t, a, ctx))
+            goto err;
+    } else {
+        if (!BN_mul(t, a, b, ctx))
+            goto err;
     }
-    BN_CTX_end((struct Stream8 *)ctx);
-    return ok;
+    if (!BN_nnmod(r, t, m, ctx))
+        goto err;
+    ret = 1;
+err:
+    BN_CTX_end(ctx);
+    return ret;
 }
 
 /* zero 3x20-byte blocks and header/tail fields at +0x40/+0x44. */
-void BN_MONT_CTX_init(unsigned char *p)
+void BN_MONT_CTX_init(struct NcsMont *mont)
 {
-    *(unsigned int *)(p + 0x44) = 0u;
-    BN_init(p);
-    BN_init(p + 0x14);
-    BN_init(p + 0x28);
-    *(unsigned int *)(p + 0x40) = 0u;
+    mont->ri = 0;
+    BN_init(&mont->rr);
+    BN_init(&mont->n);
+    BN_init(&mont->ni);
+    mont->flags = 0;
 }
 
 /* compute Montgomery context (R^2 mod n, n0 = -n^-1 mod 2^32). */
-int BN_MONT_CTX_set(unsigned int *mont_raw, const unsigned int *mod_raw, unsigned int *ctx)
+int BN_MONT_CTX_set(struct NcsMont *mont, const struct NcsBn *mod, struct NcsBnCtx *ctx)
 {
-    struct NcsMont *mont = (struct NcsMont *)mont_raw;
-    const struct NcsBn *mod = (const struct NcsBn *)mod_raw;
     struct NcsBn Ri;
     struct NcsBn *R;
     struct NcsBn tmod;
@@ -956,9 +910,9 @@ int BN_MONT_CTX_set(unsigned int *mont_raw, const unsigned int *mod_raw, unsigne
     R = &mont->rr;
     if (!BN_copy(&mont->n, mod)) goto err;
     mont->n.neg = 0;
-    mont_raw[17] = (unsigned int)(((int)BN_num_bits((unsigned int **)mod) + 31) / 32 * 32);
-    if (!BN_set_word((unsigned int *)R, 0u)) goto err;
-    if (!BN_set_bit((unsigned int *)R, 32)) goto err;
+    mont->ri = ((int)BN_num_bits(mod) + 31) / 32 * 32;
+    if (!BN_set_word(R, 0u)) goto err;
+    if (!BN_set_bit(R, 32)) goto err;
     buf[0] = mod->d[0];
     buf[1] = 0u;
     tmod.d = buf;
@@ -968,15 +922,15 @@ int BN_MONT_CTX_set(unsigned int *mont_raw, const unsigned int *mod_raw, unsigne
     if (BN_mod_inverse(&Ri, R, &tmod, ctx) == 0) goto err;
     if (!BN_lshift(&Ri, &Ri, 32)) goto err;
     if (!((Ri.top == 1 && Ri.d[0] == 0u) || Ri.top == 0)) {
-        if (!BN_sub_word((unsigned int *)&Ri, 1u)) goto err;
+        if (!BN_sub_word(&Ri, 1u)) goto err;
     } else {
-        if (!BN_set_word((unsigned int *)&Ri, 0xFFFFFFFFu)) goto err;
+        if (!BN_set_word(&Ri, 0xFFFFFFFFu)) goto err;
     }
     if (!BN_div(&Ri, 0, &Ri, &tmod, ctx)) goto err;
-    mont_raw[15] = (Ri.top > 0) ? Ri.d[0] : 0u;
-    BN_free((unsigned int *)&Ri);
-    if (!BN_set_word((unsigned int *)R, 0u)) goto err;
-    if (!BN_set_bit((unsigned int *)R, (int)(mont_raw[17] * 2u))) goto err;
+    mont->n0 = (Ri.top > 0) ? Ri.d[0] : 0u;
+    BN_free(&Ri);
+    if (!BN_set_word(R, 0u)) goto err;
+    if (!BN_set_bit(R, mont->ri * 2)) goto err;
     if (!BN_div(0, R, R, &mont->n, ctx)) goto err;
     return 1;
 err:
@@ -984,37 +938,34 @@ err:
 }
 
 /* free 3 NCS bigints inside ctx and optionally free ctx. */
-void BN_MONT_CTX_free(unsigned int *ctx)
+void BN_MONT_CTX_free(struct NcsMont *mont)
 {
-    if (!ctx)
+    if (!mont)
         return;
-    BN_free(&ctx[0]);
-    BN_free(&ctx[5]);
-    BN_free(&ctx[10]);
-    if (ctx[16] & 1u) {
-        if (DMC_Deallocate_Memory((void *)(ctx)) != 0)
+    BN_free(&mont->rr);
+    BN_free(&mont->n);
+    BN_free(&mont->ni);
+    if (mont->flags & 1) {
+        if (DMC_Deallocate_Memory(mont) != 0)
             g_ncs_last_error = 2u;
     }
 }
 
 /* allocate and zero 72-byte NCS context with refcount=1 at +0x40. */
-void *BN_MONT_CTX_new(void)
+struct NcsMont *BN_MONT_CTX_new(void)
 {
-    void *p = 0;
+    struct NcsMont *mont = 0;
 
-    if (DMC_Allocate_Memory(g_ncs_mem_pool, &p, 72u, 0u) == 0) {
-        BN_MONT_CTX_init((unsigned char *)p);
-        *(unsigned int *)((unsigned char *)p + 64) = 1u;
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&mont, sizeof(*mont), 0u) == 0) {
+        BN_MONT_CTX_init(mont);
+        mont->flags = 1;
     }
-    return p;
+    return mont;
 }
 
-int BN_from_montgomery(unsigned int *dst_raw, int src_addr, unsigned int *mont_raw, unsigned int *ctx)
+int BN_from_montgomery(struct NcsBn *dst, const struct NcsBn *src, struct NcsMont *mont, struct NcsBnCtx *ctx)
 {
-    struct NcsBn *dst = (struct NcsBn *)dst_raw;
-    const struct NcsBn *src = (const struct NcsBn *)src_addr;
-    struct NcsMont *mont = (struct NcsMont *)mont_raw;
-    struct NcsBn *t;
+        struct NcsBn *t;
     int nl;
     int ri_words;
     int total;
@@ -1025,9 +976,9 @@ int BN_from_montgomery(unsigned int *dst_raw, int src_addr, unsigned int *mont_r
     const unsigned int *np;
     int ok = 0;
 
-    BN_CTX_start((struct NcsStream *)ctx);
-    t = (struct NcsBn *)BN_CTX_get((struct Stream8 *)ctx);
-    if (t == 0 || BN_copy((unsigned int *)t, (const unsigned int *)src) == 0)
+    BN_CTX_start(ctx);
+    t = BN_CTX_get(ctx);
+    if (t == 0 || BN_copy(t, src) == 0)
         goto err;
     nl = mont->n.top;
     ri_words = mont->ri / 32;
@@ -1036,8 +987,8 @@ int BN_from_montgomery(unsigned int *dst_raw, int src_addr, unsigned int *mont_r
         return 1;
     }
     total = nl + 1 + ri_words;
-    if ((total > t->dmax && bn_expand2((unsigned int *)t, (unsigned int)total) == 0) ||
-        (total > dst->dmax && bn_expand2((unsigned int *)dst, (unsigned int)total) == 0))
+    if ((total > t->dmax && bn_expand2(t, (unsigned int)total) == 0) ||
+        (total > dst->dmax && bn_expand2(dst, (unsigned int)total) == 0))
         goto err;
     t->neg = src->neg ^ mont->n.neg;
     np = mont->n.d;
@@ -1061,39 +1012,41 @@ int BN_from_montgomery(unsigned int *dst_raw, int src_addr, unsigned int *mont_r
         }
     }
     NCS_BN_FIX_TOP(t);
-    if (BN_rshift((unsigned int *)dst, (unsigned int *)t, mont->ri) != 0) {
-        if (BN_ucmp((const unsigned int *)dst, (const unsigned int *)&mont->n) >= 0) {
-            if (!BN_usub((unsigned int *)dst, (const unsigned int *)dst, (const unsigned int *)&mont->n))
+    if (BN_rshift(dst, t, mont->ri) != 0) {
+        if (BN_ucmp(dst, &mont->n) >= 0) {
+            if (!BN_usub(dst, dst, &mont->n))
                 goto err;
         }
         ok = 1;
     }
 err:
-    BN_CTX_end((struct Stream8 *)ctx);
+    BN_CTX_end(ctx);
     return ok;
 }
 
 /* compute bigint op on ctx stack and apply BN_from_montgomery. */
-int BN_mod_mul_montgomery(unsigned int *r, int a, int b, unsigned int *m, unsigned int *ctx)
+int BN_mod_mul_montgomery(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b, struct NcsMont *mont, struct NcsBnCtx *ctx)
 {
-    int *tmp;
-    int ok = 0;
+    struct NcsBn *t;
+    int ret = 0;
 
-    BN_CTX_start((struct NcsStream *)ctx);
-    tmp = (int *)BN_CTX_get((struct Stream8 *)ctx);
-    if (tmp) {
-        int step;
-        if (a == b)
-            step = BN_sqr((unsigned int *)tmp, (const unsigned int *)a, (struct Stream8 *)ctx);
-        else
-            step = BN_mul((unsigned int *)tmp, (const unsigned int *)a, (const unsigned int *)b, (struct Stream8 *)ctx);
-        if (step && BN_from_montgomery(r, (int)tmp, m, ctx))
-            ok = 1;
-        else
-            ok = 0;
+    BN_CTX_start(ctx);
+    t = BN_CTX_get(ctx);
+    if (t == 0)
+        goto err;
+    if (a == b) {
+        if (!BN_sqr(t, a, ctx))
+            goto err;
+    } else {
+        if (!BN_mul(t, a, b, ctx))
+            goto err;
     }
-    BN_CTX_end((struct Stream8 *)ctx);
-    return ok;
+    if (!BN_from_montgomery(r, t, mont, ctx))
+        goto err;
+    ret = 1;
+err:
+    BN_CTX_end(ctx);
+    return ret;
 }
 
 /* schoolbook multi-precision multiply (r = a[0..na-1] * b[0..nb-1]). */
@@ -1127,9 +1080,8 @@ void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigne
 }
 
 /* signed NCS bigint multiplication (r = a * b). */
-int BN_mul(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b, void *ctx_raw)
+int BN_mul(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b, struct NcsBnCtx *ctx)
 {
-    struct Stream8 *ctx = (struct Stream8 *)ctx_raw;
     struct NcsBn *rr;
     int top, al, bl;
     int ret = 0;
@@ -1137,14 +1089,14 @@ int BN_mul(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b, void *
     al = a->top;
     bl = b->top;
     if ((al == 0) || (bl == 0)) {
-        if (!BN_set_word((unsigned int *)r, 0u))
+        if (!BN_set_word(r, 0u))
             goto err;
         return 1;
     }
     top = al + bl;
-    BN_CTX_start((struct NcsStream *)ctx);
+    BN_CTX_start(ctx);
     if ((r == a) || (r == b)) {
-        if ((rr = (struct NcsBn *)BN_CTX_get(ctx)) == 0)
+        if ((rr = BN_CTX_get(ctx)) == 0)
             goto err;
     } else {
         rr = r;
@@ -1177,7 +1129,7 @@ int BN_rshift(struct NcsBn *r, const struct NcsBn *a, int n)
     rb = n % 32;
     lb = 32 - rb;
     if (nw > a->top || a->top == 0)
-        return BN_set_word((unsigned int *)r, 0u);
+        return BN_set_word(r, 0u);
     if (r != a) {
         r->neg = a->neg;
         if (NCS_BN_WEXPAND(r, a->top - nw + 1) == 0)
@@ -1270,11 +1222,8 @@ void bn_sqr_normal(unsigned int *r, const unsigned int *a, int n, unsigned int *
 }
 
 /* square NCS bigint (r = a^2). */
-int BN_sqr(unsigned int *r_raw, const unsigned int *a_raw, void *ctx_raw)
+int BN_sqr(struct NcsBn *r, const struct NcsBn *a, struct NcsBnCtx *ctx)
 {
-    struct Stream8 *ctx = (struct Stream8 *)ctx_raw;
-    struct NcsBn *r = (struct NcsBn *)r_raw;
-    const struct NcsBn *a = (const struct NcsBn *)a_raw;
     int max, al;
     int ret = 0;
     struct NcsBn *tmp, *rr;
@@ -1284,9 +1233,9 @@ int BN_sqr(unsigned int *r_raw, const unsigned int *a_raw, void *ctx_raw)
         r->top = 0;
         return 1;
     }
-    BN_CTX_start((struct NcsStream *)ctx);
-    rr = (a_raw != r_raw) ? r : (struct NcsBn *)BN_CTX_get(ctx);
-    tmp = (struct NcsBn *)BN_CTX_get(ctx);
+    BN_CTX_start(ctx);
+    rr = (a != r) ? r : BN_CTX_get(ctx);
+    tmp = BN_CTX_get(ctx);
     if (tmp == 0)
         goto err;
     max = al + al;
@@ -1307,7 +1256,7 @@ int BN_sqr(unsigned int *r_raw, const unsigned int *a_raw, void *ctx_raw)
     rr->neg = 0;
     if ((max > 0) && (rr->d[max - 1] == 0u))
         rr->top--;
-    if (rr != r && !BN_copy(r_raw, rr))
+    if (rr != r && !BN_copy(r, rr))
         goto err;
     ret = 1;
 err:
@@ -1316,43 +1265,37 @@ err:
 }
 
 /* multiply NCS bigint by single 32-bit word. */
-int BN_mul_word(unsigned int *bn, unsigned int w)
+int BN_mul_word(struct NcsBn *bn, unsigned int w)
 {
     unsigned int carry;
 
-    if (bn[1] != 0u) {
+    if (bn->top) {
         if (w == 0u)
             return BN_set_word(bn, 0u) != 0;
-        carry = bn_mul_words((unsigned int *)bn[0], (const unsigned int *)bn[0], (int)bn[1], w);
-        if (carry != 0u) {
-            if ((int)bn[1] >= (int)bn[2] && !bn_expand2(bn, bn[1] + 1u))
+        carry = bn_mul_words(bn->d, bn->d, bn->top, w);
+        if (carry) {
+            if (bn->top >= bn->dmax && !bn_expand2(bn, (unsigned int)(bn->top + 1)))
                 return 0;
-            {
-                unsigned int *d = (unsigned int *)bn[0];
-                int top = (int)bn[1];
-                d[top] = carry;
-                bn[1] = (unsigned int)(top + 1);
-            }
+            bn->d[bn->top++] = carry;
         }
     }
     return 1;
 }
 
 /* add single u32 word to signed NCS bigint. */
-int BN_add_word(unsigned int *bn_raw, unsigned int w)
+int BN_add_word(struct NcsBn *bn, unsigned int w)
 {
-    struct NcsBn *bn = (struct NcsBn *)bn_raw;
     int i = 0;
 
     if (bn->neg != 0) {
         int r;
         bn->neg = 0;
-        r = BN_sub_word(bn_raw, w);
+        r = BN_sub_word(bn, w);
         if (!((bn->top == 1 && bn->d[0] == 0u) || bn->top == 0))
             bn->neg = !bn->neg;
         return r;
     }
-    if (bn->top >= bn->dmax && !bn_expand2(bn_raw, (unsigned int)(bn->top + 1)))
+    if (bn->top >= bn->dmax && !bn_expand2(bn, (unsigned int)(bn->top + 1)))
         return 0;
     for (;;) {
         unsigned int v = (i < bn->top) ? (bn->d[i] + w) : w;
@@ -1368,15 +1311,14 @@ int BN_add_word(unsigned int *bn_raw, unsigned int w)
 }
 
 /* subtract single u32 word from signed NCS bigint. */
-int BN_sub_word(unsigned int *bn_raw, unsigned int w)
+int BN_sub_word(struct NcsBn *bn, unsigned int w)
 {
-    struct NcsBn *bn = (struct NcsBn *)bn_raw;
     int i;
 
     if ((bn->top == 1 && bn->d[0] == 0u) || bn->top == 0 || bn->neg != 0) {
         int r;
         bn->neg = 0;
-        r = BN_add_word(bn_raw, w);
+        r = BN_add_word(bn, w);
         bn->neg = 1;
         return r;
     }
@@ -1401,9 +1343,8 @@ int BN_sub_word(unsigned int *bn_raw, unsigned int w)
 }
 
 /* divide multi-precision unsigned bignum by 32-bit word, returning remainder. */
-unsigned int BN_div_word(unsigned int *bn_raw, unsigned int w)
+unsigned int BN_div_word(struct NcsBn *bn, unsigned int w)
 {
-    struct NcsBn *bn = (struct NcsBn *)bn_raw;
     unsigned int ret;
     int i;
 
@@ -1421,22 +1362,22 @@ unsigned int BN_div_word(unsigned int *bn_raw, unsigned int w)
     return ret;
 }
 
-/* compute a^w? (BN_div(a, w) -> bitlen/val via BN_get_word). */
-int BN_mod_word(unsigned int *a, unsigned int w)
+/* return a mod w, using a full division. */
+unsigned int BN_mod_word(const struct NcsBn *a, unsigned int w)
 {
-    unsigned int tmp1[5], tmp2[5];
-    unsigned int *ctx;
-    int res = 0;
+    struct NcsBn m, rem;
+    struct NcsBnCtx *ctx;
+    unsigned int ret = 0;
 
-    BN_init(tmp1);
-    BN_init(tmp2);
+    BN_init(&m);
+    BN_init(&rem);
     ctx = BN_CTX_new();
     if (ctx) {
-        if (BN_set_word(tmp1, w) && BN_div(0, tmp2, a, tmp1, ctx))
-            res = BN_get_word((unsigned int **)tmp2);
+        if (BN_set_word(&m, w) && BN_div(0, &rem, a, &m, ctx))
+            ret = BN_get_word(&rem);
         BN_CTX_free(ctx);
     }
-    BN_free(tmp1);
-    BN_free(tmp2);
-    return res;
+    BN_free(&m);
+    BN_free(&rem);
+    return ret;
 }

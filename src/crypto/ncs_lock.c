@@ -26,7 +26,7 @@ void ncs_init_locks(void)
 {
     unsigned int i;
     for (i = 0u; i < 10u; i++) {
-        if (g_ncs_locks[i] == 0u)
+        if (g_ncs_locks[i] == 0)
             g_ncs_locks[i] = Ncs_Create_Ssl_Sem(1u);
     }
 }
@@ -61,14 +61,14 @@ int ncs_locks_attach(int reason)
     return 1;
 }
 
-/* keep the last error code. */
-void ERR_put_error(int a, int b, int c, int d, unsigned int val)
+/* keep the source line of the last error. */
+void ERR_put_error(int lib, int func, int reason, const char *file, unsigned int line)
 {
-    (void)a;
-    (void)b;
-    (void)c;
-    (void)d;
-    g_ncs_last_error = val;
+    (void)lib;
+    (void)func;
+    (void)reason;
+    (void)file;
+    g_ncs_last_error = line;
 }
 
 /* the current task identifies the thread (OpenSSL CRYPTO_thread_id). */
@@ -102,7 +102,7 @@ int nu_delete_sem_and_free(void *p)
 /* allocate and create an "SSL" semaphore with initial count. */
 void *Ncs_Create_Ssl_Sem(unsigned int init_count)
 {
-    unsigned char *sem = (unsigned char *)ncs_crypto_malloc(40u);
+    unsigned char *sem = ncs_crypto_malloc(40u);
     void *ret = 0;
 
     if (sem) {

@@ -6,20 +6,14 @@
 #include "ncs_bn.h"
 #include "nucleus/nucleus.h"
 
-struct NcsBnCtx {
-    unsigned int tos;
-    struct NcsBn bn[32];
-    int flags;
-};
-
-/* free 32 NCS bigints at offset +4 (stride 20) and optionally struct. */
+/* wipe and free the numbers of a context, and the context if it was allocated. */
 void BN_CTX_free(struct NcsBnCtx *ctx)
 {
     int i;
 
     if (!ctx)
         return;
-    for (i = 0; i < 32; i++)
+    for (i = 0; i < NCS_BN_CTX_NUM; i++)
         BN_clear_free(&ctx->bn[i]);
     if (ctx->flags & 1) {
         if (DMC_Deallocate_Memory(ctx) != 0)
@@ -27,16 +21,16 @@ void BN_CTX_free(struct NcsBnCtx *ctx)
     }
 }
 
-void BN_CTX_init(void *p) { memset(p, 0, 0x2C0); }
+void BN_CTX_init(struct NcsBnCtx *ctx) { memset(ctx, 0, sizeof(*ctx)); }
 
-/* allocate and zero 704-byte NCS context with refcount=1 at +0x284. */
-unsigned int *BN_CTX_new(void)
+/* allocate an empty context. */
+struct NcsBnCtx *BN_CTX_new(void)
 {
-    unsigned int *p = 0;
+    struct NcsBnCtx *ctx = 0;
 
-    if (DMC_Allocate_Memory(g_ncs_mem_pool, &p, 704u, 0u) == 0) {
-        BN_CTX_init(p);
-        *(unsigned int *)((unsigned char *)p + 644) = 1u;
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, (void **)&ctx, sizeof(*ctx), 0u) == 0) {
+        BN_CTX_init(ctx);
+        ctx->flags = 1;
     }
-    return p;
+    return ctx;
 }

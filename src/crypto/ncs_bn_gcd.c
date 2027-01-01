@@ -5,12 +5,12 @@
 #include "ncs_bn.h"
 
 /* compute GCD of two NCS bigints via euclid. */
-int BN_gcd(struct NcsBn *r, const struct NcsBn *a_in, const struct NcsBn *b_in, void *ctx)
+int BN_gcd(struct NcsBn *r, const struct NcsBn *a_in, const struct NcsBn *b_in, struct NcsBnCtx *ctx)
 {
     struct NcsBn *a, *b, *t;
     int ret = 0;
 
-    BN_CTX_start((struct NcsStream *)ctx);
+    BN_CTX_start(ctx);
     a = BN_CTX_get(ctx);
     b = BN_CTX_get(ctx);
     if (a == 0 || b == 0)
@@ -82,13 +82,13 @@ struct NcsBn *euclid(struct NcsBn *a, struct NcsBn *b)
 }
 
 /* compute modular inverse a^-1 mod n (NCS bigint). */
-struct NcsBn *BN_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const struct NcsBn *n, void *ctx)
+struct NcsBn *BN_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const struct NcsBn *n, struct NcsBnCtx *ctx)
 {
     struct NcsBn *A, *B, *X, *Y, *M, *D, *T, *R = 0;
     struct NcsBn *ret = 0;
     int sign;
 
-    BN_CTX_start((struct NcsStream *)ctx);
+    BN_CTX_start(ctx);
     A = BN_CTX_get(ctx);
     B = BN_CTX_get(ctx);
     X = BN_CTX_get(ctx);
@@ -101,13 +101,13 @@ struct NcsBn *BN_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const str
     if (out != 0)
         R = out;
     else {
-        R = (struct NcsBn *)BN_new();
+        R = BN_new();
         if (R == 0)
             goto err;
     }
-    if (!BN_set_word((unsigned int *)X, 1u))
+    if (!BN_set_word(X, 1u))
         goto err;
-    if (!BN_set_word((unsigned int *)Y, 0u))
+    if (!BN_set_word(Y, 0u))
         goto err;
     if (BN_copy(B, a) == 0)
         goto err;
@@ -115,17 +115,17 @@ struct NcsBn *BN_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const str
         goto err;
     A->neg = 0;
     if (B->neg || BN_ucmp(B, A) >= 0) {
-        if (!BN_nnmod((unsigned int *)B, (unsigned int *)B, (unsigned int *)A, ctx))
+        if (!BN_nnmod(B, B, A, ctx))
             goto err;
     }
     sign = -1;
     if (n->top > 0 && (n->d[0] & 1u)
-        && ((int)BN_num_bits((unsigned int **)n) <= 2048)) {
+        && ((int)BN_num_bits(n) <= 2048)) {
         int shift;
 
         while (!((B->top == 1 && B->d[0] == 0u) || B->top == 0)) {
             shift = 0;
-            while (!BN_is_bit_set((unsigned int **)B, shift)) {
+            while (!BN_is_bit_set(B, shift)) {
                 shift++;
                 if (X->top > 0 && (X->d[0] & 1u)) {
                     if (!BN_uadd(X, X, n))
@@ -139,7 +139,7 @@ struct NcsBn *BN_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const str
                     goto err;
             }
             shift = 0;
-            while (!BN_is_bit_set((unsigned int **)A, shift)) {
+            while (!BN_is_bit_set(A, shift)) {
                 shift++;
                 if (Y->top > 0 && (Y->d[0] & 1u)) {
                     if (!BN_uadd(Y, Y, n))
@@ -168,21 +168,21 @@ struct NcsBn *BN_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const str
         while (!((B->top == 1 && B->d[0] == 0u) || B->top == 0)) {
             struct NcsBn *tmp;
 
-            if (BN_num_bits((unsigned int **)A) == BN_num_bits((unsigned int **)B)) {
-                if (!BN_set_word((unsigned int *)D, 1u)) goto err;
+            if (BN_num_bits(A) == BN_num_bits(B)) {
+                if (!BN_set_word(D, 1u)) goto err;
                 if (!BN_sub(M, A, B)) goto err;
-            } else if (BN_num_bits((unsigned int **)A) == BN_num_bits((unsigned int **)B) + 1) {
+            } else if (BN_num_bits(A) == BN_num_bits(B) + 1) {
                 if (!BN_lshift(T, B, 1)) goto err;
                 if (BN_ucmp(A, T) < 0) {
-                    if (!BN_set_word((unsigned int *)D, 1u)) goto err;
+                    if (!BN_set_word(D, 1u)) goto err;
                     if (!BN_sub(M, A, B)) goto err;
                 } else {
                     if (!BN_sub(M, A, T)) goto err;
                     if (!BN_add(D, T, B)) goto err;
                     if (BN_ucmp(A, D) < 0) {
-                        if (!BN_set_word((unsigned int *)D, 2u)) goto err;
+                        if (!BN_set_word(D, 2u)) goto err;
                     } else {
-                        if (!BN_set_word((unsigned int *)D, 3u)) goto err;
+                        if (!BN_set_word(D, 3u)) goto err;
                         if (!BN_sub(M, M, B)) goto err;
                     }
                 }
@@ -201,7 +201,7 @@ struct NcsBn *BN_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const str
                     if (!BN_lshift(tmp, X, 2)) goto err;
                 } else if (D->top == 1) {
                     if (!BN_copy(tmp, X)) goto err;
-                    if (!BN_mul_word((unsigned int *)tmp, D->d[0])) goto err;
+                    if (!BN_mul_word(tmp, D->d[0])) goto err;
                 } else {
                     if (!BN_mul(tmp, D, X, ctx)) goto err;
                 }
@@ -222,7 +222,7 @@ struct NcsBn *BN_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const str
             if (!BN_copy(R, Y))
                 goto err;
         } else {
-            if (!BN_nnmod((unsigned int *)R, (unsigned int *)Y, (unsigned int *)n, ctx))
+            if (!BN_nnmod(R, Y, n, ctx))
                 goto err;
         }
     } else {
@@ -231,7 +231,7 @@ struct NcsBn *BN_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const str
     ret = R;
 err:
     if (ret == 0 && out == 0)
-        BN_free((unsigned int *)R);
+        BN_free(R);
     BN_CTX_end(ctx);
     return ret;
 }

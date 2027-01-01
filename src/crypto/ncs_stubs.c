@@ -83,30 +83,30 @@ void ncs_blowfish_stub5(void) {}
 
 int ncs_sig_stub(void) { return 0; }
 
-void X509_SIG_free(void *p) { (void)p; }
+void X509_SIG_free(struct NcsX509Sig *p) { (void)p; }
 
-int i2d_X509_SIG(void *di, unsigned char **pp) { (void)di; (void)pp; return 0; }
+int i2d_X509_SIG(const struct NcsX509Sig *di, unsigned char **pp) { (void)di; (void)pp; return 0; }
 
-void **d2i_X509_SIG(int a, unsigned char **pp, int len) { (void)a; (void)pp; (void)len; return 0; }
+struct NcsX509Sig *d2i_X509_SIG(struct NcsX509Sig **a, unsigned char **pp, int len) { (void)a; (void)pp; (void)len; return 0; }
 
 int RAND_bytes(unsigned char *buf, int num) { (void)buf; (void)num; return 0; }
 
 /* Kept out of ncs_bn.c: its callers would drop calls to empty functions in the same file. */
-void BN_RECP_CTX_init(void *recp) { (void)recp; }
+void BN_RECP_CTX_init(struct NcsRecp *recp) { (void)recp; }
 
-void BN_RECP_CTX_free(void *recp) { (void)recp; }
+void BN_RECP_CTX_free(struct NcsRecp *recp) { (void)recp; }
 
-int BN_RECP_CTX_set(void *recp, const void *m, void *ctx) { (void)recp; (void)m; (void)ctx; return 0; }
+int BN_RECP_CTX_set(struct NcsRecp *recp, const struct NcsBn *m, struct NcsBnCtx *ctx) { (void)recp; (void)m; (void)ctx; return 0; }
 
-int BN_mod_mul_reciprocal(void *r, const void *a, const void *b, void *recp, void *ctx)
+int BN_mod_mul_reciprocal(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b, struct NcsRecp *recp, struct NcsBnCtx *ctx)
 {
     (void)r; (void)a; (void)b; (void)recp; (void)ctx;
     return 0;
 }
 
-unsigned int OBJ_nid2obj(int nid) { (void)nid; return 0; }
+struct Asn1Object *OBJ_nid2obj(int nid) { (void)nid; return 0; }
 
-int OBJ_obj2nid(void *obj) { (void)obj; return 0; }
+int OBJ_obj2nid(const struct Asn1Object *obj) { (void)obj; return 0; }
 
 int ncs_rc2_stub0(void) { return 0; }
 
