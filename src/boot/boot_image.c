@@ -30,11 +30,11 @@ void call_fn_ptr(void (*fn)(void))
 }
 
 /* print boot timing summary, sleep, mask IRQs, and jump to image. */
-void boot_jump_to_image(const char *hdr)
+void boot_jump_to_image(const struct FwImgHdr *hdr)
 {
     console_printf("\r\nBOOT: loading complete (%d", nu_elapsed_ticks());
     if (hdr) {
-        console_printf(" ticks), launching <%s> image.\r\n", hdr + 112);
+        console_printf(" ticks), launching <%s> image.\r\n", hdr->name);
     } else {
         console_printf(" ticks), launching image.\r\n");
     }
@@ -48,21 +48,20 @@ void boot_jump_to_image(const char *hdr)
 /* load partition header/image via e8bc, verify via e6a4, and jump. */
 void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int cb)
 {
-    unsigned char hdr[132];
+    struct FwImgHdr hdr;
 
-    if (nand_part_load_image(part, hdr, cb) != 0) {
+    if (nand_part_load_image(part, &hdr, cb) != 0) {
         BOOT_INFO->progress = 2u;
-        boot_jump_to_image((unsigned int *)hdr);
+        boot_jump_to_image(&hdr);
         BOOT_INFO->progress = 3u;
-        call_fn_ptr(*(void (**)(void))(hdr + 32));
+        call_fn_ptr((void (*)(void))hdr.load_addr);
     } else {
         console_printf("Error reading/validating from %s partition\r\n", name);
     }
 }
 
-int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int cb)
+int boot_load_nand_image(unsigned int src, struct FwImgHdr *hdr, unsigned int cb)
 {
-    struct FwImgHdr *hdr = (struct FwImgHdr *)hdr_out;
     unsigned int max_addr;
     unsigned int max_size;
     const unsigned char *cert;
@@ -70,7 +69,7 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int c
 
     if (nand_read_skip_bad(g_sdram_base, 0x4000, src, 0u, 0u, 0) == 0)
         return 0;
-    if (tlv_parse_header_desc(g_sdram_base, 0x4000u, (unsigned int *)hdr) == 0)
+    if (tlv_parse_header_desc(g_sdram_base, 0x4000u, hdr) == 0)
         return 0;
     if (boot_get_stage() != 0) {
         max_addr = 0x13E00000u;
@@ -85,7 +84,7 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int c
         return 0;
     if (hdr->payload_off > 0x4000u)
         return 0;
-    if (tlv_match_model_id((const unsigned char *)hdr) == 0)
+    if (tlv_match_model_id(hdr) == 0)
         return 0;
     hdr->certs_len = 2048u;
     hdr->certs = g_sdram_base + hdr->data_len;
@@ -120,9 +119,9 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int c
     return 1;
 }
 
-int nand_part_load_image(unsigned int a, unsigned int b, unsigned int c)
+int nand_part_load_image(unsigned int a, struct FwImgHdr *hdr, unsigned int c)
 {
-    return boot_load_nand_image(nand_part_cmd_get_start(a), (unsigned int *)b, c);
+    return boot_load_nand_image(nand_part_cmd_get_start(a), hdr, c);
 }
 
 int nand_part_write(unsigned int a, unsigned int b, unsigned int c)

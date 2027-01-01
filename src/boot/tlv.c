@@ -24,13 +24,6 @@ struct SigDesc {
     unsigned char c1;
 };
 
-/* collect hex u16 entries for all TLV tags 0x8010 into out[104..]. */
-struct Tlv8010 {
-    unsigned char pad[100];
-    unsigned int count;
-    unsigned short tags[1];
-};
-
 extern const unsigned int g_asn1_len_lut[3];
 
 /* Hash a prefix block followed by the payload in 32 KB chunks, reporting progress. */
@@ -229,43 +222,44 @@ int tlv_read_uint(const unsigned char *p, unsigned int *out)
     return 1;
 }
 
-/* match ASN.1 tag 0x80A0 and decode into obj+0x44. */
-int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj)
+/* match ASN.1 tag 0x80A0 and decode it. */
+int asn1_decode_80a0(const unsigned char *data, unsigned int len, struct FwImgHdr *hdr)
 {
-    int r = tlv_find_tag(a, b, 0x80A0u);
-    if (!r) {
-        *(unsigned int *)(obj + 0x44) = 0xFFFFFFFFu;
+    const unsigned char *tag = tlv_find_tag(data, len, 0x80A0u);
+
+    if (!tag) {
+        hdr->value_80a0 = 0xFFFFFFFFu;
         return 1;
     }
-    return tlv_read_uint(r, (unsigned int *)(obj + 0x44)) != 0;
+    return tlv_read_uint(tag, &hdr->value_80a0) != 0;
 }
 
 /* parse big-endian u32 pair from TLV tag 0x8080. */
-int tlv_parse_u32_pair_8080(unsigned int data, unsigned int len, unsigned int *out)
+int tlv_parse_u32_pair_8080(const unsigned char *data, unsigned int len, struct FwImgHdr *hdr)
 {
-    const unsigned char *tag = tlv_find_tag((const unsigned char *)data, len, 0x8080u);
+    const unsigned char *tag = tlv_find_tag(data, len, 0x8080u);
     const unsigned char *p;
     unsigned int v;
 
     if (!tag)
         return 0;
     p = asn1_skip_hdr((unsigned char *)tag);
-    memcpy(&out[8], p, 4u);
-    v = out[8];
-    out[8] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
+    memcpy(&hdr->load_addr, p, 4u);
+    v = hdr->load_addr;
+    hdr->load_addr = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
     if (tlv_read_len(tag) > 4u) {
         p = asn1_skip_hdr((unsigned char *)tag) + 4u;
-        memcpy(&out[9], p, 4u);
-        v = out[9];
-        out[9] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
+        memcpy(&hdr->flags, p, 4u);
+        v = hdr->flags;
+        hdr->flags = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
     } else {
-        out[9] = 0u;
+        hdr->flags = 0u;
     }
     return 1;
 }
 
-/* find TLV tag 0x80E0 and copy up to 4 bytes into out+96 (len at out+92). */
-int tlv_read_tag_80e0(const unsigned char *buf, unsigned int bound, unsigned char *out)
+/* find TLV tag 0x80E0 and copy up to 4 bytes of it. */
+int tlv_read_tag_80e0(const unsigned char *buf, unsigned int bound, struct FwImgHdr *hdr)
 {
     const unsigned char *found = tlv_find_tag(buf, bound, 0x80E0u);
 
@@ -274,48 +268,48 @@ int tlv_read_tag_80e0(const unsigned char *buf, unsigned int bound, unsigned cha
         unsigned int n = tlv_read_len(found);
         if (n >= 4u)
             n = 4u;
-        memcpy(out + 96, payload, n);
-        *(unsigned int *)(out + 92) = n;
+        memcpy(hdr->bytes_80e0, payload, n);
+        hdr->len_80e0 = n;
         return 1;
     } else {
-        *(unsigned int *)(out + 92) = 0u;
+        hdr->len_80e0 = 0u;
         return 0;
     }
 }
 
-/* check whether device_get_model_id() matches any entry at ctx[104 + 2*i]. */
-int tlv_match_model_id(const unsigned char *ctx)
+/* check whether device_get_model_id() is one of the models the image is for. */
+int tlv_match_model_id(const struct FwImgHdr *hdr)
 {
     unsigned int v = device_get_model_id();
-    unsigned int count = *(const unsigned int *)(ctx + 100);
+    unsigned int count = hdr->model_count;
     unsigned int i;
 
     for (i = 0; i < count; i++) {
-        if (v == ctx[104 + 2 * i])
+        if (v == (unsigned char)hdr->models[i])
             return 1;
     }
     return 0;
 }
 
 /* extract and right-trim ASCII field from TLV tag 0x8040. */
-void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out)
+void tlv_read_str_8040(const unsigned char *data, unsigned int len, struct FwImgHdr *hdr)
 {
-    unsigned char *dst = out + 112u;
+    char *dst = hdr->name;
     const unsigned char *tag;
 
     memset(dst, 0, 17u);
-    tag = tlv_find_tag((const unsigned char *)data, len, 0x8040u);
+    tag = tlv_find_tag(data, len, 0x8040u);
     if (tag) {
         unsigned int n = tlv_read_len(tag);
         if (n > 16u)
             n = 16u;
         memcpy(dst, asn1_skip_hdr((unsigned char *)tag), n);
         {
-            unsigned char *p = out + 112u + n;
+            char *p = hdr->name + n;
             while (n-- != 0u) {
                 if (p[-1] != ' ')
                     break;
-                *--p = 0u;
+                *--p = 0;
             }
         }
     } else {
@@ -354,7 +348,7 @@ unsigned int version_parse_dotted(const char *s, unsigned int len)
 }
 
 /* parse version/flag/extra TLV tags 0x8020, 0x10, 0x8220. */
-int tlv_parse_version_flags(const unsigned char *data, unsigned int len, unsigned int *out)
+int tlv_parse_version_flags(const unsigned char *data, unsigned int len, struct FwImgHdr *hdr)
 {
     const unsigned char *tag = tlv_find_tag(data, len, 0x8020u);
     const unsigned char *next;
@@ -363,21 +357,21 @@ int tlv_parse_version_flags(const unsigned char *data, unsigned int len, unsigne
         const char *p = (const char *)asn1_skip_hdr((unsigned char *)tag);
         unsigned int l = tlv_read_len(tag);
         unsigned int v = version_parse_dotted(p, l);
-        out[18] = v;
-        out[19] = v;
+        hdr->version = v;
+        hdr->version_2 = v;
         next = tlv_next_entry(tag, len - (unsigned int)(tag - data));
         if (next) {
             const unsigned char *tag2 = tlv_find_tag(next, len - (unsigned int)(next - data), 0x8020u);
             if (tag2) {
                 const char *p2 = (const char *)asn1_skip_hdr((unsigned char *)tag2);
                 unsigned int l2 = tlv_read_len(tag2);
-                out[19] = version_parse_dotted(p2, l2);
+                hdr->version_2 = version_parse_dotted(p2, l2);
             }
         }
     }
     tag = tlv_find_tag(data, len, 0x10u);
     if (tag) {
-        int r = tlv_read_uint(tag, &out[20]);
+        int r = tlv_read_uint(tag, &hdr->value_10);
         if (!r)
             return 0;
     }
@@ -385,7 +379,7 @@ int tlv_parse_version_flags(const unsigned char *data, unsigned int len, unsigne
     if (tag) {
         const char *p = (const char *)asn1_skip_hdr((unsigned char *)tag);
         unsigned int l = tlv_read_len(tag);
-        out[21] = version_parse_dotted(p, l);
+        hdr->version_8220 = version_parse_dotted(p, l);
     }
     return 1;
 }
@@ -511,21 +505,21 @@ unsigned short hex_str_to_u16(const char *s, unsigned int len)
     return acc;
 }
 
-int tlv_collect_tags_8010(const unsigned char *buf, unsigned int bound, unsigned char *out_p)
+/* read the models the image is for: one 0x8010 entry each, as hexadecimal text. */
+int tlv_collect_tags_8010(const unsigned char *buf, unsigned int bound, struct FwImgHdr *hdr)
 {
-    struct Tlv8010 *out = (struct Tlv8010 *)out_p;
     const unsigned char *p = buf;
     unsigned int rem = bound;
     const unsigned char *found;
 
-    out->count = 0u;
+    hdr->model_count = 0u;
     while ((found = tlv_find_tag(p, rem, 0x8010u)) != 0) {
         unsigned char *val;
         unsigned int len;
         rem = (unsigned int)((buf - found) + bound);
         val = asn1_skip_hdr((unsigned char *)found);
         len = tlv_read_len(found);
-        out->tags[out->count++] = hex_str_to_u16(val, len);
+        hdr->models[hdr->model_count++] = hex_str_to_u16(val, len);
         p = tlv_next_entry(found, rem);
         if (!p)
             break;
@@ -533,67 +527,67 @@ int tlv_collect_tags_8010(const unsigned char *buf, unsigned int bound, unsigned
     return 1;
 }
 
-/* initialize and populate 132-byte TLV descriptor struct. */
-int tlv_init_header_desc(unsigned int data, unsigned int len, unsigned int *out)
+/* clear an image header and fill in the entries every image has. */
+int tlv_init_header_desc(const unsigned char *data, unsigned int len, struct FwImgHdr *hdr)
 {
     int rc = 0;
 
-    memset(out, 0, 132u);
-    out[10] = data;
-    out[11] = len;
-    tlv_read_str_8040(data, len, (unsigned char *)out);
-    if (tlv_parse_u32_pair_8080(data, len, out)
-        && asn1_decode_80a0(data, len, out)
-        && tlv_parse_version_flags(data, len, out)
-        && tlv_collect_tags_8010((const unsigned char *)data, len, (unsigned char *)out)) {
-        tlv_read_tag_80e0((const unsigned char *)data, len, (unsigned char *)out);
+    memset(hdr, 0, sizeof(*hdr));
+    hdr->prefix = data;
+    hdr->prefix_len = len;
+    tlv_read_str_8040(data, len, hdr);
+    if (tlv_parse_u32_pair_8080(data, len, hdr)
+        && asn1_decode_80a0(data, len, hdr)
+        && tlv_parse_version_flags(data, len, hdr)
+        && tlv_collect_tags_8010(data, len, hdr)) {
+        tlv_read_tag_80e0(data, len, hdr);
         rc = 1;
     }
     return rc;
 }
 
-/* parse full TLV header descriptor via tlv_init_header_desc and sub-tags. */
-int tlv_parse_header_desc(const unsigned char *data, unsigned int len, unsigned int *out)
+/* fill an image header from the start of an image. */
+int tlv_parse_header_desc(const unsigned char *data, unsigned int len, struct FwImgHdr *hdr)
 {
     const unsigned char *tag;
 
-    if (!tlv_init_header_desc((unsigned int)data, len, out))
+    if (!tlv_init_header_desc(data, len, hdr))
         return 0;
     tag = tlv_find_tag(data, len, 0x8000u);
     if (!tag)
         return 0;
-    out[0] = asn1_hdr_len(tag) + tlv_read_len(tag) + 2u;
+    hdr->total_len = asn1_hdr_len(tag) + tlv_read_len(tag) + 2u;
     tag = tlv_find_tag(data, len, 0x8200u);
     if (tag) {
-        out[6] = tlv_read_len(tag);
-        out[5] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - (unsigned int)data;
+        hdr->len_8200 = tlv_read_len(tag);
+        hdr->off_8200 = (unsigned int)(asn1_skip_hdr((unsigned char *)tag) - data);
     } else {
-        out[5] = 0u;
-        out[6] = 0u;
+        hdr->off_8200 = 0u;
+        hdr->len_8200 = 0u;
     }
     tag = tlv_find_tag(data, len, 0x8210u);
     if (tag) {
         const unsigned char *p = asn1_skip_hdr((unsigned char *)tag);
         unsigned int v;
-        memcpy(&out[7], p, 4u);
-        v = out[7];
-        out[7] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
+        memcpy(&hdr->word_8210, p, 4u);
+        v = hdr->word_8210;
+        hdr->word_8210 = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
     } else {
-        out[7] = 0u;
+        hdr->word_8210 = 0u;
     }
-    if (out[6] == 0u) {
+    if (hdr->len_8200 == 0u) {
         tag = tlv_find_tag(data, len, 0x8070u);
         if (!tag)
             return 0;
-        out[3] = tlv_read_len(tag);
-        out[1] = (unsigned int)asn1_skip_hdr((unsigned char *)tag) - (unsigned int)data;
+        hdr->data_len = tlv_read_len(tag);
+        hdr->payload_off = (unsigned int)(asn1_skip_hdr((unsigned char *)tag) - data);
     } else {
-        unsigned int off = out[6] + out[5] + 6u;
-        out[3] = out[0] - off;
-        out[1] = off;
+        unsigned int off = hdr->len_8200 + hdr->off_8200 + 6u;
+        hdr->data_len = hdr->total_len - off;
+        hdr->payload_off = off;
     }
-    out[10] = (unsigned int)data;
-    out[11] = out[6] == 0u ? out[1] : out[5];
+    hdr->prefix = data;
+    hdr->prefix_len = hdr->len_8200 == 0u ? hdr->payload_off : hdr->off_8200;
     return 1;
 }
 

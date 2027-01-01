@@ -2,6 +2,7 @@
 /* Number formatting and logging helpers for the console. */
 
 #include "console.h"
+#include "drv.h"
 #include "serial_client.h"
 #include "uart.h"
 
@@ -44,9 +45,9 @@ char *u32_to_dec_str(unsigned int val, char *dst)
     return dst;
 }
 
-void console_puts_if_enabled(const unsigned char *obj, void *arg)
+void console_puts_if_enabled(const struct Driver *drv, void *arg)
 {
-    if (obj && *(const unsigned int *)(obj + 0x50))
+    if (drv && drv->verbose)
         console_puts(arg);
 }
 
@@ -79,12 +80,12 @@ void console_puts_if_verbose(void *arg)
         console_puts(arg);
 }
 
-/* variadic log call gated on obj->field_50. */
-void log_if_enabled(const unsigned char *obj, const char *fmt, ...)
+/* console_printf that prints only if the driver is verbose. */
+void log_if_enabled(const struct Driver *drv, const char *fmt, ...)
 {
     va_list ap;
 
-    if (obj && *(const unsigned int *)(obj + 0x50)) {
+    if (drv && drv->verbose) {
         va_start(ap, fmt);
         console_vprintf_ch(console_get_port(), fmt, ap);
         va_end(ap);

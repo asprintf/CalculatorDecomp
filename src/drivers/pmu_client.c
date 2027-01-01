@@ -6,6 +6,7 @@
 #include "pmu.h"
 #include "sys_stubs.h"
 
+/* [0] read the clock registers directly, [1] the driver handle */
 extern unsigned int volatile g_pmu_client[];
 
 void *pmu_get_handle(void)
@@ -261,15 +262,15 @@ void pmu_cmd_1009(unsigned int val)
 /* return what woke the calculator up. The name is from the ROM's own log message. */
 unsigned char TI_PMU_wakeupStatus(void)
 {
-    unsigned int req[10];
+    struct DrvReq req;
     unsigned int name;
 
-    req[0] = 0x3EFu;
-    drv_ioctl((struct Driver *)pmu_get_handle(), (struct DrvReq *)req);
-    name = pmu_wakeup_source_name(((unsigned char *)req)[12]);
+    req.cmd = 0x3EFu;
+    drv_ioctl(pmu_get_handle(), &req);
+    name = pmu_wakeup_source_name((unsigned char)req.arg0);
     log_stub("../device/pmu/src/pmu.c", 171u, 0x0A000001u, 2u,
              "%s(): Woke up with %s.\r\n", "TI_PMU_wakeupStatus", name);
-    return ((unsigned char *)req)[12];
+    return (unsigned char)req.arg0;
 }
 
 void pmu_cmd_wakeup_ack_all(void)

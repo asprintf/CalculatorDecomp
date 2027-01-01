@@ -27,14 +27,20 @@ struct KeypadTable {
 #define KEYPAD_TABLE ((const struct KeypadTable *)g_keypad_ptr)
 
 struct KeypadState {
-    unsigned short rows[60];   /* +0x00..0x77 */
-    unsigned int field_78;     /* +0x78 */
+    unsigned short rows[9];      /* +0x00: last scan, one bit per column */
+    unsigned char pad_12[2];     /* +0x12 */
+    unsigned char hisr_prio;     /* +0x14 */
+    unsigned char pad_15[3];     /* +0x15 */
+    unsigned int lock[2];        /* +0x18: for TCT_Protect */
+    unsigned int hisr[22];       /* +0x20 */
+    unsigned int scan_done;      /* +0x78: set after the first scan */
+    unsigned char stack[2048];   /* +0x7C: for the HISR */
 };
 
 extern unsigned int g_keypad_ptr;
 extern const unsigned char g_keypad_keys[];
 
-unsigned char g_keypad_state[0x87C] = { 0 };
+struct KeypadState g_keypad_state = { { 0 } };
 
 /* wait until <= 4 keys pressed (up to 20 x 10 ms). */
 void keypad_wait_release(void)
@@ -68,14 +74,14 @@ unsigned char keypad_total_pressed(void)
     unsigned int i;
 
     for (i = 0u; i < 9u; i++)
-        total = (unsigned char)(total + popcount_u32(((unsigned short *)g_keypad_state)[i]));
+        total = (unsigned char)(total + popcount_u32(g_keypad_state.rows[i]));
     return total;
 }
 
 /* test whether keypad matrix key (row, col) is pressed. */
 unsigned int keypad_is_key_pressed(unsigned int row, unsigned int col)
 {
-    return (((const struct KeypadState *)g_keypad_state)->rows[row] & (1U << col));
+    return g_keypad_state.rows[row] & (1U << col);
 }
 
 /* check whether keypad matches exact chord of (row, col) pairs terminated by 0xFF. */
@@ -174,18 +180,18 @@ int keypad_only_digit(unsigned int n)
 /* return 1 once the first key scan has finished. */
 unsigned int keypad_scan_done(void)
 {
-    return ((const struct KeypadState *)g_keypad_state)->field_78;
+    return g_keypad_state.scan_done;
 }
 
 /* replace the saved key matrix. */
 void keypad_set_state(const void *src)
 {
-    memcpy(g_keypad_state, src, 18);
+    memcpy(g_keypad_state.rows, src, 18);
 }
 
 void keypad_copy_state(void *dst)
 {
-    memcpy(dst, g_keypad_state, 18);
+    memcpy(dst, g_keypad_state.rows, 18);
 }
 
 /* Registers of the keypad controller. */
@@ -207,40 +213,39 @@ struct KeypadRegs {
 /* clear the key state, install the interrupt handler and start scanning 9 rows of 11 columns. */
 void boot_keypad_init(void)
 {
-    unsigned char *st = g_keypad_state;
-    unsigned int *flag = (unsigned int *)(st + 120);
+    struct KeypadState *st = &g_keypad_state;
     unsigned int i;
     unsigned int old;
 
     KEYPAD->ctrl &= ~3u;
     KEYPAD->size = 0xFFFF0B09u;
     for (i = 0u; i < 9u; i++)
-        *(unsigned short *)(st + i * 2u) = 0u;
+        st->rows[i] = 0u;
     g_keypad_ptr = (unsigned int)g_keypad_keys;
     KEYPAD->gpio[0] = 0x000FFFFFu;
     KEYPAD->gpio[1] = 0u;
     KEYPAD->gpio[3] = 0x000FFFFFu;
     KEYPAD->touchpad_int_enable = 0u;
-    if (TCC_Create_HISR(st + 32, "keypadH", (unsigned int)keypad_hisr_handler,
-                     st[20], (unsigned int)(st + 124), 2048u) == 0) {
+    if (TCC_Create_HISR(st->hisr, "keypadH", (unsigned int)keypad_hisr_handler,
+                     st->hisr_prio, st->stack, 2048u) == 0) {
         if (TCC_Register_LISR((int)vic_get_irq_bit(17), (unsigned int)keypad_irq_activate, &old) == 0) {
             KEYPAD->int_enable = KEYPAD_INT_SCAN_DONE;
             KEYPAD->ctrl = ~0xC000u;
-            memset(st + 24, 0, 8u);
+            memset(st->lock, 0, 8u);
             KEYPAD->int_status = KEYPAD_INT_ALL;
             vic_select_irq(17);
             vic_enable_irq(17);
         } else {
-            TCC_Delete_HISR(st + 32);
+            TCC_Delete_HISR(st->hisr);
         }
     }
-    *flag = 0u;
+    st->scan_done = 0u;
 }
 
 void keypad_irq_activate(void)
 {
     vic_disable_irq(17);
-    TCT_Activate_HISR((g_keypad_state + 32));
+    TCT_Activate_HISR(g_keypad_state.hisr);
 }
 
 /* keypad IRQ handler — snapshot scan registers and re-enable IRQ 17. */
@@ -249,10 +254,10 @@ void keypad_hisr_handler(void)
     if (KEYPAD->int_status & KEYPAD_INT_SCAN_DONE) {
         int i;
 
-        TCT_Protect(g_keypad_state + 0x18);
+        TCT_Protect(g_keypad_state.lock);
         for (i = 0; i < 9; i++)
-            ((unsigned short *)g_keypad_state)[i] = ((unsigned short *)KEYPAD->rows)[i];
-        *(unsigned int *)(g_keypad_state + 0x78) = 1u;
+            g_keypad_state.rows[i] = ((const unsigned short *)KEYPAD->rows)[i];
+        g_keypad_state.scan_done = 1u;
         TCT_Unprotect();
     }
     KEYPAD->int_status = KEYPAD_INT_ALL;

@@ -4,6 +4,7 @@
 #include "startup.h"
 #include "spi_nand.h"
 #include "console.h"
+#include "drv.h"
 #include "libc.h"
 #include "nand.h"
 #include "nand_client.h"
@@ -394,12 +395,12 @@ int nand_read_pages_retry(unsigned int addr, unsigned char *data_out, unsigned c
     unsigned int psz = nand_geom_page_size();
     unsigned int ssz = nand_geom_spare_size();
     unsigned int cur = nand_geom_page_align_down(addr);
-    unsigned char *h = (unsigned char *)nand_get_handle();
+    struct Driver *drv = nand_get_handle();
     unsigned char *buf;
     unsigned int i;
     int rc = -1;
 
-    if (DMC_Allocate_Memory(*(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
+    if (DMC_Allocate_Memory(drv->pools[0], &buf, psz + ssz, 0u) != 0)
         return -1;
     for (i = 0u; i < *count_io; i++) {
         int tries = 0;
@@ -544,7 +545,7 @@ int nand_read_pages_spare_retry(unsigned int flags, unsigned int addr, unsigned 
     unsigned int psz = nand_geom_page_size();
     unsigned int ssz = nand_geom_spare_size();
     unsigned int cur = nand_geom_page_align_down(addr);
-    unsigned char *h = (unsigned char *)nand_get_handle();
+    struct Driver *drv = nand_get_handle();
     unsigned char *buf;
     unsigned short i;
     int ok = 0;
@@ -552,7 +553,7 @@ int nand_read_pages_spare_retry(unsigned int flags, unsigned int addr, unsigned 
 
     if (!spare_out)
         spare_stride = 0u;
-    if (DMC_Allocate_Memory(*(unsigned int *)(h + 20), &buf, psz + ssz, 0u) != 0)
+    if (DMC_Allocate_Memory(drv->pools[0], &buf, psz + ssz, 0u) != 0)
         return 0;
     for (i = 0u; i < *count_io; i++) {
         int tries;
@@ -608,20 +609,20 @@ unsigned int nand_print_bad_blocks(unsigned int arg)
     unsigned int count;
     unsigned int ch;
 
-    console_puts_if_enabled((unsigned int)nand_get_handle(), "\r\n");
-    console_puts_if_enabled((unsigned int)nand_get_handle(), "-- Bad Block list --\r\n");
+    console_puts_if_enabled(nand_get_handle(), "\r\n");
+    console_puts_if_enabled(nand_get_handle(), "-- Bad Block list --\r\n");
     i = 0u;
     count = 0u;
     while (i < nand_geom_block_count()) {
         if (nand_is_bad_block(0x20524157u, i * nand_geom_block_size(), arg) != 0) {
-            ch = (unsigned int)nand_get_handle();
+            ch = nand_get_handle();
             count++;
             log_u32_hex(ch, i * nand_geom_block_size());
-            console_puts_if_enabled((unsigned int)nand_get_handle(), "\r\n");
+            console_puts_if_enabled(nand_get_handle(), "\r\n");
         }
         i++;
     }
-    console_puts_if_enabled((unsigned int)nand_get_handle(), "-- Bad Block list end --\r\n");
+    console_puts_if_enabled(nand_get_handle(), "-- Bad Block list end --\r\n");
     return count;
 }
 

@@ -31,22 +31,22 @@ void crypt_sha_read_digest(struct DrvReq *req)
 }
 
 /* give a 64-byte block to the engine and wait for it. */
-int sha256_hw_process_block(unsigned char *ctx)
+int sha256_hw_process_block(struct Sha256Ctx *ctx)
 {
     int saved = TCT_Control_Interrupts(-1);
-    unsigned int cmd = ctx[0x40] ? SHA_CTRL_FIRST : SHA_CTRL_NEXT;
+    unsigned int cmd = ctx->is_first ? SHA_CTRL_FIRST : SHA_CTRL_NEXT;
     volatile unsigned int *hw = SHA->block;
     unsigned int i;
 
     for (i = 0; i < 16u; i++) {
-        unsigned int w = *(const unsigned int *)(ctx + i * 4u);
+        unsigned int w = ((const unsigned int *)ctx->buf)[i];
         hw[i] = (w >> 24) | (w << 24) | ((w & 0x00FF0000u) >> 8) | ((w & 0x0000FF00u) << 8);
     }
     SHA->ctrl = cmd;
     while (SHA->ctrl & SHA_CTRL_BUSY)
         ;
-    ctx[0x41] = 0;
-    ctx[0x40] = 0;
+    ctx->pos = 0;
+    ctx->is_first = 0;
     return TCT_Control_Interrupts(saved);
 }
 

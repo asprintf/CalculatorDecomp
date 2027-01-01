@@ -72,47 +72,50 @@ void delay_ms(unsigned int ms)
 
 void delay_ms_thunk(unsigned int ms) { delay_ms(ms); }
 
+/* A register by offset: control at 0x08 and 0x28, load at 0x00 and 0x20. */
+#define TIMER_REG(base, off)  (*(volatile unsigned int *)((base) + (off)))
+
 /* snapshot 3 SP804 dual-timer blocks and clear enable bit 7. */
-void timer_save_sp804_all(unsigned int *out)
+void timer_save_sp804_all(struct TimerSave *save)
 {
     unsigned int bases[3] = { TIMER0_BASE, TIMER1_BASE, TIMER2_BASE };
     unsigned char i;
     unsigned char j;
     unsigned char idx = 0;
 
-    if (out == 0)
+    if (save == 0)
         return;
     for (i = 0; i < 3; i++) {
-        unsigned int b = bases[i];
+        unsigned int base = bases[i];
 
-        out[i + 12] = ((volatile struct TimerRegs *)b)->clock_select;
+        save->clock_select[i] = ((volatile struct TimerRegs *)base)->clock_select;
         for (j = 0; j < 2; j++) {
-            out[idx] = *(volatile unsigned int *)(b + (j == 0 ? 0x08u : 0x28u));
-            out[idx + 6] = *(volatile unsigned int *)(b + (j ? 0x20u : 0x00u));
-            *(volatile unsigned int *)(b + (j == 0 ? 0x08u : 0x28u)) &= ~TIMER_CTRL_ENABLE;
+            save->control[idx] = TIMER_REG(base, j == 0 ? 0x08u : 0x28u);
+            save->load[idx] = TIMER_REG(base, j ? 0x20u : 0x00u);
+            TIMER_REG(base, j == 0 ? 0x08u : 0x28u) &= ~TIMER_CTRL_ENABLE;
             idx++;
         }
     }
 }
 
 /* write back the SP804 registers saved by timer_save_sp804_all. */
-void timer_restore_sp804_all(const unsigned int *in)
+void timer_restore_sp804_all(const struct TimerSave *save)
 {
     unsigned int bases[3] = { TIMER0_BASE, TIMER1_BASE, TIMER2_BASE };
     unsigned char i;
     unsigned char idx = 0;
 
-    if (in == 0)
+    if (save == 0)
         return;
     for (i = 0; i < 3; i++) {
         volatile struct TimerRegs *t = (volatile struct TimerRegs *)bases[i];
 
-        t->clock_select = in[i + 12];
-        t->control1 = in[idx];
-        t->load1 = in[idx + 6];
+        t->clock_select = save->clock_select[i];
+        t->control1 = save->control[idx];
+        t->load1 = save->load[idx];
         idx++;
-        t->control2 = in[idx];
-        t->load2 = in[idx + 6];
+        t->control2 = save->control[idx];
+        t->load2 = save->load[idx];
         idx++;
     }
 }

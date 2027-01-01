@@ -141,39 +141,39 @@ void gpio_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         gpio_restore_int_masks((unsigned char *)gpio->base);
         break;
     case 1001u: {
-        unsigned char *cfg = (unsigned char *)req->arg1;
+        const struct GpioConfig *cfg = (const struct GpioConfig *)req->arg1;
         if (cfg == 0) {
             req->status = -15;
             break;
         }
-        if (cfg[0] != 2u) {
-            if (cfg[0] == 1u)
+        if (cfg->direction != 2u) {
+            if (cfg->direction == 1u)
                 GPIO_REG8_U(base, GPIO_DIRECTION, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_DIRECTION, raw_pin) | (1u << (raw_pin & 7u)));
             else
                 GPIO_REG8_U(base, GPIO_DIRECTION, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_DIRECTION, raw_pin) & ~(1u << (raw_pin & 7u)));
         }
-        if (cfg[1] != 2u) {
-            if (cfg[1] == 1u)
+        if (cfg->invert != 2u) {
+            if (cfg->invert == 1u)
                 GPIO_REG8_U(base, GPIO_INVERT, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_INVERT, raw_pin) | (1u << (raw_pin & 7u)));
             else
                 GPIO_REG8_U(base, GPIO_INVERT, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_INVERT, raw_pin) & ~(1u << (raw_pin & 7u)));
         }
-        if (cfg[2] != 2u) {
-            if (cfg[2] == 1u)
+        if (cfg->sticky != 2u) {
+            if (cfg->sticky == 1u)
                 GPIO_REG8_U(base, GPIO_STICKY, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_STICKY, raw_pin) | (1u << (raw_pin & 7u)));
             else
                 GPIO_REG8_U(base, GPIO_STICKY, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_STICKY, raw_pin) & ~(1u << (raw_pin & 7u)));
         }
-        /* ROM quirk: checks cfg[2] != 2 instead of cfg[3] != 2 before updating GPIO_REG_24 from cfg[3]. */
-        if (cfg[2] != 2u) {
-            if (cfg[3] == 1u)
+        /* ROM quirk: tests sticky where it should test reg_24. */
+        if (cfg->sticky != 2u) {
+            if (cfg->reg_24 == 1u)
                 GPIO_REG8_U(base, GPIO_REG_24, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_REG_24, raw_pin) | (1u << (raw_pin & 7u)));
             else
                 GPIO_REG8_U(base, GPIO_REG_24, raw_pin) = (unsigned char)(GPIO_REG8_U(base, GPIO_REG_24, raw_pin) & ~(1u << (raw_pin & 7u)));
         }
-        if (*(void **)(cfg + 4) != 0) {
+        if (cfg->handler != 0) {
             unsigned int prev = 0u;
-            req->status = isrmgr_register_slot(raw_pin, *(void **)(cfg + 4), &prev);
+            req->status = isrmgr_register_slot(raw_pin, cfg->handler, &prev);
         }
         break;
     }
@@ -431,14 +431,14 @@ int gpio_set_direction(unsigned int slot, unsigned int arg)
 }
 
 /* set direction, inversion, stickiness and interrupt handler of a GPIO at once. */
-int gpio_configure(unsigned int a, void *ptr)
+int gpio_configure(unsigned int slot, const struct GpioConfig *cfg)
 {
     struct DrvReq req;
-    if (!ptr)
+    if (!cfg)
         return -15;
     req.cmd = 0x3E9u;
     req.timeout = 0;
-    req.arg0 = a;
-    req.arg1 = (unsigned int)ptr;
+    req.arg0 = slot;
+    req.arg1 = (unsigned int)cfg;
     return gpio_ioctl(&req);
 }

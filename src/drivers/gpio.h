@@ -3,6 +3,15 @@
 
 /* gpio driver (18): save, restore, interrupt setup, commands and client wrappers. */
 
+/* For gpio_configure. In the first four fields 0 or 1 is written to the register and 2 leaves it alone. */
+struct GpioConfig {
+    unsigned char direction;
+    unsigned char invert;
+    unsigned char sticky;
+    unsigned char reg_24;
+    void *handler;               /* interrupt handler, or 0 */
+};
+
 /* Private data of the driver. */
 struct GpioPriv {
     unsigned char *pin_map;      /* pin number of each GPIO */
@@ -22,6 +31,6 @@ int gpio_int_ack(unsigned int slot);
 int gpio_int_pending(unsigned int arg);
 int gpio_set_output(unsigned int slot, unsigned int arg);
 int gpio_set_direction(unsigned int slot, unsigned int arg);
-int gpio_configure(unsigned int a, void *ptr);
+int gpio_configure(unsigned int slot, const struct GpioConfig *cfg);
 
 #endif /* GPIO_H */

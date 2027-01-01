@@ -25,6 +25,13 @@ struct TimerRegs {
 
 #define TIMER_CTRL_ENABLE  0x80u
 
+/* Registers of all six timers, kept during a suspend. */
+struct TimerSave {
+    unsigned int control[6];
+    unsigned int load[6];
+    unsigned int clock_select[3];
+};
+
 unsigned int timer2_read_inv16(void);
 unsigned int timer2_read_inv16_thunk(void);
 void delay_ms(unsigned int ms);
