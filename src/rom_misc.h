@@ -24,7 +24,6 @@ int batt_is_ok(void);
 void bit_acc_feed_byte(struct BitAcc *s, unsigned char byte);
 void bit_acc_flush_u16(struct BitAcc *s);
 void bit_acc_push_f0f0(struct BitAcc *s, unsigned int byte);
-void bit_encode_stream(unsigned int *ctx, unsigned short pct_start, unsigned short pct_end, void (*progress_cb)(unsigned short));
 void boot_check_nand(void);
 unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int check_batt);
 void boot_d3d8(void);

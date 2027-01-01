@@ -2125,8 +2125,8 @@
   },
   "0000E7C0": {
    "name": "bit_encode_stream",
-   "status": "differs",
-   "score": 0.774
+   "status": "match",
+   "score": 1.0
   },
   "0000E8BC": {
    "name": "boot_load_nand_image",
@@ -3286,12 +3286,12 @@
   "00013B50": {
    "name": "vsprintf_ext",
    "status": "differs",
-   "score": 0.088
+   "score": 0.109
   },
   "000144D4": {
    "name": "vsnprintf_bounded",
    "status": "differs",
-   "score": 0.05
+   "score": 0.044
   },
   "000152C8": {
    "name": "atoi_simple",

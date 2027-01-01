@@ -512,7 +512,7 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int c
     if (hdr->flags & 4u) {
         memset((void *)hdr->data, 0, hdr->data_len);
     } else if (hdr->flags & 1u) {
-        bit_encode_stream((unsigned int *)hdr, 60u, 100u, (void (*)(unsigned short))cb);
+        bit_encode_stream(hdr, 60u, 100u, (void (*)(unsigned short))cb);
         memset((void *)hdr->data, 0, hdr->data_len);
     } else {
         memcpy((void *)hdr->load_addr, hdr->data, hdr->data_len);

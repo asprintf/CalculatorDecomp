@@ -35,10 +35,9 @@ void log_if_enabled(const unsigned char *obj, const char *fmt, ...)
 /* 0x000117E4: format unsigned 32-bit integer as decimal string into dst. */
 char *u32_to_dec_str(unsigned int val, char *dst)
 {
-    unsigned int div = 1000000000u;
-    int started = 0;
     char *p = dst;
-    int i;
+    unsigned int div = 1000000000u;
+    int i, started = 0;
 
     if (val == 0u) {
         dst[0] = '0';

@@ -1,7 +1,8 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fno-strict-aliasing */
 /* Bit accumulator / 16-bit stream codec (0x0000EF94..0x0000F0F0). */
 
 #include "rom_misc.h"
+#include "tlv.h"
 
 extern unsigned int g_enc_cnt_d4dc[];
 
@@ -21,7 +22,6 @@ struct BitAcc {
 /* 0x0000EF94: flush bit accumulator in state struct into u16 output stream. */
 void bit_acc_flush_u16(struct BitAcc *s)
 {
-    volatile struct BitAcc *r = s;      /* the ROM re-reads bits and acc on every use */
     unsigned char top_clear;
     unsigned short n;
     unsigned int idx;
@@ -29,24 +29,24 @@ void bit_acc_flush_u16(struct BitAcc *s)
     unsigned short val;
     int top;
 
-    top = r->bits - 1;
-    top_clear = ((r->acc >> top) ^ 1) & 1;
-    while ((top_clear && r->bits > 6) || r->bits > 16) {
-        if (top_clear && (n = r->bits) > 6) {
+    top = s->bits - 1;
+    top_clear = ((s->acc >> top) ^ 1) & 1;
+    while ((top_clear && s->bits > 6) || s->bits > 16) {
+        if (top_clear && (n = s->bits) > 6) {
             /* 0 + 6-bit index: table entry */
             shift = n - 7;
-            idx = (r->acc >> shift) & 0x3F;
+            idx = (s->acc >> shift) & 0x3F;
             s->bits = n - 7;
             *s->out++ = s->lut[idx];
-        } else if ((n = r->bits) > 16) {
+        } else if ((n = s->bits) > 16) {
             /* 1 + 16-bit literal, stored byte-swapped */
             shift = n - 17;
-            val = r->acc >> shift;
+            val = s->acc >> shift;
             s->bits = n - 17;
             *s->out++ = (unsigned short)((val >> 8) | (val << 8));
         }
-        top = r->bits - 1;
-        top_clear = ((r->acc >> top) ^ 1) & 1;
+        top = s->bits - 1;
+        top_clear = ((s->acc >> top) ^ 1) & 1;
     }
 }
 
@@ -81,43 +81,38 @@ void bit_acc_push_f0f0(struct BitAcc *s, unsigned int byte)
     bit_acc_flush_u16(s);
 }
 
-struct EncCtx {
-    unsigned int pad0[2];      /* +0x00..0x07 */
-    unsigned int src;          /* +0x08 */
-    unsigned int len;          /* +0x0C */
-    unsigned int hdr;          /* +0x10 */
-    unsigned int pad1[3];      /* +0x14..0x1F */
-    unsigned int dst;          /* +0x20 */
-};
-
-/* 0x0000E7C0: compress/encode stream using bit_acc_feed_byte + bit_acc_push_f0f0 with progress cb. */
-void bit_encode_stream(unsigned int *ctx_raw, unsigned short pct_start, unsigned short pct_end,
-                  void (*progress_cb)(unsigned short))
+/* 0x0000E7C0: run a firmware payload through the bit accumulator into its load address. */
+void bit_encode_stream(struct FwImgHdr *hdr, unsigned short pct_start, unsigned short pct_end,
+                       void (*progress_cb)(unsigned short))
 {
-    struct EncCtx *ctx = (struct EncCtx *)ctx_raw;
     struct BitAcc state;
-    const unsigned char *p = (const unsigned char *)ctx->src;
-    const unsigned char *end = p + ctx->len;
+    const unsigned char *p = hdr->data;
+    const unsigned char *end = hdr->data + hdr->data_len;
 
-    zero_160_set_88((unsigned int *)&state, ctx->dst);
+    zero_160_set_88((unsigned int *)&state, hdr->load_addr);
+
+    /* Header word and table first. */
     while (state.full == 0u) {
         bit_acc_feed_byte(&state, *p++);
         g_enc_cnt_d4dc[0]++;
     }
+
     while (p < end) {
         bit_acc_push_f0f0(&state, *p++);
-        if (progress_cb) {
+        if (progress_cb != 0) {
             g_enc_cnt_d4dc[1]++;
             g_enc_cnt_d4dc[0]++;
             if (g_enc_cnt_d4dc[1] > 16384u) {
-                unsigned int pct = pct_start + (g_enc_cnt_d4dc[0] * (pct_end - pct_start)) / ctx->len;
-                progress_cb((unsigned short)pct);
+                unsigned short pct = g_enc_cnt_d4dc[0] * (pct_end - pct_start) / hdr->data_len;
+
+                pct += pct_start;
+                progress_cb(pct);
                 g_enc_cnt_d4dc[1] = 0u;
             }
         }
     }
     nop_f120();
-    ctx->hdr = state.hdr;
-    if (progress_cb)
+    hdr->stream_hdr = state.hdr;
+    if (progress_cb != 0)
         progress_cb(pct_end);
 }

@@ -9,7 +9,8 @@ struct FwImgHdr {
     unsigned int payload_off;     /* +0x04 */
     const unsigned char *data;     /* +0x08 */
     unsigned int data_len;        /* +0x0C */
-    unsigned int field_10[4];
+    unsigned int stream_hdr;      /* +0x10 (first word of an encoded payload) */
+    unsigned int field_14[3];
     unsigned int load_addr;       /* +0x20 */
     unsigned int flags;           /* +0x24 */
     const unsigned char *prefix;   /* +0x28 (hashed before the payload) */
@@ -48,5 +49,8 @@ int tlv_verify_cert_header(int expected_tag, const unsigned char *data, unsigned
 int tlv_verify_signed_image(struct FwImgHdr hdr, unsigned char pct_start, unsigned char pct_end, void (*progress_cb)(unsigned short));
 int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj);
 void boot_print_banner_info(void);
+
+/* Firmware payload decoding (src/bit_acc.c). */
+void bit_encode_stream(struct FwImgHdr *hdr, unsigned short pct_start, unsigned short pct_end, void (*progress_cb)(unsigned short));
 
 #endif /* TLV_H */
