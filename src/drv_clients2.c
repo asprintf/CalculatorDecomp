@@ -1369,23 +1369,23 @@ int nand_read_skip_bad(unsigned char *dst, int len, unsigned int addr,
     unsigned int end = drv_get_total_size() * n_blks - 1u;
     unsigned int acc = 0u;
     int rem = len;
+    unsigned int cur = addr;
 
-    while (rem > 0 && addr < end) {
-        unsigned int blk = drv_align_down_12564(addr);
-        if (addr == blk && warn_121cc(blk) != 0) {
-            addr += drv_get_total_size();
+    while (rem > 0 && cur < end) {
+        unsigned int blk = drv_align_down_12564(cur);
+        if (cur == blk && warn_121cc(blk) != 0) {
+            cur += drv_get_total_size();
         } else {
-            int n = nand_read_units(addr, dst, (unsigned int)rem);
+            int n = nand_read_units(cur, dst, (unsigned int)rem);
             if (n <= 0)
                 return 0;
             rem -= n;
             dst += n;
-            addr += (unsigned int)n;
+            cur += (unsigned int)n;
             if (progress_cb) {
                 acc += (unsigned int)n;
                 if (acc >= 0x8000u) {
-                    unsigned short p = (unsigned short)__aeabi_uidiv(
-                        (unsigned int)(len - rem) * (pct_end - pct_start), (unsigned int)len);
+                    unsigned short p = (unsigned int)(len - rem) * (pct_end - pct_start) / (unsigned int)len;
                     acc = 0u;
                     progress_cb((unsigned short)(p + pct_start));
                 }

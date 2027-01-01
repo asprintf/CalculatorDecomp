@@ -2820,8 +2820,8 @@
   },
   "00011EF0": {
    "name": "nand_read_skip_bad",
-   "status": "differs",
-   "score": 0.841
+   "status": "match",
+   "score": 1.0
   },
   "00012004": {
    "name": "nand_write_skip_bad",
