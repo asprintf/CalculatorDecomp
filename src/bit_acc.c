@@ -21,19 +21,32 @@ struct BitAcc {
 /* 0x0000EF94: flush bit accumulator in state struct into u16 output stream. */
 void bit_acc_flush_u16(struct BitAcc *s)
 {
-    while (((((s->acc >> (s->bits - 1u)) ^ 1u) & 1u) && s->bits > 6u) || s->bits > 16u) {
-        if ((((s->acc >> (s->bits - 1u)) ^ 1u) & 1u) && s->bits > 6u) {
-            unsigned int nbits = (unsigned char)(s->bits - 7u);
-            unsigned int idx = (s->acc >> nbits) & 0x3Fu;
-            s->bits = (unsigned short)(s->bits - 7u);
+    volatile struct BitAcc *r = s;      /* the ROM re-reads bits and acc on every use */
+    unsigned char top_clear;
+    unsigned short n;
+    unsigned int idx;
+    unsigned char shift;
+    unsigned short val;
+    int top;
+
+    top = r->bits - 1;
+    top_clear = ((r->acc >> top) ^ 1) & 1;
+    while ((top_clear && r->bits > 6) || r->bits > 16) {
+        if (top_clear && (n = r->bits) > 6) {
+            /* 0 + 6-bit index: table entry */
+            shift = n - 7;
+            idx = (r->acc >> shift) & 0x3F;
+            s->bits = n - 7;
             *s->out++ = s->lut[idx];
-        } else if (s->bits > 16u) {
-            unsigned int nbits = (unsigned char)(s->bits - 17u);
-            unsigned short val = (unsigned short)(s->acc >> nbits);
-            unsigned short swapped = (unsigned short)((val >> 8) | (val << 8));
-            s->bits = (unsigned short)(s->bits - 17u);
-            *s->out++ = swapped;
+        } else if ((n = r->bits) > 16) {
+            /* 1 + 16-bit literal, stored byte-swapped */
+            shift = n - 17;
+            val = r->acc >> shift;
+            s->bits = n - 17;
+            *s->out++ = (unsigned short)((val >> 8) | (val << 8));
         }
+        top = r->bits - 1;
+        top_clear = ((r->acc >> top) ^ 1) & 1;
     }
 }
 

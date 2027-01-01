@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 944/973 functions byte-matched (97.0%), 87.5% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 945/973 functions byte-matched (97.1%), 87.7% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">973/973 reconstructed, 955 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">944</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">29</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">945</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">28</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="110.8" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f0 sep1" x="21.0" y="131.4" width="26.1" height="25.1"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -604,7 +604,7 @@
 <rect class="f0 sep1" x="497.5" y="203.1" width="21.8" height="21.0"><title>0000E49C boot_keypad_init, 240 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="519.3" y="203.1" width="19.9" height="21.0"><title>0000EC8C sdram_addr_bus_test, 220 bytes, tested</title></rect>
 <rect class="f0 sep1" x="539.2" y="203.1" width="18.9" height="21.0"><title>0000F43C serial_rx_read_byte_timeout, 208 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="558.1" y="203.1" width="16.3" height="21.0"><title>0000EF94 bit_acc_flush_u16, 180 bytes, tested</title></rect>
+<rect class="f0 sep1" x="558.1" y="203.1" width="16.3" height="21.0"><title>0000EF94 bit_acc_flush_u16, 180 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="574.4" y="203.1" width="15.2" height="21.0"><title>0000F048 bit_acc_feed_byte, 168 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="497.5" y="224.1" width="15.8" height="20.2"><title>0000FFD4 tlv_read_len, 168 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="497.5" y="244.4" width="15.8" height="19.3"><title>0000E708 boot_load_and_exec_part, 160 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>

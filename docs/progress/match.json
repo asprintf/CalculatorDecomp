@@ -2195,8 +2195,8 @@
   },
   "0000EF94": {
    "name": "bit_acc_flush_u16",
-   "status": "differs",
-   "score": 0.128
+   "status": "match",
+   "score": 1.0
   },
   "0000F048": {
    "name": "bit_acc_feed_byte",
