@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
-/* NAND/flash geometry: accessors and the OTP probe that fills it in (0x00003E4C..0x0000402C). */
+/* NAND/flash geometry: accessors and the OTP probe that fills it in. */
 
 #include "libc.h"
 #include "nand_geom.h"
@@ -45,7 +45,7 @@ unsigned int nand_geom_align_down_block(unsigned int addr)
     return addr & -(g_nand_geom.field_14 << g_nand_geom.page_shift);
 }
 
-/* 0x00003ED4: pages per erase block. */
+/* pages per erase block. */
 unsigned int nand_geom_block_pages(void)
 {
     return g_nand_geom.field_14;
@@ -61,7 +61,7 @@ unsigned int nand_geom_get_flag24(void)
     return g_nand_geom.flag_24;
 }
 
-/* 0x00003F04: read the OTP page and fill in the geometry, or fall back to defaults. */
+/* read the OTP page and fill in the geometry, or fall back to defaults. */
 int nand_probe_otp_geom(void)
 {
     struct NandOtpPage otp;

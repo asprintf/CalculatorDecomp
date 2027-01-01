@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
-/* NAND page/spare read-write helpers (0x00005050..0x00005480). */
+/* NAND page/spare read-write helpers. */
 
 #include "drv.h"
 #include "libc.h"
@@ -7,7 +7,7 @@
 #include "nucleus/nucleus.h"
 #include "rom_misc.h"
 
-/* 0x00005050: read pages and optional spare data with up to 5 retries per page. */
+/* read pages and optional spare data with up to 5 retries per page. */
 int nand_read_pages_retry(unsigned int addr, unsigned char *data_out, unsigned char *spare_out,
                  unsigned short *count_io, unsigned int arg4)
 {
@@ -47,7 +47,7 @@ int nand_read_pages_retry(unsigned int addr, unsigned char *data_out, unsigned c
     return rc;
 }
 
-/* 0x0000517C: scatter copy user bytes into NAND spare buffer layout. */
+/* scatter copy user bytes into NAND spare buffer layout. */
 void nand_spare_scatter(unsigned char *spare, const unsigned char *src, unsigned int len, unsigned int flags)
 {
     const unsigned char *p = src;
@@ -68,7 +68,7 @@ void nand_spare_scatter(unsigned char *spare, const unsigned char *src, unsigned
     }
 }
 
-/* 0x0000520C: write pages with optional spare data via spi_nand_program_page. */
+/* write pages with optional spare data via spi_nand_program_page. */
 int nand_write_pages_spare(unsigned int flags, unsigned int addr, const unsigned char *data,
                  const unsigned char *spare, unsigned int spare_stride,
                  unsigned short *count_io, unsigned int arg6)
@@ -98,7 +98,7 @@ int nand_write_pages_spare(unsigned int flags, unsigned int addr, const unsigned
     return rc;
 }
 
-/* 0x00005310: gather copy NAND spare buffer layout into user buffer. */
+/* gather copy NAND spare buffer layout into user buffer. */
 void nand_spare_gather(const unsigned char *spare, unsigned char *dst, unsigned int len, unsigned int flags)
 {
     unsigned char *p = dst;
@@ -119,7 +119,7 @@ void nand_spare_gather(const unsigned char *spare, unsigned char *dst, unsigned 
     }
 }
 
-/* 0x000053A0: read NAND spare bytes for `count` pages and gather via nand_spare_gather. */
+/* read NAND spare bytes for `count` pages and gather via nand_spare_gather. */
 int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
 {
     unsigned char tmp[128];
@@ -156,7 +156,7 @@ int nand_read_spare_pages(unsigned int *req, unsigned int arg1)
     return rc;
 }
 
-/* 0x00005480: read pages and extract spare data with up to 5 retries per page. */
+/* read pages and extract spare data with up to 5 retries per page. */
 int nand_read_pages_spare_retry(unsigned int flags, unsigned int addr, unsigned char *data_out,
                  unsigned char *spare_out, unsigned int spare_stride,
                  unsigned short *count_io, unsigned int arg6)

@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
-/* UART register save/control helpers (0x0000888C..0x00008CAC). */
+/* UART register save/control helpers. */
 
 #include "vic.h"
 #include "uart.h"
@@ -39,7 +39,7 @@ void uart_save_regs(struct UartCtx *u)
     u->saved_30 = regs[12];
 }
 
-/* 0x00008918: put back the registers saved by uart_save_regs, with the UART disabled meanwhile. */
+/* put back the registers saved by uart_save_regs, with the UART disabled meanwhile. */
 void uart_restore_regs(struct UartCtx *u)
 {
     if (!u)
@@ -63,7 +63,7 @@ void uart_set_ctrl_bits01(struct UartCtx *u)
     u->regs[4] |= u->ctrl_bits01 & 3U;
 }
 
-/* 0x0000888C: compute UART fractional baud dividers into regs[9]/regs[10]. */
+/* compute UART fractional baud dividers into regs[9]/regs[10]. */
 int uart_set_baud_divisor(struct UartDivCtx *u)
 {
     unsigned int n = u->divisor;
@@ -76,7 +76,7 @@ int uart_set_baud_divisor(struct UartDivCtx *u)
     return 0;
 }
 
-/* 0x00008CAC: reset UART after loopback off. */
+/* reset UART after loopback off. */
 int uart_reset_after_loopback(void *ctx)
 {
     uart_set_loopback_en(ctx, 0);
@@ -86,7 +86,7 @@ int uart_reset_after_loopback(void *ctx)
     return 0;
 }
 
-/* 0x00008A1C: configure UART baud/line/FIFO registers and enable TX/RX under IRQ lock. */
+/* configure UART baud/line/FIFO registers and enable TX/RX under IRQ lock. */
 int uart_hw_configure(unsigned int *ctx)
 {
     int saved = TCT_Control_Interrupts(-1);
@@ -101,7 +101,7 @@ int uart_hw_configure(unsigned int *ctx)
     return 0;
 }
 
-/* 0x00008DFC: configure UART line/FIFO parameters, invoke ctx->fn_0c, optionally wait. */
+/* configure UART line/FIFO parameters, invoke ctx->fn_0c, optionally wait. */
 int uart_configure_line_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int wait_flag)
 {
     typedef void (*UartCfgFn)(void *, unsigned int, unsigned int, unsigned int, unsigned int);
@@ -127,7 +127,7 @@ int uart_configure_line_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned
     return 0;
 }
 
-/* 0x00008404: drain UART RX FIFO into ringbuf at ctx+0x44, tallying error counters. */
+/* drain UART RX FIFO into ringbuf at ctx+0x44, tallying error counters. */
 void uart_rx_drain_fifo(unsigned int *ctx)
 {
     volatile unsigned int *regs;
@@ -149,7 +149,7 @@ void uart_rx_drain_fifo(unsigned int *ctx)
     }
 }
 
-/* 0x0000848C: pump UART TX ringbuf at ctx+0x60 into hardware FIFO under IRQ lock. */
+/* pump UART TX ringbuf at ctx+0x60 into hardware FIFO under IRQ lock. */
 void uart_tx_pump_fifo(unsigned int *ctx)
 {
     int saved = TCT_Control_Interrupts(-1);
@@ -164,7 +164,7 @@ void uart_tx_pump_fifo(unsigned int *ctx)
     TCT_Control_Interrupts(saved);
 }
 
-/* 0x0000883C: initialize uart_tx semaphore, configure regs, and enable IRQ. */
+/* initialize uart_tx semaphore, configure regs, and enable IRQ. */
 int uart_tx_task(unsigned char *ctx)
 {
     int rc;
@@ -178,7 +178,7 @@ int uart_tx_task(unsigned char *ctx)
     return rc;
 }
 
-/* 0x00008960: queue byte to TX ringbuf and immediately kick TX FIFO if ready. */
+/* queue byte to TX ringbuf and immediately kick TX FIFO if ready. */
 int uart_tx_enqueue_byte(unsigned int *ctx, unsigned char ch)
 {
     unsigned int *rb = ctx + (0x60 / 4);
@@ -196,7 +196,7 @@ int uart_tx_enqueue_byte(unsigned int *ctx, unsigned char ch)
     return rc;
 }
 
-/* 0x00008F50: configure UART via uart_configure_line_fifo and return hardware reg+0x28 byte on success. */
+/* configure UART via uart_configure_line_fifo and return hardware reg+0x28 byte on success. */
 int uart_configure_and_read_28(unsigned int *ctx, struct UartLineCfg cfg, unsigned int wait_flag)
 {
     int rc = uart_configure_line_fifo(ctx, cfg, wait_flag);
@@ -208,7 +208,7 @@ int uart_configure_and_read_28(unsigned int *ctx, struct UartLineCfg cfg, unsign
     return rc;
 }
 
-/* 0x000084E4: UART HISR handler — service RX/TX FIFOs and re-enable VIC IRQ. */
+/* UART HISR handler — service RX/TX FIFOs and re-enable VIC IRQ. */
 void uart_hisr_handler(void)
 {
     unsigned char *hisr = (unsigned char *)TCC_Current_HISR_Pointer();
@@ -232,7 +232,7 @@ void uart_hisr_handler(void)
     vic_enable_irq(((const unsigned char *)ctx)[4]);
 }
 
-/* 0x000089BC: acquire UART mutex and transmit buffer byte-by-byte with sleep backoff. */
+/* acquire UART mutex and transmit buffer byte-by-byte with sleep backoff. */
 int uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int len)
 {
     int rc;

@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
-/* Minimal C string/memory helpers (0x00015498..0x000156F8). */
+/* Minimal C string/memory helpers. */
 
 #include <stdarg.h>
 #include "libc.h"
@@ -62,7 +62,7 @@ char *strncpy(char *dst, const char *src, unsigned int n)
     return dst;
 }
 
-/* 0x000153FC: byte-wise memory comparison returning -1, 0, or 1. */
+/* byte-wise memory comparison returning -1, 0, or 1. */
 int memcmp(const void *a, const void *b, unsigned int n)
 {
     const unsigned char *p = (const unsigned char *)a;
@@ -78,7 +78,7 @@ int memcmp(const void *a, const void *b, unsigned int n)
     return 0;
 }
 
-/* 0x000152C8: standard atoi (skip whitespace, optional +/- sign, decimal digits). */
+/* standard atoi (skip whitespace, optional +/- sign, decimal digits). */
 int atoi_simple(const char *s)
 {
     int neg = 0;
@@ -100,7 +100,7 @@ int atoi_simple(const char *s)
     return __builtin_expect(neg, 0) ? -(int)val : (int)val;
 }
 
-/* 0x000157E8: reverse buf[0..len-1] in place. */
+/* reverse buf[0..len-1] in place. */
 void reverse_bytes(unsigned char *buf, unsigned int len)
 {
     unsigned char *lo = buf;
@@ -115,7 +115,7 @@ void reverse_bytes(unsigned char *buf, unsigned int len)
     }
 }
 
-/* 0x00015BD4: read the next double argument; if negative, negate *out and return 1. */
+/* read the next double argument; if negative, negate *out and return 1. */
 int va_arg_double_abs(va_list *ap, double *out)
 {
     double val = va_arg(*ap, double);

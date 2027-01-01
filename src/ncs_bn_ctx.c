@@ -23,7 +23,7 @@ struct NcsBnCtx {
     int flags;
 };
 
-/* 0x0001C840: allocate and zero 704-byte NCS context with refcount=1 at +0x284. */
+/* allocate and zero 704-byte NCS context with refcount=1 at +0x284. */
 unsigned int *BN_CTX_new(void)
 {
     unsigned int *p = 0;
@@ -35,7 +35,7 @@ unsigned int *BN_CTX_new(void)
     return p;
 }
 
-/* 0x0001C7DC: free 32 NCS bigints at offset +4 (stride 20) and optionally struct. */
+/* free 32 NCS bigints at offset +4 (stride 20) and optionally struct. */
 void BN_CTX_free(struct NcsBnCtx *ctx)
 {
     int i;

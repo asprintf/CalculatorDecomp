@@ -1,4 +1,4 @@
-/* Range-based partition pool wrappers with dynamic fallback (0x0001379C..0x00013A30). */
+/* Range-based partition pool wrappers with dynamic fallback. */
 
 #include "fatal_err.h"
 #include "nucleus/nucleus.h"
@@ -20,7 +20,7 @@ struct PoolRangeTable {
 extern struct PoolRangeTable g_range_tbl_ed80;
 extern unsigned int g_pool_8488;
 
-/* 0x000139B0: allocate from first matching pool in g_range_tbl_ed80. */
+/* allocate from first matching pool in g_range_tbl_ed80. */
 void *pool_alloc_from_ranges(unsigned int size)
 {
     unsigned int s = size;
@@ -38,7 +38,7 @@ void *pool_alloc_from_ranges(unsigned int size)
     return (void *)0;
 }
 
-/* 0x0001379C: allocate bytes from pool table or fallback pool g_pool_8488. */
+/* allocate bytes from pool table or fallback pool g_pool_8488. */
 unsigned int pool_alloc_or_fallback(int size)
 {
     unsigned int p;
@@ -68,7 +68,7 @@ unsigned int pool_alloc_or_fallback(int size)
     }
 }
 
-/* 0x0001389C: look up addr in g_range_tbl_ed80 and verify threshold min_val. */
+/* look up addr in g_range_tbl_ed80 and verify threshold min_val. */
 int pool_check_range_min(unsigned int addr, unsigned int min_val)
 {
     int count = g_range_tbl_ed80.count;
@@ -84,7 +84,7 @@ int pool_check_range_min(unsigned int addr, unsigned int min_val)
     return -9602;
 }
 
-/* 0x00013A30: look up addr in g_range_tbl_ed80 and invoke PMC_Deallocate_Partition. */
+/* look up addr in g_range_tbl_ed80 and invoke PMC_Deallocate_Partition. */
 int pool_free_by_range(unsigned int addr)
 {
     int count = g_range_tbl_ed80.count;
@@ -102,14 +102,14 @@ int pool_free_by_range(unsigned int addr)
     return -9602;
 }
 
-/* 0x00013788: set the pool used when no range matches. */
+/* set the pool used when no range matches. */
 void pool_set_fallback(unsigned int pool)
 {
     if (pool)
         g_pool_8488 = pool;
 }
 
-/* 0x00013820: register a partition pool that serves requests of up to limit bytes. */
+/* register a partition pool that serves requests of up to limit bytes. */
 int pool_add_range(unsigned int pool, unsigned char *start, unsigned int size, unsigned int limit)
 {
     int n;

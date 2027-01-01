@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
-/* GPIO controller save/restore/init/ioctl helpers (0x0000175C..0x00002668). */
+/* GPIO controller save/restore/init/ioctl helpers. */
 
 #include "rom_misc.h"
 extern unsigned int g_arr_9420[];
@@ -16,7 +16,7 @@ extern unsigned int g_arr_9420[];
 #define GPIO_REG8_U(base, off, pin) \
     (*(volatile unsigned char *)((unsigned int)(base) + (off) + GPIO_BANK_OFF_U(pin)))
 
-/* 0x0000175C: snapshot 5 spaced bytes from base+8 into g_arr_9420[0..4]. */
+/* snapshot 5 spaced bytes from base+8 into g_arr_9420[0..4]. */
 void gpio_save_row_bytes(const unsigned char *base)
 {
     unsigned short pin;
@@ -25,7 +25,7 @@ void gpio_save_row_bytes(const unsigned char *base)
         g_arr_9420[pin >> 3] = GPIO_REG8(base, 8u, pin);
 }
 
-/* 0x000017C8: copy 5 low bytes from g_arr_9420 into dst[8 + {0,64,128,192,320}]. */
+/* copy 5 low bytes from g_arr_9420 into dst[8 + {0,64,128,192,320}]. */
 unsigned char *gpio_restore_row_bytes(unsigned char *dst)
 {
     unsigned short pin;
@@ -47,7 +47,7 @@ unsigned char *gpio_restore_row_bytes(unsigned char *dst)
     return dst;
 }
 
-/* 0x00001828: snapshot 5x9 bytes (skipping col 3) from strided register rows. */
+/* snapshot 5x9 bytes (skipping col 3) from strided register rows. */
 void gpio_snapshot_rows(const unsigned char *src, unsigned char *dst)
 {
     unsigned int i;
@@ -67,7 +67,7 @@ void gpio_snapshot_rows(const unsigned char *src, unsigned char *dst)
     }
 }
 
-/* 0x00001A58: call optional callback, mark 5 spaced entries at +4/+12 with 0xFF, init ISRMGR. */
+/* call optional callback, mark 5 spaced entries at +4/+12 with 0xFF, init ISRMGR. */
 int gpio_hw_init_isrmgr(unsigned int *obj)
 {
     void (*cb)(void) = (void (*)(void))obj[2];
@@ -83,7 +83,7 @@ int gpio_hw_init_isrmgr(unsigned int *obj)
     return isrmgr_init();
 }
 
-/* 0x00001B20: GPIO driver ioctl dispatcher (cmds 1, 7, 100, 101, 1001..1014). */
+/* GPIO driver ioctl dispatcher (cmds 1, 7, 100, 101, 1001..1014). */
 void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
     int cmd;

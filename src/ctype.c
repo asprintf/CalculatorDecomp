@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 -funroll-loops --param max-unroll-times=2 -fno-inline */
-/* Character classification helpers (0x00013704..0x00013760). */
+/* Character classification helpers. */
 
 #include "libc.h"
 

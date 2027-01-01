@@ -19,7 +19,7 @@ extern unsigned char g_var_ec1c;
 extern unsigned long long g_stat_ec38;
 extern unsigned long long g_stat_ec40;
 
-/* 0x000060A8: compute PLL frequency code from table at 0x205CC+0x48. */
+/* compute PLL frequency code from table at 0x205CC+0x48. */
 unsigned int pmu_pll_idx_to_code(int idx)
 {
     const unsigned char *e = (const unsigned char *)&g_pmu_freq_tbl + idx * 20;
@@ -34,7 +34,7 @@ unsigned int pmu_pll_idx_to_code(int idx)
 }
 
 
-/* 0x00006954: toggle PMU rail state byte and invoke c00/3000 helper. */
+/* toggle PMU rail state byte and invoke c00/3000 helper. */
 void pmu_set_rail_state(unsigned char *obj, unsigned int rail, unsigned int state)
 {
     if (rail > 1u)
@@ -56,7 +56,6 @@ void pmu_set_rail_state(unsigned char *obj, unsigned int rail, unsigned int stat
 }
 
 
-/* 0x00006358 */
 int pmu_check_flags_56_57(const unsigned char *p)
 {
     if (p[0x56] && p[0x57])
@@ -65,7 +64,6 @@ int pmu_check_flags_56_57(const unsigned char *p)
 }
 
 
-/* 0x0000685C */
 void pmu_check_clk_685c(unsigned int ctx)
 {
     if (g_pmu.clk_trig == 0x04030003u)
@@ -73,7 +71,6 @@ void pmu_check_clk_685c(unsigned int ctx)
 }
 
 
-/* 0x000068F4 */
 unsigned int pmu_wait_c00_68f4(void)
 {
     mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x01000C00u);
@@ -81,7 +78,6 @@ unsigned int pmu_wait_c00_68f4(void)
 }
 
 
-/* 0x00006924 */
 unsigned int pmu_wait_3000_6924(void)
 {
     mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x01003000u);
@@ -89,7 +85,6 @@ unsigned int pmu_wait_3000_6924(void)
 }
 
 
-/* 0x00006994 */
 void pmu_pair_6954(unsigned char *ctx)
 {
     pmu_set_rail_state(ctx, 0, 2);
@@ -97,19 +92,16 @@ void pmu_pair_6954(unsigned char *ctx)
 }
 
 
-/* 0x00007018 */
 unsigned int clk_get_3(void) { return pmu_get_clock_freq(3); }
 
 
-/* 0x00007020 */
 unsigned int clk_get_2(void) { return pmu_get_clock_freq(2); }
 
 
-/* 0x00007028 */
 unsigned int clk_get_1(void) { return pmu_get_clock_freq(1); }
 
 
-/* 0x00012F20: measure GPIO/drv15 transition timing into 64-bit counters ec30/ec38/ec40. */
+/* measure GPIO/drv15 transition timing into 64-bit counters ec30/ec38/ec40. */
 void pmu_idle_measure_cb(void)
 {
     static const unsigned char lut[2] = { 11u, 10u };
@@ -151,7 +143,7 @@ void pmu_idle_measure_cb(void)
 }
 
 
-/* 0x0000654C: PMU mode dispatch. */
+/* PMU mode dispatch. */
 void pmu_mode_654c(unsigned char *obj, unsigned char mode)
 {
     switch (mode) {

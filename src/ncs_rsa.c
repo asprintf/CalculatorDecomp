@@ -3,7 +3,7 @@
 #include "ncs.h"
 #include "nucleus/nucleus.h"
 #include "rom_misc.h"
-/* NCS RSA operations and PKCS#1/OAEP padding (0x00017EF8..0x0001BBA4). */
+/* NCS RSA operations and PKCS#1/OAEP padding. */
 
 typedef int (*Vt5Fn)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
 extern const unsigned int g_rsa_eay_method[];
@@ -98,7 +98,7 @@ int RSA_size(unsigned int *obj)
     return ((int)BN_num_bits((unsigned int **)obj[3]) + 7) / 8;
 }
 
-/* 0x0001B8B0: right-align src into zero-padded dst, recording err_val in g_ncs_fe44. */
+/* right-align src into zero-padded dst, recording err_val in g_ncs_fe44. */
 int RSA_padding_check_none(unsigned char *dst, int dst_len, const void *src, int src_len, unsigned int err_val)
 {
     g_ncs_fe44 = err_val;
@@ -129,7 +129,7 @@ int RSA_public_decrypt(unsigned int a0, unsigned int a1, unsigned int a2, unsign
     return ((Vt5Fn)((unsigned int *)a3[2])[1])(a0, a1, a2, (unsigned int)a3, a4);
 }
 
-/* 0x0001B5B8: PKCS#1 v1.5 type-2 unpad with SSL rollback check. */
+/* PKCS#1 v1.5 type-2 unpad with SSL rollback check. */
 int RSA_padding_check_SSLv23(unsigned char *to, int tlen, const unsigned char *from, int flen, int num)
 {
     int i, r;
@@ -163,7 +163,7 @@ int RSA_padding_check_SSLv23(unsigned char *to, int tlen, const unsigned char *f
     return r;
 }
 
-/* 0x0001B660: PKCS#1 v1.5 type-2 unpad. */
+/* PKCS#1 v1.5 type-2 unpad. */
 int RSA_padding_check_PKCS1_type_2(unsigned char *to, int tlen, const unsigned char *from, int flen, int num)
 {
     int i, r;
@@ -188,7 +188,7 @@ int RSA_padding_check_PKCS1_type_2(unsigned char *to, int tlen, const unsigned c
     return r;
 }
 
-/* 0x0001B6E0: PKCS#1 v1.5 type-1 unpad (0xFF padding). */
+/* PKCS#1 v1.5 type-1 unpad (0xFF padding). */
 int RSA_padding_check_PKCS1_type_1(unsigned char *to, int tlen, const unsigned char *from, int flen, int num)
 {
     int i, r;
@@ -219,7 +219,7 @@ int RSA_padding_check_PKCS1_type_1(unsigned char *to, int tlen, const unsigned c
     return r;
 }
 
-/* 0x0001B798: PKCS#1 v1.5 type-2 pad (random non-zero bytes via RAND_bytes). */
+/* PKCS#1 v1.5 type-2 pad (random non-zero bytes via RAND_bytes). */
 int RSA_padding_add_PKCS1_type_2(unsigned char *to, int tlen, const unsigned char *from, int flen)
 {
     int pad_len;
@@ -247,7 +247,7 @@ int RSA_padding_add_PKCS1_type_2(unsigned char *to, int tlen, const unsigned cha
     return 1;
 }
 
-/* 0x0001B844: PKCS#1 v1.5 type-1 pad (0xFF bytes). */
+/* PKCS#1 v1.5 type-1 pad (0xFF bytes). */
 int RSA_padding_add_PKCS1_type_1(unsigned char *to, int tlen, const unsigned char *from, int flen)
 {
     int pad_len;
@@ -266,7 +266,7 @@ int RSA_padding_add_PKCS1_type_1(unsigned char *to, int tlen, const unsigned cha
     return 1;
 }
 
-/* 0x0001B908: MGF1 mask generation using digest stubs (18368/18370/18378). */
+/* MGF1 mask generation using digest stubs (18368/18370/18378). */
 int MGF1(unsigned char *mask, int len, const unsigned char *seed, int seedlen)
 {
     unsigned char ctx[128];
@@ -295,7 +295,7 @@ int MGF1(unsigned char *mask, int len, const unsigned char *seed, int seedlen)
     return 0;
 }
 
-/* 0x00018E70: release refcounted NCS object and its 8 child bigints. */
+/* release refcounted NCS object and its 8 child bigints. */
 void RSA_free(unsigned int *obj)
 {
     int r;
@@ -328,7 +328,7 @@ void RSA_free(unsigned int *obj)
         g_ncs_fe44 = 2u;
 }
 
-/* 0x00018F74: allocate and initialize a 68-byte NCS object with the default method. */
+/* allocate and initialize a 68-byte NCS object with the default method. */
 unsigned int *RSA_new(void)
 {
     unsigned int *obj = 0;
@@ -363,7 +363,7 @@ unsigned int *RSA_new(void)
     return obj;
 }
 
-/* 0x00018074: parse key, allocate output buffer, run RSA_private_encrypt, free key. */
+/* parse key, allocate output buffer, run RSA_private_encrypt, free key. */
 int rsa_priv_op_with_key(unsigned int err, unsigned int a1, unsigned int a2,
                  void **out_buf, int *out_len, const void *key_data, unsigned short key_len)
 {
@@ -396,7 +396,7 @@ free_key:
     return rc;
 }
 
-/* 0x00018654: measure and DER-encode a 2-bigint SEQUENCE (p, q). */
+/* measure and DER-encode a 2-bigint SEQUENCE (p, q). */
 int i2d_RSAPublicKey(const unsigned int *obj, unsigned char **pp)
 {
     struct NcsBn *bs[2];
@@ -433,7 +433,7 @@ int i2d_RSAPublicKey(const unsigned int *obj, unsigned char **pp)
     return ret;
 }
 
-/* 0x0001BBA4: RSA-OAEP encode message into em[0..em_len-1]. */
+/* RSA-OAEP encode message into em[0..em_len-1]. */
 int RSA_padding_add_PKCS1_OAEP(unsigned char *to, int tlen, const unsigned char *from, int flen,
              const unsigned char *param, int plen)
 {
@@ -468,7 +468,7 @@ int RSA_padding_add_PKCS1_OAEP(unsigned char *to, int tlen, const unsigned char 
     return 1;
 }
 
-/* 0x00017EF8: verify RSA PKCS#1 v1.5 signature digest against expected algorithm/digest. */
+/* verify RSA PKCS#1 v1.5 signature digest against expected algorithm/digest. */
 int rsa_verify_pkcs1_digest(int nid, const unsigned char *digest, int digest_len,
                  unsigned int sig, unsigned int sig_len, const void *key_data, unsigned short key_len)
 {
@@ -514,7 +514,7 @@ free_seq:
     goto done;
 }
 
-/* 0x00018160: DER-wrap digest in DigestInfo and sign with RSA private key. */
+/* DER-wrap digest in DigestInfo and sign with RSA private key. */
 int rsa_sign_digest_info(int nid, const void *digest, int digest_len,
                  void **out_buf, int *out_len, const void *key_data, unsigned short key_len)
 {
@@ -563,7 +563,7 @@ free_key:
     return rc;
 }
 
-/* 0x00018488: measure and DER-encode an RSA private key SEQUENCE (version + 8 bigints). */
+/* measure and DER-encode an RSA private key SEQUENCE (version + 8 bigints). */
 int i2d_RSAPrivateKey(const unsigned int *obj, unsigned char **pp)
 {
     const struct NcsRsa *rsa = (const struct NcsRsa *)obj;
@@ -619,7 +619,7 @@ int i2d_RSAPrivateKey(const unsigned int *obj, unsigned char **pp)
     return t;
 }
 
-/* 0x00018C1C: DER-decode RSA public key (n, e) SEQUENCE. */
+/* DER-decode RSA public key (n, e) SEQUENCE. */
 unsigned int *d2i_RSAPublicKey(unsigned int **out_pp, const unsigned char **pp, int length)
 {
     unsigned int *rsa;
@@ -678,7 +678,7 @@ err:
     return 0;
 }
 
-/* 0x0001ACC4: RSA public decrypt / unpad (PKCS#1 v1.5 type-1 or no-padding). */
+/* RSA public decrypt / unpad (PKCS#1 v1.5 type-1 or no-padding). */
 int RSA_eay_public_decrypt(int flen, const unsigned char *from, unsigned char *to, unsigned int *rsa, int pad)
 {
     unsigned int bn_in[5], bn_out[5];
@@ -749,7 +749,7 @@ done:
     return rc;
 }
 
-/* 0x0001AEF0: RSA private decrypt / unpad (PKCS#1, SSLv23, raw, OAEP). */
+/* RSA private decrypt / unpad (PKCS#1, SSLv23, raw, OAEP). */
 int RSA_eay_private_decrypt(int flen, const unsigned char *from, unsigned char *to, unsigned int *rsa, int pad)
 {
     unsigned int bn_in[5], bn_out[5];
@@ -811,7 +811,7 @@ done:
     return rc;
 }
 
-/* 0x0001B9D0: RSA-OAEP unpad message from em[0..em_len-1] into out[0..out_len-1]. */
+/* RSA-OAEP unpad message from em[0..em_len-1] into out[0..out_len-1]. */
 int RSA_padding_check_PKCS1_OAEP(unsigned char *out, int out_len, const unsigned char *em, int em_len, int num,
                const unsigned char *param, int plen)
 {
@@ -1085,7 +1085,7 @@ out:
     return ok;
 }
 
-/* 0x000187C4: DER-decode RSA private key (version + 8 bigints) SEQUENCE. */
+/* DER-decode RSA private key (version + 8 bigints) SEQUENCE. */
 unsigned int *d2i_RSAPrivateKey(unsigned int **out_pp, const unsigned char **pp, int length)
 {
     unsigned int *rsa;

@@ -32,7 +32,7 @@ struct NamedObj {
     unsigned char *name_ptr;   /* +0x80 */
 };
 
-/* 0x000040B8: decrement refcount under lock, clearing flag on 0 or notifying. */
+/* decrement refcount under lock, clearing flag on 0 or notifying. */
 void drv_release_40b8(unsigned char *drv)
 {
     unsigned char *ctx = *(unsigned char **)(drv + 0x4C);
@@ -50,21 +50,21 @@ void drv_release_40b8(unsigned char *drv)
         SMC_Release_Semaphore(ctx + 0x10);
 }
 
-/* 0x00006F64: store value into g_var_a70c (PMU sleep/table state). */
+/* store value into g_var_a70c (PMU sleep/table state). */
 void set_var_a70c(unsigned int val) { g_var_a70c = val; }
-/* 0x0000DE48: return address of g_var_cc5c. */
+/* return address of g_var_cc5c. */
 unsigned int *get_var_cc5c_addr(void) { return &g_var_cc5c; }
-/* 0x0000DE80: no-op stub returning 0. */
+/* no-op stub returning 0. */
 int stub_zero_de80(int a) { (void)a; return 0; }
-/* 0x0000DED0: no-op stub returning 0. */
+/* no-op stub returning 0. */
 int stub_zero_ded0(void) { return 0; }
-/* 0x0000DF6C: no-op stub returning 0 (checked on reboot mode 1). */
+/* no-op stub returning 0 (checked on reboot mode 1). */
 int stub_zero_df6c(void) { return 0; }
-/* 0x0001156C: return address of driver list head pointer g_var_8ba8. */
+/* return address of driver list head pointer g_var_8ba8. */
 struct DrvObj **get_var_8ba8_addr(void) { return (struct DrvObj **)&g_var_8ba8; }
-/* 0x00011694: store value into g_verbose_log (logging/debug enable flag). */
+/* store value into g_verbose_log (logging/debug enable flag). */
 void set_verbose_log(unsigned int val) { g_verbose_log = val; }
-/* 0x000116B4: return object inline name or external name pointer. */
+/* return object inline name or external name pointer. */
 void *obj_get_name(struct DrvObj *drv)
 {
     struct NamedObj *o = (struct NamedObj *)drv;
@@ -74,11 +74,11 @@ void *obj_get_name(struct DrvObj *drv)
         return o->name_ptr;
     return o->inline_name;
 }
-/* 0x00019EB4: return address of g_var_89f4. */
+/* return address of g_var_89f4. */
 void *get_var_89f4_addr(void) { return &g_var_89f4; }
-/* 0x0001652C: return address of g_var_8830. */
+/* return address of g_var_8830. */
 unsigned int *get_var_8830_addr(void) { return &g_var_8830; }
-/* 0x00016538: return address of g_var_8878. */
+/* return address of g_var_8878. */
 unsigned int *get_var_8878_addr(void) { return &g_var_8878; }
 
 struct UartIrqCtx {
@@ -86,7 +86,7 @@ struct UartIrqCtx {
     unsigned char irq;
 };
 
-/* 0x0000275C: drv18 ioctl 0x3F4 for IRQ slot 0..32. */
+/* drv18 ioctl 0x3F4 for IRQ slot 0..32. */
 int drv18_cmd_3f4(unsigned int slot)
 {
     struct DrvReq req;
@@ -100,7 +100,7 @@ int drv18_cmd_3f4(unsigned int slot)
 }
 
 
-/* 0x000027A0: drv18 ioctl 0x3F3 for IRQ slot 0..32. */
+/* drv18 ioctl 0x3F3 for IRQ slot 0..32. */
 int drv18_cmd_3f3(unsigned int slot)
 {
     struct DrvReq req;
@@ -114,7 +114,7 @@ int drv18_cmd_3f3(unsigned int slot)
 }
 
 
-/* 0x000027E8: drv18 ioctl 0x3F2 for IRQ slot 0..32. */
+/* drv18 ioctl 0x3F2 for IRQ slot 0..32. */
 int drv18_cmd_3f2(unsigned int slot)
 {
     struct DrvReq req;
@@ -128,7 +128,7 @@ int drv18_cmd_3f2(unsigned int slot)
 }
 
 
-/* 0x00005D64: drv24 ioctl 0x3EA returning u32 result. */
+/* drv24 ioctl 0x3EA returning u32 result. */
 unsigned int drv24_get_u32_3ea(unsigned int arg)
 {
     void *h = drv_get_handle_24();
@@ -144,7 +144,7 @@ unsigned int drv24_get_u32_3ea(unsigned int arg)
 }
 
 
-/* 0x00005DA4: drv24 ioctl 0x3EB returning u32 result. */
+/* drv24 ioctl 0x3EB returning u32 result. */
 unsigned int drv24_get_u32_3eb(unsigned int arg)
 {
     void *h = drv_get_handle_24();
@@ -160,7 +160,7 @@ unsigned int drv24_get_u32_3eb(unsigned int arg)
 }
 
 
-/* 0x00005DE4: drv24 ioctl 0x3E9 returning u32 result. */
+/* drv24 ioctl 0x3E9 returning u32 result. */
 unsigned int drv24_get_u32_3e9(unsigned int arg)
 {
     void *h = drv_get_handle_24();
@@ -176,7 +176,7 @@ unsigned int drv24_get_u32_3e9(unsigned int arg)
 }
 
 
-/* 0x00007848: drv25 read u16 (cmd 0x3EB). */
+/* drv25 read u16 (cmd 0x3EB). */
 int drv25_read_u16_3eb(unsigned short *out)
 {
     struct DrvReq req;
@@ -194,7 +194,7 @@ int drv25_read_u16_3eb(unsigned short *out)
 }
 
 
-/* 0x0000788C: drv25 write {u16 a, u16 b, u32 c} (cmd 0x3EA). */
+/* drv25 write {u16 a, u16 b, u32 c} (cmd 0x3EA). */
 int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c)
 {
     struct DrvReq req;
@@ -214,7 +214,7 @@ int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c)
 }
 
 
-/* 0x000080E4: send cmd 0x3EE with in1=0 to handle from 0x7FCC. */
+/* send cmd 0x3EE with in1=0 to handle from drv7_get_handle. */
 int drv_7fcc_cmd_3ee(unsigned int idx)
 {
     struct DrvReq req;
@@ -229,7 +229,7 @@ int drv_7fcc_cmd_3ee(unsigned int idx)
 }
 
 
-/* 0x00008A98: disable UART IRQ and clear interrupt mask/status regs. */
+/* disable UART IRQ and clear interrupt mask/status regs. */
 void uart_irq_disable(struct UartIrqCtx *u)
 {
     unsigned int old = TCT_Control_Interrupts(~0u);
@@ -240,7 +240,7 @@ void uart_irq_disable(struct UartIrqCtx *u)
 }
 
 
-/* 0x00008ADC: clear UART IRQ status, enable interrupt mask, enable VIC IRQ. */
+/* clear UART IRQ status, enable interrupt mask, enable VIC IRQ. */
 void uart_irq_enable(struct UartIrqCtx *u)
 {
     unsigned int old = TCT_Control_Interrupts(~0u);
@@ -251,7 +251,7 @@ void uart_irq_enable(struct UartIrqCtx *u)
 }
 
 
-/* 0x00012184: drv8 ioctl 0x3F3 with 3-word buffer, returning status and *out. */
+/* drv8 ioctl 0x3F3 with 3-word buffer, returning status and *out. */
 int drv8_cmd_3f3(unsigned int a, unsigned int b, unsigned int *out)
 {
     struct DrvReq req;
@@ -266,7 +266,7 @@ int drv8_cmd_3f3(unsigned int a, unsigned int b, unsigned int *out)
 }
 
 
-/* 0x000129EC: drv20 ioctl 0x406. */
+/* drv20 ioctl 0x406. */
 int drv20_cmd_406(unsigned int idx, unsigned int in1, unsigned int *io)
 {
     struct DrvReq req;
@@ -279,7 +279,7 @@ int drv20_cmd_406(unsigned int idx, unsigned int in1, unsigned int *io)
 }
 
 
-/* 0x00012AC0: drv20 ioctl 0x3F2. */
+/* drv20 ioctl 0x3F2. */
 int drv20_cmd_3f2(unsigned int idx, unsigned int a, unsigned int in1, unsigned int *io)
 {
     struct DrvReq req;
@@ -293,7 +293,7 @@ int drv20_cmd_3f2(unsigned int idx, unsigned int a, unsigned int in1, unsigned i
 }
 
 
-/* 0x00012B08: drv20 ioctl 0x3E9. */
+/* drv20 ioctl 0x3E9. */
 int drv20_cmd_3e9(unsigned int idx, unsigned int a, unsigned int in1, unsigned int *io)
 {
     struct DrvReq req;
@@ -307,7 +307,7 @@ int drv20_cmd_3e9(unsigned int idx, unsigned int a, unsigned int in1, unsigned i
 }
 
 
-/* 0x00012B50: drv20 ioctl 0x3E8. */
+/* drv20 ioctl 0x3E8. */
 int drv20_cmd_3e8(unsigned int idx, unsigned int a, unsigned int in1, unsigned int *io)
 {
     struct DrvReq req;
@@ -321,7 +321,7 @@ int drv20_cmd_3e8(unsigned int idx, unsigned int a, unsigned int in1, unsigned i
 }
 
 
-/* 0x000081F4: send ioctl 0x3EB with byte argument to handle from 0x7FCC(id). */
+/* send ioctl 0x3EB with byte argument to handle from drv7_get_handle(id). */
 int drv_7fcc_cmd_3eb(unsigned int id, unsigned char arg)
 {
     struct DrvReq req;
@@ -340,21 +340,21 @@ int drv_7fcc_cmd_3eb(unsigned int id, unsigned char arg)
 }
 
 
-/* 0x00008250: call drv_7fcc_cmd_3eb using cached flag g_flag_a402a72c. */
+/* call drv_7fcc_cmd_3eb using cached flag g_flag_a402a72c. */
 int serial_tx_write_byte(unsigned char arg)
 {
     return drv_7fcc_cmd_3eb(g_flag_a402a72c, arg);
 }
 
 
-/* 0x0000F40C: tail-call thunk to serial_tx_write_byte. */
+/* tail-call thunk to serial_tx_write_byte. */
 int thunk_serial_tx_write_byte(unsigned char arg)
 {
     return serial_tx_write_byte(arg);
 }
 
 
-/* 0x00007F3C: compare lock-protected counters at +0x0C and +0x18. */
+/* compare lock-protected counters at +0x0C and +0x18. */
 int nu_cmp_counts_7f3c(unsigned int *obj)
 {
     unsigned int a, b;
@@ -372,7 +372,7 @@ int nu_cmp_counts_7f3c(unsigned int *obj)
 }
 
 
-/* 0x00008360: store flag byte and mirror to model-specific SRAM+0x68. */
+/* store flag byte and mirror to model-specific SRAM+0x68. */
 void set_verbose_log_flag(unsigned int val)
 {
     unsigned int *base;
@@ -385,7 +385,7 @@ void set_verbose_log_flag(unsigned int val)
 }
 
 
-/* 0x00013764: call 0x9E48(p) if p and 0x13A30(p) are non-zero. */
+/* call DMC_Deallocate_Memory(p) if p and pool_free_by_range(p) are non-zero. */
 void dmc_free_if_in_pool(void *p)
 {
     if (p && pool_free_by_range((unsigned int)p))
@@ -393,14 +393,14 @@ void dmc_free_if_in_pool(void *p)
 }
 
 
-/* 0x000096B4: return Nucleus clock ticks elapsed since g_nu_tick_start. */
+/* return Nucleus clock ticks elapsed since g_nu_tick_start. */
 unsigned int nu_elapsed_ticks(void)
 {
     return TMT_Retrieve_Clock() - g_nu_tick_start;
 }
 
 
-/* 0x00002A94: drv18 ioctl 0x3E9 with non-NULL ptr check. */
+/* drv18 ioctl 0x3E9 with non-NULL ptr check. */
 int drv18_cmd_3e9(unsigned int a, void *ptr)
 {
     struct DrvReq req;
@@ -414,7 +414,7 @@ int drv18_cmd_3e9(unsigned int a, void *ptr)
 }
 
 
-/* 0x00005CF4: drv24 ioctl 0x3ED with arg0/arg3. */
+/* drv24 ioctl 0x3ED with arg0/arg3. */
 void drv24_cmd_3ed(unsigned int a, unsigned int b)
 {
     void *h = drv_get_handle_24();
@@ -428,7 +428,7 @@ void drv24_cmd_3ed(unsigned int a, unsigned int b)
 }
 
 
-/* 0x00012208: drv8 ioctl 0x3EE with 3-word stack arg. */
+/* drv8 ioctl 0x3EE with 3-word stack arg. */
 int drv8_cmd_3ee(unsigned int a, unsigned int b, unsigned int c)
 {
     struct DrvReq req;
@@ -442,7 +442,7 @@ int drv8_cmd_3ee(unsigned int a, unsigned int b, unsigned int c)
     return req.status;
 }
 
-/* 0x00008128: drv_7fcc_cmd_3ee on the active console port. */
+/* drv_7fcc_cmd_3ee on the active console port. */
 int console_cmd_3ee(void)
 {
     return drv_7fcc_cmd_3ee(g_flag_a402a72c);

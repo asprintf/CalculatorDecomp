@@ -1,5 +1,5 @@
 /* CFLAGS: -Os */
-/* Boot reboot countdown and XMODEM-1K/CRC receiver (0x0000F2C4..0x0000F708). */
+/* Boot reboot countdown and XMODEM-1K/CRC receiver. */
 
 #include "libc.h"
 #include "vic.h"
@@ -19,7 +19,7 @@ unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int 
 unsigned int poll_f43c_5120(void);
 signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void));
 
-/* 0x0000F2C4: record boot mode, check battery/off condition, disable IRQs, call drv15. */
+/* record boot mode, check battery/off condition, disable IRQs, call drv15. */
 unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
 {
     unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
@@ -33,7 +33,7 @@ unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
     return drv15_cmd_40d_409();
 }
 
-/* 0x0000F43C: read one byte from buffered serial RX or poll with timeout. */
+/* read one byte from buffered serial RX or poll with timeout. */
 int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
 {
     unsigned int start;
@@ -58,7 +58,7 @@ int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
     return 0;
 }
 
-/* 0x0000F338: count down seconds and invoke reboot sequence boot_reboot_or_poweroff. */
+/* count down seconds and invoke reboot sequence boot_reboot_or_poweroff. */
 unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int check_batt)
 {
     console_printf("\r\n");
@@ -71,7 +71,7 @@ unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int 
     return boot_reboot_or_poweroff(mode, check_batt);
 }
 
-/* 0x0000F510: poll 0xF43C up to 5120 times until it returns 0. */
+/* poll serial_rx_read_byte_timeout up to 5120 times until it returns 0. */
 unsigned int poll_f43c_5120(void)
 {
     unsigned char b;
@@ -85,7 +85,7 @@ unsigned int poll_f43c_5120(void)
     return i;
 }
 
-/* 0x0000F708: XMODEM receive loop reading 128/1024-byte packets. */
+/* XMODEM receive loop reading 128/1024-byte packets. */
 signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, int (*abort_cb)(void))
 {
     unsigned char *cur = buf;
@@ -129,7 +129,7 @@ aborted:
     return -5;
 }
 
-/* 0x0000F548: receive a single XMODEM 128B or 1024B packet with checksum verification. */
+/* receive a single XMODEM 128B or 1024B packet with checksum verification. */
 signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void))
 {
     unsigned char tag, pkt_num, pkt_inv, csum;

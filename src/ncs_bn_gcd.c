@@ -14,7 +14,7 @@ struct NcsBn {
     int flags;
 };
 
-/* 0x0001EE20: compute GCD of two NCS bigints via euclid. */
+/* compute GCD of two NCS bigints via euclid. */
 int BN_gcd(struct NcsBn *r, const struct NcsBn *a_in, const struct NcsBn *b_in, void *ctx)
 {
     struct NcsBn *a, *b, *t;
@@ -45,7 +45,7 @@ err:
     return ret;
 }
 
-/* 0x0001ECDC: binary GCD of two positive NCS bigints (a, b). */
+/* binary GCD of two positive NCS bigints (a, b). */
 struct NcsBn *euclid(struct NcsBn *a, struct NcsBn *b)
 {
     struct NcsBn *t;
@@ -91,7 +91,7 @@ struct NcsBn *euclid(struct NcsBn *a, struct NcsBn *b)
     return a;
 }
 
-/* 0x0001E6B4: compute modular inverse a^-1 mod n (NCS bigint). */
+/* compute modular inverse a^-1 mod n (NCS bigint). */
 struct NcsBn *BN_mod_inverse(struct NcsBn *out, const struct NcsBn *a, const struct NcsBn *n, void *ctx)
 {
     struct NcsBn *A, *B, *X, *Y, *M, *D, *T, *R = 0;

@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
-/* NCS multi-precision big-integer library (0x00019EE8..0x0001EE20). */
+/* NCS multi-precision big-integer library. */
 
 #include "libc.h"
 #include "ncs_bn.h"
@@ -105,7 +105,7 @@ struct Stream8 {
 
 void BN_CTX_start(struct NcsStream *s);
 
-/* 0x00019F3C: bit length of bignum array. */
+/* bit length of bignum array. */
 unsigned int BN_num_bits(unsigned int **bn)
 {
     unsigned int n = (unsigned int)bn[1];
@@ -115,7 +115,7 @@ unsigned int BN_num_bits(unsigned int **bn)
     return BN_num_bits_word((unsigned int)bn[0][n]) + (n << 5);
 }
 
-/* 0x0001D700: zero 3x20-byte blocks and header/tail fields at +0x40/+0x44. */
+/* zero 3x20-byte blocks and header/tail fields at +0x40/+0x44. */
 void BN_MONT_CTX_init(unsigned char *p)
 {
     *(unsigned int *)(p + 0x44) = 0u;
@@ -125,7 +125,7 @@ void BN_MONT_CTX_init(unsigned char *p)
     *(unsigned int *)(p + 0x40) = 0u;
 }
 
-/* 0x00019EE8: bit position of the highest non-zero byte of a 32-bit word (+24/16/8/0). */
+/* bit position of the highest non-zero byte of a 32-bit word (+24/16/8/0). */
 int BN_num_bits_word(unsigned int x)
 {
     if (x >> 16) {
@@ -138,7 +138,7 @@ int BN_num_bits_word(unsigned int x)
     return highest_bit_u8((int)x);
 }
 
-/* 0x00019F68: last word of a bignum array, or -1 when its bit length exceeds 32. */
+/* last word of a bignum array, or -1 when its bit length exceeds 32. */
 int BN_get_word(unsigned int **bn)
 {
     if ((int)BN_num_bits(bn) > 32)
@@ -155,7 +155,7 @@ int BN_get_word(unsigned int **bn)
     }
 }
 
-/* 0x0001C728: push current val onto stream history if count <= 11 and increment count. */
+/* push current val onto stream history if count <= 11 and increment count. */
 void BN_CTX_start(struct NcsStream *s)
 {
     if (s->count <= 11) {
@@ -164,7 +164,7 @@ void BN_CTX_start(struct NcsStream *s)
     s->count = ((volatile struct NcsStream *)s)->count + 1;
 }
 
-/* 0x0001C74C: reserve the next 20-byte stream slot (val <= 31, count <= 12). */
+/* reserve the next 20-byte stream slot (val <= 31, count <= 12). */
 struct NcsBn *BN_CTX_get(void *s_raw)
 {
     struct Stream8 *s = (struct Stream8 *)s_raw;
@@ -180,7 +180,7 @@ struct NcsBn *BN_CTX_get(void *s_raw)
     }
 }
 
-/* 0x00019FAC: serialize little-endian limb bignum to big-endian byte array. */
+/* serialize little-endian limb bignum to big-endian byte array. */
 int BN_bn2bin(const unsigned int *bn_raw, unsigned char *out)
 {
     const struct NcsBn *bn = (const struct NcsBn *)bn_raw;
@@ -194,7 +194,7 @@ int BN_bn2bin(const unsigned int *bn_raw, unsigned char *out)
     return n;
 }
 
-/* 0x0001A008: compare two multi-precision unsigned integers (a vs b). */
+/* compare two multi-precision unsigned integers (a vs b). */
 int BN_ucmp(const struct NcsBn *a, const struct NcsBn *b)
 {
     int i = a->top - b->top;
@@ -214,7 +214,7 @@ int BN_ucmp(const struct NcsBn *a, const struct NcsBn *b)
     return 0;
 }
 
-/* 0x0001A068: compare two signed multi-precision bignums (null-safe). */
+/* compare two signed multi-precision bignums (null-safe). */
 int BN_cmp(const struct NcsBn *a, const struct NcsBn *b)
 {
     int i, gt, lt;
@@ -252,7 +252,7 @@ int BN_cmp(const struct NcsBn *a, const struct NcsBn *b)
     return 0;
 }
 
-/* 0x0001C108: multi-precision multiply-add (rp[i] += ap[i] * w), returning carry. */
+/* multi-precision multiply-add (rp[i] += ap[i] * w), returning carry. */
 unsigned int bn_mul_add_words(unsigned int *rp, const unsigned int *ap, int num, unsigned int w)
 {
     unsigned int c = 0u;
@@ -277,7 +277,7 @@ unsigned int bn_mul_add_words(unsigned int *rp, const unsigned int *ap, int num,
     return c;
 }
 
-/* 0x0001C2A4: multi-precision multiply (rp[i] = ap[i] * w), returning carry. */
+/* multi-precision multiply (rp[i] = ap[i] * w), returning carry. */
 unsigned int bn_mul_words(unsigned int *rp, const unsigned int *ap, int num, unsigned int w)
 {
     unsigned int carry = 0u;
@@ -302,7 +302,7 @@ unsigned int bn_mul_words(unsigned int *rp, const unsigned int *ap, int num, uns
     return carry;
 }
 
-/* 0x0001C414: multi-precision square words (rp[2*i..2*i+1] = ap[i]^2). */
+/* multi-precision square words (rp[2*i..2*i+1] = ap[i]^2). */
 void bn_sqr_words(unsigned int *rp, const unsigned int *ap, int num)
 {
     if (num <= 0)
@@ -321,7 +321,7 @@ void bn_sqr_words(unsigned int *rp, const unsigned int *ap, int num)
     }
 }
 
-/* 0x0001C528: multi-precision add words (rp[i] = ap[i] + bp[i]), returning carry. */
+/* multi-precision add words (rp[i] = ap[i] + bp[i]), returning carry. */
 unsigned int bn_add_words(unsigned int *rp, const unsigned int *ap, const unsigned int *bp, int num)
 {
     unsigned int c, l, t;
@@ -345,7 +345,7 @@ unsigned int bn_add_words(unsigned int *rp, const unsigned int *ap, const unsign
     return c;
 }
 
-/* 0x0001C618: 64-by-32 unsigned division (Knuth normalized 16-bit limbs). */
+/* 64-by-32 unsigned division (Knuth normalized 16-bit limbs). */
 unsigned int bn_div_words(unsigned int h, unsigned int l, unsigned int d)
 {
     unsigned int dh, dl, q, ret = 0u, th, tl, t;
@@ -401,7 +401,7 @@ unsigned int bn_div_words(unsigned int h, unsigned int l, unsigned int d)
     return ret;
 }
 
-/* 0x0001E144: schoolbook multi-precision square (r = a[0..n-1]^2, using scratch tmp). */
+/* schoolbook multi-precision square (r = a[0..n-1]^2, using scratch tmp). */
 void bn_sqr_normal(unsigned int *r, const unsigned int *a, int n, unsigned int *tmp)
 {
     int i, j, max;
@@ -430,7 +430,7 @@ void bn_sqr_normal(unsigned int *r, const unsigned int *a, int n, unsigned int *
     bn_add_words(r, r, tmp, max);
 }
 
-/* 0x0001E588: divide multi-precision unsigned bignum by 32-bit word, returning remainder. */
+/* divide multi-precision unsigned bignum by 32-bit word, returning remainder. */
 unsigned int BN_div_word(unsigned int *bn_raw, unsigned int w)
 {
     struct NcsBn *bn = (struct NcsBn *)bn_raw;
@@ -451,7 +451,7 @@ unsigned int BN_div_word(unsigned int *bn_raw, unsigned int w)
     return ret;
 }
 
-/* 0x0001A208: free NCS bigint buffer/struct according to ownership flags. */
+/* free NCS bigint buffer/struct according to ownership flags. */
 void BN_free(unsigned int *bn)
 {
     if (!bn)
@@ -467,7 +467,7 @@ void BN_free(unsigned int *bn)
     }
 }
 
-/* 0x0001A274: allocate and initialize a 20-byte NCS bigint header (flags = 1). */
+/* allocate and initialize a 20-byte NCS bigint header (flags = 1). */
 unsigned int *BN_new(void)
 {
     unsigned int *p = 0;
@@ -482,7 +482,7 @@ unsigned int *BN_new(void)
     return p;
 }
 
-/* 0x0001A2D4: allocate and clone an NCS bigint word array to (words + 1) words. */
+/* allocate and clone an NCS bigint word array to (words + 1) words. */
 void *bn_expand_internal(unsigned int *bn_raw, int words)
 {
     struct NcsBn *bn = (struct NcsBn *)bn_raw;
@@ -501,7 +501,7 @@ void *bn_expand_internal(unsigned int *bn_raw, int words)
     return res;
 }
 
-/* 0x0001A560: assign a single 32-bit word value to an NCS bigint. */
+/* assign a single 32-bit word value to an NCS bigint. */
 int BN_set_word(unsigned int *bn, unsigned int val)
 {
     if ((int)bn[2] <= 0 && !bn_expand2(bn, 2u))
@@ -516,7 +516,7 @@ int BN_set_word(unsigned int *bn, unsigned int val)
     return 1;
 }
 
-/* 0x0001A5BC: copy NCS bigint src into dst, growing dst if needed. */
+/* copy NCS bigint src into dst, growing dst if needed. */
 struct NcsBn *BN_copy(struct NcsBn *dst, const struct NcsBn *src)
 {
     if (dst == src)
@@ -531,7 +531,7 @@ struct NcsBn *BN_copy(struct NcsBn *dst, const struct NcsBn *src)
     return dst;
 }
 
-/* 0x0001A67C: zero-wipe and free an NCS bigint buffer and struct. */
+/* zero-wipe and free an NCS bigint buffer and struct. */
 void BN_clear_free(struct NcsBn *bn_s)
 {
     unsigned int *bn = (unsigned int *)bn_s;
@@ -554,7 +554,7 @@ void BN_clear_free(struct NcsBn *bn_s)
     }
 }
 
-/* 0x0001A348: grow NCS bigint word array to new_words if larger. */
+/* grow NCS bigint word array to new_words if larger. */
 void *bn_expand2(struct NcsBn *bn, unsigned int words)
 {
     if ((int)words > bn->dmax) {
@@ -571,11 +571,8 @@ void *bn_expand2(struct NcsBn *bn, unsigned int words)
     return bn;
 }
 
-/* 0x0001C050: moved to src/ncs_bn_add.c. */
 
-/* 0x0001C7DC: moved to src/ncs_bn_ctx.c. */
-
-/* 0x0001D5EC: multiply a*b mod ctx and adjust negative sign by adding m. */
+/* multiply a*b mod ctx and adjust negative sign by adding m. */
 int BN_nnmod(unsigned int *r, unsigned int *a, unsigned int *m, unsigned int *ctx)
 {
     if (!BN_div(0, r, a, m, ctx))
@@ -587,7 +584,7 @@ int BN_nnmod(unsigned int *r, unsigned int *a, unsigned int *m, unsigned int *ct
     return BN_add(r, r, m);
 }
 
-/* 0x0001D8F0: free 3 NCS bigints inside ctx and optionally free ctx. */
+/* free 3 NCS bigints inside ctx and optionally free ctx. */
 void BN_MONT_CTX_free(unsigned int *ctx)
 {
     if (!ctx)
@@ -601,7 +598,7 @@ void BN_MONT_CTX_free(unsigned int *ctx)
     }
 }
 
-/* 0x0001E350: multiply NCS bigint by single 32-bit word. */
+/* multiply NCS bigint by single 32-bit word. */
 int BN_mul_word(unsigned int *bn, unsigned int w)
 {
     unsigned int carry;
@@ -624,7 +621,7 @@ int BN_mul_word(unsigned int *bn, unsigned int w)
     return 1;
 }
 
-/* 0x0001E610: compute a^w? (BN_div(a, w) -> bitlen/val via BN_get_word). */
+/* compute a^w? (BN_div(a, w) -> bitlen/val via BN_get_word). */
 int BN_mod_word(unsigned int *a, unsigned int w)
 {
     unsigned int tmp1[5], tmp2[5];
@@ -644,7 +641,7 @@ int BN_mod_word(unsigned int *a, unsigned int w)
     return res;
 }
 
-/* 0x0001A3A4: set bit index bit_idx in NCS bigint word array, growing as needed. */
+/* set bit index bit_idx in NCS bigint word array, growing as needed. */
 int BN_set_bit(unsigned int *bn_raw, int bit_idx)
 {
     struct NcsBn *bn = (struct NcsBn *)bn_raw;
@@ -662,7 +659,7 @@ int BN_set_bit(unsigned int *bn_raw, int bit_idx)
     return 1;
 }
 
-/* 0x0001D66C: compute bigint op on ctx stack and apply BN_nnmod. */
+/* compute bigint op on ctx stack and apply BN_nnmod. */
 int BN_mod_mul(unsigned int *r, int a, int b, unsigned int *m, unsigned int *ctx)
 {
     int *tmp;
@@ -685,7 +682,7 @@ int BN_mod_mul(unsigned int *r, int a, int b, unsigned int *m, unsigned int *ctx
     return ok;
 }
 
-/* 0x0001DBE0: compute bigint op on ctx stack and apply BN_from_montgomery. */
+/* compute bigint op on ctx stack and apply BN_from_montgomery. */
 int BN_mod_mul_montgomery(unsigned int *r, int a, int b, unsigned int *m, unsigned int *ctx)
 {
     int *tmp;
@@ -708,7 +705,7 @@ int BN_mod_mul_montgomery(unsigned int *r, int a, int b, unsigned int *m, unsign
     return ok;
 }
 
-/* 0x0001A444: decode big-endian byte string into NCS bigint. */
+/* decode big-endian byte string into NCS bigint. */
 unsigned int *BN_bin2bn(const unsigned char *s, int len, unsigned int *ret)
 {
     struct NcsBn *bn;
@@ -743,9 +740,8 @@ unsigned int *BN_bin2bn(const unsigned char *s, int len, unsigned int *ret)
     return ret;
 }
 
-/* 0x0001BE50, 0x0001BF58: moved to src/ncs_bn_add.c. */
 
-/* 0x0001E3D4: add single u32 word to signed NCS bigint. */
+/* add single u32 word to signed NCS bigint. */
 int BN_add_word(unsigned int *bn_raw, unsigned int w)
 {
     struct NcsBn *bn = (struct NcsBn *)bn_raw;
@@ -774,7 +770,7 @@ int BN_add_word(unsigned int *bn_raw, unsigned int w)
     return 1;
 }
 
-/* 0x0001E4A8: subtract single u32 word from signed NCS bigint. */
+/* subtract single u32 word from signed NCS bigint. */
 int BN_sub_word(unsigned int *bn_raw, unsigned int w)
 {
     struct NcsBn *bn = (struct NcsBn *)bn_raw;
@@ -807,11 +803,8 @@ int BN_sub_word(unsigned int *bn_raw, unsigned int w)
     return 1;
 }
 
-/* 0x0001EE20: moved to src/ncs_bn_gcd.c. */
 
-/* 0x0001BD10: moved to src/ncs_bn_add.c. */
-
-/* 0x0001DD48: signed NCS bigint multiplication (r = a * b). */
+/* signed NCS bigint multiplication (r = a * b). */
 int BN_mul(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b, void *ctx_raw)
 {
     struct Stream8 *ctx = (struct Stream8 *)ctx_raw;
@@ -850,7 +843,7 @@ err:
     return ret;
 }
 
-/* 0x0001DE7C: right-shift NCS bigint by n bits. */
+/* right-shift NCS bigint by n bits. */
 int BN_rshift(struct NcsBn *r, const struct NcsBn *a, int n)
 {
     int i, j, nw, lb, rb;
@@ -892,7 +885,7 @@ int BN_rshift(struct NcsBn *r, const struct NcsBn *a, int n)
     return 1;
 }
 
-/* 0x0001DFE0: left-shift NCS bigint by n bits. */
+/* left-shift NCS bigint by n bits. */
 int BN_lshift(struct NcsBn *r, const struct NcsBn *a, int n)
 {
     int i, nw, lb, rb;
@@ -925,7 +918,7 @@ int BN_lshift(struct NcsBn *r, const struct NcsBn *a, int n)
     return 1;
 }
 
-/* 0x0001E21C: square NCS bigint (r = a^2). */
+/* square NCS bigint (r = a^2). */
 int BN_sqr(unsigned int *r_raw, const unsigned int *a_raw, void *ctx_raw)
 {
     struct Stream8 *ctx = (struct Stream8 *)ctx_raw;
@@ -971,9 +964,8 @@ err:
     return ret;
 }
 
-/* 0x0001ECDC: moved to src/ncs_bn_gcd.c. */
 
-/* 0x0001D72C: compute Montgomery context (R^2 mod n, n0 = -n^-1 mod 2^32). */
+/* compute Montgomery context (R^2 mod n, n0 = -n^-1 mod 2^32). */
 int BN_MONT_CTX_set(unsigned int *mont_raw, const unsigned int *mod_raw, unsigned int *ctx)
 {
     struct NcsMont *mont = (struct NcsMont *)mont_raw;
@@ -1220,9 +1212,8 @@ err:
     return ret;
 }
 
-/* BN_div moved to src/ncs_bn_div.c. */
 
-/* 0x0001CD88: Montgomery sliding-window modular exponentiation (NCS bigint). */
+/* Montgomery sliding-window modular exponentiation (NCS bigint). */
 /* The order of the local declarations here decides GCC's register choice. */
 int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int *p, unsigned int *m_raw, unsigned int *ctx, unsigned int *mont_in_raw)
 {
@@ -1371,11 +1362,8 @@ err:
     return ret;
 }
 
-/* 0x0001E6B4: moved to src/ncs_bn_gcd.c. */
 
-/* 0x0001C840: moved to src/ncs_bn_ctx.c. */
-
-/* 0x0001D93C: allocate and zero 72-byte NCS context with refcount=1 at +0x40. */
+/* allocate and zero 72-byte NCS context with refcount=1 at +0x40. */
 void *BN_MONT_CTX_new(void)
 {
     void *p = 0;
@@ -1388,7 +1376,7 @@ void *BN_MONT_CTX_new(void)
 }
 
 
-/* 0x0001DC74: schoolbook multi-precision multiply (r = a[0..na-1] * b[0..nb-1]). */
+/* schoolbook multi-precision multiply (r = a[0..na-1] * b[0..nb-1]). */
 void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb)
 {
     unsigned int *rr;
@@ -1418,7 +1406,7 @@ void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigne
     }
 }
 
-/* 0x0001A630: allocate and copy object via 0x1A274/0x1A5BC, freeing on failure. */
+/* allocate and copy object via BN_new/BN_copy, freeing on failure. */
 void *BN_dup(const void *src)
 {
     unsigned int *dst;
@@ -1439,7 +1427,7 @@ void *BN_dup(const void *src)
 }
 
 
-/* 0x0001A8F8: free three optional pointer fields (+0x34/+0x38/+0x3C). */
+/* free three optional pointer fields (+0x34/+0x38/+0x3C). */
 int RSA_eay_finish(unsigned int *obj)
 {
     if (obj[0x34 / 4])
@@ -1455,7 +1443,7 @@ int RSA_eay_finish(unsigned int *obj)
 void X509_SIG_free(void *p) { (void)p; }
 
 
-/* 0x0001C798: pop the last pushed stream value back into val, clearing overflow. */
+/* pop the last pushed stream value back into val, clearing overflow. */
 void BN_CTX_end(struct NcsStream *s)
 {
     if (s) {
@@ -1471,7 +1459,7 @@ void BN_CTX_end(struct NcsStream *s)
 }
 
 
-/* 0x000192D4: free child at +8 (if any) then free obj via 0x17A90. */
+/* free child at +8 (if any) then free obj via ncs_crypto_free. */
 void ASN1_STRING_free(void **obj)
 {
     if (!obj)
@@ -1483,7 +1471,7 @@ void ASN1_STRING_free(void **obj)
 }
 
 
-/* 0x00019EC0: highest set bit index (1..8) of byte, or 0. */
+/* highest set bit index (1..8) of byte, or 0. */
 int highest_bit_u8(int x)
 {
     int i;
@@ -1495,7 +1483,7 @@ int highest_bit_u8(int x)
 }
 
 
-/* 0x00017B80: initialize NCS allocator handle and create NCS_SEM1..3 once. */
+/* initialize NCS allocator handle and create NCS_SEM1..3 once. */
 int Ncs_Init_Sems(unsigned int alloc_handle)
 {
     int rc;
@@ -1516,7 +1504,7 @@ int Ncs_Init_Sems(unsigned int alloc_handle)
 }
 
 
-/* 0x0001A890: allocate and create an "SSL" semaphore with initial count. */
+/* allocate and create an "SSL" semaphore with initial count. */
 void *Ncs_Create_Ssl_Sem(unsigned int init_count)
 {
     unsigned char *sem = (unsigned char *)ncs_crypto_malloc(40u);
@@ -1531,7 +1519,7 @@ void *Ncs_Create_Ssl_Sem(unsigned int init_count)
 }
 
 
-/* 0x000112DC: allocate aligned count u32 words (no suspend) from pool g_nu_fc68 and zero them. */
+/* allocate aligned count u32 words (no suspend) from pool g_nu_fc68 and zero them. */
 void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
 {
     void *p;
@@ -1543,7 +1531,7 @@ void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
 }
 
 
-/* 0x00017AF0: allocate/query word via 0xA360, setting g_ncs_fe44 on failure. */
+/* allocate/query word via DMC_Allocate_Memory, setting g_ncs_fe44 on failure. */
 unsigned int ncs_crypto_malloc(unsigned int size)
 {
     unsigned int out;
@@ -1555,7 +1543,7 @@ unsigned int ncs_crypto_malloc(unsigned int size)
 }
 
 
-/* 0x0001A740: lazily allocate 10 lock handles in g_ncs_locks. */
+/* lazily allocate 10 lock handles in g_ncs_locks. */
 void ncs_init_locks(void)
 {
     unsigned int i;
@@ -1566,7 +1554,7 @@ void ncs_init_locks(void)
 }
 
 
-/* 0x0001A778: lock/unlock NCS mutex slot type (mode & 1 locks, else unlocks). */
+/* lock/unlock NCS mutex slot type (mode & 1 locks, else unlocks). */
 void CRYPTO_lock(int mode, int type)
 {
     if (!g_ncs_locks[type])
@@ -1578,7 +1566,7 @@ void CRYPTO_lock(int mode, int type)
 }
 
 
-/* 0x0001A7C4: locked integer increment via CRYPTO_lock callback. */
+/* locked integer increment via CRYPTO_lock callback. */
 int CRYPTO_add_lock(int *ptr, int delta, int type)
 {
     int ret;
@@ -1589,7 +1577,7 @@ int CRYPTO_add_lock(int *ptr, int delta, int type)
     return ret;
 }
 
-/* 0x0001A160: truncate a to its lowest n bits. */
+/* truncate a to its lowest n bits. */
 int BN_mask_bits(struct NcsBn *a, int n)
 {
     unsigned int *p;
@@ -1612,7 +1600,7 @@ int BN_mask_bits(struct NcsBn *a, int n)
     return 1;
 }
 
-/* 0x0001A708: delete the lock semaphores created by ncs_init_locks. */
+/* delete the lock semaphores created by ncs_init_locks. */
 void ncs_free_locks(void)
 {
     int i;
@@ -1625,7 +1613,7 @@ void ncs_free_locks(void)
     }
 }
 
-/* 0x0001A800: create the locks when reason is 1 or 3. */
+/* create the locks when reason is 1 or 3. */
 int ncs_locks_attach(int reason)
 {
     if (reason == 1 || reason == 3)
@@ -1633,7 +1621,7 @@ int ncs_locks_attach(int reason)
     return 1;
 }
 
-/* 0x0001D584: r = a^p mod m, with Montgomery reduction if m is odd. */
+/* r = a^p mod m, with Montgomery reduction if m is odd. */
 int BN_mod_exp(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *p,
                const struct NcsBn *m, unsigned int *ctx)
 {

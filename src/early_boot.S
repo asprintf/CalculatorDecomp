@@ -35,7 +35,7 @@
     .global sec_reg_commit_delayed
     .global sec_reg_preset_table
 
-/* 0x00000100: dispatch address table for early-boot SVC wrappers */
+/* dispatch address table for early-boot SVC wrappers */
 svc_dispatch_table:
     .word   svc_call_0
     .word   svc_call_1
@@ -50,82 +50,70 @@ svc_dispatch_table:
     .word   svc_call_1_alt1
     .word   svc_call_0_alt1
 
-/* 0x00000130 */
 svc_call_7:
     mov     r1, r0
     mov     r2, #0
     mov     r0, #7
     b       sec_svc_call
 
-/* 0x00000140 */
 svc_call_6:
     mov     r1, #0
     mov     r0, #6
     mov     r2, r1
     b       sec_svc_call
 
-/* 0x00000150 */
 svc_call_5:
     mov     r2, r1
     mov     r1, r0
     mov     r0, #5
     b       sec_svc_call
 
-/* 0x00000160 */
 svc_call_4:
     mov     r2, r1
     mov     r1, r0
     mov     r0, #4
     b       sec_svc_call
 
-/* 0x00000170 */
 svc_call_3:
     mov     r2, r1
     mov     r1, r0
     mov     r0, #3
     b       sec_svc_call
 
-/* 0x00000180 */
 svc_call_2:
     mov     r2, r1
     mov     r1, r0
     mov     r0, #2
     b       sec_svc_call
 
-/* 0x00000190 */
 svc_call_1:
     mov     r2, r1
     mov     r1, r0
     mov     r0, #1
     b       sec_svc_call
 
-/* 0x000001A0 */
 svc_call_1_alt1:
     mov     r0, r1
     mov     r1, r2
     b       svc_call_1
 
-/* 0x000001AC */
 svc_call_1_alt2:
     b       svc_call_1
 
-/* 0x000001B0 */
 svc_call_0:
     mov     r1, r0
     mov     r0, #0
     mov     r2, r0
     b       sec_svc_call
 
-/* 0x000001C0 */
 svc_call_0_alt1:
     mov     r0, r1
     b       svc_call_0
 
-/* 0x000001C8 */
 svc_call_0_alt2:
     b       svc_call_0
 
-/* 0x000001CC: read inverted low 16 bits of SP804 timer value (0x900D0024) */
+/* read inverted low 16 bits of SP804 timer value (0x900D0024) */
 boot_timer_read_u16:
     ldr     r3, .L_timer_base
     ldr     r0, [r3, #0x24]
@@ -136,7 +124,7 @@ boot_timer_read_u16:
 .L_timer_base:
     .word   0x900D0000
 
-/* 0x000001E8: busy-wait delay using boot_timer_read_u16 */
+/* busy-wait delay using boot_timer_read_u16 */
 boot_delay_ms:
     push    {r3, r4, r5, lr}
     mov     r4, r0
@@ -153,13 +141,13 @@ boot_delay_ms:
     bhi     .L_delay_loop
     pop     {r3, r4, r5, pc}
 
-/* 0x0000021C: read FTDMAC020 DMA controller status at 0xBC00001C */
+/* read FTDMAC020 DMA controller status at 0xBC00001C */
 dma_get_status:
     mov     r3, #0xBC000000
     ldr     r0, [r3, #0x1C]
     bx      lr
 
-/* 0x00000228: wait for 0xBC00001C == 0, clear bit 0 of 0xBC000024, return old value */
+/* wait for 0xBC00001C == 0, clear bit 0 of 0xBC000024, return old value */
 dma_wait_and_disable:
     push    {r3, lr}
 .L_dma_wait:
@@ -173,13 +161,13 @@ dma_wait_and_disable:
     str     r2, [r3, #0x24]
     pop     {r3, pc}
 
-/* 0x00000250: write FTDMAC020 DMA reg 0xBC000024 */
+/* write FTDMAC020 DMA reg 0xBC000024 */
 dma_set_reg24:
     mov     r3, #0xBC000000
     str     r0, [r3, #0x24]
     bx      lr
 
-/* 0x0000025C: restore saved CP15/VIC/0xBC000024 state */
+/* restore saved CP15/VIC/0xBC000024 state */
 sec_restore_state:
     push    {r4, lr}
     subs    r4, r0, #0
@@ -197,7 +185,7 @@ sec_restore_state:
     pop     {r4, lr}
     b       dma_set_reg24
 
-/* 0x00000298: save VIC/CP15/0xBC000024 state, disable IRQs/caches, dispatch target */
+/* save VIC/CP15/0xBC000024 state, disable IRQs/caches, dispatch target */
 sec_save_and_dispatch:
     push    {r4, r5, r6, r7, r8, lr}
     mov     r4, #0xDC000000
@@ -244,7 +232,7 @@ sec_save_and_dispatch:
 .L_ctrl_mask:
     .word   0x00001004
 
-/* 0x0000033C: call sec_save_and_dispatch with relocated sec_mmio_dispatch */
+/* call sec_save_and_dispatch with relocated sec_mmio_dispatch */
 sec_dispatch_reloc:
     push    {r0, r1, r2, lr}
     ldr     ip, .L_zero_base
@@ -260,7 +248,7 @@ sec_dispatch_reloc:
 .L_disp_off:
     .word   0x0000039C
 
-/* 0x00000368: call sec_save_and_dispatch with return_neg1 */
+/* call sec_save_and_dispatch with return_neg1 */
 sec_dispatch_stub_neg1:
     ldr     ip, .L_stub_838
     push    {r0, r1, r2, lr}
@@ -271,7 +259,7 @@ sec_dispatch_stub_neg1:
 .L_stub_838:
     .word   return_neg1
 
-/* 0x00000384: wrapper calling sec_save_and_dispatch(a0, a1, a2, 0, NULL) */
+/* wrapper calling sec_save_and_dispatch(a0, a1, a2, 0, NULL) */
 sec_svc_call:
     mov     ip, #0
     push    {r0, r1, r2, lr}
@@ -280,7 +268,7 @@ sec_svc_call:
     bl      sec_save_and_dispatch
     pop     {r1, r2, r3, pc}
 
-/* 0x0000039C: privileged MMIO/cache/3DES/SHA-256/protected-reg dispatcher */
+/* privileged MMIO/cache/3DES/SHA-256/protected-reg dispatcher */
 sec_mmio_dispatch:
     push    {r4, r5, r6, r7, r8, r9, lr}
 .L_clean_inv_wait:
@@ -384,7 +372,7 @@ sec_mmio_dispatch:
     str     r7, [r5]
     b       .L_disp_exit
 
-/* 0x00000500: check address in SHA-256 (0xCCxxxxxx) or 0x9011xxxx */
+/* check address in SHA-256 (0xCCxxxxxx) or 0x9011xxxx */
 sec_check_read_range:
     mov     r1, #0xCC000000
     mov     r2, #0xFF000000
@@ -399,14 +387,14 @@ sec_check_read_range:
 .L_ok_500:
     bx      lr
 
-/* 0x0000052C: deny write to SHA-256 write-allow (0xCC000008) and 0x90110B00..0x90110B10 */
+/* deny write to SHA-256 write-allow (0xCC000008) and 0x90110B00..0x90110B10 */
 sec_check_write_deny:
     mov     r1, #0xCC000000
     add     r2, r1, #8
     cmp     r5, r2
     beq     .L_disp_exit
 
-/* 0x0000053C: deny write to protected reg block 0x90110B00..0x90110B10 */
+/* deny write to protected reg block 0x90110B00..0x90110B10 */
 sec_check_protected_regs:
     ldr     r1, [pc, #0x308]
     add     r2, r1, #0
@@ -546,7 +534,7 @@ sec_check_protected_regs:
     mov     r0, #0
     blx     r0
 
-/* 0x0000072C: commit 0x90110B00 change with two 5-unit delays */
+/* commit 0x90110B00 change with two 5-unit delays */
 sec_reg_commit_delayed:
     push    {r0, r1, r2, r3, r4, lr}
     mov     r0, #5
@@ -569,7 +557,7 @@ sec_reg_commit_delayed:
 /* case 10: no-op */
     b       .L_disp_exit
 
-/* 0x0000076C: trampoline epilogue */
+/* trampoline epilogue */
 .L_disp_exit:
     add     r1, pc, #0x60
     ldr     r4, [r1]
@@ -585,7 +573,7 @@ sec_reg_commit_delayed:
 .L_disp_ret:
     pop     {r4, r5, r6, r7, r8, r9, pc}
 
-/* 0x0000079C: 0x90110B00 preset table (pairs of u32) */
+/* 0x90110B00 preset table (pairs of u32) */
 sec_reg_preset_table:
     .word   0x00000000, 0x00000000
     .word   0x00000000, 0x00000000

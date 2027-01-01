@@ -14,11 +14,10 @@
     .global NU_SUPERVISOR_MODE
     .global return_neg1
 
-/* 0x000007D4 */
 cp15_nop:
     bx      lr
 
-/* 0x000007D8: test-clean-invalidate D-cache, drain write buffer, inv I-cache. */
+/* test-clean-invalidate D-cache, drain write buffer, inv I-cache. */
 cp15_clean_inv_dcache_icache:
 1:  mrc     p15, 0, pc, c7, c14, 3
     bne     1b
@@ -28,31 +27,27 @@ cp15_clean_inv_dcache_icache:
     mcr     p15, 0, r0, c7, c5, 0
     bx      lr
 
-/* 0x000007F4 */
 cp15_get_ctrl:
     mrc     p15, 0, r0, c1, c0, 0
     bx      lr
 
-/* 0x000007FC */
 cp15_orr_ctrl:
     mrc     p15, 0, r1, c1, c0, 0
     orr     r1, r1, r0
     mcr     p15, 0, r1, c1, c0, 0
     bx      lr
 
-/* 0x0000080C */
 cp15_get_c15:
     mrc     p15, 0, r0, c15, c0, 0
     bx      lr
 
-/* 0x00000814 */
 cp15_orr_c15:
     mrc     p15, 0, r1, c15, c0, 0
     orr     r1, r1, r0
     mcr     p15, 0, r1, c15, c0, 0
     bx      lr
 
-/* 0x00000824: switch CPSR to Supervisor mode (0x13). */
+/* switch CPSR to Supervisor mode (0x13). */
 NU_SUPERVISOR_MODE:
     mrs     r0, cpsr
     bic     r0, r0, #0x1F
@@ -60,12 +55,11 @@ NU_SUPERVISOR_MODE:
     msr     cpsr_fc, r0
     bx      lr
 
-/* 0x00000838 */
 return_neg1:
     mvn     r0, #0
     bx      lr
 
-/* 0x00000840: literals loaded by sec_mmio_dispatch in early_boot.S. */
+/* literals loaded by sec_mmio_dispatch in early_boot.S. */
     .word   0x00BAD00D
     .word   0x90110000
     .word   0xFFFF0000

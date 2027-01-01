@@ -1,6 +1,6 @@
 /* CFLAGS: -O2 */
 /* Reconstruction of Nucleus PLUS circular doubly-linked list helpers
- * (csc.c equivalent, 0x0000A570..0x0000A64C). */
+ * (csc.c equivalent). */
 
 #include "nucleus.h"
 

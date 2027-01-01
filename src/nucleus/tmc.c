@@ -26,14 +26,13 @@ struct NuAppTimer {
     struct NuTimer timer;          /* +0x30 */
 };
 
-/* 0x000172C4 */
 void TMC_Stop_Task_Timer(unsigned int *obj)
 {
     if (obj[3])
         TMC_Stop_Timer(obj);
 }
 
-/* 0x00017240: unlink timer node from active delta list g_nu_fd50. */
+/* unlink timer node from active delta list g_nu_fd50. */
 void TMC_Stop_Timer(unsigned int *tmr_p)
 {
     struct NuTimer *tmr = (struct NuTimer *)tmr_p;
@@ -53,7 +52,7 @@ void TMC_Stop_Timer(unsigned int *tmr_p)
     tmr->prev = 0;
 }
 
-/* 0x00017570: SYSTEM H timer HISR entry — expire delta timers and run task time-slice rotation. */
+/* SYSTEM H timer HISR entry — expire delta timers and run task time-slice rotation. */
 void TMC_Timer_HISR(void)
 {
     unsigned int task;
@@ -73,7 +72,7 @@ void TMC_Timer_HISR(void)
     g_nu_fd54 = 0u;
 }
 
-/* 0x00017430: process expired software timers and reschedule next tick. */
+/* process expired software timers and reschedule next tick. */
 void TMC_Timer_Expiration(void)
 {
     struct NuTimer *tmr;
@@ -137,7 +136,7 @@ void TMC_Timer_Expiration(void)
     TCT_Unprotect();
 }
 
-/* 0x000172D4: insert software timer node into delta list and arm hardware timer. */
+/* insert software timer node into delta list and arm hardware timer. */
 void TMC_Start_Timer(unsigned int *node_p, unsigned int time)
 {
     struct NuTimer *node = (struct NuTimer *)node_p;

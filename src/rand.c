@@ -1,4 +1,4 @@
-/* Minimal LCG PRNG (0x00015350..0x000153FC). */
+/* Minimal LCG PRNG. */
 
 extern unsigned int g_rand_seed;
 
@@ -13,7 +13,7 @@ void srand(unsigned int seed)
     g_rand_seed = seed;
 }
 
-/* 0x00015398: reentrant rand() that keeps its state in *seed. */
+/* reentrant rand() that keeps its state in *seed. */
 int rand_r(unsigned int *seed)
 {
     unsigned int s = *seed;

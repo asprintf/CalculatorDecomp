@@ -3,14 +3,13 @@
 
 #include "nu_internal.h"
 
-/* 0x0000A64C */
 unsigned int DMF_Established_Memory_Pools(void)
 {
     TCT_Check_Stack();
     return DMD_Total_Pools;
 }
 
-/* 0x0000A664: report the configuration and current state of a dynamic memory pool. */
+/* report the configuration and current state of a dynamic memory pool. */
 int DMF_Memory_Pool_Information(unsigned char *pool_p, char *name, void **start_addr,
                                 unsigned int *pool_size, unsigned int *min_alloc,
                                 unsigned int *available, unsigned char *suspend_type,
@@ -46,7 +45,7 @@ int DMF_Memory_Pool_Information(unsigned char *pool_p, char *name, void **start_
     return status;
 }
 
-/* 0x0000A770: collect up to max pointers from circular list at DMD_Created_Pools_List. */
+/* collect up to max pointers from circular list at DMD_Created_Pools_List. */
 unsigned int DMF_Memory_Pool_Pointers(unsigned int *out, unsigned int max)
 {
     unsigned int n = 0;

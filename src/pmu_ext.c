@@ -7,7 +7,7 @@
 #include "rom_misc.h"
 
 
-/* 0x00005F10: check if peripheral bit described by map[idx] is disabled (1=disabled/none). */
+/* check if peripheral bit described by map[idx] is disabled (1=disabled/none). */
 int pmu_is_periph_disabled(const unsigned char *map, int idx)
 {
     unsigned char b = map[idx];
@@ -27,13 +27,12 @@ int pmu_is_periph_disabled(const unsigned char *map, int idx)
     }
 }
 
-/* 0x00005FA8 */
 unsigned char pmu_get_tbl_byte_56(const unsigned char *base, int idx)
 {
     return base[idx + 0x56];
 }
 
-/* 0x00005FB4: find first set wakeup status bit matching map[0..16]. */
+/* find first set wakeup status bit matching map[0..16]. */
 unsigned char pmu_find_wakeup_bit(const unsigned char *map)
 {
     unsigned int status = g_pmu.wakeup_reason;
@@ -51,7 +50,7 @@ unsigned char pmu_find_wakeup_bit(const unsigned char *map)
     return (unsigned char)i;
 }
 
-/* One object in the ROM: PLL rows directly follow the frequency rows (0x000205CC). */
+/* One object in the ROM: PLL rows directly follow the frequency rows. */
 const struct PmuFreqTbl g_pmu_freq_tbl = {
     {
         { 0x01E84800u, 0x04030003u, 0x11u },
@@ -79,7 +78,7 @@ const struct PmuFreqTbl g_pmu_freq_tbl = {
     },
 };
 
-/* 0x00006020: find frequency band index for freq using g_pmu_freq_tbl. */
+/* find frequency band index for freq using g_pmu_freq_tbl. */
 int pmu_find_freq_band(unsigned int freq)
 {
     int i;
@@ -91,7 +90,7 @@ int pmu_find_freq_band(unsigned int freq)
     return i - 1;
 }
 
-/* 0x00006054: map clock frequency threshold to PMU code byte. */
+/* map clock frequency threshold to PMU code byte. */
 unsigned int pmu_freq_to_code(unsigned int freq)
 {
     if (freq > 0x13F7B1BFu) return 0x55u;
@@ -101,14 +100,14 @@ unsigned int pmu_freq_to_code(unsigned int freq)
     return 0x11u;
 }
 
-/* 0x000060EC: pack PLL table entry into control word. */
+/* pack PLL table entry into control word. */
 unsigned int pmu_pack_pll_cfg(int idx)
 {
     const struct PmuFreqTbl *t = &g_pmu_freq_tbl;
     return (t->pll[idx].en & 1u) | (t->pll[idx].div << 24) | 0x20300u | ((t->pll[idx].flag & 1u) << 4);
 }
 
-/* 0x000061A4: update PMU+0x800 bits by mode id. */
+/* update PMU+0x800 bits by mode id. */
 void pmu_set_800_mode(unsigned int mode)
 {
     unsigned int v = g_pmu.reg_800;
@@ -124,7 +123,7 @@ void pmu_set_800_mode(unsigned int mode)
     g_pmu.reg_800 = v;
 }
 
-/* 0x00006210: inverse update of PMU+0x800 bits by mode id. */
+/* inverse update of PMU+0x800 bits by mode id. */
 void pmu_clr_800_mode(unsigned int mode)
 {
     unsigned int v = g_pmu.reg_800;
@@ -140,7 +139,7 @@ void pmu_clr_800_mode(unsigned int mode)
     g_pmu.reg_800 = v;
 }
 
-/* 0x000062AC: update bitfield in PMU+0x830 or PMU+0x834. */
+/* update bitfield in PMU+0x830 or PMU+0x834. */
 void pmu_set_830_834_field(int unused, int sel, const unsigned char *cfg)
 {
     unsigned int b0 = cfg[0] & 3u;
@@ -162,7 +161,7 @@ void pmu_set_830_834_field(int unused, int sel, const unsigned char *cfg)
     }
 }
 
-/* 0x00006F48: lookup table string pointer or default string pointer. */
+/* lookup table string pointer or default string pointer. */
 unsigned int pmu_get_table(unsigned int idx)
 {
     if (idx <= 16u)
@@ -170,7 +169,7 @@ unsigned int pmu_get_table(unsigned int idx)
     return (unsigned int)"**unknown**";
 }
 
-/* 0x00006F74: atomically clear mask bits in *reg under RTOS IRQ lock. */
+/* atomically clear mask bits in *reg under RTOS IRQ lock. */
 void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask)
 {
     unsigned int old = TCT_Control_Interrupts(~0u);
@@ -178,7 +177,7 @@ void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask)
     TCT_Control_Interrupts(old);
 }
 
-/* 0x00006F9C: atomically set mask bits in *reg under RTOS IRQ lock. */
+/* atomically set mask bits in *reg under RTOS IRQ lock. */
 void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask)
 {
     unsigned int old = TCT_Control_Interrupts(~0u);
@@ -186,7 +185,7 @@ void mmio_orr_locked(volatile unsigned int *reg, unsigned int mask)
     TCT_Control_Interrupts(old);
 }
 
-/* 0x0000638C: clear mapped peripheral disable bit atomically. */
+/* clear mapped peripheral disable bit atomically. */
 void pmu_periph_enable_bit(const unsigned char *map, int idx)
 {
     unsigned char b = map[idx];
@@ -199,7 +198,7 @@ void pmu_periph_enable_bit(const unsigned char *map, int idx)
         mmio_bic_locked((volatile unsigned int *)0x90140060u, 1u << b);
 }
 
-/* 0x0000641C: set mapped peripheral disable bit atomically. */
+/* set mapped peripheral disable bit atomically. */
 void pmu_periph_disable_bit(const unsigned char *map, int idx)
 {
     unsigned char b = map[idx];
@@ -212,14 +211,14 @@ void pmu_periph_disable_bit(const unsigned char *map, int idx)
         mmio_orr_locked((volatile unsigned int *)0x90140060u, 1u << b);
 }
 
-/* 0x000064BC: set wakeup mask bit in PMU+0x00. */
+/* set wakeup mask bit in PMU+0x00. */
 void pmu_set_wakeup_mask_bit(const unsigned char *map, int idx)
 {
     unsigned char bit = map[idx + 0x1D];
     mmio_orr_locked(&g_pmu.wakeup_reason, 1u << bit);
 }
 
-/* 0x000064D8: clear/set bit 4 of PMU+0x818. */
+/* clear/set bit 4 of PMU+0x818. */
 void pmu_set_818_bit4(int unused, int on)
 {
     (void)unused;
@@ -229,9 +228,8 @@ void pmu_set_818_bit4(int unused, int on)
         mmio_orr_locked((volatile unsigned int *)0x90140818u, 0x10u);
 }
 
-/* 0x000064FC */
 
-/* 0x00006124: map clock frequency to a 2-bit code in bits 8-9 of cfg. */
+/* map clock frequency to a 2-bit code in bits 8-9 of cfg. */
 unsigned int pmu_encode_clk_freq_code(unsigned int cfg)
 {
     unsigned int v = clock_calc_5e24(cfg);
@@ -252,7 +250,7 @@ unsigned int pmu_encode_clk_freq_code(unsigned int cfg)
     return (cfg & ~0x300u) | (code << 8);
 }
 
-/* 0x000063C4: write masked freq halfword to block+60 and PMU+0x04, then
+/* write masked freq halfword to block+60 and PMU+0x04, then
  * clear PMU+0x08 bit 3 (mode 6) or bit 5 (mode 7) under IRQ lock. */
 void pmu_clear_wakeup_mask_bit(unsigned int base, int a2)
 {
@@ -272,7 +270,7 @@ void pmu_clear_wakeup_mask_bit(unsigned int base, int a2)
     }
 }
 
-/* 0x00006584: store PLL index at block+84 and apply PLL via SRAM hook. */
+/* store PLL index at block+84 and apply PLL via SRAM hook. */
 int pmu_select_pll_idx(unsigned int ctx, int idx)
 {
     unsigned int cfg = pmu_pack_pll_cfg(idx);
@@ -282,7 +280,7 @@ int pmu_select_pll_idx(unsigned int ctx, int idx)
     return sram_veneer_1fc50((int)code, (int)cfg);
 }
 
-/* 0x00005E54: query derived clock frequency by selector (1..4). */
+/* query derived clock frequency by selector (1..4). */
 unsigned int pmu_get_clock_freq(unsigned int sel)
 {
     unsigned int clk30 = g_pmu.clk_trig;
@@ -310,7 +308,7 @@ unsigned int pmu_get_clock_freq(unsigned int sel)
     }
 }
 
-/* 0x00006454: enable wakeup mask bit in base+60 and PMU+0x04, flag PMU+0x814, lock-orr PMU+0x08. */
+/* enable wakeup mask bit in base+60 and PMU+0x04, flag PMU+0x814, lock-orr PMU+0x08. */
 void pmu_enable_wakeup_mask_bit(unsigned int base, int idx)
 {
     unsigned int bit = *(const unsigned char *)(base + idx + 29);
@@ -329,7 +327,7 @@ void pmu_enable_wakeup_mask_bit(unsigned int base, int idx)
     }
 }
 
-/* 0x000065B4: step PMU frequency divider up or down and apply via SRAM hook if active. */
+/* step PMU frequency divider up or down and apply via SRAM hook if active. */
 unsigned int pmu_step_clk_div(unsigned int ctx, int up)
 {
     unsigned int cur = g_pmu.clk_trig;
@@ -354,7 +352,7 @@ unsigned int pmu_step_clk_div(unsigned int ctx, int up)
     return next;
 }
 
-/* 0x00006750: step PMU frequency down through g_pmu_freq_tbl to 0x04030003. */
+/* step PMU frequency down through g_pmu_freq_tbl to 0x04030003. */
 void pmu_step_freq_down(unsigned int ctx)
 {
     unsigned int cur = g_pmu.clk_trig;
@@ -371,7 +369,7 @@ void pmu_step_freq_down(unsigned int ctx)
     }
 }
 
-/* 0x000067E8: step PMU frequency up through g_pmu_freq_tbl to saved ctx+80. */
+/* step PMU frequency up through g_pmu_freq_tbl to saved ctx+80. */
 void pmu_step_freq_up(unsigned int ctx)
 {
     unsigned int band = (unsigned int)pmu_find_freq_band(clock_calc_5e24(*(const unsigned int *)(ctx + 80)));
@@ -385,7 +383,7 @@ void pmu_step_freq_up(unsigned int ctx)
                       pmu_freq_to_code(clock_calc_5e24(*(const unsigned int *)(ctx + 80))));
 }
 
-/* 0x000075B8: TI_PMU_wakeupStatus — query drv15 cmd 0x3EF and return wakeup byte. */
+/* TI_PMU_wakeupStatus — query drv15 cmd 0x3EF and return wakeup byte. */
 unsigned char TI_PMU_wakeupStatus(void)
 {
     unsigned int req[10];
@@ -405,7 +403,7 @@ struct PmuState {
     unsigned char target;
 };
 
-/* 0x00006630: step PMU band toward ctx+85 target, or select PLL idx if >= 6. */
+/* step PMU band toward ctx+85 target, or select PLL idx if >= 6. */
 void pmu_transition_band(unsigned int ctx, int idx)
 {
     struct PmuState *s = (struct PmuState *)ctx;
@@ -441,7 +439,7 @@ pll:
     pmu_select_pll_idx(ctx, idx);
 }
 
-/* 0x0000687C: execute PMU sleep/standby transition by mode (9, 10, 11). */
+/* execute PMU sleep/standby transition by mode (9, 10, 11). */
 unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode)
 {
     switch (mode) {
@@ -463,7 +461,7 @@ unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode)
     }
 }
 
-/* 0x000066C4: apply pending PMU frequency/PLL transition from ctx+85, clearing to 14. */
+/* apply pending PMU frequency/PLL transition from ctx+85, clearing to 14. */
 int pmu_apply_pending_freq(unsigned int ctx)
 {
     unsigned char target = *(const unsigned char *)(ctx + 85);
@@ -495,7 +493,5 @@ int pmu_apply_pending_freq(unsigned int ctx)
     return 1;
 }
 
-/* 0x00005F08 */
 void pmu_nop_5f08(void) {}
-/* 0x00005F0C */
 void pmu_nop_5f0c(void) {}

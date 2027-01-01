@@ -3,7 +3,7 @@
 
 #include "nu_internal.h"
 
-/* 0x0001EEF0: zero-initialize Nucleus task/HISR/LISR scheduler globals. */
+/* zero-initialize Nucleus task/HISR/LISR scheduler globals. */
 void TCI_Initialize(void)
 {
     int i;
@@ -38,7 +38,7 @@ void TCI_Initialize(void)
     g_nu_fc48 = 0u;
 }
 
-/* 0x00016A3C: run Nucleus subsystem initialization sequence and enter scheduler. */
+/* run Nucleus subsystem initialization sequence and enter scheduler. */
 void INC_Initialize(unsigned int arg)
 {
     g_nu_fcb4 = 1u;

@@ -1,5 +1,5 @@
 /* BASE: 0x000156FC SIZE: 0xD4 */
-/* Hand-written ARM word/block copy routine (0x000156FC..0x000157CF). */
+/* Hand-written ARM word/block copy routine. */
 
     .arm
     .syntax divided

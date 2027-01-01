@@ -1,5 +1,5 @@
 /* CFLAGS: -Os */
-/* Cipher, hash and RSA method tables of the NCS crypto library (0xA40288C0..0xA40289F3, 0x00022310).
+/* Cipher, hash and RSA method tables of the NCS crypto library.
    Only SHA-1 and RSA are present in this build; the other entries are empty stubs. The algorithm
    names come from the context sizes, which equal the OpenSSL key structures on a 32-bit CPU. */
 
@@ -130,7 +130,7 @@ NcsFn g_ncs_rsa_functions[6] = {
     (NcsFn)d2i_RSAPrivateKey,
 };
 
-/* BIGNUM constant 1, returned by 0x00019EB4 (BN_value_one). */
+/* BIGNUM constant 1, returned by get_var_89f4_addr (BN_value_one). */
 struct NcsBnConst {
     unsigned int *d;
     int top, dmax, neg, flags;
@@ -138,7 +138,7 @@ struct NcsBnConst {
 unsigned int g_bn_one_data = 1;
 struct NcsBnConst g_var_89f4 = { &g_bn_one_data, 1, 1, 0, 0 };
 
-/* 0x00022310: software RSA implementation (RSA_METHOD without the name field). */
+/* software RSA implementation (RSA_METHOD without the name field). */
 const NcsFn g_rsa_eay_method[11] = {
     (NcsFn)RSA_eay_public_encrypt,
     (NcsFn)RSA_eay_public_decrypt,

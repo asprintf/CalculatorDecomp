@@ -26,7 +26,7 @@ struct KeypadTable {
     struct KeyPair digits[10];
 };
 
-/* 0x0000E274: sum popcounts across 9 keypad halfwords. */
+/* sum popcounts across 9 keypad halfwords. */
 unsigned char keypad_total_pressed(void)
 {
     unsigned char total = 0;
@@ -38,7 +38,7 @@ unsigned char keypad_total_pressed(void)
 }
 
 
-/* 0x0000E2C8: check whether keypad matches exact chord of (row, col) pairs terminated by 0xFF. */
+/* check whether keypad matches exact chord of (row, col) pairs terminated by 0xFF. */
 int keypad_match_chord(const struct KeyPair *pairs)
 {
     unsigned char i = 0u;
@@ -56,31 +56,27 @@ int keypad_match_chord(const struct KeyPair *pairs)
     return keypad_total_pressed() == i;
 }
 
-/* 0x0000E348 */
 int keypad_get_4e(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x4Eu));
 }
 
-/* 0x0000E35C */
 int keypad_get_46(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x46u));
 }
 
-/* 0x0000E384 */
 int keypad_get_56(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x56u));
 }
 
-/* 0x0000E48C */
 void keypad_copy_state(void *dst)
 {
     memcpy(dst, g_keypad_state, 18);
 }
 
-/* 0x0000E49C: initialize keypad controller MMIO, scan buffer, HISR, and VIC IRQ 17. */
+/* initialize keypad controller MMIO, scan buffer, HISR, and VIC IRQ 17. */
 void boot_keypad_init(void)
 {
     volatile unsigned int *kp = (volatile unsigned int *)0x900E0000u;
@@ -114,14 +110,13 @@ void boot_keypad_init(void)
     *flag = 0u;
 }
 
-/* 0x0000E5B0 */
 void keypad_irq_activate(void)
 {
     vic_disable_irq(17);
     TCT_Activate_HISR((g_keypad_state + 32));
 }
 
-/* 0x0000E5CC: keypad IRQ handler — snapshot scan registers and re-enable IRQ 17. */
+/* keypad IRQ handler — snapshot scan registers and re-enable IRQ 17. */
 void keypad_hisr_handler(void)
 {
     volatile unsigned int *kp = (volatile unsigned int *)0x900E0000u;
@@ -139,14 +134,13 @@ void keypad_hisr_handler(void)
     vic_enable_irq(17);
 }
 
-/* 0x0000E64C */
 int keypad_wait_ready(void)
 {
     poll_until_timeout((int (*)(void *))keypad_get_78, 0, 0x666u);
     return keypad_total_pressed() != 0;
 }
 
-/* 0x0000D518: wait until <= 4 keys pressed (up to 20 x 10 ms). */
+/* wait until <= 4 keys pressed (up to 20 x 10 ms). */
 void keypad_wait_release(void)
 {
     unsigned int i = 0;
@@ -159,37 +153,32 @@ void keypad_wait_release(void)
     }
 }
 
-/* 0x0000E338 */
 int keypad_get_00(void)
 {
     return keypad_match_chord((const struct KeyPair *)g_keypad_ptr);
 }
 
-/* 0x0000E370 */
 int keypad_get_20(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x20u));
 }
 
-/* 0x0000E398 */
 int keypad_get_18(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x18u));
 }
 
-/* 0x0000E3AC */
 int keypad_get_10(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x10u));
 }
 
-/* 0x0000E3C0 */
 int keypad_get_08(void)
 {
     return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x08u));
 }
 
-/* 0x0000E3D4: check that the key at table offset 0x30 is the only one pressed. */
+/* check that the key at table offset 0x30 is the only one pressed. */
 int keypad_only_key_30(void)
 {
     const struct KeypadTable *tbl = (const struct KeypadTable *)g_keypad_ptr;
@@ -201,7 +190,7 @@ int keypad_only_key_30(void)
     return keypad_is_key_pressed(row, col) != 0;
 }
 
-/* 0x0000E414: check that digit key n (0..9) is the only one pressed. */
+/* check that digit key n (0..9) is the only one pressed. */
 int keypad_only_digit(unsigned int n)
 {
     if (n <= 9u) {
@@ -215,7 +204,7 @@ int keypad_only_digit(unsigned int n)
     return 0;
 }
 
-/* 0x0000E478: replace the saved key matrix. */
+/* replace the saved key matrix. */
 void keypad_set_state(const void *src)
 {
     memcpy(g_keypad_state, src, 18);

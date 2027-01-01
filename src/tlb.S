@@ -9,18 +9,18 @@
     .global mmu_set_dacr
     .global mmu_get_l1_base
 
-/* 0x00011284: invalidate instruction and data TLB single entry by MVA. */
+/* invalidate instruction and data TLB single entry by MVA. */
 mmu_tlb_inv_mva:
     mcr     p15, 0, r0, c8, c5, 1
     mcr     p15, 0, r0, c8, c6, 1
     bx      lr
 
-/* 0x00011290: write CP15 Domain Access Control Register (DACR). */
+/* write CP15 Domain Access Control Register (DACR). */
 mmu_set_dacr:
     mcr     p15, 0, r0, c3, c0, 0
     bx      lr
 
-/* 0x00011298: return L1 translation table base (0xA4034000). */
+/* return L1 translation table base (0xA4034000). */
 mmu_get_l1_base:
     ldr     r0, [pc, #0]
     bx      lr

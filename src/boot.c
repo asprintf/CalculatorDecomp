@@ -35,7 +35,7 @@ struct MiscIdCache {
 extern unsigned char g_sdram_base[];
 extern unsigned char g_boot_info_word14[]; /* linker constant; its address is the value */
 
-/* 0x0000D4D8: update region 8 mapping under IRQ lock. */
+/* update region 8 mapping under IRQ lock. */
 void boot_d4d8(unsigned int arg)
 {
     unsigned int old = TCT_Control_Interrupts(~0u);
@@ -46,7 +46,7 @@ void boot_d4d8(unsigned int arg)
 }
 
 
-/* 0x00013138 (IDA split at +4: 0x0001313C): unlock, clear, disable, and clock-gate SP805 watchdog timer. */
+/* unlock, clear, disable, and clock-gate SP805 watchdog timer. */
 int wdog_disable(void)
 {
     volatile unsigned int *wdog = (volatile unsigned int *)0x90060000u;
@@ -71,11 +71,10 @@ void misc_cache_chip_id(void)
 }
 
 
-/* 0x0000D364 */
 void nop_d364(unsigned int a) { (void)a; }
 
 
-/* 0x00009498: busy-wait delay using 32.768 kHz SP804 timer2. */
+/* busy-wait delay using 32.768 kHz SP804 timer2. */
 void delay_ms(unsigned int ms)
 {
     unsigned int start = timer2_read_inv16();
@@ -87,7 +86,7 @@ void delay_ms(unsigned int ms)
 }
 
 
-/* 0x0000D958: read u16 from 0x7848, returning 0 on error. */
+/* read u16 from drv25_read_u16_3eb, returning 0 on error. */
 unsigned short read_u16_d958(void)
 {
     unsigned short v = 0;
@@ -99,14 +98,12 @@ unsigned short read_u16_d958(void)
 }
 
 
-/* 0x0000EB3C */
 int nand_part_load_image(unsigned int a, unsigned int b, unsigned int c)
 {
     return boot_load_nand_image(drv24_get_u32_3e9(a), (unsigned int *)b, c);
 }
 
 
-/* 0x0000EB5C */
 int nand_part_write(unsigned int a, unsigned int b, unsigned int c)
 {
     unsigned int v = drv24_get_u32_3e9(a);
@@ -114,7 +111,6 @@ int nand_part_write(unsigned int a, unsigned int b, unsigned int c)
 }
 
 
-/* 0x0000EB84 */
 int nand_part_erase(unsigned int a)
 {
     unsigned int v = drv24_get_u32_3ea(a);
@@ -122,7 +118,7 @@ int nand_part_erase(unsigned int a)
 }
 
 
-/* 0x0000FAD8: pack two nibble readings from 0xFAD0 and 0xFAD4. */
+/* pack two nibble readings from thunk_drv23_get_u16_3ea and thunk_drv23_get_u16_3eb. */
 unsigned short pack_nibbles_fad8(void)
 {
     unsigned int hi = thunk_drv23_get_u16_3ea();
@@ -131,14 +127,14 @@ unsigned short pack_nibbles_fad8(void)
 }
 
 
-/* 0x0000FF2C: pass IRQ 4 handler to 0x17B80. */
+/* pass IRQ 4 handler to Ncs_Init_Sems. */
 int irq4_dispatch_ff2c(void)
 {
     return Ncs_Init_Sems(irq_table_get_handler(4u, 0u));
 }
 
 
-/* 0x00013480: one-time CX II pointer setup in g_var_ec58. */
+/* one-time CX II pointer setup in g_var_ec58. */
 void init_ec58_once(void)
 {
     if (g_var_ec58)
@@ -149,14 +145,14 @@ void init_ec58_once(void)
 }
 
 
-/* 0x0000DF74: return ROM string "Boot ROM Stage  ". */
+/* return ROM string "Boot ROM Stage  ". */
 const char *boot_stage_banner(void)
 {
     return "Boot ROM Stage  ";
 }
 
 
-/* 0x0000F91C: format 64-bit chip ID as 16 uppercase hex chars with model bit 31. */
+/* format 64-bit chip ID as 16 uppercase hex chars with model bit 31. */
 signed char device_id_format_chip_hex(char *out, unsigned int max_len)
 {
     unsigned int lo, hi;
@@ -175,14 +171,14 @@ signed char device_id_format_chip_hex(char *out, unsigned int max_len)
 }
 
 
-/* 0x0000FB50: return ROM build timestamp banner string. */
+/* return ROM build timestamp banner string. */
 const char *boot_print_banner(void)
 {
     return "Build: 2018/3/2, 14:16:20";
 }
 
 
-/* 0x00017CAC: validate descriptor and dispatch g_vtable_89c4[ch].fn1. */
+/* validate descriptor and dispatch g_vtable_89c4[ch].fn1. */
 int vtable89c4_call_fn1(unsigned char *d)
 {
     unsigned int out_len;
@@ -210,7 +206,7 @@ int vtable89c4_call_fn1(unsigned char *d)
 }
 
 
-/* 0x00017D44: validate descriptor and dispatch g_vtable_89c4[ch].fn2. */
+/* validate descriptor and dispatch g_vtable_89c4[ch].fn2. */
 int vtable89c4_call_fn2(unsigned char *d)
 {
     unsigned char ch;
@@ -236,7 +232,7 @@ int vtable89c4_call_fn2(unsigned char *d)
 }
 
 
-/* 0x0000D398: print system error code and enter panic handler. */
+/* print system error code and enter panic handler. */
 void boot_kernel_error(int code)
 {
     console_printf("system error: %d\r\n", code);
@@ -244,7 +240,7 @@ void boot_kernel_error(int code)
 }
 
 
-/* 0x0000D3E8: set ship-mode GPIO pin 12 and log state. */
+/* set ship-mode GPIO pin 12 and log state. */
 void boot_set_ship_mode(int on)
 {
     drv18_cmd_3ea(12u, 0u);
@@ -258,7 +254,7 @@ void boot_set_ship_mode(int on)
 }
 
 
-/* 0x0000D550: print selected boot option based on keypad chords. */
+/* print selected boot option based on keypad chords. */
 void boot_print_option(void)
 {
     const char *msg;
@@ -281,7 +277,7 @@ done:
 }
 
 
-/* 0x0000DCCC: optionally start watchdog after boot timeout if CPU clock <= 60 MHz. */
+/* optionally start watchdog after boot timeout if CPU clock <= 60 MHz. */
 void boot_maybe_start_wdog(void)
 {
     struct FbCacheW {
@@ -302,7 +298,7 @@ void boot_maybe_start_wdog(void)
 }
 
 
-/* 0x0000E6A4: print boot timing summary, sleep, mask IRQs, and jump to image. */
+/* print boot timing summary, sleep, mask IRQs, and jump to image. */
 void boot_jump_to_image(const char *hdr)
 {
     console_printf("\r\nBOOT: loading complete (%d", nu_elapsed_ticks());
@@ -319,7 +315,7 @@ void boot_jump_to_image(const char *hdr)
 }
 
 
-/* 0x0000ED6C: clear SDRAM word range [start, end) with word stride, returning ticks. */
+/* clear SDRAM word range [start, end) with word stride, returning ticks. */
 unsigned int boot_clear_sdram(unsigned int *start, unsigned int *end, unsigned int word_stride)
 {
     unsigned int t0;
@@ -337,7 +333,7 @@ unsigned int boot_clear_sdram(unsigned int *start, unsigned int *end, unsigned i
 }
 
 
-/* 0x0000F1E0: block until battery level is OK. */
+/* block until battery level is OK. */
 void boot_check_battery(void)
 {
     console_printf("Checking battery level.\r\n");
@@ -350,7 +346,7 @@ void boot_check_battery(void)
 }
 
 
-/* 0x0000F274: shut down peripherals, configure wake IRQ 16, and trigger power-off. */
+/* shut down peripherals, configure wake IRQ 16, and trigger power-off. */
 void boot_power_off(void)
 {
     console_printf("Turning device off\n\r");
@@ -367,7 +363,7 @@ void boot_power_off(void)
 }
 
 
-/* 0x0000977C: run init array, IRQ init, driver init, and boot NAND check. */
+/* run init array, IRQ init, driver init, and boot NAND check. */
 void boot_stage1_init(void)
 {
     run_init_array();
@@ -546,27 +542,26 @@ unsigned int boot_seed_rand_chip_id(void)
     }
 }
 
-/* 0x0000D368: report a failed check and enter the panic handler. */
+/* report a failed check and enter the panic handler. */
 void boot_assert_failed(const char *file, int line)
 {
     console_printf("error at %s:%d\r\n", file, line);
     boot_f3a0("Kernel error.", "panic.ldf");
 }
 
-/* 0x0000D3CC */
 void boot_reboot(void)
 {
     boot_reboot_or_poweroff(0, 0);
 }
 
-/* 0x00013228: point the VIC map at the IRQ number table that follows it. */
+/* point the VIC map at the IRQ number table that follows it. */
 void vic_init_irq_map(void)
 {
     g_var_ec58 = 0;
     g_vic_irq_map[0] = (unsigned int)&g_vic_irq_map[1];
 }
 
-/* 0x00017C30: validate descriptor and dispatch g_vtable_89c4[ch].fn0. */
+/* validate descriptor and dispatch g_vtable_89c4[ch].fn0. */
 int vtable89c4_call_fn0(unsigned char *d)
 {
     unsigned char ch;
@@ -590,14 +585,13 @@ int vtable89c4_call_fn0(unsigned char *d)
     return rc;
 }
 
-/* 0x000113D4: override the cached chip ID. */
+/* override the cached chip ID. */
 void misc_set_chip_id(unsigned int id, unsigned char tag)
 {
     g_misc_id.id = id;
     g_misc_id.tag = tag;
 }
 
-/* 0x00011684 */
 void misc_set_field_8(unsigned int val)
 {
     g_misc_id.field_08 = val;

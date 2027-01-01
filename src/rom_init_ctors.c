@@ -21,13 +21,13 @@ extern unsigned int g_ncs_fe44;
 extern unsigned int *g_ncs_fe40;
 extern void RSA_free(unsigned int *rsa);
 
-/* 0x0000113C: register development auth root table pointer. */
+/* register development auth root table pointer. */
 void init_auth_tables(void)
 {
     auth_set_dev_tables((void *)0x0001FC70u, 0);
 }
 
-/* 0x000012A4: SHA-256 ioctl 1006 — feed hardware block if buffer non-NULL. */
+/* SHA-256 ioctl 1006 — feed hardware block if buffer non-NULL. */
 void crypt_sha_cmd_1006(unsigned int *req)
 {
     void *p = (void *)req[4];
@@ -35,7 +35,7 @@ void crypt_sha_cmd_1006(unsigned int *req)
         sha256_hw_process_block(p);
 }
 
-/* 0x00001208: SHA-256 ioctl 1007 — read hardware digest if buffer non-NULL. */
+/* SHA-256 ioctl 1007 — read hardware digest if buffer non-NULL. */
 void crypt_sha_cmd_1007(unsigned int *req)
 {
     void *p = (void *)req[4];
@@ -43,7 +43,7 @@ void crypt_sha_cmd_1007(unsigned int *req)
         sha256_hw_read_digest(p);
 }
 
-/* 0x000012B4: hardware SHA-256 driver ioctl dispatch (1, 7, 100, 101, 1006, 1007). */
+/* hardware SHA-256 driver ioctl dispatch (1, 7, 100, 101, 1006, 1007). */
 void crypt_sha_drv_ioctl(void *drv, unsigned int *req)
 {
     int cmd = (int)req[0];
@@ -67,7 +67,7 @@ void crypt_sha_drv_ioctl(void *drv, unsigned int *req)
     }
 }
 
-/* 0x000016C4: read eFuse chip ID (hi/lo) and revision bits from 0x90140808..80C. */
+/* read eFuse chip ID (hi/lo) and revision bits from 0x90140808..80C. */
 void efuse_read_id(unsigned int *out_hi, unsigned int *out_lo, unsigned char *out_rev)
 {
     volatile unsigned int *base = (volatile unsigned int *)0x90140000u;
@@ -78,7 +78,7 @@ void efuse_read_id(unsigned int *out_hi, unsigned int *out_lo, unsigned char *ou
     *out_rev = (unsigned char)((lo >> 20) & 0x1Fu);
 }
 
-/* 0x000016F4: eFuse driver ioctl dispatch (1, 7, 100, 101, 1000). */
+/* eFuse driver ioctl dispatch (1, 7, 100, 101, 1000). */
 void efuse_drv_ioctl(void *drv, unsigned int *req)
 {
     int cmd = (int)req[0];
@@ -101,7 +101,7 @@ void efuse_drv_ioctl(void *drv, unsigned int *req)
     }
 }
 
-/* 0x000030E0: register TLV lookup callbacks (prod when sel==0, dev otherwise). */
+/* register TLV lookup callbacks (prod when sel==0, dev otherwise). */
 void boot_set_tlv_cbs(int sel, void *cb1, void *cb2)
 {
     if (sel == 0) {
@@ -113,25 +113,22 @@ void boot_set_tlv_cbs(int sel, void *cb1, void *cb2)
     }
 }
 
-/* 0x00003A30: find TLV tag 0x340 in buffer. */
+/* find TLV tag 0x340 in buffer. */
 const unsigned char *tlv_find_340(const unsigned char *buf, unsigned int bound)
 {
     return tlv_find_tag(buf, bound, 0x340u);
 }
 
-/* 0x00003A38 */
 const unsigned char *tlv_find_290(const unsigned char *buf, unsigned int bound)
 {
     return tlv_find_tag(buf, bound, 0x290u);
 }
 
-/* 0x00003A18 */
 void init_tlv_cbs(void)
 {
     boot_set_tlv_cbs(0, (void *)tlv_find_290, (void *)tlv_find_340);
 }
 
-/* 0x0000382C */
 void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
     unsigned int *priv;
@@ -213,7 +210,6 @@ void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
     }
 }
 
-/* 0x00008CDC */
 unsigned int uart_read_fifo_cb(unsigned int **ctx, unsigned char *dst, unsigned int len)
 {
     unsigned int i = 0;
@@ -229,7 +225,6 @@ unsigned int uart_read_fifo_cb(unsigned int **ctx, unsigned char *dst, unsigned 
     return len;
 }
 
-/* 0x00008D24 */
 unsigned int uart_write_fifo_cb(unsigned int **ctx, const unsigned char *src, unsigned int len)
 {
     unsigned int i = 0;
@@ -247,7 +242,6 @@ unsigned int uart_write_fifo_cb(unsigned int **ctx, const unsigned char *src, un
     return len;
 }
 
-/* 0x00008D70 */
 int uart_set_regs_cb(volatile unsigned int * volatile *ctx, unsigned int a, unsigned int b, unsigned int c, unsigned int d)
 {
     ctx[0][0] = a;
@@ -257,7 +251,6 @@ int uart_set_regs_cb(volatile unsigned int * volatile *ctx, unsigned int a, unsi
     return 0;
 }
 
-/* 0x000093A8 */
 void timer_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
     unsigned int *priv;
@@ -304,13 +297,11 @@ void timer_drv_ioctl(unsigned int *drv, unsigned int *req)
     }
 }
 
-/* 0x00009688 */
 struct MemPoolBase {
     unsigned char pad[0x20AC];
     void *ptr;
 };
 
-/* 0x00009688 */
 void init_mem_pools(void)
 {
     struct MemPoolBase *b = (struct MemPoolBase *)&g_nu_tick_start;
@@ -319,19 +310,16 @@ void init_mem_pools(void)
         fatal_error_handler(r);
 }
 
-/* 0x000117B4 */
 int thunk_is_model_cx2(void)
 {
     return is_model_cx2();
 }
 
-/* 0x000117C0 */
 int return_one(void)
 {
     return 1;
 }
 
-/* 0x00017DE4 */
 int rsa_verify_raw(unsigned int err_init, const unsigned char *msg, int msg_len,
                          const unsigned char *sig, int sig_len,
                          const unsigned char *key_data, unsigned short key_len)
@@ -372,26 +360,22 @@ cleanup:
     return rc;
 }
 
-/* 0x0001A8E0 */
 int RSA_eay_init(unsigned int *obj)
 {
     obj[12] |= 6u;
     return 1;
 }
 
-/* 0x000117B8 */
 int thunk_is_model_101(void)
 {
     return is_model_101();
 }
 
-/* 0x000117BC */
 int thunk_is_model_10(void)
 {
     return is_model_10();
 }
 
-/* 0x000117C8 */
 int return_zero(void)
 {
     return 0;
@@ -404,7 +388,7 @@ struct MiscIdCache {
 extern struct MiscIdCache g_misc_id;
 extern void misc_cache_chip_id(void);
 
-/* 0x00011784: chip ID is 0x10 and its tag byte is zero. */
+/* chip ID is 0x10 and its tag byte is zero. */
 int is_model_10_tag0(void)
 {
     misc_cache_chip_id();

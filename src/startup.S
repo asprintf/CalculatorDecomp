@@ -49,7 +49,7 @@
     .global soc_init_v2
     .global soc_init_timer_v2
 
-/* 0x0000B7E0: linker & boot literal pool. */
+/* linker & boot literal pool. */
 .L_bss_start:        .word 0xA4029400
 .L_bss_end:          .word 0xA40300C8
 .L_copy_data_flag:   .word 0x00000001
@@ -87,7 +87,7 @@
                      .word 0xA402FB9C
     nop
 
-/* 0x0000B870: reset vector entry point. */
+/* reset vector entry point. */
 reset_entry:
     mrc     p15, 0, r0, c1, c0, 0
     mrs     r0, cpsr
@@ -115,13 +115,11 @@ reset_entry:
     ldr     r3, .L_app_init_fn
     bx      r3
 
-/* 0x0000B8D4 */
 startup_get_boot_flag:
     ldr     r0, .L_boot_flag
     ldr     r0, [r0]
     bx      lr
 
-/* 0x0000B8E0 */
 vic_set_handler:
     ldr     r2, .L_irq_table_ptr
     mov     r0, r0, lsl #2
@@ -130,7 +128,6 @@ vic_set_handler:
     mov     r0, r3
     bx      lr
 
-/* 0x0000B8F8 */
 vic_enable_bit:
     mov     r1, #1
     mov     r2, r1, lsl r0
@@ -138,7 +135,6 @@ vic_enable_bit:
     str     r2, [r1, #0x10]
     bx      lr
 
-/* 0x0000B90C */
 vic_disable_bit:
     mov     r1, #1
     mov     r2, r1, lsl r0
@@ -146,14 +142,12 @@ vic_disable_bit:
     str     r2, [r1, #0x14]
     bx      lr
 
-/* 0x0000B920 */
 vic_get_handler:
     ldr     r1, .L_irq_table_ptr
     mov     r0, r0, lsl #2
     ldr     r0, [r1, r0]
     bx      lr
 
-/* 0x0000B930 */
 irq_dispatch_nested:
     mov     r4, lr
     mrs     r2, cpsr
@@ -170,7 +164,6 @@ irq_dispatch_nested:
     pop1    0  /* r0 */
     b       TCT_Interrupt_Context_Restore
 
-/* 0x0000B968 */
 irq_dispatch_tail:
     stmdb   sp!, {ip, lr}
     bl      TCC_Dispatch_LISR
@@ -198,7 +191,6 @@ irq_dispatch_tail:
     push1   14  /* lr */
     ldmia   sp!, {pc}^
 
-/* 0x0000B9CC */
 irq_spurious_handler:
     ldr     r0, .L_spurious_count
     ldr     r1, [r0]
@@ -212,14 +204,12 @@ irq_spurious_handler:
     push1   14  /* lr */
     ldmia   sp!, {pc}^
 
-/* 0x0000B9F8 */
 runtime_init_data_bss:
     mov     ip, lr
     bl      runtime_copy_data
     bl      runtime_zero_bss
     bx      ip
 
-/* 0x0000BA08 */
 runtime_copy_data:
     ldr     r0, .L_copy_data_flag
     cmp     r0, #1
@@ -233,7 +223,6 @@ runtime_copy_data:
     bcc     1b
 2:  bx      lr
 
-/* 0x0000BA34 */
 runtime_zero_bss:
     ldr     r0, .L_bss_start
     ldr     r1, .L_bss_end
@@ -243,7 +232,6 @@ runtime_zero_bss:
     bne     1b
     bx      lr
 
-/* 0x0000BA50 */
 setup_mode_stacks:
     mov     r0, #1
     ldr     r1, .L_boot_flag
@@ -285,7 +273,6 @@ setup_mode_stacks:
     str     r0, [r1]
     bx      lr
 
-/* 0x0000BAEC */
 early_hw_init:
     mov     r3, lr
     bl      detect_model_id
@@ -306,7 +293,6 @@ early_hw_init:
 1:  bl      soc_init_v2
 2:  bx      r3
 
-/* 0x0000BB34 */
 init_icache_mmu:
     mov     ip, lr
     mrc     p15, 0, r1, c1, c0, 0
@@ -316,7 +302,7 @@ init_icache_mmu:
     bl      mmu_init_tables
     bx      ip
 
-/* 0x0000BB50: VIC IRQ dispatch stub. */
+/* VIC IRQ dispatch stub. */
 vic_irq_stub:
     sub     lr, lr, #4
     mov     r1, #0xDC000000
@@ -338,14 +324,13 @@ vic_irq_stub:
 3:  ldr     r1, .L_irq_table_ptr
     ldr     pc, [r1, r0, lsl #2]
 
-/* 0x0000BB9C: FIQ vector entry. */
+/* FIQ vector entry. */
 fiq_entry:
     mrs     r0, cpsr
     orr     r0, r0, #0xC0
     msr     cpsr_fsxc, r0
     b       TMT_Timer_Interrupt
 
-/* 0x0000BBAC */
 vic_init_vectors:
     push1   14  /* lr */
     mov     r0, #0xDC000000
@@ -368,7 +353,6 @@ vic_init_vectors:
     pop1    14  /* lr */
     bx      lr
 
-/* 0x0000BBFC */
 cache_clean_inv_drain_b:
     push1   0  /* r0 */
 1:  mrc     p15, 0, pc, c7, c14, 3
@@ -380,7 +364,6 @@ cache_clean_inv_drain_b:
     pop1    0  /* r0 */
     bx      lr
 
-/* 0x0000BC20 */
 vic_enable_irq19:
     stmdb   sp!, {r0-r5}
     mov     r0, #0xDC000000
@@ -392,7 +375,6 @@ vic_enable_irq19:
     ldmia   sp!, {r0-r5}
     bx      lr
 
-/* 0x0000BC44 */
 early_platform_init:
     push1   14  /* lr */
     ldr     r1, .L_model_id_ptr
@@ -406,7 +388,6 @@ early_platform_init:
 2:  pop1    14  /* lr */
     bx      lr
 
-/* 0x0000BC70 */
 detect_model_id:
     ldr     r1, .L_misc_base
     ldr     r0, [r1]
@@ -434,7 +415,7 @@ detect_model_id:
     nop
     nop
 
-/* 0x0000BCD0: MMU table constants/scratch. */
+/* MMU table constants/scratch. */
     .word   0x00000032
     .word   0x00100000
     .word   0x00000003
@@ -444,7 +425,7 @@ detect_model_id:
     nop
     nop
 
-/* 0x0000BCF0: initialize L1 section table and enable MMU. */
+/* initialize L1 section table and enable MMU. */
 mmu_init_tables:
     stmdb   sp!, {r0-r4, lr}
     ldr     r0, .L_mmu_l1_addr
@@ -554,7 +535,6 @@ mmu_init_tables:
     ldmia   sp!, {r0-r4, lr}
     bx      lr
 
-/* 0x0000BE78 */
 mmu_set_l1_entry:
     push1   4  /* r4 */
     mov     r4, r1, lsr #20
@@ -596,7 +576,7 @@ mmu_set_l1_entry:
     nop
     nop
 
-/* 0x0000BF10: Undefined Instruction handler. */
+/* Undefined Instruction handler. */
 undef_entry:
     stmdb   sp!, {r0-r12, lr}
     sub     r0, lr, #4
@@ -614,7 +594,7 @@ undef_entry:
     mov     r0, #9
     b       fatal_error_handler
 
-/* 0x0000BF4C: SWI handler. */
+/* SWI handler. */
 swi_entry:
     stmdb   sp!, {r0-r12, lr}
     sub     r0, lr, #4
@@ -632,7 +612,7 @@ swi_entry:
     mov     r0, #10
     b       fatal_error_handler
 
-/* 0x0000BF88: Prefetch Abort handler. */
+/* Prefetch Abort handler. */
 pabt_entry:
     stmdb   sp!, {r0-r12, lr}
     sub     r0, lr, #4
@@ -650,7 +630,7 @@ pabt_entry:
     mov     r0, #11
     b       fatal_error_handler
 
-/* 0x0000BFC4: Data Abort handler (handles probe hook at 0x17FFFxxx). */
+/* Data Abort handler (handles probe hook at 0x17FFFxxx). */
 dabt_entry:
     stmdb   sp!, {r0-r3}
     mov     r0, lr
@@ -707,7 +687,7 @@ dabt_entry:
     push1   14  /* lr */
     ldmia   sp!, {pc}^
 
-/* 0x0000C09C: Reserved vector handler. */
+/* Reserved vector handler. */
 reserved_entry:
     stmdb   sp!, {r0-r12, lr}
     sub     r0, lr, #4
@@ -740,7 +720,7 @@ reserved_entry:
     nop
     nop
 
-/* 0x0000C110: v1 hardware init tables. */
+/* v1 hardware init tables. */
 .L_v1_init_flag:     .word 0x00000001
 .L_v1_gpio_tbl:
     .word 0x90000014, 0x00000060
@@ -761,7 +741,7 @@ reserved_entry:
     .word 0xB8001010, 0x01400000
     .word 0x00000000, 0x00000000
 
-/* 0x0000C194: v1 SoC/ADC/GPIO/SDRAM init. */
+/* v1 SoC/ADC/GPIO/SDRAM init. */
 soc_init_v1:
     mov     ip, lr
     ldr     r1, .L_v1_init_flag
@@ -886,7 +866,7 @@ soc_init_v1:
 .L_v1_tbl_spi:       .word .L_v1_spi_tbl
 9:  bx      ip
 
-/* 0x0000C37C: configure SP804 timer2 and enable VIC IRQ 19. */
+/* configure SP804 timer2 and enable VIC IRQ 19. */
 soc_init_timer_v1:
     push1   14  /* lr */
     ldr     r0, .L_v1_misc_base
@@ -943,7 +923,7 @@ soc_init_timer_v1:
     nop
     nop
 
-/* 0x0000C450: v2 (CX II) hardware init tables. */
+/* v2 (CX II) hardware init tables. */
 .L_v2_init_flag:     .word 0x00000001
 .L_v2_gpio_tbl:
     .word 0x90000010, 0x000000FF
@@ -959,7 +939,7 @@ soc_init_timer_v1:
     .word 0x90140800, 0x0000000A
     .word 0x00000000, 0x00000000
 
-/* 0x0000C4AC: v2 (CX II) SoC/VIC/SRAM/GPIO init. */
+/* v2 (CX II) SoC/VIC/SRAM/GPIO init. */
 soc_init_v2:
     mov     ip, lr
     mov     r0, #0xDC000000
@@ -1058,7 +1038,6 @@ soc_init_v2:
 .L_v2_tbl_pmu:       .word .L_v2_pmu_tbl
 12: bx      ip
 
-/* 0x0000C62C */
 soc_init_timer_v2:
     push1   14  /* lr */
     bl      soc_init_timer_v1

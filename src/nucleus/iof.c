@@ -3,14 +3,13 @@
 
 #include "nu_internal.h"
 
-/* 0x00016CB4 */
 unsigned int IOF_Established_Drivers(void)
 {
     TCT_Check_Stack();
     return IOD_Total_Drivers;
 }
 
-/* 0x00016CCC: collect up to max pointers from circular list at IOD_Created_Drivers_List. */
+/* collect up to max pointers from circular list at IOD_Created_Drivers_List. */
 unsigned int IOF_Driver_Pointers(unsigned int *out, unsigned int max)
 {
     unsigned int n = 0;

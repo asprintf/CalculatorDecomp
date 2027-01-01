@@ -1,10 +1,10 @@
 /* CFLAGS: -Os -fno-sched-interblock */
-/* UART/SPI word-FIFO transfer helpers (0x00008FD0, 0x000090E0). */
+/* UART/SPI word-FIFO transfer helpers. */
 
 #include "rom_misc.h"
 #include "uart.h"
 
-/* 0x00008FD0: configure controller and write count words via callback ctx[1]. */
+/* configure controller and write count words via callback ctx[1]. */
 int uart_write_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int *buf,
                  unsigned int count, unsigned int flag)
 {
@@ -37,7 +37,7 @@ int uart_write_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned in
     return (int)count - rem;
 }
 
-/* 0x000090E0: configure controller and read count words via callback ctx[2]. */
+/* configure controller and read count words via callback ctx[2]. */
 int uart_read_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int *buf,
                  unsigned int count, unsigned int flag)
 {

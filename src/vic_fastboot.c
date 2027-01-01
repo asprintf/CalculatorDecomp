@@ -21,7 +21,7 @@ unsigned int g_fastboot_cache[64] = {0};
 unsigned int g_fastboot_cache_f104 = 0;
 unsigned int g_fastboot_cache_f108 = 0;
 
-/* 0x0000D2E0: lazily cache 256 bytes of Fastboot RAM (0x90030000). */
+/* lazily cache 256 bytes of Fastboot RAM (0x90030000). */
 unsigned int *fastboot_cache_get(void)
 {
     int i;
@@ -34,7 +34,7 @@ unsigned int *fastboot_cache_get(void)
     return g_fastboot_cache;
 }
 
-/* 0x0000D32C: clear Fastboot RAM (0x90030000) and cache tail fields. */
+/* clear Fastboot RAM (0x90030000) and cache tail fields. */
 void fastboot_cache_clear(void)
 {
     unsigned int off;
@@ -45,7 +45,7 @@ void fastboot_cache_clear(void)
         *(volatile unsigned int *)((volatile unsigned char *)g_fastboot_ram + off) = 0;
 }
 
-/* 0x0001324C: save PL190 VIC default vector, VectAddrs, and VectCntls. */
+/* save PL190 VIC default vector, VectAddrs, and VectCntls. */
 void vic_save_state(void)
 {
     unsigned int off;
@@ -59,7 +59,7 @@ void vic_save_state(void)
     }
 }
 
-/* 0x000132A8: restore PL190 VIC default vector, VectAddrs, and VectCntls. */
+/* restore PL190 VIC default vector, VectAddrs, and VectCntls. */
 void vic_restore_state(void)
 {
     unsigned int off;
@@ -73,7 +73,7 @@ void vic_restore_state(void)
     }
 }
 
-/* 0x0000D67C: validate fastboot header magic/version/CRC once and cache result. */
+/* validate fastboot header magic/version/CRC once and cache result. */
 unsigned int fastboot_header_valid(void)
 {
     unsigned int *hdr = fastboot_cache_get();
@@ -95,7 +95,7 @@ unsigned int fastboot_header_valid(void)
 }
 
 
-/* 0x0000D6F8: verify CRC-32 for each fastboot segment descriptor. */
+/* verify CRC-32 for each fastboot segment descriptor. */
 int fastboot_verify_segments_crc(unsigned int *bad_idx)
 {
     const unsigned int *hdr = fastboot_cache_get();

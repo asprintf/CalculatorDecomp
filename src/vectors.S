@@ -37,13 +37,13 @@ vector_table:
     .word   irq_entry               /* 0x38 */
     .word   fiq_entry               /* 0x3C */
 
-/* 0x00000040: IRQ entry — save r0-r5 and dispatch through PL190 VIC vector. */
+/* IRQ entry — save r0-r5 and dispatch through PL190 VIC vector. */
 irq_entry:
     stmdb   sp!, {r0-r5}
     mov     r0, #0xDC000000         /* PL190 VIC base */
     ldr     pc, [r0, #0x30]         /* VICVectAddr */
 
-/* 0x0000004C: default IRQ handler — ack PMU wakeup/status and VIC EOI. */
+/* default IRQ handler — ack PMU wakeup/status and VIC EOI. */
 irq_default_handler:
     ldr     r0, .L_pmu_base
     ldr     r1, [r0, #0x24]

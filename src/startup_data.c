@@ -7,7 +7,7 @@ extern void init_auth_tables(void);
 extern void init_mem_pools(void);
 extern void init_tlv_cbs(void);
 
-/* 0xA4028284: handler for each VIC interrupt number. */
+/* handler for each VIC interrupt number. */
 void (*g_irq_handlers[32])(void) = {
     irq_dispatch_nested, irq_dispatch_nested, irq_dispatch_nested, irq_dispatch_nested,
     irq_dispatch_nested, irq_dispatch_nested, irq_dispatch_nested, irq_dispatch_nested,
@@ -25,7 +25,7 @@ void (*g_irq_handlers[32])(void) = {
 #define SECT_CACHED(mb) (((unsigned int)(mb) << 20) | 0xC1Eu)
 #define SECT_WT(mb)     (((unsigned int)(mb) << 20) | 0xC1Au)
 
-/* 0xA4028A0C: sections mapped one to one on every model. */
+/* sections mapped one to one on every model. */
 unsigned int g_mmu_sections[80] = {
     SECT_CACHED(0x000), SECT_CACHED(0x100), SECT_CACHED(0x101), SECT_CACHED(0x102),
     SECT_CACHED(0x103), SECT_CACHED(0x104), SECT_CACHED(0x105), SECT_CACHED(0x106),
@@ -49,26 +49,26 @@ unsigned int g_mmu_sections[80] = {
     SECT_DEV(0xC40), SECT_DEV(0xC80), SECT_DEV(0xCC0), SECT_DEV(0xDC0),
 };
 
-/* 0xA4028B4C: extra one to one sections on the CX II. */
+/* extra one to one sections on the CX II. */
 unsigned int g_mmu_sections_cx2[2] = {
     SECT_WT(0xA80), SECT_DEV(0xA90),
 };
 
-/* 0xA4028B54: extra one to one sections on the older models. */
+/* extra one to one sections on the older models. */
 unsigned int g_mmu_sections_old[12] = {
     SECT_DEV(0x810), SECT_DEV(0x811), SECT_DEV(0x812), SECT_DEV(0x813),
     SECT_DEV(0x814), SECT_DEV(0x815), SECT_DEV(0x816), SECT_DEV(0x817),
     SECT_DEV(0x818), SECT_DEV(0x819), SECT_DEV(0x81A), SECT_DEV(0x81B),
 };
 
-/* 0xA4028B84: {virtual address, section} pair used on every model. */
+/* {virtual address, section} pair used on every model. */
 unsigned int g_mmu_remap[2] = { 0x18000000u, SECT_CACHED(0x11E) };
 
-/* 0xA4028B8C: CX II: internal SRAM at address 0, over the ROM. */
+/* CX II: internal SRAM at address 0, over the ROM. */
 unsigned int g_mmu_remap_low[2] = { 0x00000000u, SECT_CACHED(0xA40) };
 
-/* 0xA4028B94: CX II, only when the startup option flag is set. */
+/* CX II, only when the startup option flag is set. */
 unsigned int g_mmu_remap_vram[2] = { 0xA8000000u, SECT_CACHED(0xA40) };
 
-/* 0xA4028B9C: constructors run by run_init_array. */
+/* constructors run by run_init_array. */
 void (*g_init_array_start[3])(void) = { init_auth_tables, init_mem_pools, init_tlv_cbs };

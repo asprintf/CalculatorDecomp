@@ -3,14 +3,14 @@
 #include "ncs.h"
 #include "nucleus/nucleus.h"
 #include "rom_misc.h"
-/* NCS ASN.1 DER/INTEGER codec (0x000192D4..0x0001A068). */
+/* NCS ASN.1 DER/INTEGER codec. */
 
 extern const unsigned int g_asn1_len_lut[3];
 extern void *ncs_default_rsa_meth_get(void);
 extern int ncs_bn_ctx_get_stub(void);
 
 
-/* 0x00019088: consume a two-zero-byte "empty" marker from *pp when n > 1. */
+/* consume a two-zero-byte "empty" marker from *pp when n > 1. */
 int ASN1_check_infinite_end(unsigned char **pp, int n)
 {
     if (n <= 0)
@@ -25,7 +25,7 @@ int ASN1_check_infinite_end(unsigned char **pp, int n)
     return 0;
 }
 
-/* 0x00019304: allocate a 16-byte ASN.1 object; on alloc failure record arg 0x1A2. */
+/* allocate a 16-byte ASN.1 object; on alloc failure record arg 0x1A2. */
 void *ASN1_STRING_type_new(int a1)
 {
     unsigned int *p = (unsigned int *)ncs_crypto_malloc(16);
@@ -40,7 +40,7 @@ void *ASN1_STRING_type_new(int a1)
     return p;
 }
 
-/* 0x00019218: validate ASN.1 node buffer/length constraints, setting error code at node+8. */
+/* validate ASN.1 node buffer/length constraints, setting error code at node+8. */
 int asn1_Finish(struct Asn1Ctx *c)
 {
     int ok = 1;
@@ -60,7 +60,7 @@ int asn1_Finish(struct Asn1Ctx *c)
     return ok;
 }
 
-/* 0x00019548: assign/resize dynamic byte string struct {len, pad, ptr}. */
+/* assign/resize dynamic byte string struct {len, pad, ptr}. */
 int ASN1_STRING_set(unsigned int *str, const char *src, int len)
 {
     void *old;
@@ -89,7 +89,7 @@ int ASN1_STRING_set(unsigned int *str, const char *src, int len)
     return 1;
 }
 
-/* 0x000190CC: encode ASN.1 DER tag and length into *pp. */
+/* encode ASN.1 DER tag and length into *pp. */
 void ASN1_put_object(unsigned char **pp, int constructed, int len, int tag, int tag_class)
 {
     unsigned char *p = *pp;
@@ -171,7 +171,7 @@ static int asn1_get_length(unsigned char **pp, int *inf, int *rl, int max)
     return 1;
 }
 
-/* 0x00019368: decode ASN.1 DER tag and length from *pp (bounded by max_len). */
+/* decode ASN.1 DER tag and length from *pp (bounded by max_len). */
 int ASN1_get_object(unsigned char **pp, int *out_len, int *out_tag, int *out_class, int max_len)
 {
     int i, ret;
@@ -216,7 +216,7 @@ err:
     return 0x80;
 }
 
-/* 0x000197DC: assign signed 32-bit integer into ASN.1 INTEGER object. */
+/* assign signed 32-bit integer into ASN.1 INTEGER object. */
 int ASN1_INTEGER_set(void *a_raw, int v)
 {
     struct Asn1Int *a = (struct Asn1Int *)a_raw;
@@ -256,7 +256,7 @@ int ASN1_INTEGER_set(void *a_raw, int v)
     return 1;
 }
 
-/* 0x000194A0: decode ASN.1 SEQUENCE header and track remaining buffer length. */
+/* decode ASN.1 SEQUENCE header and track remaining buffer length. */
 int asn1_GetSequence(struct Asn1Ctx *c, int *length)
 {
     const unsigned char *q = c->p;
@@ -281,7 +281,7 @@ int asn1_GetSequence(struct Asn1Ctx *c, int *length)
     return 1;
 }
 
-/* 0x000195F8: duplicate ASN.1 octet/string object. */
+/* duplicate ASN.1 octet/string object. */
 int *ASN1_STRING_dup(const int *src)
 {
     int *dst;
@@ -299,7 +299,7 @@ int *ASN1_STRING_dup(const int *src)
     return dst;
 }
 
-/* 0x00019738: convert multi-precision bignum to ASN.1 INTEGER object. */
+/* convert multi-precision bignum to ASN.1 INTEGER object. */
 int *BN_to_ASN1_INTEGER(const unsigned int *bn, int *dst)
 {
     int bits;
@@ -335,7 +335,7 @@ unsigned int *ASN1_INTEGER_to_BN(unsigned int *ctx, unsigned int key)
     return entry;
 }
 
-/* 0x00019E44: compute ASN.1 encoded size and optionally encode obj into out. */
+/* compute ASN.1 encoded size and optionally encode obj into out. */
 unsigned int i2d_ASN1_INTEGER(const void *obj, unsigned char **out)
 {
     unsigned int len;
@@ -352,7 +352,7 @@ unsigned int i2d_ASN1_INTEGER(const void *obj, unsigned char **out)
     return total;
 }
 
-/* 0x00019C50: decode ASN.1 integer tag and delegate to c2i_ASN1_INTEGER. */
+/* decode ASN.1 integer tag and delegate to c2i_ASN1_INTEGER. */
 void *d2i_ASN1_INTEGER(void *out, const char **pp, unsigned int max)
 {
     const char *p = *pp;
@@ -376,7 +376,7 @@ err:
     return 0;
 }
 
-/* 0x000198E8: decode DER INTEGER into ASN.1 string struct. */
+/* decode DER INTEGER into ASN.1 string struct. */
 unsigned int *d2i_ASN1_UINTEGER(unsigned int **out_pp, char **pp, int max_len)
 {
     unsigned int *obj;
@@ -436,7 +436,7 @@ err:
     return obj;
 }
 
-/* 0x00019A48: DER-decode ASN.1 INTEGER (two's complement) into NCS object. */
+/* DER-decode ASN.1 INTEGER (two's complement) into NCS object. */
 struct Asn1Int *c2i_ASN1_INTEGER(struct Asn1Int **a, const unsigned char **pp, long len)
 {
     struct Asn1Int *ret = 0;
@@ -508,7 +508,7 @@ err:
     return 0;
 }
 
-/* 0x00019CE8: encode ASN.1 INTEGER value bytes (two's complement if negative). */
+/* encode ASN.1 INTEGER value bytes (two's complement if negative). */
 int i2c_ASN1_INTEGER(const struct Asn1Int *a, unsigned char **pp)
 {
     int pad = 0, ret, i, neg;
@@ -568,7 +568,7 @@ int i2c_ASN1_INTEGER(const struct Asn1Int *a, unsigned char **pp)
     return ret;
 }
 
-/* 0x0001007C: lookup ASN.1 header length delta for tag codes 13..15. */
+/* lookup ASN.1 header length delta for tag codes 13..15. */
 unsigned int asn1_hdr_len(const void *p)
 {
     unsigned short v;
@@ -581,7 +581,7 @@ unsigned int asn1_hdr_len(const void *p)
 }
 
 
-/* 0x000191D8: compute DER/ASN.1 object encoded size. */
+/* compute DER/ASN.1 object encoded size. */
 int ASN1_object_size(int constructed, int length, int tag)
 {
     int ret = length + 1;
@@ -604,7 +604,7 @@ int ASN1_object_size(int constructed, int length, int tag)
 }
 
 
-/* 0x0001A128: get bit n from bitstring (returns 0 if out of range). */
+/* get bit n from bitstring (returns 0 if out of range). */
 int BN_is_bit_set(unsigned int **bs, int bit)
 {
     int word_idx;
@@ -616,14 +616,14 @@ int BN_is_bit_set(unsigned int **bs, int bit)
     return (int)((bs[0][word_idx] >> (bit & 31)) & 1u);
 }
 
-/* 0x00019288: record an ASN.1 error offset as the last NCS error. */
+/* record an ASN.1 error offset as the last NCS error. */
 void asn1_add_error(unsigned char *address, int offset)
 {
     (void)address;
     g_ncs_fe44 = offset;
 }
 
-/* 0x00019298: compare two ASN.1 strings by length, contents and type. */
+/* compare two ASN.1 strings by length, contents and type. */
 int ASN1_STRING_cmp(const struct Asn1Int *a, const struct Asn1Int *b)
 {
     int i = a->length - b->length;
@@ -636,13 +636,12 @@ int ASN1_STRING_cmp(const struct Asn1Int *a, const struct Asn1Int *b)
     return i;
 }
 
-/* 0x00019360 */
 void *ASN1_STRING_new(void)
 {
     return ASN1_STRING_type_new(4);
 }
 
-/* 0x00019648: value of an ASN.1 INTEGER, 0 if it has no data, -1 if it does not fit. */
+/* value of an ASN.1 INTEGER, 0 if it has no data, -1 if it does not fit. */
 long ASN1_INTEGER_get(const struct Asn1Int *a)
 {
     int neg = 0;
@@ -669,19 +668,16 @@ long ASN1_INTEGER_get(const struct Asn1Int *a)
     return r;
 }
 
-/* 0x00019730 */
 void *ASN1_INTEGER_new(void)
 {
     return ASN1_STRING_type_new(2);
 }
 
-/* 0x000197D8 */
 void ASN1_INTEGER_free(void **a)
 {
     ASN1_STRING_free(a);
 }
 
-/* 0x00019EB0 */
 int ASN1_INTEGER_cmp(const struct Asn1Int *a, const struct Asn1Int *b)
 {
     return ASN1_STRING_cmp(a, b);

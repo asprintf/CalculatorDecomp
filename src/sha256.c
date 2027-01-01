@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
-/* SHA-256 hardware engine wrapper (0x000011AC..0x00001574). */
+/* SHA-256 hardware engine wrapper. */
 
 #include "libc.h"
 #include "nucleus/nucleus.h"
@@ -7,7 +7,7 @@
 #include "rom_misc.h"
 
 
-/* 0x000011AC: byte-swap 8 SHA-256 digest words from 0xCC000060..0xCC00007C into dst. */
+/* byte-swap 8 SHA-256 digest words from 0xCC000060..0xCC00007C into dst. */
 void sha256_hw_read_digest(unsigned char *dst)
 {
     volatile unsigned int *src = (volatile unsigned int *)0xCC000060u;
@@ -22,7 +22,7 @@ void sha256_hw_read_digest(unsigned char *dst)
     }
 }
 
-/* 0x00001218: submit 64-byte block to SHA-256 hardware engine (0xCC000000). */
+/* submit 64-byte block to SHA-256 hardware engine (0xCC000000). */
 int sha256_hw_process_block(unsigned char *ctx)
 {
     int saved = TCT_Control_Interrupts(-1);
@@ -42,7 +42,7 @@ int sha256_hw_process_block(unsigned char *ctx)
     return TCT_Control_Interrupts(saved);
 }
 
-/* 0x00001388: append bytes to SHA-256 staging buffer, flushing full 64-byte blocks. */
+/* append bytes to SHA-256 staging buffer, flushing full 64-byte blocks. */
 int sha256_update(struct Sha256Ctx *ctx, const unsigned char *data, unsigned int len)
 {
     unsigned int i;
@@ -56,7 +56,7 @@ int sha256_update(struct Sha256Ctx *ctx, const unsigned char *data, unsigned int
     return 0;
 }
 
-/* 0x00001420: pad and finalize SHA-256 hash into out (requires *out_len >= 32). */
+/* pad and finalize SHA-256 hash into out (requires *out_len >= 32). */
 int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
 {
     unsigned int tmp[8];
@@ -91,7 +91,7 @@ int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
     return 0;
 }
 
-/* 0x0000153C: SHA-256 reset and state clear. */
+/* SHA-256 reset and state clear. */
 int sha256_reset(struct Sha256Ctx *ctx)
 {
     volatile unsigned int *sha = (volatile unsigned int *)0xCC000000u;
@@ -104,7 +104,7 @@ int sha256_reset(struct Sha256Ctx *ctx)
     return 0;
 }
 
-/* 0x00001574: one-shot SHA-256 hash over buffer in 32 KiB chunks with canary check. */
+/* one-shot SHA-256 hash over buffer in 32 KiB chunks with canary check. */
 int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, unsigned int out_len)
 {
     struct Sha256Ctx ctx;

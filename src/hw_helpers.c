@@ -51,52 +51,44 @@ struct UartStatus {
     unsigned int byte0;
 };
 
-/* 0x00008754 */
 void uart_reset_stats_save(unsigned char *ctx)
 {
     memset(ctx + 0x9C, 0, 16);
     uart_save_regs(ctx);
 }
 
-/* 0x00008778 */
 void uart_unlock_8778(unsigned char *ctx)
 {
     SMC_Delete_Semaphore(ctx + 8);
     uart_irq_disable(ctx);
 }
 
-/* 0x00008794 */
 int uart_has_60(unsigned char *ctx)
 {
     return nu_cmp_counts_7f3c(ctx + 0x60) == 0;
 }
 
-/* 0x000087AC */
 int uart_has_44(unsigned char *ctx)
 {
     return nu_cmp_counts_7f3c(ctx + 0x44) == 0;
 }
 
-/* 0x000087C4 */
 int uart_not_has_44(unsigned char *ctx)
 {
     return uart_has_44(ctx) == 0;
 }
 
-/* 0x000087F0 */
 int uart_write_byte(void *ctx, unsigned char b)
 {
     return thunk_uart_tx_write_buf(ctx, &b, 1);
 }
 
-/* 0x0000880C */
 int uart_write_str(void *ctx, const char *s)
 {
     unsigned int len = strlen(s);
     return thunk_uart_tx_write_buf(ctx, s, len);
 }
 
-/* 0x00008B20 */
 void uart_set_loopback_en(struct UartCtx *ctx, int en)
 {
     if (en == ctx->loopback)
@@ -110,7 +102,6 @@ void uart_set_loopback_en(struct UartCtx *ctx, int en)
     ctx->loopback = en;
 }
 
-/* 0x00008B98 */
 void uart_read_status_regs(struct UartCtx *ctx, struct UartStatus *out)
 {
     out->reg50 = ctx->regs[0x50 / 4];
@@ -123,7 +114,6 @@ void uart_read_status_regs(struct UartCtx *ctx, struct UartStatus *out)
     out->byte0 = ctx->regs[0x54 / 4] & 0xFFu;
 }
 
-/* 0x00008C2C */
 void uart_trigger_reg10_bit8(struct UartCtx *ctx)
 {
     ctx->regs[0x10 / 4] |= 0x100u;
@@ -131,57 +121,50 @@ void uart_trigger_reg10_bit8(struct UartCtx *ctx)
         ;
 }
 
-/* 0x00008FA8 */
 int uart_wait_tx_ready(void *ctx)
 {
     return poll_until_timeout(serial_status_bit1, ctx, 0xA3u) ? 0 : -50;
 }
 
-/* 0x000090B8 */
 int uart_wait_rx_ready(void *ctx)
 {
     return poll_until_timeout(serial_status_bit0, ctx, 0xA3u) ? 0 : -50;
 }
 
-/* 0x00008184 */
 int serial_rx_has_data(void)
 {
     return drv7_cmd_3ed_check((unsigned char)g_flag_a402a72c.flag);
 }
 
-/* 0x000081E0 */
 void serial_rx_read(void *p)
 {
     drv7_cmd_3ec_read((unsigned char)g_flag_a402a72c.flag, p);
 }
 
-/* 0x000082C4 */
 void console_puts(void *p)
 {
     drv7_cmd_3ea_write_str((unsigned char)g_flag_a402a72c.flag, p);
 }
 
-/* 0x0000D4A8 */
 void boot_set_delay_d4a8(int val)
 {
     unsigned short *base = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[7] = (unsigned short)(val + 1000);
 }
 
-/* 0x0000E698 */
 void call_fn_ptr(void (*fn)(void))
 {
     fn();
 }
 
 
-/* 0x00011550: count 4-byte entries in init table [0xA4028BA8..0xA4028BDC). */
+/* count 4-byte entries in the driver table g_init_tbl_start. */
 int get_init_table_count(void)
 {
     return (int)(&g_init_tbl_end - &g_var_8ba8);
 }
 
-/* 0x0000960C: poll pred(arg) until nonzero or timer2-based timeout expires. */
+/* poll pred(arg) until nonzero or timer2-based timeout expires. */
 int poll_until_timeout(int (*pred)(void *), void *arg, unsigned int timeout)
 {
     unsigned int t0 = timer2_read_inv16();
@@ -194,7 +177,7 @@ int poll_until_timeout(int (*pred)(void *), void *arg, unsigned int timeout)
     return r;
 }
 
-/* 0x00006FC4: copy sleep stub from 0x00023718, clean D-cache, drain WB, inv I-cache. */
+/* copy the sleep code (src/sleep.S) to SRAM, clean D-cache, drain WB, inv I-cache. */
 void pmu_install_sleep_stub(void *dst, void *end)
 {
     unsigned int len = (unsigned int)end - (unsigned int)dst;
@@ -216,7 +199,7 @@ void pmu_install_sleep_stub(void *dst, void *end)
     TCT_Control_Interrupts(old);
 }
 
-/* 0x000083A0: mask matching IRQ slot and activate its HISR if armed. */
+/* mask matching IRQ slot and activate its HISR if armed. */
 void uart_irq_dispatch(unsigned int irq_bit)
 {
     int i;
@@ -230,7 +213,7 @@ void uart_irq_dispatch(unsigned int irq_bit)
     }
 }
 
-/* 0x00008D9C: wait for serial reg9 bit0 within ms timeout, then update regs[9]/regs[8]. */
+/* wait for serial reg9 bit0 within ms timeout, then update regs[9]/regs[8]. */
 int uart_wait_reg9_bit0(struct UartCtx *ctx, unsigned int ms)
 {
     unsigned short timeout = (unsigned short)((ms << 15) / 1000u);
@@ -243,9 +226,8 @@ int uart_wait_reg9_bit0(struct UartCtx *ctx, unsigned int ms)
     return -50;
 }
 
-/* sdram_write_pattern moved to src/sdram_test.c. */
 
-/* 0x00011D90: invoke active init-table callbacks, then create DMA HISR. */
+/* invoke active init-table callbacks, then create DMA HISR. */
 void init_table_run_callbacks(void)
 {
     void **tbl = (void **)get_var_8ba8_addr();
@@ -260,7 +242,7 @@ void init_table_run_callbacks(void)
     dma_hisr_create();
 }
 
-/* 0x00007FCC: lazily open and return driver class-7 handle for index 0 or 1. */
+/* lazily open and return driver class-7 handle for index 0 or 1. */
 void *drv7_get_handle(unsigned int idx)
 {
     if (idx > 1u)
@@ -270,9 +252,8 @@ void *drv7_get_handle(unsigned int idx)
     return g_flag_a402a72c.handles[idx];
 }
 
-/* sdram_addr_bus_test / sdram_verify_pattern moved to src/sdram_test.c. */
 
-/* 0x00011344: replace MMU L1 section entry for va with clean/inv cache and TLB flush. */
+/* replace MMU L1 section entry for va with clean/inv cache and TLB flush. */
 unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry)
 {
     unsigned int idx = va >> 20;
@@ -291,9 +272,8 @@ unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry)
     return old;
 }
 
-/* sdram_run_memtest moved to src/sdram_test.c. */
 
-/* 0x0000F800: configure default console drv7 block (0x414, 0x414) and flush pending RX bytes. */
+/* configure default console drv7 block (0x414, 0x414) and flush pending RX bytes. */
 void console_reset_and_flush(void)
 {
     unsigned char ch;
@@ -328,11 +308,7 @@ struct IsrMgr {
 #define g_isrmgr (*(struct IsrMgr *)g_irq_tbl_9438)
 
 
-/* isrmgr_deinit / isrmgr_register_slot moved to src/isrmgr.c. */
-
-
-
-/* 0x0000D5DC: print recovery banner, wait 60x100ms, enter recovery mode. */
+/* print recovery banner, wait 60x100ms, enter recovery mode. */
 void boot_enter_recovery(void)
 {
     unsigned int i = 60u;
@@ -347,7 +323,7 @@ void boot_enter_recovery(void)
     thunk_wait_on_key_reset();
 }
 
-/* 0x0000D624: allocate buffer from pool 3, run drv23 cmd 0x3FE, invoke handler. */
+/* allocate buffer from pool 3, run drv23 cmd 0x3FE, invoke handler. */
 void boot_run_drv23_exec(void)
 {
     unsigned int sz = drv23_get_u32_3fd();
@@ -362,7 +338,7 @@ void boot_run_drv23_exec(void)
     }
 }
 
-/* 0x0000D760: load drv23 table into drv22, init SDRAM, print size in MB. */
+/* load drv23 table into drv22, init SDRAM, print size in MB. */
 void boot_init_dram_table(void)
 {
     unsigned int count = drv23_get_u32_3ec();
@@ -386,7 +362,7 @@ void boot_init_dram_table(void)
     console_printf("DRAM size: %d MB\r\n", size_mb);
 }
 
-/* 0x0000D7F4: verify fastboot cache CRC and jump to resume vector if valid. */
+/* verify fastboot cache CRC and jump to resume vector if valid. */
 void boot_fastboot_resume(void)
 {
     void (**hdr)(void) = (void (**)(void))fastboot_cache_get();
@@ -410,7 +386,7 @@ void boot_fastboot_resume(void)
     fastboot_cache_clear();
 }
 
-/* 0x0000D888: run SDRAM memory test and print Pass/FAIL reason. */
+/* run SDRAM memory test and print Pass/FAIL reason. */
 int boot_sdram_memtest(void)
 {
     int rc;
@@ -437,7 +413,7 @@ int boot_sdram_memtest(void)
     return 0;
 }
 
-/* 0x0000D9A0: flush UART and download via XMODEM, reboot or enter error handler. */
+/* flush UART and download via XMODEM, reboot or enter error handler. */
 void boot_xmodem_update_or_reboot(unsigned int a0, unsigned int a1)
 {
     console_reset_and_flush();
@@ -451,7 +427,7 @@ extern unsigned char g_sram_base[];
 extern unsigned char g_sdram_pool_base[];
 extern unsigned char g_sdram_pool_size[];
 
-/* 0x0000DD50: create SYSMEM/DPRMEM pools, register in IRQ table, clear SDRAM tail. */
+/* create SYSMEM/DPRMEM pools, register in IRQ table, clear SDRAM tail. */
 int sys_create_mem_pools(void *sysmem_base)
 {
     int r = DMC_Create_Memory_Pool(g_nu_fc68, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
@@ -470,7 +446,7 @@ int sys_create_mem_pools(void *sysmem_base)
     return r;
 }
 
-/* 0x0000E708: load partition header/image via e8bc, verify via e6a4, and jump. */
+/* load partition header/image via e8bc, verify via e6a4, and jump. */
 void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int cb)
 {
     unsigned char hdr[132];
@@ -487,7 +463,7 @@ void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int c
     }
 }
 
-/* 0x0000F144: format and print device ID string. */
+/* format and print device ID string. */
 void boot_print_device_id(void)
 {
     char buf[53];
@@ -496,7 +472,7 @@ void boot_print_device_id(void)
     console_printf("Device ID: %s\n", buf);
 }
 
-/* 0x0000F99C: format device ID (3 hex nibbles + body + 8-hex CRC32). */
+/* format device ID (3 hex nibbles + body + 8-hex CRC32). */
 signed char device_id_format(char *out, unsigned int max)
 {
     unsigned int crc;
@@ -516,7 +492,7 @@ signed char device_id_format(char *out, unsigned int max)
 
 extern unsigned int g_sdram_init_table[];
 
-/* 0x00003BC0: SDRAM init driver ioctl dispatch (1, 7, 100..101, 1001..1005). */
+/* SDRAM init driver ioctl dispatch (1, 7, 100..101, 1001..1005). */
 void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
 {
     unsigned int cmd = req[0];
@@ -564,7 +540,7 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
     }
 }
 
-/* 0x00008540: initialize UART channel slot HISR and register VIC IRQ handler. */
+/* initialize UART channel slot HISR and register VIC IRQ handler. */
 int uart_slot_init_irq(unsigned int ch, unsigned int irq)
 {
     int rc;
@@ -598,10 +574,8 @@ extern unsigned char g_mmu_va_11e00000[];
 extern unsigned char g_mmu_va_17f00000[];
 extern unsigned char g_mmu_va_18000000[];
 
-/* isrmgr_init moved to src/isrmgr.c. */
 
-
-/* 0x000110A4: build L2 page tables and map SDRAM top/bottom sections in L1 MMU table. */
+/* build L2 page tables and map SDRAM top/bottom sections in L1 MMU table. */
 void mmu_init_sdram_tables(void)
 {
     unsigned int end = (get_cached_clamp127() << 20) + (unsigned int)g_sdram_base;
@@ -653,7 +627,7 @@ void mmu_init_sdram_tables(void)
 }
 
 
-/* 0x0000E09C: download partition image over XMODEM, erase partition, and flash. */
+/* download partition image over XMODEM, erase partition, and flash. */
 int boot_xmodem_download(unsigned int part, const char *name, int check_batt, int (*abort_cb)(void))
 {
     int received;
@@ -707,7 +681,7 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
     return ok;
 }
 
-/* 0x00008644: format and send print request (cmd 1002) to channel handle. */
+/* format and send print request (cmd 1002) to channel handle. */
 
 int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap)
 {
@@ -733,7 +707,7 @@ int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap)
     return (int)req[2];
 }
 
-/* 0x000094DC: snapshot 3 SP804 dual-timer blocks and clear enable bit 7. */
+/* snapshot 3 SP804 dual-timer blocks and clear enable bit 7. */
 void timer_save_sp804_all(unsigned int *out)
 {
     unsigned int bases[3] = { 0x90010000u, 0x900C0000u, 0x900D0000u };
@@ -756,7 +730,7 @@ void timer_save_sp804_all(unsigned int *out)
     }
 }
 
-/* 0x0000D438: disable watchdog, wait for ON key, clear ship mode, reset/sleep. */
+/* disable watchdog, wait for ON key, clear ship mode, reset/sleep. */
 
 int boot_wait_on_key_reset(void)
 {
@@ -773,7 +747,7 @@ int boot_wait_on_key_reset(void)
     return boot_reboot_or_poweroff(0, 0);
 }
 
-/* 0x000091C8: UART driver ioctl dispatcher (cmds 1, 7, 1000..1006). */
+/* UART driver ioctl dispatcher (cmds 1, 7, 1000..1006). */
 
 void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
@@ -842,11 +816,10 @@ void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
     }
 }
 
-/* 0x00003430: parse firmware TLV header fields into info struct. */
+/* parse firmware TLV header fields into info struct. */
 
 
-
-/* 0x00007B1C: UART/serial driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1006). */
+/* UART/serial driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1006). */
 struct SerialGlobalState {
     unsigned char err;       /* +0x00: g_uart_err */
     unsigned char pad[3];
@@ -972,13 +945,12 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[2] = (unsigned int)-1;
 }
 
-/* 0x00008750 */
 void thunk_uart_restore_regs(void *ctx)
 {
     uart_restore_regs(ctx);
 }
 
-/* 0x00009594: write back the SP804 registers saved by timer_save_sp804_all. */
+/* write back the SP804 registers saved by timer_save_sp804_all. */
 void timer_restore_sp804_all(const unsigned int *in)
 {
     unsigned int bases[3] = { 0x90010000u, 0x900C0000u, 0x900D0000u };
@@ -1000,7 +972,7 @@ void timer_restore_sp804_all(const unsigned int *in)
     }
 }
 
-/* 0x0000DF80: receive a new BootROM image over XMODEM and program it into NOR flash. */
+/* receive a new BootROM image over XMODEM and program it into NOR flash. */
 int boot_xmodem_update_nor(int check_batt, int (*abort_cb)(void))
 {
     int received;
@@ -1034,20 +1006,20 @@ int boot_xmodem_update_nor(int check_batt, int (*abort_cb)(void))
     return 0;
 }
 
-/* 0x0000E678: return 1 if this code was linked to run from SDRAM. */
+/* return 1 if this code was linked to run from SDRAM. */
 int boot_runs_from_sdram(void)
 {
     return (unsigned int)boot_runs_from_sdram > (unsigned int)g_sdram_base;
 }
 
-/* 0x0001100C: address of the last MiB of SDRAM. */
+/* address of the last MiB of SDRAM. */
 unsigned int sdram_top_region_1(void)
 {
     unsigned int n = div_ceil_64k(0x100000u);
     return (unsigned int)g_sdram_base + (get_cached_clamp127() << 20) - (n << 16);
 }
 
-/* 0x00011034: offset of the 64 KiB-aligned region below the last MiB of SDRAM. */
+/* offset of the 64 KiB-aligned region below the last MiB of SDRAM. */
 unsigned int sdram_top_region_2(void)
 {
     unsigned int size = get_cached_clamp127() << 20;

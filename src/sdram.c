@@ -18,7 +18,7 @@
 extern volatile unsigned int g_sdram_ctrl[];
 extern unsigned int g_sdram_init_table[];
 
-/* 0x00003A58: compute total SDRAM size from FTDDR3030 reg +0x10. */
+/* compute total SDRAM size from FTDDR3030 reg +0x10. */
 unsigned int sdram_total_size(void)
 {
     unsigned int reg = g_sdram_ctrl[4];
@@ -29,7 +29,7 @@ unsigned int sdram_total_size(void)
 }
 
 
-/* 0x00003B24: replay SDRAM init pairs from g_sdram_init_table and poll reg4 bit 8. */
+/* replay SDRAM init pairs from g_sdram_init_table and poll reg4 bit 8. */
 void sdram_replay_init_table(int mode)
 {
     unsigned int count = g_sdram_init_table[1];
@@ -55,7 +55,7 @@ void sdram_replay_init_table(int mode)
 }
 
 
-/* 0x00003AAC: reallocate SDRAM init table array and copy count 8-byte pairs. */
+/* reallocate SDRAM init table array and copy count 8-byte pairs. */
 void sdram_set_init_table(const unsigned int *ctx, unsigned int count, const void *src)
 {
     if (g_sdram_init_table[0] != 0u) {

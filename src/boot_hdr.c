@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fstack-protector */
-/* Boot image header parsing, signed block verify, and MF loader (0x00003100..0x00003768). */
+/* Boot image header parsing, signed block verify, and MF loader. */
 
 #include "libc.h"
 #include "tlv.h"
@@ -44,14 +44,14 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io);
 int boot_read_image_payload(const struct MfDesc *desc, unsigned char *dst);
 void boot_load_mf_data(unsigned int *ctx, struct MfDesc *desc);
 
-/* 0x00003100: copy the default 52-byte info block and set state byte to 2. */
+/* copy the default 52-byte info block and set state byte to 2. */
 void boot_desc_copy(struct MfDesc *desc)
 {
     memcpy(desc->info, desc->defaults, sizeof(struct MfInfo));
     desc->state = 2u;
 }
 
-/* 0x000032B0: verify SHA-256 + RSA signature of a 0x5000-tagged block and wipe tail. */
+/* verify SHA-256 + RSA signature of a 0x5000-tagged block and wipe tail. */
 int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
 {
     unsigned int hash_len = 32u;
@@ -89,7 +89,7 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
     return ok;
 }
 
-/* 0x00003124: read image payload via 0x11EF0 with word-bswap or plain memcpy. */
+/* read image payload via nand_read_skip_bad with word-bswap or plain memcpy. */
 int boot_read_image_payload(const struct MfDesc *desc, unsigned char *dst)
 {
     const struct MfInfo *def = desc->defaults;
@@ -115,7 +115,7 @@ int boot_read_image_payload(const struct MfDesc *desc, unsigned char *dst)
     return 0;
 }
 
-/* 0x00003768: load, validate, and process mf-data partition. */
+/* load, validate, and process mf-data partition. */
 void boot_load_mf_data(unsigned int *ctx, struct MfDesc *desc)
 {
     void *buf = 0;
@@ -141,7 +141,7 @@ void boot_load_mf_data(unsigned int *ctx, struct MfDesc *desc)
         DMC_Deallocate_Memory(buf);
 }
 
-/* 0x00003430: fill desc->info from the TLV entries nested in an mf-data block. */
+/* fill desc->info from the TLV entries nested in an mf-data block. */
 void tlv_parse_fw_header(const unsigned char *buf, unsigned int len, struct MfDesc *desc)
 {
     struct MfInfo *info = desc->info;

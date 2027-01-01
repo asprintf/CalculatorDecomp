@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
-/* Additional driver client ioctl wrappers (drv8, drv14, drv15, drv18, drv20, drv22, drv23, 0x11CB0). */
+/* Additional driver client ioctl wrappers (drv8, drv14, drv15, drv18, drv20, drv22, drv23). */
 
 #include "drv.h"
 #include "libc.h"
@@ -17,7 +17,6 @@ extern unsigned char g_flag_a402a72c;
 extern unsigned int g_drv8_info_initialized;
 extern volatile unsigned int __stack_chk_guard;
 
-/* 0x00001350 */
 void drv14_cmd_3ee(unsigned int arg)
 {
     void *h = drv_get_handle_14();
@@ -29,7 +28,6 @@ void drv14_cmd_3ee(unsigned int arg)
     }
 }
 
-/* 0x000013E8 */
 void drv14_cmd_3ef(unsigned int arg)
 {
     void *h = drv_get_handle_14();
@@ -41,7 +39,6 @@ void drv14_cmd_3ef(unsigned int arg)
     }
 }
 
-/* 0x000026CC */
 int drv18_cmd_3f6(void *ptr)
 {
     struct DrvReq req;
@@ -54,7 +51,6 @@ int drv18_cmd_3f6(void *ptr)
     return drv_ioctl_18(&req);
 }
 
-/* 0x00002E64 */
 int drv23_cmd_3fe(void *ptr)
 {
     struct DrvReq req;
@@ -66,7 +62,6 @@ int drv23_cmd_3fe(void *ptr)
     return drv_ioctl_23(&req);
 }
 
-/* 0x00002F04 */
 int drv23_cmd_3fb(void)
 {
     struct DrvReq req;
@@ -75,7 +70,6 @@ int drv23_cmd_3fb(void)
     return drv_ioctl_23(&req);
 }
 
-/* 0x00002F94 */
 int drv23_cmd_3f9(void *ptr)
 {
     struct DrvReq req;
@@ -87,7 +81,6 @@ int drv23_cmd_3f9(void *ptr)
     return drv_ioctl_23(&req);
 }
 
-/* 0x00002FD0 */
 int drv23_cmd_3ee(void *ptr)
 {
     struct DrvReq req;
@@ -99,7 +92,6 @@ int drv23_cmd_3ee(void *ptr)
     return drv_ioctl_23(&req);
 }
 
-/* 0x0000300C */
 int drv23_cmd_3ed(void *ptr)
 {
     struct DrvReq req;
@@ -111,7 +103,6 @@ int drv23_cmd_3ed(void *ptr)
     return drv_ioctl_23(&req);
 }
 
-/* 0x00003D44 */
 unsigned int drv22_get_u32_3ed(void)
 {
     struct DrvReq req;
@@ -119,13 +110,11 @@ unsigned int drv22_get_u32_3ed(void)
     return drv_ioctl_22(&req) != 0 ? 0u : req.arg0;
 }
 
-/* 0x00003D78 */
 unsigned int drv22_get_3ed_shl20(void)
 {
     return drv22_get_u32_3ed() << 20;
 }
 
-/* 0x00003DAC */
 void drv22_set_arg1_3eb(unsigned int val)
 {
     struct DrvReq req;
@@ -134,7 +123,6 @@ void drv22_set_arg1_3eb(unsigned int val)
     drv_ioctl_22(&req);
 }
 
-/* 0x00003DD4 */
 unsigned int drv22_get_u32_3ea(void)
 {
     struct DrvReq req;
@@ -142,7 +130,6 @@ unsigned int drv22_get_u32_3ea(void)
     return drv_ioctl_22(&req) != 0 ? 0u : req.arg0;
 }
 
-/* 0x00003E08 */
 void drv22_set_pair_3e9(unsigned int a, unsigned int b)
 {
     struct DrvReq req;
@@ -152,7 +139,6 @@ void drv22_set_pair_3e9(unsigned int a, unsigned int b)
     drv_ioctl_22(&req);
 }
 
-/* 0x00007064 */
 void drv15_cmd_40e(unsigned int a, unsigned int b)
 {
     struct DrvReq req;
@@ -162,7 +148,6 @@ void drv15_cmd_40e(unsigned int a, unsigned int b)
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x000070F4 */
 void drv15_set_u32_3f7(unsigned int val)
 {
     struct DrvReq req;
@@ -171,7 +156,6 @@ void drv15_set_u32_3f7(unsigned int val)
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x00007120 */
 unsigned char drv15_xfer_u8_3f6(unsigned int val)
 {
     struct DrvReq req;
@@ -181,7 +165,6 @@ unsigned char drv15_xfer_u8_3f6(unsigned int val)
     return (unsigned char)req.arg0;
 }
 
-/* 0x00007150 */
 void drv15_set_pair_3f5(unsigned int a, unsigned int b)
 {
     struct DrvReq req;
@@ -191,7 +174,6 @@ void drv15_set_pair_3f5(unsigned int a, unsigned int b)
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x00007208 */
 void drv15_set_40b(unsigned int a, unsigned int b)
 {
     struct DrvReq req;
@@ -201,7 +183,6 @@ void drv15_set_40b(unsigned int a, unsigned int b)
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x00007238 */
 unsigned int drv15_cmd_40d_409(void)
 {
     struct DrvReq req;
@@ -210,7 +191,6 @@ unsigned int drv15_cmd_40d_409(void)
     return (unsigned int)drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x00007308 */
 unsigned char drv15_xfer_u8_403(unsigned int val)
 {
     struct DrvReq req;
@@ -220,7 +200,6 @@ unsigned char drv15_xfer_u8_403(unsigned int val)
     return (unsigned char)req.arg0;
 }
 
-/* 0x000073C8 */
 void drv15_set_u32_401(unsigned int val)
 {
     struct DrvReq req;
@@ -229,7 +208,6 @@ void drv15_set_u32_401(unsigned int val)
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x00007420 */
 void drv15_set_u32_3ff(unsigned int val)
 {
     struct DrvReq req;
@@ -238,7 +216,6 @@ void drv15_set_u32_3ff(unsigned int val)
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x0000758C */
 void drv15_set_u32_3f1(unsigned int val)
 {
     struct DrvReq req;
@@ -247,7 +224,6 @@ void drv15_set_u32_3f1(unsigned int val)
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x0000767C */
 void drv15_set_u32_3ee(unsigned int val)
 {
     struct DrvReq req;
@@ -256,7 +232,6 @@ void drv15_set_u32_3ee(unsigned int val)
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x000076A8 */
 void drv15_set_u32_3ed(unsigned int val)
 {
     struct DrvReq req;
@@ -265,7 +240,6 @@ void drv15_set_u32_3ed(unsigned int val)
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x000076FC */
 unsigned int drv15_xfer_u32_3eb(unsigned int val)
 {
     struct DrvReq req;
@@ -275,7 +249,6 @@ unsigned int drv15_xfer_u32_3eb(unsigned int val)
     return req.arg0;
 }
 
-/* 0x00007780 */
 void drv15_set_u32_3ea(unsigned int val)
 {
     struct DrvReq req;
@@ -284,7 +257,6 @@ void drv15_set_u32_3ea(unsigned int val)
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x000077AC */
 void drv15_set_u32_3e9(unsigned int val)
 {
     struct DrvReq req;
@@ -293,7 +265,6 @@ void drv15_set_u32_3e9(unsigned int val)
     drv_ioctl(drv_get_handle_15(), &req);
 }
 
-/* 0x00011D38 */
 void drv_11cb0_cmd_82(unsigned int arg)
 {
     struct DrvReq req;
@@ -302,7 +273,6 @@ void drv_11cb0_cmd_82(unsigned int arg)
     Drv_Broadcast_Request(&req, 0);
 }
 
-/* 0x00011D60 */
 void drv_11cb0_cmd_6e_6f(int flag)
 {
     struct DrvReq req;
@@ -310,7 +280,6 @@ void drv_11cb0_cmd_6e_6f(int flag)
     Drv_Broadcast_Request(&req, 0);
 }
 
-/* 0x000120D4 */
 unsigned char drv8_get_u8_3f5(void)
 {
     struct DrvReq req;
@@ -320,7 +289,6 @@ unsigned char drv8_get_u8_3f5(void)
     return (unsigned char)req.arg0;
 }
 
-/* 0x000121CC */
 unsigned int drv8_cmd_3ef(unsigned int a, unsigned int b)
 {
     struct DrvReq req;
@@ -333,7 +301,6 @@ unsigned int drv8_cmd_3ef(unsigned int a, unsigned int b)
     return req.arg0;
 }
 
-/* 0x00012248 */
 int drv8_cmd_3ed(unsigned int a, unsigned int b)
 {
     struct DrvReq req;
@@ -346,7 +313,6 @@ int drv8_cmd_3ed(unsigned int a, unsigned int b)
     return req.status;
 }
 
-/* 0x00012A60 */
 int drv20_cmd_3fd(unsigned int idx, unsigned int a, unsigned int b)
 {
     struct DrvReq req;
@@ -357,7 +323,6 @@ int drv20_cmd_3fd(unsigned int idx, unsigned int a, unsigned int b)
     return req.status;
 }
 
-/* 0x00012B94 */
 int drv20_cmd_407(unsigned int idx, unsigned int arg)
 {
     struct DrvReq req;
@@ -367,7 +332,6 @@ int drv20_cmd_407(unsigned int idx, unsigned int arg)
     return req.status;
 }
 
-/* 0x0000166C */
 void drv17_get_info_3e8(unsigned int *a1, unsigned int *a2, unsigned char *a3)
 {
     void *h = drv_get_handle_17();
@@ -388,7 +352,6 @@ void drv17_get_info_3e8(unsigned int *a1, unsigned int *a2, unsigned char *a3)
     *a3 = out.b;
 }
 
-/* 0x00002708 */
 int drv18_cmd_3f5(unsigned int arg)
 {
     struct DrvReq req;
@@ -404,7 +367,6 @@ int drv18_cmd_3f5(unsigned int arg)
     return (int)req.arg0;
 }
 
-/* 0x00002830 */
 int drv18_cmd_3f1(unsigned int arg)
 {
     struct DrvReq req;
@@ -419,7 +381,6 @@ int drv18_cmd_3f1(unsigned int arg)
     return (unsigned char)req.arg0;
 }
 
-/* 0x00002880 */
 int drv18_cmd_3f0(unsigned int arg)
 {
     struct DrvReq req;
@@ -434,7 +395,6 @@ int drv18_cmd_3f0(unsigned int arg)
     return (unsigned char)req.arg0;
 }
 
-/* 0x000028CC */
 int drv18_cmd_3ef(unsigned int arg)
 {
     struct DrvReq req;
@@ -449,7 +409,6 @@ int drv18_cmd_3ef(unsigned int arg)
     return (unsigned char)req.arg0;
 }
 
-/* 0x0000291C */
 int drv18_cmd_3ee(unsigned int slot, unsigned int arg)
 {
     struct DrvReq req;
@@ -463,7 +422,6 @@ int drv18_cmd_3ee(unsigned int slot, unsigned int arg)
     return drv_ioctl_18(&req);
 }
 
-/* 0x00002968 */
 int drv18_cmd_3ed(unsigned int slot, unsigned int arg)
 {
     struct DrvReq req;
@@ -477,7 +435,6 @@ int drv18_cmd_3ed(unsigned int slot, unsigned int arg)
     return drv_ioctl_18(&req);
 }
 
-/* 0x000029B4 */
 int drv18_cmd_3ec(unsigned int slot, unsigned int arg)
 {
     struct DrvReq req;
@@ -491,7 +448,6 @@ int drv18_cmd_3ec(unsigned int slot, unsigned int arg)
     return drv_ioctl_18(&req);
 }
 
-/* 0x000029FC */
 int drv18_cmd_3eb(unsigned int slot, unsigned int arg)
 {
     struct DrvReq req;
@@ -505,7 +461,6 @@ int drv18_cmd_3eb(unsigned int slot, unsigned int arg)
     return drv_ioctl_18(&req);
 }
 
-/* 0x00002A48 */
 int drv18_cmd_3ea(unsigned int slot, unsigned int arg)
 {
     struct DrvReq req;
@@ -519,7 +474,6 @@ int drv18_cmd_3ea(unsigned int slot, unsigned int arg)
     return drv_ioctl_18(&req);
 }
 
-/* 0x000078D0 */
 unsigned int drv25_get_info_3e9(unsigned short *a1, unsigned short *a2, unsigned int *a3)
 {
     struct DrvReq req;
@@ -539,7 +493,6 @@ unsigned int drv25_get_info_3e9(unsigned short *a1, unsigned short *a2, unsigned
     return req.arg0;
 }
 
-/* 0x00012134 */
 int drv8_cmd_3f0(unsigned int a1, unsigned int a2, unsigned int a3, unsigned short *a4)
 {
     struct DrvReq req;
@@ -564,7 +517,6 @@ int drv8_cmd_3f0(unsigned int a1, unsigned int a2, unsigned int a3, unsigned sho
     return req.status;
 }
 
-/* 0x00012344 */
 int drv8_cmd_3ec(unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4)
 {
     struct DrvReq req;
@@ -591,7 +543,6 @@ int drv8_cmd_3ec(unsigned int a1, unsigned int a2, unsigned int a3, unsigned sho
     return req.status;
 }
 
-/* 0x00012390 */
 int drv8_cmd_3eb(unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4)
 {
     struct DrvReq req;
@@ -619,7 +570,6 @@ int drv8_cmd_3eb(unsigned int a1, unsigned int a2, unsigned int a3, unsigned sho
 }
 
 
-/* 0x00012C84 */
 int drv16_cmd_3eb(struct SpiDesc desc, unsigned char *a6, unsigned int a7)
 {
     struct DrvReq req;
@@ -632,7 +582,6 @@ int drv16_cmd_3eb(struct SpiDesc desc, unsigned char *a6, unsigned int a7)
     return req.status;
 }
 
-/* 0x00012CDC */
 int drv16_cmd_3ea(struct SpiDesc desc, void *buf, unsigned int a7, unsigned int a8)
 {
     struct DrvReq req;
@@ -646,7 +595,6 @@ int drv16_cmd_3ea(struct SpiDesc desc, void *buf, unsigned int a7, unsigned int 
     return req.status;
 }
 
-/* 0x00012D38 */
 int drv16_cmd_3ec(struct SpiDesc desc, const void *buf, unsigned int a7, unsigned int a8)
 {
     struct DrvReq req;
@@ -660,7 +608,6 @@ int drv16_cmd_3ec(struct SpiDesc desc, const void *buf, unsigned int a7, unsigne
     return req.status;
 }
 
-/* 0x00012D90 */
 int drv16_cmd_3e9(struct SpiDesc desc, unsigned int a6)
 {
     struct DrvReq req;
@@ -682,9 +629,7 @@ static unsigned int sha_bswap32(unsigned int w)
     return b0 | b3 | b1 | b2;
 }
 
-/* sha256_hw_process_block / sha256_update / sha256_final moved to src/sha256.c. */
 
-/* 0x00012284 */
 int drv8_cmd_3f2(unsigned int a0, unsigned int a1, unsigned int a2, unsigned char a3, unsigned short *p)
 {
     struct DrvReq req;
@@ -703,7 +648,6 @@ int drv8_cmd_3f2(unsigned int a0, unsigned int a1, unsigned int a2, unsigned cha
     return req.status;
 }
 
-/* 0x000122E4 */
 int drv8_cmd_3f1(unsigned int a0, unsigned int a1, unsigned int a2, unsigned char a3, unsigned short *p)
 {
     struct DrvReq req;
@@ -722,7 +666,6 @@ int drv8_cmd_3f1(unsigned int a0, unsigned int a1, unsigned int a2, unsigned cha
     return req.status;
 }
 
-/* 0x000123E0 */
 int drv8_cmd_3ea(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4, unsigned short *p, unsigned int a6)
 {
     struct DrvReq req;
@@ -743,7 +686,6 @@ int drv8_cmd_3ea(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int
     return req.status;
 }
 
-/* 0x00012440 */
 int drv8_cmd_3e9(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int a3, unsigned short a4, unsigned short *p, unsigned int a6)
 {
     struct DrvReq req;
@@ -764,7 +706,7 @@ int drv8_cmd_3e9(unsigned int a0, unsigned int a1, unsigned int a2, unsigned int
     return req.status;
 }
 
-/* 0x000124D0: lazily query drv8 cmd 0x3E8 into g_drv_info_8364. */
+/* lazily query drv8 cmd 0x3E8 into g_drv_info_8364. */
 void drv8_init_info_3e8(void)
 {
     struct DrvReq req;
@@ -782,9 +724,8 @@ void drv8_init_info_3e8(void)
     }
 }
 
-/* sha256_hash_chunked moved to src/sha256.c. */
 
-/* 0x00003240: simple one-shot SHA-256 hash with canary check. */
+/* simple one-shot SHA-256 hash with canary check. */
 void sha256_hash(const unsigned char *data, unsigned int len, void *out, unsigned int *out_len)
 {
     struct Sha256Ctx ctx;
@@ -794,7 +735,7 @@ void sha256_hash(const unsigned char *data, unsigned int len, void *out, unsigne
     sha256_final(&ctx, out, out_len);
 }
 
-/* 0x00008018: update 32-byte key/config in drv7 handle and invoke lifecycle callbacks. */
+/* update 32-byte key/config in drv7 handle and invoke lifecycle callbacks. */
 int drv7_set_config_32(unsigned int idx, const void *src)
 {
     unsigned int *h = (unsigned int *)drv7_get_handle(idx);
@@ -816,7 +757,7 @@ int drv7_set_config_32(unsigned int idx, const void *src)
     return 0;
 }
 
-/* 0x0000809C: read 32-byte block at ctx+124 from drv7 handle. */
+/* read 32-byte block at ctx+124 from drv7 handle. */
 int drv7_get_config_32(unsigned int idx, void *dst)
 {
     unsigned int *h = (unsigned int *)drv7_get_handle(idx);
@@ -833,7 +774,7 @@ int drv7_get_config_32(unsigned int idx, void *dst)
     return 0;
 }
 
-/* 0x00008138: query drv7 cmd 0x3ED, returning 1 if status == 0 else 0 (or -6 if no handle). */
+/* query drv7 cmd 0x3ED, returning 1 if status == 0 else 0 (or -6 if no handle). */
 int drv7_cmd_3ed_check(unsigned int idx)
 {
     struct DrvReq req;
@@ -848,7 +789,7 @@ int drv7_cmd_3ed_check(unsigned int idx)
     return req.status == 0 ? 1 : 0;
 }
 
-/* 0x00008194: drv7 cmd 0x3EC with output buffer pointer. */
+/* drv7 cmd 0x3EC with output buffer pointer. */
 int drv7_cmd_3ec_read(unsigned int idx, void *out)
 {
     struct DrvReq req;
@@ -866,7 +807,7 @@ int drv7_cmd_3ec_read(unsigned int idx, void *out)
     return req.status;
 }
 
-/* 0x00008264: drv7 cmd 0x3EA with non-empty C string. */
+/* drv7 cmd 0x3EA with non-empty C string. */
 int drv7_cmd_3ea_write_str(unsigned int idx, const char *s)
 {
     struct DrvReq req;
@@ -886,7 +827,7 @@ int drv7_cmd_3ea_write_str(unsigned int idx, const char *s)
     return req.status;
 }
 
-/* 0x000082D8: drv7 cmd 0x3E9 with buffer and length. */
+/* drv7 cmd 0x3E9 with buffer and length. */
 int drv7_cmd_3e9_write_buf(unsigned int idx, const unsigned char *buf, unsigned int len)
 {
     struct DrvReq req;
@@ -907,7 +848,7 @@ int drv7_cmd_3e9_write_buf(unsigned int idx, const unsigned char *buf, unsigned 
     return req.status;
 }
 
-/* 0x00004A6C: SPI NAND page read (load page into cache, wait, read bytes). */
+/* SPI NAND page read (load page into cache, wait, read bytes). */
 int spi_nand_read_page_bytes(unsigned int addr, void *buf, unsigned int col, unsigned int len, int quad)
 {
     unsigned char op = !quad ? 11u : 107u;
@@ -930,7 +871,7 @@ out:
     return rc;
 }
 
-/* 0x00004C10: read full NAND page + spare area via spi_nand_read_page_bytes. */
+/* read full NAND page + spare area via spi_nand_read_page_bytes. */
 int spi_nand_read_full_page(unsigned int addr, void *buf, int quad)
 {
     unsigned int total = (unsigned short)(nand_geom_page_size() + nand_geom_get_10());
@@ -938,7 +879,7 @@ int spi_nand_read_full_page(unsigned int addr, void *buf, int quad)
     return spi_nand_read_page_bytes(addr, buf, 0u, total, quad) == 0 ? 1 : 0;
 }
 
-/* 0x00004FC4: read full NAND page + spare and verify ECC status reg 0xC0. */
+/* read full NAND page + spare and verify ECC status reg 0xC0. */
 int spi_nand_read_page_ecc(unsigned int addr, void *buf, unsigned int unused, int quad)
 {
     unsigned int total = (unsigned short)(nand_geom_page_size() + nand_geom_get_10());
@@ -958,7 +899,7 @@ int spi_nand_read_page_ecc(unsigned int addr, void *buf, unsigned int unused, in
 }
 
 
-/* 0x000031F4: wrapper calling 0x00011EF0 with drv24 offset + base. */
+/* wrapper calling nand_read_skip_bad with drv24 offset + base. */
 int boot_read_drv24_image(unsigned int *ctx, unsigned int arg)
 {
     unsigned int *sub = (unsigned int *)ctx[0];
@@ -969,7 +910,7 @@ int boot_read_drv24_image(unsigned int *ctx, unsigned int arg)
     return (ok & 0xFF) ? 0 : -104;
 }
 
-/* 0x0000406C: acquire driver refcount/lock under RTOS protection. */
+/* acquire driver refcount/lock under RTOS protection. */
 void nand_drv_lock(unsigned char *drv)
 {
     unsigned int *ctx = *(unsigned int **)(drv + 76);
@@ -985,7 +926,7 @@ void nand_drv_lock(unsigned char *drv)
         SMC_Obtain_Semaphore(ctx + 4, -1);
 }
 
-/* 0x00004474: one-time CX2 hardware probe via GPIO slot 29 and 0x00003F04. */
+/* one-time CX2 hardware probe via GPIO slot 29 and nand_probe_otp_geom. */
 
 unsigned int cx2_nand_hw_probe(unsigned char *drv)
 {
@@ -1003,7 +944,7 @@ unsigned int cx2_nand_hw_probe(unsigned char *drv)
 }
 
 
-/* 0x000056D8: erase one NAND block (skipping bad-block check when tag == "XFF "). */
+/* erase one NAND block (skipping bad-block check when tag == "XFF "). */
 int nand_erase_block(unsigned int tag, unsigned int addr, unsigned int arg2)
 {
     unsigned int blk = nand_geom_align_down_block(addr);
@@ -1034,7 +975,7 @@ out:
     return rc == 0 ? 1 : 0;
 }
 
-/* 0x0000481C: program 128-byte NAND spare area and check status reg 0xC0. */
+/* program 128-byte NAND spare area and check status reg 0xC0. */
 int spi_nand_write_spare_page(unsigned int addr, unsigned char *buf, int quad, unsigned int tag)
 {
     unsigned int col = nand_geom_page_size();
@@ -1070,7 +1011,7 @@ out:
     return rc;
 }
 
-/* 0x0000463C: read SPI NAND feature reg 0xC0 and decode status bits [6:4]. */
+/* read SPI NAND feature reg 0xC0 and decode status bits [6:4]. */
 unsigned int spi_nand_read_status_ecc(void)
 {
     static const unsigned int tbl[3] = { 0u, 0u, 0xFFFFFFFFu };
@@ -1086,7 +1027,7 @@ unsigned int spi_nand_read_status_ecc(void)
     return 0x80000001u;
 }
 
-/* 0x000046B0: check SPI NAND block-lock feature reg 0xA0 and clear if set. */
+/* check SPI NAND block-lock feature reg 0xA0 and clear if set. */
 int spi_nand_unlock_blocks(void)
 {
     struct SpiDesc desc;
@@ -1101,7 +1042,7 @@ int spi_nand_unlock_blocks(void)
     return drv16_cmd_3ec(desc, &st, 1u, 100u);
 }
 
-/* 0x0000585C: issue SPI NAND reset command (0xFF), sleep 2 ticks, wait ready. */
+/* issue SPI NAND reset command (0xFF), sleep 2 ticks, wait ready. */
 int spi_nand_reset(void)
 {
     struct SpiDesc desc;
@@ -1119,7 +1060,7 @@ int spi_nand_reset(void)
     return rc;
 }
 
-/* 0x0000476C: poll SPI NAND status register 0xC0 until OIP bit clears or timeout. */
+/* poll SPI NAND status register 0xC0 until OIP bit clears or timeout. */
 int spi_nand_wait_ready(unsigned int timeout)
 {
     unsigned int start = TMT_Retrieve_Clock();
@@ -1143,7 +1084,7 @@ int spi_nand_wait_ready(unsigned int timeout)
     return (st & 1u) ? err : 0;
 }
 
-/* 0x00004C58: read 100 bytes from SPI NAND OTP page 1 with reg 0xB0 save/restore. */
+/* read 100 bytes from SPI NAND OTP page 1 with reg 0xB0 save/restore. */
 int spi_nand_read_otp_page1(void *buf)
 {
     struct SpiDesc desc;
@@ -1177,7 +1118,7 @@ out:
 
 extern unsigned int g_verbose_log;
 
-/* 0x000134BC: scan block from addr for first erased page (*buf == ~0U). */
+/* scan block from addr for first erased page (*buf == ~0U). */
 int nand_find_erased_page(unsigned int addr)
 {
     unsigned int start = drv_align_down_12564(addr);
@@ -1202,7 +1143,7 @@ out:
     return (int)addr;
 }
 
-/* 0x00007968: read last 8-byte entry from NAND log block or zero out. */
+/* read last 8-byte entry from NAND log block or zero out. */
 void nvlog_read_last(void *out)
 {
     unsigned int base = drv24_get_u32_3e9(2u);
@@ -1221,7 +1162,7 @@ void nvlog_read_last(void *out)
         zero_pair_struct(out);
 }
 
-/* 0x000079D0: append 8-byte entry to NAND log block if changed. */
+/* append 8-byte entry to NAND log block if changed. */
 int nvlog_append_entry(void *cur_entry, const void *new_entry)
 {
     unsigned int base;
@@ -1244,7 +1185,7 @@ int nvlog_append_entry(void *cur_entry, const void *new_entry)
     return 0;
 }
 
-/* 0x00007A50: dispatch ioctl requests (1, 7, 100..101, 1001..1004) for log driver. */
+/* dispatch ioctl requests (1, 7, 100..101, 1001..1004) for log driver. */
 void nvlog_drv_ioctl(const unsigned int *drv, unsigned int *req)
 {
     unsigned short *state = *(unsigned short **)(drv[7] + 76u);
@@ -1277,7 +1218,7 @@ void nvlog_drv_ioctl(const unsigned int *drv, unsigned int *req)
     }
 }
 
-/* 0x00011DDC: probe and initialize all drivers in the registration table. */
+/* probe and initialize all drivers in the registration table. */
 void drv_init_all(void)
 {
     unsigned int *tbl = (unsigned int *)get_var_8ba8_addr();
@@ -1301,7 +1242,7 @@ void drv_init_all(void)
     console_puts_if_verbose("Driver initialization complete.\r\n");
 }
 
-/* 0x00012004: write buffer across NAND blocks skipping bad blocks. */
+/* write buffer across NAND blocks skipping bad blocks. */
 int nand_write_skip_bad(const unsigned char *buf, unsigned int len, unsigned int addr)
 {
     while (len != 0u && addr < drv24_get_u32_3e9(13u)) {
@@ -1323,7 +1264,7 @@ int nand_write_skip_bad(const unsigned char *buf, unsigned int len, unsigned int
 
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 
-/* 0x00004980: program spare data across consecutive NAND pages. */
+/* program spare data across consecutive NAND pages. */
 int nand_write_spare_pages(unsigned char *req, unsigned int flags)
 {
     unsigned char *spare = *(unsigned char **)(req + 8);
@@ -1359,9 +1300,8 @@ int nand_write_spare_pages(unsigned char *req, unsigned int flags)
     return rc;
 }
 
-/* nand_read_pages_retry / nand_write_pages_spare / nand_read_pages_spare_retry moved to src/nand_rw.c. */
 
-/* 0x00011EF0: read across NAND blocks skipping bad blocks with progress callback. */
+/* read across NAND blocks skipping bad blocks with progress callback. */
 int nand_read_skip_bad(unsigned char *dst, int len, unsigned int addr,
                  unsigned int pct_start, unsigned char pct_end,
                  void (*progress_cb)(unsigned short))
@@ -1400,7 +1340,7 @@ int nand_read_skip_bad(unsigned char *dst, int len, unsigned int addr,
     return 1;
 }
 
-/* 0x0001273C: write NAND units, padding partial single-unit writes with 0xFF. */
+/* write NAND units, padding partial single-unit writes with 0xFF. */
 int nand_write_units(unsigned int addr, const void *src, unsigned int len)
 {
     void *tmp = 0;
@@ -1437,7 +1377,7 @@ out:
 }
 
 
-/* 0x00012868: read NAND units, buffering unaligned or sub-unit reads. */
+/* read NAND units, buffering unaligned or sub-unit reads. */
 int nand_read_units(unsigned int addr, void *dst, unsigned int len)
 {
     void *tmp = 0;
@@ -1476,7 +1416,7 @@ out:
     return (int)len;
 }
 
-/* 0x00004DB8: write NAND page and OOB area with retries and status check. */
+/* write NAND page and OOB area with retries and status check. */
 
 int spi_nand_program_page(unsigned int addr, unsigned int data, unsigned char *oob, unsigned int magic, int mode)
 {
@@ -1538,7 +1478,7 @@ out:
     return rc;
 }
 
-/* 0x000040FC: NAND driver ioctl dispatcher (cmds 1, 7, 100..103, 130, 1000..1014). */
+/* NAND driver ioctl dispatcher (cmds 1, 7, 100..103, 130, 1000..1014). */
 
 void nand_drv_ioctl(unsigned int *drv, unsigned int *req_raw)
 {
@@ -1646,7 +1586,7 @@ void nand_drv_ioctl(unsigned int *drv, unsigned int *req_raw)
     }
 }
 
-/* 0x000069BC: PMU driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1038). */
+/* PMU driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1038). */
 
 void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
@@ -1815,14 +1755,14 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
     }
 }
 
-/* 0x000126AC: drop the cached driver 8 info so the next query reads it again. */
+/* drop the cached driver 8 info so the next query reads it again. */
 void drv8_reset_info(void)
 {
     g_drv8_info_initialized = 0u;
     memset(&g_drv_info_8364, 0, 44u);
 }
 
-/* 0x00008344: write a buffer to the active console port. */
+/* write a buffer to the active console port. */
 int console_write_buf(const unsigned char *buf, unsigned int len)
 {
     return drv7_cmd_3e9_write_buf(g_flag_a402a72c, buf, len);

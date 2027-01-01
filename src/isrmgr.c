@@ -1,5 +1,5 @@
 /* CFLAGS: -Os */
-/* IRQ slot manager (ISRMGR, 0x00002B5C..0x00002D98). */
+/* IRQ slot manager (ISRMGR). */
 
 #include "vic.h"
 #include "nucleus/nucleus.h"
@@ -29,7 +29,7 @@ extern unsigned char g_hisr_9570[];
 void isrmgr_hisr_trigger(void);
 void isrmgr_hisr_handler(void);
 
-/* 0x00002AD8: remove the handler from an IRQ slot. */
+/* remove the handler from an IRQ slot. */
 int isrmgr_clear_slot(unsigned int slot)
 {
     if (g_isrmgr.init == 0u)
@@ -41,7 +41,7 @@ int isrmgr_clear_slot(unsigned int slot)
     return 0;
 }
 
-/* 0x00002B14: copy out the contents of an IRQ slot. */
+/* copy out the contents of an IRQ slot. */
 int isrmgr_get_slot(unsigned int slot, struct IsrSlot *out)
 {
     if (g_isrmgr.init == 0u)
@@ -55,7 +55,7 @@ int isrmgr_get_slot(unsigned int slot, struct IsrSlot *out)
     return 0;
 }
 
-/* 0x00002B5C: tear down IRQ slot manager, disable IRQ 8, delete semaphore. */
+/* tear down IRQ slot manager, disable IRQ 8, delete semaphore. */
 int isrmgr_deinit(void)
 {
     int r = (int)g_isrmgr.init;
@@ -83,7 +83,7 @@ int isrmgr_deinit(void)
     return r;
 }
 
-/* 0x00002C00: register handler in IRQ slot table under semaphore lock. */
+/* register handler in IRQ slot table under semaphore lock. */
 int isrmgr_register_slot(unsigned int slot, unsigned int handler, unsigned int *old_out)
 {
     int r;
@@ -103,7 +103,7 @@ int isrmgr_register_slot(unsigned int slot, unsigned int handler, unsigned int *
     return r;
 }
 
-/* 0x00002C7C: initialize ISRMGR HISR, semaphore, IRQ 8 handler, and slot table. */
+/* initialize ISRMGR HISR, semaphore, IRQ 8 handler, and slot table. */
 int isrmgr_init(void)
 {
     int rc;
@@ -139,14 +139,14 @@ int isrmgr_init(void)
     return 0;
 }
 
-/* 0x00002D7C: mask IRQ 8 and activate HISR at 0xA4029570. */
+/* mask IRQ 8 and activate HISR at g_hisr_9570. */
 void isrmgr_hisr_trigger(void)
 {
     vic_disable_irq(8);
     TCT_Activate_HISR(&g_hisr_9570);
 }
 
-/* 0x00002D98: run active IRQ slot handlers (0..32) and enable VIC IRQ 8. */
+/* run active IRQ slot handlers (0..32) and enable VIC IRQ 8. */
 void isrmgr_hisr_handler(void)
 {
     unsigned int slot;

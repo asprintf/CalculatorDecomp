@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 -funroll-loops --param max-unroll-times=2 -fno-strict-aliasing */
-/* Floating-point printf formatting helpers (0x00015878..0x00016734). */
+/* Floating-point printf formatting helpers. */
 
 #include "libc.h"
 #include "rom_misc.h"
@@ -7,7 +7,7 @@
 extern unsigned int g_var_fcb0;
 extern const unsigned int g_err_msg_table[];
 
-/* 0x00015F14: look up key in g_err_msg_table (12-byte entries) and copy string to dst. */
+/* look up key in g_err_msg_table (12-byte entries) and copy string to dst. */
 unsigned int err_tbl_lookup_str(unsigned int key, char *dst)
 {
     const unsigned int *ent = g_err_msg_table;
@@ -32,7 +32,7 @@ void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags);
 int double_extract_frac_digits(double x, int digits, char *out);
 double double_normalize_pow10(double x, int *exp);
 
-/* 0x00015878: format digit string with decimal exponent and precision (max 78 chars). */
+/* format digit string with decimal exponent and precision (max 78 chars). */
 char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6)
 {
     int i = 0;
@@ -59,7 +59,7 @@ char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int pr
     return dst;
 }
 
-/* 0x00015ACC: format floating-point scientific notation exponent suffix. */
+/* format floating-point scientific notation exponent suffix. */
 void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags)
 {
     char *end = buf + 78;
@@ -92,7 +92,7 @@ void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags)
     *buf = '\0';
 }
 
-/* 0x00015C2C: format double for printf specifiers 'e', 'f', 'g'. */
+/* format double for printf specifiers 'e', 'f', 'g'. */
 typedef void (*FmtFn)(char *, const char *, int, int, int, int);
 
 unsigned int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags)
@@ -167,7 +167,7 @@ unsigned int fmt_double_efg(int spec, char *buf, const double *valp, int prec, i
     return strlen(buf);
 }
 
-/* 0x00015F9C: normalize positive/negative double into [1.0, 10.0) using base-10 power tables. */
+/* normalize positive/negative double into [1.0, 10.0) using base-10 power tables. */
 double double_normalize_pow10(double x, int *exp)
 {
     const double *pos = (const double *)get_var_8830_addr();
@@ -208,7 +208,7 @@ double double_normalize_pow10(double x, int *exp)
     return x;
 }
 
-/* 0x00016544: extract fractional decimal digits from double in [0, 1) with rounding. */
+/* extract fractional decimal digits from double in [0, 1) with rounding. */
 int double_extract_frac_digits(double x, int digits, char *out)
 {
     char *p = out;

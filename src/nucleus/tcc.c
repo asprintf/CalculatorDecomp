@@ -3,7 +3,7 @@
 
 #include "nu_internal.h"
 
-/* 0x0000A808: return current thread if its ID is "HISR", else NULL. */
+/* return current thread if its ID is "HISR", else NULL. */
 void *TCC_Current_HISR_Pointer(void)
 {
     unsigned int *cur = (unsigned int *)TCD_Current_Thread;
@@ -15,7 +15,7 @@ void *TCC_Current_HISR_Pointer(void)
     return 0;
 }
 
-/* 0x0000AF04: sleep current Nucleus task for the given tick count. */
+/* sleep current Nucleus task for the given tick count. */
 void TCC_Task_Sleep(unsigned int ticks)
 {
     TCT_Check_Stack();
@@ -24,7 +24,7 @@ void TCC_Task_Sleep(unsigned int ticks)
     TCT_Unprotect();
 }
 
-/* 0x0000AF4C: terminate Nucleus task unconditionally. */
+/* terminate Nucleus task unconditionally. */
 int TCC_Suspend_Service(void *task)
 {
     TCT_Check_Stack();
@@ -34,7 +34,7 @@ int TCC_Suspend_Service(void *task)
     return 0;
 }
 
-/* 0x0000B478: remove object from Nucleus list TCD_Created_HISRs_List and clear created flag. */
+/* remove object from Nucleus list TCD_Created_HISRs_List and clear created flag. */
 int TCC_Delete_HISR(unsigned int *obj)
 {
     TCT_Check_Stack();
@@ -46,7 +46,7 @@ int TCC_Delete_HISR(unsigned int *obj)
     return 0;
 }
 
-/* 0x0000A9C0: rotate task ready list on time-slice expiration and reset slice. */
+/* rotate task ready list on time-slice expiration and reset slice. */
 void TCC_Time_Slice(unsigned char *task_p)
 {
     struct NuTask *task = (struct NuTask *)task_p;
@@ -64,7 +64,7 @@ void TCC_Time_Slice(unsigned char *task_p)
     TCT_Unprotect();
 }
 
-/* 0x0000B518: HISR control block init and list registration. */
+/* HISR control block init and list registration. */
 int TCC_Create_HISR(unsigned char *hisr_p, const char *name, unsigned int entry,
                  unsigned int prio, unsigned int stack_addr, unsigned int stack_size)
 {
@@ -97,7 +97,7 @@ int TCC_Create_HISR(unsigned char *hisr_p, const char *name, unsigned int entry,
     return 0;
 }
 
-/* 0x0000A840: LISR registration / unregistration. */
+/* LISR registration / unregistration. */
 int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
 {
     int rc = 0;
@@ -143,7 +143,7 @@ int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
     return rc;
 }
 
-/* 0x0000A970: dispatch IRQ vector handler or call default handler 0x00009814. */
+/* dispatch IRQ vector handler or call default handler fatal_error_handler. */
 void TCC_Dispatch_LISR(unsigned int irq)
 {
     if (g_nu_fc20[irq] != 0u) {
@@ -155,7 +155,7 @@ void TCC_Dispatch_LISR(unsigned int irq)
     }
 }
 
-/* 0x0000AEB0: clean up current thread callback and suspend with status 11. */
+/* clean up current thread callback and suspend with status 11. */
 void TCC_Task_Shell(void)
 {
     unsigned int *cur = (unsigned int *)g_nu_fc50;
@@ -165,7 +165,7 @@ void TCC_Task_Shell(void)
     TCC_Suspend_Task((void *)g_nu_fc50, 11u, 0u, 0u, (unsigned int)-1);
 }
 
-/* 0x0000B158: expire task/timer notification and resume waiting task. */
+/* expire task/timer notification and resume waiting task. */
 void TCC_Task_Timeout(unsigned char *task_p)
 {
     struct NuTask *task = (struct NuTask *)task_p;
@@ -199,7 +199,7 @@ void TCC_Task_Timeout(unsigned char *task_p)
     TCT_Unprotect();
 }
 
-/* 0x00016AC8: release active protection and suspend current task with reason 10. */
+/* release active protection and suspend current task with reason 10. */
 int IOC_Suspend_Driver(unsigned int a0, unsigned int a1, unsigned int a2)
 {
     void *prot;
@@ -217,7 +217,7 @@ int IOC_Suspend_Driver(unsigned int a0, unsigned int a1, unsigned int a2)
     return 0;
 }
 
-/* 0x0000B29C: terminate a task control block and remove any active timer. */
+/* terminate a task control block and remove any active timer. */
 int TCC_Terminate_Task(unsigned char *task_p)
 {
     struct NuTask *task = (struct NuTask *)task_p;
@@ -263,7 +263,7 @@ int TCC_Terminate_Task(unsigned char *task_p)
     return status;
 }
 
-/* 0x0000AC8C: suspend task control block with reason, cleanup callback, and optional timeout. */
+/* suspend task control block with reason, cleanup callback, and optional timeout. */
 void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, unsigned int info, unsigned int ticks)
 {
     struct NuTask *task = (struct NuTask *)task_p;
@@ -338,7 +338,7 @@ void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, u
     }
 }
 
-/* 0x0000AF94: resume a suspended task control block and return whether preemption is needed. */
+/* resume a suspended task control block and return whether preemption is needed. */
 int TCC_Resume_Task(void *task_p, unsigned char reason)
 {
     struct NuTask *task = (struct NuTask *)task_p;
@@ -403,7 +403,7 @@ int TCC_Resume_Task(void *task_p, unsigned char reason)
     return status;
 }
 
-/* 0x0000B608: create and optionally start a Nucleus task control block. */
+/* create and optionally start a Nucleus task control block. */
 int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
                  unsigned int argc, void *argv, void *stack,
                  unsigned int stack_size, unsigned char prio,
@@ -469,7 +469,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     return status;
 }
 
-/* 0x0000A7D0: return current thread if its ID is "TASK", else NULL. */
+/* return current thread if its ID is "TASK", else NULL. */
 void *TCC_Current_Task_Pointer(void)
 {
     struct NuTask *cur = (struct NuTask *)TCD_Current_Thread;
@@ -481,7 +481,7 @@ void *TCC_Current_Task_Pointer(void)
     return 0;
 }
 
-/* 0x0000AA48: run a task's signal handler until no enabled signal is pending, then
+/* run a task's signal handler until no enabled signal is pending, then
  * suspend the task again if it was not running when the signal arrived. */
 void TCC_Signal_Shell(void)
 {
@@ -547,7 +547,7 @@ void TCC_Signal_Shell(void)
     TCT_Unprotect();
 }
 
-/* 0x0000AC18: move the running task behind the other ready tasks of its priority. */
+/* move the running task behind the other ready tasks of its priority. */
 void TCC_Relinquish(void)
 {
     struct NuTask *task;
@@ -563,7 +563,7 @@ void TCC_Relinquish(void)
     TCT_Unprotect();
 }
 
-/* 0x0000B224: resume a task that was suspended unconditionally (NU_PURE_SUSPEND). */
+/* resume a task that was suspended unconditionally (NU_PURE_SUSPEND). */
 int TCC_Resume_Service(void *task)
 {
     void *prot;
@@ -585,7 +585,7 @@ int TCC_Resume_Service(void *task)
     return 0;
 }
 
-/* 0x0000B400: give a finished or terminated task new arguments and a fresh stack. */
+/* give a finished or terminated task new arguments and a fresh stack. */
 int TCC_Reset_Task(void *task_p, unsigned int argc, void *argv)
 {
     struct NuTask *task = (struct NuTask *)task_p;
@@ -609,7 +609,7 @@ int TCC_Reset_Task(void *task_p, unsigned int argc, void *argv)
     return status;
 }
 
-/* 0x0000B4C8: remove a task from the list of created tasks and clear its ID. */
+/* remove a task from the list of created tasks and clear its ID. */
 int TCC_Delete_Task(void *task_p)
 {
     struct NuTask *task = (struct NuTask *)task_p;
@@ -623,7 +623,7 @@ int TCC_Delete_Task(void *task_p)
     return 0;
 }
 
-/* 0x00016B38: resume a task suspended by an I/O driver, keeping the caller's protection. */
+/* resume a task suspended by an I/O driver, keeping the caller's protection. */
 int IOC_Resume_Driver(void *task)
 {
     void *prot;

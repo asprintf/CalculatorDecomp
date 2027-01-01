@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fno-tree-ter -fno-tree-reassoc */
-/* FTDMAC020 DMA channel IRQ dispatcher (0x00016864). */
+/* FTDMAC020 DMA channel IRQ dispatcher. */
 
 #include "rom_misc.h"
 #include "drv.h"
@@ -14,7 +14,7 @@ struct DmaTbl {
     unsigned int lock;
 };
 
-/* 0x00016864: FTDMAC020 channel IRQ dispatcher (0xBC000000). */
+/* FTDMAC020 channel IRQ dispatcher (0xBC000000). */
 void dma_ch_irq_handler(unsigned int ch)
 {
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
@@ -45,7 +45,7 @@ void dma_ch_irq_handler(unsigned int ch)
     dma[0x10 / 4] = mask | dma[0x10 / 4];
 }
 
-/* 0x0001695C: create DMA_HISR, register DMA LISR on IRQ 3, and unmask controller. */
+/* create DMA_HISR, register DMA LISR on IRQ 3, and unmask controller. */
 int dma_hisr_init(void)
 {
     unsigned int old;
@@ -65,7 +65,7 @@ int dma_hisr_init(void)
 }
 
 
-/* 0x00016924: DMA HISR init — disable DMA INT, create HISR, register IRQ 3. */
+/* DMA HISR init — disable DMA INT, create HISR, register IRQ 3. */
 void dma_hisr_create(void)
 {
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
@@ -76,7 +76,7 @@ void dma_hisr_create(void)
 }
 
 
-/* 0x000169E4: DMA IRQ dispatch — handle active channels 0..5, re-enable IRQ 3. */
+/* DMA IRQ dispatch — handle active channels 0..5, re-enable IRQ 3. */
 void dma_irq_dispatch(void)
 {
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
@@ -91,13 +91,13 @@ void dma_irq_dispatch(void)
     vic_enable_irq(3u);
 }
 
-/* 0x00016738: read the channel enable register. */
+/* read the channel enable register. */
 unsigned int dma_get_enabled(void)
 {
     return *(volatile unsigned int *)0xBC00001Cu;
 }
 
-/* 0x00016744: return 1 if channel ch is busy. */
+/* return 1 if channel ch is busy. */
 unsigned int dma_is_busy(unsigned int ch)
 {
     return (*(volatile unsigned int *)0xBC000020u >> ch) & 1u;
@@ -110,7 +110,7 @@ unsigned int dma_is_busy(unsigned int ch)
 #define DMA_CH_DST(ch)  DMA_CH_REG(ch, 0x0Cu)
 #define DMA_CH_SIZE(ch) DMA_CH_REG(ch, 0x14u)
 
-/* 0x0001678C: start a 32-bit memory copy on channel ch; cb(flags, arg) runs when it ends. */
+/* start a 32-bit memory copy on channel ch; cb(flags, arg) runs when it ends. */
 void dma_start(unsigned int ch, unsigned int src, unsigned int dst, unsigned int len,
                unsigned int cb, unsigned int arg)
 {

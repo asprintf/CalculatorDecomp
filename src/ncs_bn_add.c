@@ -23,7 +23,7 @@ struct NcsBn {
 #define NCS_BN_WEXPAND(a, words) \
     (((words) <= (a)->dmax) ? (void *)(a) : bn_expand2((a), (unsigned int)(words)))
 
-/* 0x0001C050: signed NCS bigint add (a + b). */
+/* signed NCS bigint add (a + b). */
 int BN_add(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
 {
     const struct NcsBn *tmp;
@@ -53,7 +53,7 @@ int BN_add(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
     return 1;
 }
 
-/* 0x0001BE50: unsigned NCS bigint addition (r = |a| + |b|). */
+/* unsigned NCS bigint addition (r = |a| + |b|). */
 int BN_uadd(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
 {
     int i, max, min;
@@ -100,7 +100,7 @@ int BN_uadd(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
     return 1;
 }
 
-/* 0x0001BD10: unsigned NCS bigint subtraction (r = a - b, requires |a| >= |b|). */
+/* unsigned NCS bigint subtraction (r = a - b, requires |a| >= |b|). */
 int BN_usub(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
 {
     const unsigned int *ap;
@@ -148,7 +148,7 @@ int BN_usub(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
     return 1;
 }
 
-/* 0x0001BF58: signed NCS bigint subtraction (r = a - b). */
+/* signed NCS bigint subtraction (r = a - b). */
 int BN_sub(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
 {
     int max;

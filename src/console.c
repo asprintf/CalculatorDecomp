@@ -19,7 +19,7 @@ extern const unsigned int g_crc32_table[];
 extern unsigned int g_err_msg_table[];
 extern unsigned int g_enc_cnt_d4dc[];
 
-/* 0x00011974: variadic log call gated on obj->field_50. */
+/* variadic log call gated on obj->field_50. */
 void log_if_enabled(const unsigned char *obj, const char *fmt, ...)
 {
     va_list ap;
@@ -32,7 +32,7 @@ void log_if_enabled(const unsigned char *obj, const char *fmt, ...)
 }
 
 
-/* 0x000117E4: format unsigned 32-bit integer as decimal string into dst. */
+/* format unsigned 32-bit integer as decimal string into dst. */
 char *u32_to_dec_str(unsigned int val, char *dst)
 {
     char *p = dst;
@@ -58,7 +58,7 @@ char *u32_to_dec_str(unsigned int val, char *dst)
 }
 
 
-/* 0x000118D8: log 32-bit value formatted as "0xXXXXXXXX" with stack canary check. */
+/* log 32-bit value formatted as "0xXXXXXXXX" with stack canary check. */
 void log_u32_hex(unsigned int ch, unsigned int val)
 {
     char buf[9];
@@ -74,10 +74,7 @@ void log_u32_hex(unsigned int ch, unsigned int val)
 }
 
 
-/* atoi_simple moved to src/libc.c (-O2). */
-
-
-/* 0x00011888: log unsigned decimal integer with stack canary check. */
+/* log unsigned decimal integer with stack canary check. */
 void log_u32_dec(unsigned int ch, unsigned int val)
 {
     char buf[32];
@@ -86,7 +83,7 @@ void log_u32_dec(unsigned int ch, unsigned int val)
 }
 
 
-/* 0x000086E0: formatted print to explicit channel via console_vprintf_ch. */
+/* formatted print to explicit channel via console_vprintf_ch. */
 void console_printf_ch(unsigned int ch, const char *fmt, ...)
 {
     va_list ap;
@@ -97,7 +94,7 @@ void console_printf_ch(unsigned int ch, const char *fmt, ...)
 }
 
 
-/* 0x00008708: formatted print to default channel via console_vprintf_ch. */
+/* formatted print to default channel via console_vprintf_ch. */
 int console_printf(const char *fmt, ...)
 {
     va_list ap;
@@ -108,7 +105,7 @@ int console_printf(const char *fmt, ...)
 }
 
 
-/* 0x0000F8B0: compute CRC-32 over buffer with optional byte stride (0 treated as 1). */
+/* compute CRC-32 over buffer with optional byte stride (0 treated as 1). */
 unsigned int crc32_buf_strided(const unsigned char *buf, unsigned int len, unsigned int stride)
 {
     unsigned int crc = crc32_init();
@@ -122,7 +119,7 @@ unsigned int crc32_buf_strided(const unsigned char *buf, unsigned int len, unsig
 }
 
 
-/* 0x00010F1C: convert ASCII hex char to nibble (0..15), returning 0 if invalid. */
+/* convert ASCII hex char to nibble (0..15), returning 0 if invalid. */
 unsigned char hex_char_to_nibble(int c)
 {
     unsigned char u = (unsigned char)toupper(c);

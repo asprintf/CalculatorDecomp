@@ -3,7 +3,7 @@
 
 #include "nu_internal.h"
 
-/* 0x00009E18: remove suspended node from owner's wait list at +0x40. */
+/* remove suspended node from owner's wait list at +0x40. */
 void DMC_Cleanup(struct NuWaitNode *n)
 {
     struct NuDynSusp *s = (struct NuDynSusp *)n;
@@ -14,7 +14,7 @@ void DMC_Cleanup(struct NuWaitNode *n)
     CSC_Remove_From_List(&s->pool->susp_list, &s->link);
 }
 
-/* 0x0000A214: initialize dynamic memory pool control block and first free block. */
+/* initialize dynamic memory pool control block and first free block. */
 int DMC_Create_Memory_Pool(unsigned char *pool_p, const unsigned char *name, unsigned int *mem_p,
                  unsigned int size, unsigned int min_alloc, unsigned char suspend_type)
 {
@@ -72,7 +72,7 @@ int DMC_Create_Memory_Pool(unsigned char *pool_p, const unsigned char *name, uns
     return 0;
 }
 
-/* 0x0000A360: allocate memory from Nucleus dynamic pool (DMCE_Allocate_Memory). */
+/* allocate memory from Nucleus dynamic pool (DMCE_Allocate_Memory). */
 int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int suspend)
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;
@@ -159,7 +159,7 @@ int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int si
     return status;
 }
 
-/* 0x00009BA4: usable size of a block, or 0 if its pool is not one of the created pools. */
+/* usable size of a block, or 0 if its pool is not one of the created pools. */
 unsigned int DMC_Memory_Block_Size(void *mem)
 {
     struct NuDynBlk *hdr = (struct NuDynBlk *)((unsigned char *)mem - 16);
@@ -177,7 +177,7 @@ unsigned int DMC_Memory_Block_Size(void *mem)
     return 0u;
 }
 
-/* 0x00009C20: grow or shrink a block in place, moving the free space after it. */
+/* grow or shrink a block in place, moving the free space after it. */
 int DMC_Resize_Memory(void *mem, unsigned int size)
 {
     struct NuDynBlk *hdr = (struct NuDynBlk *)((unsigned char *)mem - 16);
@@ -270,7 +270,7 @@ int DMC_Resize_Memory(void *mem, unsigned int size)
     return status;
 }
 
-/* 0x00009E48: free block back to Nucleus dynamic memory pool (DMCE_Deallocate_Memory). */
+/* free block back to Nucleus dynamic memory pool (DMCE_Deallocate_Memory). */
 int DMC_Deallocate_Memory(void *mem)
 {
     void *start;
@@ -402,7 +402,7 @@ int DMC_Deallocate_Memory(void *mem)
     return 0;
 }
 
-/* 0x0000A138: remove a dynamic memory pool and wake its waiters with NU_POOL_DELETED. */
+/* remove a dynamic memory pool and wake its waiters with NU_POOL_DELETED. */
 int DMC_Delete_Memory_Pool(unsigned char *pool_p)
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;

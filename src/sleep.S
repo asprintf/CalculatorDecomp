@@ -19,7 +19,7 @@
     .global pwr_irq_disable
     .global pwr_ddr_reconfig_wfi
 
-/* 0x00023718: clean/drain cache, disable MMU/caches, LCD standby, WFI halt. */
+/* clean/drain cache, disable MMU/caches, LCD standby, WFI halt. */
 pwr_deep_sleep:
     mov     r0, #0
 1:  mrc     p15, 0, pc, c7, c10, 3
@@ -69,7 +69,7 @@ pwr_deep_sleep:
     nop
 2:  b       2b
 
-/* 0x000237D4: suspend to RAM and resume on wake IRQ. */
+/* suspend to RAM and resume on wake IRQ. */
 pwr_suspend_resume:
     push    {r4-r7, lr}
     mov     r0, #0
@@ -135,7 +135,6 @@ pwr_suspend_resume:
     pop     {r4-r7, pc}
     b       .
 
-/* 0x000238D0 */
 pwr_halt_wfi:
     mov     r0, #0
     mrc     p15, 0, r5, c1, c0, 0
@@ -149,13 +148,11 @@ pwr_halt_wfi:
     mcr     p15, 0, r0, c7, c0, 4
     b       .
 
-/* 0x000238FC */
 pwr_wfi:
     mov     r0, #0
     mcr     p15, 0, r0, c7, c0, 4
     bx      lr
 
-/* 0x00023908 */
 pwr_idle_wfi:
     push    {r4-r7, lr}
     mov     r0, #0
@@ -166,7 +163,6 @@ pwr_idle_wfi:
     bl      pwr_ddr_self_refresh_exit
     pop     {r4-r7, pc}
 
-/* 0x00023928 */
 pwr_enter_sleep_mode:
     push    {r4-r5, lr}
     mov     r2, r1
@@ -210,14 +206,12 @@ pwr_enter_sleep_mode:
     mov     r0, r5
     pop     {r4-r5, pc}
 
-/* 0x000239CC */
 pwr_ddr_self_refresh_enter:
     ldr     r0, .L_sdram_base
     ldr     r2, .L_sdram_sr_enter
     str     r2, [r0, #0x04]
     bx      lr
 
-/* 0x000239DC */
 pwr_ddr_self_refresh_exit:
     ldr     r0, .L_sdram_base
     ldr     r1, [r0, #0x04]
@@ -227,7 +221,6 @@ pwr_ddr_self_refresh_exit:
     streq   r2, [r0, #0x04]
     bx      lr
 
-/* 0x000239F8 */
 pwr_lcd_standby_enter:
     ldr     r0, .L_vic_base
     ldr     r3, [r0, #0x10]
@@ -260,7 +253,6 @@ pwr_lcd_standby_enter:
     str     r3, [r0, #0x10]
     bx      lr
 
-/* 0x00023A70 */
 pwr_lcd_standby_exit:
     ldr     r0, .L_vic_base
     ldr     r3, [r0, #0x10]
@@ -293,21 +285,18 @@ pwr_lcd_standby_exit:
     str     r3, [r0, #0x10]
     bx      lr
 
-/* 0x00023AE8 */
 pwr_irq_enable:
     mrs     r2, cpsr
     bic     r2, r2, #0xC0
     msr     cpsr_fsxc, r2
     bx      lr
 
-/* 0x00023AF8 */
 pwr_irq_disable:
     mrs     r2, cpsr
     orr     r2, r2, #0xC0
     msr     cpsr_fsxc, r2
     bx      lr
 
-/* 0x00023B08 */
 pwr_ddr_reconfig_wfi:
     mov     ip, r1
     ldr     r1, .L_pmu_base

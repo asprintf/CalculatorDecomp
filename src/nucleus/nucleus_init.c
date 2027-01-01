@@ -1,9 +1,9 @@
 /* CFLAGS: -O2 -fno-schedule-insns */
-/* Nucleus PLUS v1.15 data initializers, stubs, and small helpers (0x00016D2C..0x0001C74C). */
+/* Nucleus PLUS v1.15 data initializers, stubs, and small helpers. */
 
 #include "nucleus.h"
 
-/* 0x00016D2C: initialize I/O driver manager list and protect state. */
+/* initialize I/O driver manager list and protect state. */
 void IOI_Initialize(void)
 {
     IOD_List_Protect = 0;
@@ -11,7 +11,7 @@ void IOI_Initialize(void)
     IOD_Total_Drivers = 0;
 }
 
-/* 0x00016D58: initialize mailbox list and protect state. */
+/* initialize mailbox list and protect state. */
 void MBI_Initialize(void)
 {
     MBD_List_Protect = 0;
@@ -19,7 +19,7 @@ void MBI_Initialize(void)
     g_nu_fd74 = 0;
 }
 
-/* 0x00016D84: initialize pipe list and protect state. */
+/* initialize pipe list and protect state. */
 void PII_Initialize(void)
 {
     PID_List_Protect = 0;
@@ -27,7 +27,7 @@ void PII_Initialize(void)
     g_nu_fd8c = 0;
 }
 
-/* 0x00017198: initialize partition memory pool list and protect state. */
+/* initialize partition memory pool list and protect state. */
 void PMI_Initialize(void)
 {
     PMD_List_Protect = 0;
@@ -35,7 +35,7 @@ void PMI_Initialize(void)
     g_nu_fcc8 = 0;
 }
 
-/* 0x000171C4: initialize queue list and protect state. */
+/* initialize queue list and protect state. */
 void QUI_Initialize(void)
 {
     QUD_List_Protect = 0;
@@ -43,7 +43,7 @@ void QUI_Initialize(void)
     g_nu_fd94 = 0;
 }
 
-/* 0x000171FC: initialize semaphore list and protect state. */
+/* initialize semaphore list and protect state. */
 void SMI_Initialize(void)
 {
     SMD_List_Protect = 0;
@@ -51,7 +51,7 @@ void SMI_Initialize(void)
     SMD_Total_Semaphores = 0;
 }
 
-/* 0x00017228: initialize task timer control node. */
+/* initialize task timer control node. */
 void TMC_Init_Task_Timer(unsigned int *node, unsigned int arg)
 {
     node[4] = 0;
@@ -60,7 +60,7 @@ void TMC_Init_Task_Timer(unsigned int *node, unsigned int arg)
     node[3] = 0;
 }
 
-/* 0x000179E0: initialize dynamic memory pool list and protect state. */
+/* initialize dynamic memory pool list and protect state. */
 void DMI_Initialize(void)
 {
     DMD_List_Protect = 0;
@@ -68,13 +68,13 @@ void DMI_Initialize(void)
     DMD_Total_Pools = 0;
 }
 
-/* 0x00017A0C: clear Nucleus system error code. */
+/* clear Nucleus system error code. */
 void ERI_Initialize(void)
 {
     ERD_Error_Code = 0;
 }
 
-/* 0x00017A20: initialize event flag group list and protect state. */
+/* initialize event flag group list and protect state. */
 void EVI_Initialize(void)
 {
     EVD_List_Protect = 0;
@@ -82,7 +82,7 @@ void EVI_Initialize(void)
     g_nu_fda0 = 0;
 }
 
-/* 0x00017A4C: initialize history logging state and protect control. */
+/* initialize history logging state and protect control. */
 void HII_Initialize(void)
 {
     HID_History_Protect = 0;
@@ -92,7 +92,7 @@ void HII_Initialize(void)
     g_nu_fdb0 = 0;
 }
 
-/* 0x00018368..0x00018404: unused OpenSSL/crypto stubs returning 0. */
+/* unused OpenSSL/crypto stubs returning 0. */
 int SHA1_Init(void *ctx) { (void)ctx; return 0; }
 int SHA1_Update(void *ctx, const void *data, unsigned int len) { (void)ctx; (void)data; (void)len; return 0; }
 int SHA1_Final(void *ctx, void *md) { (void)ctx; (void)md; return 0; }
@@ -112,7 +112,7 @@ int BN_mod_mul_reciprocal(void *r, const void *a, const void *b, void *recp, voi
 unsigned int OBJ_nid2obj(int nid) { (void)nid; return 0; }
 int OBJ_obj2nid(void *obj) { (void)obj; return 0; }
 
-/* 0x0001A81C: record last NCS/OpenSSL error code into g_ncs_fe44. */
+/* record last NCS/OpenSSL error code into g_ncs_fe44. */
 void ERR_put_error(int a, int b, int c, int d, unsigned int val)
 {
     (void)a;
@@ -122,7 +122,7 @@ void ERR_put_error(int a, int b, int c, int d, unsigned int val)
     g_ncs_fe44 = val;
 }
 
-/* 0x000171F0: return pointer to Nucleus PLUS banner string. */
+/* return pointer to Nucleus PLUS banner string. */
 const char *RLC_Release_Information(void)
 {
     return "Copyright MGC 2005 - Nucleus PLUS - v. 1.15";

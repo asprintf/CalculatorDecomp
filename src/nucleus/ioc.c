@@ -3,7 +3,7 @@
 
 #include "nu_internal.h"
 
-/* 0x00016BBC: remove driver from created list and decrement count. */
+/* remove driver from created list and decrement count. */
 int IOC_Delete_Driver(unsigned int *drv)
 {
     TCT_Check_Stack();
@@ -15,7 +15,7 @@ int IOC_Delete_Driver(unsigned int *drv)
     return 0;
 }
 
-/* 0x00016C0C: I/O driver control block init and list registration. */
+/* I/O driver control block init and list registration. */
 int IOC_Create_Driver(unsigned char *drv, const char *name, unsigned int assign_fn)
 {
     unsigned int i;

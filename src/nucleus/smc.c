@@ -3,7 +3,7 @@
 
 #include "nu_internal.h"
 
-/* 0x0000988C: remove suspended node from owner's wait list at +0x24. */
+/* remove suspended node from owner's wait list at +0x24. */
 void SMC_Cleanup(struct NuWaitNode *n)
 {
     struct NuSemSusp *s = (struct NuSemSusp *)n;
@@ -13,7 +13,7 @@ void SMC_Cleanup(struct NuWaitNode *n)
     CSC_Remove_From_List(&s->sem->susp_list, &s->link);
 }
 
-/* 0x0000992C: semaphore control block init and list registration. */
+/* semaphore control block init and list registration. */
 int SMC_Create_Semaphore(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
@@ -40,7 +40,7 @@ int SMC_Create_Semaphore(unsigned char *sem_p, const char *name, unsigned int in
     return 0;
 }
 
-/* 0x000098B4: release Nucleus semaphore (SMCE_Release_Semaphore). */
+/* release Nucleus semaphore (SMCE_Release_Semaphore). */
 int SMC_Release_Semaphore(unsigned int *sem_p)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
@@ -63,7 +63,7 @@ int SMC_Release_Semaphore(unsigned int *sem_p)
     return 0;
 }
 
-/* 0x000099FC: obtain Nucleus semaphore (SMCE_Obtain_Semaphore). */
+/* obtain Nucleus semaphore (SMCE_Obtain_Semaphore). */
 int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;
@@ -99,7 +99,7 @@ int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend)
     return status;
 }
 
-/* 0x00009AD0: delete Nucleus semaphore (SMCE_Delete_Semaphore). */
+/* delete Nucleus semaphore (SMCE_Delete_Semaphore). */
 int SMC_Delete_Semaphore(unsigned int *sem_p)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;

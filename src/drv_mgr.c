@@ -12,7 +12,6 @@ extern unsigned int g_verbose_log;
 extern unsigned int g_misc_id[];
 #include "rom_misc.h"
 
-/* 0x00011578 */
 struct DrvObj *drv_open(unsigned int id, unsigned int sub_id)
 {
     struct DrvObj **tbl = get_var_8ba8_addr();
@@ -30,7 +29,6 @@ struct DrvObj *drv_open(unsigned int id, unsigned int sub_id)
     return 0;
 }
 
-/* 0x00011604 */
 struct DrvObj *drv_open_active(unsigned int id, unsigned int sub_id)
 {
     struct DrvObj **tbl = get_var_8ba8_addr();
@@ -48,7 +46,6 @@ struct DrvObj *drv_open_active(unsigned int id, unsigned int sub_id)
     return 0;
 }
 
-/* 0x000119B4 */
 int drv_ioctl(struct DrvObj *drv, struct DrvReq *req)
 {
     if (!drv)
@@ -60,7 +57,6 @@ int drv_ioctl(struct DrvObj *drv, struct DrvReq *req)
     return IOC_Request_Driver((unsigned int *)obj_get_name(drv), (unsigned int)req);
 }
 
-/* 0x000119F4 */
 int drv_get_u32_79(struct DrvObj *drv, unsigned int *out)
 {
     struct DrvReq req;
@@ -75,7 +71,6 @@ int drv_get_u32_79(struct DrvObj *drv, unsigned int *out)
     return ret;
 }
 
-/* 0x00011A34 */
 int drv_get_u32_78(struct DrvObj *drv, unsigned int *out)
 {
     struct DrvReq req;
@@ -90,7 +85,6 @@ int drv_get_u32_78(struct DrvObj *drv, unsigned int *out)
     return ret;
 }
 
-/* 0x00011A74 */
 int drv_cmd_6e_6f(struct DrvObj *drv, int flag)
 {
     struct DrvReq req;
@@ -99,7 +93,6 @@ int drv_cmd_6e_6f(struct DrvObj *drv, int flag)
     return drv_ioctl(drv, &req);
 }
 
-/* 0x00011AA0 */
 int drv_cmd_2_3(struct DrvObj *drv, int flag)
 {
     struct DrvReq req;
@@ -108,7 +101,6 @@ int drv_cmd_2_3(struct DrvObj *drv, int flag)
     return drv_ioctl(drv, &req);
 }
 
-/* 0x00011ACC */
 int drv_close(struct DrvObj *drv)
 {
     struct DrvReq req;
@@ -124,7 +116,6 @@ int drv_close(struct DrvObj *drv)
     return 0;
 }
 
-/* 0x000064FC */
 void pmu_setup_8_c00(void)
 {
     volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
@@ -132,7 +123,6 @@ void pmu_setup_8_c00(void)
     mmio_orr_locked(reg, 0x01000000u);
 }
 
-/* 0x00006524 */
 void pmu_setup_8_3000(void)
 {
     volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
@@ -141,7 +131,6 @@ void pmu_setup_8_3000(void)
 }
 
 
-/* 0x0000FDD0 */
 int boot_get_version_if_mode5(void)
 {
     if (stub_zero_df6c() == 5)
@@ -152,7 +141,7 @@ int boot_get_version_if_mode5(void)
 extern unsigned int g_init_array_start;
 extern unsigned int g_var_8ba8;
 
-/* 0x00009658: invoke function pointers in [0xA4028B9C..0xA4028BA8). */
+/* call every constructor in g_init_array_start. */
 void run_init_array(void)
 {
     void (**fn)(void) = (void (**)(void))&g_init_array_start;
@@ -164,7 +153,7 @@ void run_init_array(void)
     }
 }
 
-/* 0x00007F70: configure object buffer/size under Nucleus protection lock. */
+/* configure object buffer/size under Nucleus protection lock. */
 int RingBuf_Init(unsigned int *obj, unsigned int a2, unsigned int a3)
 {
     if (!a2 || !a3)
@@ -179,7 +168,7 @@ int RingBuf_Init(unsigned int *obj, unsigned int a2, unsigned int a3)
     return 0;
 }
 
-/* 0x00007E7C: pop one byte from ring buffer under TCT_Protect. */
+/* pop one byte from ring buffer under TCT_Protect. */
 int RingBuf_Pop(unsigned int *rb, unsigned char *out)
 {
     int rc;
@@ -197,7 +186,7 @@ int RingBuf_Pop(unsigned int *rb, unsigned char *out)
     return rc;
 }
 
-/* 0x00007EDC: push one byte into ring buffer under TCT_Protect. */
+/* push one byte into ring buffer under TCT_Protect. */
 int RingBuf_Push(unsigned int *rb, unsigned char byte)
 {
     int rc;
@@ -216,7 +205,7 @@ int RingBuf_Push(unsigned int *rb, unsigned char byte)
 }
 
 
-/* 0x00011CB0: broadcast 40-byte request to all registered drivers (forward or reverse). */
+/* broadcast 40-byte request to all registered drivers (forward or reverse). */
 void Drv_Broadcast_Request(const void *req_in, int reverse)
 {
     unsigned int *ptrs[50];
@@ -239,7 +228,7 @@ void Drv_Broadcast_Request(const void *req_in, int reverse)
     }
 }
 
-/* 0x00011C28: query up to 50 drivers with command 0x67, returning max byte value. */
+/* query up to 50 drivers with command 0x67, returning max byte value. */
 unsigned char Drv_Query_Max_Cmd67(void)
 {
     unsigned int *ptrs[50];
@@ -265,7 +254,7 @@ unsigned char Drv_Query_Max_Cmd67(void)
 }
 
 
-/* 0x000096D0: record start tick and arg, configure fatal hooks, create Main task. */
+/* record start tick and arg, configure fatal hooks, create Main task. */
 void Application_Initialize(unsigned int arg)
 {
     struct AppBase {
@@ -287,7 +276,7 @@ void Application_Initialize(unsigned int arg)
         fatal_error_handler(r);
 }
 
-/* 0x000113E8: handle driver-level ioctl commands (1, 2, 3, 110, 111, 120, 121). */
+/* handle driver-level ioctl commands (1, 2, 3, 110, 111, 120, 121). */
 void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req)
 {
     unsigned int *ctx;
@@ -359,7 +348,7 @@ void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req)
     }
 }
 
-/* 0x00011B28: register and initialize a driver descriptor, logging OK/FAIL. */
+/* register and initialize a driver descriptor, logging OK/FAIL. */
 int drv_register_and_init(unsigned int *drv, unsigned int arg1, unsigned int arg2)
 {
     unsigned int req[10];

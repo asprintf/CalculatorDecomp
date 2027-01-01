@@ -1,5 +1,5 @@
 /* CFLAGS: -Os */
-/* System call and battery hooks that this BootROM build leaves empty (0x0000DE28..0x0000DEC8).
+/* System call and battery hooks that this BootROM build leaves empty.
    Nothing calls them, so they are named by address. */
 
 int stub_zero_de28(void) { return 0; }
@@ -21,7 +21,7 @@ int stub_one_deb8(void) { return 1; }
 int stub_one_dec0(void) { return 1; }
 int stub_one_dec8(void) { return 1; }
 
-/* 0x0000E7B8, 0x0000E7BC, 0x0000EBE0: empty hooks. */
+/* stub_nop_e7b8, stub_nop_e7bc, stub_nop_ebe0: empty hooks. */
 void stub_nop_e7b8(void) {}
 void stub_nop_e7bc(void) {}
 void stub_nop_ebe0(void) {}

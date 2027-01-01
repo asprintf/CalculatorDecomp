@@ -7,7 +7,7 @@
 #include "drv.h"
 #include "rom_misc.h"
 
-/* 0x0000F3C8: 8-bit additive checksum over buf[0..len-1]. */
+/* 8-bit additive checksum over buf[0..len-1]. */
 unsigned char sum8_checksum(const unsigned char *buf, unsigned short len)
 {
     unsigned char sum = 0;
@@ -18,7 +18,7 @@ unsigned char sum8_checksum(const unsigned char *buf, unsigned short len)
     return sum;
 }
 
-/* 0x0000E24C: count set bits in a 32-bit integer. */
+/* count set bits in a 32-bit integer. */
 unsigned char popcount_u32(unsigned int x)
 {
     unsigned char count = 0;
@@ -30,7 +30,7 @@ unsigned char popcount_u32(unsigned int x)
     return count;
 }
 
-/* 0x0000EC6C: floor(log2(x)) (0 for x == 0 or 1). */
+/* floor(log2(x)) (0 for x == 0 or 1). */
 unsigned char bit_length_u32(unsigned int x)
 {
     unsigned char n = 0;
@@ -41,7 +41,7 @@ unsigned char bit_length_u32(unsigned int x)
 }
 
 
-/* 0x00005804: verify count consecutive NAND blocks via nand_erase_block. */
+/* verify count consecutive NAND blocks via nand_erase_block. */
 int nand_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count, unsigned int arg3)
 {
     unsigned int blk = nand_geom_align_down_block(addr);
@@ -55,7 +55,7 @@ int nand_erase_blocks(unsigned int tag, unsigned int addr, unsigned int count, u
     return 1;
 }
 
-/* 0x0000F898: single-byte CRC32 update step. */
+/* single-byte CRC32 update step. */
 extern const unsigned int g_crc32_table[256];
 
 unsigned int crc32_update_byte(unsigned int crc, unsigned char b)
@@ -63,7 +63,7 @@ unsigned int crc32_update_byte(unsigned int crc, unsigned char b)
     return (crc << 8) ^ g_crc32_table[(crc >> 24) ^ b];
 }
 
-/* 0x0000FEE0: search up to max bytes before NUL for target byte. */
+/* search up to max bytes before NUL for target byte. */
 const unsigned char *memchr_nz(const unsigned char *s, unsigned int max, unsigned char target)
 {
     unsigned int i = 0;
@@ -76,7 +76,7 @@ const unsigned char *memchr_nz(const unsigned char *s, unsigned int max, unsigne
     return 0;
 }
 
-/* 0x00010ED4: format val as fixed-width uppercase hex string; returns 1 if val fits. */
+/* format val as fixed-width uppercase hex string; returns 1 if val fits. */
 int u32_to_hex_str(unsigned int val, char *out, unsigned int width)
 {
     unsigned char i = 0;
@@ -93,7 +93,7 @@ int u32_to_hex_str(unsigned int val, char *out, unsigned int width)
 }
 
 
-/* 0x00010BEC: parse len hex characters into a 16-bit unsigned integer. */
+/* parse len hex characters into a 16-bit unsigned integer. */
 unsigned short hex_str_to_u16(const char *s, unsigned int len)
 {
     unsigned short acc = 0;
@@ -104,7 +104,7 @@ unsigned short hex_str_to_u16(const char *s, unsigned int len)
     return acc;
 }
 
-/* 0x000112B8: zero n 32-bit words. */
+/* zero n 32-bit words. */
 void zero_u32_array(unsigned int *dst, unsigned int n)
 {
     unsigned int i;
@@ -113,7 +113,7 @@ void zero_u32_array(unsigned int *dst, unsigned int n)
         dst[i] = 0;
 }
 
-/* 0x00015F80: copy NUL-terminated string from src to dst. */
+/* copy NUL-terminated string from src to dst. */
 void strcpy_inline(char *dst, const char *src)
 {
     unsigned int i = 0;
@@ -126,13 +126,10 @@ void strcpy_inline(char *dst, const char *src)
     } while (c != 0);
 }
 
-/* 0x000156FC moved to src/memcpy.S (hand-written ARM assembly, 212 B). */
 
-/* 0x00015494: trampoline to memcpy_words. */
+/* trampoline to memcpy_words. */
 void *memcpy(void *dst, const void *src, unsigned int n)
 {
     return memcpy_words(dst, src, n);
 }
 
-/* Floating-point printf helpers (0x15878..0x16544) live in src/printf_fmt.c. */
-/* vsprintf_ext (0x13B50) and vsnprintf_bounded (0x144D4) live in src/printf_core.c. */

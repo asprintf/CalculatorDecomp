@@ -7,7 +7,7 @@
 /* NuPartPool and NuPartSusp are defined in nu_internal.h. */
 
 
-/* 0x00016DE0: deallocate block to fixed-size partition pool and wake first waiter. */
+/* deallocate block to fixed-size partition pool and wake first waiter. */
 int PMC_Deallocate_Partition(void *ptr)
 {
     unsigned int *hdr = (unsigned int *)((unsigned char *)ptr - 8u);

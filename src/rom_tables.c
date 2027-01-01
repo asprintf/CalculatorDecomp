@@ -127,7 +127,7 @@ const unsigned char g_sdram_test_pattern[514] = {
 const char g_nucleus_licence_codes[] =
     "G,M,D,GB,GL,AG,KL,CR,HR,NH,DL,BH,LP,AP,HA,ME,KC,KH,GF,RG,HS,DS,KY,BC,LC,TD";
 
-/* 0xA4028168: index of the lowest set bit of a byte (0 for 0). */
+/* index of the lowest set bit of a byte (0 for 0). */
 unsigned char g_nu_prio_lut_8168[256] = {
     0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
     4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
@@ -150,7 +150,7 @@ unsigned char g_nu_prio_lut_8168[256] = {
 unsigned int g_keypad_ptr = (unsigned int)g_keypad_keys;
 unsigned int g_verbose_log = 1;
 
-/* 0xA4028364: default NAND geometry (struct DrvInfo8364 in drv.h), replaced once the chip is probed. */
+/* default NAND geometry (struct DrvInfo8364 in drv.h), replaced once the chip is probed. */
 unsigned int g_drv_info_8364[11] = {
     0u, 8u, 4u, 9u, 16u, 32u, 2048u, 2008u, 1u, 4u,
     (unsigned int)"Not Present"
@@ -158,7 +158,7 @@ unsigned int g_drv_info_8364[11] = {
 
 unsigned int g_var_8390 = 3u;
 
-/* 0xA4028394: pointer to the active table, then the VIC source for each logical interrupt:
+/* pointer to the active table, then the VIC source for each logical interrupt:
    one table for the older models and one for the CX II (see init_ec58_once). 31 = unused. */
 unsigned int g_vic_irq_map[61] = {
     (unsigned int)&g_vic_irq_map[1],

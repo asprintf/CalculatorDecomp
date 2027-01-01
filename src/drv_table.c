@@ -1,5 +1,5 @@
 /* CFLAGS: -Os */
-/* Device table: one descriptor per driver (0xA4027800..0xA4028167), registered in
+/* Device table: one descriptor per driver, registered in
    g_init_tbl_start order by drv_init_all. Descriptors are followed by driver private data. */
 
 #include "drv_table.h"
@@ -81,7 +81,7 @@ struct Driver g_drv_nand = {
     .ioctl = nand_drv_ioctl,
 };
 
-/* 0xA4027BA0: default flash partition values, see nand_map_get and nand_stats_flush. */
+/* default flash partition values, see nand_map_get and nand_stats_flush. */
 unsigned int g_nand_map[14] = { 1u, 4u, 1u, 1u, 1u, 3u, 8u, 8u, 2u, 5u, 2u, 192u, 1u, 0u };
 
 struct Driver g_drv_nand_parts = {

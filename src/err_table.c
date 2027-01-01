@@ -1,4 +1,4 @@
-/* Error code names and messages, looked up by err_table_lookup in printf_fmt.c (0xA4028490). */
+/* Error code names and messages, looked up by err_table_lookup in printf_fmt.c. */
 
 struct ErrMsg {
     int code;

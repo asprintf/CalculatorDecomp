@@ -1,12 +1,12 @@
 /* CFLAGS: -O2 -funroll-loops --param max-unroll-times=2 -fno-strict-aliasing */
-/* snprintf_wrapper (0x00013AF8), vsprintf_ext (0x00013B50),
- * and vsnprintf_bounded (0x000144D4). */
+/* snprintf_wrapper, vsprintf_ext,
+ * and vsnprintf_bounded. */
 
 #include <stdarg.h>
 #include "libc.h"
 #include "rom_misc.h"
 
-/* 0x00013AF8: wrapper forwarding buffer + length to 0x000144D4. */
+/* wrapper forwarding buffer + length to vsnprintf_bounded. */
 int snprintf_wrapper(char *dst, unsigned int len, const char *fmt, ...)
 {
     char tmp;
@@ -22,7 +22,7 @@ int snprintf_wrapper(char *dst, unsigned int len, const char *fmt, ...)
     return r;
 }
 
-/* 0x00013B50: vsprintf-style formatter with optional custom specifier callback. */
+/* vsprintf-style formatter with optional custom specifier callback. */
 int vsprintf_ext(char *out, const char *fmt, va_list ap, int (*ext_cb)(int, char *, va_list *))
 {
     char ch;
@@ -221,7 +221,7 @@ done:
     return out - start;
 }
 
-/* 0x000144D4: bounded formatter. With max_len > 0 it stores at most max_len - 1
+/* bounded formatter. With max_len > 0 it stores at most max_len - 1
  * characters and returns the untruncated length; otherwise it returns the number
  * stored. Returns -256 once 256 characters have been stored. */
 int vsnprintf_bounded(char *out, const char *fmt, va_list ap, int max_len)

@@ -1,11 +1,11 @@
 /* CFLAGS: -Os -fstack-protector */
-/* Device ID tail formatter (0x0000FA40). */
+/* Device ID tail formatter. */
 
 #include "libc.h"
 #include "rom_misc.h"
 
 
-/* 0x0000FA40: format 53-byte output via 0x0000F99C and copy tail len-1 bytes into dst. */
+/* format 53-byte output via device_id_format and copy tail len-1 bytes into dst. */
 void *device_id_get_tail(void *dst, unsigned int len)
 {
     unsigned char tmp[56];

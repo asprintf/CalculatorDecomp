@@ -3,7 +3,7 @@
 
 #include "nu_internal.h"
 
-/* 0x000176D8: allocate aligned block from Nucleus dynamic pool (DMCE_Allocate_Aligned_Memory). */
+/* allocate aligned block from Nucleus dynamic pool (DMCE_Allocate_Aligned_Memory). */
 int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigned int size, unsigned int align, unsigned int suspend)
 {
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;

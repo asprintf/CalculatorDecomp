@@ -33,7 +33,7 @@ struct NcsBn {
 
 #define NCS_BN_WEXPAND(a, words) (((words) <= (a)->dmax) ? (void *)(a) : bn_expand2((a), (unsigned int)(words)))
 
-/* 0x0001C888: multi-precision division dv = num / divisor, rm = num % divisor. */
+/* multi-precision division dv = num / divisor, rm = num % divisor. */
 int BN_div(struct NcsBn *dv, struct NcsBn *rm, const struct NcsBn *num, const struct NcsBn *divisor, void *ctx)
 {
     int norm_shift, i, j, loop;

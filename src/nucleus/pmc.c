@@ -3,7 +3,7 @@
 
 #include "nu_internal.h"
 
-/* 0x00016DB0: remove suspended node from owner's wait list at +0x38. */
+/* remove suspended node from owner's wait list at +0x38. */
 void PMC_Cleanup(struct NuWaitNode *n)
 {
     struct NuPartSusp *s = (struct NuPartSusp *)n;
@@ -14,7 +14,7 @@ void PMC_Cleanup(struct NuWaitNode *n)
     CSC_Remove_From_List(&s->pool->susp_list, &s->link);
 }
 
-/* 0x00016FB8: allocate block from fixed-size partition pool, optionally suspending. */
+/* allocate block from fixed-size partition pool, optionally suspending. */
 int PMC_Allocate_Partition(unsigned char *pool_p, void **out, int suspend)
 {
     struct NuPartPool *pool = (struct NuPartPool *)pool_p;
@@ -57,7 +57,7 @@ int PMC_Allocate_Partition(unsigned char *pool_p, void **out, int suspend)
     return status;
 }
 
-/* 0x00016E7C: set up a partition pool and split its memory into free partitions. */
+/* set up a partition pool and split its memory into free partitions. */
 int PMC_Create_Partition_Pool(unsigned char *pool_p, const char *name, void *start_addr,
                               unsigned int pool_size, unsigned int part_size,
                               unsigned char suspend_type)
@@ -104,7 +104,7 @@ int PMC_Create_Partition_Pool(unsigned char *pool_p, const char *name, void *sta
     return 0;
 }
 
-/* 0x000170BC: remove a partition pool and wake its waiters with NU_POOL_DELETED. */
+/* remove a partition pool and wake its waiters with NU_POOL_DELETED. */
 int PMC_Delete_Partition_Pool(unsigned char *pool_p)
 {
     struct NuPartPool *pool = (struct NuPartPool *)pool_p;

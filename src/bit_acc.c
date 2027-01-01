@@ -1,5 +1,5 @@
 /* CFLAGS: -Os -fno-strict-aliasing */
-/* Bit accumulator / 16-bit stream codec (0x0000EF94..0x0000F0F0). */
+/* Bit accumulator / 16-bit stream codec. */
 
 #include "rom_misc.h"
 #include "tlv.h"
@@ -19,7 +19,7 @@ struct BitAcc {
     unsigned int acc;          /* +0x9C */
 };
 
-/* 0x0000EF94: flush bit accumulator in state struct into u16 output stream. */
+/* flush bit accumulator in state struct into u16 output stream. */
 void bit_acc_flush_u16(struct BitAcc *s)
 {
     unsigned char top_clear;
@@ -50,7 +50,7 @@ void bit_acc_flush_u16(struct BitAcc *s)
     }
 }
 
-/* 0x0000F048: feed one byte into 4-byte header then 64-entry u16 block buffer. */
+/* feed one byte into 4-byte header then 64-entry u16 block buffer. */
 void bit_acc_feed_byte(struct BitAcc *s, unsigned char byte)
 {
     if (s->phase != 0u) {
@@ -72,7 +72,7 @@ void bit_acc_feed_byte(struct BitAcc *s, unsigned char byte)
     }
 }
 
-/* 0x0000F0F0: push byte into bit accumulator struct and flush via 0xEF94. */
+/* push byte into bit accumulator struct and flush via bit_acc_flush_u16. */
 void bit_acc_push_f0f0(struct BitAcc *s, unsigned int byte)
 {
     s->bits = (unsigned short)(s->bits + 8u);
@@ -81,7 +81,7 @@ void bit_acc_push_f0f0(struct BitAcc *s, unsigned int byte)
     bit_acc_flush_u16(s);
 }
 
-/* 0x0000E7C0: run a firmware payload through the bit accumulator into its load address. */
+/* run a firmware payload through the bit accumulator into its load address. */
 void bit_encode_stream(struct FwImgHdr *hdr, unsigned short pct_start, unsigned short pct_end,
                        void (*progress_cb)(unsigned short))
 {

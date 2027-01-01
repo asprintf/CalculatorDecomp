@@ -17,7 +17,7 @@
 
 extern unsigned int g_mmu_l1_table[];
 
-/* 0x00012DDC: remap CX II MMU region from model-specific SRAM+0x38. */
+/* remap CX II MMU region from model-specific SRAM+0x38. */
 void mmu_remap(unsigned int val)
 {
     unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
@@ -27,7 +27,7 @@ void mmu_remap(unsigned int val)
 }
 
 
-/* 0x00011060: unmap all L1 MMU section entries with AP == 0. */
+/* unmap all L1 MMU section entries with AP == 0. */
 void mmu_unmap_ap0_sections(void)
 {
     unsigned int i;
@@ -47,7 +47,7 @@ unsigned int mmu_get_l1_entry(unsigned int va)
 }
 
 
-/* 0x00012E24: CX II remap saved section VA to cacheable/bufferable L1 entry. */
+/* CX II remap saved section VA to cacheable/bufferable L1 entry. */
 unsigned int cx2_mmu_remap_cached(void)
 {
     unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
@@ -62,7 +62,7 @@ unsigned int cx2_mmu_remap_cached(void)
 }
 
 
-/* 0x00010F98: fill 4KB-page-count array slice at dst[pages*idx..] with val. */
+/* fill 4KB-page-count array slice at dst[pages*idx..] with val. */
 void fill_64k_pages(unsigned int *dst, unsigned int idx, unsigned int val)
 {
     unsigned int n = div_ceil_4k(0x10000u);

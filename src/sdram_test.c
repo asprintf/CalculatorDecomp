@@ -1,5 +1,5 @@
 /* CFLAGS: -Os */
-/* SDRAM bus, address-line, and pattern tests (0x0000EBE4..0x0000EE90). */
+/* SDRAM bus, address-line, and pattern tests. */
 
 #include "libc.h"
 #include "nucleus/nucleus.h"
@@ -9,7 +9,7 @@ extern const unsigned char g_sdram_test_pattern[];
 extern unsigned char g_sdram_base[];
 extern unsigned char g_sdram_end[];
 
-/* 0x0000EBE4: 16-bit walking-1 / walking-0 SDRAM data bus test at 0x10000000. */
+/* 16-bit walking-1 / walking-0 SDRAM data bus test at 0x10000000. */
 int sdram_data_bus_test(int walk_ones)
 {
     volatile unsigned short *p = (volatile unsigned short *)g_sdram_base;
@@ -25,14 +25,14 @@ int sdram_data_bus_test(int walk_ones)
     return 1;
 }
 
-/* 0x0000EC40: compute SDRAM address-line test address. */
+/* compute SDRAM address-line test address. */
 unsigned int sdram_addr_pattern(int bit, int set_bit)
 {
     unsigned int off = set_bit ? (1u << bit) : ~(1u << bit);
     return (off & 0x00FFFFFEu) + (unsigned int)g_sdram_base;
 }
 
-/* 0x0000EC8C: SDRAM address-line walking test across 16 MB power-of-two offsets. */
+/* SDRAM address-line walking test across 16 MB power-of-two offsets. */
 int sdram_addr_bus_test(unsigned int base)
 {
     unsigned char bits = bit_length_u32(0x01000000u);
@@ -56,7 +56,7 @@ int sdram_addr_bus_test(unsigned int base)
     return 1;
 }
 
-/* 0x0000EDC4: copy 514-byte SDRAM pattern across [0x10000000..0x11000000) with stride. */
+/* copy 514-byte SDRAM pattern across [0x10000000..0x11000000) with stride. */
 void sdram_write_pattern(unsigned int stride_mult)
 {
     unsigned int rem = 0x01000000u;
@@ -72,7 +72,7 @@ void sdram_write_pattern(unsigned int stride_mult)
     }
 }
 
-/* 0x0000EE20: verify 0x10000000..0x11000000 against g_sdram_test_pattern. */
+/* verify 0x10000000..0x11000000 against g_sdram_test_pattern. */
 int sdram_verify_pattern(unsigned int step_units)
 {
     unsigned int rem = 0x01000000u;
@@ -90,7 +90,7 @@ int sdram_verify_pattern(unsigned int step_units)
     return 1;
 }
 
-/* 0x0000EE90: run SDRAM bus, address-line, and pattern tests across 16 MB with temp MMU remap. */
+/* run SDRAM bus, address-line, and pattern tests across 16 MB with temp MMU remap. */
 signed char sdram_run_memtest(void)
 {
     unsigned int saved[16];

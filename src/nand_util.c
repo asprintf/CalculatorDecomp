@@ -20,14 +20,14 @@ extern struct NandGeom g_nand_geom;
 extern unsigned int g_nand_stats[];
 extern unsigned int g_nand_map[];
 
-/* 0x00003EB8: NAND block size = page_size * pages_per_block. */
+/* NAND block size = page_size * pages_per_block. */
 unsigned int nand_geom_block_size(void)
 {
     return nand_geom_page_size() * g_nand_geom.field_14;
 }
 
 
-/* 0x0000402C: init object at +0x10 and clear +0x38. */
+/* init object at +0x10 and clear +0x38. */
 int obj_init_402c(unsigned char *obj)
 {
     int r = SMC_Create_Semaphore(obj + 0x10, "NAND", 0, 11);
@@ -37,7 +37,7 @@ int obj_init_402c(unsigned char *obj)
 }
 
 
-/* 0x000059F4: accumulate total size while warn_121cc returns non-zero. */
+/* accumulate total size while warn_121cc returns non-zero. */
 void nand_stats_accum(int idx)
 {
     while (warn_121cc(g_nand_stats[idx]) != 0)
@@ -45,7 +45,7 @@ void nand_stats_accum(int idx)
 }
 
 
-/* 0x0000EBA8: print NAND geometry info. */
+/* print NAND geometry info. */
 void nand_print_info(void)
 {
     unsigned int total = drv_get_total_size();
@@ -55,7 +55,7 @@ void nand_print_info(void)
 }
 
 
-/* 0x00005994: walk blocks skipping bad ones while accumulating skipped size in stats[idx2]. */
+/* walk blocks skipping bad ones while accumulating skipped size in stats[idx2]. */
 void nand_skip_bad_blocks_stat(int idx1, int idx2)
 {
     unsigned int addr = g_nand_stats[idx1];
@@ -72,7 +72,7 @@ void nand_skip_bad_blocks_stat(int idx1, int idx2)
 }
 
 
-/* 0x000044D4: populate 20-byte NAND/SPI command descriptor. */
+/* populate 20-byte NAND/SPI command descriptor. */
 void spi_nand_build_cmd(struct SpiDesc *desc, unsigned char op, unsigned int arg0, unsigned int arg2)
 {
     volatile unsigned char *d = (volatile unsigned char *)desc;
@@ -134,7 +134,7 @@ void spi_nand_build_cmd(struct SpiDesc *desc, unsigned char op, unsigned int arg
 }
 
 
-/* 0x00004B7C: inspect NAND OOB status byte at offset 55 and classify wear/state. */
+/* inspect NAND OOB status byte at offset 55 and classify wear/state. */
 int nand_get_oob_wear_state(unsigned int unused, unsigned int addr, unsigned int *out, unsigned int arg3)
 {
     unsigned char b;
@@ -161,7 +161,7 @@ int nand_get_oob_wear_state(unsigned int unused, unsigned int addr, unsigned int
 }
 
 
-/* 0x000055A4: check NAND bad-block marker byte at page 0, page 1, and last page. */
+/* check NAND bad-block marker byte at page 0, page 1, and last page. */
 int nand_is_bad_block(unsigned int unused, unsigned int addr, unsigned int arg2)
 {
     unsigned int psz = (unsigned short)nand_geom_page_size();
@@ -190,7 +190,7 @@ int nand_is_bad_block(unsigned int unused, unsigned int addr, unsigned int arg2)
 }
 
 
-/* 0x00005A54: flush NAND stats slots 0..12 and record remaining blocks in g_nand_map[13]. */
+/* flush NAND stats slots 0..12 and record remaining blocks in g_nand_map[13]. */
 void nand_stats_flush_all(void)
 {
     unsigned int info;
@@ -216,7 +216,7 @@ void nand_stats_flush_all(void)
 }
 
 
-/* 0x00011E90: verify `count` consecutive blocks pass warn_121cc/warn_12248 checks. */
+/* verify `count` consecutive blocks pass warn_121cc/warn_12248 checks. */
 int nand_check_erase_blocks(unsigned int addr, unsigned int count)
 {
     while (count != 0u) {
@@ -257,7 +257,7 @@ unsigned int nand_print_bad_blocks(unsigned int arg)
 }
 
 
-/* 0x00005B3C: NAND stats/map ioctl dispatcher. */
+/* NAND stats/map ioctl dispatcher. */
 void nand_stats_drv_ioctl(void *unused, unsigned int *req)
 {
     int cmd = (int)req[0];
@@ -298,7 +298,7 @@ void nand_stats_drv_ioctl(void *unused, unsigned int *req)
 }
 
 
-/* 0x00004B3C: call 0x4A6C with c offset by page_size. */
+/* call spi_nand_read_page_bytes with c offset by page_size. */
 int nand_call_4a6c_page_off(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e)
 {
     unsigned int pg = nand_geom_page_size();
@@ -307,7 +307,7 @@ int nand_call_4a6c_page_off(unsigned int a, unsigned int b, unsigned short c, un
 }
 
 
-/* 0x00012670: count shift-sized units from aligned addr to next block boundary. */
+/* count shift-sized units from aligned addr to next block boundary. */
 unsigned int drv_span_units(unsigned int addr)
 {
     unsigned int base, end;
@@ -318,7 +318,7 @@ unsigned int drv_span_units(unsigned int addr)
 }
 
 
-/* 0x00013540: compute offset using 0x134BC or fallback total_size + arg. */
+/* compute offset using nand_find_erased_page or fallback total_size + arg. */
 unsigned int drv_calc_offset_13540(unsigned int arg)
 {
     int r = nand_find_erased_page(arg);
