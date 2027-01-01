@@ -12,10 +12,10 @@
 
 /* UART/serial driver ioctl dispatcher (cmds 1, 7, 100..103, 1001..1006). */
 struct SerialGlobalState {
-    unsigned char err;       /* +0x00: g_uart_err */
+    unsigned char err;       /* +0x00 */
     unsigned char pad[3];
-    unsigned char *tx_buf;   /* +0x04: g_uart_tx_buf */
-    unsigned char *rx_buf;   /* +0x08: g_uart_rx_buf */
+    unsigned char *tx_buf;   /* +0x04 */
+    unsigned char *rx_buf;   /* +0x08 */
 };
 
 extern struct SerialGlobalState g_uart_err;
@@ -76,13 +76,13 @@ void serial_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         if (drv->registered != 0u) {
             while (uart_tx_empty(uart) == 0)
                 ;
-            if (g_uart_err.tx_buf != 0u) {
-                DMC_Deallocate_Memory((void *)g_uart_err.tx_buf);
-                g_uart_err.tx_buf = 0u;
+            if (g_uart_err.tx_buf != 0) {
+                DMC_Deallocate_Memory(g_uart_err.tx_buf);
+                g_uart_err.tx_buf = 0;
             }
-            if (g_uart_err.rx_buf != 0u) {
-                DMC_Deallocate_Memory((void *)g_uart_err.rx_buf);
-                g_uart_err.rx_buf = 0u;
+            if (g_uart_err.rx_buf != 0) {
+                DMC_Deallocate_Memory(g_uart_err.rx_buf);
+                g_uart_err.rx_buf = 0;
             }
             uart_deinit(uart);
         }
@@ -90,7 +90,6 @@ void serial_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
     case 103:
         req->arg0 = ((uart->regs[UART_FR] & UART_FR_BUSY) != 0u) ? 2u : 0u;
         break;
-    /* The shared "err = 5" tail stays in case 1002 only with this mix of break styles. */
     case 1002:
         if (req->buf) {
             if (uart_write_str(uart, (const char *)req->buf) != 0)

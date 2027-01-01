@@ -6,12 +6,11 @@
 #include "pmu.h"
 #include "sys_stubs.h"
 
-
-void *pmu_get_handle(void)
+struct Driver *pmu_get_handle(void)
 {
-    if (!g_pmu_client[1])
-        g_pmu_client[1] = (unsigned int)drv_open(15, -1);
-    return (void *)g_pmu_client[1];
+    if (!g_pmu_client.handle)
+        g_pmu_client.handle = drv_open(15, -1);
+    return g_pmu_client.handle;
 }
 
 void pmu_cmd_set_830_834_field(unsigned int a, unsigned int b)
@@ -214,7 +213,7 @@ unsigned int pmu_cmd_get_apb_clock(void)
 
 unsigned int clock_get_apb(void)
 {
-    if (g_pmu_client[0])
+    if (g_pmu_client.direct_reads)
         return clock_read_apb();
     return pmu_cmd_get_apb_clock();
 }
@@ -229,7 +228,7 @@ unsigned int pmu_cmd_get_ahb_clock(void)
 
 unsigned int clock_get_ahb(void)
 {
-    if (g_pmu_client[0])
+    if (g_pmu_client.direct_reads)
         return clock_read_ahb();
     return pmu_cmd_get_ahb_clock();
 }
@@ -244,7 +243,7 @@ unsigned int pmu_cmd_get_cpu_clock(void)
 
 unsigned int clock_get_cpu(void)
 {
-    if (g_pmu_client[0])
+    if (g_pmu_client.direct_reads)
         return clock_read_cpu();
     return pmu_cmd_get_cpu_clock();
 }

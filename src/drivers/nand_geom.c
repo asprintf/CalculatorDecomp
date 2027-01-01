@@ -16,7 +16,7 @@ struct NandOtpPage {
     unsigned int blocks;       /* +0x60 */
 };
 
-struct NandGeom g_nand_geom = {{0}};
+struct NandGeom g_nand_geom = {0};
 char g_nand_name[64] = {0};
 
 struct NandGeom *nand_geom_get(void)
@@ -86,20 +86,20 @@ int nand_probe_otp_geom(void)
         g_nand_geom.block_pages = otp.block_pages;
         g_nand_geom.page_shift = shift - 1;
         g_nand_geom.blocks = otp.blocks;
-        g_nand_geom.reserved[0] = 0;
+        g_nand_geom.field_1c[0] = 0;
         g_nand_geom.name = g_nand_name;
         memcpy(g_nand_name, otp.name, 12);
-        g_nand_geom.reserved[1] = 0;
+        g_nand_geom.field_1c[1] = 0;
         g_nand_geom.user_spare = 15;
     } else {
         g_nand_geom.page_shift = 11;
         g_nand_geom.blocks = 1024;
         g_nand_geom.spare_size = 64;
         g_nand_geom.block_pages = 64;
-        g_nand_geom.reserved[0] = 0;
+        g_nand_geom.field_1c[0] = 0;
         g_nand_geom.name = g_nand_name;
         strncpy(g_nand_name, "Not Present", sizeof g_nand_name);
-        g_nand_geom.reserved[1] = 0;
+        g_nand_geom.field_1c[1] = 0;
         g_nand_geom.user_spare = 15;
     }
     return rc;

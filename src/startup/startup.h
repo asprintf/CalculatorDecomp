@@ -11,6 +11,8 @@ void cp15_orr_ctrl(unsigned int bits);
 unsigned int cp15_get_c15(void);
 void cp15_orr_c15(unsigned int bits);
 void mmu_tlb_inv_mva(unsigned int va);
+void mmu_set_dacr(unsigned int dacr);
+unsigned int mmu_get_l1_base(void);
 void sram_deep_sleep(void);
 void sram_set_clock(unsigned int a, unsigned int b);
 int sram_set_clock_ddr_refresh(int a, int b);

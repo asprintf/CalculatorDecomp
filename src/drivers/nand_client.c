@@ -9,8 +9,6 @@
 #include "nand_parts.h"
 #include "nucleus/nucleus.h"
 
-extern unsigned int g_nand_info_loaded;
-
 /* erase count good blocks from addr on, skipping bad ones. */
 int nand_erase_good_blocks(unsigned int addr, unsigned int count)
 {
@@ -313,16 +311,16 @@ unsigned int nand_cmd_print_bad_blocks(void)
 void nand_load_info(void)
 {
     struct DrvReq req;
-    unsigned int buf[11];
+    struct NandGeom geom;
 
     if (g_nand_info_loaded)
         return;
     req.status = (int)0x80000001u;
     req.cmd = 0x3E8u;
-    req.arg1 = (unsigned int)buf;
+    req.arg1 = (unsigned int)&geom;
     drv_ioctl(nand_get_handle(), &req);
     if (req.status == 0) {
-        memcpy(&g_nand_info, buf, 44u);
+        memcpy(&g_nand_info, &geom, sizeof(g_nand_info));
         g_nand_info_loaded = 1u;
     }
 }
@@ -336,43 +334,43 @@ unsigned int nand_page_align_down(unsigned int addr)
 unsigned int nand_block_align_down(unsigned int addr)
 {
     nand_load_info();
-    return addr & -(g_nand_info.pages_per_block << g_nand_info.page_shift);
+    return addr & -(g_nand_info.block_pages << g_nand_info.page_shift);
 }
 
 unsigned char nand_get_info_byte1(void)
 {
     nand_load_info();
-    return g_nand_info.bytes_00[1];
+    return g_nand_info.field_01;
 }
 
 unsigned char nand_get_info_byte0(void)
 {
     nand_load_info();
-    return g_nand_info.bytes_00[0];
+    return g_nand_info.field_00;
 }
 
-unsigned int nand_get_name(void)
+const char *nand_get_name(void)
 {
     nand_load_info();
-    return (unsigned int)g_nand_info.name;
+    return g_nand_info.name;
 }
 
 unsigned int nand_get_block_count(void)
 {
     nand_load_info();
-    return g_nand_info.block_count;
+    return g_nand_info.blocks;
 }
 
 unsigned int nand_get_pages_per_block(void)
 {
     nand_load_info();
-    return g_nand_info.pages_per_block;
+    return g_nand_info.block_pages;
 }
 
 unsigned char nand_get_user_spare_size(void)
 {
     nand_load_info();
-    return g_nand_info.bytes_1c[8];
+    return g_nand_info.user_spare;
 }
 
 unsigned int nand_get_spare_size(void)
@@ -407,7 +405,7 @@ unsigned int nand_pages_to_block_end(unsigned int addr)
 void nand_reset_info(void)
 {
     g_nand_info_loaded = 0u;
-    memset(&g_nand_info, 0, 44u);
+    memset(&g_nand_info, 0, sizeof(g_nand_info));
 }
 
 int nand_raw_is_bad_block(unsigned int arg) { return nand_cmd_is_bad_block(0x20524157u, arg); }

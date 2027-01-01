@@ -19,7 +19,7 @@ void ptt_clear_handle(void)
     g_ptt_handle = 0;
 }
 
-void *ptt_get_handle(void)
+struct Driver *ptt_get_handle(void)
 {
     if (!g_ptt_handle)
         g_ptt_handle = drv_open(25, -1);

@@ -2,22 +2,21 @@
 /* Floating-point formatting for printf, and the error message lookup. */
 
 #include "libc.h"
+#include "err_table.h"
 
 /* format double for printf specifiers 'e', 'f', 'g'. */
-typedef void (*FmtFn)(char *, const char *, int, int, int, int);
+typedef char *(*FmtFn)(char *dst, const char *digits, int exp, int len, int prec, int flags);
 
 extern unsigned int g_fmt_flags;
-extern const unsigned int g_err_msg_table[];
-extern unsigned int g_pow10_table;
-extern unsigned int g_pow10_neg_table;
+extern double g_pow10_table[], g_pow10_neg_table[];
 
 /* format digit string with decimal exponent and precision (max 78 chars). */
-char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6)
+char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, int flags)
 {
     int i = 0;
     char *end = dst + 78;
 
-    g_fmt_flags = arg6;
+    g_fmt_flags = flags;
     if (exp < 0) {
         *dst++ = '0';
     } else {
@@ -39,11 +38,11 @@ char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int pr
 }
 
 /* format floating-point scientific notation exponent suffix. */
-void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags)
+void fmt_scientific_exp(char *buf, const char *digits, int exp, int len, int prec, int flags)
 {
     char *end = buf + 78;
 
-    fmt_decimal_digits(buf, (const char *)a1, 0, a3, a4, flags);
+    fmt_decimal_digits(buf, digits, 0, len, prec, flags);
     while (*buf != '\0')
         buf++;
     if (buf < end)
@@ -104,7 +103,7 @@ int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags)
                 ndig = 16;
         }
         exp += double_extract_frac_digits(v, ndig, digits);
-        fmt_scientific_exp(buf, (int)digits, exp, ndig, prec, flags);
+        fmt_scientific_exp(buf, digits, exp, ndig, prec, flags);
         break;
     case 'f':
         if (prec < 0)
@@ -132,7 +131,7 @@ int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags)
             ndig--;
         if (exp < prec && exp >= -4) {
             n = ndig - exp;
-            fn = (FmtFn)fmt_decimal_digits;
+            fn = fmt_decimal_digits;
         } else {
             n = ndig;
             fn = (FmtFn)fmt_scientific_exp;
@@ -144,21 +143,21 @@ int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags)
 }
 
 /* look up key in g_err_msg_table (12-byte entries) and copy string to dst. */
-unsigned int err_tbl_lookup_str(unsigned int key, char *dst)
+unsigned int err_tbl_lookup_str(int key, char *dst)
 {
-    const unsigned int *ent = g_err_msg_table;
+    const struct ErrMsg *ent = g_err_msg_table;
     const char *src;
     unsigned int i = 0;
 
-    while ((src = (const char *)ent[2]) != 0) {
-        if (ent[0] == key) {
+    while ((src = ent->text) != 0) {
+        if (ent->code == key) {
             while (src[i] != '\0') {
                 dst[i] = src[i];
                 i++;
             }
             return i;
         }
-        ent += 3;
+        ent++;
     }
     return 0u;
 }
@@ -166,8 +165,8 @@ unsigned int err_tbl_lookup_str(unsigned int key, char *dst)
 /* normalize positive/negative double into [1.0, 10.0) using base-10 power tables. */
 double double_normalize_pow10(double x, int *exp)
 {
-    const double *pos = (const double *)get_pow10_table();
-    const double *neg = (const double *)get_pow10_neg_table();
+    const double *pos = get_pow10_table();
+    const double *neg = get_pow10_neg_table();
     int is_neg;
     int i;
 
@@ -205,10 +204,10 @@ double double_normalize_pow10(double x, int *exp)
 }
 
 /* powers of ten, 10^(2^i). */
-unsigned int *get_pow10_table(void) { return &g_pow10_table; }
+double *get_pow10_table(void) { return g_pow10_table; }
 
 /* negative powers of ten, 10^-(2^i). */
-unsigned int *get_pow10_neg_table(void) { return &g_pow10_neg_table; }
+double *get_pow10_neg_table(void) { return g_pow10_neg_table; }
 
 /* extract fractional decimal digits from double in [0, 1) with rounding. */
 int double_extract_frac_digits(double x, int digits, char *out)

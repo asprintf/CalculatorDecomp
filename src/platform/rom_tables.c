@@ -1,5 +1,7 @@
 /* Standard ROM .rodata tables and strings moved out of link_rom.py splice. */
 
+#include "keypad.h"
+#include "nand_geom.h"
 #include "vic.h"
 #include "pool_table.h"
 
@@ -67,24 +69,22 @@ const unsigned int g_crc32_table[256] = {
     0xAFB010B1u, 0xAB710D06u, 0xA6322BDFu, 0xA2F33668u, 0xBCB4666Du, 0xB8757BDAu, 0xB5365D03u, 0xB1F740B4u,
 };
 
-/* Keypad positions {row, column}; NO_KEY ends a chord. g_keypad_ptr points here; keypad.c has the
-   layout (struct KeypadTable). */
-struct KeyPos { unsigned char row, col; };
 #define NO_KEY { 0xFF, 0xFF }
-const struct KeyPos g_keypad_keys[47] = {
-    { 7, 9 }, NO_KEY, NO_KEY, NO_KEY,           /* Ctrl */
-    { 6, 7 }, { 6, 5 }, { 5, 2 }, NO_KEY,       /* Esc, Menu, Minus */
-    { 6, 3 }, { 0, 1 }, { 5, 2 }, NO_KEY,       /* Doc, Enter, Minus */
-    { 6, 3 }, { 0, 1 }, { 6, 4 }, NO_KEY,       /* Doc, Enter, 2 */
-    { 6, 3 }, { 0, 1 }, { 2, 8 }, NO_KEY,       /* Doc, Enter, EE */
-    NO_KEY, NO_KEY, NO_KEY, NO_KEY,
-    { 0, 1 },                                   /* Enter */
-    /* digits 0 to 9 */
-    { 0, 7 }, { 1, 7 }, { 6, 4 }, { 1, 3 }, { 2, 7 },
-    { 5, 6 }, { 2, 3 }, { 3, 7 }, { 6, 6 }, { 3, 3 },
-    { 6, 3 }, { 0, 1 }, { 0, 7 }, NO_KEY,       /* Doc, Enter, 0: manufacturing data */
-    { 6, 0 }, { 5, 1 }, { 0, 7 }, NO_KEY,       /* Flag, Var, 0: recovery mode */
-    { 6, 0 }, { 5, 1 }, { 1, 3 }, NO_KEY,       /* Flag, Var, 3: boot loader */
+const struct KeypadTable g_keypad_keys = {
+    .ctrl = { { 7, 9 }, NO_KEY, NO_KEY, NO_KEY },
+    .esc_menu_minus = { { 6, 7 }, { 6, 5 }, { 5, 2 }, NO_KEY },
+    .doc_enter_minus = { { 6, 3 }, { 0, 1 }, { 5, 2 }, NO_KEY },
+    .doc_enter_2 = { { 6, 3 }, { 0, 1 }, { 6, 4 }, NO_KEY },
+    .doc_enter_ee = { { 6, 3 }, { 0, 1 }, { 2, 8 }, NO_KEY },
+    .empty = { NO_KEY, NO_KEY, NO_KEY, NO_KEY },
+    .enter = { 0, 1 },
+    .digits = {
+        { 0, 7 }, { 1, 7 }, { 6, 4 }, { 1, 3 }, { 2, 7 },
+        { 5, 6 }, { 2, 3 }, { 3, 7 }, { 6, 6 }, { 3, 3 }
+    },
+    .mfg_data = { { 6, 3 }, { 0, 1 }, { 0, 7 }, NO_KEY },
+    .recovery = { { 6, 0 }, { 5, 1 }, { 0, 7 }, NO_KEY },
+    .boot_loader = { { 6, 0 }, { 5, 1 }, { 1, 3 }, NO_KEY },
 };
 
 /* Data written across SDRAM by sdram_write_pattern and checked by sdram_verify_pattern. */
@@ -148,13 +148,19 @@ unsigned char TCD_Lowest_Set_Bit[256] = {
     4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0
 };
 
-unsigned int g_keypad_ptr = (unsigned int)g_keypad_keys;
+const struct KeypadTable *g_keypad_ptr = &g_keypad_keys;
 unsigned int g_verbose_log = 1;
 
-/* default NAND geometry (struct NandInfo in drv.h), replaced once the chip is probed. */
-unsigned int g_nand_info[11] = {
-    0u, 8u, 4u, 9u, 16u, 32u, 2048u, 2008u, 1u, 4u,
-    (unsigned int)"Not Present"
+/* NAND geometry until the chip is probed. */
+struct NandGeom g_nand_info = {
+    .pad_04 = { 8, 4 },
+    .page_shift = 9,
+    .spare_size = 16,
+    .block_pages = 32,
+    .blocks = 2048,
+    .field_1c = { 2008, 1 },
+    .user_spare = 4,
+    .name = "Not Present"
 };
 
 unsigned int g_wdog_ctrl = 3u;
@@ -172,7 +178,7 @@ struct VicIrqMap g_vic_irq_map = {
     19, 20, 21, 31, 23, 24, 25, 26,  5, 29 }
 };
 
-unsigned int g_sysmem_pool_ptr = (unsigned int)&g_sysmem_pool;
+void *g_sysmem_pool_ptr = &g_sysmem_pool;
 unsigned int g_rand_seed = 1;
 
 /* Powers of ten for double_normalize_pow10: 10^(2^i) and 10^-(2^i). */

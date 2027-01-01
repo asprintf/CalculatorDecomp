@@ -4,7 +4,7 @@
 #include "serial_flash_client.h"
 #include "drv.h"
 
-void *sfc_get_handle(void)
+struct Driver *sfc_get_handle(void)
 {
     if (!g_sfc_handle)
         g_sfc_handle = drv_open(16, -1);

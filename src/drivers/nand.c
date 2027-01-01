@@ -89,7 +89,7 @@ void nand_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         req->arg0 = (nand->busy != 0u) ? 2u : 0u;
         break;
     case 1000u:
-        memcpy((void *)req->arg1, nand_geom_get(), 44u);
+        memcpy((void *)req->arg1, nand_geom_get(), sizeof(struct NandGeom));
         break;
     case 1001u:
         page = (struct NandPageReq *)req->arg1;

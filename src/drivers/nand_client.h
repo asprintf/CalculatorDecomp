@@ -1,6 +1,11 @@
 #ifndef NAND_CLIENT_H
 #define NAND_CLIENT_H
 
+#include "nand_geom.h"
+
+extern struct NandGeom g_nand_info;     /* copy of the driver's geometry */
+extern unsigned int g_nand_info_loaded;
+
 /* Client wrappers for the NAND driver (8): reads and writes that skip bad blocks. */
 
 struct Driver;
@@ -16,7 +21,7 @@ int nand_cmd_read_pages(unsigned int tag, unsigned int addr, void *data, unsigne
 void nand_load_info(void);
 unsigned int nand_page_align_down(unsigned int addr);
 unsigned int nand_block_align_down(unsigned int addr);
-unsigned int nand_get_name(void);
+const char *nand_get_name(void);
 unsigned int nand_get_block_count(void);
 unsigned int nand_get_pages_per_block(void);
 unsigned int nand_get_page_size(void);

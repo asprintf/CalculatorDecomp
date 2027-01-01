@@ -94,7 +94,12 @@ struct PmuFreqTbl {
 };
 
 /* [0] 1 = the client reads the clock registers directly, [1] the driver handle */
-extern volatile unsigned int g_pmu_client[];
+struct PmuClient {
+    unsigned int direct_reads;      /* read the clock registers without asking the driver */
+    struct Driver *handle;
+};
+
+extern struct PmuClient g_pmu_client;
 extern const struct PmuFreqTbl g_pmu_freq_tbl;
 extern const unsigned int g_pmu_wakeup_names[17];
 extern unsigned long long g_idle_ticks_mode9;

@@ -141,7 +141,7 @@ void sdram_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
     }
 }
 
-void *sdram_get_handle(void)
+struct Driver *sdram_get_handle(void)
 {
     if (!g_sdram_handle)
         g_sdram_handle = drv_open(22, -1);

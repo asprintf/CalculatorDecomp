@@ -141,6 +141,7 @@ void nand_print_info(void)
 {
     unsigned int total = nand_get_block_size();
     unsigned int count = nand_get_block_count();
-    unsigned int f28 = nand_get_name();
-    console_printf("NAND Flash ID: %s (%d MB)\r\n", f28, ((total >> 10) * count) >> 10);
+    const char *name = nand_get_name();
+
+    console_printf("NAND Flash ID: %s (%d MB)\r\n", name, ((total >> 10) * count) >> 10);
 }

@@ -13,7 +13,9 @@ void nand_part_limit_to_chip(void);
 void nand_part_add_bad_blocks(int idx1, int idx2);
 void nand_part_skip_bad_start(int idx);
 void nand_part_locate_next(int a, int b);
-void *nand_part_get_handle(void);
+struct Driver;
+
+struct Driver *nand_part_get_handle(void);
 unsigned int nand_part_cmd_get_blocks(unsigned int arg);
 unsigned int nand_part_cmd_get_size(unsigned int arg);
 unsigned int nand_part_cmd_get_start(unsigned int arg);

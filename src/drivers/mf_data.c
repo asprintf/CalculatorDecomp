@@ -43,7 +43,7 @@ struct MfDesc {
 extern unsigned char *(*g_tlv_cbs[6])(const unsigned char *data, unsigned int len);
 
 
-void *mf_get_handle(void)
+struct Driver *mf_get_handle(void)
 {
     if (!g_mf_handle)
         g_mf_handle = drv_open(23, -1);

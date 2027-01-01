@@ -7,7 +7,9 @@
 
 struct SfcInfo;
 
-void *sfc_get_handle(void);
+struct Driver;
+
+struct Driver *sfc_get_handle(void);
 int sfc_cmd_xip_on(void);
 int sfc_cmd_read_flash_status(struct SfcCmd cmd, unsigned char *status, unsigned int ms);
 int sfc_cmd_read_data(struct SfcCmd cmd, void *buf, unsigned int len, unsigned int ms);

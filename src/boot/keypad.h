@@ -3,7 +3,26 @@
 
 /* Keypad driver: key state, chords, digits and interrupts. */
 
-struct KeyPair;
+/* A position in the key matrix. */
+struct KeyPair { unsigned char row, col; };
+
+/* The keys that the boot ROM looks for. A chord holds up to four keys; row 0xFF ends it. */
+struct KeypadTable {
+    struct KeyPair ctrl[4];
+    struct KeyPair esc_menu_minus[4];
+    struct KeyPair doc_enter_minus[4];
+    struct KeyPair doc_enter_2[4];
+    struct KeyPair doc_enter_ee[4];
+    struct KeyPair empty[4];
+    struct KeyPair enter;
+    struct KeyPair digits[10];
+    struct KeyPair mfg_data[4];       /* Doc + Enter + 0 */
+    struct KeyPair recovery[4];       /* Flag + Var + 0 */
+    struct KeyPair boot_loader[4];    /* Flag + Var + 3 */
+};
+
+extern const struct KeypadTable g_keypad_keys;
+extern const struct KeypadTable *g_keypad_ptr;
 
 void keypad_wait_release(void);
 unsigned char popcount_u32(unsigned int x);

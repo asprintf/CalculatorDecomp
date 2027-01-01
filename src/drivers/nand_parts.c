@@ -151,7 +151,7 @@ void nand_part_clear_handle(void)
     g_nand_part_handle = 0;
 }
 
-void *nand_part_get_handle(void)
+struct Driver *nand_part_get_handle(void)
 {
     if (!g_nand_part_handle)
         g_nand_part_handle = drv_open(24, -1);

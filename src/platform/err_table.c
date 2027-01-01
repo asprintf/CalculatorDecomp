@@ -1,10 +1,6 @@
-/* Error code names and messages, looked up by err_table_lookup in printf_fmt.c. */
+/* Error code names and messages, looked up by err_tbl_lookup_str in printf_fmt.c. */
 
-struct ErrMsg {
-    int code;
-    const char *name;
-    const char *text;
-};
+#include "err_table.h"
 
 struct ErrMsg g_err_msg_table[77] = {
     { 0, "ENOERR", "Successful Return" },

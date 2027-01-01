@@ -19,11 +19,12 @@ struct GpioPriv {
     void (*init)(void);          /* called first by gpio_init_hw, if set */
 };
 
+struct Driver;
 struct DrvReq;
 
 int gpio_is_valid(unsigned int slot);
 int gpio_deinit_hw(void);
-void *gpio_get_handle(void);
+struct Driver *gpio_get_handle(void);
 int gpio_ioctl(struct DrvReq *req);
 int gpio_get_pin_number(unsigned int arg);
 int gpio_int_disable(unsigned int slot);

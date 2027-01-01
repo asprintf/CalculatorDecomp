@@ -200,24 +200,6 @@ void TCC_Task_Timeout(unsigned char *task_p)
     TCT_Unprotect();
 }
 
-/* release active protection and suspend current task with reason 10. */
-int IOC_Suspend_Driver(void (*cleanup)(void *), void *info, unsigned int ticks)
-{
-    void *prot;
-    void *cur;
-
-    TCT_Check_Stack();
-    prot = TCD_Current_Thread->cur_protect;
-    TCT_Protect(&TCD_System_Protect);
-    if (prot) {
-        TCT_Unprotect_Specific(prot);
-        TCD_Current_Thread->susp_protect = prot;
-    }
-    cur = TCT_Current_Thread();
-    TCC_Suspend_Task(cur, 10u, cleanup, info, ticks);
-    return 0;
-}
-
 /* terminate a task control block and remove any active timer. */
 int TCC_Terminate_Task(unsigned char *task_p)
 {
@@ -624,25 +606,3 @@ int TCC_Delete_Task(void *task_p)
     return 0;
 }
 
-/* resume a task suspended by an I/O driver, keeping the caller's protection. */
-int IOC_Resume_Driver(void *task)
-{
-    void *prot;
-
-    TCT_Check_Stack();
-    prot = TCD_Current_Thread->cur_protect;
-    TCT_Protect(&TCD_System_Protect);
-    if (TCC_Resume_Task(task, 10u)) {
-        if (prot)
-            TCT_Unprotect_Specific(prot);
-        TCT_Control_To_System();
-    } else {
-        if (prot) {
-            TCT_Set_Current_Protect(prot);
-            TCT_Unprotect_Specific(&TCD_System_Protect);
-        } else {
-            TCT_Unprotect();
-        }
-    }
-    return 0;
-}

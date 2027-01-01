@@ -812,7 +812,7 @@ unsigned int pmu_wakeup_source_name(unsigned int idx)
 }
 
 /* while set, clock_get_* read the registers directly. Used before the PMU driver is running. */
-void pmu_set_direct_clock_reads(unsigned int val) { g_pmu_client[0] = val; }
+void pmu_set_direct_clock_reads(unsigned int val) { g_pmu_client.direct_reads = val; }
 
 /* atomically clear mask bits in *reg under RTOS IRQ lock. */
 void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask)

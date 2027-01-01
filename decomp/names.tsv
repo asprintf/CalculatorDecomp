@@ -906,7 +906,7 @@ addr	name	evidence
 0x00016A20	dma_hisr_trigger	src/drivers/dma.c
 0x00016A3C	INC_Initialize	src/nucleus/inc.c: Nucleus subsystem init and schedule
 0x00016AA0	IOC_Request_Driver	src/nucleus/ioc.c
-0x00016AC8	IOC_Suspend_Driver	src/nucleus/tcc.c: release protect and suspend task
+0x00016AC8	IOC_Suspend_Driver	src/nucleus/ioc.c: release protect and suspend task
 0x00016B38	IOC_Resume_Driver	Nucleus PLUS: TCC_Resume_Task(task, 10)
 0x00016BBC	IOC_Delete_Driver	src/nucleus/ioc.c
 0x00016C0C	IOC_Create_Driver	src/nucleus/ioc.c: NU_Create_Driver

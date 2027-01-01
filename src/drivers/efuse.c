@@ -5,7 +5,7 @@
 #include "drv.h"
 #include "pmu.h"
 
-void *efuse_get_handle(void)
+struct Driver *efuse_get_handle(void)
 {
     if (!g_efuse_handle)
         g_efuse_handle = drv_open(17, -1);

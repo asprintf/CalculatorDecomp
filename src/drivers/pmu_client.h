@@ -3,7 +3,9 @@
 
 /* Client wrappers for the PMU driver (15). */
 
-void *pmu_get_handle(void);
+struct Driver;
+
+struct Driver *pmu_get_handle(void);
 unsigned int pmu_cmd_get_on_key_level(void);
 void pmu_cmd_clear_804_bit8(void);
 unsigned int pmu_cmd_reset(void);

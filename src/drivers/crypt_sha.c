@@ -82,7 +82,7 @@ void crypt_sha_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
     }
 }
 
-void *crypt_sha_get_handle(void)
+struct Driver *crypt_sha_get_handle(void)
 {
     if (!g_crypt_sha_handle)
         g_crypt_sha_handle = drv_open(14, -1);

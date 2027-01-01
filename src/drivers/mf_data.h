@@ -6,7 +6,7 @@
 struct DrvReq;
 struct MfDesc;
 
-void *mf_get_handle(void);
+struct Driver *mf_get_handle(void);
 int mf_ioctl(struct DrvReq *req);
 int mf_cmd_read_code(void *ptr);
 unsigned int mf_cmd_get_code_size(void);

@@ -11,7 +11,7 @@ unsigned int sdram_total_size(void);
 int sdram_init_done(void *unused);
 void sdram_set_init_table(const struct Driver *drv, unsigned int count, const void *src);
 void sdram_replay_init_table(int mode);
-void *sdram_get_handle(void);
+struct Driver *sdram_get_handle(void);
 int sdram_ioctl(struct DrvReq *req);
 unsigned int sdram_cmd_get_size_mb(void);
 void sdram_cmd_init(unsigned int val);

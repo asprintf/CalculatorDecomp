@@ -47,26 +47,15 @@ struct Driver {
     unsigned int base;          /* +0x84: register base (serial ports only) */
 };
 
-struct NandInfo {
-    unsigned char bytes_00[12];
-    unsigned int page_shift;
-    unsigned int spare_size;
-    unsigned int pages_per_block;
-    unsigned int block_count;
-    unsigned char bytes_1c[12];
-    const char *name;
-};
-
-/* Cached driver handles (volatile so getters match ROM reloads) */
-extern void * volatile g_nand_handle;
-extern void * volatile g_crypt_sha_handle;
-extern void * volatile g_sfc_handle;
-extern void * volatile g_efuse_handle;
-extern void * volatile g_sdram_handle;
-extern void * volatile g_mf_handle;
-extern void * volatile g_nand_part_handle;
-extern void * volatile g_ptt_handle;
-extern struct NandInfo g_nand_info;
+/* Cached driver handles */
+extern struct Driver *g_nand_handle;
+extern struct Driver *g_crypt_sha_handle;
+extern struct Driver *g_sfc_handle;
+extern struct Driver *g_efuse_handle;
+extern struct Driver *g_sdram_handle;
+extern struct Driver *g_mf_handle;
+extern struct Driver *g_nand_part_handle;
+extern struct Driver *g_ptt_handle;
 
 /* The device table (drv_table.c) runs from start to end. */
 extern struct Driver *g_init_tbl_start[];

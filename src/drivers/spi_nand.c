@@ -9,7 +9,6 @@
 #include "nand.h"
 #include "nand_client.h"
 #include "nand_geom.h"
-#include "nucleus/nucleus.h"
 #include "serial_flash_client.h"
 
 

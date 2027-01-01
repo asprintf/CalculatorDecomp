@@ -33,12 +33,12 @@ int isspace(int c);
 void reverse_bytes(unsigned char *buf, unsigned int len);
 int va_arg_double_abs(va_list *ap, double *out);
 int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags);
-unsigned int err_tbl_lookup_str(unsigned int key, char *dst);
+unsigned int err_tbl_lookup_str(int key, char *dst);
 void strcpy_inline(char *dst, const char *src);
-unsigned int *get_pow10_table(void);
-unsigned int *get_pow10_neg_table(void);
-char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6);
-void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags);
+double *get_pow10_table(void);
+double *get_pow10_neg_table(void);
+char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, int flags);
+void fmt_scientific_exp(char *buf, const char *digits, int exp, int len, int prec, int flags);
 double double_normalize_pow10(double x, int *exp);
 int double_extract_frac_digits(double x, int digits, char *out);
 
