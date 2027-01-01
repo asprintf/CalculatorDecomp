@@ -3695,8 +3695,8 @@
   },
   "00018488": {
    "name": "rsa_i2d_priv_key",
-   "status": "differs",
-   "score": 0.427
+   "status": "match",
+   "score": 1.0
   },
   "00018654": {
    "name": "rsa_i2d_pub_key_seq",
@@ -4000,8 +4000,8 @@
   },
   "0001AEF0": {
    "name": "rsa_priv_decrypt",
-   "status": "differs",
-   "score": 0.957
+   "status": "match",
+   "score": 1.0
   },
   "0001B120": {
    "name": "rsa_priv_encrypt",
@@ -4145,13 +4145,13 @@
   },
   "0001CD88": {
    "name": "bn_mod_exp_mont",
-   "status": "differs",
-   "score": 0.504
+   "status": "match",
+   "score": 1.0
   },
   "0001D1DC": {
    "name": "bn_mod_exp_simple",
-   "status": "differs",
-   "score": 0.4
+   "status": "match",
+   "score": 1.0
   },
   "0001D5EC": {
    "name": "bn_mod_norm",

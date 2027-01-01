@@ -836,8 +836,8 @@ addr	name	evidence
 0x000183CC	ncs_i2d_x509_sig_stub	returns 0
 0x000183D4	ncs_d2i_x509_sig_stub	returns 0
 0x000183DC	ncs_rand_bytes_stub	returns 0
-0x000183E4	ncs_bn_recp_ctx_init_nop	src/ncs_bn.c
-0x000183E8	ncs_bn_recp_ctx_free_nop	src/ncs_bn.c
+0x000183E4	ncs_bn_recp_ctx_init_nop	src/nucleus/nucleus_init.c
+0x000183E8	ncs_bn_recp_ctx_free_nop	src/nucleus/nucleus_init.c
 0x000183EC	ncs_bn_recp_ctx_set_stub	returns 0
 0x000183F4	ncs_bn_mod_mul_recp_stub	returns 0
 0x000183FC	ncs_obj_nid2obj_stub	returns 0

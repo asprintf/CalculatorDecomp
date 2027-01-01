@@ -14,7 +14,6 @@ void *g_ncs_locks[10] = { 0 };
 
 extern unsigned int g_ncs_fe40;
 extern unsigned int g_ncs_fe44;
-extern unsigned int g_ncs_fe48[];
 extern unsigned int g_ncs_sem3_fdc8[];
 void bn_mul_normal(unsigned int *r, const unsigned int *a, int na, const unsigned int *b, int nb);
 
@@ -1079,40 +1078,66 @@ err:
     return ok;
 }
 
+extern struct NcsBn g_ncs_fe48[];
+
+/* Reciprocal context (52 bytes; every call that takes it is a stub in this ROM). */
+struct NcsRecp {
+    struct NcsBn n;
+    struct NcsBn nr;
+    int num_bits;
+    int shift;
+    int flags;
+};
+
+/* The order of the local declarations here decides GCC's register choice. */
 int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p, const unsigned int *m_raw, unsigned int *ctx)
 {
     struct NcsBn *r = (struct NcsBn *)r_raw;
+    int i;
+    struct NcsBn *prev;
+    int j;
+    int bits;
+    struct NcsBn *cur;
+    int wstart;
+    int wvalue;
+    int wend;
     const struct NcsBn *m = (const struct NcsBn *)m_raw;
-    struct NcsBn *val = (struct NcsBn *)g_ncs_fe48;
-    int i, j, bits, ret = 0, wstart, wend, window, wvalue;
-    int start = 1, ts = 0;
+    struct NcsRecp recp;
+    int start = 1;
     struct NcsBn *aa;
+    struct NcsBn *val = g_ncs_fe48;
+    int window;
+    int ts = 0;
+    int ret = 0;
 
     bits = (int)bn_num_bits((unsigned int **)p);
-    if (bits == 0)
-        return bn_set_word((unsigned int *)r, 1u);
+    if (bits == 0) {
+        ret = bn_set_word((unsigned int *)r, 1u);
+        return ret;
+    }
     ncs_stream_push((struct NcsStream *)ctx);
     if ((aa = (struct NcsBn *)ncs_bn_ctx_get((struct Stream8 *)ctx)) == 0)
-        goto err_unlock;
+        goto err;
+    ncs_bn_recp_ctx_init_nop(&recp);
     if (m->neg) {
         if (!bn_copy((unsigned int *)aa, (const unsigned int *)m))
-            goto err_unlock;
+            goto err;
         aa->neg = 0;
-        if (ncs_bn_recp_ctx_set_stub() <= 0)
-            goto err_unlock;
+        if (ncs_bn_recp_ctx_set_stub(&recp, aa, ctx) <= 0)
+            goto err;
     } else {
-        if (ncs_bn_recp_ctx_set_stub() <= 0)
-            goto err_unlock;
+        if (ncs_bn_recp_ctx_set_stub(&recp, m, ctx) <= 0)
+            goto err;
     }
     if (SMC_Obtain_Semaphore(&g_ncs_sem3_fdc8, -1) != 0) {
         g_ncs_fe44 = 2u;
-        goto err_unlock;
-    }
-    zero_20_bytes(&val[0]);
-    ts = 1;
-    if (!bn_mod_norm((unsigned int *)&val[0], (unsigned int *)a, (unsigned int *)m, ctx))
         goto err;
-    if ((val[0].top == 1 && val[0].d[0] == 0u) || val[0].top == 0) {
+    }
+    zero_20_bytes(&g_ncs_fe48[0]);
+    ts = 1;
+    if (!bn_mod_norm((unsigned int *)&g_ncs_fe48[0], (unsigned int *)a, (unsigned int *)m, ctx))
+        goto err;
+    if ((g_ncs_fe48[0].top == 1 && g_ncs_fe48[0].d[0] == 0u) || g_ncs_fe48[0].top == 0) {
         ret = bn_set_word((unsigned int *)r, 0u);
         goto err;
     }
@@ -1127,13 +1152,16 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
     else
         window = 1;
     if (window > 1) {
-        if (!ncs_bn_mod_mul_recp_stub())
+        if (!ncs_bn_mod_mul_recp_stub(aa, &g_ncs_fe48[0], &g_ncs_fe48[0], &recp, ctx))
             goto err;
         j = 1 << (window - 1);
+        prev = val;
         for (i = 1; i < j; i++) {
-            zero_20_bytes(&val[i]);
-            if (!ncs_bn_mod_mul_recp_stub())
+            cur = prev + 1;
+            zero_20_bytes(cur);
+            if (!ncs_bn_mod_mul_recp_stub(cur, prev, aa, &recp, ctx))
                 goto err;
+            prev = cur;
         }
         ts = i;
     }
@@ -1146,7 +1174,7 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
     for (;;) {
         if (asn1_get_bit(p, wstart) == 0) {
             if (!start) {
-                if (!ncs_bn_mod_mul_recp_stub())
+                if (!ncs_bn_mod_mul_recp_stub(r, r, r, &recp, ctx))
                     goto err;
             }
             if (wstart == 0)
@@ -1169,11 +1197,11 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
         j = wend + 1;
         if (!start) {
             for (i = 0; i < j; i++) {
-                if (!ncs_bn_mod_mul_recp_stub())
+                if (!ncs_bn_mod_mul_recp_stub(r, r, r, &recp, ctx))
                     goto err;
             }
         }
-        if (!ncs_bn_mod_mul_recp_stub())
+        if (!ncs_bn_mod_mul_recp_stub(r, r, &g_ncs_fe48[wvalue >> 1], &recp, ctx))
             goto err;
         wstart -= wend + 1;
         wvalue = 0;
@@ -1185,29 +1213,40 @@ int bn_mod_exp_simple(unsigned int *r_raw, unsigned int a, const unsigned int *p
 err:
     ncs_bn_ctx_end((struct Stream8 *)ctx);
     for (i = 0; i < ts; i++)
-        bn_clear_free((unsigned int *)&val[i]);
+        bn_clear_free((unsigned int *)&g_ncs_fe48[i]);
     if (SMC_Release_Semaphore(&g_ncs_sem3_fdc8) != 0)
         g_ncs_fe44 = 2u;
+    ncs_bn_recp_ctx_free_nop(&recp);
     return ret;
-err_unlock:
-    ncs_bn_ctx_end((struct Stream8 *)ctx);
-    return 0;
 }
 
 /* bn_div moved to src/ncs_bn_div.c. */
 
 /* 0x0001CD88: Montgomery sliding-window modular exponentiation (NCS bigint). */
+/* The order of the local declarations here decides GCC's register choice. */
 int bn_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int *p, unsigned int *m_raw, unsigned int *ctx, unsigned int *mont_in_raw)
 {
     struct NcsBn *rr = (struct NcsBn *)r_raw;
     struct NcsBn *a = (struct NcsBn *)a_raw;
     struct NcsBn *m = (struct NcsBn *)m_raw;
     struct NcsMont *in_mont = (struct NcsMont *)mont_in_raw;
-    struct NcsBn *val = (struct NcsBn *)g_ncs_fe48;
-    int i, j, bits, ret = 0, wstart, wend, window, wvalue;
-    int start = 1, ts = 0;
-    struct NcsBn *d, *r, *aa;
+    int i;
+    int j;
+    int window;
+    int wstart;
+    struct NcsBn *aa;
+    struct NcsBn *d;
+    int ts = 0;
+    int wvalue;
     struct NcsMont *mont = 0;
+    int ret = 0;
+    int bits;
+    struct NcsBn *val = (struct NcsBn *)g_ncs_fe48;
+    int start = 1;
+    int wend;
+    struct NcsBn *r;
+    struct NcsBn *prev;
+    struct NcsBn *cur;
 
     if ((m->d[0] & 1u) == 0u)
         return 0;
@@ -1262,10 +1301,15 @@ int bn_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
         if (!bn_mod_mul_montgomery((unsigned int *)d, (int)&val[0], (int)&val[0], (unsigned int *)mont, ctx))
             goto err;
         j = 1 << (window - 1);
-        for (i = 1; i < j; i++) {
-            zero_20_bytes(&val[i]);
-            if (!bn_mod_mul_montgomery((unsigned int *)&val[i], (int)&val[i - 1], (int)d, (unsigned int *)mont, ctx))
+        prev = val;
+        i = 1;
+        while (i < j) {
+            cur = prev + 1;
+            zero_20_bytes(cur);
+            i++;
+            if (!bn_mod_mul_montgomery((unsigned int *)cur, (int)prev, (int)d, (unsigned int *)mont, ctx))
                 goto err;
+            prev = cur;
         }
         ts = i;
     }
@@ -1409,12 +1453,6 @@ int rsa_obj_free_fields(unsigned int *obj)
 
 
 void ncs_x509_sig_free_nop(void *p) { (void)p; }
-
-
-void ncs_bn_recp_ctx_init_nop(void) {}
-
-
-void ncs_bn_recp_ctx_free_nop(void) {}
 
 
 /* 0x0001C798: pop the last pushed stream value back into val, clearing overflow. */

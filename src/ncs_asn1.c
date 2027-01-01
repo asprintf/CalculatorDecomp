@@ -12,8 +12,6 @@ extern const unsigned int g_asn1_len_lut[3];
 extern unsigned int g_var_22408[];
 extern void *nu_alloc_zero_8(unsigned int size);
 extern void *ncs_default_rsa_meth_get(void);
-extern int ncs_rsa_meth_init(void *rsa);
-extern int ncs_rsa_meth_finish(void *rsa);
 extern int ncs_bn_ctx_get_stub(void);
 
 struct NcsBn {

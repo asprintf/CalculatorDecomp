@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 935/973 functions byte-matched (96.1%), 83.3% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 939/973 functions byte-matched (96.5%), 85.9% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">973/973 reconstructed, 955 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">935</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">38</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">939</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">34</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="110.8" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f0 sep1" x="21.0" y="131.4" width="26.1" height="25.1"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -111,8 +111,8 @@
 </g>
 <g><title>0x01C000: 27 of 27 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="254.2" width="59.7" height="42.7"><title>0001C888 bn_div, 1280 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="80.7" y="254.2" width="51.1" height="42.7"><title>0001CD88 bn_mod_exp_mont, 1096 bytes, tested</title></rect>
-<rect class="f1 sep1" x="21.0" y="296.9" width="37.1" height="49.5"><title>0001D1DC bn_mod_exp_simple, 924 bytes, tested</title></rect>
+<rect class="f0 sep1" x="80.7" y="254.2" width="51.1" height="42.7"><title>0001CD88 bn_mod_exp_mont, 1096 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="21.0" y="296.9" width="37.1" height="49.5"><title>0001D1DC bn_mod_exp_simple, 924 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="21.0" y="346.4" width="37.1" height="32.4"><title>0001D984 bn_from_montgomery, 604 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="21.0" y="378.8" width="37.1" height="24.2"><title>0001D72C bn_mont_ctx_set, 452 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="58.1" y="296.9" width="26.7" height="30.7"><title>0001C108 bn_mul_add_words, 412 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -227,7 +227,7 @@
 <g><title>0x01A000: 42 of 42 functions reconstructed</title>
 <rect class="f0 sep1" x="133.8" y="308.9" width="42.0" height="40.9"><title>0001A938 rsa_crt_mod_exp, 904 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="133.8" y="349.8" width="42.0" height="28.2"><title>0001B33C rsa_pub_encrypt, 624 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="133.8" y="378.0" width="42.0" height="25.0"><title>0001AEF0 rsa_priv_decrypt, 552 bytes, tested</title></rect>
+<rect class="f0 sep1" x="133.8" y="378.0" width="42.0" height="25.0"><title>0001AEF0 rsa_priv_decrypt, 552 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="175.8" y="308.9" width="31.0" height="33.3"><title>0001ACC4 rsa_pub_decrypt, 544 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="175.8" y="342.2" width="31.0" height="32.6"><title>0001B120 rsa_priv_encrypt, 532 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="175.8" y="374.8" width="31.0" height="28.2"><title>0001B9D0 oaep_unpad, 460 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -543,7 +543,7 @@
 <rect class="f1 sep1" x="448.7" y="88.0" width="39.5" height="53.5"><title>000187C4 rsa_d2i_priv_key, 1104 bytes, tested</title></rect>
 <rect class="f1 sep1" x="448.7" y="141.5" width="39.5" height="24.8"><title>00019A48 asn1_c2i_int, 512 bytes, tested</title></rect>
 <rect class="f0 sep1" x="448.7" y="166.3" width="39.5" height="21.9"><title>00018C1C rsa_d2i_pub_key, 452 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="488.2" y="88.0" width="28.9" height="29.7"><title>00018488 rsa_i2d_priv_key, 448 bytes, tested</title></rect>
+<rect class="f0 sep1" x="488.2" y="88.0" width="28.9" height="29.7"><title>00018488 rsa_i2d_priv_key, 448 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="488.2" y="117.7" width="28.9" height="23.8"><title>00018160 rsa_sign_digest_info, 360 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="488.2" y="141.5" width="28.9" height="23.6"><title>00018654 rsa_i2d_pub_key_seq, 356 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="488.2" y="165.1" width="28.9" height="23.0"><title>00019CE8 asn1_i2c_int, 348 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1039,13 +1039,13 @@
 <text class="m" font-size="11" x="20" y="457">000144D4</text><text font-size="11" x="86" y="457">vsnprintf_bounded</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">3548, 5%</text>
 <text class="m" font-size="11" x="20" y="474">00013B50</text><text font-size="11" x="86" y="474">vsprintf_ext</text><rect class="f1" x="250" y="465" width="285.5" height="9" rx="2"/><text font-size="11" x="541.5" y="474">2412, 9%</text>
 <text class="m" font-size="11" x="20" y="491">000187C4</text><text font-size="11" x="86" y="491">rsa_d2i_priv_key</text><rect class="f1" x="250" y="482" width="130.7" height="9" rx="2"/><text font-size="11" x="386.7" y="491">1104, 97%</text>
-<text class="m" font-size="11" x="20" y="508">0001CD88</text><text font-size="11" x="86" y="508">bn_mod_exp_mont</text><rect class="f1" x="250" y="499" width="129.7" height="9" rx="2"/><text font-size="11" x="385.7" y="508">1096, 50%</text>
-<text class="m" font-size="11" x="20" y="525">0001D1DC</text><text font-size="11" x="86" y="525">bn_mod_exp_simple</text><rect class="f1" x="250" y="516" width="109.4" height="9" rx="2"/><text font-size="11" x="365.4" y="525">924, 40%</text>
-<text class="m" font-size="11" x="20" y="542">00003430</text><text font-size="11" x="86" y="542">tlv_parse_fw_header</text><rect class="f1" x="250" y="533" width="96.6" height="9" rx="2"/><text font-size="11" x="352.6" y="542">816, 64%</text>
-<text class="m" font-size="11" x="20" y="559">00015C2C</text><text font-size="11" x="86" y="559">fmt_double_efg</text><rect class="f1" x="250" y="550" width="85.2" height="9" rx="2"/><text font-size="11" x="341.2" y="559">720, 14%</text>
-<text class="m" font-size="11" x="20" y="576">00010958</text><text font-size="11" x="86" y="576">tlv_verify_signed_image</text><rect class="f1" x="250" y="567" width="77.7" height="9" rx="2"/><text font-size="11" x="333.7" y="576">656, 64%</text>
-<text class="m" font-size="11" x="20" y="593">00015878</text><text font-size="11" x="86" y="593">fmt_decimal_digits</text><rect class="f1" x="250" y="584" width="70.1" height="9" rx="2"/><text font-size="11" x="326.1" y="593">592, 7%</text>
-<text class="m" font-size="11" x="20" y="610">0001AEF0</text><text font-size="11" x="86" y="610">rsa_priv_decrypt</text><rect class="f1" x="250" y="601" width="65.3" height="9" rx="2"/><text font-size="11" x="321.3" y="610">552, 96%</text>
-<text class="m" font-size="11" x="20" y="627">00004DB8</text><text font-size="11" x="86" y="627">spi_nand_program_page</text><rect class="f1" x="250" y="618" width="60.6" height="9" rx="2"/><text font-size="11" x="316.6" y="627">512, 48%</text>
-<text class="m" font-size="11" x="20" y="644">00019A48</text><text font-size="11" x="86" y="644">asn1_c2i_int</text><rect class="f1" x="250" y="635" width="60.6" height="9" rx="2"/><text font-size="11" x="316.6" y="644">512, 97%</text>
+<text class="m" font-size="11" x="20" y="508">00003430</text><text font-size="11" x="86" y="508">tlv_parse_fw_header</text><rect class="f1" x="250" y="499" width="96.6" height="9" rx="2"/><text font-size="11" x="352.6" y="508">816, 64%</text>
+<text class="m" font-size="11" x="20" y="525">00015C2C</text><text font-size="11" x="86" y="525">fmt_double_efg</text><rect class="f1" x="250" y="516" width="85.2" height="9" rx="2"/><text font-size="11" x="341.2" y="525">720, 14%</text>
+<text class="m" font-size="11" x="20" y="542">00010958</text><text font-size="11" x="86" y="542">tlv_verify_signed_image</text><rect class="f1" x="250" y="533" width="77.7" height="9" rx="2"/><text font-size="11" x="333.7" y="542">656, 64%</text>
+<text class="m" font-size="11" x="20" y="559">00015878</text><text font-size="11" x="86" y="559">fmt_decimal_digits</text><rect class="f1" x="250" y="550" width="70.1" height="9" rx="2"/><text font-size="11" x="326.1" y="559">592, 7%</text>
+<text class="m" font-size="11" x="20" y="576">00004DB8</text><text font-size="11" x="86" y="576">spi_nand_program_page</text><rect class="f1" x="250" y="567" width="60.6" height="9" rx="2"/><text font-size="11" x="316.6" y="576">512, 48%</text>
+<text class="m" font-size="11" x="20" y="593">00019A48</text><text font-size="11" x="86" y="593">asn1_c2i_int</text><rect class="f1" x="250" y="584" width="60.6" height="9" rx="2"/><text font-size="11" x="316.6" y="593">512, 97%</text>
+<text class="m" font-size="11" x="20" y="610">00016544</text><text font-size="11" x="86" y="610">double_extract_frac_digits</text><rect class="f1" x="250" y="601" width="58.7" height="9" rx="2"/><text font-size="11" x="314.7" y="610">496, 28%</text>
+<text class="m" font-size="11" x="20" y="627">000110A4</text><text font-size="11" x="86" y="627">mmu_init_sdram_tables</text><rect class="f1" x="250" y="618" width="53.5" height="9" rx="2"/><text font-size="11" x="309.5" y="627">452, 43%</text>
+<text class="m" font-size="11" x="20" y="644">0000F548</text><text font-size="11" x="86" y="644">xmodem_recv_packet</text><rect class="f1" x="250" y="635" width="50.7" height="9" rx="2"/><text font-size="11" x="306.7" y="644">428, 99%</text>
 </svg>

@@ -586,50 +586,56 @@ free_key:
 int rsa_i2d_priv_key(const unsigned int *obj, unsigned char **pp)
 {
     const struct NcsRsa *rsa = (const struct NcsRsa *)obj;
-    struct NcsBn *bs[8];
-    struct Asn1Int a;
-    unsigned char ver;
-    int i, max_len = 0, len, ret;
+    struct NcsBn *num[9];
+    unsigned char data[1];
+    struct Asn1Int bs;
+    int j;
+    int i;
+    int tot;
+    int t;
+    int len;
+    int max = 0;
+    unsigned char *p;
 
-    if (!rsa)
+    if (rsa == 0)
         return 0;
-    bs[0] = rsa->n;
-    bs[1] = rsa->e;
-    bs[2] = rsa->d;
-    bs[3] = rsa->p;
-    bs[4] = rsa->q;
-    bs[5] = rsa->dmp1;
-    bs[6] = rsa->dmq1;
-    bs[7] = rsa->iqmp;
-    a.length = 1;
-    a.type = 2;
-    a.data = &ver;
-    ver = (unsigned char)(rsa->version & 0x7Fu);
-    len = (int)asn1_i2d_int(&a, 0);
-    for (i = 0; i < 8; i++) {
-        int bits = (int)bn_num_bits((unsigned int **)bs[i]);
-        int bytes = bits ? (bits / 8 + 1) : 0;
-        if (bytes > max_len)
-            max_len = bytes;
-        len += asn1_object_size(0, bytes, bs[i]->neg ? 0x102 : 2);
+    num[1] = rsa->n;
+    num[2] = rsa->e;
+    num[3] = rsa->d;
+    num[4] = rsa->p;
+    num[5] = rsa->q;
+    num[6] = rsa->dmp1;
+    num[7] = rsa->dmq1;
+    num[8] = rsa->iqmp;
+    bs.length = 1;
+    bs.data = data;
+    bs.type = 2;
+    data[0] = (unsigned char)(rsa->version & 0x7F);
+    tot = asn1_i2d_int(&bs, 0);
+    for (i = 1; i < 9; i++) {
+        j = bn_num_bits((unsigned int **)num[i]);
+        len = (j == 0) ? 0 : ((j / 8) + 1);
+        if (len > max)
+            max = len;
+        len = asn1_object_size(0, len, num[i]->neg ? 0x102 : 2);
+        tot += len;
     }
-    ret = asn1_object_size(1, len, 16);
-    if (pp) {
-        unsigned char *p = *pp;
-        asn1_put_object(&p, 1, len, 16, 0);
-        asn1_i2d_int(&a, &p);
-        if (DMC_Allocate_Memory(
-                g_ncs_fe40, &a.data, (unsigned int)(max_len + 4), 0u) != 0)
-            return -1;
-        for (i = 0; i < 8; i++) {
-            a.length = bn_bn2bin((const unsigned int *)bs[i], a.data);
-            asn1_i2d_int(&a, &p);
-        }
-        if (DMC_Deallocate_Memory(a.data) != 0)
-            g_ncs_fe44 = 2u;
-        *pp = p;
+    t = asn1_object_size(1, tot, 16);
+    if (pp == 0)
+        return t;
+    p = *pp;
+    asn1_put_object(&p, 1, tot, 16, 0);
+    asn1_i2d_int(&bs, &p);
+    if (DMC_Allocate_Memory(g_ncs_fe40, &bs.data, (unsigned int)(max + 4), 0u) != 0)
+        return -1;
+    for (i = 1; i < 9; i++) {
+        bs.length = bn_bn2bin((const unsigned int *)num[i], bs.data);
+        asn1_i2d_int(&bs, &p);
     }
-    return ret;
+    if (DMC_Deallocate_Memory(bs.data) != 0)
+        g_ncs_fe44 = 2u;
+    *pp = p;
+    return t;
 }
 
 /* 0x00018C1C: DER-decode RSA public key (n, e) SEQUENCE. */
@@ -768,7 +774,7 @@ int rsa_priv_decrypt(int flen, const unsigned char *from, unsigned char *to, uns
     unsigned int bn_in[5], bn_out[5];
     unsigned int *ctx;
     unsigned char *buf = 0;
-    int ksz, rc = -1, ok;
+    int ksz, rc = -1, ok, n;
 
     zero_20_bytes(bn_in);
     zero_20_bytes(bn_out);
@@ -793,16 +799,27 @@ int rsa_priv_decrypt(int flen, const unsigned char *from, unsigned char *to, uns
             *(int (**)(unsigned int *, unsigned int *, unsigned int, unsigned int, unsigned int *, unsigned int))(rsa[2] + 20u);
         ok = mod_exp(bn_out, bn_in, rsa[5], rsa[3], ctx, 0u);
     }
-    if (ok) {
-        int n = bn_bn2bin(bn_out, buf);
-        switch (pad) {
-        case 1: rc = pkcs1_check_type2(to, ksz, buf, n, ksz); break;
-        case 4: rc = oaep_unpad(to, ksz, buf, n, ksz, 0, 0); break;
-        case 2: rc = pkcs1_check_type2_sslv23(to, ksz, buf, n, ksz); break;
-        case 3: rc = rsa_pad_none_right_align(to, ksz, buf, n, (unsigned int)ksz); break;
-        default: rc = -1; break;
-        }
+    if (!ok)
+        goto cleanup;
+    n = bn_bn2bin(bn_out, buf);
+    switch (pad) {
+    case 1:
+        rc = pkcs1_check_type2(to, ksz, buf, n, ksz);
+        break;
+    case 4:
+        rc = oaep_unpad(to, ksz, buf, n, ksz, 0, 0);
+        break;
+    case 2:
+        rc = pkcs1_check_type2_sslv23(to, ksz, buf, n, ksz);
+        break;
+    case 3:
+        rc = rsa_pad_none_right_align(to, ksz, buf, n, (unsigned int)ksz);
+        break;
+    default:
+        break;
     }
+    if (rc < 0) /* OpenSSL raises its "padding check failed" error here */
+        goto cleanup;
 cleanup:
     ncs_bn_ctx_free(ctx);
 done:
