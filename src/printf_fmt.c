@@ -35,35 +35,25 @@ double double_normalize_pow10(double x, int *exp);
 /* 0x00015878: format digit string with decimal exponent and precision (max 78 chars). */
 char *fmt_decimal_digits(char *dst, const char *digits, int exp, int len, int prec, unsigned int arg6)
 {
-    char *end = dst + 78;
     int i = 0;
+    char *end = dst + 78;
 
     g_var_fcb0 = arg6;
     if (exp < 0) {
         *dst++ = '0';
     } else {
-        while (exp >= 0 && dst < end) {
+        do {
             *dst++ = (i < len) ? digits[i++] : '0';
-            exp--;
-        }
+        } while (--exp >= 0 && dst < end);
     }
     if (prec > 0 && dst < end) {
-        int rem = prec;
-
         *dst++ = '.';
-        while (exp < -1 && rem > 0 && dst < end) {
+        while (++exp < 0 && --prec >= 0 && dst < end)
             *dst++ = '0';
-            exp++;
-            rem--;
-        }
-        while (i < len && rem > 0 && dst < end) {
+        while (i < len && --prec >= 0 && dst < end)
             *dst++ = digits[i++];
-            rem--;
-        }
-        while (rem > 0 && dst < end) {
+        while (--prec >= 0 && dst < end)
             *dst++ = '0';
-            rem--;
-        }
     }
     *dst = '\0';
     return dst;
@@ -77,96 +67,102 @@ void fmt_scientific_exp(char *buf, int a1, int exp, int a3, int a4, int flags)
     fmt_decimal_digits(buf, (const char *)a1, 0, a3, a4, flags);
     while (*buf != '\0')
         buf++;
-    if (buf >= end)
-        goto done;
-    *buf++ = (flags & 2) ? 'E' : 'e';
-    if (buf >= end)
-        goto done;
-    if (exp < 0) {
-        exp = -exp;
-        *buf++ = '-';
-    } else {
-        *buf++ = '+';
+    if (buf < end)
+        *buf++ = (flags & 2) ? 'E' : 'e';
+    if (buf < end) {
+        if (exp < 0) {
+            *buf++ = '-';
+            exp = -exp;
+        } else {
+            *buf++ = '+';
+        }
     }
     if (exp > 99 || (flags & 4)) {
-        if (buf >= end)
-            goto done;
-        *buf++ = (char)(exp / 100 + '0');
-        exp %= 100;
+        if (buf < end) {
+            *buf++ = (char)(exp / 100 + '0');
+            exp %= 100;
+        }
     }
-    if (buf >= end)
-        goto done;
-    *buf++ = (char)(exp / 10 + '0');
-    if (buf >= end)
-        goto done;
-    *buf++ = (char)(exp % 10 + '0');
-done:
+    if (buf < end) {
+        *buf++ = (char)(exp / 10 + '0');
+        exp %= 10;
+    }
+    if (buf < end)
+        *buf++ = (char)(exp + '0');
     *buf = '\0';
 }
 
 /* 0x00015C2C: format double for printf specifiers 'e', 'f', 'g'. */
+typedef void (*FmtFn)(char *, const char *, int, int, int, int);
+
 unsigned int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags)
 {
-    double v = *valp;
-    union { double d; unsigned long long u; } bits;
-    char digits[20];
     int exp;
+    double v;
+    short *w = (short *)&v;
+    char digits[20];
     int ndig;
+    int n;
+    FmtFn fn;
 
-    bits.d = v;
-    if ((bits.u & 0x7FF0000000000000ULL) == 0x7FF0000000000000ULL) {
-        if ((bits.u & 0x000FFFFFFFFFFFFFULL) != 0ULL)
-            strcpy_inline(buf, "NaN");
-        else
+    v = *valp;
+    if ((w[3] & 0x7FF0) == 0x7FF0) {
+        /* All mantissa bits clear means infinity. */
+        if (!((((unsigned short *)w)[3] & 0xF) | w[2] | w[1] | w[0]))
             strcpy_inline(buf, "INF");
+        else
+            strcpy_inline(buf, "NaN");
         return strlen(buf);
     }
-    if ((flags & 8) == 0)
+    if (!(flags & 8))
         prec = 6;
     v = double_normalize_pow10(v, &exp);
-    if (spec == 'f') {
-        int p = (prec < 0) ? 0 : prec;
-
-        ndig = p + exp;
-        if (ndig <= 0) {
+    switch (spec) {
+    case 'e':
+        if (prec < 0) {
             ndig = 1;
-            digits[0] = (v >= 0.5) ? '1' : '0';
+            prec = 0;
         } else {
-            if (ndig >= 16)
-                ndig = 16;
-            exp += double_extract_frac_digits(v, ndig, digits);
-        }
-        fmt_decimal_digits(buf, digits, exp, ndig, p, (unsigned int)flags);
-    } else if (spec == 'g') {
-        int p = prec;
-
-        if (p <= 0) {
-            exp += double_extract_frac_digits(v, 1, digits);
-            p = 1;
-            ndig = 1;
-        } else {
-            if (p > 16)
-                p = 16;
-            exp += double_extract_frac_digits(v, p, digits);
-            ndig = p;
-            while (ndig > 1 && digits[ndig - 1] == '0')
-                ndig--;
-        }
-        if (exp < p && exp >= -4)
-            fmt_decimal_digits(buf, digits, exp, ndig, ndig - exp - 1, (unsigned int)flags);
-        else
-            fmt_scientific_exp(buf, (int)digits, exp, ndig, ndig - 1, flags);
-    } else if (spec == 'e') {
-        if (prec >= 0) {
             ndig = prec + 1;
             if (ndig > 16)
                 ndig = 16;
-        } else {
-            ndig = 1;
-            prec = 0;
         }
         exp += double_extract_frac_digits(v, ndig, digits);
         fmt_scientific_exp(buf, (int)digits, exp, ndig, prec, flags);
+        break;
+    case 'f':
+        if (prec < 0)
+            prec = 0;
+        ndig = prec + exp;
+        if (ndig > 0) {
+            if (ndig > 16)
+                ndig = 16;
+            exp += double_extract_frac_digits(v, ndig, digits);
+        } else {
+            ndig = 1;
+            digits[0] = (v >= 0.5) ? '1' : '0';
+        }
+        fmt_decimal_digits(buf, digits, exp, ndig, prec, flags);
+        break;
+    case 'g':
+        if (prec <= 0)
+            prec = 1;
+        if (prec > 16)
+            prec = 16;
+        n = double_extract_frac_digits(v, prec, digits);
+        exp += n;
+        ndig = prec;
+        while (ndig > 1 && digits[ndig - 1] == '0')
+            ndig--;
+        if (exp < prec && exp >= -4) {
+            n = ndig - exp;
+            fn = (FmtFn)fmt_decimal_digits;
+        } else {
+            n = ndig;
+            fn = (FmtFn)fmt_scientific_exp;
+        }
+        fn(buf, digits, exp, ndig, n - 1, flags);
+        break;
     }
     return strlen(buf);
 }

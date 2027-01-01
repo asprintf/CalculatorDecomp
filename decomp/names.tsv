@@ -959,7 +959,8 @@ addr	name	evidence
 0x0001EEF0	TCI_Initialize	src/nucleus/inc.c: zero Nucleus scheduler globals
 0x0001F0A0	__aeabi_idiv	byte-matched Sourcery 2009q3-68 _divsi3.o
 0x0001F1C8	__aeabi_idivmod	Sourcery 2009q3-68 _divsi3.o
-0x0001F1F0	__aeabi_dadd	byte-matched Sourcery 2009q3-68 _arm_addsubdf3.o
+0x0001F1F0	__aeabi_dsub	byte-matched Sourcery 2009q3-68 _arm_addsubdf3.o (+0x08)
+0x0001F528	__aeabi_i2d	byte-matched Sourcery 2009q3-68 _arm_addsubdf3.o (+0x340)
 0x0001F604	__aeabi_dmul	byte-matched Sourcery 2009q3-68 _arm_muldivdf3.o
 0x0001F894	__aeabi_ddiv	byte-matched Sourcery 2009q3-68 _arm_muldivdf3.o
 0x0001FAB0	__aeabi_cdcmpeq	byte-matched Sourcery 2009q3-68 _arm_cmpdf2.o

@@ -3345,13 +3345,13 @@
   },
   "00015878": {
    "name": "fmt_decimal_digits",
-   "status": "differs",
-   "score": 0.07
+   "status": "match",
+   "score": 1.0
   },
   "00015ACC": {
    "name": "fmt_scientific_exp",
-   "status": "differs",
-   "score": 0.797
+   "status": "match",
+   "score": 1.0
   },
   "00015BD4": {
    "name": "va_arg_double_abs",
@@ -3360,8 +3360,8 @@
   },
   "00015C2C": {
    "name": "fmt_double_efg",
-   "status": "differs",
-   "score": 0.143
+   "status": "match",
+   "score": 1.0
   },
   "00015F14": {
    "name": "err_tbl_lookup_str",
@@ -3391,7 +3391,7 @@
   "00016544": {
    "name": "double_extract_frac_digits",
    "status": "differs",
-   "score": 0.285
+   "score": 0.323
   },
   "00016758": {
    "name": "nu_set_pair_ee4c",
@@ -4289,7 +4289,12 @@
    "score": 1.0
   },
   "0001F1F0": {
-   "name": "__aeabi_dadd",
+   "name": "__aeabi_dsub",
+   "status": "library",
+   "score": 1.0
+  },
+  "0001F528": {
+   "name": "__aeabi_i2d",
    "status": "library",
    "score": 1.0
   },
