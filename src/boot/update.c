@@ -5,9 +5,9 @@
 #include "battery.h"
 #include "boot_image.h"
 #include "crc32.h"
-#include "drv20_client.h"
+#include "nor_client.h"
 #include "efuse.h"
-#include "irq_table.h"
+#include "pool_table.h"
 #include "libc.h"
 #include "nand_parts.h"
 #include "nucleus/nucleus.h"
@@ -24,7 +24,7 @@ unsigned int boot_seed_rand_chip_id(void)
     unsigned int crc;
     unsigned char c;
 
-    drv17_get_info_3e8(&a, &b, &c);
+    efuse_get_id(&a, &b, &c);
     crc = 0x37A52D19u;
     crc = crc32_update_byte(crc, (unsigned char)(a & 0xFFu));
     crc = crc32_update_byte(crc, (unsigned char)((a >> 8) & 0xFFu));
@@ -70,9 +70,9 @@ int boot_xmodem_update_nor(int check_batt, int (*abort_cb)(void))
             return 0;
         }
         console_printf("Erasing NOR.\n\r");
-        if (drv20_cmd_3fe(0u) == 0) {
+        if (nor_cmd_erase(0u) == 0) {
             console_printf("Updating NOR with %d bytes.\n\r", received);
-            if (drv20_cmd_3f2(0u, 0u, (unsigned int)g_sdram_base, (unsigned int *)&received) == 0) {
+            if (nor_cmd_write(0u, 0u, (unsigned int)g_sdram_base, (unsigned int *)&received) == 0) {
                 console_printf("NOR has been updated.");
                 return 1;
             }
@@ -96,8 +96,8 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
     int ok;
 
     if (part == 0u) {
-        unsigned int pool = irq_table_get_handler(3u, 0u);
-        unsigned int sz = drv24_get_u32_3eb(0u);
+        unsigned int pool = pool_table_get(3u, 0u);
+        unsigned int sz = nand_part_cmd_get_size(0u);
         if (DMC_Allocate_Memory(
                 pool, &buf, sz, 0u) != 0) {
             console_printf("Could not allocate buffer for download. Abort transfer.\r\n");
@@ -107,7 +107,7 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
     console_printf("\n\rReady to download %s software...\n\n\r", name);
     console_printf("Begin XMODEM file transfer.\n\r");
     {
-        unsigned char err = xmodem_recv_stream(buf, (int)(drv24_get_u32_3eb(part) + 1024u), &received, abort_cb);
+        unsigned char err = xmodem_recv_stream(buf, (int)(nand_part_cmd_get_size(part) + 1024u), &received, abort_cb);
 
         if (err == 0) {
             TCC_Task_Sleep(20u);
@@ -133,7 +133,7 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
         } else {
             console_printf("Download error: %d", err);
             console_printf("\n\rHalting due to download error.\n\r");
-            memset(buf, 0, drv24_get_u32_3eb(part));
+            memset(buf, 0, nand_part_cmd_get_size(part));
             ok = 0;
         }
     }

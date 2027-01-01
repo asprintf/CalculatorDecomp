@@ -1,7 +1,7 @@
 #ifndef ISRMGR_H
 #define ISRMGR_H
 
-/* GPIO interrupt slot manager (ISRMGR). */
+/* GPIO interrupt manager (ISRMGR): one handler per GPIO. */
 
 int isrmgr_deinit(void);
 int isrmgr_register_slot(unsigned int slot, unsigned int handler, unsigned int *old_out);

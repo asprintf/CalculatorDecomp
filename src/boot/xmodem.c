@@ -28,7 +28,7 @@ unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
     if ((check_batt && batt_is_low()) || (mode == 1u && stub_zero_df6c()))
         boot_power_off();
     TCT_Control_Interrupts((unsigned int)-1);
-    return drv15_cmd_40d_409();
+    return pmu_cmd_reset();
 }
 
 /* count down seconds and invoke reboot sequence boot_reboot_or_poweroff. */
@@ -66,32 +66,32 @@ unsigned char sum8_checksum(const unsigned char *buf, unsigned short len)
 
 void thunk_console_puts(void *s) { console_puts(s); }
 
-unsigned char serial_rx_has_data_u8(void)
+unsigned char console_has_data_u8(void)
 {
-    return (unsigned char)serial_rx_has_data();
+    return (unsigned char)console_has_data();
 }
 
-/* tail-call thunk to serial_tx_write_byte. */
-int thunk_serial_tx_write_byte(unsigned char arg)
+/* tail-call thunk to console_write_byte. */
+int thunk_console_write_byte(unsigned char arg)
 {
-    return serial_tx_write_byte(arg);
+    return console_write_byte(arg);
 }
 
-unsigned int xmodem_send_nak(void) { return thunk_serial_tx_write_byte(21); }
+unsigned int xmodem_send_nak(void) { return thunk_console_write_byte(21); }
 
-unsigned int xmodem_send_ack(void) { return thunk_serial_tx_write_byte(6); }
+unsigned int xmodem_send_ack(void) { return thunk_console_write_byte(6); }
 
-unsigned int xmodem_send_can(void) { return thunk_serial_tx_write_byte(24); }
+unsigned int xmodem_send_can(void) { return thunk_console_write_byte(24); }
 
-unsigned char serial_rx_read_byte(void)
+unsigned char console_read_byte(void)
 {
     unsigned char b;
-    serial_rx_read(&b);
+    console_read_into(&b);
     return b;
 }
 
 /* read one byte from buffered serial RX or poll with timeout. */
-int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
+int console_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
 {
     unsigned int start;
     unsigned int limit = timeout_units * 100u;
@@ -102,12 +102,12 @@ int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
     }
     start = TMT_Retrieve_Clock();
     while (TMT_Retrieve_Clock() - start < limit) {
-        if (serial_rx_has_data_u8()) {
-            *out = serial_rx_read_byte();
+        if (console_has_data_u8()) {
+            *out = console_read_byte();
             g_serial_rx_wr = 0u;
             g_serial_rx_rd = 0u;
-            while (serial_rx_has_data_u8() && g_serial_rx_wr < sizeof(g_serial_rx_data))
-                g_serial_rx_data[g_serial_rx_wr++] = serial_rx_read_byte();
+            while (console_has_data_u8() && g_serial_rx_wr < sizeof(g_serial_rx_data))
+                g_serial_rx_data[g_serial_rx_wr++] = console_read_byte();
             return 1;
         }
         TCC_Task_Sleep(1u);
@@ -115,14 +115,14 @@ int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
     return 0;
 }
 
-/* poll serial_rx_read_byte_timeout up to 5120 times until it returns 0. */
+/* poll console_read_byte_timeout up to 5120 times until it returns 0. */
 unsigned int poll_f43c_5120(void)
 {
     unsigned char b;
     unsigned short i = 0;
 
     while (i < 5120u) {
-        if (serial_rx_read_byte_timeout(&b, 0) == 0)
+        if (console_read_byte_timeout(&b, 0) == 0)
             break;
         i++;
     }
@@ -148,7 +148,7 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
         while (!got) {
             if (abort_cb && abort_cb())
                 return -5;
-            got = serial_rx_read_byte_timeout(&tag, 10u);
+            got = console_read_byte_timeout(&tag, 10u);
             if (!got) {
                 retries++;
                 poll_f43c_5120();
@@ -168,7 +168,7 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
             goto out;
         }
         pkt_len = (tag == 2u) ? 1024u : 128u;
-        if (!serial_rx_read_byte_timeout(&pkt_num, 2u) || !serial_rx_read_byte_timeout(&pkt_inv, 2u)) {
+        if (!console_read_byte_timeout(&pkt_num, 2u) || !console_read_byte_timeout(&pkt_inv, 2u)) {
             rc = -4;
             goto out;
         }
@@ -177,12 +177,12 @@ signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned
             goto out;
         }
         for (i = 0u; i < pkt_len; i++) {
-            if (!serial_rx_read_byte_timeout(&dst[i], 2u)) {
+            if (!console_read_byte_timeout(&dst[i], 2u)) {
                 rc = -4;
                 goto out;
             }
         }
-        if (!serial_rx_read_byte_timeout(&csum, 2u)) {
+        if (!console_read_byte_timeout(&csum, 2u)) {
             rc = -4;
             goto out;
         }
@@ -261,12 +261,12 @@ void console_reset_and_flush(void)
     unsigned char ch;
     unsigned int cfg[8];
 
-    drv7_get_config_32(console_get_port(), cfg);
+    serial_get_config(console_get_port(), cfg);
     cfg[1] = 0x414u;
     cfg[0] = 0x414u;
-    drv7_set_config_32(console_get_port(), cfg);
-    while (serial_rx_has_data())
-        serial_rx_read(&ch);
+    serial_set_config(console_get_port(), cfg);
+    while (console_has_data())
+        console_read_into(&ch);
 }
 
 void nop_f854(void) {}

@@ -81,8 +81,8 @@ struct Driver g_drv_nand = {
     .ioctl = nand_drv_ioctl,
 };
 
-/* default flash partition values, see nand_map_get and nand_stats_flush. */
-unsigned int g_nand_map[14] = { 1u, 4u, 1u, 1u, 1u, 3u, 8u, 8u, 2u, 5u, 2u, 192u, 1u, 0u };
+/* default flash partition values, in blocks; nand_part_locate_all works out where each one starts. */
+unsigned int g_nand_part_blocks[14] = { 1u, 4u, 1u, 1u, 1u, 3u, 8u, 8u, 2u, 5u, 2u, 192u, 1u, 0u };
 
 struct Driver g_drv_nand_parts = {
     .init = drv_register_and_init,
@@ -90,7 +90,7 @@ struct Driver g_drv_nand_parts = {
     .present = thunk_is_model_cx2,
     .id = 24u,
     .name = "Flash Partition Manager",
-    .ioctl = nand_stats_drv_ioctl,
+    .ioctl = nand_part_drv_ioctl,
 };
 
 struct Driver g_drv_pmu = {
@@ -121,7 +121,7 @@ struct Driver g_drv_ptt_data = {
     .priv = g_ptt_data_priv,
     .id = 25u,
     .name = "PTT Data Aladdin",
-    .ioctl = nvlog_drv_ioctl,
+    .ioctl = ptt_drv_ioctl,
 };
 
 struct Driver g_drv_serial2 = {
@@ -152,8 +152,8 @@ struct Driver g_drv_serial1 = {
 struct SerialPriv g_serial2_priv = {
     .base = 0x90070000u,
     .irq = 2u,
-    .rx_size = 0x1000u,
-    .tx_size = 0x200u,
+    .tx_size = 0x1000u,
+    .rx_size = 0x200u,
     .field_88 = 1u,
     .baud = 115200u,
     .line_ctrl = 0x60u,
@@ -162,8 +162,8 @@ struct SerialPriv g_serial2_priv = {
 struct SerialPriv g_serial1_priv = {
     .base = 0x90020000u,
     .irq = 1u,
-    .rx_size = 0x1000u,
-    .tx_size = 0x200u,
+    .tx_size = 0x1000u,
+    .rx_size = 0x200u,
     .field_88 = 1u,
     .baud = 115200u,
     .line_ctrl = 0x60u,
@@ -176,11 +176,11 @@ struct Driver g_drv_serial_flash = {
     .priv = &g_serial_flash_priv,
     .id = 16u,
     .name = "Serial Flash Controller",
-    .ioctl = uart_drv_ioctl,
+    .ioctl = sfc_drv_ioctl,
 };
 
 struct SerialFlashPriv g_serial_flash_priv = {
-    0xB8000000u, uart_read_fifo_cb, uart_write_fifo_cb, uart_set_regs_cb, { 0u, 0u, 1u, 1u, 1u }
+    0xB8000000u, sfc_read_fifo, sfc_write_fifo, sfc_write_cmd_regs, { 0u, 0u, 1u, 1u, 1u }
 };
 
 struct Driver g_drv_timer = {

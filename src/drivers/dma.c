@@ -92,8 +92,8 @@ void dma_ch_irq_handler(unsigned int ch)
     dma[0x10 / 4] = mask | dma[0x10 / 4];
 }
 
-/* DMA HISR init — disable DMA INT, create HISR, register IRQ 3. */
-void dma_hisr_create(void)
+/* disable the DMA controller and remove its interrupt handler. */
+void dma_hisr_delete(void)
 {
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
     unsigned int dummy;

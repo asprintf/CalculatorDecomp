@@ -6,35 +6,36 @@
 struct SerialFlashCtx;
 struct SerialWrap;
 
-struct UartLineCfg {
-    unsigned int a1;
-    unsigned char a2_0;
-    unsigned char a2_1;
-    unsigned char a2_2;
-    unsigned char a2_3;
-    unsigned int a3;
-    unsigned char a4_0;
-    unsigned char a4_1;
-    unsigned char a4_2;
-    unsigned char a4_3;
-    unsigned char a5_0;
-    unsigned char a5_1;
-    unsigned char a5_2;
-    unsigned char a5_3;
+/* One flash command. struct SpiDesc (spi_nand.h) is the same 20 bytes, filled by spi_nand_build_cmd. */
+struct SfcCmd {
+    unsigned int addr;
+    unsigned char addr_len;
+    unsigned char dummy_cycles;
+    unsigned char opcode_len;
+    unsigned char continuous;
+    unsigned int data_len;
+    unsigned char write;
+    unsigned char read_status;
+    unsigned char status_mode;
+    unsigned char dtr;
+    unsigned char io_mode;        /* 0 = serial, 2 = quad */
+    unsigned char chip_select;
+    unsigned char continue_code;
+    unsigned char opcode;
 };
 
-void uart_set_loopback_en(struct SerialFlashCtx *ctx, int en);
-unsigned int serial_status_bit1(struct SerialWrap *s);
-unsigned int serial_status_bit0(struct SerialWrap *s);
-unsigned int serial_reg9_bit0(struct SerialWrap *s);
-void uart_trigger_reg10_bit8(struct SerialFlashCtx *ctx);
-int uart_reset_after_loopback(void *ctx);
-int uart_wait_reg9_bit0(struct SerialFlashCtx *ctx, unsigned int ms);
-int uart_configure_line_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int wait_flag);
-int uart_configure_and_read_28(unsigned int *ctx, struct UartLineCfg cfg, unsigned int wait_flag);
-int uart_wait_tx_ready(void *ctx);
-int uart_write_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int *buf, unsigned int count, unsigned int flag);
-int uart_wait_rx_ready(void *ctx);
-int uart_read_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int *buf, unsigned int count, unsigned int flag);
+void sfc_set_xip(struct SerialFlashCtx *ctx, int en);
+unsigned int sfc_rx_ready(struct SerialWrap *s);
+unsigned int sfc_tx_ready(struct SerialWrap *s);
+unsigned int sfc_cmd_complete(struct SerialWrap *s);
+void sfc_abort(struct SerialFlashCtx *ctx);
+int sfc_reset(void *ctx);
+int sfc_wait_cmd_complete(struct SerialFlashCtx *ctx, unsigned int ms);
+int sfc_start_cmd(unsigned int *ctx, struct SfcCmd cfg, unsigned int wait_flag);
+int sfc_read_flash_status(unsigned int *ctx, struct SfcCmd cfg, unsigned int wait_flag);
+int sfc_wait_rx_ready(void *ctx);
+int sfc_read_data(unsigned int *ctx, struct SfcCmd cfg, unsigned int *buf, unsigned int count, unsigned int flag);
+int sfc_wait_tx_ready(void *ctx);
+int sfc_write_data(unsigned int *ctx, struct SfcCmd cfg, unsigned int *buf, unsigned int count, unsigned int flag);
 
 #endif /* SERIAL_FLASH_H */

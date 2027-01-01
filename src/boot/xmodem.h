@@ -8,13 +8,13 @@ unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int 
 void thunk_wait_on_key_reset(void);
 void boot_f3a0(unsigned int a, unsigned int b);
 unsigned char sum8_checksum(const unsigned char *buf, unsigned short len);
-unsigned char serial_rx_has_data_u8(void);
-int thunk_serial_tx_write_byte(unsigned char arg);
+unsigned char console_has_data_u8(void);
+int thunk_console_write_byte(unsigned char arg);
 unsigned int xmodem_send_nak(void);
 unsigned int xmodem_send_ack(void);
 unsigned int xmodem_send_can(void);
-unsigned char serial_rx_read_byte(void);
-int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units);
+unsigned char console_read_byte(void);
+int console_read_byte_timeout(unsigned char *out, unsigned int timeout_units);
 unsigned int poll_f43c_5120(void);
 signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void));
 signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, int (*abort_cb)(void));

@@ -14,25 +14,25 @@
 #define GPIO_REG8_U(base, off, pin) \
     (*(volatile unsigned char *)((unsigned int)(base) + (off) + GPIO_BANK_OFF_U(pin)))
 
-extern unsigned int g_arr_9420[];
+extern unsigned int g_gpio_state[];
 
-/* return 1 if IRQ slot index is within 0..32. */
-int is_valid_slot_32(unsigned int slot)
+/* return 1 if this is a GPIO number the driver knows (0..32). */
+int gpio_is_valid(unsigned int slot)
 {
     return slot <= 32U;
 }
 
-/* snapshot 5 spaced bytes from base+8 into g_arr_9420[0..4]. */
-void gpio_save_row_bytes(const unsigned char *base)
+/* save the interrupt masks of the five banks. */
+void gpio_save_int_masks(const unsigned char *base)
 {
     unsigned short pin;
 
     for (pin = 0u; pin < 40u; pin = (unsigned short)(pin + 8u))
-        g_arr_9420[pin >> 3] = GPIO_REG8(base, 8u, pin);
+        g_gpio_state[pin >> 3] = GPIO_REG8(base, 8u, pin);
 }
 
-/* copy 5 low bytes from g_arr_9420 into dst[8 + {0,64,128,192,320}]. */
-unsigned char *gpio_restore_row_bytes(unsigned char *dst)
+/* put back the interrupt masks of the five banks. */
+unsigned char *gpio_restore_int_masks(unsigned char *dst)
 {
     unsigned short pin;
 
@@ -48,13 +48,13 @@ unsigned char *gpio_restore_row_bytes(unsigned char *dst)
             off = 192u;
         else
             off = 320u;
-        *(volatile unsigned char *)((unsigned int)dst + 8u + off) = (unsigned char)g_arr_9420[pin >> 3];
+        *(volatile unsigned char *)((unsigned int)dst + 8u + off) = (unsigned char)g_gpio_state[pin >> 3];
     }
     return dst;
 }
 
-/* snapshot 5x9 bytes (skipping col 3) from strided register rows. */
-void gpio_snapshot_rows(const unsigned char *src, unsigned char *dst)
+/* copy the registers of the five banks, except the write-only one at +0x0C. */
+void gpio_snapshot_regs(const unsigned char *src, unsigned char *dst)
 {
     unsigned int i;
 
@@ -73,8 +73,8 @@ void gpio_snapshot_rows(const unsigned char *src, unsigned char *dst)
     }
 }
 
-/* call optional callback, mark 5 spaced entries at +4/+12 with 0xFF, init ISRMGR. */
-int gpio_hw_init_isrmgr(unsigned int *obj)
+/* disable and acknowledge every GPIO interrupt, then start the interrupt manager. */
+int gpio_init_hw(unsigned int *obj)
 {
     void (*cb)(void) = (void (*)(void))obj[2];
     unsigned char *base = (unsigned char *)obj[1];
@@ -89,7 +89,7 @@ int gpio_hw_init_isrmgr(unsigned int *obj)
     return isrmgr_init();
 }
 
-int thunk_isrmgr_deinit(void) { return isrmgr_deinit(); }
+int gpio_deinit_hw(void) { return isrmgr_deinit(); }
 
 /* GPIO driver ioctl dispatcher (cmds 1, 7, 100, 101, 1001..1014). */
 void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
@@ -116,16 +116,16 @@ void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
     switch (cmd) {
     case 1u:
         *(unsigned int *)(wrap + 80) = 0u;
-        req[2] = (unsigned int)gpio_hw_init_isrmgr(ctx);
+        req[2] = (unsigned int)gpio_init_hw(ctx);
         break;
     case 7u:
-        req[2] = (unsigned int)thunk_isrmgr_deinit();
+        req[2] = (unsigned int)gpio_deinit_hw();
         break;
     case 100u:
-        gpio_save_row_bytes((const unsigned char *)ctx[1]);
+        gpio_save_int_masks((const unsigned char *)ctx[1]);
         break;
     case 101u:
-        gpio_restore_row_bytes((unsigned char *)ctx[1]);
+        gpio_restore_int_masks((unsigned char *)ctx[1]);
         break;
     case 1001u: {
         unsigned char *cfg = (unsigned char *)req[4];
@@ -218,7 +218,7 @@ void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
         break;
     case 1014u:
         if (req[4] != 0u)
-            gpio_snapshot_rows((const unsigned char *)base, (unsigned char *)req[4]);
+            gpio_snapshot_regs((const unsigned char *)base, (unsigned char *)req[4]);
         else
             req[2] = (unsigned int)-15;
         break;
@@ -228,23 +228,23 @@ void gpio_drv_ioctl(unsigned int *drv, unsigned int *req)
     }
 }
 
-void *drv_get_handle_18(void)
+void *gpio_get_handle(void)
 {
-    if (!g_arr_9420[5])
-        g_arr_9420[5] = (unsigned int)drv_open(18, -1);
-    return (void *)g_arr_9420[5];
+    if (!g_gpio_state[5])
+        g_gpio_state[5] = (unsigned int)drv_open(18, -1);
+    return (void *)g_gpio_state[5];
 }
 
-int drv_ioctl_18(struct DrvReq *req)
+int gpio_ioctl(struct DrvReq *req)
 {
-    void *h = drv_get_handle_18();
+    void *h = gpio_get_handle();
     if (!h)
         return -6;
     drv_ioctl(h, req);
     return req->status;
 }
 
-int drv18_cmd_3f6(void *ptr)
+int gpio_get_snapshot(void *ptr)
 {
     struct DrvReq req;
     if (!ptr)
@@ -253,172 +253,172 @@ int drv18_cmd_3f6(void *ptr)
     req.flags = 0;
     req.arg0 = 0;
     req.arg1 = (unsigned int)ptr;
-    return drv_ioctl_18(&req);
+    return gpio_ioctl(&req);
 }
 
-int drv18_cmd_3f5(unsigned int arg)
+int gpio_get_pin_number(unsigned int arg)
 {
     struct DrvReq req;
 
-    if (!is_valid_slot_32(arg))
+    if (!gpio_is_valid(arg))
         return -113;
     req.cmd = 0x3F5u;
     req.arg0 = arg;
     req.flags = 0;
     req.arg1 = 0;
-    if (drv_ioctl_18(&req) != 0)
+    if (gpio_ioctl(&req) != 0)
         return -113;
     return (int)req.arg0;
 }
 
-/* drv18 ioctl 0x3F4 for IRQ slot 0..32. */
-int drv18_cmd_3f4(unsigned int slot)
+/* disable the interrupt of a GPIO and acknowledge it. */
+int gpio_int_disable(unsigned int slot)
 {
     struct DrvReq req;
-    if (!is_valid_slot_32(slot))
+    if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3F4u;
     req.arg0 = slot;
     req.flags = 0;
     req.arg1 = 0;
-    return drv_ioctl_18(&req);
+    return gpio_ioctl(&req);
 }
 
-/* drv18 ioctl 0x3F3 for IRQ slot 0..32. */
-int drv18_cmd_3f3(unsigned int slot)
+/* acknowledge a GPIO interrupt and enable it. */
+int gpio_int_enable(unsigned int slot)
 {
     struct DrvReq req;
-    if (!is_valid_slot_32(slot))
+    if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3F3u;
     req.arg0 = slot;
     req.flags = 0;
     req.arg1 = 0;
-    return drv_ioctl_18(&req);
+    return gpio_ioctl(&req);
 }
 
-/* drv18 ioctl 0x3F2 for IRQ slot 0..32. */
-int drv18_cmd_3f2(unsigned int slot)
+/* acknowledge a GPIO interrupt. */
+int gpio_int_ack(unsigned int slot)
 {
     struct DrvReq req;
-    if (!is_valid_slot_32(slot))
+    if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3F2u;
     req.arg0 = slot;
     req.flags = 0;
     req.arg1 = 0;
-    return drv_ioctl_18(&req);
+    return gpio_ioctl(&req);
 }
 
-int drv18_cmd_3f1(unsigned int arg)
+int gpio_int_raw(unsigned int arg)
 {
     struct DrvReq req;
 
-    if (!is_valid_slot_32(arg))
+    if (!gpio_is_valid(arg))
         return 143;
     req.cmd = 0x3F1u;
     req.arg0 = arg;
     req.flags = 0;
-    if (drv_ioctl_18(&req) != 0)
+    if (gpio_ioctl(&req) != 0)
         return 0;
     return (unsigned char)req.arg0;
 }
 
-int drv18_cmd_3f0(unsigned int arg)
+int gpio_int_pending(unsigned int arg)
 {
     struct DrvReq req;
 
-    if (!is_valid_slot_32(arg))
+    if (!gpio_is_valid(arg))
         return 143;
     req.cmd = 0x3F0u;
     req.arg0 = arg;
     req.flags = 0;
-    if (drv_ioctl_18(&req) != 0)
+    if (gpio_ioctl(&req) != 0)
         return 0;
     return (unsigned char)req.arg0;
 }
 
-int drv18_cmd_3ef(unsigned int arg)
+int gpio_get_input(unsigned int arg)
 {
     struct DrvReq req;
 
-    if (!is_valid_slot_32(arg))
+    if (!gpio_is_valid(arg))
         return 143;
     req.cmd = 0x3EFu;
     req.arg0 = arg;
     req.flags = 0;
-    if (drv_ioctl_18(&req) != 0)
+    if (gpio_ioctl(&req) != 0)
         return 0;
     return (unsigned char)req.arg0;
 }
 
-int drv18_cmd_3ee(unsigned int slot, unsigned int arg)
+int gpio_set_output(unsigned int slot, unsigned int arg)
 {
     struct DrvReq req;
 
-    if (!is_valid_slot_32(slot))
+    if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3EEu;
     req.flags = 0;
     req.arg0 = slot;
     req.arg1 = arg;
-    return drv_ioctl_18(&req);
+    return gpio_ioctl(&req);
 }
 
-int drv18_cmd_3ed(unsigned int slot, unsigned int arg)
+int gpio_set_reg24(unsigned int slot, unsigned int arg)
 {
     struct DrvReq req;
 
-    if (!is_valid_slot_32(slot))
+    if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3EDu;
     req.flags = 0;
     req.arg0 = slot;
     req.arg1 = arg;
-    return drv_ioctl_18(&req);
+    return gpio_ioctl(&req);
 }
 
-int drv18_cmd_3ec(unsigned int slot, unsigned int arg)
+int gpio_set_sticky(unsigned int slot, unsigned int arg)
 {
     struct DrvReq req;
 
-    if (!is_valid_slot_32(slot))
+    if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3ECu;
     req.flags = 0;
     req.arg0 = slot;
     req.arg1 = arg;
-    return drv_ioctl_18(&req);
+    return gpio_ioctl(&req);
 }
 
-int drv18_cmd_3eb(unsigned int slot, unsigned int arg)
+int gpio_set_invert(unsigned int slot, unsigned int arg)
 {
     struct DrvReq req;
 
-    if (!is_valid_slot_32(slot))
+    if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3EBu;
     req.flags = 0;
     req.arg0 = slot;
     req.arg1 = arg;
-    return drv_ioctl_18(&req);
+    return gpio_ioctl(&req);
 }
 
-int drv18_cmd_3ea(unsigned int slot, unsigned int arg)
+int gpio_set_direction(unsigned int slot, unsigned int arg)
 {
     struct DrvReq req;
 
-    if (!is_valid_slot_32(slot))
+    if (!gpio_is_valid(slot))
         return -113;
     req.cmd = 0x3EAu;
     req.flags = 0;
     req.arg0 = slot;
     req.arg1 = arg;
-    return drv_ioctl_18(&req);
+    return gpio_ioctl(&req);
 }
 
-/* drv18 ioctl 0x3E9 with non-NULL ptr check. */
-int drv18_cmd_3e9(unsigned int a, void *ptr)
+/* set direction, inversion, stickiness and interrupt handler of a GPIO at once. */
+int gpio_configure(unsigned int a, void *ptr)
 {
     struct DrvReq req;
     if (!ptr)
@@ -427,5 +427,5 @@ int drv18_cmd_3e9(unsigned int a, void *ptr)
     req.flags = 0;
     req.arg0 = a;
     req.arg1 = (unsigned int)ptr;
-    return drv_ioctl_18(&req);
+    return gpio_ioctl(&req);
 }

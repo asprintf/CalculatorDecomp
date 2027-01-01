@@ -43,11 +43,11 @@ void fill_64k_pages(unsigned int *dst, unsigned int idx, unsigned int val)
         dst[i] = val;
 }
 
-/* cache model_init() clamped to 127 in g_var_dc00. */
+/* cache sdram_size_mb_cx2() clamped to 127 in g_var_dc00. */
 unsigned int get_cached_clamp127(void)
 {
     if (!g_var_dc00) {
-        unsigned int v = model_init();
+        unsigned int v = sdram_size_mb_cx2();
         g_var_dc00 = v;
         if (v > 127u)
             g_var_dc00 = 127u;
@@ -204,8 +204,8 @@ unsigned int cx2_mmu_remap_cached(void)
 
     if (!is_model_cx2())
         return 0;
-    if (drv15_is_zero_407())
-        drv16_cmd_3ed();
+    if (pmu_cmd_810_bit0_is_clear())
+        sfc_cmd_xip_on();
     va &= ~0xFFFFFu;
     return mmu_set_l1_section(va, va | 0x812u);
 }

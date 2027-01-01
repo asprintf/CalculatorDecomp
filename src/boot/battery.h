@@ -8,8 +8,8 @@ void zero_160_set_88(unsigned int *p, unsigned int val);
 void boot_print_device_id(void);
 int batt_is_low(void);
 int batt_is_ok(void);
-int pmu_flag_7180_is_zero(void);
-void wait_pmu_flag_7180(void);
+int on_key_is_pressed(void);
+void on_key_wait_release(void);
 void boot_power_off(void);
 
 #endif /* BATTERY_H */

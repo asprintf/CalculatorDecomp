@@ -4,16 +4,16 @@
 #include "efuse.h"
 #include "drv.h"
 
-void *drv_get_handle_17(void)
+void *efuse_get_handle(void)
 {
-    if (!g_drv_h_17)
-        g_drv_h_17 = drv_open(17, -1);
-    return g_drv_h_17;
+    if (!g_efuse_handle)
+        g_efuse_handle = drv_open(17, -1);
+    return g_efuse_handle;
 }
 
-void drv17_get_info_3e8(unsigned int *a1, unsigned int *a2, unsigned char *a3)
+void efuse_get_id(unsigned int *a1, unsigned int *a2, unsigned char *a3)
 {
-    void *h = drv_get_handle_17();
+    void *h = efuse_get_handle();
     struct DrvReq req;
     struct {
         unsigned int w0;

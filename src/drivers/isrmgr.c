@@ -1,12 +1,11 @@
 /* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
-/* GPIO interrupt slot manager (ISRMGR). */
+/* GPIO interrupt manager (ISRMGR): one handler per GPIO. */
 
 #include "isrmgr.h"
 #include "gpio.h"
 #include "nucleus/nucleus.h"
 #include "vic.h"
 
-#define g_isrmgr g_irq_tbl_9438
 
 struct IsrSlot {
     unsigned int id;
@@ -23,10 +22,10 @@ struct IsrMgr {
     unsigned char stack[4096];
 };
 
-extern struct IsrMgr g_irq_tbl_9438;
-extern unsigned char g_hisr_9570[];
+extern struct IsrMgr g_isrmgr;
+extern unsigned char g_isrmgr_hisr[];
 
-/* remove the handler from an IRQ slot. */
+/* remove the handler of a GPIO. */
 int isrmgr_clear_slot(unsigned int slot)
 {
     if (g_isrmgr.init == 0u)
@@ -38,7 +37,7 @@ int isrmgr_clear_slot(unsigned int slot)
     return 0;
 }
 
-/* copy out the contents of an IRQ slot. */
+/* copy out the pin number and handler of a GPIO. */
 int isrmgr_get_slot(unsigned int slot, struct IsrSlot *out)
 {
     if (g_isrmgr.init == 0u)
@@ -80,7 +79,7 @@ int isrmgr_deinit(void)
     return r;
 }
 
-/* register handler in IRQ slot table under semaphore lock. */
+/* set the interrupt handler of a GPIO and return the old one. */
 int isrmgr_register_slot(unsigned int slot, unsigned int handler, unsigned int *old_out)
 {
     int r;
@@ -94,7 +93,7 @@ int isrmgr_register_slot(unsigned int slot, unsigned int handler, unsigned int *
         if (old_out)
             *old_out = g_isrmgr.slots[slot].cb;
         g_isrmgr.slots[slot].cb = handler;
-        g_isrmgr.slots[slot].id = drv18_cmd_3f5(slot);
+        g_isrmgr.slots[slot].id = gpio_get_pin_number(slot);
         return SMC_Release_Semaphore(g_isrmgr.sema);
     }
     return r;
@@ -136,28 +135,28 @@ int isrmgr_init(void)
     return 0;
 }
 
-/* mask IRQ 8 and activate HISR at g_hisr_9570. */
+/* mask the GPIO interrupt and start the HISR. */
 void isrmgr_hisr_trigger(void)
 {
     vic_disable_irq(8);
-    TCT_Activate_HISR(&g_hisr_9570);
+    TCT_Activate_HISR(&g_isrmgr_hisr);
 }
 
-/* run active IRQ slot handlers (0..32) and enable VIC IRQ 8. */
+/* run the handler of each GPIO with a pending interrupt; without a handler, disable and acknowledge it. */
 void isrmgr_hisr_handler(void)
 {
     unsigned int slot;
     int i;
 
     for (i = 0, slot = 0; i < 33; i++, slot = (unsigned char)(slot + 1)) {
-        if (drv18_cmd_3f0(slot) == 1) {
+        if (gpio_int_pending(slot) == 1) {
             void (*cb)(unsigned int) = (void (*)(unsigned int))g_isrmgr.slots[slot].cb;
 
             if (cb) {
                 cb(slot);
             } else {
-                drv18_cmd_3f4(slot);
-                drv18_cmd_3f2(slot);
+                gpio_int_disable(slot);
+                gpio_int_ack(slot);
             }
         }
     }

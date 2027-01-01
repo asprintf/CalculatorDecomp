@@ -8,14 +8,14 @@ struct SpiDesc {
 };
 
 void spi_nand_build_cmd(struct SpiDesc *desc, unsigned char op, unsigned int arg0, unsigned int arg2);
-unsigned int nand_div_page_size(unsigned int n);
+unsigned int nand_page_number(unsigned int n);
 unsigned int spi_nand_read_status_ecc(void);
 int spi_nand_unlock_blocks(void);
-unsigned int nand_block_parity_4096(unsigned int n);
+unsigned int nand_plane_select(unsigned int n);
 int spi_nand_wait_ready(unsigned int timeout);
 int nand_write_spare_pages(unsigned char *req, unsigned int flags);
 int spi_nand_read_page_bytes(unsigned int addr, void *buf, unsigned int col, unsigned int len, int quad);
-int nand_call_4a6c_page_off(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e);
+int spi_nand_read_spare_bytes(unsigned int a, unsigned int b, unsigned short c, unsigned int d, unsigned int e);
 int nand_get_oob_wear_state(unsigned int unused, unsigned int addr, unsigned int *out, unsigned int arg3);
 int spi_nand_read_full_page(unsigned int addr, void *buf, int quad);
 int spi_nand_read_otp_page1(void *buf);

@@ -10,12 +10,12 @@
 
 extern volatile unsigned int g_sdram_ctrl[];
 extern unsigned int g_sdram_init_table[];
-extern const unsigned int g_table_3a40[6];
+extern const unsigned int g_sdram_bank_sizes_mb[6];
 
-unsigned int get_table_3a40(unsigned int idx)
+unsigned int sdram_bank_size_mb(unsigned int idx)
 {
     if (idx <= 5u)
-        return g_table_3a40[idx];
+        return g_sdram_bank_sizes_mb[idx];
     return 0;
 }
 
@@ -23,14 +23,14 @@ unsigned int get_table_3a40(unsigned int idx)
 unsigned int sdram_total_size(void)
 {
     unsigned int reg = g_sdram_ctrl[4];
-    unsigned int sz = get_table_3a40(reg & 7u);
+    unsigned int sz = sdram_bank_size_mb(reg & 7u);
     if (reg & 0x10000u)
-        sz += get_table_3a40((reg & 0x700u) >> 8);
+        sz += sdram_bank_size_mb((reg & 0x700u) >> 8);
     return sz;
 }
 
-/* read bit 8 of SDRAM controller register +0x04. */
-int sdram_get_reg4_bit8(void *unused)
+/* return 1 once the SDRAM controller has finished initialising. */
+int sdram_init_done(void *unused)
 {
     (void)unused;
     return (int)((g_sdram_ctrl[1] & 0x100U) >> 8);
@@ -55,7 +55,7 @@ void sdram_set_init_table(const unsigned int *ctx, unsigned int count, const voi
     }
 }
 
-/* replay SDRAM init pairs from g_sdram_init_table and poll reg4 bit 8. */
+/* write the address and value pairs of the init table, start the controller and wait for it. */
 void sdram_replay_init_table(int mode)
 {
     unsigned int count = g_sdram_init_table[1];
@@ -63,7 +63,7 @@ void sdram_replay_init_table(int mode)
 
     if (!count || !g_sdram_init_table[0])
         return;
-    if (sdram_get_reg4_bit8(0))
+    if (sdram_init_done(0))
         return;
     do {
         unsigned int *pair = (unsigned int *)g_sdram_init_table[0];
@@ -77,7 +77,7 @@ void sdram_replay_init_table(int mode)
         i++;
     } while (i != count);
     *(volatile unsigned int *)0x90120004u = mode ? 1u : 0x01000000u;
-    poll_until_timeout(sdram_get_reg4_bit8, 0, 0x147u);
+    poll_until_timeout(sdram_init_done, 0, 0x147u);
 }
 
 /* SDRAM init driver ioctl dispatch (1, 7, 100..101, 1001..1005). */
@@ -128,67 +128,67 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
     }
 }
 
-void *drv_get_handle_22(void)
+void *sdram_get_handle(void)
 {
-    if (!g_drv_h_22)
-        g_drv_h_22 = drv_open(22, -1);
-    return g_drv_h_22;
+    if (!g_sdram_handle)
+        g_sdram_handle = drv_open(22, -1);
+    return g_sdram_handle;
 }
 
-int drv_ioctl_22(struct DrvReq *req)
+int sdram_ioctl(struct DrvReq *req)
 {
-    void *h = drv_get_handle_22();
+    void *h = sdram_get_handle();
     if (!h)
         return -6;
     drv_ioctl(h, req);
     return req->status;
 }
 
-unsigned int drv22_get_u32_3ed(void)
+unsigned int sdram_cmd_get_size_mb(void)
 {
     struct DrvReq req;
     req.cmd = 0x3EDu;
-    return drv_ioctl_22(&req) != 0 ? 0u : req.arg0;
+    return sdram_ioctl(&req) != 0 ? 0u : req.arg0;
 }
 
-unsigned int drv22_get_3ed_shl20(void)
+unsigned int sdram_cmd_get_size_bytes(void)
 {
-    return drv22_get_u32_3ed() << 20;
+    return sdram_cmd_get_size_mb() << 20;
 }
 
-void drv22_set_u32_3ec(unsigned int val)
+void sdram_cmd_init(unsigned int val)
 {
     struct DrvReq req;
     req.cmd = 0x3ECu;
     req.arg0 = val;
-    drv_ioctl_22(&req);
+    sdram_ioctl(&req);
 }
 
-void drv22_set_arg1_3eb(unsigned int val)
+void sdram_cmd_get_init_table(unsigned int val)
 {
     struct DrvReq req;
     req.cmd = 0x3EBu;
     req.arg1 = val;
-    drv_ioctl_22(&req);
+    sdram_ioctl(&req);
 }
 
-unsigned int drv22_get_u32_3ea(void)
+unsigned int sdram_cmd_get_init_count(void)
 {
     struct DrvReq req;
     req.cmd = 0x3EAu;
-    return drv_ioctl_22(&req) != 0 ? 0u : req.arg0;
+    return sdram_ioctl(&req) != 0 ? 0u : req.arg0;
 }
 
-void drv22_set_pair_3e9(unsigned int a, unsigned int b)
+void sdram_cmd_set_init_table(unsigned int a, unsigned int b)
 {
     struct DrvReq req;
     req.cmd = 0x3E9u;
     req.arg0 = a;
     req.arg1 = b;
-    drv_ioctl_22(&req);
+    sdram_ioctl(&req);
 }
 
-unsigned int model_init(void)
+unsigned int sdram_size_mb_cx2(void)
 {
     if (is_model_cx2())
         return sdram_total_size();

@@ -15,13 +15,13 @@ struct MemPoolBase {
     void *ptr;
 };
 
-extern unsigned int g_var_8ba8;
+extern unsigned int g_init_tbl_start;
 
 /* call every constructor in g_init_array_start. */
 void run_init_array(void)
 {
     void (**fn)(void) = (void (**)(void))&g_init_array_start;
-    void (**end)(void) = (void (**)(void))&g_var_8ba8;
+    void (**end)(void) = (void (**)(void))&g_init_tbl_start;
 
     while (fn < end) {
         (*fn)();

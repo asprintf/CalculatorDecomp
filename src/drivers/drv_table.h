@@ -11,7 +11,7 @@ struct Driver {
     DrvFn close;                /* +0x04 */
     DrvFn present;              /* +0x08: returns 1 if the hardware exists */
     unsigned int registered;    /* +0x0C */
-    unsigned int is_open;       /* +0x10 */
+    unsigned int disabled;      /* +0x10 */
     unsigned int pad_14[14];    /* +0x14: Nucleus driver block and open arguments */
     void *priv;                 /* +0x4C */
     unsigned int pad_50[3];     /* +0x50 */
@@ -33,8 +33,8 @@ struct SerialPriv {
     unsigned int base;          /* +0x00 */
     unsigned int irq;           /* +0x04 */
     unsigned int pad_08[29];    /* +0x08 */
-    unsigned int rx_size;       /* +0x7C */
-    unsigned int tx_size;       /* +0x80 */
+    unsigned int tx_size;       /* +0x7C */
+    unsigned int rx_size;       /* +0x80 */
     unsigned int pad_84;        /* +0x84 */
     unsigned int field_88;      /* +0x88 */
     unsigned int baud;          /* +0x8C */
@@ -63,17 +63,17 @@ void efuse_drv_ioctl();
 void gpio_drv_ioctl();
 void mf_data_drv_ioctl();
 void nand_drv_ioctl();
-void nand_stats_drv_ioctl();
-void nvlog_drv_ioctl();
+void nand_part_drv_ioctl();
+void ptt_drv_ioctl();
 void pmu_drv_ioctl();
 void return_one();
 void sdram_drv_ioctl();
 void serial_drv_ioctl();
 void thunk_is_model_cx2();
 void timer_drv_ioctl();
-void uart_drv_ioctl();
-void uart_read_fifo_cb();
-void uart_set_regs_cb();
-void uart_write_fifo_cb();
+void sfc_drv_ioctl();
+void sfc_read_fifo();
+void sfc_write_cmd_regs();
+void sfc_write_fifo();
 
 #endif

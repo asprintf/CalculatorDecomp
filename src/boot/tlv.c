@@ -7,7 +7,7 @@
 #include "boot_info.h"
 #include "crypt_sha.h"
 #include "device_id.h"
-#include "irq_table.h"
+#include "pool_table.h"
 #include "libc.h"
 #include "ncs.h"
 #include "sys_stubs.h"
@@ -63,7 +63,7 @@ static inline int sha256_hash_progress(const unsigned char *prefix, unsigned int
         if (sha256_final(&ctx, out, out_len) == 0)
             return 0;
     } else {
-        nop_12e7c();
+        sha256_clock_off();
     }
     return 0xFF;
 }
@@ -71,7 +71,7 @@ static inline int sha256_hash_progress(const unsigned char *prefix, unsigned int
 /* pass IRQ 4 handler to Ncs_Init_Sems. */
 int irq4_dispatch_ff2c(void)
 {
-    return Ncs_Init_Sems(irq_table_get_handler(4u, 0u));
+    return Ncs_Init_Sems(pool_table_get(4u, 0u));
 }
 
 int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, unsigned short a3,
@@ -283,10 +283,10 @@ int tlv_read_tag_80e0(const unsigned char *buf, unsigned int bound, unsigned cha
     }
 }
 
-/* check whether thunk_drv23_get_u16_3ea() matches any entry at ctx[104 + 2*i]. */
+/* check whether device_get_model_id() matches any entry at ctx[104 + 2*i]. */
 int tlv_match_model_id(const unsigned char *ctx)
 {
-    unsigned int v = thunk_drv23_get_u16_3ea();
+    unsigned int v = device_get_model_id();
     unsigned int count = *(const unsigned int *)(ctx + 100);
     unsigned int i;
 

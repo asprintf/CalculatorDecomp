@@ -19,15 +19,15 @@
 
 /* Fields parsed from the "mf-data" TLV block. */
 struct MfInfo {
-    unsigned short val_5100;    /* +0x00 */
+    unsigned short model_id;    /* +0x00 */
     unsigned short val_5200;    /* +0x02 */
     unsigned char str_5300[8];  /* +0x04, NUL-terminated */
     unsigned int val_5400;      /* +0x0C */
-    unsigned int val_5600;      /* +0x10 */
-    unsigned int len_5900;      /* +0x14 */
-    unsigned int off_5900;      /* +0x18, relative to the start of the block */
-    unsigned int image_len;     /* +0x1C, tag 0x5500 */
-    unsigned int image_off;     /* +0x20, tag 0x5500 */
+    unsigned int nand_quad;      /* +0x10 */
+    unsigned int code_len;      /* +0x14 */
+    unsigned int code_off;      /* +0x18, relative to the start of the block */
+    unsigned int dram_table_len;     /* +0x1C, tag 0x5500 */
+    unsigned int dram_table_off;     /* +0x20, tag 0x5500 */
     unsigned int val_5710;      /* +0x24 */
     unsigned int val_5720;      /* +0x28 */
     unsigned int val_5700;      /* +0x2C */
@@ -41,30 +41,30 @@ struct MfDesc {
 };
 
 extern unsigned char *(*g_tlv_cbs[6])(unsigned int data, unsigned int len);
-void boot_desc_copy(struct MfDesc *desc);
-int boot_read_image_payload(const struct MfDesc *desc, unsigned char *dst);
-void boot_load_mf_data(unsigned int *ctx, struct MfDesc *desc);
+void mf_set_defaults(struct MfDesc *desc);
+int mf_read_dram_table(const struct MfDesc *desc, unsigned char *dst);
+void mf_load(unsigned int *ctx, struct MfDesc *desc);
 
 const unsigned char *tlv_find_290(const unsigned char *buf, unsigned int bound);
 const unsigned char *tlv_find_340(const unsigned char *buf, unsigned int bound);
 
-void *drv_get_handle_23(void)
+void *mf_get_handle(void)
 {
-    if (!g_drv_h_23)
-        g_drv_h_23 = drv_open(23, -1);
-    return g_drv_h_23;
+    if (!g_mf_handle)
+        g_mf_handle = drv_open(23, -1);
+    return g_mf_handle;
 }
 
-int drv_ioctl_23(struct DrvReq *req)
+int mf_ioctl(struct DrvReq *req)
 {
-    void *h = drv_get_handle_23();
+    void *h = mf_get_handle();
     if (!h)
         return -6;
     drv_ioctl(h, req);
     return req->status;
 }
 
-int drv23_cmd_3fe(void *ptr)
+int mf_cmd_read_code(void *ptr)
 {
     struct DrvReq req;
     if (!ptr)
@@ -72,50 +72,50 @@ int drv23_cmd_3fe(void *ptr)
     req.cmd = 0x3FEu;
     req.flags = 0;
     req.arg1 = (unsigned int)ptr;
-    return drv_ioctl_23(&req);
+    return mf_ioctl(&req);
 }
 
-unsigned int drv23_get_u32_3fd(void)
+unsigned int mf_cmd_get_code_size(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FDu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? req.arg0 : 0u;
+    return mf_ioctl(&req) == 0 ? req.arg0 : 0u;
 }
 
-unsigned int drv23_get_u32_3fc(void)
+unsigned int mf_cmd_get_nand_quad(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FCu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? req.arg0 : 0u;
+    return mf_ioctl(&req) == 0 ? req.arg0 : 0u;
 }
 
-int drv23_cmd_3fb(void)
+int mf_cmd_1019(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FBu;
     req.flags = 0;
-    return drv_ioctl_23(&req);
+    return mf_ioctl(&req);
 }
 
-unsigned char drv23_get_u8_3fa(void)
+unsigned char mf_cmd_get_state(void)
 {
     struct DrvReq req;
     req.cmd = 0x3FAu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned char)req.arg0 : 0u;
+    return mf_ioctl(&req) == 0 ? (unsigned char)req.arg0 : 0u;
 }
 
-unsigned short drv23_get_u16_3f4(void)
+unsigned short mf_cmd_1012(void)
 {
     struct DrvReq req;
     req.cmd = 0x3F4u;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned short)req.arg0 : 0u;
+    return mf_ioctl(&req) == 0 ? (unsigned short)req.arg0 : 0u;
 }
 
-int drv23_cmd_3f9(void *ptr)
+int mf_cmd_get_tags_57xx(void *ptr)
 {
     struct DrvReq req;
     if (!ptr)
@@ -123,10 +123,10 @@ int drv23_cmd_3f9(void *ptr)
     req.cmd = 0x3F9u;
     req.flags = 0;
     req.arg1 = (unsigned int)ptr;
-    return drv_ioctl_23(&req);
+    return mf_ioctl(&req);
 }
 
-int drv23_cmd_3ee(void *ptr)
+int mf_cmd_get_str_5300(void *ptr)
 {
     struct DrvReq req;
     if (!ptr)
@@ -134,10 +134,10 @@ int drv23_cmd_3ee(void *ptr)
     req.cmd = 0x3EEu;
     req.flags = 0;
     req.arg1 = (unsigned int)ptr;
-    return drv_ioctl_23(&req);
+    return mf_ioctl(&req);
 }
 
-int drv23_cmd_3ed(void *ptr)
+int mf_cmd_read_dram_table(void *ptr)
 {
     struct DrvReq req;
     if (!ptr)
@@ -145,31 +145,31 @@ int drv23_cmd_3ed(void *ptr)
     req.cmd = 0x3EDu;
     req.flags = 0;
     req.arg1 = (unsigned int)ptr;
-    return drv_ioctl_23(&req);
+    return mf_ioctl(&req);
 }
 
-unsigned int drv23_get_u32_3ec(void)
+unsigned int mf_cmd_get_dram_table_count(void)
 {
     struct DrvReq req;
     req.cmd = 0x3ECu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? req.arg0 : 0u;
+    return mf_ioctl(&req) == 0 ? req.arg0 : 0u;
 }
 
-unsigned short drv23_get_u16_3eb(void)
+unsigned short mf_cmd_get_tag_5200(void)
 {
     struct DrvReq req;
     req.cmd = 0x3EBu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned short)req.arg0 : 0u;
+    return mf_ioctl(&req) == 0 ? (unsigned short)req.arg0 : 0u;
 }
 
-unsigned short drv23_get_u16_3ea(void)
+unsigned short mf_cmd_get_model_id(void)
 {
     struct DrvReq req;
     req.cmd = 0x3EAu;
     req.flags = 0;
-    return drv_ioctl_23(&req) == 0 ? (unsigned short)req.arg0 : 0u;
+    return mf_ioctl(&req) == 0 ? (unsigned short)req.arg0 : 0u;
 }
 
 /* register TLV lookup callbacks (prod when sel==0, dev otherwise). */
@@ -184,23 +184,23 @@ void boot_set_tlv_cbs(int sel, void *cb1, void *cb2)
     }
 }
 
-/* copy the default 52-byte info block and set state byte to 2. */
-void boot_desc_copy(struct MfDesc *desc)
+/* use the built-in default values. */
+void mf_set_defaults(struct MfDesc *desc)
 {
     memcpy(desc->info, desc->defaults, sizeof(struct MfInfo));
     desc->state = 2u;
 }
 
-/* read image payload via nand_read_skip_bad with word-bswap or plain memcpy. */
-int boot_read_image_payload(const struct MfDesc *desc, unsigned char *dst)
+/* read the SDRAM init table from flash (big-endian words), or copy the built-in one. */
+int mf_read_dram_table(const struct MfDesc *desc, unsigned char *dst)
 {
     const struct MfInfo *def = desc->defaults;
     const struct MfInfo *info = desc->info;
 
-    if (info->image_off != def->image_off && desc->state == 3u) {
-        unsigned int len = info->image_len;
-        unsigned int base = drv24_get_u32_3e9(0u);
-        if ((unsigned char)nand_read_skip_bad(dst, len, base + info->image_off, 0u, 0u, 0) != 0u) {
+    if (info->dram_table_off != def->dram_table_off && desc->state == 3u) {
+        unsigned int len = info->dram_table_len;
+        unsigned int base = nand_part_cmd_get_start(0u);
+        if ((unsigned char)nand_read_skip_bad(dst, len, base + info->dram_table_off, 0u, 0u, 0) != 0u) {
             unsigned int aligned = len & 0x3FFFCu;
             unsigned int i;
             for (i = 0u; i != aligned; i += 4u) {
@@ -208,21 +208,21 @@ int boot_read_image_payload(const struct MfDesc *desc, unsigned char *dst)
                 *(unsigned int *)(dst + i) = BSWAP32(v);
             }
         } else {
-            memcpy(dst, (const void *)def->image_off, def->image_len);
+            memcpy(dst, (const void *)def->dram_table_off, def->dram_table_len);
             return -104;
         }
     } else {
-        memcpy(dst, (const void *)def->image_off, def->image_len);
+        memcpy(dst, (const void *)def->dram_table_off, def->dram_table_len);
     }
     return 0;
 }
 
-/* wrapper calling nand_read_skip_bad with drv24 offset + base. */
-int boot_read_drv24_image(unsigned int *ctx, unsigned int arg)
+/* read the code block that boot_run_mf_code runs. */
+int mf_read_code(unsigned int *ctx, unsigned int arg)
 {
     unsigned int *sub = (unsigned int *)ctx[0];
     unsigned int base = sub[5];
-    unsigned int off = drv24_get_u32_3e9(0u) + sub[6];
+    unsigned int off = nand_part_cmd_get_start(0u) + sub[6];
     int ok = nand_read_skip_bad((unsigned char *)arg, (int)base, off, 0u, 0u, 0);
 
     return (ok & 0xFF) ? 0 : -104;
@@ -239,7 +239,7 @@ void sha256_hash(const unsigned char *data, unsigned int len, void *out, unsigne
 }
 
 /* verify SHA-256 + RSA signature of a 0x5000-tagged block and wipe tail. */
-int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
+int mf_verify_signed_block(unsigned char *buf, unsigned int *len_io)
 {
     unsigned int hash_len = 32u;
     unsigned char hash[32];
@@ -277,7 +277,7 @@ int boot_verify_signed_block(unsigned char *buf, unsigned int *len_io)
 }
 
 /* fill desc->info from the TLV entries nested in an mf-data block. */
-void tlv_parse_fw_header(const unsigned char *buf, unsigned int len, struct MfDesc *desc)
+void mf_parse_block(const unsigned char *buf, unsigned int len, struct MfDesc *desc)
 {
     struct MfInfo *info = desc->info;
     const unsigned char *p = tlv_next_entry(buf, len);
@@ -289,7 +289,7 @@ void tlv_parse_fw_header(const unsigned char *buf, unsigned int len, struct MfDe
 
         switch (tag) {
         case 0x5100u:
-            READ_BE16_TRUNC(info->val_5100, val, vlen);
+            READ_BE16_TRUNC(info->model_id, val, vlen);
             break;
         case 0x5200u:
             READ_BE16_TRUNC(info->val_5200, val, vlen);
@@ -302,19 +302,19 @@ void tlv_parse_fw_header(const unsigned char *buf, unsigned int len, struct MfDe
             READ_BE32_TRUNC(info->val_5400, val, vlen);
             break;
         case 0x5500u:
-            info->image_len = vlen;
-            info->image_off = val - buf;
+            info->dram_table_len = vlen;
+            info->dram_table_off = val - buf;
             break;
         case 0x5600u: {
             unsigned int v;
 
             memcpy(&v, val, 4u);
-            info->val_5600 = BSWAP32(v);
+            info->nand_quad = BSWAP32(v);
             break;
         }
         case 0x5900u:
-            info->len_5900 = vlen;
-            info->off_5900 = val - buf;
+            info->code_len = vlen;
+            info->code_off = val - buf;
             break;
         case 0x5700u:
             READ_BE32_TRUNC(info->val_5700, val, vlen);
@@ -337,20 +337,20 @@ void tlv_parse_fw_header(const unsigned char *buf, unsigned int len, struct MfDe
 }
 
 /* load, validate, and process mf-data partition. */
-void boot_load_mf_data(unsigned int *ctx, struct MfDesc *desc)
+void mf_load(unsigned int *ctx, struct MfDesc *desc)
 {
     void *buf = 0;
-    unsigned int len = drv24_get_u32_3eb(0u);
+    unsigned int len = nand_part_cmd_get_size(0u);
     int st;
 
     st = DMC_Allocate_Memory(ctx[5], &buf, len, 0u);
     if (st == 0) {
-        st = (unsigned char)nand_read_skip_bad(buf, len, drv24_get_u32_3e9(0u), 0u, 0u, 0);
+        st = (unsigned char)nand_read_skip_bad(buf, len, nand_part_cmd_get_start(0u), 0u, 0u, 0);
         if (st != 0) {
-            st = boot_verify_signed_block(buf, &len);
+            st = mf_verify_signed_block(buf, &len);
             if (st != 0) {
                 ctx[27] = (unsigned int)"mf-data{validated}";
-                tlv_parse_fw_header(buf, len, desc);
+                mf_parse_block(buf, len, desc);
             } else {
                 memset(buf, st, len);
             }
@@ -387,8 +387,8 @@ void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
             g_tlv_cbs[4] = g_tlv_cbs[2];
             g_tlv_cbs[5] = g_tlv_cbs[3];
         }
-        boot_desc_copy(ctx);
-        boot_load_mf_data(priv, ctx);
+        mf_set_defaults(ctx);
+        mf_load(priv, ctx);
         return;
     }
     case 7: {
@@ -401,7 +401,7 @@ void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
     case 101:
         return;
     case 1001:
-        boot_desc_copy(ctx);
+        mf_set_defaults(ctx);
         return;
     case 1002:
         req[3] = *(unsigned short *)hdr;
@@ -413,7 +413,7 @@ void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[3] = hdr[7] >> 3;
         return;
     case 1005:
-        req[2] = (unsigned int)boot_read_image_payload(ctx, (void *)req[4]);
+        req[2] = (unsigned int)mf_read_dram_table(ctx, (void *)req[4]);
         return;
     case 1006:
         memcpy((void *)req[4], hdr + 1, 8u);
@@ -432,7 +432,7 @@ void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
     case 1022:
         req[2] = (unsigned int)-106;
         if (hdr[5] != 0u)
-            req[2] = (unsigned int)boot_read_drv24_image(ctx, (void *)req[4]);
+            req[2] = (unsigned int)mf_read_code(ctx, (void *)req[4]);
         return;
     case 1017:
         memcpy((void *)req[4], hdr + 9, 16u);

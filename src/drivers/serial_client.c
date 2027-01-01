@@ -13,8 +13,8 @@ unsigned char console_get_port(void)
     return g_console.port;
 }
 
-/* lazily open and return driver class-7 handle for index 0 or 1. */
-void *drv7_get_handle(unsigned int idx)
+/* driver handle of serial port idx (0 or 1), opened on first use. */
+void *serial_get_handle(unsigned int idx)
 {
     if (idx > 1u)
         return 0;
@@ -23,10 +23,10 @@ void *drv7_get_handle(unsigned int idx)
     return g_console.handles[idx];
 }
 
-/* update 32-byte key/config in drv7 handle and invoke lifecycle callbacks. */
-int drv7_set_config_32(unsigned int idx, const void *src)
+/* close a port, replace its 32 bytes of settings and open it again. */
+int serial_set_config(unsigned int idx, const void *src)
 {
-    unsigned int *h = (unsigned int *)drv7_get_handle(idx);
+    unsigned int *h = (unsigned int *)serial_get_handle(idx);
     unsigned char *ctx;
 
     if (!src)
@@ -41,14 +41,14 @@ int drv7_set_config_32(unsigned int idx, const void *src)
     set_verbose_log(0);
     ((void (*)(void *, unsigned int, unsigned int))h[0])(h, h[5], h[6]);
     set_verbose_log(1);
-    drv_cmd_6e_6f((struct DrvObj *)h, 1);
+    drv_set_verbose((struct DrvObj *)h, 1);
     return 0;
 }
 
-/* read 32-byte block at ctx+124 from drv7 handle. */
-int drv7_get_config_32(unsigned int idx, void *dst)
+/* copy out the 32 bytes of settings of a port (buffer sizes, baud rate, line format). */
+int serial_get_config(unsigned int idx, void *dst)
 {
-    unsigned int *h = (unsigned int *)drv7_get_handle(idx);
+    unsigned int *h = (unsigned int *)serial_get_handle(idx);
     unsigned char *ctx;
 
     if (!dst)
@@ -62,11 +62,11 @@ int drv7_get_config_32(unsigned int idx, void *dst)
     return 0;
 }
 
-/* send cmd 0x3EE with in1=0 to handle from drv7_get_handle. */
-int drv_7fcc_cmd_3ee(unsigned int idx)
+/* clear the error counters of a port. */
+int serial_clear_stats(unsigned int idx)
 {
     struct DrvReq req;
-    void *h = drv7_get_handle(idx);
+    void *h = serial_get_handle(idx);
     if (!h)
         return -6;
     req.cmd = 0x3EEu;
@@ -76,17 +76,17 @@ int drv_7fcc_cmd_3ee(unsigned int idx)
     return req.status;
 }
 
-/* drv_7fcc_cmd_3ee on the active console port. */
-int console_cmd_3ee(void)
+/* clear the error counters of the console port. */
+int console_clear_stats(void)
 {
-    return drv_7fcc_cmd_3ee(g_console.port);
+    return serial_clear_stats(g_console.port);
 }
 
-/* query drv7 cmd 0x3ED, returning 1 if status == 0 else 0 (or -6 if no handle). */
-int drv7_cmd_3ed_check(unsigned int idx)
+/* return 1 if the port has received data, 0 if not, -6 without a driver. */
+int serial_has_data(unsigned int idx)
 {
     struct DrvReq req;
-    void *h = drv7_get_handle(idx);
+    void *h = serial_get_handle(idx);
 
     if (!h)
         return -6;
@@ -97,20 +97,20 @@ int drv7_cmd_3ed_check(unsigned int idx)
     return req.status == 0 ? 1 : 0;
 }
 
-int serial_rx_has_data(void)
+int console_has_data(void)
 {
-    return drv7_cmd_3ed_check(g_console.port);
+    return serial_has_data(g_console.port);
 }
 
-/* drv7 cmd 0x3EC with output buffer pointer. */
-int drv7_cmd_3ec_read(unsigned int idx, void *out)
+/* read one received byte. */
+int serial_read_byte(unsigned int idx, void *out)
 {
     struct DrvReq req;
     void *h;
 
     if (!out)
         return -1;
-    h = drv7_get_handle(idx);
+    h = serial_get_handle(idx);
     if (!h)
         return -6;
     req.cmd = 0x3ECu;
@@ -120,20 +120,20 @@ int drv7_cmd_3ec_read(unsigned int idx, void *out)
     return req.status;
 }
 
-void serial_rx_read(void *p)
+void console_read_into(void *p)
 {
-    drv7_cmd_3ec_read(g_console.port, p);
+    serial_read_byte(g_console.port, p);
 }
 
-/* send ioctl 0x3EB with byte argument to handle from drv7_get_handle(id). */
-int drv_7fcc_cmd_3eb(unsigned int id, unsigned char arg)
+/* send one byte; zero bytes are dropped. */
+int serial_write_byte(unsigned int id, unsigned char arg)
 {
     struct DrvReq req;
     void *h;
 
     if (arg == 0)
         return 0;
-    h = drv7_get_handle(id);
+    h = serial_get_handle(id);
     if (!h)
         return -6;
     req.cmd = 0x3EBu;
@@ -143,14 +143,14 @@ int drv_7fcc_cmd_3eb(unsigned int id, unsigned char arg)
     return req.status;
 }
 
-/* call drv_7fcc_cmd_3eb on the active console port. */
-int serial_tx_write_byte(unsigned char arg)
+/* send one byte to the console port. */
+int console_write_byte(unsigned char arg)
 {
-    return drv_7fcc_cmd_3eb(g_console.port, arg);
+    return serial_write_byte(g_console.port, arg);
 }
 
-/* drv7 cmd 0x3EA with non-empty C string. */
-int drv7_cmd_3ea_write_str(unsigned int idx, const char *s)
+/* send a string. */
+int serial_write_str(unsigned int idx, const char *s)
 {
     struct DrvReq req;
     void *h;
@@ -159,7 +159,7 @@ int drv7_cmd_3ea_write_str(unsigned int idx, const char *s)
         return -1;
     if (s[0] == '\0')
         return 0;
-    h = drv7_get_handle(idx);
+    h = serial_get_handle(idx);
     if (!h)
         return -6;
     req.cmd = 0x3EAu;
@@ -171,11 +171,11 @@ int drv7_cmd_3ea_write_str(unsigned int idx, const char *s)
 
 void console_puts(void *p)
 {
-    drv7_cmd_3ea_write_str(g_console.port, p);
+    serial_write_str(g_console.port, p);
 }
 
-/* drv7 cmd 0x3E9 with buffer and length. */
-int drv7_cmd_3e9_write_buf(unsigned int idx, const unsigned char *buf, unsigned int len)
+/* send len bytes, unless the first one is zero. */
+int serial_write_buf(unsigned int idx, const unsigned char *buf, unsigned int len)
 {
     struct DrvReq req;
     void *h;
@@ -184,7 +184,7 @@ int drv7_cmd_3e9_write_buf(unsigned int idx, const unsigned char *buf, unsigned 
         return -1;
     if (buf[0] == '\0' || len == 0u)
         return 0;
-    h = drv7_get_handle(idx);
+    h = serial_get_handle(idx);
     if (!h)
         return -6;
     req.cmd = 0x3E9u;
@@ -198,7 +198,7 @@ int drv7_cmd_3e9_write_buf(unsigned int idx, const unsigned char *buf, unsigned 
 /* write a buffer to the active console port. */
 int console_write_buf(const unsigned char *buf, unsigned int len)
 {
-    return drv7_cmd_3e9_write_buf(g_console.port, buf, len);
+    return serial_write_buf(g_console.port, buf, len);
 }
 
 /* choose the console serial port (0 or 1) and mirror it to model-specific SRAM+0x68. */

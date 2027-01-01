@@ -54,16 +54,16 @@ void boot_check_battery(void)
     console_printf("Battery level is OK.\r\n");
 }
 
-int pmu_flag_7180_is_zero(void)
+int on_key_is_pressed(void)
 {
-    return drv15_get_u32_40a() == 0;
+    return pmu_cmd_get_on_key_level() == 0;
 }
 
-void wait_pmu_flag_7180(void)
+void on_key_wait_release(void)
 {
     int i = 0;
 
-    while (pmu_flag_7180_is_zero()) {
+    while (on_key_is_pressed()) {
         delay_ms_thunk(10);
         i++;
         if (i == 200)
@@ -76,11 +76,11 @@ void boot_power_off(void)
 {
     console_printf("Turning device off\n\r");
     boot_d3d8();
-    wait_pmu_flag_7180();
-    drv15_set_u32_3ed(15u);
-    drv15_set_u32_3ed(6u);
+    on_key_wait_release();
+    pmu_cmd_wakeup_enable(15u);
+    pmu_cmd_wakeup_enable(6u);
     TCT_Control_Interrupts((unsigned int)-1);
-    drv_11cb0_cmd_64();
+    drv_broadcast_suspend();
     vic_clear_all_irqs();
     vic_select_irq(16);
     vic_enable_irq(16);

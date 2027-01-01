@@ -13,7 +13,7 @@ void boot_set_delay_d4a8(int val);
 void boot_d4d8(unsigned int arg);
 void boot_print_option(void);
 void boot_enter_recovery(void);
-void boot_run_drv23_exec(void);
+void boot_run_mf_code(void);
 void boot_init_dram_table(void);
 int boot_sdram_memtest(void);
 unsigned short read_u16_d958(void);

@@ -9,7 +9,7 @@
 #include "serial_client.h"
 #include "vic.h"
 
-struct IrqSlotA738 {
+struct UartIrqSlot {
     unsigned int irq;
     struct {
         unsigned int created[3];
@@ -42,26 +42,26 @@ struct UartIrqCtx {
     unsigned char irq;
 };
 
-extern struct IrqSlotA738 g_irq_slots_a738[];
+extern struct UartIrqSlot g_uart_irq_slots[];
 
 void uart_restore_regs(struct UartCtx *u);
 int uart_hw_configure(unsigned int *ctx);
 
-/* mask matching IRQ slot and activate its HISR if armed. */
+/* interrupt handler: mask the UART's interrupt and start its HISR. */
 void uart_irq_dispatch(unsigned int irq_bit)
 {
     int i;
 
     for (i = 0; i < 2; i++) {
-        if (irq_bit == vic_get_irq_bit((unsigned char)g_irq_slots_a738[i].irq)) {
-            vic_disable_irq((unsigned char)g_irq_slots_a738[i].irq);
-            if (g_irq_slots_a738[i].hisr.id)
-                TCT_Activate_HISR(&g_irq_slots_a738[i].hisr);
+        if (irq_bit == vic_get_irq_bit((unsigned char)g_uart_irq_slots[i].irq)) {
+            vic_disable_irq((unsigned char)g_uart_irq_slots[i].irq);
+            if (g_uart_irq_slots[i].hisr.id)
+                TCT_Activate_HISR(&g_uart_irq_slots[i].hisr);
         }
     }
 }
 
-/* drain UART RX FIFO into ringbuf at ctx+0x44, tallying error counters. */
+/* move received bytes into the receive buffer and count errors. */
 void uart_rx_drain_fifo(unsigned int *ctx)
 {
     volatile unsigned int *regs;
@@ -83,7 +83,7 @@ void uart_rx_drain_fifo(unsigned int *ctx)
     }
 }
 
-/* pump UART TX ringbuf at ctx+0x60 into hardware FIFO under IRQ lock. */
+/* move bytes from the transmit buffer into the hardware FIFO. */
 void uart_tx_pump_fifo(unsigned int *ctx)
 {
     int saved = TCT_Control_Interrupts(-1);
@@ -102,7 +102,7 @@ void uart_tx_pump_fifo(unsigned int *ctx)
 void uart_hisr_handler(void)
 {
     unsigned char *hisr = (unsigned char *)TCC_Current_HISR_Pointer();
-    unsigned int *h = (unsigned int *)drv7_get_handle(hisr[84]);
+    unsigned int *h = (unsigned int *)serial_get_handle(hisr[84]);
     unsigned int *ctx;
     volatile unsigned int *regs;
     unsigned int mis;
@@ -132,17 +132,17 @@ int uart_slot_init_irq(unsigned int ch, unsigned int irq)
 
     if (ch > 1u)
         return -51;
-    if (g_irq_slots_a738[ch].active != 0u)
+    if (g_uart_irq_slots[ch].active != 0u)
         return 0;
     old_int = TCT_Control_Interrupts(-1);
-    g_irq_slots_a738[ch].irq = irq;
+    g_uart_irq_slots[ch].irq = irq;
     snprintf_wrapper(name, 8u, "uart_%d", ch + 1u);
-    TCC_Create_HISR(&g_irq_slots_a738[ch].hisr, name, (void (*)(void))uart_hisr_handler, 2u,
-                    g_irq_slots_a738[ch].stack, 256u);
-    g_irq_slots_a738[ch].ch = ch;
+    TCC_Create_HISR(&g_uart_irq_slots[ch].hisr, name, (void (*)(void))uart_hisr_handler, 2u,
+                    g_uart_irq_slots[ch].stack, 256u);
+    g_uart_irq_slots[ch].ch = ch;
     vic_select_irq((unsigned char)irq);
     rc = TCC_Register_LISR((int)vic_get_irq_bit((unsigned char)irq), (unsigned int)uart_irq_dispatch, &prev);
-    g_irq_slots_a738[ch].active = 1u;
+    g_uart_irq_slots[ch].active = 1u;
     TCT_Control_Interrupts(old_int);
     return rc;
 }
@@ -152,7 +152,7 @@ int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap)
 {
     unsigned int req[10];
     char *buf = 0;
-    void *dev = drv7_get_handle(ch);
+    void *dev = serial_get_handle(ch);
 
     if (dev == 0)
         return -6;
@@ -192,8 +192,8 @@ int console_printf(const char *fmt, ...)
     va_end(ap);
 }
 
-/* clear UART stat words at offsets +0x30..+0x40. */
-void clear_stats_48_64(unsigned int *p)
+/* clear the error counters. */
+void uart_clear_stats(unsigned int *p)
 {
     p[13] = 0;
     p[14] = 0;
@@ -213,48 +213,48 @@ void uart_reset_stats_save(unsigned char *ctx)
     uart_save_regs(ctx);
 }
 
-void uart_unlock_8778(unsigned char *ctx)
+void uart_deinit(unsigned char *ctx)
 {
     SMC_Delete_Semaphore(ctx + 8);
     uart_irq_disable(ctx);
 }
 
-int uart_has_60(unsigned char *ctx)
+int uart_tx_empty(unsigned char *ctx)
 {
-    return nu_cmp_counts_7f3c(ctx + 0x60) == 0;
+    return RingBuf_Status(ctx + 0x60) == 0;
 }
 
-int uart_has_44(unsigned char *ctx)
+int uart_rx_empty(unsigned char *ctx)
 {
-    return nu_cmp_counts_7f3c(ctx + 0x44) == 0;
+    return RingBuf_Status(ctx + 0x44) == 0;
 }
 
-int uart_not_has_44(unsigned char *ctx)
+int uart_rx_has_data(unsigned char *ctx)
 {
-    return uart_has_44(ctx) == 0;
+    return uart_rx_empty(ctx) == 0;
 }
 
-void thunk_release_sem_add8(unsigned char *p) { SMC_Release_Semaphore(p + 8); }
+void uart_tx_unlock(unsigned char *p) { SMC_Release_Semaphore(p + 8); }
 
-int thunk_obtain_sem_add8(unsigned char *p) { return SMC_Obtain_Semaphore((unsigned int *)(p + 8), (unsigned int)-1); }
+int uart_tx_lock(unsigned char *p) { return SMC_Obtain_Semaphore((unsigned int *)(p + 8), (unsigned int)-1); }
 
-int thunk_uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int len) { return uart_tx_write_buf(ctx, buf, len); }
+int uart_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int len) { return uart_tx_write_buf(ctx, buf, len); }
 
 int uart_write_byte(void *ctx, unsigned char b)
 {
-    return thunk_uart_tx_write_buf(ctx, &b, 1);
+    return uart_write_buf(ctx, &b, 1);
 }
 
 int uart_write_str(void *ctx, const char *s)
 {
     unsigned int len = strlen(s);
-    return thunk_uart_tx_write_buf(ctx, s, len);
+    return uart_write_buf(ctx, s, len);
 }
 
-int thunk_ringbuf_pop_add68(unsigned char *p, unsigned char *out) { return RingBuf_Pop((unsigned int *)(p + 0x44), out); }
+int uart_read_byte(unsigned char *p, unsigned char *out) { return RingBuf_Pop((unsigned int *)(p + 0x44), out); }
 
-/* initialize uart_tx semaphore, configure regs, and enable IRQ. */
-int uart_tx_task(unsigned char *ctx)
+/* create the transmit lock, set the UART up and enable its interrupt. */
+int uart_init(unsigned char *ctx)
 {
     int rc;
 
@@ -329,7 +329,7 @@ int uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int 
     unsigned int i;
     int st;
 
-    rc = thunk_obtain_sem_add8(ctx);
+    rc = uart_tx_lock(ctx);
     if (rc == 0) {
         for (i = 0; i < len; i++) {
             st = uart_tx_enqueue_byte(ctx, buf[i]);
@@ -338,7 +338,7 @@ int uart_tx_write_buf(unsigned int *ctx, const unsigned char *buf, unsigned int 
                 st = uart_tx_enqueue_byte(ctx, buf[i]);
             }
         }
-        thunk_release_sem_add8(ctx);
+        uart_tx_unlock(ctx);
     }
     return rc;
 }

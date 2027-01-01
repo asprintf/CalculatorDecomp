@@ -8,35 +8,35 @@
 #include "nand_parts.h"
 
 /* One entry of the boot data log in the PTT area. */
-struct NvLogEntry {
+struct PttEntry {
     unsigned short a, b;
     unsigned int c;
 };
 
-/* forget the cached handle of driver 25. */
-void drv_clear_handle_25(void)
+/* forget the cached driver handle. */
+void ptt_clear_handle(void)
 {
-    g_drv_h_25 = 0;
+    g_ptt_handle = 0;
 }
 
-void *drv_get_handle_25(void)
+void *ptt_get_handle(void)
 {
-    if (!g_drv_h_25)
-        g_drv_h_25 = drv_open(25, -1);
-    return g_drv_h_25;
+    if (!g_ptt_handle)
+        g_ptt_handle = drv_open(25, -1);
+    return g_ptt_handle;
 }
 
-int drv_ioctl_25(struct DrvReq *req)
+int ptt_ioctl(struct DrvReq *req)
 {
-    void *h = drv_get_handle_25();
+    void *h = ptt_get_handle();
     if (!h)
         return -6;
     drv_ioctl(h, req);
     return req->status;
 }
 
-/* drv25 read u16 (cmd 0x3EB). */
-int drv25_read_u16_3eb(unsigned short *out)
+/* read the first field of the current entry. */
+int ptt_cmd_read_first_u16(unsigned short *out)
 {
     struct DrvReq req;
     struct {
@@ -47,13 +47,13 @@ int drv25_read_u16_3eb(unsigned short *out)
     req.cmd = 0x3EBu;
     req.flags = 0;
     req.arg1 = (unsigned int)&tmp;
-    drv_ioctl_25(&req);
+    ptt_ioctl(&req);
     *out = tmp.a;
     return req.arg0;
 }
 
-/* drv25 write {u16 a, u16 b, u32 c} (cmd 0x3EA). */
-int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c)
+/* write a new entry; returns 1 on success. */
+int ptt_cmd_write_entry(unsigned short a, unsigned short b, unsigned int c)
 {
     struct DrvReq req;
     struct {
@@ -67,11 +67,11 @@ int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c)
     pkt.a = a;
     pkt.b = b;
     pkt.c = c;
-    drv_ioctl_25(&req);
+    ptt_ioctl(&req);
     return req.arg0;
 }
 
-unsigned int drv25_get_info_3e9(unsigned short *a1, unsigned short *a2, unsigned int *a3)
+unsigned int ptt_cmd_read_entry(unsigned short *a1, unsigned short *a2, unsigned int *a3)
 {
     struct DrvReq req;
     struct {
@@ -83,48 +83,48 @@ unsigned int drv25_get_info_3e9(unsigned short *a1, unsigned short *a2, unsigned
     req.cmd = 0x3E9u;
     req.flags = 0;
     req.arg1 = (unsigned int)&out;
-    drv_ioctl_25(&req);
+    ptt_ioctl(&req);
     *a1 = out.w0;
     *a2 = out.w1;
     *a3 = out.w2;
     return req.arg0;
 }
 
-void drv25_cmd_3ec(void)
+void ptt_cmd_reload(void)
 {
     struct DrvReq req;
     req.cmd = 0x3ECu;
     req.flags = 0;
-    drv_ioctl_25(&req);
+    ptt_ioctl(&req);
 }
 
-/* zero an 8-byte {u16, u16, u32} nvlog entry. */
-void zero_pair_struct(unsigned int *p)
+/* clear an entry. */
+void ptt_clear_entry(unsigned int *p)
 {
-    *(struct NvLogEntry *)p = (struct NvLogEntry){ 0, 0, 0 };
+    *(struct PttEntry *)p = (struct PttEntry){ 0, 0, 0 };
 }
 
-/* read last 8-byte entry from NAND log block or zero out. */
-void nvlog_read_last(void *out)
+/* read the newest entry from the log in flash, or clear it if there is none. */
+void ptt_read_last_entry(void *out)
 {
-    unsigned int base = drv24_get_u32_3e9(2u);
+    unsigned int base = nand_part_cmd_get_start(2u);
     int cur = nand_find_erased_page(base);
     unsigned int pos;
 
     if (cur == -1) {
-        pos = base + drv_get_total_size() - drv_get_shift_size();
+        pos = base + nand_get_block_size() - nand_get_page_size();
     } else if ((unsigned int)cur == base) {
-        zero_pair_struct(out);
+        ptt_clear_entry(out);
         return;
     } else {
-        pos = (unsigned int)cur - drv_get_shift_size();
+        pos = (unsigned int)cur - nand_get_page_size();
     }
     if (nand_read_units(pos, out, 8u) == 0)
-        zero_pair_struct(out);
+        ptt_clear_entry(out);
 }
 
-/* append 8-byte entry to NAND log block if changed. */
-int nvlog_append_entry(void *cur_entry, const void *new_entry)
+/* append an entry to the log in flash if it changed, erasing the block when it is full. */
+int ptt_append_entry(void *cur_entry, const void *new_entry)
 {
     unsigned int base;
     int pos;
@@ -132,10 +132,10 @@ int nvlog_append_entry(void *cur_entry, const void *new_entry)
 
     if (r == 0)
         return r + 1;
-    base = drv24_get_u32_3e9(2u);
+    base = nand_part_cmd_get_start(2u);
     pos = nand_find_erased_page(base);
     if (pos == -1) {
-        if (warn_12248(base) != 0)
+        if (nand_raw_erase_block(base) != 0)
             return 0;
         pos = (int)base;
     }
@@ -146,8 +146,8 @@ int nvlog_append_entry(void *cur_entry, const void *new_entry)
     return 0;
 }
 
-/* dispatch ioctl requests (1, 7, 100..101, 1001..1004) for log driver. */
-void nvlog_drv_ioctl(const unsigned int *drv, unsigned int *req)
+/* commands of the PTT data driver. */
+void ptt_drv_ioctl(const unsigned int *drv, unsigned int *req)
 {
     unsigned short *state = *(unsigned short **)(drv[7] + 76u);
     unsigned short *arg = (unsigned short *)req[4];
@@ -156,7 +156,7 @@ void nvlog_drv_ioctl(const unsigned int *drv, unsigned int *req)
     switch ((int)req[0]) {
     case 1:
     case 1004:
-        nvlog_read_last(state);
+        ptt_read_last_entry(state);
         break;
     case 7:
     case 100:
@@ -167,7 +167,7 @@ void nvlog_drv_ioctl(const unsigned int *drv, unsigned int *req)
         memcpy(arg, state, 8u);
         break;
     case 1002:
-        req[3] = (unsigned int)nvlog_append_entry(state, arg);
+        req[3] = (unsigned int)ptt_append_entry(state, arg);
         break;
     case 1003:
         req[3] = 0u;

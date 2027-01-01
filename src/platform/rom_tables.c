@@ -2,11 +2,11 @@
 
 #include "vic.h"
 
-const unsigned int g_table_3a40[6] = {
+const unsigned int g_sdram_bank_sizes_mb[6] = {
     0x8u, 0x10u, 0x20u, 0x40u, 0x80u, 0x100u
 };
 
-const char * const g_pmu_lut_6f48[18] = {
+const char * const g_pmu_wakeup_names[18] = {
     "wakeupOnKey",
     "wakeupReset",
     "wakeupTimer12",
@@ -152,13 +152,13 @@ unsigned char TCD_Lowest_Set_Bit[256] = {
 unsigned int g_keypad_ptr = (unsigned int)g_keypad_keys;
 unsigned int g_verbose_log = 1;
 
-/* default NAND geometry (struct DrvInfo8364 in drv.h), replaced once the chip is probed. */
-unsigned int g_drv_info_8364[11] = {
+/* default NAND geometry (struct NandInfo in drv.h), replaced once the chip is probed. */
+unsigned int g_nand_info[11] = {
     0u, 8u, 4u, 9u, 16u, 32u, 2048u, 2008u, 1u, 4u,
     (unsigned int)"Not Present"
 };
 
-unsigned int g_var_8390 = 3u;
+unsigned int g_wdog_ctrl = 3u;
 
 /* init_ec58_once switches to the CX II table. */
 struct VicIrqMap g_vic_irq_map = {

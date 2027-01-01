@@ -54,17 +54,17 @@ def iter_fuzz_cases(seed=20261225):
         ("bit_length_u32", 0x0000EC6C, 4000),
         ("BN_num_bits_word", 0x00019EE8, 4000),
         ("crc32_finish", 0x0000F890, 2000),
-        ("is_valid_slot_32", 0x0000174C, 1500),
+        ("gpio_is_valid", 0x0000174C, 1500),
         ("pmu_inc_clamp_32", 0x00006178, 1500),
         ("pmu_dec_floor_3", 0x00006184, 1500),
         ("pmu_find_freq_band", 0x00006020, 2000),
         ("pmu_freq_to_code", 0x00006054, 2000),
-        ("pmu_get_table", 0x00006F48, 1000),
+        ("pmu_wakeup_source_name", 0x00006F48, 1000),
         ("div_ceil_64k", 0x00010F88, 2000),
         ("div_ceil_4k", 0x00010F90, 2000),
-        ("drv_align_down_12540", 0x00012540, 2000),
-        ("drv_align_down_12564", 0x00012564, 2000),
-        ("get_table_3a40", 0x00003A40, 500),
+        ("nand_page_align_down", 0x00012540, 2000),
+        ("nand_block_align_down", 0x00012564, 2000),
+        ("sdram_bank_size_mb", 0x00003A40, 500),
         ("pmu_pll_idx_to_code", 0x000060A8, 500),
         ("pmu_pack_pll_cfg", 0x000060EC, 500),
     )
@@ -73,9 +73,9 @@ def iter_fuzz_cases(seed=20261225):
             x = EDGE_U32[i] if i < len(EDGE_U32) else _u32(r)
             if name in ("pmu_pll_idx_to_code", "pmu_pack_pll_cfg"):
                 x = i % 4
-            elif name == "get_table_3a40":
+            elif name == "sdram_bank_size_mb":
                 x = i % 8
-            elif name == "pmu_get_table":
+            elif name == "pmu_wakeup_source_name":
                 x = r.randint(0, 31) if r.random() < 0.8 else x
             elif name in ("pmu_find_freq_band", "pmu_freq_to_code") and r.random() < 0.5:
                 x = r.randint(0, 500_000_000)
@@ -88,10 +88,10 @@ def iter_fuzz_cases(seed=20261225):
             cfg = (r.randint(0, 15) << 24) | (r.randint(0, 3) << 16) | (r.randint(0, 1))
         yield ("pmu_encode_clk_freq_code", ROM_BASE + 0x00006124, (cfg,), {}, (), True)
 
-    # clock_calc_5e24
+    # pmu_calc_pll_freq
     for _ in range(1500):
         cfg = (r.randint(0, 63) << 24) | (r.randint(1, 15) << 16) | r.randint(0, 1)
-        yield ("clock_calc_5e24", ROM_BASE + 0x00005E24, (cfg,), {}, (), True)
+        yield ("pmu_calc_pll_freq", ROM_BASE + 0x00005E24, (cfg,), {}, (), True)
 
     # div_ceil_u32 (divisor >= 1)
     for _ in range(2500):
@@ -145,9 +145,9 @@ def iter_fuzz_cases(seed=20261225):
 
     for _ in range(1000):
         info = struct.pack("<11I", 0, 0, 0, r.randint(0, 16), 0, r.randint(1, 256), r.randint(1, 256), 0, 0, 0, 0)
-        yield ("nand_div_page_size", ROM_BASE + 0x00004620, (_u32(r),), {0xA4028364: info}, (), True)
-        yield ("nand_block_parity_4096", ROM_BASE + 0x00004748, (_u32(r),), {0xA4028364: info}, (), True)
-        yield ("drv_span_units", ROM_BASE + 0x00012670, (_u32(r), r.randint(0, 0x100000)), {0xA4028364: info}, (), True)
+        yield ("nand_page_number", ROM_BASE + 0x00004620, (_u32(r),), {0xA4028364: info}, (), True)
+        yield ("nand_plane_select", ROM_BASE + 0x00004748, (_u32(r),), {0xA4028364: info}, (), True)
+        yield ("nand_pages_to_block_end", ROM_BASE + 0x00012670, (_u32(r), r.randint(0, 0x100000)), {0xA4028364: info}, (), True)
 
     # --- PMU register helpers ---
     for _ in range(1000):
@@ -155,10 +155,10 @@ def iter_fuzz_cases(seed=20261225):
         init = struct.pack("<I", _u32(r))
         yield ("pmu_set_800_mode", ROM_BASE + 0x000061A4, (m,), {0x90140800: init}, ((0x90140800, 4),), False)
         yield ("pmu_clr_800_mode", ROM_BASE + 0x00006210, (m,), {0x90140800: init}, ((0x90140800, 4),), False)
-        yield ("pmu_get_810_bit8", ROM_BASE + 0x00006008, (), {0x90140810: init}, (), True)
+        yield ("pmu_get_on_key_level", ROM_BASE + 0x00006008, (), {0x90140810: init}, (), True)
         yield ("pmu_get_810_bit0", ROM_BASE + 0x00006190, (), {0x90140810: init}, (), True)
-        yield ("pmu_check_bits_2_3", ROM_BASE + 0x00005F68, (), {0x90140858: init}, (), True)
-        yield ("pmu_check_bits_4_5", ROM_BASE + 0x00005F88, (), {0x90140858: init}, (), True)
+        yield ("pmu_rail0_is_ready", ROM_BASE + 0x00005F68, (), {0x90140858: init}, (), True)
+        yield ("pmu_rail1_is_ready", ROM_BASE + 0x00005F88, (), {0x90140858: init}, (), True)
 
     # --- libc / string / buffer fuzz ---
     for _ in range(3000):
@@ -273,7 +273,7 @@ def iter_fuzz_cases(seed=20261225):
     # --- Batch 8 & 9 pure/struct/driver/list helpers ---
     for _ in range(1000):
         yield ("sha256_hw_read_digest", ROM_BASE + 0x000011AC, (B,), {0xCC000060: _rand_bytes(r, 32)}, ((B, 32),), False)
-        yield ("gpio_restore_row_bytes", ROM_BASE + 0x000017C8, (B,), {0xA4029420: _rand_bytes(r, 20), B: b"\xAA" * 0x160}, ((B, 0x160),), False)
+        yield ("gpio_restore_int_masks", ROM_BASE + 0x000017C8, (B,), {0xA4029420: _rand_bytes(r, 20), B: b"\xAA" * 0x160}, ((B, 0x160),), False)
 
     for _ in range(1000):
         div = r.randint(1, 0x10000)
@@ -281,11 +281,11 @@ def iter_fuzz_cases(seed=20261225):
                {B: struct.pack("<I", B + 0x100), B + 0x8C: struct.pack("<I", div)}, ((B + 0x124, 8),), True)
 
     for _ in range(1000):
-        yield ("uart_read_status_regs", ROM_BASE + 0x00008B98, (B, B + 0x40),
+        yield ("sfc_read_info", ROM_BASE + 0x00008B98, (B, B + 0x40),
                {B: struct.pack("<I", B + 0x100), B + 0x150: _rand_bytes(r, 8)}, ((B + 0x40, 32),), False)
-        yield ("uart_set_ctrl_bit4", ROM_BASE + 0x00008C54, (B,),
+        yield ("sfc_set_clk_mode", ROM_BASE + 0x00008C54, (B,),
                {B: struct.pack("<I", B + 0x100), B + 0x1C: struct.pack("<I", _u32(r)), B + 0x110: struct.pack("<I", _u32(r))}, ((B + 0x110, 4),), False)
-        yield ("uart_set_ctrl_bits01", ROM_BASE + 0x00008C80, (B,),
+        yield ("sfc_set_clk_div", ROM_BASE + 0x00008C80, (B,),
                {B: struct.pack("<I", B + 0x100), B + 0x20: struct.pack("<I", _u32(r)), B + 0x110: struct.pack("<I", _u32(r))}, ((B + 0x110, 4),), False)
 
     for _ in range(1500):
@@ -330,15 +330,15 @@ def iter_fuzz_cases(seed=20261225):
 
     # --- Invalid/boundary slot checks + valid ioctl paths for drv18 ---
     for name, off, two_args in (
-        ("drv18_cmd_3f5", 0x00002708, False),
-        ("drv18_cmd_3f1", 0x00002830, False),
-        ("drv18_cmd_3f0", 0x00002880, False),
-        ("drv18_cmd_3ef", 0x000028CC, False),
-        ("drv18_cmd_3ee", 0x0000291C, True),
-        ("drv18_cmd_3ed", 0x00002968, True),
-        ("drv18_cmd_3ec", 0x000029B4, True),
-        ("drv18_cmd_3eb", 0x000029FC, True),
-        ("drv18_cmd_3ea", 0x00002A48, True),
+        ("gpio_get_pin_number", 0x00002708, False),
+        ("gpio_int_raw", 0x00002830, False),
+        ("gpio_int_pending", 0x00002880, False),
+        ("gpio_get_input", 0x000028CC, False),
+        ("gpio_set_output", 0x0000291C, True),
+        ("gpio_set_reg24", 0x00002968, True),
+        ("gpio_set_sticky", 0x000029B4, True),
+        ("gpio_set_invert", 0x000029FC, True),
+        ("gpio_set_direction", 0x00002A48, True),
     ):
         for _ in range(500):
             slot = r.randint(33, 0xFFFFFFFF)
@@ -351,7 +351,7 @@ def iter_fuzz_cases(seed=20261225):
         val = _u32(r)
         fb = _u32(r)
         tbl = {0xA402ECE0 + 4 * i: struct.pack("<I", _u32(r)) for i in range(64)}
-        yield ("irq_table_get_handler", ROM_BASE + 0x000135C0, (idx, fb), tbl, (), True)
-        yield ("irq_table_set_handler", ROM_BASE + 0x000135A8, (idx, val), {}, ((0xA402ECE0, 256),), False)
-        yield ("irq_table_get_default", ROM_BASE + 0x00013590, (idx,), tbl, (), True)
-        yield ("irq_table_set_default", ROM_BASE + 0x0001357C, (idx, val), {}, ((0xA402ECE0, 256),), False)
+        yield ("pool_table_get", ROM_BASE + 0x000135C0, (idx, fb), tbl, (), True)
+        yield ("pool_table_set", ROM_BASE + 0x000135A8, (idx, val), {}, ((0xA402ECE0, 256),), False)
+        yield ("pool_table_get_default", ROM_BASE + 0x00013590, (idx,), tbl, (), True)
+        yield ("pool_table_set_default", ROM_BASE + 0x0001357C, (idx, val), {}, ((0xA402ECE0, 256),), False)

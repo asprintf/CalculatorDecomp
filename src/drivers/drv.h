@@ -18,51 +18,49 @@ struct DrvReq {
 
 struct DrvObj {
     unsigned int pad0[2];
-    int (*open_fn)(struct DrvObj *drv);
+    int (*is_present)(struct DrvObj *drv);
     unsigned int nu_drv;
-    int is_open;
+    int disabled;
     unsigned int pad1[20];
     unsigned int id;
     unsigned int sub_id;
 };
 
-struct DrvInfo8364 {
+struct NandInfo {
     unsigned char bytes_00[12];
-    unsigned int shift;
-    unsigned int field_10;
-    unsigned int mult;
-    unsigned int count;
+    unsigned int page_shift;
+    unsigned int spare_size;
+    unsigned int pages_per_block;
+    unsigned int block_count;
     unsigned char bytes_1c[12];
-    unsigned int field_28;
+    const char *name;
 };
 
 /* Cached driver handles (volatile so getters match ROM reloads) */
-extern void * volatile g_drv_h_8;
-extern void * volatile g_drv_h_14;
-extern void * volatile g_drv_h_15;
-extern void * volatile g_drv_h_16;
-extern void * volatile g_drv_h_17;
-extern void * volatile g_drv_h_18;
-extern void * volatile g_drv_h_22;
-extern void * volatile g_drv_h_23;
-extern void * volatile g_drv_h_24;
-extern void * volatile g_drv_h_25;
-extern struct DrvInfo8364 g_drv_info_8364;
+extern void * volatile g_nand_handle;
+extern void * volatile g_crypt_sha_handle;
+extern void * volatile g_sfc_handle;
+extern void * volatile g_efuse_handle;
+extern void * volatile g_sdram_handle;
+extern void * volatile g_mf_handle;
+extern void * volatile g_nand_part_handle;
+extern void * volatile g_ptt_handle;
+extern struct NandInfo g_nand_info;
 
 void Drv_Common_Ioctl(unsigned int *drv, unsigned int *req);
-int get_init_table_count(void);
-struct DrvObj **get_var_8ba8_addr(void);
+int drv_table_count(void);
+struct DrvObj **drv_table_start(void);
 struct DrvObj *drv_open(unsigned int id, unsigned int sub_id);
-struct DrvObj *drv_open_active(unsigned int id, unsigned int sub_id);
+struct DrvObj *drv_open_disabled(unsigned int id, unsigned int sub_id);
 int drv_ioctl(struct DrvObj *drv, struct DrvReq *req);
-int drv_get_u32_79(struct DrvObj *drv, unsigned int *out);
-int drv_get_u32_78(struct DrvObj *drv, unsigned int *out);
-int drv_cmd_6e_6f(struct DrvObj *drv, int flag);
-int drv_cmd_2_3(struct DrvObj *drv, int flag);
+int drv_get_periph_id(struct DrvObj *drv, unsigned int *out);
+int drv_get_primecell_id(struct DrvObj *drv, unsigned int *out);
+int drv_set_verbose(struct DrvObj *drv, int flag);
+int drv_set_disabled(struct DrvObj *drv, int flag);
 int drv_close(struct DrvObj *drv);
-unsigned char Drv_Query_Max_Cmd67(void);
+unsigned char Drv_Query_Max_Busy(void);
 void Drv_Broadcast_Request(const void *req_in, int reverse);
-void drv_11cb0_cmd_82(unsigned int arg);
+void drv_broadcast_ready(unsigned int arg);
 void drv_init_all(void);
 
 #endif /* DRV_H */

@@ -9,7 +9,7 @@
 #include "fastboot.h"
 #include "fatal_err.h"
 #include "gpio.h"
-#include "irq_table.h"
+#include "pool_table.h"
 #include "keypad.h"
 #include "mf_data.h"
 #include "mmu.h"
@@ -69,13 +69,13 @@ void boot_d3d8(void)
 /* set ship-mode GPIO pin 12 and log state. */
 void boot_set_ship_mode(int on)
 {
-    drv18_cmd_3ea(12u, 0u);
+    gpio_set_direction(12u, 0u);
     if (on) {
         console_printf("setShipMode:  TRUE\r\n");
-        drv18_cmd_3ee(12u, 0u);
+        gpio_set_output(12u, 0u);
     } else {
         console_printf("setShipMode:  FALSE\r\n");
-        drv18_cmd_3ee(12u, 1u);
+        gpio_set_output(12u, 1u);
     }
 }
 
@@ -88,7 +88,7 @@ int boot_wait_on_key_reset(void)
     while (i-- != 0u)
         TCC_Task_Sleep(100u);
     boot_set_ship_mode(1);
-    while (pmu_flag_7180_is_zero() == 0)
+    while (on_key_is_pressed() == 0)
         TCC_Task_Sleep(5u);
     console_printf("On key pressed!\r\n");
     boot_set_ship_mode(0);
@@ -149,14 +149,14 @@ void boot_enter_recovery(void)
 }
 
 /* allocate buffer from pool 3, run drv23 cmd 0x3FE, invoke handler. */
-void boot_run_drv23_exec(void)
+void boot_run_mf_code(void)
 {
-    unsigned int sz = drv23_get_u32_3fd();
+    unsigned int sz = mf_cmd_get_code_size();
     void *buf;
 
     if (sz != 0u) {
-        if (DMC_Allocate_Memory(irq_table_get_handler(3u, 0u), &buf, sz, 0u) == 0) {
-            if (drv23_cmd_3fe(buf) == 0)
+        if (DMC_Allocate_Memory(pool_table_get(3u, 0u), &buf, sz, 0u) == 0) {
+            if (mf_cmd_read_code(buf) == 0)
                 call_fn_ptr((void (*)(void))buf);
             DMC_Deallocate_Memory((void *)(buf));
         }
@@ -166,23 +166,23 @@ void boot_run_drv23_exec(void)
 /* load drv23 table into drv22, init SDRAM, print size in MB. */
 void boot_init_dram_table(void)
 {
-    unsigned int count = drv23_get_u32_3ec();
+    unsigned int count = mf_cmd_get_dram_table_count();
     unsigned int bytes = count << 3;
     unsigned int size_mb;
     void *buf;
 
     if (bytes != 0u) {
-        unsigned int pool = irq_table_get_handler(3u, 0u);
+        unsigned int pool = pool_table_get(3u, 0u);
         if (DMC_Allocate_Memory(
                 pool, &buf, bytes, 0u) == 0) {
-            if (drv23_cmd_3ed(buf) == 0)
-                drv22_set_pair_3e9(count, buf);
+            if (mf_cmd_read_dram_table(buf) == 0)
+                sdram_cmd_set_init_table(count, buf);
             DMC_Deallocate_Memory((void *)(buf));
             buf = 0;
         }
     }
-    drv22_set_u32_3ec(fastboot_header_valid() == 0 ? 1u : 0u);
-    size_mb = drv22_get_u32_3ed();
+    sdram_cmd_init(fastboot_header_valid() == 0 ? 1u : 0u);
+    size_mb = sdram_cmd_get_size_mb();
     mmu_init_sdram_tables();
     console_printf("DRAM size: %d MB\r\n", size_mb);
 }
@@ -214,11 +214,11 @@ int boot_sdram_memtest(void)
     return 0;
 }
 
-/* read u16 from drv25_read_u16_3eb, returning 0 on error. */
+/* read u16 from ptt_cmd_read_first_u16, returning 0 on error. */
 unsigned short read_u16_d958(void)
 {
     unsigned short v = 0;
-    if (drv25_read_u16_3eb(&v) != 0) {
+    if (ptt_cmd_read_first_u16(&v) != 0) {
         v = 0;
         console_printf("\n\rRead of bootdata failed\n\r");
     }
@@ -260,14 +260,14 @@ void boot_check_nand(void)
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[0] = thunk_boot_get_version_u32();
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    base[16] = drv15_get_u32_40a();
+    base[16] = pmu_cmd_get_on_key_level();
     boot_set_delay_d4a8(10);
     console_printf("\r\nAvailable system memory: %d\r\n", 29692);
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     base[14] = (unsigned int)g_boot_info_word14;
     boot_set_delay_d4a8(15);
     old_irq = TCT_Control_Interrupts(-1);
-    drv15_enable_10();
+    sha256_clock_on();
     {
         unsigned int prev = cx2_mmu_remap_cached();
         sec_svc_call(9u, 0u, 0u);
@@ -285,14 +285,14 @@ void boot_check_nand(void)
         boot_print_option();
         boot_enter_recovery();
     }
-    if (keypad_get_46() != 0 || drv23_get_u8_3fa() == 2)
+    if (keypad_get_46() != 0 || mf_cmd_get_state() == 2)
         boot_mfg_install_msg();
     boot_set_delay_d4a8(35);
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
     keypad_copy_state((unsigned char *)base + 28);
-    boot_run_drv23_exec();
+    boot_run_mf_code();
     wake = TI_PMU_wakeupStatus();
-    console_printf("Wakeup Status: %s\n\r", pmu_get_table(wake));
+    console_printf("Wakeup Status: %s\n\r", pmu_wakeup_source_name(wake));
     if (fastboot_header_valid() != 0 && wake == 1u) {
         console_printf("   Clearing fastboot due to HW reset!\n\r");
         fastboot_cache_clear();
@@ -335,7 +335,7 @@ void boot_maybe_start_wdog(void)
 
     if (s->started)
         return;
-    if (drv15_get_3fa_dispatch() <= 0x03938700u) {
+    if (clock_get_cpu() <= 0x03938700u) {
         if (TMT_Retrieve_Clock() <= 600u)
             return;
         wdog_disable();
@@ -359,13 +359,13 @@ int sys_create_mem_pools(void *sysmem_base)
 
     if (r == 0)
         r = DMC_Create_Memory_Pool(g_dprmem_pool, "DPRMEM", g_sdram_pool_base, (unsigned int)g_sdram_pool_size, 50u, 6u);
-    irq_table_set_default(0u, g_sysmem_pool);
-    irq_table_set_default(1u, g_sysmem_pool);
-    irq_table_set_handler(3u, g_dprmem_pool);
+    pool_table_set_default(0u, g_sysmem_pool);
+    pool_table_set_default(1u, g_sysmem_pool);
+    pool_table_set(3u, g_dprmem_pool);
     if (r == 0) {
-        set_var_a70c(1u);
+        pmu_set_direct_clock_reads(1u);
         r = wdog_sp805_init(2u);
-        set_var_a70c(0u);
+        pmu_set_direct_clock_reads(0u);
     }
     mmu_set_l1_section((unsigned int)g_sram_base, (((unsigned int)g_sram_base >> 20) << 20) | 0xC1Au);
     return r;

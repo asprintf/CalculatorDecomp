@@ -1,20 +1,21 @@
 #ifndef NAND_PARTS_H
 #define NAND_PARTS_H
 
-/* Flash Partition Manager driver (24): partition map, wear statistics, client wrappers. */
+/* Flash Partition Manager driver (24): where each partition starts and how many blocks it has, with client
+   wrappers. */
 
-unsigned int nand_stats_get(unsigned int idx);
-unsigned int nand_map_get(unsigned int idx);
-void nand_map_set(unsigned int idx, unsigned int val);
-void nand_stats_latch(void);
-unsigned int nand_map_scaled(int idx);
-void nand_stats_update_13(void);
-void nand_skip_bad_blocks_stat(int idx1, int idx2);
-void nand_stats_accum(int idx);
-void nand_stats_flush(int a, int b);
-void *drv_get_handle_24(void);
-unsigned int drv24_get_u32_3ea(unsigned int arg);
-unsigned int drv24_get_u32_3eb(unsigned int arg);
-unsigned int drv24_get_u32_3e9(unsigned int arg);
+unsigned int nand_part_get_start(unsigned int idx);
+unsigned int nand_part_get_blocks(unsigned int idx);
+void nand_part_set_blocks(unsigned int idx, unsigned int val);
+void nand_part_restore_limit(void);
+unsigned int nand_part_get_size(int idx);
+void nand_part_limit_to_chip(void);
+void nand_part_add_bad_blocks(int idx1, int idx2);
+void nand_part_skip_bad_start(int idx);
+void nand_part_locate_next(int a, int b);
+void *nand_part_get_handle(void);
+unsigned int nand_part_cmd_get_blocks(unsigned int arg);
+unsigned int nand_part_cmd_get_size(unsigned int arg);
+unsigned int nand_part_cmd_get_start(unsigned int arg);
 
 #endif /* NAND_PARTS_H */

@@ -17,7 +17,7 @@ struct PmuState {
 };
 
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
-extern unsigned int g_var_a70c;
+extern unsigned int g_pmu_client;
 extern unsigned int g_init_tbl_end;
 
 /* One object in the ROM: PLL rows directly follow the frequency rows. */
@@ -48,14 +48,14 @@ const struct PmuFreqTbl g_pmu_freq_tbl = {
     },
 };
 
-unsigned int clock_calc_5e24(unsigned int cfg)
+unsigned int pmu_calc_pll_freq(unsigned int cfg)
 {
     if (!(cfg & 1u))
         return 0;
     return (cfg >> 24) * __aeabi_uidiv(0x016E3600u, (cfg & 0x1F0000u) >> 16);
 }
 
-/* query derived clock frequency by selector (1..4). */
+/* clock frequency in Hz: 1 CPU, 2 AHB, 3 APB, 4 PLL. */
 unsigned int pmu_get_clock_freq(unsigned int sel)
 {
     unsigned int clk30 = g_pmu.clk_trig;
@@ -87,8 +87,8 @@ void pmu_nop_5f08(void) {}
 
 void pmu_nop_5f0c(void) {}
 
-/* check if peripheral bit described by map[idx] is disabled (1=disabled/none). */
-int pmu_is_periph_disabled(const unsigned char *map, int idx)
+/* return 1 if the bit of peripheral idx is clear, or if it has none. */
+int pmu_periph_is_off(const unsigned char *map, int idx)
 {
     unsigned char b = map[idx];
 
@@ -107,29 +107,29 @@ int pmu_is_periph_disabled(const unsigned char *map, int idx)
     }
 }
 
-/* return 1 if both bits 2 and 3 are set in PMU reg 0x858. */
-int pmu_check_bits_2_3(void)
+/* return 1 once rail 0 reports ready. */
+int pmu_rail0_is_ready(void)
 {
     if ((g_pmu.reg_858 & 0x0CU) == 0x0CU)
         return 1;
     return 0;
 }
 
-/* return 1 if both bits 4 and 5 are set in PMU reg 0x858. */
-int pmu_check_bits_4_5(void)
+/* return 1 once rail 1 reports ready. */
+int pmu_rail1_is_ready(void)
 {
     if ((g_pmu.reg_858 & 0x30U) == 0x30U)
         return 1;
     return 0;
 }
 
-unsigned char pmu_get_tbl_byte_56(const unsigned char *base, int idx)
+unsigned char pmu_get_rail_state(const unsigned char *base, int idx)
 {
     return base[idx + 0x56];
 }
 
-/* find first set wakeup status bit matching map[0..16]. */
-unsigned char pmu_find_wakeup_bit(const unsigned char *map)
+/* first wake-up source that is pending (see g_pmu_wakeup_names), or 17. */
+unsigned char pmu_find_wakeup_source(const unsigned char *map)
 {
     unsigned int status = g_pmu.wakeup_reason;
     const unsigned char *p = map + 0x1D;
@@ -146,14 +146,14 @@ unsigned char pmu_find_wakeup_bit(const unsigned char *map)
     return (unsigned char)i;
 }
 
-/* clear all pending PMU wakeup reason bits. */
-void pmu_clear_wakeup(void)
+/* acknowledge every wake-up source. */
+void pmu_wakeup_ack_all(void)
 {
     g_pmu.wakeup_reason = 0xFFFFFFFFU;
 }
 
-/* read bit 8 of PMU reg 0x810. */
-unsigned int pmu_get_810_bit8(void)
+/* level of the ON key: 0 while it is pressed. */
+unsigned int pmu_get_on_key_level(void)
 {
     return (g_pmu.reg_810 & 0x100U) >> 8;
 }
@@ -180,7 +180,7 @@ unsigned int pmu_freq_to_code(unsigned int freq)
     return 0x11u;
 }
 
-/* compute PLL frequency code from table at 0x205CC+0x48. */
+/* frequency code of a PLL table entry. */
 unsigned int pmu_pll_idx_to_code(int idx)
 {
     const unsigned char *e = (const unsigned char *)&g_pmu_freq_tbl + idx * 20;
@@ -204,7 +204,7 @@ unsigned int pmu_pack_pll_cfg(int idx)
 /* map clock frequency to a 2-bit code in bits 8-9 of cfg. */
 unsigned int pmu_encode_clk_freq_code(unsigned int cfg)
 {
-    unsigned int v = clock_calc_5e24(cfg);
+    unsigned int v = pmu_calc_pll_freq(cfg);
     unsigned int code;
 
     if (v > 0x02FAF07Fu) {
@@ -321,15 +321,16 @@ void pmu_prepare_sleep(void)
     g_pmu.reg_854 = 0xFFFFFFFFU;
 }
 
-int pmu_check_flags_56_57(const unsigned char *p)
+int pmu_get_busy_level(const unsigned char *p)
 {
     if (p[0x56] && p[0x57])
         return 0;
     return stub_zero_ded0() != 0 ? 2 : 1;
 }
 
-/* clear mapped peripheral disable bit atomically. */
-void pmu_periph_enable_bit(const unsigned char *map, int idx)
+/* clear the bit of peripheral idx, which the code does once it has finished with it. Hackspire calls these
+   registers "disable bus access", which does not fit how this ROM uses them. */
+void pmu_periph_off(const unsigned char *map, int idx)
 {
     unsigned char b = map[idx];
 
@@ -343,7 +344,7 @@ void pmu_periph_enable_bit(const unsigned char *map, int idx)
 
 /* write masked freq halfword to block+60 and PMU+0x04, then
  * clear PMU+0x08 bit 3 (mode 6) or bit 5 (mode 7) under IRQ lock. */
-void pmu_clear_wakeup_mask_bit(unsigned int base, int a2)
+void pmu_wakeup_disable(unsigned int base, int a2)
 {
     unsigned int *p = (unsigned int *)(base + 60);
     unsigned int bit = *(const unsigned char *)(base + a2 + 29);
@@ -361,8 +362,9 @@ void pmu_clear_wakeup_mask_bit(unsigned int base, int a2)
     }
 }
 
-/* set mapped peripheral disable bit atomically. */
-void pmu_periph_disable_bit(const unsigned char *map, int idx)
+/* set the bit of peripheral idx. The code does this before it touches the peripheral (watchdog, SHA-256).
+   */
+void pmu_periph_on(const unsigned char *map, int idx)
 {
     unsigned char b = map[idx];
 
@@ -374,8 +376,8 @@ void pmu_periph_disable_bit(const unsigned char *map, int idx)
         mmio_orr_locked((volatile unsigned int *)0x90140060u, 1u << b);
 }
 
-/* enable wakeup mask bit in base+60 and PMU+0x04, flag PMU+0x814, lock-orr PMU+0x08. */
-void pmu_enable_wakeup_mask_bit(unsigned int base, int idx)
+/* let source idx wake the calculator up. The two USB sources (6 and 7) need an extra bit. */
+void pmu_wakeup_enable(unsigned int base, int idx)
 {
     unsigned int bit = *(const unsigned char *)(base + idx + 29);
     unsigned int v = (*(unsigned int *)(base + 60) | (1u << bit)) & 0xFFFF0000u;
@@ -393,8 +395,8 @@ void pmu_enable_wakeup_mask_bit(unsigned int base, int idx)
     }
 }
 
-/* set wakeup mask bit in PMU+0x00. */
-void pmu_set_wakeup_mask_bit(const unsigned char *map, int idx)
+/* acknowledge one wake-up source. */
+void pmu_wakeup_ack(const unsigned char *map, int idx)
 {
     unsigned char bit = map[idx + 0x1D];
     mmio_orr_locked(&g_pmu.wakeup_reason, 1u << bit);
@@ -410,22 +412,22 @@ void pmu_set_818_bit4(int unused, int on)
         mmio_orr_locked((volatile unsigned int *)0x90140818u, 0x10u);
 }
 
-void pmu_setup_8_c00(void)
+void pmu_rail0_off(void)
 {
     volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
     mmio_bic_locked(reg, 0xC00u);
     mmio_orr_locked(reg, 0x01000000u);
 }
 
-void pmu_setup_8_3000(void)
+void pmu_rail1_off(void)
 {
     volatile unsigned int *reg = (volatile unsigned int *)0x90140008u;
     mmio_bic_locked(reg, 0x3000u);
     mmio_orr_locked(reg, 0x01000000u);
 }
 
-/* PMU mode dispatch. */
-void pmu_mode_654c(unsigned char *obj, unsigned char mode)
+/* select a frequency step (0..8, applied later), or run the SRAM code for mode 12 (power off) or 13. */
+void pmu_set_mode(unsigned char *obj, unsigned char mode)
 {
     switch (mode) {
     case 12:
@@ -472,7 +474,7 @@ unsigned int pmu_step_clk_div(unsigned int ctx, int up)
     if (saved_mode) {
         *(unsigned int *)(ctx + 80) = next;
     } else {
-        sram_veneer_1fc48(next, pmu_freq_to_code(clock_calc_5e24(next)));
+        sram_veneer_1fc48(next, pmu_freq_to_code(pmu_calc_pll_freq(next)));
     }
     return next;
 }
@@ -545,38 +547,38 @@ int pmu_apply_pending_freq(unsigned int ctx)
     return 1;
 }
 
-/* step PMU frequency down through g_pmu_freq_tbl to 0x04030003. */
+/* lower the PLL step by step to its slowest setting, and remember the old one. */
 void pmu_step_freq_down(unsigned int ctx)
 {
     unsigned int cur = g_pmu.clk_trig;
-    int band = pmu_find_freq_band(clock_calc_5e24(cur));
+    int band = pmu_find_freq_band(pmu_calc_pll_freq(cur));
 
     if (cur != 0x04030003u) {
         int i;
         *(unsigned int *)(ctx + 80) = cur;
         for (i = band; i != 0; i--) {
             unsigned int val = g_pmu_freq_tbl.entries[i].pad1;
-            sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
+            sram_veneer_1fc48(val, pmu_freq_to_code(pmu_calc_pll_freq(val)));
         }
-        sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
+        sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(pmu_calc_pll_freq(0x04030003u)));
     }
 }
 
-/* step PMU frequency up through g_pmu_freq_tbl to saved ctx+80. */
+/* raise the PLL step by step to the frequency saved by pmu_step_freq_down. */
 void pmu_step_freq_up(unsigned int ctx)
 {
-    unsigned int band = (unsigned int)pmu_find_freq_band(clock_calc_5e24(*(const unsigned int *)(ctx + 80)));
+    unsigned int band = (unsigned int)pmu_find_freq_band(pmu_calc_pll_freq(*(const unsigned int *)(ctx + 80)));
     unsigned int i;
 
     for (i = 1u; i <= band; i++) {
         unsigned int val = g_pmu_freq_tbl.entries[i].pad1;
-        sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
+        sram_veneer_1fc48(val, pmu_freq_to_code(pmu_calc_pll_freq(val)));
     }
     sram_veneer_1fc48(*(const unsigned int *)(ctx + 80),
-                      pmu_freq_to_code(clock_calc_5e24(*(const unsigned int *)(ctx + 80))));
+                      pmu_freq_to_code(pmu_calc_pll_freq(*(const unsigned int *)(ctx + 80))));
 }
 
-void pmu_check_clk_685c(unsigned int ctx)
+void pmu_restore_clocks(unsigned int ctx)
 {
     if (g_pmu.clk_trig == 0x04030003u)
         pmu_step_freq_up(ctx);
@@ -604,19 +606,19 @@ unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode)
     }
 }
 
-unsigned int pmu_wait_c00_68f4(void)
+unsigned int pmu_rail0_on(void)
 {
     mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x01000C00u);
-    return poll_until_timeout((volatile unsigned int *)pmu_check_bits_2_3, 0, 163);
+    return poll_until_timeout((volatile unsigned int *)pmu_rail0_is_ready, 0, 163);
 }
 
-unsigned int pmu_wait_3000_6924(void)
+unsigned int pmu_rail1_on(void)
 {
     mmio_orr_locked((volatile unsigned int *)0x90140008u, 0x01003000u);
-    return poll_until_timeout((volatile unsigned int *)pmu_check_bits_4_5, 0, 163);
+    return poll_until_timeout((volatile unsigned int *)pmu_rail1_is_ready, 0, 163);
 }
 
-/* toggle PMU rail state byte and invoke c00/3000 helper. */
+/* switch rail 0 or 1 on (state 0) or off (1 or 2). What the two rails feed is not known. */
 void pmu_set_rail_state(unsigned char *obj, unsigned int rail, unsigned int state)
 {
     if (rail > 1u)
@@ -626,18 +628,18 @@ void pmu_set_rail_state(unsigned char *obj, unsigned int rail, unsigned int stat
     obj[rail + 0x56] = (unsigned char)state;
     if (state == 0) {
         if (rail != 1u)
-            pmu_wait_c00_68f4();
+            pmu_rail0_on();
         else
-            pmu_wait_3000_6924();
+            pmu_rail1_on();
     } else {
         if (rail != 1u)
-            pmu_setup_8_c00();
+            pmu_rail0_off();
         else
-            pmu_setup_8_3000();
+            pmu_rail1_off();
     }
 }
 
-void pmu_pair_6954(unsigned char *ctx)
+void pmu_rails_off(unsigned char *ctx)
 {
     pmu_set_rail_state(ctx, 0, 2);
     pmu_set_rail_state(ctx, 1, 2);
@@ -658,8 +660,8 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         pmu_install_sleep_stub((void *)0xA4028BDCu, (void *)0xA4029088u);
         pmu_set_rail_state(ctx, 0u, 2u);
         pmu_set_rail_state(ctx, 1u, 2u);
-        rtos_set_idle_cb(pmu_idle_measure_cb);
-        rtos_set_switch_cb(gpio_pin28_enable_if_flag);
+        rtos_set_idle_cb(idle_enter_cb);
+        rtos_set_switch_cb(idle_exit_cb);
         pmu_prepare_sleep();
         *(volatile unsigned int *)0x9014083Cu = (*(volatile unsigned int *)0x9014083Cu & 0xF0FFFFFFu) | 0x04000000u;
         *(volatile unsigned int *)0x9014083Cu = (*(volatile unsigned int *)0x9014083Cu & 0x0FFFFFFFu) | 0x40000000u;
@@ -691,35 +693,35 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         break;
     case 103u:
         TCT_Protect((void *)(wrap + 28u));
-        req[3] = (unsigned int)pmu_check_flags_56_57(ctx);
+        req[3] = (unsigned int)pmu_get_busy_level(ctx);
         TCT_Unprotect();
         break;
     case 1001u:
-        pmu_periph_enable_bit(ctx, (unsigned char)req[3]);
+        pmu_periph_off(ctx, (unsigned char)req[3]);
         break;
     case 1002u:
-        pmu_periph_disable_bit(ctx, (unsigned char)req[3]);
+        pmu_periph_on(ctx, (unsigned char)req[3]);
         break;
     case 1003u:
-        req[3] = pmu_is_periph_disabled(ctx, (unsigned char)req[3]);
+        req[3] = pmu_periph_is_off(ctx, (unsigned char)req[3]);
         break;
     case 1004u:
-        pmu_pair_6954(ctx);
+        pmu_rails_off(ctx);
         break;
     case 1005u:
-        pmu_enable_wakeup_mask_bit(ctx, (unsigned char)req[3]);
+        pmu_wakeup_enable(ctx, (unsigned char)req[3]);
         break;
     case 1006u:
-        pmu_clear_wakeup_mask_bit(ctx, (unsigned char)req[3]);
+        pmu_wakeup_disable(ctx, (unsigned char)req[3]);
         break;
     case 1007u:
-        req[3] = pmu_find_wakeup_bit(ctx);
+        req[3] = pmu_find_wakeup_source(ctx);
         break;
     case 1008u:
-        pmu_set_wakeup_mask_bit(ctx, (unsigned char)req[3]);
+        pmu_wakeup_ack(ctx, (unsigned char)req[3]);
         break;
     case 1010u:
-        pmu_clear_wakeup();
+        pmu_wakeup_ack_all();
         break;
     case 1011u:
     case 1012u:
@@ -748,7 +750,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[3] = ctx[84];
         break;
     case 1025u:
-        pmu_mode_654c(ctx, (unsigned char)req[3]);
+        pmu_set_mode(ctx, (unsigned char)req[3]);
         break;
     case 1026u:
         req[3] = pmu_apply_pending_freq(ctx);
@@ -757,7 +759,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[3] = pmu_enter_sleep_mode(ctx, (unsigned char)req[3]);
         break;
     case 1028u:
-        pmu_check_clk_685c(ctx);
+        pmu_restore_clocks(ctx);
         break;
     case 1029u:
         req[3] = 6u;
@@ -775,7 +777,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         *(volatile unsigned int *)0x90140020u = 128u;
         break;
     case 1034u:
-        req[3] = pmu_get_810_bit8();
+        req[3] = pmu_get_on_key_level();
         break;
     case 1036u:
         pmu_set_804_bit8();
@@ -796,7 +798,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         break;
     case 1014u:
         TCT_Protect((void *)(wrap + 28u));
-        req[3] = (unsigned int)pmu_get_tbl_byte_56(ctx, (unsigned char)req[3]);
+        req[3] = (unsigned int)pmu_get_rail_state(ctx, (unsigned char)req[3]);
         TCT_Unprotect();
         break;
     case 1038u:
@@ -811,16 +813,16 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
     }
 }
 
-/* lookup table string pointer or default string pointer. */
-unsigned int pmu_get_table(unsigned int idx)
+/* name of a wake-up source. */
+unsigned int pmu_wakeup_source_name(unsigned int idx)
 {
     if (idx <= 16u)
-        return g_pmu_lut_6f48[idx];
+        return g_pmu_wakeup_names[idx];
     return (unsigned int)"**unknown**";
 }
 
-/* store value into g_var_a70c (PMU sleep/table state). */
-void set_var_a70c(unsigned int val) { g_var_a70c = val; }
+/* while set, clock_get_* read the registers directly. Used before the PMU driver is running. */
+void pmu_set_direct_clock_reads(unsigned int val) { g_pmu_client = val; }
 
 /* atomically clear mask bits in *reg under RTOS IRQ lock. */
 void mmio_bic_locked(volatile unsigned int *reg, unsigned int mask)
@@ -860,8 +862,8 @@ void pmu_install_sleep_stub(void *dst, void *end)
     TCT_Control_Interrupts(old);
 }
 
-unsigned int clk_get_3(void) { return pmu_get_clock_freq(3); }
+unsigned int clock_read_apb(void) { return pmu_get_clock_freq(3); }
 
-unsigned int clk_get_2(void) { return pmu_get_clock_freq(2); }
+unsigned int clock_read_ahb(void) { return pmu_get_clock_freq(2); }
 
-unsigned int clk_get_1(void) { return pmu_get_clock_freq(1); }
+unsigned int clock_read_cpu(void) { return pmu_get_clock_freq(1); }

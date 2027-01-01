@@ -69,7 +69,7 @@ Identified and verified byte-for-byte:
 - `0x02C7C`: `ISRMGR` (`isrmgr_init`)
 - `0x05634`: NAND bad-block list (`nand_print_bad_blocks`)
 - `0x075B8`: Aladdin PMU (`../device/pmu/src/pmu.c`, `TI_PMU_wakeupStatus`)
-- `0x0883C`: UART TX task (`uart_tx`)
+- `0x0883C`: UART setup, creates the transmit lock (`uart_tx`)
 - `0x0D39C`–`0x0FB50`: BootROM main stage (`panic.ldf`, `setShipMode`, Recovery, Fastboot, SDRAM test, NAND check, XMODEM, keypad, battery, power-off, `Build: 2018/3/2, 14:16:20`)
 - `0x135EC`: `libgcc` `_udivsi3.o`
 - `0x13704`–`0x13760`: `ctype` (`isdigit`, `isxdigit`, `toupper`)
@@ -137,25 +137,25 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 |---|---:|---:|---:|---|
 | `RSA_padding_check_PKCS1_OAEP` | 0/25 | **25/25** | +25 | Non-zero `num`/`em_len`, `nu_stub_zero_18380=1`, `DMC_Deallocate_Memory` 0/1 |
 | `BN_mod_exp_mont` | 0/25 | **20/25** | +20 | Multi-bit/window cases; **fixed bug**: returned `r` instead of `1` (and `BN_set_word(r, 0u)` on `aa == 0`) |
-| `tlv_parse_fw_header` | 1/25 | **19/25** | +18 | Full TLV tag stream (`0x5100..0x5900`) + `0xAA` sentinel buffer |
+| `mf_parse_block` | 1/25 | **19/25** | +18 | Full TLV tag stream (`0x5100..0x5900`) + `0xAA` sentinel buffer |
 | `RSA_eay_mod_exp` | 0/25 | **14/25** | +14 | Non-NULL `ctx`, `rsa[12]=4`, cached/uncached `mont`, fallback callback |
 | `BN_from_montgomery` | 1/25 | **12/25** | +11 | Non-zero `nl`/`ri_words` + sentinel; **fixed bug**: `i <= total` → `i < total` (1-word OOB zero) |
 | `TMI_Initialize` | 7/17 | **17/17** | +10 | `0xAA` sentinel across `0xA402FCD8..0xA402FD70` |
-| `boot_print_clocks` | 0/6 | **6/6** | +6 | Stubbed `drv15_get_3fa/b/c` with distinct MHz and checked `console_printf` args |
-| `wait_pmu_flag_7180` | 1/8 | **7/8** | +6 | Tested both `0x40A` and `0x123`; mirrored `delay_ms` logger |
+| `boot_print_clocks` | 0/6 | **6/6** | +6 | Stubbed `clock_get_cpu/ahb/apb` with distinct MHz and checked `console_printf` args |
+| `on_key_wait_release` | 1/8 | **7/8** | +6 | Tested both `0x40A` and `0x123`; mirrored `delay_ms` logger |
 | `spi_nand_read_full_page` | 0/7 | **5/7** | +5 | Logged `spi_nand_read_page_bytes` returning `0` and `-1` |
 | `delay_ms` | 0/6 | **4/6** | +4 | Added `ms=1, 5` with `_make_timer2_tick` |
-| `pack_nibbles_fad8` | 0/4 | **4/4** | +4 | Patched `drv23_get_u16_3ea/3eb` (was clobbering 4-byte thunks) |
-| `gpio_pin28_reset_12` | 0/3 | **3/3** | +3 | Trampoline-logged `gpio_pin28_pulse` and `gpio_pins_28_27_off` |
+| `device_get_id_prefix` | 0/4 | **4/4** | +4 | Patched `mf_cmd_get_model_id/3eb` (was clobbering 4-byte thunks) |
+| `gpio_pin28_reset_12` | 0/3 | **3/3** | +3 | Trampoline-logged `gpio_pin28_pulse` and `gpio_pins_28_27_output` |
 | `tlv_verify_signed_image` | 0/25 | **3/25** | +3 | Added `preset_hash` and SHA-256 loop paths with `progress_cb` |
 | `batt_is_low` / `batt_is_ok` | 0/3 | **2/3** | +2 | Stubbed `0xDE80` across `0xBB6..0xBB9` |
-| `nand_call_4a6c_page_off` | 0/2 | **2/2** | +2 | Logged `spi_nand_read_page_bytes` call |
+| `spi_nand_read_spare_bytes` | 0/2 | **2/2** | +2 | Logged `spi_nand_read_page_bytes` call |
 | `model_init_3e34` | 0/2 | **2/2** | +2 | Logged `sdram_total_size` for `0x101`/`0x202` |
-| `drv_get_info_14/18/28` | 0/1 | **1/1** | +1 | Logged `drv8_init_info_3e8` call |
+| `nand_get_pages_per_block/18/28` | 0/1 | **1/1** | +1 | Logged `nand_load_info` call |
 | `keypad_get_4e/46/56` | 0/1 | **1/1** | +1 | Removed from `is_void` so `r0` is compared; added real chords |
 | `keypad_copy_state` | 0/1 | **1/1** | +1 | `0xAA` sentinel + 20-byte non-zero source |
 | `nu_check_stack_get_f720/fcc0` | 0/1 | **1/1** | +1 | Logged `rtos_check_stack` (`0xC8E0`) |
-| `drv16_cmd_3eb/3ea/3e9 (0x12C84..0x12D90)` | 2–3/3–4 | **100%** | +1 each | Custom `ioctl3_desc_code` copies 16-byte `SpiDesc` at `*(req+16)` |
+| `sfc_cmd_read_flash_status/3ea/3e9 (0x12C84..0x12D90)` | 2–3/3–4 | **100%** | +1 each | Custom `ioctl3_desc_code` copies 16-byte `SpiDesc` at `*(req+16)` |
 | `boot_load_nand_image` | 2/25 | **21/25** | +19 | Full success + failure paths (`0x10000000` load/zeroing) |
 | `RSA_eay_public_encrypt` | 0/25 | **17/25** | +17 | Padding modes 1/3/4/9, cached & uncached `mont` |
 | `RSA_eay_private_encrypt` | 2/25 | **15/25** | +13 | Padding modes 1/3/9, CRT & modexp paths |
@@ -166,7 +166,7 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 
 ### Remaining 11 Zero-Kill Functions (all `<= 56 B`)
 - Likely equivalent / structural: `fatal_get_mode` (dead APCS `sub fp, ip, #4`), `pmu_get_table_6f48` (entry 17 matches default), `thunk_13138_b` (`NOP` falls through into `boot_d3d8` which also calls `wdog_disable`), `uart_reset_stats_save` (`memset` overwritten by `uart_save_regs`).
-- Still worth strengthening later: `uart_has_44`/`uart_has_60` (0/4), `TI_PMU_wakeupStatus` (0/3), `irq4_dispatch_ff2c` (0/3), `nand_print_info_eba8` (0/3), `boot_d990` (0/1), `thunk_fd64` (0/1).
+- Still worth strengthening later: `uart_rx_empty`/`uart_tx_empty` (0/4), `TI_PMU_wakeupStatus` (0/3), `irq4_dispatch_ff2c` (0/3), `nand_print_info_eba8` (0/3), `boot_d990` (0/1), `thunk_fd64` (0/1).
 
 ### Uncapped Sweep (all 11,509 mutants, `--max-muts-per-func 0`)
 | Metric | Uncapped Before | Uncapped After Batch 3 |
@@ -181,8 +181,8 @@ Batch 3 highlights:
 - `DMC_Deallocate_Memory`: `17/114 (14.9%)` → **`110/114 (96.5%)`** (+93; all 4 coalesce modes, bad guard, waiter split & whole-block)
 - `TCC_Resume_Task`: `9/63 (14.3%)` → **`58/63 (92.1%)`** (+49; ready-queue empty/non-empty, preemption, `TCD_Execute_Task == 0`)
 - `pmu_drv_ioctl`: `22/178 (12.4%)` → **`125/178 (70.2%)`** (+103; all 47 ioctl commands); **fixed bug**: case `1013` was overwriting `req[3]` with `pmu_set_rail_state`'s return value whereas ROM leaves `req[3]` untouched
-- `spi_nand_read_otp_page1`: `4/39 (10.3%)` → **`22/39 (56.4%)`** (+18; happy path, `spi_nand_wait_ready` failure, `drv16_cmd_3e9` failure restore)
-- Also verified in passing: `drv16_cmd_3eb/3ea/3e9 (0x12C84..0x12D90)` reserve 16 bytes below `lr` (`sub sp,#16; push {lr}; sub sp,#44; add ip,sp,#48; stm ip,{r0-r3}`), so the `stm` stays inside each function's own frame.
+- `spi_nand_read_otp_page1`: `4/39 (10.3%)` → **`22/39 (56.4%)`** (+18; happy path, `spi_nand_wait_ready` failure, `sfc_cmd_start` failure restore)
+- Also verified in passing: `sfc_cmd_read_flash_status/3ea/3e9 (0x12C84..0x12D90)` reserve 16 bytes below `lr` (`sub sp,#16; push {lr}; sub sp,#44; add ip,sp,#48; stm ip,{r0-r3}`), so the `stm` stays inside each function's own frame.
 
 ## Nucleus PLUS Behavioral Spec Audit (v1.14 Spec vs. v1.15 ROM)
 Cross-checked the Nucleus PLUS component files (`src/nucleus/{dmc,dmf,dms,inc,ioc,iof,pmc,smc,tcc,tmc,tmi}.c`, formerly `nucleus_helpers.c`) against a prose behavioral specification of Nucleus PLUS v1.14 **and** our ROM disassembly (treating the ROM as ground truth where v1.14 and v1.15 differ):

@@ -123,26 +123,26 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int c
 
 int nand_part_load_image(unsigned int a, unsigned int b, unsigned int c)
 {
-    return boot_load_nand_image(drv24_get_u32_3e9(a), (unsigned int *)b, c);
+    return boot_load_nand_image(nand_part_cmd_get_start(a), (unsigned int *)b, c);
 }
 
 int nand_part_write(unsigned int a, unsigned int b, unsigned int c)
 {
-    unsigned int v = drv24_get_u32_3e9(a);
+    unsigned int v = nand_part_cmd_get_start(a);
     return nand_write_skip_bad((const unsigned char *)b, c, v);
 }
 
 int nand_part_erase(unsigned int a)
 {
-    unsigned int v = drv24_get_u32_3ea(a);
-    return nand_check_erase_blocks(drv24_get_u32_3e9(a), v);
+    unsigned int v = nand_part_cmd_get_blocks(a);
+    return nand_erase_good_blocks(nand_part_cmd_get_start(a), v);
 }
 
 /* print NAND geometry info. */
 void nand_print_info(void)
 {
-    unsigned int total = drv_get_total_size();
-    unsigned int count = drv_get_info_18();
-    unsigned int f28 = drv_get_info_28();
+    unsigned int total = nand_get_block_size();
+    unsigned int count = nand_get_block_count();
+    unsigned int f28 = nand_get_name();
     console_printf("NAND Flash ID: %s (%d MB)\r\n", f28, ((total >> 10) * count) >> 10);
 }

@@ -8,13 +8,13 @@
 struct SerialFlashCtx {
     volatile unsigned int *regs;  /* +0x00 */
     unsigned int pad[5];          /* +0x04..0x17 */
-    int loopback;                 /* +0x18 */
-    unsigned int ctrl_bit4;       /* +0x1C */
-    unsigned int ctrl_bits01;     /* +0x20 */
+    int xip;                 /* +0x18 */
+    unsigned int clk_mode;       /* +0x1C */
+    unsigned int clk_div;     /* +0x20 */
 };
 
-struct UartStatus {
-    unsigned int reg50;
+struct SfcInfo {
+    unsigned int revision;
     unsigned int b31;
     unsigned int b30;
     unsigned int b29;
@@ -28,9 +28,9 @@ struct SerialWrap {
     volatile unsigned int *regs;
 };
 
-void uart_set_loopback_en(struct SerialFlashCtx *ctx, int en)
+void sfc_set_xip(struct SerialFlashCtx *ctx, int en)
 {
-    if (en == ctx->loopback)
+    if (en == ctx->xip)
         return;
     if (en)
         ctx->regs[0x10 / 4] |= 0x100000u;
@@ -38,30 +38,30 @@ void uart_set_loopback_en(struct SerialFlashCtx *ctx, int en)
         ctx->regs[0x10 / 4] &= ~0x100000u;
     while (ctx->regs[0x10 / 4] & 0x100u)
         ;
-    ctx->loopback = en;
+    ctx->xip = en;
 }
 
-/* read bit 1 of serial status register +0x18. */
-unsigned int serial_status_bit1(struct SerialWrap *s)
+/* return 1 if the receive FIFO has data. */
+unsigned int sfc_rx_ready(struct SerialWrap *s)
 {
     return (s->regs[6] >> 1) & 1U;
 }
 
-/* read bit 0 of serial status register +0x18. */
-unsigned int serial_status_bit0(struct SerialWrap *s)
+/* return 1 if the transmit FIFO has room. */
+unsigned int sfc_tx_ready(struct SerialWrap *s)
 {
     return s->regs[6] & 1U;
 }
 
-/* read bit 0 of serial register +0x24. */
-unsigned int serial_reg9_bit0(struct SerialWrap *s)
+/* return 1 if the command has finished. */
+unsigned int sfc_cmd_complete(struct SerialWrap *s)
 {
     return s->regs[9] & 1U;
 }
 
-void uart_read_status_regs(struct SerialFlashCtx *ctx, struct UartStatus *out)
+void sfc_read_info(struct SerialFlashCtx *ctx, struct SfcInfo *out)
 {
-    out->reg50 = ctx->regs[0x50 / 4];
+    out->revision = ctx->regs[0x50 / 4];
     out->b31 = ctx->regs[0x54 / 4] >> 31;
     out->b29 = (ctx->regs[0x54 / 4] >> 29) & 1u;
     out->b24 = (ctx->regs[0x54 / 4] >> 24) & 1u;
@@ -71,36 +71,36 @@ void uart_read_status_regs(struct SerialFlashCtx *ctx, struct UartStatus *out)
     out->byte0 = ctx->regs[0x54 / 4] & 0xFFu;
 }
 
-void uart_trigger_reg10_bit8(struct SerialFlashCtx *ctx)
+void sfc_abort(struct SerialFlashCtx *ctx)
 {
     ctx->regs[0x10 / 4] |= 0x100u;
     while (ctx->regs[0x10 / 4] & 0x100u)
         ;
 }
 
-void uart_set_ctrl_bit4(struct SerialFlashCtx *u)
+void sfc_set_clk_mode(struct SerialFlashCtx *u)
 {
     u->regs[4] &= ~0x10U;
-    u->regs[4] |= (u->ctrl_bit4 & 1U) << 4;
+    u->regs[4] |= (u->clk_mode & 1U) << 4;
 }
 
-void uart_set_ctrl_bits01(struct SerialFlashCtx *u)
+void sfc_set_clk_div(struct SerialFlashCtx *u)
 {
     u->regs[4] &= ~3U;
-    u->regs[4] |= u->ctrl_bits01 & 3U;
+    u->regs[4] |= u->clk_div & 3U;
 }
 
-/* reset UART after loopback off. */
-int uart_reset_after_loopback(void *ctx)
+/* leave XIP mode, abort any command and set the clock up again. */
+int sfc_reset(void *ctx)
 {
-    uart_set_loopback_en(ctx, 0);
-    uart_trigger_reg10_bit8(ctx);
-    uart_set_ctrl_bit4(ctx);
-    uart_set_ctrl_bits01(ctx);
+    sfc_set_xip(ctx, 0);
+    sfc_abort(ctx);
+    sfc_set_clk_mode(ctx);
+    sfc_set_clk_div(ctx);
     return 0;
 }
 
-unsigned int uart_read_fifo_cb(unsigned int **ctx, unsigned char *dst, unsigned int len)
+unsigned int sfc_read_fifo(unsigned int **ctx, unsigned char *dst, unsigned int len)
 {
     unsigned int i = 0;
     if (len <= 3u) {
@@ -115,7 +115,7 @@ unsigned int uart_read_fifo_cb(unsigned int **ctx, unsigned char *dst, unsigned 
     return len;
 }
 
-unsigned int uart_write_fifo_cb(unsigned int **ctx, const unsigned char *src, unsigned int len)
+unsigned int sfc_write_fifo(unsigned int **ctx, const unsigned char *src, unsigned int len)
 {
     unsigned int i = 0;
     if (len <= 3u) {
@@ -132,7 +132,7 @@ unsigned int uart_write_fifo_cb(unsigned int **ctx, const unsigned char *src, un
     return len;
 }
 
-int uart_set_regs_cb(volatile unsigned int * volatile *ctx, unsigned int a, unsigned int b, unsigned int c, unsigned int d)
+int sfc_write_cmd_regs(volatile unsigned int * volatile *ctx, unsigned int a, unsigned int b, unsigned int c, unsigned int d)
 {
     ctx[0][0] = a;
     ctx[0][1] = b;
@@ -141,12 +141,12 @@ int uart_set_regs_cb(volatile unsigned int * volatile *ctx, unsigned int a, unsi
     return 0;
 }
 
-/* wait for serial reg9 bit0 within ms timeout, then update regs[9]/regs[8]. */
-int uart_wait_reg9_bit0(struct SerialFlashCtx *ctx, unsigned int ms)
+/* wait up to ms for the command to finish, then acknowledge it. */
+int sfc_wait_cmd_complete(struct SerialFlashCtx *ctx, unsigned int ms)
 {
     unsigned short timeout = (unsigned short)((ms << 15) / 1000u);
 
-    if (poll_until_timeout(serial_reg9_bit0, ctx, timeout)) {
+    if (poll_until_timeout(sfc_cmd_complete, ctx, timeout)) {
         ctx->regs[9] |= 1u;
         ctx->regs[8] &= ~2u;
         return 0;
@@ -154,36 +154,36 @@ int uart_wait_reg9_bit0(struct SerialFlashCtx *ctx, unsigned int ms)
     return -50;
 }
 
-/* configure UART line/FIFO parameters, invoke ctx->fn_0c, optionally wait. */
-int uart_configure_line_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int wait_flag)
+/* start a flash command; with wait_flag (in ms), also wait for it to finish. */
+int sfc_start_cmd(unsigned int *ctx, struct SfcCmd cfg, unsigned int wait_flag)
 {
-    typedef void (*UartCfgFn)(void *, unsigned int, unsigned int, unsigned int, unsigned int);
+    typedef void (*SfcWriteCmdFn)(void *, unsigned int, unsigned int, unsigned int, unsigned int);
     volatile unsigned int *regs;
     unsigned int w1, w2;
 
-    uart_set_loopback_en(ctx, 0);
+    sfc_set_xip(ctx, 0);
 
-    w2 = (((unsigned int)cfg.a2_3 & 1u) << 28) | (((unsigned int)cfg.a2_2 & 3u) << 24) |
-         ((unsigned int)cfg.a2_1 << 16) | (cfg.a2_0 & 7u);
+    w2 = (((unsigned int)cfg.continuous & 1u) << 28) | (((unsigned int)cfg.opcode_len & 3u) << 24) |
+         ((unsigned int)cfg.dummy_cycles << 16) | (cfg.addr_len & 7u);
     regs = (volatile unsigned int *)ctx[0];
     regs[0x24 / 4] |= 1u;
-    w1 = ((unsigned int)cfg.a5_3 << 24) | ((unsigned int)cfg.a5_2 << 16) |
-         (((unsigned int)cfg.a5_1 & 3u) << 8) | (((unsigned int)cfg.a5_0 << 5) & 0xFFu) |
-         (((unsigned int)cfg.a4_3 & 1u) << 4) | (((unsigned int)cfg.a4_2 & 1u) << 3) |
-         (((unsigned int)cfg.a4_1 & 1u) << 2) | (((unsigned int)cfg.a4_0 & 1u) << 1);
+    w1 = ((unsigned int)cfg.opcode << 24) | ((unsigned int)cfg.continue_code << 16) |
+         (((unsigned int)cfg.chip_select & 3u) << 8) | (((unsigned int)cfg.io_mode << 5) & 0xFFu) |
+         (((unsigned int)cfg.dtr & 1u) << 4) | (((unsigned int)cfg.status_mode & 1u) << 3) |
+         (((unsigned int)cfg.read_status & 1u) << 2) | (((unsigned int)cfg.write & 1u) << 1);
 
-    ((UartCfgFn)ctx[3])(ctx, cfg.a1, w2, cfg.a3, w1);
+    ((SfcWriteCmdFn)ctx[3])(ctx, cfg.addr, w2, cfg.data_len, w1);
     regs = (volatile unsigned int *)ctx[0];
     regs[0x20 / 4] |= 2u;
     if (wait_flag)
-        return uart_wait_reg9_bit0(ctx, wait_flag);
+        return sfc_wait_cmd_complete(ctx, wait_flag);
     return 0;
 }
 
-/* configure UART via uart_configure_line_fifo and return hardware reg+0x28 byte on success. */
-int uart_configure_and_read_28(unsigned int *ctx, struct UartLineCfg cfg, unsigned int wait_flag)
+/* run a status command and return the flash status byte, or a negative error. */
+int sfc_read_flash_status(unsigned int *ctx, struct SfcCmd cfg, unsigned int wait_flag)
 {
-    int rc = uart_configure_line_fifo(ctx, cfg, wait_flag);
+    int rc = sfc_start_cmd(ctx, cfg, wait_flag);
 
     if (rc == 0) {
         volatile unsigned int *regs = (volatile unsigned int *)ctx[0];
@@ -192,19 +192,19 @@ int uart_configure_and_read_28(unsigned int *ctx, struct UartLineCfg cfg, unsign
     return rc;
 }
 
-int uart_wait_tx_ready(void *ctx)
+int sfc_wait_rx_ready(void *ctx)
 {
-    return poll_until_timeout(serial_status_bit1, ctx, 0xA3u) ? 0 : -50;
+    return poll_until_timeout(sfc_rx_ready, ctx, 0xA3u) ? 0 : -50;
 }
 
-/* configure controller and write count words via callback ctx[1]. */
-int uart_write_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int *buf,
+/* run a read command and fetch count bytes; returns the number read. */
+int sfc_read_data(unsigned int *ctx, struct SfcCmd cfg, unsigned int *buf,
                  unsigned int count, unsigned int flag)
 {
     unsigned int rem = count;
     int rc;
 
-    uart_configure_line_fifo(ctx, cfg, 0u);
+    sfc_start_cmd(ctx, cfg, 0u);
     rc = -50;
     while ((int)rem > 0) {
         unsigned int fifo;
@@ -212,7 +212,7 @@ int uart_write_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned in
         unsigned int n;
         volatile unsigned int *regs;
 
-        rc = uart_wait_tx_ready(ctx);
+        rc = sfc_wait_rx_ready(ctx);
         if (rc != 0)
             break;
         regs = (volatile unsigned int *)ctx[0];
@@ -225,24 +225,25 @@ int uart_write_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned in
         }
         rem -= (int)chunk;
     }
-    if (rc == 0 && uart_wait_reg9_bit0(ctx, flag) != 0)
+    if (rc == 0 && sfc_wait_cmd_complete(ctx, flag) != 0)
         rem = (int)count;
     return (int)count - rem;
 }
 
-int uart_wait_rx_ready(void *ctx)
+int sfc_wait_tx_ready(void *ctx)
 {
-    return poll_until_timeout(serial_status_bit0, ctx, 0xA3u) ? 0 : -50;
+    return poll_until_timeout(sfc_tx_ready, ctx, 0xA3u) ? 0 : -50;
 }
 
-/* configure controller and read count words via callback ctx[2]. */
-int uart_read_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int *buf,
+/* run a write command and send count bytes; returns the number written. Like the read side, it takes the
+   FIFO size from bits 8-15. */
+int sfc_write_data(unsigned int *ctx, struct SfcCmd cfg, unsigned int *buf,
                  unsigned int count, unsigned int flag)
 {
     unsigned int rem = count;
     int rc;
 
-    uart_configure_line_fifo(ctx, cfg, 0u);
+    sfc_start_cmd(ctx, cfg, 0u);
     rc = -50;
     while ((int)rem > 0) {
         unsigned int fifo;
@@ -250,7 +251,7 @@ int uart_read_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int
         unsigned int n;
         volatile unsigned int *regs;
 
-        rc = uart_wait_rx_ready(ctx);
+        rc = sfc_wait_tx_ready(ctx);
         if (rc != 0)
             break;
         regs = (volatile unsigned int *)ctx[0];
@@ -263,13 +264,13 @@ int uart_read_words_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned int
         }
         rem -= (int)chunk;
     }
-    if (rc == 0 && uart_wait_reg9_bit0(ctx, flag) != 0)
+    if (rc == 0 && sfc_wait_cmd_complete(ctx, flag) != 0)
         rem = (int)count;
     return (int)count - rem;
 }
 
-/* UART driver ioctl dispatcher (cmds 1, 7, 1000..1006). */
-void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
+/* commands of the serial flash controller. */
+void sfc_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
     int cmd = (int)req[0];
     unsigned int *wrap;
@@ -278,24 +279,24 @@ void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
     wrap = (unsigned int *)drv[7];
     switch (cmd) {
     case 1:
-        uart_reset_after_loopback((void *)wrap[19]);
+        sfc_reset((void *)wrap[19]);
         break;
     case 7:
         return;
     case 1000:
-        uart_read_status_regs((void *)wrap[19], (void *)req[4]);
+        sfc_read_info((void *)wrap[19], (void *)req[4]);
         break;
     case 1001: {
         int *p = (int *)req[4];
 
-        req[2] = (unsigned int)uart_configure_line_fifo(
-            (void *)wrap[19], *(const struct UartLineCfg *)p, req[1]);
+        req[2] = (unsigned int)sfc_start_cmd(
+            (void *)wrap[19], *(const struct SfcCmd *)p, req[1]);
         break;
     }
     case 1002: {
         int *p = (int *)req[4];
-        unsigned int n = (unsigned int)uart_write_words_fifo(
-            (void *)wrap[19], *(const struct UartLineCfg *)p, (unsigned int *)req[9], req[7], req[1]);
+        unsigned int n = (unsigned int)sfc_read_data(
+            (void *)wrap[19], *(const struct SfcCmd *)p, (unsigned int *)req[9], req[7], req[1]);
 
         req[8] = n;
         if (n != req[7])
@@ -305,7 +306,7 @@ void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
     case 1003: {
         int *p = (int *)req[4];
 
-        req[2] = (unsigned int)uart_configure_and_read_28((void *)wrap[19], *(const struct UartLineCfg *)p, req[1]);
+        req[2] = (unsigned int)sfc_read_flash_status((void *)wrap[19], *(const struct SfcCmd *)p, req[1]);
         if ((int)req[2] >= 0) {
             req[3] = req[2];
             req[2] = 0u;
@@ -316,8 +317,8 @@ void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
     }
     case 1004: {
         int *p = (int *)req[4];
-        unsigned int n = (unsigned int)uart_read_words_fifo(
-            (void *)wrap[19], *(const struct UartLineCfg *)p, (unsigned int *)req[9], req[7], req[1]);
+        unsigned int n = (unsigned int)sfc_write_data(
+            (void *)wrap[19], *(const struct SfcCmd *)p, (unsigned int *)req[9], req[7], req[1]);
 
         req[8] = n;
         if (n != req[7])
@@ -325,10 +326,10 @@ void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
         break;
     }
     case 1005:
-        uart_set_loopback_en((void *)wrap[19], 1);
+        sfc_set_xip((void *)wrap[19], 1);
         break;
     case 1006:
-        uart_set_loopback_en((void *)wrap[19], 0);
+        sfc_set_xip((void *)wrap[19], 0);
         break;
     default:
         req[2] = (unsigned int)-6;

@@ -22,8 +22,8 @@ void sha256_hw_read_digest(unsigned char *dst)
     }
 }
 
-/* SHA-256 ioctl 1007 — read hardware digest if buffer non-NULL. */
-void crypt_sha_cmd_1007(unsigned int *req)
+/* command 1007: read the digest. */
+void crypt_sha_read_digest(unsigned int *req)
 {
     void *p = (void *)req[4];
     if (p)
@@ -50,8 +50,8 @@ int sha256_hw_process_block(unsigned char *ctx)
     return TCT_Control_Interrupts(saved);
 }
 
-/* SHA-256 ioctl 1006 — feed hardware block if buffer non-NULL. */
-void crypt_sha_cmd_1006(unsigned int *req)
+/* command 1006: process one 64-byte block. */
+void crypt_sha_process_block(unsigned int *req)
 {
     void *p = (void *)req[4];
     if (p)
@@ -71,10 +71,10 @@ void crypt_sha_drv_ioctl(void *drv, unsigned int *req)
     case 101:
         return;
     case 1006:
-        crypt_sha_cmd_1006(req);
+        crypt_sha_process_block(req);
         return;
     case 1007:
-        crypt_sha_cmd_1007(req);
+        crypt_sha_read_digest(req);
         return;
     default:
         req[2] = (unsigned int)-6;
@@ -82,16 +82,16 @@ void crypt_sha_drv_ioctl(void *drv, unsigned int *req)
     }
 }
 
-void *drv_get_handle_14(void)
+void *crypt_sha_get_handle(void)
 {
-    if (!g_drv_h_14)
-        g_drv_h_14 = drv_open(14, -1);
-    return g_drv_h_14;
+    if (!g_crypt_sha_handle)
+        g_crypt_sha_handle = drv_open(14, -1);
+    return g_crypt_sha_handle;
 }
 
-void drv14_cmd_3ee(unsigned int arg)
+void crypt_sha_cmd_process_block(unsigned int arg)
 {
-    void *h = drv_get_handle_14();
+    void *h = crypt_sha_get_handle();
     if (h) {
         struct DrvReq req;
         req.cmd = 0x3EEu;
@@ -109,14 +109,14 @@ int sha256_update(struct Sha256Ctx *ctx, const unsigned char *data, unsigned int
     for (i = 0; i < len; i++) {
         ctx->buf[ctx->pos++] = data[i];
         if (ctx->pos == 64u)
-            drv14_cmd_3ee((unsigned int)ctx);
+            crypt_sha_cmd_process_block((unsigned int)ctx);
     }
     return 0;
 }
 
-void drv14_cmd_3ef(unsigned int arg)
+void crypt_sha_cmd_read_digest(unsigned int arg)
 {
-    void *h = drv_get_handle_14();
+    void *h = crypt_sha_get_handle();
     if (h) {
         struct DrvReq req;
         req.cmd = 0x3EFu;
@@ -133,7 +133,7 @@ int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
     unsigned int bits_lo;
 
     if (*out_len < 32u) {
-        nop_12e7c();
+        sha256_clock_off();
         return 0xFF;
     }
     *out_len = 32u;
@@ -143,7 +143,7 @@ int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
     if (ctx->pos > 56u) {
         while (ctx->pos <= 63u)
             ctx->buf[ctx->pos++] = 0;
-        drv14_cmd_3ee((unsigned int)ctx);
+        crypt_sha_cmd_process_block((unsigned int)ctx);
     }
     while (ctx->pos <= 55u)
         ctx->buf[ctx->pos++] = 0;
@@ -153,10 +153,10 @@ int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
         (bits_lo >> 24) | (bits_lo << 24) |
         ((bits_lo & 0x00FF0000u) >> 8) | ((bits_lo & 0x0000FF00u) << 8);
     ctx->pos += 4u;
-    drv14_cmd_3ee((unsigned int)ctx);
-    drv14_cmd_3ef((unsigned int)tmp);
+    crypt_sha_cmd_process_block((unsigned int)ctx);
+    crypt_sha_cmd_read_digest((unsigned int)tmp);
     memcpy(out, tmp, 32u);
-    nop_12e7c();
+    sha256_clock_off();
     return 0;
 }
 
@@ -164,7 +164,7 @@ int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
 int sha256_reset(struct Sha256Ctx *ctx)
 {
     volatile unsigned int *sha = (volatile unsigned int *)0xCC000000u;
-    drv15_enable_10();
+    sha256_clock_on();
     sha[0] = 16u;
     sha[0] = 0u;
     ctx->is_first = 1u;
@@ -193,7 +193,7 @@ int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, 
 
         rc = sha256_final(&ctx, out, &olen);
     } else {
-        nop_12e7c();
+        sha256_clock_off();
     }
     return rc;
 }

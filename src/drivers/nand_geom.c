@@ -29,9 +29,9 @@ unsigned int nand_geom_page_size(void)
     return 1U << g_nand_geom.page_shift;
 }
 
-unsigned int nand_geom_get_10(void)
+unsigned int nand_geom_spare_size(void)
 {
-    return g_nand_geom.field_10;
+    return g_nand_geom.spare_size;
 }
 
 unsigned int nand_geom_page_align_down(unsigned int addr)
@@ -41,29 +41,29 @@ unsigned int nand_geom_page_align_down(unsigned int addr)
 
 unsigned int nand_geom_align_down_block(unsigned int addr)
 {
-    return addr & -(g_nand_geom.field_14 << g_nand_geom.page_shift);
+    return addr & -(g_nand_geom.block_pages << g_nand_geom.page_shift);
 }
 
 /* NAND block size = page_size * pages_per_block. */
 unsigned int nand_geom_block_size(void)
 {
-    return nand_geom_page_size() * g_nand_geom.field_14;
+    return nand_geom_page_size() * g_nand_geom.block_pages;
 }
 
 /* pages per erase block. */
 unsigned int nand_geom_block_pages(void)
 {
-    return g_nand_geom.field_14;
+    return g_nand_geom.block_pages;
 }
 
-unsigned int nand_geom_get_18(void)
+unsigned int nand_geom_block_count(void)
 {
-    return g_nand_geom.field_18;
+    return g_nand_geom.blocks;
 }
 
-unsigned int nand_geom_get_flag24(void)
+unsigned int nand_geom_user_spare_size(void)
 {
-    return g_nand_geom.flag_24;
+    return g_nand_geom.user_spare;
 }
 
 /* read the OTP page and fill in the geometry, or fall back to defaults. */
@@ -82,25 +82,25 @@ int nand_probe_otp_geom(void)
             shift++;
         }
         memset(g_nand_name, 0, sizeof g_nand_name);
-        g_nand_geom.field_10 = otp.spare_size;
-        g_nand_geom.field_14 = otp.block_pages;
+        g_nand_geom.spare_size = otp.spare_size;
+        g_nand_geom.block_pages = otp.block_pages;
         g_nand_geom.page_shift = shift - 1;
-        g_nand_geom.field_18 = otp.blocks;
+        g_nand_geom.blocks = otp.blocks;
         g_nand_geom.reserved[0] = 0;
         g_nand_geom.name = g_nand_name;
         memcpy(g_nand_name, otp.name, 12);
         g_nand_geom.reserved[1] = 0;
-        g_nand_geom.flag_24 = 15;
+        g_nand_geom.user_spare = 15;
     } else {
         g_nand_geom.page_shift = 11;
-        g_nand_geom.field_18 = 1024;
-        g_nand_geom.field_10 = 64;
-        g_nand_geom.field_14 = 64;
+        g_nand_geom.blocks = 1024;
+        g_nand_geom.spare_size = 64;
+        g_nand_geom.block_pages = 64;
         g_nand_geom.reserved[0] = 0;
         g_nand_geom.name = g_nand_name;
         strncpy(g_nand_name, "Not Present", sizeof g_nand_name);
         g_nand_geom.reserved[1] = 0;
-        g_nand_geom.flag_24 = 15;
+        g_nand_geom.user_spare = 15;
     }
     return rc;
 }

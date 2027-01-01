@@ -5,16 +5,16 @@
 
 struct DrvReq;
 
-unsigned int get_table_3a40(unsigned int idx);
+unsigned int sdram_bank_size_mb(unsigned int idx);
 unsigned int sdram_total_size(void);
-int sdram_get_reg4_bit8(void *unused);
+int sdram_init_done(void *unused);
 void sdram_set_init_table(const unsigned int *ctx, unsigned int count, const void *src);
 void sdram_replay_init_table(int mode);
-void *drv_get_handle_22(void);
-int drv_ioctl_22(struct DrvReq *req);
-unsigned int drv22_get_u32_3ed(void);
-void drv22_set_u32_3ec(unsigned int val);
-void drv22_set_pair_3e9(unsigned int a, unsigned int b);
-unsigned int model_init(void);
+void *sdram_get_handle(void);
+int sdram_ioctl(struct DrvReq *req);
+unsigned int sdram_cmd_get_size_mb(void);
+void sdram_cmd_init(unsigned int val);
+void sdram_cmd_set_init_table(unsigned int a, unsigned int b);
+unsigned int sdram_size_mb_cx2(void);
 
 #endif /* SDRAM_H */

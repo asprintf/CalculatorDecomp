@@ -121,9 +121,9 @@ int boot_get_version_if_mode5(void)
 /* print CPU/AHB/APB clock frequencies in MHz. */
 void boot_print_clocks(void)
 {
-    unsigned int cpu = drv15_get_3fa_dispatch() / 1000000u;
-    unsigned int ahb = drv15_get_3fb_dispatch() / 1000000u;
-    unsigned int apb = drv15_get_3fc_dispatch() / 1000000u;
+    unsigned int cpu = clock_get_cpu() / 1000000u;
+    unsigned int ahb = clock_get_ahb() / 1000000u;
+    unsigned int apb = clock_get_apb() / 1000000u;
 
     console_printf("Clocks:  CPU = %d MHz AHB = %d MHz APB = %d MHz\r\n\r\n", cpu, ahb, apb);
 }

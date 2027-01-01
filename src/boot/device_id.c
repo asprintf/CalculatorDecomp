@@ -11,11 +11,11 @@
 
 extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 
-unsigned char drv17_get_info_flag(void)
+unsigned char efuse_get_rev(void)
 {
     int a, b;
     unsigned char c;
-    drv17_get_info_3e8(&a, &b, &c);
+    efuse_get_id(&a, &b, &c);
     return c;
 }
 
@@ -27,7 +27,7 @@ signed char device_id_format_chip_hex(char *out, unsigned int max_len)
 
     if (max_len <= 32u)
         return -1;
-    drv17_get_info_3e8(&lo, &hi, &flag);
+    efuse_get_id(&lo, &hi, &flag);
     if (is_model_101())
         hi |= 0x80000000u;
     if (is_model_cx2())
@@ -46,7 +46,7 @@ signed char device_id_format(char *out, unsigned int max)
     if (max <= 52u)
         return -1;
     memset(out, 0, max);
-    u32_to_hex_str(pack_nibbles_fad8(), out, 3u);
+    u32_to_hex_str(device_get_id_prefix(), out, 3u);
     n = (signed char)((unsigned char)device_id_format_chip_hex(out + 3, (unsigned char)(max - 3u)) + 3u);
     crc = 0x37A52D19u;
     for (i = 0; i < n; i++)
@@ -70,15 +70,15 @@ void *device_id_get_tail(void *dst, unsigned int len)
     return dst;
 }
 
-unsigned short thunk_drv23_get_u16_3ea(void) { return drv23_get_u16_3ea(); }
+unsigned short device_get_model_id(void) { return mf_cmd_get_model_id(); }
 
-unsigned short thunk_drv23_get_u16_3eb(void) { return drv23_get_u16_3eb(); }
+unsigned short device_get_tag_5200(void) { return mf_cmd_get_tag_5200(); }
 
-/* pack two nibble readings from thunk_drv23_get_u16_3ea and thunk_drv23_get_u16_3eb. */
-unsigned short pack_nibbles_fad8(void)
+/* first three digits of the device ID: the model ID, then the low digit of tag 0x5200. */
+unsigned short device_get_id_prefix(void)
 {
-    unsigned int hi = thunk_drv23_get_u16_3ea();
-    unsigned int lo = thunk_drv23_get_u16_3eb() & 0xFu;
+    unsigned int hi = device_get_model_id();
+    unsigned int lo = device_get_tag_5200() & 0xFu;
     return (unsigned short)((hi << 4) + lo);
 }
 

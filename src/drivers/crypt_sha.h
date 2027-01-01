@@ -11,10 +11,10 @@ struct Sha256Ctx {
     unsigned int total_len;
 };
 
-void *drv_get_handle_14(void);
-void drv14_cmd_3ee(unsigned int arg);
+void *crypt_sha_get_handle(void);
+void crypt_sha_cmd_process_block(unsigned int arg);
 int sha256_update(struct Sha256Ctx *ctx, const unsigned char *data, unsigned int len);
-void drv14_cmd_3ef(unsigned int arg);
+void crypt_sha_cmd_read_digest(unsigned int arg);
 int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len);
 int sha256_reset(struct Sha256Ctx *ctx);
 int sha256_hash_chunked(const unsigned char *data, unsigned int len, void *out, unsigned int out_len);

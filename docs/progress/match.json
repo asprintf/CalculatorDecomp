@@ -104,7 +104,7 @@
    "score": 1.0
   },
   "00001208": {
-   "name": "crypt_sha_cmd_1007",
+   "name": "crypt_sha_read_digest",
    "status": "match",
    "score": 1.0
   },
@@ -114,7 +114,7 @@
    "score": 1.0
   },
   "000012A4": {
-   "name": "crypt_sha_cmd_1006",
+   "name": "crypt_sha_process_block",
    "status": "match",
    "score": 1.0
   },
@@ -124,12 +124,12 @@
    "score": 1.0
   },
   "0000131C": {
-   "name": "drv_get_handle_14",
+   "name": "crypt_sha_get_handle",
    "status": "match",
    "score": 1.0
   },
   "00001350": {
-   "name": "drv14_cmd_3ee",
+   "name": "crypt_sha_cmd_process_block",
    "status": "match",
    "score": 1.0
   },
@@ -139,7 +139,7 @@
    "score": 1.0
   },
   "000013E8": {
-   "name": "drv14_cmd_3ef",
+   "name": "crypt_sha_cmd_read_digest",
    "status": "match",
    "score": 1.0
   },
@@ -159,12 +159,12 @@
    "score": 1.0
   },
   "00001638": {
-   "name": "drv_get_handle_17",
+   "name": "efuse_get_handle",
    "status": "match",
    "score": 1.0
   },
   "0000166C": {
-   "name": "drv17_get_info_3e8",
+   "name": "efuse_get_id",
    "status": "match",
    "score": 1.0
   },
@@ -179,32 +179,32 @@
    "score": 1.0
   },
   "0000174C": {
-   "name": "is_valid_slot_32",
+   "name": "gpio_is_valid",
    "status": "match",
    "score": 1.0
   },
   "0000175C": {
-   "name": "gpio_save_row_bytes",
+   "name": "gpio_save_int_masks",
    "status": "match",
    "score": 1.0
   },
   "000017C8": {
-   "name": "gpio_restore_row_bytes",
+   "name": "gpio_restore_int_masks",
    "status": "match",
    "score": 1.0
   },
   "00001828": {
-   "name": "gpio_snapshot_rows",
+   "name": "gpio_snapshot_regs",
    "status": "match",
    "score": 1.0
   },
   "00001A58": {
-   "name": "gpio_hw_init_isrmgr",
+   "name": "gpio_init_hw",
    "status": "match",
    "score": 1.0
   },
   "00001B1C": {
-   "name": "thunk_isrmgr_deinit",
+   "name": "gpio_deinit_hw",
    "status": "match",
    "score": 1.0
   },
@@ -214,82 +214,82 @@
    "score": 1.0
   },
   "0000266C": {
-   "name": "drv_get_handle_18",
+   "name": "gpio_get_handle",
    "status": "match",
    "score": 1.0
   },
   "000026A0": {
-   "name": "drv_ioctl_18",
+   "name": "gpio_ioctl",
    "status": "match",
    "score": 1.0
   },
   "000026C8": {
-   "name": "drv18_cmd_3f6",
+   "name": "gpio_get_snapshot",
    "status": "match",
    "score": 1.0
   },
   "00002708": {
-   "name": "drv18_cmd_3f5",
+   "name": "gpio_get_pin_number",
    "status": "match",
    "score": 1.0
   },
   "0000275C": {
-   "name": "drv18_cmd_3f4",
+   "name": "gpio_int_disable",
    "status": "match",
    "score": 1.0
   },
   "000027A0": {
-   "name": "drv18_cmd_3f3",
+   "name": "gpio_int_enable",
    "status": "match",
    "score": 1.0
   },
   "000027E8": {
-   "name": "drv18_cmd_3f2",
+   "name": "gpio_int_ack",
    "status": "match",
    "score": 1.0
   },
   "00002830": {
-   "name": "drv18_cmd_3f1",
+   "name": "gpio_int_raw",
    "status": "match",
    "score": 1.0
   },
   "00002880": {
-   "name": "drv18_cmd_3f0",
+   "name": "gpio_int_pending",
    "status": "match",
    "score": 1.0
   },
   "000028CC": {
-   "name": "drv18_cmd_3ef",
+   "name": "gpio_get_input",
    "status": "match",
    "score": 1.0
   },
   "0000291C": {
-   "name": "drv18_cmd_3ee",
+   "name": "gpio_set_output",
    "status": "match",
    "score": 1.0
   },
   "00002968": {
-   "name": "drv18_cmd_3ed",
+   "name": "gpio_set_reg24",
    "status": "match",
    "score": 1.0
   },
   "000029B4": {
-   "name": "drv18_cmd_3ec",
+   "name": "gpio_set_sticky",
    "status": "match",
    "score": 1.0
   },
   "000029FC": {
-   "name": "drv18_cmd_3eb",
+   "name": "gpio_set_invert",
    "status": "match",
    "score": 1.0
   },
   "00002A48": {
-   "name": "drv18_cmd_3ea",
+   "name": "gpio_set_direction",
    "status": "match",
    "score": 1.0
   },
   "00002A94": {
-   "name": "drv18_cmd_3e9",
+   "name": "gpio_configure",
    "status": "match",
    "score": 1.0
   },
@@ -329,72 +329,72 @@
    "score": 1.0
   },
   "00002E08": {
-   "name": "drv_get_handle_23",
+   "name": "mf_get_handle",
    "status": "match",
    "score": 1.0
   },
   "00002E3C": {
-   "name": "drv_ioctl_23",
+   "name": "mf_ioctl",
    "status": "match",
    "score": 1.0
   },
   "00002E64": {
-   "name": "drv23_cmd_3fe",
+   "name": "mf_cmd_read_code",
    "status": "match",
    "score": 1.0
   },
   "00002EA0": {
-   "name": "drv23_get_u32_3fd",
+   "name": "mf_cmd_get_code_size",
    "status": "match",
    "score": 1.0
   },
   "00002ED4": {
-   "name": "drv23_get_u32_3fc",
+   "name": "mf_cmd_get_nand_quad",
    "status": "match",
    "score": 1.0
   },
   "00002F04": {
-   "name": "drv23_cmd_3fb",
+   "name": "mf_cmd_1019",
    "status": "match",
    "score": 1.0
   },
   "00002F30": {
-   "name": "drv23_get_u8_3fa",
+   "name": "mf_cmd_get_state",
    "status": "match",
    "score": 1.0
   },
   "00002F64": {
-   "name": "drv23_get_u16_3f4",
+   "name": "mf_cmd_1012",
    "status": "match",
    "score": 1.0
   },
   "00002F94": {
-   "name": "drv23_cmd_3f9",
+   "name": "mf_cmd_get_tags_57xx",
    "status": "match",
    "score": 1.0
   },
   "00002FD0": {
-   "name": "drv23_cmd_3ee",
+   "name": "mf_cmd_get_str_5300",
    "status": "match",
    "score": 1.0
   },
   "0000300C": {
-   "name": "drv23_cmd_3ed",
+   "name": "mf_cmd_read_dram_table",
    "status": "match",
    "score": 1.0
   },
   "00003048": {
-   "name": "drv23_get_u32_3ec",
+   "name": "mf_cmd_get_dram_table_count",
    "status": "match",
    "score": 1.0
   },
   "00003078": {
-   "name": "drv23_get_u16_3eb",
+   "name": "mf_cmd_get_tag_5200",
    "status": "match",
    "score": 1.0
   },
   "000030AC": {
-   "name": "drv23_get_u16_3ea",
+   "name": "mf_cmd_get_model_id",
    "status": "match",
    "score": 1.0
   },
@@ -404,17 +404,17 @@
    "score": 1.0
   },
   "00003100": {
-   "name": "boot_desc_copy",
+   "name": "mf_set_defaults",
    "status": "match",
    "score": 1.0
   },
   "00003124": {
-   "name": "boot_read_image_payload",
+   "name": "mf_read_dram_table",
    "status": "match",
    "score": 1.0
   },
   "000031F4": {
-   "name": "boot_read_drv24_image",
+   "name": "mf_read_code",
    "status": "match",
    "score": 1.0
   },
@@ -424,17 +424,17 @@
    "score": 1.0
   },
   "000032B0": {
-   "name": "boot_verify_signed_block",
+   "name": "mf_verify_signed_block",
    "status": "match",
    "score": 1.0
   },
   "00003430": {
-   "name": "tlv_parse_fw_header",
+   "name": "mf_parse_block",
    "status": "match",
    "score": 1.0
   },
   "00003768": {
-   "name": "boot_load_mf_data",
+   "name": "mf_load",
    "status": "match",
    "score": 1.0
   },
@@ -459,7 +459,7 @@
    "score": 1.0
   },
   "00003A40": {
-   "name": "get_table_3a40",
+   "name": "sdram_bank_size_mb",
    "status": "match",
    "score": 1.0
   },
@@ -469,7 +469,7 @@
    "score": 1.0
   },
   "00003A94": {
-   "name": "sdram_get_reg4_bit8",
+   "name": "sdram_init_done",
    "status": "match",
    "score": 1.0
   },
@@ -489,47 +489,47 @@
    "score": 1.0
   },
   "00003CE8": {
-   "name": "drv_get_handle_22",
+   "name": "sdram_get_handle",
    "status": "match",
    "score": 1.0
   },
   "00003D1C": {
-   "name": "drv_ioctl_22",
+   "name": "sdram_ioctl",
    "status": "match",
    "score": 1.0
   },
   "00003D44": {
-   "name": "drv22_get_u32_3ed",
+   "name": "sdram_cmd_get_size_mb",
    "status": "match",
    "score": 1.0
   },
   "00003D78": {
-   "name": "drv22_get_3ed_shl20",
+   "name": "sdram_cmd_get_size_bytes",
    "status": "match",
    "score": 1.0
   },
   "00003D88": {
-   "name": "drv22_set_u32_3ec",
+   "name": "sdram_cmd_init",
    "status": "match",
    "score": 1.0
   },
   "00003DAC": {
-   "name": "drv22_set_arg1_3eb",
+   "name": "sdram_cmd_get_init_table",
    "status": "match",
    "score": 1.0
   },
   "00003DD4": {
-   "name": "drv22_get_u32_3ea",
+   "name": "sdram_cmd_get_init_count",
    "status": "match",
    "score": 1.0
   },
   "00003E08": {
-   "name": "drv22_set_pair_3e9",
+   "name": "sdram_cmd_set_init_table",
    "status": "match",
    "score": 1.0
   },
   "00003E34": {
-   "name": "model_init",
+   "name": "sdram_size_mb_cx2",
    "status": "match",
    "score": 1.0
   },
@@ -544,7 +544,7 @@
    "score": 1.0
   },
   "00003E70": {
-   "name": "nand_geom_get_10",
+   "name": "nand_geom_spare_size",
    "status": "match",
    "score": 1.0
   },
@@ -569,12 +569,12 @@
    "score": 1.0
   },
   "00003EE4": {
-   "name": "nand_geom_get_18",
+   "name": "nand_geom_block_count",
    "status": "match",
    "score": 1.0
   },
   "00003EF4": {
-   "name": "nand_geom_get_flag24",
+   "name": "nand_geom_user_spare_size",
    "status": "match",
    "score": 1.0
   },
@@ -584,12 +584,12 @@
    "score": 1.0
   },
   "0000402C": {
-   "name": "obj_init_402c",
+   "name": "nand_ctx_init",
    "status": "match",
    "score": 1.0
   },
   "00004064": {
-   "name": "thunk_delete_sem_add16",
+   "name": "nand_ctx_deinit",
    "status": "match",
    "score": 1.0
   },
@@ -599,7 +599,7 @@
    "score": 1.0
   },
   "000040B8": {
-   "name": "drv_release_40b8",
+   "name": "nand_drv_unlock",
    "status": "match",
    "score": 1.0
   },
@@ -619,7 +619,7 @@
    "score": 1.0
   },
   "00004620": {
-   "name": "nand_div_page_size",
+   "name": "nand_page_number",
    "status": "match",
    "score": 1.0
   },
@@ -634,7 +634,7 @@
    "score": 1.0
   },
   "00004748": {
-   "name": "nand_block_parity_4096",
+   "name": "nand_plane_select",
    "status": "match",
    "score": 1.0
   },
@@ -659,7 +659,7 @@
    "score": 1.0
   },
   "00004B3C": {
-   "name": "nand_call_4a6c_page_off",
+   "name": "spi_nand_read_spare_bytes",
    "status": "match",
    "score": 1.0
   },
@@ -744,112 +744,112 @@
    "score": 1.0
   },
   "000058D8": {
-   "name": "nand_stats_get",
+   "name": "nand_part_get_start",
    "status": "match",
    "score": 1.0
   },
   "000058E8": {
-   "name": "nand_map_get",
+   "name": "nand_part_get_blocks",
    "status": "match",
    "score": 1.0
   },
   "000058F8": {
-   "name": "nand_map_set",
+   "name": "nand_part_set_blocks",
    "status": "match",
    "score": 1.0
   },
   "00005908": {
-   "name": "nand_stats_latch",
+   "name": "nand_part_restore_limit",
    "status": "match",
    "score": 1.0
   },
   "0000591C": {
-   "name": "nand_map_scaled",
+   "name": "nand_part_get_size",
    "status": "match",
    "score": 1.0
   },
   "00005938": {
-   "name": "nand_stats_add_scaled",
+   "name": "nand_part_set_next_start",
    "status": "match",
    "score": 1.0
   },
   "00005968": {
-   "name": "nand_stats_update_13",
+   "name": "nand_part_limit_to_chip",
    "status": "match",
    "score": 1.0
   },
   "00005994": {
-   "name": "nand_skip_bad_blocks_stat",
+   "name": "nand_part_add_bad_blocks",
    "status": "match",
    "score": 1.0
   },
   "000059F4": {
-   "name": "nand_stats_accum",
+   "name": "nand_part_skip_bad_start",
    "status": "match",
    "score": 1.0
   },
   "00005A2C": {
-   "name": "nand_stats_flush",
+   "name": "nand_part_locate_next",
    "status": "match",
    "score": 1.0
   },
   "00005A54": {
-   "name": "nand_stats_flush_all",
+   "name": "nand_part_locate_all",
    "status": "match",
    "score": 1.0
   },
   "00005B3C": {
-   "name": "nand_stats_drv_ioctl",
+   "name": "nand_part_drv_ioctl",
    "status": "match",
    "score": 1.0
   },
   "00005C44": {
-   "name": "drv_clear_handle_24",
+   "name": "nand_part_clear_handle",
    "status": "match",
    "score": 1.0
   },
   "00005C58": {
-   "name": "drv_get_handle_24",
+   "name": "nand_part_get_handle",
    "status": "match",
    "score": 1.0
   },
   "00005C8C": {
-   "name": "drv24_cmd_3ef",
+   "name": "nand_part_cmd_restore_limit",
    "status": "match",
    "score": 1.0
   },
   "00005CC0": {
-   "name": "drv24_cmd_3ee",
+   "name": "nand_part_cmd_limit_to_chip",
    "status": "match",
    "score": 1.0
   },
   "00005CF4": {
-   "name": "drv24_cmd_3ed",
+   "name": "nand_part_cmd_set_blocks",
    "status": "match",
    "score": 1.0
   },
   "00005D34": {
-   "name": "drv24_cmd_3ec",
+   "name": "nand_part_cmd_locate_all",
    "status": "match",
    "score": 1.0
   },
   "00005D64": {
-   "name": "drv24_get_u32_3ea",
+   "name": "nand_part_cmd_get_blocks",
    "status": "match",
    "score": 1.0
   },
   "00005DA4": {
-   "name": "drv24_get_u32_3eb",
+   "name": "nand_part_cmd_get_size",
    "status": "match",
    "score": 1.0
   },
   "00005DE4": {
-   "name": "drv24_get_u32_3e9",
+   "name": "nand_part_cmd_get_start",
    "status": "match",
    "score": 1.0
   },
   "00005E24": {
-   "name": "clock_calc_5e24",
+   "name": "pmu_calc_pll_freq",
    "status": "match",
    "score": 1.0
   },
@@ -869,37 +869,37 @@
    "score": 1.0
   },
   "00005F10": {
-   "name": "pmu_is_periph_disabled",
+   "name": "pmu_periph_is_off",
    "status": "match",
    "score": 1.0
   },
   "00005F68": {
-   "name": "pmu_check_bits_2_3",
+   "name": "pmu_rail0_is_ready",
    "status": "match",
    "score": 1.0
   },
   "00005F88": {
-   "name": "pmu_check_bits_4_5",
+   "name": "pmu_rail1_is_ready",
    "status": "match",
    "score": 1.0
   },
   "00005FA8": {
-   "name": "pmu_get_tbl_byte_56",
+   "name": "pmu_get_rail_state",
    "status": "match",
    "score": 1.0
   },
   "00005FB4": {
-   "name": "pmu_find_wakeup_bit",
+   "name": "pmu_find_wakeup_source",
    "status": "match",
    "score": 1.0
   },
   "00005FF4": {
-   "name": "pmu_clear_wakeup",
+   "name": "pmu_wakeup_ack_all",
    "status": "match",
    "score": 1.0
   },
   "00006008": {
-   "name": "pmu_get_810_bit8",
+   "name": "pmu_get_on_key_level",
    "status": "match",
    "score": 1.0
   },
@@ -974,32 +974,32 @@
    "score": 1.0
   },
   "00006358": {
-   "name": "pmu_check_flags_56_57",
+   "name": "pmu_get_busy_level",
    "status": "match",
    "score": 1.0
   },
   "0000638C": {
-   "name": "pmu_periph_enable_bit",
+   "name": "pmu_periph_off",
    "status": "match",
    "score": 1.0
   },
   "000063C4": {
-   "name": "pmu_clear_wakeup_mask_bit",
+   "name": "pmu_wakeup_disable",
    "status": "match",
    "score": 1.0
   },
   "0000641C": {
-   "name": "pmu_periph_disable_bit",
+   "name": "pmu_periph_on",
    "status": "match",
    "score": 1.0
   },
   "00006454": {
-   "name": "pmu_enable_wakeup_mask_bit",
+   "name": "pmu_wakeup_enable",
    "status": "match",
    "score": 1.0
   },
   "000064BC": {
-   "name": "pmu_set_wakeup_mask_bit",
+   "name": "pmu_wakeup_ack",
    "status": "match",
    "score": 1.0
   },
@@ -1009,17 +1009,17 @@
    "score": 1.0
   },
   "000064FC": {
-   "name": "pmu_setup_8_c00",
+   "name": "pmu_rail0_off",
    "status": "match",
    "score": 1.0
   },
   "00006524": {
-   "name": "pmu_setup_8_3000",
+   "name": "pmu_rail1_off",
    "status": "match",
    "score": 1.0
   },
   "0000654C": {
-   "name": "pmu_mode_654c",
+   "name": "pmu_set_mode",
    "status": "match",
    "score": 1.0
   },
@@ -1054,7 +1054,7 @@
    "score": 1.0
   },
   "0000685C": {
-   "name": "pmu_check_clk_685c",
+   "name": "pmu_restore_clocks",
    "status": "match",
    "score": 1.0
   },
@@ -1064,12 +1064,12 @@
    "score": 1.0
   },
   "000068F4": {
-   "name": "pmu_wait_c00_68f4",
+   "name": "pmu_rail0_on",
    "status": "match",
    "score": 1.0
   },
   "00006924": {
-   "name": "pmu_wait_3000_6924",
+   "name": "pmu_rail1_on",
    "status": "match",
    "score": 1.0
   },
@@ -1079,7 +1079,7 @@
    "score": 1.0
   },
   "00006994": {
-   "name": "pmu_pair_6954",
+   "name": "pmu_rails_off",
    "status": "match",
    "score": 1.0
   },
@@ -1089,12 +1089,12 @@
    "score": 1.0
   },
   "00006F48": {
-   "name": "pmu_get_table",
+   "name": "pmu_wakeup_source_name",
    "status": "match",
    "score": 1.0
   },
   "00006F64": {
-   "name": "set_var_a70c",
+   "name": "pmu_set_direct_clock_reads",
    "status": "match",
    "score": 1.0
   },
@@ -1114,162 +1114,162 @@
    "score": 1.0
   },
   "00007030": {
-   "name": "drv_get_handle_15",
+   "name": "pmu_get_handle",
    "status": "match",
    "score": 1.0
   },
   "00007064": {
-   "name": "drv15_cmd_40e",
+   "name": "pmu_cmd_set_830_834_field",
    "status": "match",
    "score": 1.0
   },
   "0000709C": {
-   "name": "drv15_cmd_3f9",
+   "name": "pmu_cmd_prepare_sleep",
    "status": "match",
    "score": 1.0
   },
   "000070C8": {
-   "name": "drv15_get_u32_3f8",
+   "name": "pmu_cmd_1016",
    "status": "match",
    "score": 1.0
   },
   "000070F4": {
-   "name": "drv15_set_u32_3f7",
+   "name": "pmu_cmd_1015",
    "status": "match",
    "score": 1.0
   },
   "00007120": {
-   "name": "drv15_xfer_u8_3f6",
+   "name": "pmu_cmd_get_rail",
    "status": "match",
    "score": 1.0
   },
   "00007150": {
-   "name": "drv15_set_pair_3f5",
+   "name": "pmu_cmd_set_rail",
    "status": "match",
    "score": 1.0
   },
   "00007180": {
-   "name": "drv15_get_u32_40a",
+   "name": "pmu_cmd_get_on_key_level",
    "status": "match",
    "score": 1.0
   },
   "000071B0": {
-   "name": "drv15_cmd_40d",
+   "name": "pmu_cmd_clear_804_bit8",
    "status": "match",
    "score": 1.0
   },
   "000071DC": {
-   "name": "drv15_cmd_40c",
+   "name": "pmu_cmd_set_804_bit8",
    "status": "match",
    "score": 1.0
   },
   "00007208": {
-   "name": "drv15_set_40b",
+   "name": "pmu_cmd_set_800_mode",
    "status": "match",
    "score": 1.0
   },
   "00007238": {
-   "name": "drv15_cmd_40d_409",
+   "name": "pmu_cmd_reset",
    "status": "match",
    "score": 1.0
   },
   "00007268": {
-   "name": "drv15_get_u32_408",
+   "name": "pmu_cmd_get_810_bit4",
    "status": "match",
    "score": 1.0
   },
   "00007298": {
-   "name": "drv15_get_u32_407",
+   "name": "pmu_cmd_get_810_bit0",
    "status": "match",
    "score": 1.0
   },
   "000072C8": {
-   "name": "drv15_is_zero_407",
+   "name": "pmu_cmd_810_bit0_is_clear",
    "status": "match",
    "score": 1.0
   },
   "000072DC": {
-   "name": "drv15_cmd_404",
+   "name": "pmu_cmd_restore_clocks",
    "status": "match",
    "score": 1.0
   },
   "00007308": {
-   "name": "drv15_xfer_u8_403",
+   "name": "pmu_cmd_enter_sleep",
    "status": "match",
    "score": 1.0
   },
   "00007338": {
-   "name": "drv15_get_u32_402",
+   "name": "pmu_cmd_apply_pending_freq",
    "status": "match",
    "score": 1.0
   },
   "00007368": {
-   "name": "drv15_get_u8_406",
+   "name": "pmu_cmd_1030",
    "status": "match",
    "score": 1.0
   },
   "00007398": {
-   "name": "drv15_get_u32_405",
+   "name": "pmu_cmd_1029",
    "status": "match",
    "score": 1.0
   },
   "000073C8": {
-   "name": "drv15_set_u32_401",
+   "name": "pmu_cmd_set_mode",
    "status": "match",
    "score": 1.0
   },
   "000073F4": {
-   "name": "drv15_get_u8_400",
+   "name": "pmu_cmd_get_freq_step",
    "status": "match",
    "score": 1.0
   },
   "00007420": {
-   "name": "drv15_set_u32_3ff",
+   "name": "pmu_cmd_set_818_bit4",
    "status": "match",
    "score": 1.0
   },
   "0000744C": {
-   "name": "drv15_get_u32_3fe",
+   "name": "pmu_cmd_get_clock_reg",
    "status": "match",
    "score": 1.0
   },
   "0000747C": {
-   "name": "drv15_get_u32_3fd",
+   "name": "pmu_cmd_get_pll_clock",
    "status": "match",
    "score": 1.0
   },
   "000074AC": {
-   "name": "drv15_get_u32_3fc",
+   "name": "pmu_cmd_get_apb_clock",
    "status": "match",
    "score": 1.0
   },
   "000074D8": {
-   "name": "drv15_get_3fc_dispatch",
+   "name": "clock_get_apb",
    "status": "match",
    "score": 1.0
   },
   "000074F4": {
-   "name": "drv15_get_u32_3fb",
+   "name": "pmu_cmd_get_ahb_clock",
    "status": "match",
    "score": 1.0
   },
   "00007524": {
-   "name": "drv15_get_3fb_dispatch",
+   "name": "clock_get_ahb",
    "status": "match",
    "score": 1.0
   },
   "00007540": {
-   "name": "drv15_get_u32_3fa",
+   "name": "pmu_cmd_get_cpu_clock",
    "status": "match",
    "score": 1.0
   },
   "00007570": {
-   "name": "drv15_get_3fa_dispatch",
+   "name": "clock_get_cpu",
    "status": "match",
    "score": 1.0
   },
   "0000758C": {
-   "name": "drv15_set_u32_3f1",
+   "name": "pmu_cmd_1009",
    "status": "match",
    "score": 1.0
   },
@@ -1279,107 +1279,107 @@
    "score": 1.0
   },
   "00007628": {
-   "name": "drv15_cmd_3f2",
+   "name": "pmu_cmd_wakeup_ack_all",
    "status": "match",
    "score": 1.0
   },
   "00007654": {
-   "name": "drv15_set_u32_3f0",
+   "name": "pmu_cmd_wakeup_ack",
    "status": "match",
    "score": 1.0
   },
   "0000767C": {
-   "name": "drv15_set_u32_3ee",
+   "name": "pmu_cmd_wakeup_disable",
    "status": "match",
    "score": 1.0
   },
   "000076A8": {
-   "name": "drv15_set_u32_3ed",
+   "name": "pmu_cmd_wakeup_enable",
    "status": "match",
    "score": 1.0
   },
   "000076D4": {
-   "name": "drv15_cmd_3ec",
+   "name": "pmu_cmd_rails_off",
    "status": "match",
    "score": 1.0
   },
   "000076FC": {
-   "name": "drv15_xfer_u32_3eb",
+   "name": "pmu_cmd_periph_is_off",
    "status": "match",
    "score": 1.0
   },
   "0000772C": {
-   "name": "drv15_cmd_3f4",
+   "name": "pmu_cmd_1012",
    "status": "match",
    "score": 1.0
   },
   "00007754": {
-   "name": "drv15_cmd_3f3",
+   "name": "pmu_cmd_1011",
    "status": "match",
    "score": 1.0
   },
   "00007780": {
-   "name": "drv15_set_u32_3ea",
+   "name": "pmu_cmd_periph_on",
    "status": "match",
    "score": 1.0
   },
   "000077AC": {
-   "name": "drv15_set_u32_3e9",
+   "name": "pmu_cmd_periph_off",
    "status": "match",
    "score": 1.0
   },
   "000077D8": {
-   "name": "drv_clear_handle_25",
+   "name": "ptt_clear_handle",
    "status": "match",
    "score": 1.0
   },
   "000077EC": {
-   "name": "drv_get_handle_25",
+   "name": "ptt_get_handle",
    "status": "match",
    "score": 1.0
   },
   "00007820": {
-   "name": "drv_ioctl_25",
+   "name": "ptt_ioctl",
    "status": "match",
    "score": 1.0
   },
   "00007848": {
-   "name": "drv25_read_u16_3eb",
+   "name": "ptt_cmd_read_first_u16",
    "status": "match",
    "score": 1.0
   },
   "0000788C": {
-   "name": "drv25_write_pkt",
+   "name": "ptt_cmd_write_entry",
    "status": "match",
    "score": 1.0
   },
   "000078D0": {
-   "name": "drv25_get_info_3e9",
+   "name": "ptt_cmd_read_entry",
    "status": "match",
    "score": 1.0
   },
   "0000792C": {
-   "name": "drv25_cmd_3ec",
+   "name": "ptt_cmd_reload",
    "status": "match",
    "score": 1.0
   },
   "00007954": {
-   "name": "zero_pair_struct",
+   "name": "ptt_clear_entry",
    "status": "match",
    "score": 1.0
   },
   "00007968": {
-   "name": "nvlog_read_last",
+   "name": "ptt_read_last_entry",
    "status": "match",
    "score": 1.0
   },
   "000079D0": {
-   "name": "nvlog_append_entry",
+   "name": "ptt_append_entry",
    "status": "match",
    "score": 1.0
   },
   "00007A50": {
-   "name": "nvlog_drv_ioctl",
+   "name": "ptt_drv_ioctl",
    "status": "match",
    "score": 1.0
   },
@@ -1399,7 +1399,7 @@
    "score": 1.0
   },
   "00007F3C": {
-   "name": "nu_cmp_counts_7f3c",
+   "name": "RingBuf_Status",
    "status": "match",
    "score": 1.0
   },
@@ -1414,57 +1414,57 @@
    "score": 1.0
   },
   "00007FCC": {
-   "name": "drv7_get_handle",
+   "name": "serial_get_handle",
    "status": "match",
    "score": 1.0
   },
   "00008018": {
-   "name": "drv7_set_config_32",
+   "name": "serial_set_config",
    "status": "match",
    "score": 1.0
   },
   "0000809C": {
-   "name": "drv7_get_config_32",
+   "name": "serial_get_config",
    "status": "match",
    "score": 1.0
   },
   "000080E4": {
-   "name": "drv_7fcc_cmd_3ee",
+   "name": "serial_clear_stats",
    "status": "match",
    "score": 1.0
   },
   "00008128": {
-   "name": "console_cmd_3ee",
+   "name": "console_clear_stats",
    "status": "match",
    "score": 1.0
   },
   "00008138": {
-   "name": "drv7_cmd_3ed_check",
+   "name": "serial_has_data",
    "status": "match",
    "score": 1.0
   },
   "00008184": {
-   "name": "serial_rx_has_data",
+   "name": "console_has_data",
    "status": "match",
    "score": 1.0
   },
   "00008194": {
-   "name": "drv7_cmd_3ec_read",
+   "name": "serial_read_byte",
    "status": "match",
    "score": 1.0
   },
   "000081E0": {
-   "name": "serial_rx_read",
+   "name": "console_read_into",
    "status": "match",
    "score": 1.0
   },
   "000081F4": {
-   "name": "drv_7fcc_cmd_3eb",
+   "name": "serial_write_byte",
    "status": "match",
    "score": 1.0
   },
   "00008264": {
-   "name": "drv7_cmd_3ea_write_str",
+   "name": "serial_write_str",
    "status": "match",
    "score": 1.0
   },
@@ -1474,7 +1474,7 @@
    "score": 1.0
   },
   "000082D8": {
-   "name": "drv7_cmd_3e9_write_buf",
+   "name": "serial_write_buf",
    "status": "match",
    "score": 1.0
   },
@@ -1529,7 +1529,7 @@
    "score": 1.0
   },
   "00008734": {
-   "name": "clear_stats_48_64",
+   "name": "uart_clear_stats",
    "status": "match",
    "score": 1.0
   },
@@ -1544,37 +1544,37 @@
    "score": 1.0
   },
   "00008778": {
-   "name": "uart_unlock_8778",
+   "name": "uart_deinit",
    "status": "match",
    "score": 1.0
   },
   "00008794": {
-   "name": "uart_has_60",
+   "name": "uart_tx_empty",
    "status": "match",
    "score": 1.0
   },
   "000087AC": {
-   "name": "uart_has_44",
+   "name": "uart_rx_empty",
    "status": "match",
    "score": 1.0
   },
   "000087C4": {
-   "name": "uart_not_has_44",
+   "name": "uart_rx_has_data",
    "status": "match",
    "score": 1.0
   },
   "000087D8": {
-   "name": "thunk_release_sem_add8",
+   "name": "uart_tx_unlock",
    "status": "match",
    "score": 1.0
   },
   "000087E0": {
-   "name": "thunk_obtain_sem_add8",
+   "name": "uart_tx_lock",
    "status": "match",
    "score": 1.0
   },
   "000087EC": {
-   "name": "thunk_uart_tx_write_buf",
+   "name": "uart_write_buf",
    "status": "match",
    "score": 1.0
   },
@@ -1589,12 +1589,12 @@
    "score": 1.0
   },
   "00008834": {
-   "name": "thunk_ringbuf_pop_add68",
+   "name": "uart_read_byte",
    "status": "match",
    "score": 1.0
   },
   "0000883C": {
-   "name": "uart_tx_task",
+   "name": "uart_init",
    "status": "match",
    "score": 1.0
   },
@@ -1639,102 +1639,102 @@
    "score": 1.0
   },
   "00008B20": {
-   "name": "uart_set_loopback_en",
+   "name": "sfc_set_xip",
    "status": "match",
    "score": 1.0
   },
   "00008B64": {
-   "name": "serial_status_bit1",
+   "name": "sfc_rx_ready",
    "status": "match",
    "score": 1.0
   },
   "00008B78": {
-   "name": "serial_status_bit0",
+   "name": "sfc_tx_ready",
    "status": "match",
    "score": 1.0
   },
   "00008B88": {
-   "name": "serial_reg9_bit0",
+   "name": "sfc_cmd_complete",
    "status": "match",
    "score": 1.0
   },
   "00008B98": {
-   "name": "uart_read_status_regs",
+   "name": "sfc_read_info",
    "status": "match",
    "score": 1.0
   },
   "00008C2C": {
-   "name": "uart_trigger_reg10_bit8",
+   "name": "sfc_abort",
    "status": "match",
    "score": 1.0
   },
   "00008C54": {
-   "name": "uart_set_ctrl_bit4",
+   "name": "sfc_set_clk_mode",
    "status": "match",
    "score": 1.0
   },
   "00008C80": {
-   "name": "uart_set_ctrl_bits01",
+   "name": "sfc_set_clk_div",
    "status": "match",
    "score": 1.0
   },
   "00008CAC": {
-   "name": "uart_reset_after_loopback",
+   "name": "sfc_reset",
    "status": "match",
    "score": 1.0
   },
   "00008CDC": {
-   "name": "uart_read_fifo_cb",
+   "name": "sfc_read_fifo",
    "status": "match",
    "score": 1.0
   },
   "00008D24": {
-   "name": "uart_write_fifo_cb",
+   "name": "sfc_write_fifo",
    "status": "match",
    "score": 1.0
   },
   "00008D70": {
-   "name": "uart_set_regs_cb",
+   "name": "sfc_write_cmd_regs",
    "status": "match",
    "score": 1.0
   },
   "00008D9C": {
-   "name": "uart_wait_reg9_bit0",
+   "name": "sfc_wait_cmd_complete",
    "status": "match",
    "score": 1.0
   },
   "00008DFC": {
-   "name": "uart_configure_line_fifo",
+   "name": "sfc_start_cmd",
    "status": "match",
    "score": 1.0
   },
   "00008F50": {
-   "name": "uart_configure_and_read_28",
+   "name": "sfc_read_flash_status",
    "status": "match",
    "score": 1.0
   },
   "00008FA8": {
-   "name": "uart_wait_tx_ready",
+   "name": "sfc_wait_rx_ready",
    "status": "match",
    "score": 1.0
   },
   "00008FD0": {
-   "name": "uart_write_words_fifo",
+   "name": "sfc_read_data",
    "status": "match",
    "score": 1.0
   },
   "000090B8": {
-   "name": "uart_wait_rx_ready",
+   "name": "sfc_wait_tx_ready",
    "status": "match",
    "score": 1.0
   },
   "000090E0": {
-   "name": "uart_read_words_fifo",
+   "name": "sfc_write_data",
    "status": "match",
    "score": 1.0
   },
   "000091C8": {
-   "name": "uart_drv_ioctl",
+   "name": "sfc_drv_ioctl",
    "status": "match",
    "score": 1.0
   },
@@ -2104,7 +2104,7 @@
    "score": 1.0
   },
   "0000D624": {
-   "name": "boot_run_drv23_exec",
+   "name": "boot_run_mf_code",
    "status": "match",
    "score": 1.0
   },
@@ -2574,12 +2574,12 @@
    "score": 1.0
   },
   "0000F230": {
-   "name": "pmu_flag_7180_is_zero",
+   "name": "on_key_is_pressed",
    "status": "match",
    "score": 1.0
   },
   "0000F244": {
-   "name": "wait_pmu_flag_7180",
+   "name": "on_key_wait_release",
    "status": "match",
    "score": 1.0
   },
@@ -2619,7 +2619,7 @@
    "score": 1.0
   },
   "0000F3FC": {
-   "name": "serial_rx_has_data_u8",
+   "name": "console_has_data_u8",
    "status": "match",
    "score": 1.0
   },
@@ -2639,12 +2639,12 @@
    "score": 1.0
   },
   "0000F428": {
-   "name": "serial_rx_read_byte",
+   "name": "console_read_byte",
    "status": "match",
    "score": 1.0
   },
   "0000F43C": {
-   "name": "serial_rx_read_byte_timeout",
+   "name": "console_read_byte_timeout",
    "status": "match",
    "score": 1.0
   },
@@ -2699,7 +2699,7 @@
    "score": 1.0
   },
   "0000F8FC": {
-   "name": "drv17_get_info_flag",
+   "name": "efuse_get_rev",
    "status": "match",
    "score": 1.0
   },
@@ -2719,17 +2719,17 @@
    "score": 1.0
   },
   "0000FAD0": {
-   "name": "thunk_drv23_get_u16_3ea",
+   "name": "device_get_model_id",
    "status": "match",
    "score": 1.0
   },
   "0000FAD4": {
-   "name": "thunk_drv23_get_u16_3eb",
+   "name": "device_get_tag_5200",
    "status": "match",
    "score": 1.0
   },
   "0000FAD8": {
-   "name": "pack_nibbles_fad8",
+   "name": "device_get_id_prefix",
    "status": "match",
    "score": 1.0
   },
@@ -3079,12 +3079,12 @@
    "score": 1.0
   },
   "00011550": {
-   "name": "get_init_table_count",
+   "name": "drv_table_count",
    "status": "match",
    "score": 1.0
   },
   "0001156C": {
-   "name": "get_var_8ba8_addr",
+   "name": "drv_table_start",
    "status": "match",
    "score": 1.0
   },
@@ -3094,7 +3094,7 @@
    "score": 1.0
   },
   "00011604": {
-   "name": "drv_open_active",
+   "name": "drv_open_disabled",
    "status": "match",
    "score": 1.0
   },
@@ -3214,22 +3214,22 @@
    "score": 1.0
   },
   "000119F4": {
-   "name": "drv_get_u32_79",
+   "name": "drv_get_periph_id",
    "status": "match",
    "score": 1.0
   },
   "00011A34": {
-   "name": "drv_get_u32_78",
+   "name": "drv_get_primecell_id",
    "status": "match",
    "score": 1.0
   },
   "00011A74": {
-   "name": "drv_cmd_6e_6f",
+   "name": "drv_set_verbose",
    "status": "match",
    "score": 1.0
   },
   "00011AA0": {
-   "name": "drv_cmd_2_3",
+   "name": "drv_set_disabled",
    "status": "match",
    "score": 1.0
   },
@@ -3244,7 +3244,7 @@
    "score": 1.0
   },
   "00011C28": {
-   "name": "Drv_Query_Max_Cmd67",
+   "name": "Drv_Query_Max_Busy",
    "status": "match",
    "score": 1.0
   },
@@ -3254,17 +3254,17 @@
    "score": 1.0
   },
   "00011D38": {
-   "name": "drv_11cb0_cmd_82",
+   "name": "drv_broadcast_ready",
    "status": "match",
    "score": 1.0
   },
   "00011D60": {
-   "name": "drv_11cb0_cmd_6e_6f",
+   "name": "drv_broadcast_verbose",
    "status": "match",
    "score": 1.0
   },
   "00011D90": {
-   "name": "init_table_run_callbacks",
+   "name": "drv_close_all",
    "status": "match",
    "score": 1.0
   },
@@ -3274,7 +3274,7 @@
    "score": 1.0
   },
   "00011E90": {
-   "name": "nand_check_erase_blocks",
+   "name": "nand_erase_good_blocks",
    "status": "match",
    "score": 1.0
   },
@@ -3289,177 +3289,177 @@
    "score": 1.0
   },
   "0001208C": {
-   "name": "drv_clear_handle_8",
+   "name": "nand_clear_handle",
    "status": "match",
    "score": 1.0
   },
   "000120A0": {
-   "name": "drv_get_handle_8",
+   "name": "nand_get_handle",
    "status": "match",
    "score": 1.0
   },
   "000120D4": {
-   "name": "drv8_get_u8_3f5",
+   "name": "nand_cmd_get_io_mode",
    "status": "match",
    "score": 1.0
   },
   "00012108": {
-   "name": "drv8_cmd_3f4",
+   "name": "nand_cmd_set_io_mode",
    "status": "match",
    "score": 1.0
   },
   "00012134": {
-   "name": "drv8_cmd_3f0",
+   "name": "nand_cmd_read_pages_raw",
    "status": "match",
    "score": 1.0
   },
   "00012184": {
-   "name": "drv8_cmd_3f3",
+   "name": "nand_cmd_get_wear_state",
    "status": "match",
    "score": 1.0
   },
   "000121CC": {
-   "name": "drv8_cmd_3ef",
+   "name": "nand_cmd_is_bad_block",
    "status": "match",
    "score": 1.0
   },
   "00012208": {
-   "name": "drv8_cmd_3ee",
+   "name": "nand_cmd_erase_blocks",
    "status": "match",
    "score": 1.0
   },
   "00012248": {
-   "name": "drv8_cmd_3ed",
+   "name": "nand_cmd_erase_block",
    "status": "match",
    "score": 1.0
   },
   "00012284": {
-   "name": "drv8_cmd_3f2",
+   "name": "nand_cmd_write_spare_user",
    "status": "match",
    "score": 1.0
   },
   "000122E4": {
-   "name": "drv8_cmd_3f1",
+   "name": "nand_cmd_read_spare_user",
    "status": "match",
    "score": 1.0
   },
   "00012344": {
-   "name": "drv8_cmd_3ec",
+   "name": "nand_cmd_write_spare",
    "status": "match",
    "score": 1.0
   },
   "00012390": {
-   "name": "drv8_cmd_3eb",
+   "name": "nand_cmd_read_spare",
    "status": "match",
    "score": 1.0
   },
   "000123E0": {
-   "name": "drv8_cmd_3ea",
+   "name": "nand_cmd_write_pages",
    "status": "match",
    "score": 1.0
   },
   "00012440": {
-   "name": "drv8_cmd_3e9",
+   "name": "nand_cmd_read_pages",
    "status": "match",
    "score": 1.0
   },
   "000124A0": {
-   "name": "drv8_get_u32_3f6",
+   "name": "nand_cmd_print_bad_blocks",
    "status": "match",
    "score": 1.0
   },
   "000124D0": {
-   "name": "drv8_init_info_3e8",
+   "name": "nand_load_info",
    "status": "match",
    "score": 1.0
   },
   "00012540": {
-   "name": "drv_align_down_12540",
+   "name": "nand_page_align_down",
    "status": "match",
    "score": 1.0
   },
   "00012564": {
-   "name": "drv_align_down_12564",
+   "name": "nand_block_align_down",
    "status": "match",
    "score": 1.0
   },
   "00012590": {
-   "name": "drv_get_info_01",
+   "name": "nand_get_info_byte1",
    "status": "match",
    "score": 1.0
   },
   "000125A8": {
-   "name": "drv_get_info_00",
+   "name": "nand_get_info_byte0",
    "status": "match",
    "score": 1.0
   },
   "000125C0": {
-   "name": "drv_get_info_28",
+   "name": "nand_get_name",
    "status": "match",
    "score": 1.0
   },
   "000125D8": {
-   "name": "drv_get_info_18",
+   "name": "nand_get_block_count",
    "status": "match",
    "score": 1.0
   },
   "000125F0": {
-   "name": "drv_get_info_14",
+   "name": "nand_get_pages_per_block",
    "status": "match",
    "score": 1.0
   },
   "00012608": {
-   "name": "drv_get_info_24",
+   "name": "nand_get_user_spare_size",
    "status": "match",
    "score": 1.0
   },
   "00012620": {
-   "name": "drv_get_info_10",
+   "name": "nand_get_spare_size",
    "status": "match",
    "score": 1.0
   },
   "00012638": {
-   "name": "drv_get_shift_size",
+   "name": "nand_get_page_size",
    "status": "match",
    "score": 1.0
   },
   "00012658": {
-   "name": "drv_get_total_size",
+   "name": "nand_get_block_size",
    "status": "match",
    "score": 1.0
   },
   "00012670": {
-   "name": "drv_span_units",
+   "name": "nand_pages_to_block_end",
    "status": "match",
    "score": 1.0
   },
   "000126AC": {
-   "name": "drv8_reset_info",
+   "name": "nand_reset_info",
    "status": "match",
    "score": 1.0
   },
   "000126D0": {
-   "name": "warn_121cc",
+   "name": "nand_raw_is_bad_block",
    "status": "match",
    "score": 1.0
   },
   "000126E0": {
-   "name": "nand_raw_cmd_3ee",
+   "name": "nand_raw_erase_blocks",
    "status": "match",
    "score": 1.0
   },
   "000126F4": {
-   "name": "warn_12248",
+   "name": "nand_raw_erase_block",
    "status": "match",
    "score": 1.0
   },
   "00012704": {
-   "name": "nand_raw_cmd_3ec",
+   "name": "nand_raw_write_spare",
    "status": "match",
    "score": 1.0
   },
   "00012720": {
-   "name": "nand_raw_cmd_3eb",
+   "name": "nand_raw_read_spare",
    "status": "match",
    "score": 1.0
   },
@@ -3474,92 +3474,92 @@
    "score": 1.0
   },
   "000129B4": {
-   "name": "drv20_open",
+   "name": "nor_open",
    "status": "match",
    "score": 1.0
   },
   "000129C0": {
-   "name": "drv20_cmd_410",
+   "name": "nor_cmd_1040",
    "status": "match",
    "score": 1.0
   },
   "000129EC": {
-   "name": "drv20_cmd_406",
+   "name": "nor_cmd_1030",
    "status": "match",
    "score": 1.0
   },
   "00012A30": {
-   "name": "drv20_cmd_3fe",
+   "name": "nor_cmd_erase",
    "status": "match",
    "score": 1.0
   },
   "00012A60": {
-   "name": "drv20_cmd_3fd",
+   "name": "nor_cmd_1021",
    "status": "match",
    "score": 1.0
   },
   "00012A94": {
-   "name": "drv20_cmd_3fc",
+   "name": "nor_cmd_1020",
    "status": "match",
    "score": 1.0
   },
   "00012AC0": {
-   "name": "drv20_cmd_3f2",
+   "name": "nor_cmd_write",
    "status": "match",
    "score": 1.0
   },
   "00012B08": {
-   "name": "drv20_cmd_3e9",
+   "name": "nor_cmd_1001",
    "status": "match",
    "score": 1.0
   },
   "00012B50": {
-   "name": "drv20_cmd_3e8",
+   "name": "nor_cmd_1000",
    "status": "match",
    "score": 1.0
   },
   "00012B94": {
-   "name": "drv20_cmd_407",
+   "name": "nor_cmd_1031",
    "status": "match",
    "score": 1.0
   },
   "00012BC4": {
-   "name": "drv_get_handle_16",
+   "name": "sfc_get_handle",
    "status": "match",
    "score": 1.0
   },
   "00012BF8": {
-   "name": "drv16_cmd_3ee",
+   "name": "sfc_cmd_xip_off",
    "status": "match",
    "score": 1.0
   },
   "00012C28": {
-   "name": "drv16_cmd_3ed",
+   "name": "sfc_cmd_xip_on",
    "status": "match",
    "score": 1.0
   },
   "00012C58": {
-   "name": "drv16_set_u32_3e8",
+   "name": "sfc_cmd_read_info",
    "status": "match",
    "score": 1.0
   },
   "00012C84": {
-   "name": "drv16_cmd_3eb",
+   "name": "sfc_cmd_read_flash_status",
    "status": "match",
    "score": 1.0
   },
   "00012CDC": {
-   "name": "drv16_cmd_3ea",
+   "name": "sfc_cmd_read_data",
    "status": "match",
    "score": 1.0
   },
   "00012D38": {
-   "name": "drv16_cmd_3ec",
+   "name": "sfc_cmd_write_data",
    "status": "match",
    "score": 1.0
   },
   "00012D90": {
-   "name": "drv16_cmd_3e9",
+   "name": "sfc_cmd_start",
    "status": "match",
    "score": 1.0
   },
@@ -3574,7 +3574,7 @@
    "score": 1.0
   },
   "00012E7C": {
-   "name": "nop_12e7c",
+   "name": "sha256_clock_off",
    "status": "match",
    "score": 1.0
   },
@@ -3584,12 +3584,12 @@
    "score": 1.0
   },
   "00012E90": {
-   "name": "drv15_enable_10",
+   "name": "sha256_clock_on",
    "status": "match",
    "score": 1.0
   },
   "00012E98": {
-   "name": "gpio_swap_ec1c_mode",
+   "name": "idle_swap_sleep_mode",
    "status": "match",
    "score": 1.0
   },
@@ -3599,12 +3599,12 @@
    "score": 1.0
   },
   "00012EB4": {
-   "name": "gpio_pins_28_27_off",
+   "name": "gpio_pins_28_27_output",
    "status": "match",
    "score": 1.0
   },
   "00012ED4": {
-   "name": "gpio_set_ec1c_mode",
+   "name": "idle_enable_sleep",
    "status": "match",
    "score": 1.0
   },
@@ -3624,7 +3624,7 @@
    "score": 1.0
   },
   "00012F20": {
-   "name": "pmu_idle_measure_cb",
+   "name": "idle_enter_cb",
    "status": "match",
    "score": 1.0
   },
@@ -3639,7 +3639,7 @@
    "score": 1.0
   },
   "0001305C": {
-   "name": "gpio_pin28_enable_if_flag",
+   "name": "idle_exit_cb",
    "status": "match",
    "score": 1.0
   },
@@ -3654,17 +3654,17 @@
    "score": 1.0
   },
   "000130AC": {
-   "name": "drv_11cb0_cmd_66",
+   "name": "drv_broadcast_cmd_102",
    "status": "match",
    "score": 1.0
   },
   "000130DC": {
-   "name": "drv_11cb0_cmd_65",
+   "name": "drv_broadcast_resume",
    "status": "match",
    "score": 1.0
   },
   "00013108": {
-   "name": "drv_11cb0_cmd_64",
+   "name": "drv_broadcast_suspend",
    "status": "match",
    "score": 1.0
   },
@@ -3764,27 +3764,27 @@
    "score": 1.0
   },
   "00013540": {
-   "name": "drv_calc_offset_13540",
+   "name": "nand_find_last_written_page",
    "status": "match",
    "score": 1.0
   },
   "0001357C": {
-   "name": "irq_table_set_default",
+   "name": "pool_table_set_default",
    "status": "match",
    "score": 1.0
   },
   "00013590": {
-   "name": "irq_table_get_default",
+   "name": "pool_table_get_default",
    "status": "match",
    "score": 1.0
   },
   "000135A8": {
-   "name": "irq_table_set_handler",
+   "name": "pool_table_set",
    "status": "match",
    "score": 1.0
   },
   "000135C0": {
-   "name": "irq_table_get_handler",
+   "name": "pool_table_get",
    "status": "match",
    "score": 1.0
   },
@@ -3989,7 +3989,7 @@
    "score": 1.0
   },
   "00016924": {
-   "name": "dma_hisr_create",
+   "name": "dma_hisr_delete",
    "status": "match",
    "score": 1.0
   },
