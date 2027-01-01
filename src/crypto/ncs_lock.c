@@ -61,14 +61,14 @@ int ncs_locks_attach(int reason)
     return 1;
 }
 
-/* record last NCS/OpenSSL error code into g_ncs_fe44. */
+/* keep the last error code. */
 void ERR_put_error(int a, int b, int c, int d, unsigned int val)
 {
     (void)a;
     (void)b;
     (void)c;
     (void)d;
-    g_ncs_fe44 = val;
+    g_ncs_last_error = val;
 }
 
 /* the current task identifies the thread (OpenSSL CRYPTO_thread_id). */

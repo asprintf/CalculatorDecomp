@@ -15,32 +15,32 @@ void IOI_Initialize(void)
 void MBI_Initialize(void)
 {
     MBD_List_Protect = 0;
-    g_nu_fd70 = 0;
-    g_nu_fd74 = 0;
+    MBD_Created_Mailboxes_List = 0;
+    MBD_Total_Mailboxes = 0;
 }
 
 /* initialize pipe list and protect state. */
 void PII_Initialize(void)
 {
     PID_List_Protect = 0;
-    g_nu_fd80 = 0;
-    g_nu_fd8c = 0;
+    PID_Created_Pipes_List = 0;
+    PID_Total_Pipes = 0;
 }
 
 /* initialize partition memory pool list and protect state. */
 void PMI_Initialize(void)
 {
     PMD_List_Protect = 0;
-    g_nu_fccc = 0;
-    g_nu_fcc8 = 0;
+    PMD_Created_Pools_List = 0;
+    PMD_Total_Pools = 0;
 }
 
 /* initialize queue list and protect state. */
 void QUI_Initialize(void)
 {
     QUD_List_Protect = 0;
-    g_nu_fd90 = 0;
-    g_nu_fd94 = 0;
+    QUD_Created_Queues_List = 0;
+    QUD_Total_Queues = 0;
 }
 
 /* return pointer to Nucleus PLUS banner string. */
@@ -84,16 +84,16 @@ void ERI_Initialize(void)
 void EVI_Initialize(void)
 {
     EVD_List_Protect = 0;
-    g_nu_fdac = 0;
-    g_nu_fda0 = 0;
+    EVD_Created_Event_Groups_List = 0;
+    EVD_Total_Event_Groups = 0;
 }
 
 /* initialize history logging state and protect control. */
 void HII_Initialize(void)
 {
     HID_History_Protect = 0;
-    g_nu_fdb4 = 0;
-    g_nu_fdb8 = 0;
-    g_nu_fdc4 = 0;
-    g_nu_fdb0 = 0;
+    HID_History_Enable = 0;
+    HID_Write_Index = 0;
+    HID_Read_Index = 0;
+    HID_Entry_Count = 0;
 }

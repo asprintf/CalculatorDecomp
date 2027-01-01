@@ -443,7 +443,7 @@ addr	name	evidence
 0x0000B29C	TCC_Terminate_Task	src/nucleus/tcc.c: terminate task control block
 0x0000B400	TCC_Reset_Task	Nucleus PLUS: -38 unless finished or terminated
 0x0000B478	TCC_Delete_HISR	src/nucleus/tcc.c
-0x0000B4C8	TCC_Delete_Task	Nucleus PLUS: removes from g_nu_f790 and clears id
+0x0000B4C8	TCC_Delete_Task	Nucleus PLUS: removes from TCD_Created_Tasks_List and clears id
 0x0000B518	TCC_Create_HISR	src/nucleus/tcc.c: NU_Create_HISR
 0x0000B608	TCC_Create_Task	src/nucleus/tcc.c: create Nucleus task control block
 0x0000B870	reset_entry	vector table @ 0x20
@@ -897,7 +897,7 @@ addr	name	evidence
 0x00016544	double_extract_frac_digits	src/libc/printf_fmt.c: extract rounded fractional decimal digits from double
 0x00016738	dma_get_enabled	FTDMAC020 register 0x1C
 0x00016744	dma_is_busy	FTDMAC020 register 0x20
-0x00016758	nu_set_pair_ee4c	src/drivers/dma.c
+0x00016758	dma_set_callback	src/drivers/dma.c
 0x0001678C	dma_start	FTDMAC020 channel registers 0x100 + ch * 0x20
 0x00016864	dma_ch_irq_handler	src/drivers/dma.c
 0x00016924	dma_hisr_create	src/drivers/dma.c
@@ -942,9 +942,9 @@ addr	name	evidence
 0x00017AF0	ncs_crypto_malloc	src/crypto/ncs_mem.c
 0x00017B34	Dyn_Reallocate	src/crypto/ncs_mem.c: reallocate dynamic memory block, copying up to min(old_size, new_size) bytes
 0x00017B80	Ncs_Init_Sems	src/crypto/ncs_mem.c: init NCS allocator and semaphores
-0x00017C30	vtable89c4_call_fn0	gap between listed functions
-0x00017CAC	vtable89c4_call_fn1	src/crypto/ncs_sign.c: validate descriptor and dispatch fn1
-0x00017D44	vtable89c4_call_fn2	src/crypto/ncs_sign.c: validate descriptor and dispatch fn2
+0x00017C30	ncs_sig_call_fn0	gap between listed functions
+0x00017CAC	ncs_sig_sign	src/crypto/ncs_sign.c: validate descriptor and dispatch fn1
+0x00017D44	ncs_sig_verify	src/crypto/ncs_sign.c: validate descriptor and dispatch fn2
 0x00017DE4	rsa_verify_raw	src/crypto/ncs_sign.c: RSA raw verify wrapper
 0x00017EF8	rsa_verify_pkcs1_digest	src/crypto/ncs_sign.c: verify RSA PKCS#1 v1.5 signature
 0x00018074	rsa_priv_op_with_key	src/crypto/ncs_sign.c: parse key, alloc buffer, run 0x18DFC
@@ -1054,7 +1054,7 @@ addr	name	evidence
 0x00019CE8	i2c_ASN1_INTEGER	src/crypto/ncs_asn1.c: encode ASN.1 INTEGER value bytes
 0x00019E44	i2d_ASN1_INTEGER	src/crypto/ncs_asn1.c: ASN.1 object size and encode
 0x00019EB0	ASN1_INTEGER_cmp	OpenSSL 0.9.7m
-0x00019EB4	get_var_89f4_addr	src/crypto/ncs_bn.c
+0x00019EB4	BN_value_one	src/crypto/ncs_bn.c
 0x00019EC0	highest_bit_u8	src/crypto/ncs_bn.c
 0x00019EE8	BN_num_bits_word	src/crypto/ncs_bn.c: compute bit position of highest set bit in a 32-bit word
 0x00019F3C	BN_num_bits	src/crypto/ncs_bn.c
@@ -1080,7 +1080,7 @@ addr	name	evidence
 0x0001A778	CRYPTO_lock	src/crypto/ncs_lock.c
 0x0001A7C4	CRYPTO_add_lock	src/crypto/ncs_lock.c
 0x0001A800	ncs_locks_attach	gap between listed functions
-0x0001A81C	ERR_put_error	stores 5th arg into g_ncs_fe44
+0x0001A81C	ERR_put_error	stores 5th arg into g_ncs_last_error
 0x0001A830	CRYPTO_thread_id	OpenSSL role: returns the current task
 0x0001A834	nu_release_sem	src/crypto/ncs_lock.c
 0x0001A848	nu_obtain_sem	src/crypto/ncs_lock.c
@@ -1099,7 +1099,7 @@ addr	name	evidence
 0x0001B774	copy_if_len_eq	src/crypto/ncs_rsa.c
 0x0001B798	RSA_padding_add_PKCS1_type_2	src/crypto/ncs_rsa.c: PKCS#1 v1.5 type-2 pad
 0x0001B844	RSA_padding_add_PKCS1_type_1	src/crypto/ncs_rsa.c: PKCS#1 v1.5 type-1 pad
-0x0001B8B0	RSA_padding_check_none	src/crypto/ncs_rsa.c: right-align src into zero-padded dst for unpadded RSA, storing err_val in g_ncs_fe44
+0x0001B8B0	RSA_padding_check_none	src/crypto/ncs_rsa.c: right-align src into zero-padded dst for unpadded RSA, storing err_val in g_ncs_last_error
 0x0001B908	MGF1	src/crypto/ncs_rsa.c: MGF1 mask generation
 0x0001B9D0	RSA_padding_check_PKCS1_OAEP	src/crypto/ncs_rsa.c: RSA-OAEP unpad message
 0x0001BBA4	RSA_padding_add_PKCS1_OAEP	src/crypto/ncs_rsa.c: RSA-OAEP encode message

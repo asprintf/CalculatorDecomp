@@ -29,8 +29,8 @@
 extern unsigned int g_fastboot_cache_loaded[];
 extern unsigned char g_sdram_base[];
 extern unsigned char g_boot_info_word14[]; /* linker constant; its address is the value */
-extern unsigned char g_nu_fc68[];
-extern unsigned char g_nu_cc18[];
+extern unsigned char g_sysmem_pool[];
+extern unsigned char g_dprmem_pool[];
 extern unsigned char g_sram_base[];
 extern unsigned char g_sdram_pool_base[];
 extern unsigned char g_sdram_pool_size[];
@@ -355,13 +355,13 @@ void boot_print_pct_dd1c(int pct)
 /* create SYSMEM/DPRMEM pools, register in IRQ table, clear SDRAM tail. */
 int sys_create_mem_pools(void *sysmem_base)
 {
-    int r = DMC_Create_Memory_Pool(g_nu_fc68, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
+    int r = DMC_Create_Memory_Pool(g_sysmem_pool, "SYSMEM", sysmem_base, 29692u, 50u, 6u);
 
     if (r == 0)
-        r = DMC_Create_Memory_Pool(g_nu_cc18, "DPRMEM", g_sdram_pool_base, (unsigned int)g_sdram_pool_size, 50u, 6u);
-    irq_table_set_default(0u, g_nu_fc68);
-    irq_table_set_default(1u, g_nu_fc68);
-    irq_table_set_handler(3u, g_nu_cc18);
+        r = DMC_Create_Memory_Pool(g_dprmem_pool, "DPRMEM", g_sdram_pool_base, (unsigned int)g_sdram_pool_size, 50u, 6u);
+    irq_table_set_default(0u, g_sysmem_pool);
+    irq_table_set_default(1u, g_sysmem_pool);
+    irq_table_set_handler(3u, g_dprmem_pool);
     if (r == 0) {
         set_var_a70c(1u);
         r = wdog_sp805_init(2u);

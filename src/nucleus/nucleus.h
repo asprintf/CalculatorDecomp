@@ -29,22 +29,21 @@ struct NcsStream {
 /* Globals (addresses in decomp/data_syms.tsv) */
 extern unsigned int IOD_List_Protect, IOD_Total_Drivers;
 extern void *IOD_Created_Drivers_List;
-extern unsigned int g_nu_fd70, g_nu_fd74, MBD_List_Protect;
-extern unsigned int g_nu_fd80, PID_List_Protect, g_nu_fd8c;
-extern unsigned int g_nu_fcc8, g_nu_fccc, PMD_List_Protect;
-extern unsigned int g_nu_fd90, g_nu_fd94, QUD_List_Protect;
+extern unsigned int MBD_Created_Mailboxes_List, MBD_Total_Mailboxes, MBD_List_Protect;
+extern unsigned int PID_Created_Pipes_List, PID_List_Protect, PID_Total_Pipes;
+extern unsigned int PMD_Total_Pools, PMD_Created_Pools_List, PMD_List_Protect;
+extern unsigned int QUD_Created_Queues_List, QUD_Total_Queues, QUD_List_Protect;
 extern unsigned int SMD_Created_Semaphores_List, SMD_List_Protect, SMD_Total_Semaphores;
 extern unsigned int DMD_Total_Pools, DMD_Created_Pools_List, DMD_List_Protect;
 extern unsigned int ERD_Error_Code;
-extern unsigned int g_nu_fda0, EVD_List_Protect, g_nu_fdac;
-extern unsigned int g_nu_fdb0, g_nu_fdb4, g_nu_fdb8, HID_History_Protect, g_nu_fdc4;
-extern unsigned int g_nu_ee4c[];
+extern unsigned int EVD_Total_Event_Groups, EVD_List_Protect, EVD_Created_Event_Groups_List;
+extern unsigned int HID_Entry_Count, HID_History_Enable, HID_Write_Index, HID_History_Protect, HID_Read_Index;
+extern unsigned int g_dma_callbacks[];
 extern unsigned int TCD_Total_HISRs, TCD_System_Protect, TCD_HISR_Protect;
 extern struct NuNode *TCD_Created_HISRs_List;
 extern void *TCD_Current_Thread;
 extern unsigned int g_nu_tick_start;
 extern unsigned int g_dma_hisr_obj[];
-extern unsigned int g_ncs_fe44;
 extern unsigned int g_init_array_start;
 extern unsigned int g_init_array_end;
 

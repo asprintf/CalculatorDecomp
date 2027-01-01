@@ -20,7 +20,7 @@ struct PoolRangeTable {
 };
 
 extern struct PoolRangeTable g_range_tbl_ed80;
-extern unsigned int g_pool_8488;
+extern unsigned int g_sysmem_pool_ptr;
 
 void *pool_alloc_from_ranges(unsigned int size);
 
@@ -35,10 +35,10 @@ void dmc_free_if_in_pool(void *p)
 void pool_set_fallback(unsigned int pool)
 {
     if (pool)
-        g_pool_8488 = pool;
+        g_sysmem_pool_ptr = pool;
 }
 
-/* allocate bytes from pool table or fallback pool g_pool_8488. */
+/* allocate bytes from pool table or fallback pool g_sysmem_pool_ptr. */
 unsigned int pool_alloc_or_fallback(int size)
 {
     unsigned int p;
@@ -50,7 +50,7 @@ unsigned int pool_alloc_or_fallback(int size)
     p = (unsigned int)pool_alloc_from_ranges((unsigned int)size);
     if (p != 0u)
         return p;
-    r = DMC_Allocate_Memory((unsigned int *)g_pool_8488, &out, (unsigned int)size, 0u);
+    r = DMC_Allocate_Memory((unsigned int *)g_sysmem_pool_ptr, &out, (unsigned int)size, 0u);
     if (r == 0)
         return out;
     switch (r) {

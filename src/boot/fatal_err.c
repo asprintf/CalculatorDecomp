@@ -4,30 +4,31 @@
 #include "fatal_err.h"
 #include "nucleus/nucleus.h"
 
-extern unsigned int g_nu_caa8[];
+/* [0] hook that gets the error code, [1] hook without arguments, [2] mode */
+extern unsigned int g_fatal_state[];
 
-/* set fatal-error callback slot 0 (g_nu_caa8[0]). */
+/* set the hook that receives the error code. */
 void fatal_set_hook0(unsigned int val)
 {
-    g_nu_caa8[0] = val;
+    g_fatal_state[0] = val;
 }
 
-/* set fatal-error callback slot 1 (g_nu_caa8[1]). */
+/* set the second hook, called without arguments. */
 void fatal_set_hook1(unsigned int val)
 {
-    g_nu_caa8[1] = val;
+    g_fatal_state[1] = val;
 }
 
-/* set fatal-error mode slot 2 (g_nu_caa8[2]). */
+/* set the fatal error mode (1 = run the hooks for every code, then reset). */
 void fatal_set_mode(unsigned int val)
 {
-    g_nu_caa8[2] = val;
+    g_fatal_state[2] = val;
 }
 
-/* get fatal-error mode slot 2 (g_nu_caa8[2]). */
+/* return the fatal error mode. */
 unsigned int fatal_get_mode(void)
 {
-    return g_nu_caa8[2];
+    return g_fatal_state[2];
 }
 
 /* record fatal error code, invoke hooks, spin or trigger reset.
@@ -35,12 +36,12 @@ unsigned int fatal_get_mode(void)
 void fatal_error_handler(int code)
 {
     ERD_Error_Code = (unsigned int)code;
-    if ((int)g_nu_caa8[2] == 1 || code <= 8) {
-        if (g_nu_caa8[0])
-            ((void (*)(int))g_nu_caa8[0])(code);
-        if (g_nu_caa8[1])
-            ((void (*)(void))g_nu_caa8[1])();
-        if ((int)g_nu_caa8[2] != 1) {
+    if ((int)g_fatal_state[2] == 1 || code <= 8) {
+        if (g_fatal_state[0])
+            ((void (*)(int))g_fatal_state[0])(code);
+        if (g_fatal_state[1])
+            ((void (*)(void))g_fatal_state[1])();
+        if ((int)g_fatal_state[2] != 1) {
             for (;;)
                 ;
         }

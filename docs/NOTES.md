@@ -161,7 +161,7 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 | `RSA_eay_private_encrypt` | 2/25 | **15/25** | +13 | Padding modes 1/3/9, CRT & modexp paths |
 | `tlv_parse_header_desc` | 2/25 | **15/25** | +13 | Valid `0x8000`+`0x8200`+`0x8210` and `0x8070` TLV streams |
 | `RSA_eay_private_decrypt` | 1/25 | **13/25** | +12 | Padding modes 1/2/3/4/99, CRT & modexp paths |
-| `BN_mod_exp_recp` | 1/25 | **5/25** | +4 | Window loop (`w=3, 1`); **fixed bug**: returned `r` instead of `1` (and `BN_set_word(r, 0u)` when `g_ncs_fe48 == 0`) |
+| `BN_mod_exp_recp` | 1/25 | **5/25** | +4 | Window loop (`w=3, 1`); **fixed bug**: returned `r` instead of `1` (and `BN_set_word(r, 0u)` when `g_ncs_exp_window == 0`) |
 | `tlv_verify_cert_header` | 1/25 | **3/25** | +2 | Valid TLV, `stub_zero_df6c` 0/1, `crypto_verify_sig_sizes` 0/`0x80` |
 
 ### Remaining 11 Zero-Kill Functions (all `<= 56 B`)
@@ -179,25 +179,25 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 
 Batch 3 highlights:
 - `DMC_Deallocate_Memory`: `17/114 (14.9%)` → **`110/114 (96.5%)`** (+93; all 4 coalesce modes, bad guard, waiter split & whole-block)
-- `TCC_Resume_Task`: `9/63 (14.3%)` → **`58/63 (92.1%)`** (+49; ready-queue empty/non-empty, preemption, `g_nu_fc50 == 0`)
+- `TCC_Resume_Task`: `9/63 (14.3%)` → **`58/63 (92.1%)`** (+49; ready-queue empty/non-empty, preemption, `TCD_Execute_Task == 0`)
 - `pmu_drv_ioctl`: `22/178 (12.4%)` → **`125/178 (70.2%)`** (+103; all 47 ioctl commands); **fixed bug**: case `1013` was overwriting `req[3]` with `pmu_set_rail_state`'s return value whereas ROM leaves `req[3]` untouched
 - `spi_nand_read_otp_page1`: `4/39 (10.3%)` → **`22/39 (56.4%)`** (+18; happy path, `spi_nand_wait_ready` failure, `drv16_cmd_3e9` failure restore)
 - Also verified in passing: `drv16_cmd_3eb/3ea/3e9 (0x12C84..0x12D90)` reserve 16 bytes below `lr` (`sub sp,#16; push {lr}; sub sp,#44; add ip,sp,#48; stm ip,{r0-r3}`), so the `stm` stays inside each function's own frame.
 
 ## Nucleus PLUS Behavioral Spec Audit (v1.14 Spec vs. v1.15 ROM)
 Cross-checked the Nucleus PLUS component files (`src/nucleus/{dmc,dmf,dms,inc,ioc,iof,pmc,smc,tcc,tmc,tmi}.c`, formerly `nucleus_helpers.c`) against a prose behavioral specification of Nucleus PLUS v1.14 **and** our ROM disassembly (treating the ROM as ground truth where v1.14 and v1.15 differ):
-- **Real bug fixed — `Dyn_Alloc_Zero_Words` (`0x112DC`):** Our C called `DMS_Allocate_Aligned_Memory(&g_nu_fc68, &p, count << 2, 0u, timeout)`, swapping `align` and `suspend` (which would cause divide-by-zero in `data % al`). ROM passes `r3 = arg1` (`align`) and `[sp] = 0` (`NO_SUSPEND`). Fixed in `src/crypto/ncs_bn.c` (formerly `src/nucleus/nucleus_helpers.c`) and updated `tests/difftest.py` to log and compare `(size, align, suspend)` instead of passing `(4, 0)`.
+- **Real bug fixed — `Dyn_Alloc_Zero_Words` (`0x112DC`):** Our C called `DMS_Allocate_Aligned_Memory(&g_sysmem_pool, &p, count << 2, 0u, timeout)`, swapping `align` and `suspend` (which would cause divide-by-zero in `data % al`). ROM passes `r3 = arg1` (`align`) and `[sp] = 0` (`NO_SUSPEND`). Fixed in `src/crypto/ncs_bn.c` (formerly `src/nucleus/nucleus_helpers.c`) and updated `tests/difftest.py` to log and compare `(size, align, suspend)` instead of passing `(4, 0)`.
 - **Verified ROM quirk (do NOT alter) — `DMC_Deallocate_Memory` (`0x9E48..0xA134`):** In the waiter wakeup loop (`0x9F00..0xA0CC`), the ROM compares `r5` (`next - prev`, the freed block's total size including its 16-byte header) against available free payload (`0x9F1C: cmp r5, r3`), and never loads `waiter->size` (`[r7, #16]`). Our second v1.14 behavioral spec confirms v1.14 compares `waiter->requested_size`, so this is a real **v1.15 ROM quirk** (kept verbatim to match the ROM).
 - **Verified v1.14 → v1.15 ROM fixes/differences:**
   - **LISR table (`TCC_Register_LISR`, `TCC_Dispatch_LISR`):** v1.14 had a slot-0 sentinel collision bug (65 vectors, slots `0..8`). The CX II v1.15 ROM uses 33 vectors (`0..32`) and allocates slots `1..32`, keeping slot `0` strictly as the unregistered sentinel (still keeps the signed `vec > 32` check).
   - **Task time-slice rotation (`TCC_Time_Slice`):** Confirmed to be task time-slice rotation (called from `SYSTEM H` timer HISR `TMC_Timer_HISR`), not HISR activation reset. Comments and `struct NuTask` typing updated accordingly.
-  - **Partition pools (`PMC_Deallocate_Partition`, `PMC_Allocate_Partition`, `PMC_Cleanup`):** Confirmed to match v1.14 fixed-size partition pools verbatim (`-34` without clearing `*out`, `-50` timeout, LIFO free list, global system lock `g_nu_f77c`).
-  - **Delta timers (`TMC_Stop_Timer`, `TMC_Start_Timer`, `TMC_Timer_Expiration`, `TMC_Timer_HISR`, `TMI_Initialize`):** Confirmed verbatim (`g_nu_fd48` busy flag, `g_nu_fd68` state 0/1/2, `g_nu_fd54` time-sliced task pointer, `reschedule` reloaded after unlink in `TMC_Timer_Expiration`).
+  - **Partition pools (`PMC_Deallocate_Partition`, `PMC_Allocate_Partition`, `PMC_Cleanup`):** Confirmed to match v1.14 fixed-size partition pools verbatim (`-34` without clearing `*out`, `-50` timeout, LIFO free list, global system lock `TCD_System_Protect`).
+  - **Delta timers (`TMC_Stop_Timer`, `TMC_Start_Timer`, `TMC_Timer_Expiration`, `TMC_Timer_HISR`, `TMI_Initialize`):** Confirmed verbatim (`TMD_Active_List_Busy` busy flag, `TMD_Timer_State` state 0/1/2, `TMD_Time_Slice_Task` time-sliced task pointer, `reschedule` reloaded after unlink in `TMC_Timer_Expiration`).
   - **Error/status codes:** All 24 service status codes and fatal error codes (`1`, `3`, `4`) match `nucleus1.14.md` §11 verbatim (`-15`, `-27`, `-32`, `-33`, `-34`, `-37`, `-48`, `-50`, `-51`, etc.).
 - **Confirmed matching contracts:**
-  - Two-tier protection & lock ordering: per-pool lock (`pool + 3`) always acquired before global system lock (`g_nu_f77c`); two-phase capture → drop global → lock `prot` → re-lock global → re-verify in `TCC_Task_Timeout` (timeout) and `TCC_Terminate_Task` (terminate).
-  - Task resume (`TCC_Resume_Task`): delayed pure-suspend (`+25`), signal-active (`+90`), saved state (`+89`), active timer (`+116`), empty→non-empty bitmap updates, strict `<` priority preemption, `g_nu_fcb4 == 1` startup rule, switch signaled only when current thread ID is `"TASK"` (`0x5441534B`).
+  - Two-tier protection & lock ordering: per-pool lock (`pool + 3`) always acquired before global system lock (`TCD_System_Protect`); two-phase capture → drop global → lock `prot` → re-lock global → re-verify in `TCC_Task_Timeout` (timeout) and `TCC_Terminate_Task` (terminate).
+  - Task resume (`TCC_Resume_Task`): delayed pure-suspend (`+25`), signal-active (`+90`), saved state (`+89`), active timer (`+116`), empty→non-empty bitmap updates, strict `<` priority preemption, `INC_Initialize_State == 1` startup rule, switch signaled only when current thread ID is `"TASK"` (`0x5441534B`).
   - Semaphores (`SMC_Create_Semaphore`, `SMC_Release_Semaphore`, `SMC_Obtain_Semaphore`, `SMC_Delete_Semaphore`): FIFO (`suspend_type == 6`) vs priority (`!= 6`), direct handoff on release, delete clears ID under global lock, unlinks under registry lock, wakes all waiters accumulating `preempt`, relinquishes once after loop.
   - Dynamic memory pools (`DMC_Create_Memory_Pool`, `DMC_Allocate_Memory`, `DMS_Allocate_Aligned_Memory`, `DMC_Deallocate_Memory`): 16-byte block header + 8-byte free-list links (`min_alloc >= 28`, initial `avail = aligned_size - 40`), immediate bidirectional coalescing (4 cases), tail-split iff `avail >= min_alloc + 16 + req`, aligned allocate front-split gap `< min_alloc + 32` advances and drops alignment requirement if suspended (wait record stores only `req`).
   - Task create/suspend (`TCC_Create_Task`, `TCC_Suspend_Task`): non-self suspend yields while target holds protection (`+56`), double pure suspend sets delayed flag (`+25`), `ticks == -1` skips timer.
-
+- **Nucleus global names (2027-01-01):** taken from how the code uses each one and from the order in which the `*_Initialize` functions clear them. The `HID_*` names other than `HID_History_Protect` rest on that order alone, because nothing else in the ROM reads them. `TCD_Interrupt_Count`, `TMD_Time_Slice` and the other counters are used by `nucleus_port.S`.

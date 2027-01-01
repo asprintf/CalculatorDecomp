@@ -3974,7 +3974,7 @@
    "score": 1.0
   },
   "00016758": {
-   "name": "nu_set_pair_ee4c",
+   "name": "dma_set_callback",
    "status": "match",
    "score": 1.0
   },
@@ -4199,17 +4199,17 @@
    "score": 1.0
   },
   "00017C30": {
-   "name": "vtable89c4_call_fn0",
+   "name": "ncs_sig_call_fn0",
    "status": "match",
    "score": 1.0
   },
   "00017CAC": {
-   "name": "vtable89c4_call_fn1",
+   "name": "ncs_sig_sign",
    "status": "match",
    "score": 1.0
   },
   "00017D44": {
-   "name": "vtable89c4_call_fn2",
+   "name": "ncs_sig_verify",
    "status": "match",
    "score": 1.0
   },
@@ -4759,7 +4759,7 @@
    "score": 1.0
   },
   "00019EB4": {
-   "name": "get_var_89f4_addr",
+   "name": "BN_value_one",
    "status": "match",
    "score": 1.0
   },

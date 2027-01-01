@@ -27,21 +27,21 @@ struct NuAppTimer {
     struct NuTimer timer;          /* +0x30 */
 };
 
-/* unlink timer node from active delta list g_nu_fd50. */
+/* unlink timer node from active delta list TMD_Active_Timers_List. */
 void TMC_Stop_Timer(unsigned int *tmr_p)
 {
     struct NuTimer *tmr = (struct NuTimer *)tmr_p;
 
-    if (tmr->next != g_nu_fd50)
+    if (tmr->next != TMD_Active_Timers_List)
         tmr->next->remaining = tmr->next->remaining + tmr->remaining;
     if (tmr->next == tmr) {
-        g_nu_fd50 = 0;
+        TMD_Active_Timers_List = 0;
         TMT_Disable_Timer();
     } else {
         tmr->prev->next = tmr->next;
         tmr->next->prev = tmr->prev;
-        if (g_nu_fd50 == tmr)
-            g_nu_fd50 = tmr->next;
+        if (TMD_Active_Timers_List == tmr)
+            TMD_Active_Timers_List = tmr->next;
     }
     tmr->next = 0;
     tmr->prev = 0;
@@ -61,11 +61,11 @@ void TMC_Start_Timer(unsigned int *node_p, unsigned int time)
     unsigned int elapsed;
     int done;
 
-    if (g_nu_fd50 != 0) {
-        cur = g_nu_fd50;
-        if (g_nu_fd48 == 0u) {
-            elapsed = g_nu_fcec - TMT_Read_Timer();
-            g_nu_fcec = g_nu_fcec - elapsed;
+    if (TMD_Active_Timers_List != 0) {
+        cur = TMD_Active_Timers_List;
+        if (TMD_Active_List_Busy == 0u) {
+            elapsed = TMD_Timer_Start - TMT_Read_Timer();
+            TMD_Timer_Start = TMD_Timer_Start - elapsed;
             if (elapsed < cur->remaining)
                 cur->remaining = cur->remaining - elapsed;
             else
@@ -75,13 +75,13 @@ void TMC_Start_Timer(unsigned int *node_p, unsigned int time)
         do {
             if (time < cur->remaining) {
                 cur->remaining = cur->remaining - time;
-                if (cur == g_nu_fd50)
-                    g_nu_fd50 = node;
+                if (cur == TMD_Active_Timers_List)
+                    TMD_Active_Timers_List = node;
                 done = 1;
             } else {
                 time = time - cur->remaining;
                 cur = cur->next;
-                if (cur == g_nu_fd50)
+                if (cur == TMD_Active_Timers_List)
                     done = 1;
             }
         } while (!done);
@@ -90,23 +90,23 @@ void TMC_Start_Timer(unsigned int *node_p, unsigned int time)
         node->remaining = time;
         cur->prev->next = node;
         cur->prev = node;
-        if (g_nu_fd48 == 0u && g_nu_fd50->remaining <= g_nu_fcec) {
-            g_nu_fcec = g_nu_fd50->remaining;
-            if (g_nu_fcec != 0u)
-                TMT_Adjust_Timer(g_nu_fcec);
+        if (TMD_Active_List_Busy == 0u && TMD_Active_Timers_List->remaining <= TMD_Timer_Start) {
+            TMD_Timer_Start = TMD_Active_Timers_List->remaining;
+            if (TMD_Timer_Start != 0u)
+                TMT_Adjust_Timer(TMD_Timer_Start);
             else
-                g_nu_fd68 = 2u;
+                TMD_Timer_State = 2u;
         }
     } else {
         node->next = node;
         node->prev = node;
-        g_nu_fd50 = node;
-        g_nu_fcec = time;
+        TMD_Active_Timers_List = node;
+        TMD_Timer_Start = time;
         node->remaining = time;
         if (time != 0u)
-            TMT_Enable_Timer(g_nu_fcec);
+            TMT_Enable_Timer(TMD_Timer_Start);
         else
-            g_nu_fd68 = 2u;
+            TMD_Timer_State = 2u;
     }
 }
 
@@ -123,11 +123,11 @@ void TMC_Timer_Expiration(void)
 
     TCT_Protect(&TCD_System_Protect);
     TMT_Disable_Timer();
-    g_nu_fd48 = 1u;
-    tmr = g_nu_fd50;
+    TMD_Active_List_Busy = 1u;
+    tmr = TMD_Active_Timers_List;
     if (tmr) {
-        if (tmr->remaining > g_nu_fcec)
-            tmr->remaining = tmr->remaining - g_nu_fcec;
+        if (tmr->remaining > TMD_Timer_Start)
+            tmr->remaining = tmr->remaining - TMD_Timer_Start;
         else
             tmr->remaining = 0u;
     }
@@ -135,7 +135,7 @@ void TMC_Timer_Expiration(void)
     idle = 0;
     do {
         TCT_Protect(&TCD_System_Protect);
-        tmr = g_nu_fd50;
+        tmr = TMD_Active_Timers_List;
         if (tmr && tmr->remaining == 0u) {
             if (tmr->type == 1u) {
                 kind = 1;
@@ -166,10 +166,10 @@ void TMC_Timer_Expiration(void)
         }
     } while (!idle);
     TCT_Protect(&TCD_System_Protect);
-    g_nu_fd48 = 0u;
-    if (g_nu_fd50) {
-        g_nu_fcec = g_nu_fd50->remaining;
-        TMT_Enable_Timer(g_nu_fcec);
+    TMD_Active_List_Busy = 0u;
+    if (TMD_Active_Timers_List) {
+        TMD_Timer_Start = TMD_Active_Timers_List->remaining;
+        TMT_Enable_Timer(TMD_Timer_Start);
     }
     TCT_Unprotect();
 }
@@ -179,7 +179,7 @@ void TMC_Timer_HISR(void)
 {
     unsigned int task;
 
-    if (g_nu_fd68 != 2u) {
+    if (TMD_Timer_State != 2u) {
         task = TMT_Retrieve_TS_Task();
         if (task == 0u)
             return;
@@ -189,9 +189,9 @@ void TMC_Timer_HISR(void)
         if (task == 0u)
             return;
     }
-    g_nu_fcd8 = 1u;
+    TMD_Time_Slice_State = 1u;
     TCC_Time_Slice((unsigned char *)task);
-    g_nu_fd54 = 0u;
+    TMD_Time_Slice_Task = 0u;
 }
 
 void thunk_tmc_start_timer(unsigned int *node, unsigned int time) { TMC_Start_Timer(node, time); }

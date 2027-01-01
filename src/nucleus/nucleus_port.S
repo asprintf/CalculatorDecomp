@@ -75,18 +75,18 @@ rtos_set_switch_cb:
 
 /* scheduler state pointer pool. */
 .L_sys_stack_lim:    .word 0xA4028308
-.L_irq_level_mask:   .word 0xA402FC48
+.L_irq_level_mask:   .word TCD_Interrupt_Level
 .L_task_shell_addr:  .word TCC_Task_Shell
 .L_sig_shell_addr:   .word 0x0000AA48
-.L_cur_thread:       .word 0xA402FB98
-.L_exec_task:        .word 0xA402F748
-.L_exec_hisr:        .word 0xA402FC50
-.L_slice_remain:     .word 0xA402FD64
-.L_slice_active:     .word 0xA402FCD8
-.L_sys_sp:           .word 0xA402FC44
-.L_int_count:        .word 0xA402FC64
-.L_hisr_tails:       .word 0xA402F73C
-.L_hisr_heads:       .word 0xA402F730
+.L_current_thread:       .word TCD_Current_Thread
+.L_execute_hisr:        .word TCD_Execute_HISR
+.L_execute_task:        .word TCD_Execute_Task
+.L_time_slice:     .word TMD_Time_Slice
+.L_time_slice_state:     .word TMD_Time_Slice_State
+.L_system_stack:           .word TCD_System_Stack
+.L_int_count:        .word TCD_Interrupt_Count
+.L_hisr_tails:       .word TCD_Active_HISR_Tails
+.L_hisr_heads:       .word TCD_Active_HISR_Heads
 .L_hisr_shell_addr:  .word TCT_HISR_Shell
 
 TCT_Control_Interrupts:
@@ -220,7 +220,7 @@ TCT_Build_Signal_Frame:
     bx      lr
 
 TCT_Check_Stack:
-    ldr     r0, .L_cur_thread
+    ldr     r0, .L_current_thread
     ldr     r0, [r0]
     cmp     r0, #0
     mov     r3, #0
@@ -259,8 +259,8 @@ TCT_Schedule:
     mov     r2, #0
     str     r2, [r0]
     blx     r1
-1:  ldr     r2, .L_exec_task
-    ldr     r3, .L_exec_hisr
+1:  ldr     r2, .L_execute_hisr
+    ldr     r3, .L_execute_task
     ldr     r0, [r2]
     cmp     r0, #0
     bne     2f
@@ -282,7 +282,7 @@ TCT_Schedule:
     cmp     r0, #0
     blxne   r0
     pop1    0  /* r0 */
-    ldr     r1, .L_cur_thread
+    ldr     r1, .L_current_thread
     str     r0, [r1]
     ldr     r2, [r0, #0x1C]
     add     r2, r2, #1
@@ -290,9 +290,9 @@ TCT_Schedule:
     ldr     r3, [r0, #0x20]
     cmp     r3, #0
     beq     3f
-    ldr     r2, .L_slice_remain
+    ldr     r2, .L_time_slice
     str     r3, [r2]
-    ldr     r1, .L_slice_active
+    ldr     r1, .L_time_slice_state
     mov     r2, #0
     str     r2, [r1]
 3:  ldr     sp, [r0, #0x2C]
@@ -315,10 +315,10 @@ TCT_Control_To_System:
     str     r0, [sp, #-4]!
     mov     r2, #0
     str     r2, [sp, #-4]!
-    ldr     r1, .L_cur_thread
+    ldr     r1, .L_current_thread
     ldr     r0, [r1]
     str     r2, [r1]
-    ldr     r3, .L_slice_active
+    ldr     r3, .L_time_slice_state
     ldr     r1, [r3]
     cmp     r1, #0
     bne     1f
@@ -331,7 +331,7 @@ TCT_Control_To_System:
     mov     r2, #0
     str     r2, [r0, #0x38]
     str     r2, [r1]
-    ldr     r1, .L_sys_sp
+    ldr     r1, .L_system_stack
     ldr     r2, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r2]
@@ -341,11 +341,11 @@ TCT_Signal_Exit:
     mrs     r3, cpsr
     orr     r3, r3, #0xC0
     msr     cpsr_fsxc, r3
-    ldr     r1, .L_cur_thread
+    ldr     r1, .L_current_thread
     ldr     r0, [r1]
     mov     r2, #0
     str     r2, [r1]
-    ldr     r3, .L_slice_active
+    ldr     r3, .L_time_slice_state
     ldr     r1, [r3]
     cmp     r1, #0
     bne     1f
@@ -359,24 +359,24 @@ TCT_Signal_Exit:
     mov     r2, #0
     str     r2, [r0, #0x38]
     str     r2, [r1]
-    ldr     r1, .L_sys_sp
+    ldr     r1, .L_system_stack
     ldr     r2, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r2]
     b       TCT_Schedule
 
 TCT_Current_Thread:
-    ldr     r0, .L_cur_thread
+    ldr     r0, .L_current_thread
     ldr     r0, [r0]
     bx      lr
 
 TCT_Set_Execute_Task:
-    ldr     r1, .L_exec_hisr
+    ldr     r1, .L_execute_task
     str     r0, [r1]
     bx      lr
 
 TCT_Protect:
-    ldr     r1, .L_cur_thread
+    ldr     r1, .L_current_thread
     ldr     r1, [r1]
     cmp     r1, #0
     beq     3f
@@ -404,7 +404,7 @@ TCT_Protect:
 3:  bx      lr
 
 TCT_Unprotect:
-    ldr     r1, .L_cur_thread
+    ldr     r1, .L_current_thread
     ldr     r1, [r1]
     cmp     r1, #0
     beq     3f
@@ -430,7 +430,7 @@ TCT_Unprotect:
 3:  bx      lr
 
 TCT_Unprotect_Specific:
-    ldr     r1, .L_cur_thread
+    ldr     r1, .L_current_thread
     ldr     r3, [r1]
     cmp     r3, #0
     beq     3f
@@ -448,10 +448,10 @@ TCT_Unprotect_Specific:
     str     r3, [sp, #-4]!
     mov     r2, #0
     str     r2, [sp, #-4]!
-    ldr     r1, .L_cur_thread
+    ldr     r1, .L_current_thread
     ldr     r0, [r1]
     str     r2, [r1]
-    ldr     r3, .L_slice_active
+    ldr     r3, .L_time_slice_state
     ldr     r1, [r3]
     cmp     r1, #0
     bne     1f
@@ -460,7 +460,7 @@ TCT_Unprotect_Specific:
     mov     r2, #1
     str     r2, [r3]
 1:  str     sp, [r0, #0x2C]
-    ldr     r1, .L_sys_sp
+    ldr     r1, .L_system_stack
     ldr     r2, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r2]
@@ -469,7 +469,7 @@ TCT_Unprotect_Specific:
 3:  bx      lr
 
 TCT_Set_Current_Protect:
-    ldr     r1, .L_cur_thread
+    ldr     r1, .L_current_thread
     ldr     r1, [r1]
     cmp     r1, #0
     strne   r0, [r1, #0x38]
@@ -503,10 +503,10 @@ TCT_Schedule_Protected:
     str     r1, [sp, #-4]!
     mov     r2, #0
     str     r2, [sp, #-4]!
-    ldr     r3, .L_cur_thread
+    ldr     r3, .L_current_thread
     ldr     r1, [r3]
     str     r2, [r3]
-    ldr     r3, .L_slice_active
+    ldr     r3, .L_time_slice_state
     ldr     r2, [r3]
     cmp     r2, #0
     bne     1f
@@ -515,7 +515,7 @@ TCT_Schedule_Protected:
     mov     r2, #1
     str     r2, [r3]
 1:  str     sp, [r1, #0x2C]
-    ldr     r1, .L_sys_sp
+    ldr     r1, .L_system_stack
     ldr     r2, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r2]
@@ -547,7 +547,7 @@ TCT_Interrupt_Context_Save:
     push1   3  /* r3 */
     sub     sp, sp, #4
     bx      r2
-2:  ldr     r1, .L_cur_thread
+2:  ldr     r1, .L_current_thread
     ldr     r1, [r1]
     cmp     r1, #0
     beq     4f
@@ -568,18 +568,18 @@ TCT_Interrupt_Context_Save:
     push1   3  /* r3 */
     mov     r1, #1
     push1   1  /* r1 */
-    ldr     r1, .L_cur_thread
+    ldr     r1, .L_current_thread
     ldr     r3, [r1]
     str     sp, [r3, #0x2C]
-    ldr     r1, .L_sys_sp
+    ldr     r1, .L_system_stack
     ldr     r4, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r4]
-    ldr     r4, .L_slice_active
+    ldr     r4, .L_time_slice_state
     ldr     r1, [r4]
     cmp     r1, #0
     bne     3f
-    ldr     r5, .L_slice_remain
+    ldr     r5, .L_time_slice
     ldr     r5, [r5]
     str     r5, [r3, #0x20]
     mov     r1, #1
@@ -607,9 +607,9 @@ TCT_Interrupt_Context_Restore:
     msr     spsr_fsxc, r1
     ldmia   sp, {r0-r15}^
 2:  mov     r2, #0
-    ldr     r1, .L_cur_thread
+    ldr     r1, .L_current_thread
     str     r2, [r1]
-    ldr     r1, .L_sys_sp
+    ldr     r1, .L_system_stack
     ldr     r2, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r2]
@@ -647,7 +647,7 @@ TCT_Activate_HISR:
     ldreq   r1, [r3, #4]
     cmpeq   r1, #0
     ldreq   r1, [r3, #8]
-    ldr     r0, .L_exec_task
+    ldr     r0, .L_execute_hisr
     str     r1, [r0]
 4:  msr     cpsr_fsxc, r4
     mov     r0, #0
@@ -656,7 +656,7 @@ TCT_Activate_HISR:
 
 /* HISR dispatch shell. */
 TCT_HISR_Shell:
-    ldr     r0, .L_cur_thread
+    ldr     r0, .L_current_thread
     ldr     r5, [r0]
 1:  ldr     r2, .L_irq_level_mask
     ldr     r3, [r2]
@@ -677,7 +677,7 @@ TCT_HISR_Shell:
     str     r0, [r5, #0x40]
     bne     1b
     ldr     r1, .L_hisr_heads
-    ldr     r2, .L_exec_task
+    ldr     r2, .L_execute_hisr
     ldr     r4, .L_hisr_tails
     ldrb    r3, [r5, #0x1A]
     mov     r3, r3, lsl #2
@@ -704,10 +704,10 @@ TCT_HISR_Shell:
     bic     r1, r1, #0xC0
     str     r1, [sp, #-4]!
     str     r2, [sp, #-4]!
-    ldr     r1, .L_cur_thread
+    ldr     r1, .L_current_thread
     str     r2, [r1]
     str     sp, [r5, #0x2C]
-    ldr     r1, .L_sys_sp
+    ldr     r1, .L_system_stack
     ldr     r2, .L_sys_stack_lim
     ldr     sp, [r1]
     ldr     sl, [r2]
@@ -715,33 +715,33 @@ TCT_HISR_Shell:
 
 /* timer state literal pool. */
 .L_hisr_shell_ref:   .word TCT_HISR_Shell
-.L_tick_clock:       .word 0xA402FD58
-.L_timer_val:        .word 0xA402FCDC
-.L_timer_state:      .word 0xA402FD68
-.L_slice_state:      .word 0xA402FCD8
-.L_slice_count:      .word 0xA402FD64
-.L_cur_thread_2:     .word 0xA402FB98
-.L_active_timer:     .word 0xA402FD54
-.L_timer_hisr:       .word 0xA402FCF0
+.L_system_clock:       .word TMD_System_Clock
+.L_timer:        .word TMD_Timer
+.L_timer_state:      .word TMD_Timer_State
+.L_time_slice_state_2:      .word TMD_Time_Slice_State
+.L_time_slice_2:      .word TMD_Time_Slice
+.L_current_thread_2:     .word TCD_Current_Thread
+.L_time_slice_task:     .word TMD_Time_Slice_Task
+.L_timer_hisr:       .word TMD_HISR
                      .word 0xA4028270
 
 TMT_Set_Clock:
-    ldr     r1, .L_tick_clock
+    ldr     r1, .L_system_clock
     str     r0, [r1]
     bx      lr
 
 TMT_Retrieve_Clock:
-    ldr     r0, .L_tick_clock
+    ldr     r0, .L_system_clock
     ldr     r0, [r0]
     bx      lr
 
 TMT_Read_Timer:
-    ldr     r0, .L_timer_val
+    ldr     r0, .L_timer
     ldr     r0, [r0]
     bx      lr
 
 TMT_Enable_Timer:
-    ldr     r1, .L_timer_val
+    ldr     r1, .L_timer
     str     r0, [r1]
     mov     r0, #0
     ldr     r1, .L_timer_state
@@ -752,7 +752,7 @@ TMT_Adjust_Timer:
     mrs     r3, cpsr
     orr     r2, r3, #0xC0
     msr     cpsr_fsxc, r2
-    ldr     r1, .L_timer_val
+    ldr     r1, .L_timer
     ldr     r2, [r1]
     cmp     r2, r0
     strcs   r0, [r1]
@@ -766,7 +766,7 @@ TMT_Disable_Timer:
     bx      lr
 
 TMT_Retrieve_TS_Task:
-    ldr     r1, .L_active_timer
+    ldr     r1, .L_time_slice_task
     ldr     r0, [r1]
     bx      lr
 
@@ -780,7 +780,7 @@ rtos_set_tick_cb:
 
 /* system tick timer ISR (SP804 timer2 + VIC EOI). */
 TMT_Timer_Interrupt:
-    ldr     r0, .L_tick_clock
+    ldr     r0, .L_system_clock
     ldr     r1, [r0]
     add     r1, r1, #1
     str     r1, [r0]
@@ -794,7 +794,7 @@ TMT_Timer_Interrupt:
     ldr     r0, [r1]
     cmp     r0, #0
     bne     2f
-    ldr     r0, .L_timer_val
+    ldr     r0, .L_timer
     ldr     r2, [r0]
     cmp     r2, #0
     beq     1f
@@ -803,11 +803,11 @@ TMT_Timer_Interrupt:
     bne     2f
 1:  mov     r3, #2
     str     r3, [r1]
-2:  ldr     r0, .L_slice_state
+2:  ldr     r0, .L_time_slice_state_2
     ldr     r2, [r0]
     cmp     r2, #0
     bne     4f
-    ldr     r2, .L_slice_count
+    ldr     r2, .L_time_slice_2
     ldr     r3, [r2]
     cmp     r3, #0
     beq     3f
@@ -816,9 +816,9 @@ TMT_Timer_Interrupt:
     bne     4f
 3:  mov     r3, #2
     str     r3, [r0]
-    ldr     r2, .L_cur_thread_2
+    ldr     r2, .L_current_thread_2
     ldr     r2, [r2]
-    ldr     r3, .L_active_timer
+    ldr     r3, .L_time_slice_task
     str     r2, [r3]
     mov     r3, #1
     str     r3, [r2, #0x20]

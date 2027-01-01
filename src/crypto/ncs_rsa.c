@@ -36,8 +36,6 @@ struct NcsRsa {
 };
 
 extern const unsigned int g_rsa_eay_method[];
-extern unsigned int *g_ncs_fe40;
-extern unsigned int g_ncs_sem1_fdf0[];
 
 /* measure and DER-encode an RSA private key SEQUENCE (version + 8 bigints). */
 int i2d_RSAPrivateKey(const unsigned int *obj, unsigned char **pp)
@@ -83,14 +81,14 @@ int i2d_RSAPrivateKey(const unsigned int *obj, unsigned char **pp)
     p = *pp;
     ASN1_put_object(&p, 1, tot, 16, 0);
     i2d_ASN1_INTEGER(&bs, &p);
-    if (DMC_Allocate_Memory(g_ncs_fe40, &bs.data, (unsigned int)(max + 4), 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, &bs.data, (unsigned int)(max + 4), 0u) != 0)
         return -1;
     for (i = 1; i < 9; i++) {
         bs.length = BN_bn2bin((const unsigned int *)num[i], bs.data);
         i2d_ASN1_INTEGER(&bs, &p);
     }
     if (DMC_Deallocate_Memory(bs.data) != 0)
-        g_ncs_fe44 = 2u;
+        g_ncs_last_error = 2u;
     *pp = p;
     return t;
 }
@@ -119,14 +117,14 @@ int i2d_RSAPublicKey(const unsigned int *obj, unsigned char **pp)
         ASN1_put_object(&p, 1, len, 16, 0);
         a.type = 2;
         if (DMC_Allocate_Memory(
-                g_ncs_fe40, &a.data, (unsigned int)(max_len + 4), 0u) != 0)
+                g_ncs_mem_pool, &a.data, (unsigned int)(max_len + 4), 0u) != 0)
             return -1;
         for (i = 0; i < 2; i++) {
             a.length = BN_bn2bin((const unsigned int *)bs[i], a.data);
             i2d_ASN1_INTEGER(&a, &p);
         }
         if (DMC_Deallocate_Memory(a.data) != 0)
-            g_ncs_fe44 = 2u;
+            g_ncs_last_error = 2u;
         *pp = p;
     }
     return ret;
@@ -366,10 +364,10 @@ void RSA_free(unsigned int *obj)
     if (obj[10]) BN_clear_free((unsigned int *)obj[10]);
     if (obj[16]) {
         if (DMC_Deallocate_Memory((void *)(obj[16])) != 0)
-            g_ncs_fe44 = 2u;
+            g_ncs_last_error = 2u;
     }
     if (DMC_Deallocate_Memory((void *)(obj)) != 0)
-        g_ncs_fe44 = 2u;
+        g_ncs_last_error = 2u;
 }
 
 /* allocate and initialize a 68-byte NCS object with the default method. */
@@ -379,7 +377,7 @@ unsigned int *RSA_new(void)
     int (*init)(unsigned int *);
 
     if (DMC_Allocate_Memory(
-            g_ncs_fe40, &obj, 68u, 0u) == 0) {
+            g_ncs_mem_pool, &obj, 68u, 0u) == 0) {
         obj[2] = (unsigned int)g_rsa_eay_method;
         obj[0] = 0u;
         obj[1] = 0u;
@@ -400,7 +398,7 @@ unsigned int *RSA_new(void)
         init = *(int (**)(unsigned int *))(obj[2] + 24u);
         if (init && init(obj) == 0) {
             if (DMC_Deallocate_Memory((void *)(obj)) != 0)
-                g_ncs_fe44 = 2u;
+                g_ncs_last_error = 2u;
             obj = 0;
         }
     }
@@ -453,13 +451,13 @@ int RSA_eay_mod_exp(unsigned int *out_raw, unsigned int *in_raw, unsigned int *r
                 goto out;
             }
             if (rsa->mont_p == 0) {
-                if (SMC_Obtain_Semaphore(g_ncs_sem1_fdf0, -1) != 0)
+                if (SMC_Obtain_Semaphore(g_ncs_sem1, -1) != 0)
                     return 0;
                 if (rsa->mont_p == 0) {
                     rsa->mont_p = mont;
                     mont = 0;
                 }
-                if (SMC_Release_Semaphore(g_ncs_sem1_fdf0) != 0)
+                if (SMC_Release_Semaphore(g_ncs_sem1) != 0)
                     return 0;
             }
             if (mont != 0)
@@ -475,13 +473,13 @@ int RSA_eay_mod_exp(unsigned int *out_raw, unsigned int *in_raw, unsigned int *r
                 goto out;
             }
             if (rsa->mont_q == 0) {
-                if (SMC_Obtain_Semaphore(g_ncs_sem1_fdf0, -1) != 0)
+                if (SMC_Obtain_Semaphore(g_ncs_sem1, -1) != 0)
                     return 0;
                 if (rsa->mont_q == 0) {
                     rsa->mont_q = mont;
                     mont = 0;
                 }
-                if (SMC_Release_Semaphore(g_ncs_sem1_fdf0) != 0)
+                if (SMC_Release_Semaphore(g_ncs_sem1) != 0)
                     return 0;
             }
             if (mont != 0)
@@ -530,7 +528,7 @@ int RSA_eay_public_decrypt(int flen, const unsigned char *from, unsigned char *t
         goto done;
     ksz = ((int)BN_num_bits((unsigned int **)rsa[3]) + 7) / 8;
     if (DMC_Allocate_Memory(
-            g_ncs_fe40, &buf, (unsigned int)ksz, 0u) != 0)
+            g_ncs_mem_pool, &buf, (unsigned int)ksz, 0u) != 0)
         goto cleanup;
     if (flen > ksz || !BN_bin2bn(from, flen, bn_in))
         goto cleanup;
@@ -545,13 +543,13 @@ int RSA_eay_public_decrypt(int flen, const unsigned char *from, unsigned char *t
             goto cleanup;
         }
         if (rsa[13] == 0u) {
-            if (SMC_Obtain_Semaphore(g_ncs_sem1_fdf0, -1) != 0)
+            if (SMC_Obtain_Semaphore(g_ncs_sem1, -1) != 0)
                 return -1;
             if (rsa[13] == 0u) {
                 rsa[13] = (unsigned int)mont;
                 mont = 0;
             }
-            if (SMC_Release_Semaphore(g_ncs_sem1_fdf0) != 0)
+            if (SMC_Release_Semaphore(g_ncs_sem1) != 0)
                 return -1;
         }
         if (mont)
@@ -582,7 +580,7 @@ done:
     BN_clear_free(bn_in);
     BN_clear_free(bn_out);
     if (buf && DMC_Deallocate_Memory((void *)(buf)) != 0)
-        g_ncs_fe44 = 2u;
+        g_ncs_last_error = 2u;
     return rc;
 }
 
@@ -601,7 +599,7 @@ int RSA_eay_private_decrypt(int flen, const unsigned char *from, unsigned char *
         goto done;
     ksz = ((int)BN_num_bits((unsigned int **)rsa[3]) + 7) / 8;
     if (DMC_Allocate_Memory(
-            g_ncs_fe40, &buf, (unsigned int)ksz, 0u) != 0)
+            g_ncs_mem_pool, &buf, (unsigned int)ksz, 0u) != 0)
         goto cleanup;
     if (flen > ksz || !BN_bin2bn(from, flen, bn_in))
         goto cleanup;
@@ -644,7 +642,7 @@ done:
     BN_clear_free(bn_in);
     BN_clear_free(bn_out);
     if (buf && DMC_Deallocate_Memory((void *)(buf)) != 0)
-        g_ncs_fe44 = 2u;
+        g_ncs_last_error = 2u;
     return rc;
 }
 
@@ -664,7 +662,7 @@ int RSA_eay_private_encrypt(int in_len, const unsigned char *in, unsigned char *
         int ok;
 
         mod_len = ((int)BN_num_bits((unsigned int **)rsa[3]) + 7) / 8;
-        if (DMC_Allocate_Memory(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
+        if (DMC_Allocate_Memory(g_ncs_mem_pool, &buf, (unsigned int)mod_len, 0u) != 0)
             goto err;
         switch (pad) {
         case 1:
@@ -702,7 +700,7 @@ int RSA_eay_private_encrypt(int in_len, const unsigned char *in, unsigned char *
     BN_clear_free(r);
     BN_clear_free(f);
     if (buf != 0 && DMC_Deallocate_Memory(buf) != 0)
-        g_ncs_fe44 = 2u;
+        g_ncs_last_error = 2u;
     return mod_len;
 }
 
@@ -720,7 +718,7 @@ int RSA_eay_public_encrypt(int in_len, const unsigned char *in, unsigned char *o
     if (ctx == 0)
         goto err;
     mod_len = ((int)BN_num_bits((unsigned int **)rsa[3]) + 7) / 8;
-    if (DMC_Allocate_Memory(g_ncs_fe40, &buf, (unsigned int)mod_len, 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, &buf, (unsigned int)mod_len, 0u) != 0)
         goto err;
     switch (pad) {
     case 1:
@@ -747,13 +745,13 @@ int RSA_eay_public_encrypt(int in_len, const unsigned char *in, unsigned char *o
             goto err;
         }
         if (rsa[13] == 0u) {
-            if (SMC_Obtain_Semaphore(g_ncs_sem1_fdf0, -1) != 0)
+            if (SMC_Obtain_Semaphore(g_ncs_sem1, -1) != 0)
                 return -1;
             if (rsa[13] == 0u) {
                 rsa[13] = (unsigned int)mont;
                 mont = 0;
             }
-            if (SMC_Release_Semaphore(g_ncs_sem1_fdf0) != 0)
+            if (SMC_Release_Semaphore(g_ncs_sem1) != 0)
                 return -1;
         }
         if (mont != 0)
@@ -773,7 +771,7 @@ err:
     BN_clear_free(f);
     BN_clear_free(r);
     if (buf != 0 && DMC_Deallocate_Memory(buf) != 0)
-        g_ncs_fe44 = 2u;
+        g_ncs_last_error = 2u;
     return ret;
 }
 
@@ -922,10 +920,10 @@ int RSA_padding_add_PKCS1_type_1(unsigned char *to, int tlen, const unsigned cha
     return 1;
 }
 
-/* right-align src into zero-padded dst, recording err_val in g_ncs_fe44. */
+/* right-align src into zero-padded dst, recording err_val in g_ncs_last_error. */
 int RSA_padding_check_none(unsigned char *dst, int dst_len, const void *src, int src_len, unsigned int err_val)
 {
-    g_ncs_fe44 = err_val;
+    g_ncs_last_error = err_val;
     if (src_len > dst_len)
         return -1;
     memset(dst, 0, (unsigned int)(dst_len - src_len));
@@ -981,7 +979,7 @@ int RSA_padding_check_PKCS1_OAEP(unsigned char *out, int out_len, const unsigned
     }
     maskeddb = em - lzero + 20;
     dblen = num - 20;
-    if (DMC_Allocate_Memory(g_ncs_fe40, &db, (unsigned int)dblen, 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, &db, (unsigned int)dblen, 0u) != 0)
         return -1;
     MGF1(seed, 20, maskeddb, dblen);
     for (i = lzero; i < 20; i++)
@@ -1009,11 +1007,11 @@ int RSA_padding_check_PKCS1_OAEP(unsigned char *out, int out_len, const unsigned
         }
     }
     if (DMC_Deallocate_Memory(db) != 0)
-        g_ncs_fe44 = 2u;
+        g_ncs_last_error = 2u;
     return mlen;
 decoding_err:
     if (db && DMC_Deallocate_Memory(db) != 0)
-        g_ncs_fe44 = 2u;
+        g_ncs_last_error = 2u;
     return -1;
 }
 
@@ -1029,7 +1027,7 @@ int RSA_padding_add_PKCS1_OAEP(unsigned char *to, int tlen, const unsigned char 
         return 0;
     if (emlen < 41)
         return 0;
-    if (DMC_Allocate_Memory(g_ncs_fe40, &dbmask, (unsigned int)(emlen - 20), 0u) != 0)
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, &dbmask, (unsigned int)(emlen - 20), 0u) != 0)
         return 0;
     to[0] = 0;
     seed = to + 1;
@@ -1048,6 +1046,6 @@ int RSA_padding_add_PKCS1_OAEP(unsigned char *to, int tlen, const unsigned char 
     for (i = 0; i < 20; i++)
         seed[i] ^= seedmask[i];
     if (DMC_Deallocate_Memory(dbmask) != 0)
-        g_ncs_fe44 = 2u;
+        g_ncs_last_error = 2u;
     return 1;
 }

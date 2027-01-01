@@ -8,7 +8,7 @@
 void ncs_crypto_free(void *p)
 {
     if (DMC_Deallocate_Memory(p))
-        g_ncs_fe44 = 3;
+        g_ncs_last_error = 3;
 }
 
 /* free the buffer that an NCS call returned through *p. */
@@ -21,7 +21,7 @@ int ncs_free_result(unsigned int *p)
     } else {
         rc = DMC_Deallocate_Memory((void *)*p);
         if (rc != 0)
-            g_ncs_fe44 = 2;
+            g_ncs_last_error = 2;
     }
     return rc;
 }

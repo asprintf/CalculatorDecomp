@@ -114,7 +114,7 @@ struct HashMethod g_ncs_sha1_method = { (NcsFn)SHA1_Init, (NcsFn)SHA1_Update, (N
 struct HashMethod g_ncs_sha256_method = { ncs_stub_18388, ncs_stub_18390, ncs_stub_18398, 64, 32 };
 
 /* Signature methods: {unused, sign, verify} for PKCS#1 digests and for raw RSA. */
-NcsFn g_vtable_89c4[6] = {
+NcsFn g_ncs_sig_methods[6] = {
     ncs_stub_183c0, (NcsFn)rsa_sign_digest_info, (NcsFn)rsa_verify_pkcs1_digest,
     ncs_stub_183c0, (NcsFn)rsa_priv_op_with_key, (NcsFn)rsa_verify_raw,
 };
@@ -127,13 +127,13 @@ NcsFn g_ncs_rsa_functions[6] = {
     (NcsFn)d2i_RSAPrivateKey,
 };
 
-/* BIGNUM constant 1, returned by get_var_89f4_addr (BN_value_one). */
+/* BIGNUM constant 1, returned by BN_value_one. */
 struct NcsBnConst {
     unsigned int *d;
     int top, dmax, neg, flags;
 };
 unsigned int g_bn_one_data = 1;
-struct NcsBnConst g_var_89f4 = { &g_bn_one_data, 1, 1, 0, 0 };
+struct NcsBnConst g_bn_one = { &g_bn_one_data, 1, 1, 0, 0 };
 
 /* software RSA implementation (RSA_METHOD without the name field). */
 const NcsFn g_rsa_eay_method[11] = {

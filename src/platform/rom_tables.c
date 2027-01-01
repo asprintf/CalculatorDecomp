@@ -130,7 +130,7 @@ const char g_nucleus_licence_codes[] =
     "G,M,D,GB,GL,AG,KL,CR,HR,NH,DL,BH,LP,AP,HA,ME,KC,KH,GF,RG,HS,DS,KY,BC,LC,TD";
 
 /* index of the lowest set bit of a byte (0 for 0). */
-unsigned char g_nu_prio_lut_8168[256] = {
+unsigned char TCD_Lowest_Set_Bit[256] = {
     0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
     4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
     5, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,
@@ -173,8 +173,8 @@ struct VicIrqMap g_vic_irq_map = {
     19, 20, 21, 31, 23, 24, 25, 26,  5, 29 }
 };
 
-extern unsigned int g_nu_fc68;
-unsigned int g_pool_8488 = (unsigned int)&g_nu_fc68;
+extern unsigned int g_sysmem_pool;
+unsigned int g_sysmem_pool_ptr = (unsigned int)&g_sysmem_pool;
 unsigned int g_rand_seed = 1;
 
 /* Powers of ten for double_normalize_pow10: 10^(2^i) and 10^-(2^i). */

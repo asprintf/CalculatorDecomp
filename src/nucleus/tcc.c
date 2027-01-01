@@ -57,9 +57,9 @@ void TCC_Time_Slice(unsigned char *task_p)
     TCT_Protect(&TCD_System_Protect);
     if (task->status == 0u && task->preempt != 0u) {
         struct NuTask *next = task->ready_next;
-        if (task != next || task->priority != (unsigned char)g_nu_fc4c) {
+        if (task != next || task->priority != (unsigned char)TCD_Highest_Priority) {
             *task->prio_head = next;
-            TCT_Set_Execute_Task((void *)g_nu_f794[g_nu_fc4c]);
+            TCT_Set_Execute_Task((void *)TCD_Priority_List[TCD_Highest_Priority]);
         }
     }
     task->cur_slice = task->time_slice;
@@ -109,21 +109,21 @@ int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
     TCT_Check_Stack();
     if (vec > 32)
         return -27;
-    TCT_Protect(&g_nu_fc54);
+    TCT_Protect(&TCD_LISR_Protect);
     /* Tested as a pointer: GCC predicts non-null pointers, which fixes the block order. */
     if ((void *)handler != 0) {
-        slot = g_nu_fc20[vec];
+        slot = TCD_Registered_LISRs[vec];
         if (slot) {
-            *old_out = g_nu_fb9c[slot];
-            g_nu_fb9c[slot] = handler;
-            g_nu_fc20[vec] = slot;
+            *old_out = TCD_LISR_Pointers[slot];
+            TCD_LISR_Pointers[slot] = handler;
+            TCD_Registered_LISRs[vec] = slot;
         } else {
             i = 1;
-            while (i <= 32 && g_nu_fb9c[i] != 0u)
+            while (i <= 32 && TCD_LISR_Pointers[i] != 0u)
                 i++;
             if (i <= 32) {
-                g_nu_fb9c[i] = handler;
-                g_nu_fc20[vec] = (unsigned char)i;
+                TCD_LISR_Pointers[i] = handler;
+                TCD_Registered_LISRs[vec] = (unsigned char)i;
                 *old_out = 0u;
                 if (!startup_get_boot_flag())
                     vic_set_handler(vec, vic_get_handler(vec));
@@ -132,11 +132,11 @@ int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
             }
         }
     } else {
-        slot = g_nu_fc20[vec];
+        slot = TCD_Registered_LISRs[vec];
         if (slot) {
-            g_nu_fc20[vec] = 0u;
-            *old_out = g_nu_fb9c[slot];
-            g_nu_fb9c[slot] = 0u;
+            TCD_Registered_LISRs[vec] = 0u;
+            *old_out = TCD_LISR_Pointers[slot];
+            TCD_LISR_Pointers[slot] = 0u;
         } else {
             rc = -37;
         }
@@ -148,10 +148,10 @@ int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
 /* dispatch IRQ vector handler or call default handler fatal_error_handler. */
 void TCC_Dispatch_LISR(unsigned int irq)
 {
-    if (g_nu_fc20[irq] != 0u) {
-        ((void (*)(unsigned int))g_nu_fb9c[g_nu_fc20[irq]])(irq);
+    if (TCD_Registered_LISRs[irq] != 0u) {
+        ((void (*)(unsigned int))TCD_LISR_Pointers[TCD_Registered_LISRs[irq]])(irq);
     } else {
-        g_nu_f784 = irq;
+        TCD_Unhandled_Interrupt = irq;
         if (irq != 0u)
             fatal_error_handler(4);
     }
@@ -160,11 +160,11 @@ void TCC_Dispatch_LISR(unsigned int irq)
 /* clean up current thread callback and suspend with status 11. */
 void TCC_Task_Shell(void)
 {
-    unsigned int *cur = (unsigned int *)g_nu_fc50;
+    unsigned int *cur = (unsigned int *)TCD_Execute_Task;
 
     ((void (*)(unsigned int, unsigned int))cur[92 / 4])(cur[96 / 4], cur[100 / 4]);
     TCT_Protect(&TCD_System_Protect);
-    TCC_Suspend_Task((void *)g_nu_fc50, 11u, 0u, 0u, (unsigned int)-1);
+    TCC_Suspend_Task((void *)TCD_Execute_Task, 11u, 0u, 0u, (unsigned int)-1);
 }
 
 /* expire task/timer notification and resume waiting task. */
@@ -298,22 +298,22 @@ void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, u
             *task->prio_head = 0;
             *task->prio_grp_b = *task->prio_grp_b & ~task->prio_bit;
             if (*task->prio_grp_b == 0u)
-                g_nu_fc5c &= ~task->prio_group;
-            if (task->priority == (unsigned char)g_nu_fc4c) {
-                if (g_nu_fc5c == 0u) {
-                    g_nu_fc4c = 256;
+                TCD_Priority_Groups &= ~task->prio_group;
+            if (task->priority == (unsigned char)TCD_Highest_Priority) {
+                if (TCD_Priority_Groups == 0u) {
+                    TCD_Highest_Priority = 256;
                 } else {
-                    if (g_nu_fc5c & 0xFFu)
+                    if (TCD_Priority_Groups & 0xFFu)
                         grp = 0;
-                    else if (g_nu_fc5c & 0xFF00u)
+                    else if (TCD_Priority_Groups & 0xFF00u)
                         grp = 8;
-                    else if (g_nu_fc5c & 0xFF0000u)
+                    else if (TCD_Priority_Groups & 0xFF0000u)
                         grp = 16;
                     else
                         grp = 24;
-                    grp += g_nu_prio_lut_8168[(int)((g_nu_fc5c >> grp) & 0xFFu)];
-                    bits = g_nu_f74c[grp];
-                    g_nu_fc4c = (grp << 3) + g_nu_prio_lut_8168[bits];
+                    grp += TCD_Lowest_Set_Bit[(int)((TCD_Priority_Groups >> grp) & 0xFFu)];
+                    bits = TCD_Sub_Priority_Groups[grp];
+                    TCD_Highest_Priority = (grp << 3) + TCD_Lowest_Set_Bit[bits];
                 }
             }
         } else {
@@ -325,10 +325,10 @@ void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, u
             task->ready_next = 0;
             task->ready_prev = 0;
         }
-        other = (struct NuTask *)g_nu_fc50;
+        other = (struct NuTask *)TCD_Execute_Task;
         if (task == other) {
-            if (g_nu_fc4c < 256)
-                TCT_Set_Execute_Task((void *)g_nu_f794[g_nu_fc4c]);
+            if (TCD_Highest_Priority < 256)
+                TCT_Set_Execute_Task((void *)TCD_Priority_List[TCD_Highest_Priority]);
             else
                 TCT_Set_Execute_Task(0);
         }
@@ -375,12 +375,12 @@ int TCC_Resume_Task(void *task_p, unsigned char reason)
                 task->ready_prev = task;
                 task->ready_next = task;
                 *head_pp = task;
-                g_nu_fc5c |= task->prio_group;
+                TCD_Priority_Groups |= task->prio_group;
                 *task->prio_grp_b |= task->prio_bit;
-                if ((int)task->priority < g_nu_fc4c) {
-                    g_nu_fc4c = (int)task->priority;
-                    if (g_nu_fc50) {
-                        if (((struct NuTask *)g_nu_fc50)->preempt || g_nu_fcb4 == 1u) {
+                if ((int)task->priority < TCD_Highest_Priority) {
+                    TCD_Highest_Priority = (int)task->priority;
+                    if (TCD_Execute_Task) {
+                        if (((struct NuTask *)TCD_Execute_Task)->preempt || INC_Initialize_State == 1u) {
                             TCT_Set_Execute_Task(task);
                             if (TCD_Current_Thread && ((struct NuTask *)TCD_Current_Thread)->id == 0x5441534Bu)
                                 status = 1;
@@ -440,11 +440,11 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     tcb->stack_size = stack_size;
     tcb->stack_min = stack_size;
     tcb->priority = prio;
-    tcb->prio_head = (struct NuTask **)&g_nu_f794[prio];
+    tcb->prio_head = (struct NuTask **)&TCD_Priority_List[prio];
     tcb->prio_bit = (unsigned char)(1u << (prio & 7u));
     prio = prio >> 3;
     tcb->prio_group = 1u << prio;
-    tcb->prio_grp_b = &g_nu_f74c[prio];
+    tcb->prio_grp_b = &TCD_Sub_Priority_Groups[prio];
     tcb->created.prev = 0;
     tcb->created.next = 0;
     tcb->ready_prev = 0;
@@ -456,10 +456,10 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     tcb->signal_active = 0u;
     tcb->timer_active = 0u;
     TMC_Init_Task_Timer(tcb->timer_link, (unsigned int)tcb);
-    TCT_Protect(&g_nu_f770);
+    TCT_Protect(&TCD_List_Protect);
     tcb->id = 0x5441534Bu;
-    CSC_Place_On_List((struct NuNode **)&g_nu_f790, &tcb->created);
-    g_nu_fc60++;
+    CSC_Place_On_List((struct NuNode **)&TCD_Created_Tasks_List, &tcb->created);
+    TCD_Total_Tasks++;
     TCT_Unprotect();
     if (auto_start == 12u) {
         TCT_Protect(&TCD_System_Protect);
@@ -513,22 +513,22 @@ void TCC_Signal_Shell(void)
                 *task->prio_head = 0;
                 *task->prio_grp_b = *task->prio_grp_b & ~task->prio_bit;
                 if (*task->prio_grp_b == 0u)
-                    g_nu_fc5c &= ~task->prio_group;
-                if (task->priority == (unsigned char)g_nu_fc4c) {
-                    if (g_nu_fc5c == 0u) {
-                        g_nu_fc4c = 256;
+                    TCD_Priority_Groups &= ~task->prio_group;
+                if (task->priority == (unsigned char)TCD_Highest_Priority) {
+                    if (TCD_Priority_Groups == 0u) {
+                        TCD_Highest_Priority = 256;
                     } else {
-                        if (g_nu_fc5c & 0xFFu)
+                        if (TCD_Priority_Groups & 0xFFu)
                             grp = 0;
-                        else if (g_nu_fc5c & 0xFF00u)
+                        else if (TCD_Priority_Groups & 0xFF00u)
                             grp = 8;
-                        else if (g_nu_fc5c & 0xFF0000u)
+                        else if (TCD_Priority_Groups & 0xFF0000u)
                             grp = 16;
                         else
                             grp = 24;
-                        grp += g_nu_prio_lut_8168[(int)((g_nu_fc5c >> grp) & 0xFFu)];
-                        bits = g_nu_f74c[grp];
-                        g_nu_fc4c = (grp << 3) + g_nu_prio_lut_8168[bits];
+                        grp += TCD_Lowest_Set_Bit[(int)((TCD_Priority_Groups >> grp) & 0xFFu)];
+                        bits = TCD_Sub_Priority_Groups[grp];
+                        TCD_Highest_Priority = (grp << 3) + TCD_Lowest_Set_Bit[bits];
                     }
                 }
             } else {
@@ -539,8 +539,8 @@ void TCC_Signal_Shell(void)
                 task->ready_next = 0;
                 task->ready_prev = 0;
             }
-            if (g_nu_fc4c < 256)
-                TCT_Set_Execute_Task((void *)g_nu_f794[g_nu_fc4c]);
+            if (TCD_Highest_Priority < 256)
+                TCT_Set_Execute_Task((void *)TCD_Priority_List[TCD_Highest_Priority]);
             else
                 TCT_Set_Execute_Task(0);
         }
@@ -557,9 +557,9 @@ void TCC_Relinquish(void)
     TCT_Check_Stack();
     TCT_Protect(&TCD_System_Protect);
     task = (struct NuTask *)TCD_Current_Thread;
-    if (task->ready_next != task || task->priority != (unsigned char)g_nu_fc4c) {
+    if (task->ready_next != task || task->priority != (unsigned char)TCD_Highest_Priority) {
         *task->prio_head = task->ready_next;
-        TCT_Set_Execute_Task((void *)g_nu_f794[g_nu_fc4c]);
+        TCT_Set_Execute_Task((void *)TCD_Priority_List[TCD_Highest_Priority]);
         TCT_Control_To_System();
     }
     TCT_Unprotect();
@@ -617,9 +617,9 @@ int TCC_Delete_Task(void *task_p)
     struct NuTask *task = (struct NuTask *)task_p;
 
     TCT_Check_Stack();
-    TCT_Protect(&g_nu_f770);
-    CSC_Remove_From_List((struct NuNode **)&g_nu_f790, &task->created);
-    g_nu_fc60--;
+    TCT_Protect(&TCD_List_Protect);
+    CSC_Remove_From_List((struct NuNode **)&TCD_Created_Tasks_List, &task->created);
+    TCD_Total_Tasks--;
     task->id = 0u;
     TCT_Unprotect();
     return 0;

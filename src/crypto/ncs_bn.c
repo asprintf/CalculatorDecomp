@@ -54,14 +54,11 @@ struct NcsRecp {
     int flags;
 };
 
-extern unsigned int *g_ncs_fe40;
-extern unsigned int g_ncs_fe44;
-extern unsigned int g_ncs_sem3_fdc8[];
-extern struct NcsBn g_ncs_fe48[];
-extern unsigned int g_var_89f4;
+extern struct NcsBn g_ncs_exp_window[];
+extern unsigned int g_bn_one;
 
-/* return address of g_var_89f4. */
-void *get_var_89f4_addr(void) { return &g_var_89f4; }
+/* return the constant 1. */
+void *BN_value_one(void) { return &g_bn_one; }
 
 /* highest set bit index (1..8) of byte, or 0. */
 int highest_bit_u8(int x)
@@ -228,12 +225,12 @@ void BN_free(unsigned int *bn)
         return;
     if (bn[0] != 0u && !(bn[4] & 2u)) {
         if (DMC_Deallocate_Memory((void *)bn[0]) != 0)
-            g_ncs_fe44 = 2u;
+            g_ncs_last_error = 2u;
     }
     bn[4] |= 0x8000u;
     if (bn[4] & 1u) {
         if (DMC_Deallocate_Memory(bn) != 0)
-            g_ncs_fe44 = 2u;
+            g_ncs_last_error = 2u;
     }
 }
 
@@ -242,7 +239,7 @@ unsigned int *BN_new(void)
 {
     unsigned int *p = 0;
 
-    if (DMC_Allocate_Memory(g_ncs_fe40, &p, 20u, 0u) == 0) {
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, &p, 20u, 0u) == 0) {
         p[4] = 1u;
         p[1] = 0u;
         p[3] = 0u;
@@ -262,7 +259,7 @@ void *bn_expand_internal(unsigned int *bn_raw, int words)
 
     if (words < 0x1000000 && !(bn->flags & 2)) {
         bytes = (unsigned int)(words + 1) << 2;
-        if (DMC_Allocate_Memory(g_ncs_fe40, &p, bytes, 0u) == 0) {
+        if (DMC_Allocate_Memory(g_ncs_mem_pool, &p, bytes, 0u) == 0) {
             res = p;
             memset(res, 0, bytes);
             memcpy(p, bn->d, (unsigned int)bn->top << 2);
@@ -278,7 +275,7 @@ void *bn_expand2(struct NcsBn *bn, unsigned int words)
         void *np = bn_expand_internal((unsigned int *)bn, (int)words);
         if (np) {
             if (bn->d != 0 && DMC_Deallocate_Memory(bn->d) != 0)
-                g_ncs_fe44 = 2u;
+                g_ncs_last_error = 2u;
             bn->d = (unsigned int *)np;
             bn->dmax = (int)words;
         } else {
@@ -405,14 +402,14 @@ void BN_clear_free(struct NcsBn *bn_s)
         memset((void *)bn[0], 0, bn[2] << 2);
         if (!(bn[4] & 2u)) {
             if (DMC_Deallocate_Memory((void *)bn[0]) != 0)
-                g_ncs_fe44 = 2u;
+                g_ncs_last_error = 2u;
         }
     }
     dyn = bn[4] & 1u;
     memset(bn, 0, 20u);
     if (dyn) {
         if (DMC_Deallocate_Memory(bn) != 0)
-            g_ncs_fe44 = 2u;
+            g_ncs_last_error = 2u;
     }
 }
 
@@ -624,7 +621,7 @@ int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
     struct NcsMont *mont = 0;
     int ret = 0;
     int bits;
-    struct NcsBn *val = (struct NcsBn *)g_ncs_fe48;
+    struct NcsBn *val = (struct NcsBn *)g_ncs_exp_window;
     int start = 1;
     int wend;
     struct NcsBn *r;
@@ -651,8 +648,8 @@ int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
         if (!BN_MONT_CTX_set((unsigned int *)mont, (unsigned int *)m, ctx))
             goto err;
     }
-    if (SMC_Obtain_Semaphore(g_ncs_sem3_fdc8, -1) != 0) {
-        g_ncs_fe44 = 2u;
+    if (SMC_Obtain_Semaphore(g_ncs_sem3, -1) != 0) {
+        g_ncs_last_error = 2u;
         goto err;
     }
     BN_init(&val[0]);
@@ -700,7 +697,7 @@ int BN_mod_exp_mont(unsigned int *r_raw, unsigned int *a_raw, const unsigned int
     wvalue = 0;
     wstart = bits - 1;
     wend = 0;
-    if (!BN_mod_mul_montgomery((unsigned int *)r, (int)get_var_89f4_addr(), (int)&mont->rr, (unsigned int *)mont, ctx))
+    if (!BN_mod_mul_montgomery((unsigned int *)r, (int)BN_value_one(), (int)&mont->rr, (unsigned int *)mont, ctx))
         goto err;
     for (;;) {
         if (BN_is_bit_set(p, wstart) == 0) {
@@ -749,8 +746,8 @@ err:
     BN_CTX_end((struct Stream8 *)ctx);
     for (i = 0; i < ts; i++)
         BN_clear_free((unsigned int *)&val[i]);
-    if (SMC_Release_Semaphore(g_ncs_sem3_fdc8) != 0)
-        g_ncs_fe44 = 2u;
+    if (SMC_Release_Semaphore(g_ncs_sem3) != 0)
+        g_ncs_last_error = 2u;
     return ret;
 }
 
@@ -770,7 +767,7 @@ int BN_mod_exp_recp(unsigned int *r_raw, unsigned int a, const unsigned int *p, 
     struct NcsRecp recp;
     int start = 1;
     struct NcsBn *aa;
-    struct NcsBn *val = g_ncs_fe48;
+    struct NcsBn *val = g_ncs_exp_window;
     int window;
     int ts = 0;
     int ret = 0;
@@ -794,15 +791,15 @@ int BN_mod_exp_recp(unsigned int *r_raw, unsigned int a, const unsigned int *p, 
         if (BN_RECP_CTX_set(&recp, m, ctx) <= 0)
             goto err;
     }
-    if (SMC_Obtain_Semaphore(g_ncs_sem3_fdc8, -1) != 0) {
-        g_ncs_fe44 = 2u;
+    if (SMC_Obtain_Semaphore(g_ncs_sem3, -1) != 0) {
+        g_ncs_last_error = 2u;
         goto err;
     }
-    BN_init(&g_ncs_fe48[0]);
+    BN_init(&g_ncs_exp_window[0]);
     ts = 1;
-    if (!BN_nnmod((unsigned int *)&g_ncs_fe48[0], (unsigned int *)a, (unsigned int *)m, ctx))
+    if (!BN_nnmod((unsigned int *)&g_ncs_exp_window[0], (unsigned int *)a, (unsigned int *)m, ctx))
         goto err;
-    if ((g_ncs_fe48[0].top == 1 && g_ncs_fe48[0].d[0] == 0u) || g_ncs_fe48[0].top == 0) {
+    if ((g_ncs_exp_window[0].top == 1 && g_ncs_exp_window[0].d[0] == 0u) || g_ncs_exp_window[0].top == 0) {
         ret = BN_set_word((unsigned int *)r, 0u);
         goto err;
     }
@@ -817,7 +814,7 @@ int BN_mod_exp_recp(unsigned int *r_raw, unsigned int a, const unsigned int *p, 
     else
         window = 1;
     if (window > 1) {
-        if (!BN_mod_mul_reciprocal(aa, &g_ncs_fe48[0], &g_ncs_fe48[0], &recp, ctx))
+        if (!BN_mod_mul_reciprocal(aa, &g_ncs_exp_window[0], &g_ncs_exp_window[0], &recp, ctx))
             goto err;
         j = 1 << (window - 1);
         prev = val;
@@ -866,7 +863,7 @@ int BN_mod_exp_recp(unsigned int *r_raw, unsigned int a, const unsigned int *p, 
                     goto err;
             }
         }
-        if (!BN_mod_mul_reciprocal(r, r, &g_ncs_fe48[wvalue >> 1], &recp, ctx))
+        if (!BN_mod_mul_reciprocal(r, r, &g_ncs_exp_window[wvalue >> 1], &recp, ctx))
             goto err;
         wstart -= wend + 1;
         wvalue = 0;
@@ -878,9 +875,9 @@ int BN_mod_exp_recp(unsigned int *r_raw, unsigned int a, const unsigned int *p, 
 err:
     BN_CTX_end((struct Stream8 *)ctx);
     for (i = 0; i < ts; i++)
-        BN_clear_free((unsigned int *)&g_ncs_fe48[i]);
-    if (SMC_Release_Semaphore(g_ncs_sem3_fdc8) != 0)
-        g_ncs_fe44 = 2u;
+        BN_clear_free((unsigned int *)&g_ncs_exp_window[i]);
+    if (SMC_Release_Semaphore(g_ncs_sem3) != 0)
+        g_ncs_last_error = 2u;
     BN_RECP_CTX_free(&recp);
     return ret;
 }
@@ -996,7 +993,7 @@ void BN_MONT_CTX_free(unsigned int *ctx)
     BN_free(&ctx[10]);
     if (ctx[16] & 1u) {
         if (DMC_Deallocate_Memory((void *)(ctx)) != 0)
-            g_ncs_fe44 = 2u;
+            g_ncs_last_error = 2u;
     }
 }
 
@@ -1005,7 +1002,7 @@ void *BN_MONT_CTX_new(void)
 {
     void *p = 0;
 
-    if (DMC_Allocate_Memory(g_ncs_fe40, &p, 72u, 0u) == 0) {
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, &p, 72u, 0u) == 0) {
         BN_MONT_CTX_init((unsigned char *)p);
         *(unsigned int *)((unsigned char *)p + 64) = 1u;
     }

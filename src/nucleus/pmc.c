@@ -84,8 +84,8 @@ int PMC_Create_Partition_Pool(unsigned char *pool_p, const char *name, void *sta
     }
     TCT_Protect(&PMD_List_Protect);
     pool->id = 0x50415254u;
-    CSC_Place_On_List((struct NuNode **)&g_nu_fccc, &pool->created);
-    g_nu_fcc8++;
+    CSC_Place_On_List((struct NuNode **)&PMD_Created_Pools_List, &pool->created);
+    PMD_Total_Pools++;
     TCT_Unprotect();
     return 0;
 }
@@ -146,8 +146,8 @@ int PMC_Delete_Partition_Pool(unsigned char *pool_p)
     pool->id = 0u;
     TCT_Unprotect();
     TCT_Protect(&PMD_List_Protect);
-    CSC_Remove_From_List((struct NuNode **)&g_nu_fccc, &pool->created);
-    g_nu_fcc8--;
+    CSC_Remove_From_List((struct NuNode **)&PMD_Created_Pools_List, &pool->created);
+    PMD_Total_Pools--;
     waiter = (struct NuPartSusp *)pool->susp_list;
     preempt = 0;
     while (waiter) {

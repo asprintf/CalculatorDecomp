@@ -12,7 +12,7 @@
 #include "ncs.h"
 #include "sys_stubs.h"
 
-/* build 21-byte descriptor on stack and dispatch vtable89c4_call_fn2. */
+/* build 21-byte descriptor on stack and dispatch ncs_sig_verify. */
 struct Desc21 {
     unsigned int a2;
     unsigned int a4;
@@ -87,7 +87,7 @@ int crypto_dispatch_desc21(unsigned int a0, unsigned short a1, unsigned int a2, 
     desc.a2 = a2;
     desc.c10 = 10u;
     desc.c1 = 1u;
-    return -(vtable89c4_call_fn2((unsigned int)&desc) != 0);
+    return -(ncs_sig_verify((unsigned int)&desc) != 0);
 }
 
 /* validate expected buffer sizes (32, 256, 270) and dispatch crypto_dispatch_desc21. */

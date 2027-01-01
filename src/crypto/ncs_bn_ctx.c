@@ -12,9 +12,6 @@ struct NcsBnCtx {
     int flags;
 };
 
-extern unsigned int *g_ncs_fe40;
-extern unsigned int g_ncs_fe44;
-
 /* free 32 NCS bigints at offset +4 (stride 20) and optionally struct. */
 void BN_CTX_free(struct NcsBnCtx *ctx)
 {
@@ -26,7 +23,7 @@ void BN_CTX_free(struct NcsBnCtx *ctx)
         BN_clear_free(&ctx->bn[i]);
     if (ctx->flags & 1) {
         if (DMC_Deallocate_Memory(ctx) != 0)
-            g_ncs_fe44 = 2u;
+            g_ncs_last_error = 2u;
     }
 }
 
@@ -37,7 +34,7 @@ unsigned int *BN_CTX_new(void)
 {
     unsigned int *p = 0;
 
-    if (DMC_Allocate_Memory(g_ncs_fe40, &p, 704u, 0u) == 0) {
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, &p, 704u, 0u) == 0) {
         BN_CTX_init(p);
         *(unsigned int *)((unsigned char *)p + 644) = 1u;
     }

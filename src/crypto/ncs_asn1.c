@@ -148,7 +148,7 @@ int asn1_Finish(struct Asn1Ctx *c)
 void asn1_add_error(unsigned char *address, int offset)
 {
     (void)address;
-    g_ncs_fe44 = offset;
+    g_ncs_last_error = offset;
 }
 
 /* compare two ASN.1 strings by length, contents and type. */

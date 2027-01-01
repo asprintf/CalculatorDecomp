@@ -19,7 +19,7 @@ extern unsigned char g_mmu_va_11e00000[];
 extern unsigned char g_mmu_va_17f00000[];
 extern unsigned char g_mmu_va_18000000[];
 extern void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align);
-extern unsigned int g_nu_fc68;
+extern unsigned int g_sysmem_pool;
 
 unsigned int div_ceil_u32(unsigned int n, unsigned int d)
 {
@@ -151,12 +151,12 @@ void zero_u32_array(unsigned int *dst, unsigned int n)
 
 int thunk_dmc_deallocate(void *p) { return DMC_Deallocate_Memory(p); }
 
-/* allocate aligned count u32 words (no suspend) from pool g_nu_fc68 and zero them. */
+/* allocate aligned count u32 words (no suspend) from pool g_sysmem_pool and zero them. */
 void *Dyn_Alloc_Zero_Words(unsigned int count, unsigned int align)
 {
     void *p;
 
-    if (DMS_Allocate_Aligned_Memory(&g_nu_fc68, (unsigned int *)&p, count << 2, align, 0u) != 0)
+    if (DMS_Allocate_Aligned_Memory(&g_sysmem_pool, (unsigned int *)&p, count << 2, align, 0u) != 0)
         return 0;
     zero_u32_array(p, count);
     return p;

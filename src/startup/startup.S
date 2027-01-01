@@ -50,25 +50,25 @@
     .global soc_init_timer_v2
 
 /* linker & boot literal pool. */
-.L_bss_start:        .word 0xA4029400
+.L_bss_start:        .word g_auth
 .L_bss_end:          .word 0xA40300C8
 .L_copy_data_flag:   .word 0x00000001
 .L_data_load_start:  .word 0x0002233C
-.L_data_start:       .word 0xA4027800
-.L_data_end:         .word 0xA4028BDC
+.L_data_start:       .word g_drv_crypt_sha
+.L_data_end:         .word g_init_tbl_end
 .L_boot_flag:        .word 0xA4028268
 .L_spurious_count:   .word 0xA402826C
 .L_active_irq:       .word 0xA4028270
-.L_sys_stack_ptr:    .word 0xA402FD60
-.L_sys_stack_size:   .word 0xA402FD6C
-.L_sys_stack_pri:    .word 0xA402FD5C
-.L_saved_sp:         .word 0xA402FC44
+.L_timer_hisr_stack_ptr:    .word TMD_HISR_Stack_Ptr
+.L_timer_hisr_stack_size:   .word TMD_HISR_Stack_Size
+.L_timer_hisr_priority:    .word TMD_HISR_Priority
+.L_system_stack:         .word TCD_System_Stack
 .L_stack_limit:      .word 0xA4028308
 .L_svc_stack_top:    .word 0xA40304C8
 .L_sys_mode_sp:      .word 0xA40308CC
 .L_app_init_arg:     .word 0xA4038000
 .L_app_init_fn:      .word INC_Initialize
-.L_irq_table_ptr:    .word 0xA4028284
+.L_irq_table_ptr:    .word g_irq_handlers
 .L_irq_stack_top:    .word 0xA4030DD4
 .L_fiq_stack_top:    .word 0xA4030ED8
 .L_abt_stack_top:    .word 0xA4030FDC
@@ -82,9 +82,9 @@
                      .word 0x00000020
 .L_model_id_ptr:     .word 0xA4028280
                      .word 0x00000000
-                     .word 0xA402F748
-                     .word 0xA402FB98
-                     .word 0xA402FB9C
+                     .word TCD_Execute_HISR
+                     .word TCD_Current_Thread
+                     .word TCD_LISR_Pointers
     nop
 
 /* reset vector entry point. */
@@ -168,11 +168,11 @@ irq_dispatch_tail:
     stmdb   sp!, {ip, lr}
     bl      TCC_Dispatch_LISR
     ldmia   sp!, {ip, lr}
-    ldr     r0, .L_sched_ptr_1
+    ldr     r0, .L_execute_hisr
     ldr     r0, [r0]
     cmp     r0, #0
     beq     1f
-    ldr     r1, .L_sched_ptr_2
+    ldr     r1, .L_current_thread
     ldr     r1, [r1]
     cmp     r0, r1
     beq     1f
@@ -236,7 +236,7 @@ setup_mode_stacks:
     mov     r0, #1
     ldr     r1, .L_boot_flag
     str     r0, [r1]
-    ldr     r2, .L_saved_sp
+    ldr     r2, .L_system_stack
     str     sp, [r2]
     sub     r1, sp, #0x400
     bic     r1, r1, #3
@@ -263,13 +263,13 @@ setup_mode_stacks:
     orr     r1, r0, #0x13           /* SVC */
     msr     cpsr_fsxc, r1
     ldr     r0, .L_sys_stack_base
-    ldr     r1, .L_sys_stack_ptr
+    ldr     r1, .L_timer_hisr_stack_ptr
     str     r0, [r1]
     mov     r0, #0x400
-    ldr     r1, .L_sys_stack_size
+    ldr     r1, .L_timer_hisr_stack_size
     str     r0, [r1]
     mov     r0, #2
-    ldr     r1, .L_sys_stack_pri
+    ldr     r1, .L_timer_hisr_priority
     str     r0, [r1]
     bx      lr
 
@@ -401,13 +401,13 @@ detect_model_id:
 .L_reset_8278:       .word 0xA4028278
 .L_reset_2a1:        .word 0x000002A1
 .L_reset_827c:       .word 0xA402827C
-.L_sched_ptr_1:      .word 0xA402F748
-.L_sched_ptr_2:      .word 0xA402FB98
+.L_execute_hisr:      .word TCD_Execute_HISR
+.L_current_thread:      .word TCD_Current_Thread
 .L_gpio_154:         .word 0x90000154
 .L_gpio_150:         .word 0x90000150
 .L_model_cx2:        .word 0x00000202
 .L_vic_irq_stub_addr:.word vic_irq_stub
-.L_sram_vec_dst:     .word 0xA4000000
+.L_sram_vec_dst:     .word g_sram_base
 .L_rom_vec_src:      .word 0x00000000
 .L_rom_vec_end:      .word 0x00000100
 .L_misc_base:        .word 0x900A0000
@@ -544,25 +544,25 @@ mmu_set_l1_entry:
     pop1    4  /* r4 */
     bx      lr
 
-.L_mmu_l1_addr:      .word 0xA4034000
-.L_mmu_tbl1_s:       .word 0xA4028A0C
-.L_mmu_tbl1_e:       .word 0xA4028B4C
-.L_mmu_tbl2_s:       .word 0xA4028B84
-.L_mmu_tbl2_e:       .word 0xA4028B8C
+.L_mmu_l1_addr:      .word g_mmu_l1_table
+.L_mmu_tbl1_s:       .word g_mmu_sections
+.L_mmu_tbl1_e:       .word g_mmu_sections_cx2
+.L_mmu_tbl2_s:       .word g_mmu_remap
+.L_mmu_tbl2_e:       .word g_mmu_remap_low
 .L_mmu_model_cx2:    .word 0x00000202
-.L_mmu_v2a_s:        .word 0xA4028B4C
-.L_mmu_v2a_e:        .word 0xA4028B54
-.L_mmu_v2b_s:        .word 0xA4028B8C
-.L_mmu_v2b_e:        .word 0xA4028B94
+.L_mmu_v2a_s:        .word g_mmu_sections_cx2
+.L_mmu_v2a_e:        .word g_mmu_sections_old
+.L_mmu_v2b_s:        .word g_mmu_remap_low
+.L_mmu_v2b_e:        .word g_mmu_remap_vram
 .L_mmu_opt_flag:     .word 0x00000000
-.L_mmu_v2c_s:        .word 0xA4028B94
-.L_mmu_v2c_e:        .word 0xA4028B9C
-.L_mmu_v1a_s:        .word 0xA4028B54
-.L_mmu_v1a_e:        .word 0xA4028B84
-.L_mmu_v1b_s:        .word 0xA4028B9C
-.L_mmu_v1b_e:        .word 0xA4028B9C
+.L_mmu_v2c_s:        .word g_mmu_remap_vram
+.L_mmu_v2c_e:        .word g_init_array_start
+.L_mmu_v1a_s:        .word g_mmu_sections_old
+.L_mmu_v1a_e:        .word g_mmu_remap
+.L_mmu_v1b_s:        .word g_init_array_start
+.L_mmu_v1b_e:        .word g_init_array_start
 .L_mmu_sec_attr:     .word 0x00000C12
-.L_mmu_sec_base:     .word 0xA4000000
+.L_mmu_sec_base:     .word g_sram_base
 .L_cp15_bic:         .word 0xFFFA1F07
 .L_cp15_orr:         .word 0x00001007
     nop
@@ -913,7 +913,7 @@ soc_init_timer_v1:
 .L_v1_adc_orr:       .word 0x00101004
 .L_v1_tmr2_base:     .word 0x900D0000
 .L_v1_adc_00c:       .word 0x900B000C
-.L_v1_zi_s:          .word 0xA4028BDC
+.L_v1_zi_s:          .word g_init_tbl_end
 .L_v1_zi_e:          .word 0xA402908C
 .L_v1_fb_base:       .word 0x90030000
 .L_v1_fb_magic:      .word 0xB1A7E3B1
@@ -1051,13 +1051,13 @@ soc_init_timer_v2:
 .L_v2_ov_end:        .word 0x00023BC8
 .L_v2_ov_dst:        .word 0xA402908C
 .L_v2_copy_flag:     .word 0x00000001
-.L_v2_sram0_dst:     .word 0xA4000000
+.L_v2_sram0_dst:     .word g_sram_base
 .L_v2_sram0_src:     .word 0x00000000
 .L_v2_sram0_end:     .word 0x00000100
 .L_v2_sram1_dst:     .word 0xA4001000
 .L_v2_sram1_src:     .word 0x00001000
 .L_v2_sram1_end:     .word 0x00023BC8
-.L_v2_zi_s:          .word 0xA4028BDC
+.L_v2_zi_s:          .word g_init_tbl_end
 .L_v2_zi_e:          .word 0xA402908C
 .L_v2_fb_base:       .word 0x90030000
 .L_v2_fb_magic:      .word 0xB1A7E3B1

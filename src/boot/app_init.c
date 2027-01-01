@@ -15,9 +15,7 @@ struct MemPoolBase {
     void *ptr;
 };
 
-extern unsigned int g_init_array_start;
 extern unsigned int g_var_8ba8;
-extern unsigned int g_nu_tick_start;
 
 /* call every constructor in g_init_array_start. */
 void run_init_array(void)

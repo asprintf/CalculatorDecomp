@@ -6,19 +6,12 @@
 #include "nu_internal.h"
 #include "nucleus/nucleus.h"
 
-extern unsigned char g_ncs_init_f6e0;
-extern unsigned int g_ncs_sem1_fdf0[];
-extern unsigned char g_ncs_sem2_fe18[];
-extern unsigned int *g_ncs_fe40;
-extern unsigned int g_ncs_fe44;
-extern unsigned int g_ncs_sem3_fdc8[];
-
-/* allocate/query word via DMC_Allocate_Memory, setting g_ncs_fe44 on failure. */
+/* allocate from the crypto memory pool; record an error if it fails. */
 void *ncs_crypto_malloc(unsigned int size)
 {
     unsigned int out;
-    if (DMC_Allocate_Memory(g_ncs_fe40, &out, size, 0) != 0) {
-        g_ncs_fe44 = 1u;
+    if (DMC_Allocate_Memory(g_ncs_mem_pool, &out, size, 0) != 0) {
+        g_ncs_last_error = 1u;
         out = 0;
     }
     return out;
@@ -44,17 +37,17 @@ int Ncs_Init_Sems(unsigned int alloc_handle)
 {
     int rc;
 
-    if (g_ncs_init_f6e0 == 1u)
+    if (g_ncs_initialized == 1u)
         return 0;
     if (alloc_handle == 0u)
         return -5251;
-    g_ncs_fe40 = alloc_handle;
-    rc = SMC_Create_Semaphore(g_ncs_sem1_fdf0, "NCS_SEM1", 1u, 6);
+    g_ncs_mem_pool = alloc_handle;
+    rc = SMC_Create_Semaphore(g_ncs_sem1, "NCS_SEM1", 1u, 6);
     if (rc == 0) {
-        rc = SMC_Create_Semaphore(g_ncs_sem2_fe18, "NCS_SEM2", 1u, 6);
+        rc = SMC_Create_Semaphore(g_ncs_sem2, "NCS_SEM2", 1u, 6);
         if (rc == 0)
-            rc = SMC_Create_Semaphore(g_ncs_sem3_fdc8, "NCS_SEM3", 1u, 6);
+            rc = SMC_Create_Semaphore(g_ncs_sem3, "NCS_SEM3", 1u, 6);
     }
-    g_ncs_init_f6e0 = 1u;
+    g_ncs_initialized = 1u;
     return rc;
 }

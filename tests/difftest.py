@@ -1531,7 +1531,7 @@ def main():
          [((0,), {0x00009E48: stub_log_add(0, 1)}),
           ((BUF_BASE,), {BUF_BASE + 8: struct.pack("<I", BUF_BASE + 0x100), 0x00009E48: stub_log_add(0, 1)})],
          [(BUF_BASE + 8, 4), (CALL_LOG, 20)]),
-        ("get_var_89f4_addr", ROM_BASE + 0x00019EB4, [((), {})], []),
+        ("BN_value_one", ROM_BASE + 0x00019EB4, [((), {})], []),
         ("highest_bit_u8", ROM_BASE + 0x00019EC0,
          [((x,), {}) for x in (0, 1, 2, 0x10, 0x7F, 0x80, 0xFF)], []),
         ("BN_num_bits", ROM_BASE + 0x00019F3C,
@@ -1876,7 +1876,7 @@ def main():
          [(LOG_BUF2, 20), (CALL_LOG + 16, 4)]),
         ("thunk_vsprintf_ext_0", ROM_BASE + 0x00013B48,
          [((1, 2, 3), {0x00013B50: stub_log(0, 5)})], [(CALL_LOG, 20)]),
-        ("nu_set_pair_ee4c", ROM_BASE + 0x00016758,
+        ("dma_set_callback", ROM_BASE + 0x00016758,
          [((1, 0x111, 0x222), {0x0000CB18: STUB_BX_LR, 0x0000CB80: STUB_BX_LR})],
          [(0xA402EE4C, 32)]),
         ("dma_hisr_trigger", ROM_BASE + 0x00016A20,
@@ -3204,7 +3204,7 @@ def main():
              0x0000D088: STUB_BX_LR,
           })],
          [(BUF_BASE, 20), (BUF_BASE + 0x100, 20), (0xA402FD50, 4)]),
-        ("vtable89c4_call_fn1", ROM_BASE + 0x00017CAC,
+        ("ncs_sig_sign", ROM_BASE + 0x00017CAC,
          [((0,), {}),
           ((BUF_BASE,), {BUF_BASE + 20: bytes([2])}),
           ((BUF_BASE,), {
@@ -3215,7 +3215,7 @@ def main():
              # write 0x0055 to *sp[0] (out_len) and return 0x55
           })],
          [(BUF_BASE + 12, 2)]),
-        ("vtable89c4_call_fn2", ROM_BASE + 0x00017D44,
+        ("ncs_sig_verify", ROM_BASE + 0x00017D44,
          [((0,), {}),
           ((BUF_BASE,), {BUF_BASE + 20: bytes([2])}),
           ((BUF_BASE,), {
@@ -5534,7 +5534,7 @@ def main():
              0x0000C8E0: STUB_BX_LR,
              0x000172C4: STUB_BX_LR, syms["TMC_Stop_Task_Timer"]: STUB_BX_LR,
           }),
-          # Ready queue empty, task[26] < g_nu_fc4c, g_nu_fc50 != 0, cur_thread == "TASK"
+          # Ready queue empty, task[26] < TCD_Highest_Priority, TCD_Execute_Task != 0, cur_thread == "TASK"
           ((BUF_BASE, 5), {
              BUF_BASE: b"\x00" * 140,
              BUF_BASE + 24: bytes([5, 0, 10]),
@@ -5564,7 +5564,7 @@ def main():
              BUF_BASE + 0x300 + 68: struct.pack("<2I", BUF_BASE + 0x300, BUF_BASE + 0x300),
              0x0000C8E0: STUB_BX_LR,
           }),
-          # g_nu_fc50 == 0 path
+          # TCD_Execute_Task == 0 path
           ((BUF_BASE, 5), {
              BUF_BASE: b"\x00" * 140,
              BUF_BASE + 24: bytes([5, 0, 10]),
@@ -6309,7 +6309,7 @@ def main():
              0x0001A67C: STUB_BX_LR, syms["BN_clear_free"]: STUB_BX_LR,
              BUF_BASE + 0x280: struct.pack("<I", 7),
           }),
-          # bits = 5 (w = 1) hitting g_ncs_fe48 == 0 early return
+          # bits = 5 (w = 1) hitting g_ncs_exp_window == 0 early return
           ((BUF_BASE, BUF_BASE + 0x20, BUF_BASE + 0x40, BUF_BASE + 0x60, BUF_BASE + 0x100), {
              BUF_BASE + 0x40: struct.pack("<4I", BUF_BASE + 0x240, 1, 2, 0),
              BUF_BASE + 0x240: struct.pack("<I", 0x15),
@@ -6744,7 +6744,7 @@ def main():
             struct.pack_into("<I", blk, task_off, B + 0x800 + i * 0x100)
             mem[a] = bytes(blk)
         mem.update(gvar("DMD_Total_Pools", 3))
-        mem.update(gvar("g_nu_fcc8", 3))
+        mem.update(gvar("PMD_Total_Pools", 3))
         return (B,), mem
 
     def pool_info_case(pid, fifo, waiting):
@@ -6766,7 +6766,7 @@ def main():
         task[0x1A] = prio
         struct.pack_into("<I", task, 0x3C, rn.choice((0, 0x1234, 0x1234)))
         struct.pack_into("<3I", task, 0x44, *((B, B) if alone else (other, other)), 1 << (prio >> 3))
-        struct.pack_into("<2I", task, 0x50, data_syms["g_nu_f794"] + 4 * prio, data_syms["g_nu_f74c"] + (prio >> 3))
+        struct.pack_into("<2I", task, 0x50, data_syms["TCD_Priority_List"] + 4 * prio, data_syms["TCD_Sub_Priority_Groups"] + (prio >> 3))
         task[0x58:0x5B] = bytes((1 << (prio & 7), rn.choice((0, 5, 5)), 1))
         struct.pack_into("<3I", task, 0x8C, rn.getrandbits(3), rn.getrandbits(3),
                          rn.choice((0, rec_code + 15 * 0x40)))
@@ -6779,11 +6779,11 @@ def main():
         ready[prio] = rn.choice((B, B if alone else other))
         return (), {
             B: bytes(task), other: bytes(0x44) + words(B, B),
-            data_syms["g_nu_f794"]: words(*ready),
-            data_syms["g_nu_f74c"]: bytes(group),
-            data_syms["g_nu_prio_lut_8168"]: lut,
-            **gvar("g_nu_fc5c", others | 1 << (prio >> 3)),
-            **gvar("g_nu_fc4c", rn.choice((prio, prio, 3, 256))),
+            data_syms["TCD_Priority_List"]: words(*ready),
+            data_syms["TCD_Sub_Priority_Groups"]: bytes(group),
+            data_syms["TCD_Lowest_Set_Bit"]: lut,
+            **gvar("TCD_Priority_Groups", others | 1 << (prio >> 3)),
+            **gvar("TCD_Highest_Priority", rn.choice((prio, prio, 3, 256))),
             **gvar("TCD_Current_Thread", B),
             **rec(TCT_Set_Execute_Task=0, TCT_Signal_Exit=0, **nu_rec), **rec_handler(15)}
 
@@ -6863,7 +6863,7 @@ def main():
         ("TCC_Signal_Shell", ROM_BASE + 0x0000AA48, [signal_shell_case() for _ in range(300)], []),
         ("TCC_Relinquish", ROM_BASE + 0x0000AC18,
          [((), {B: bytes(0x1A) + bytes([prio]) + bytes(0x2D) + words(nx, 0, B + 0x200),
-                **gvar("TCD_Current_Thread", B), **gvar("g_nu_fc4c", cur), **gvar("g_nu_f794", *range(1, 257)),
+                **gvar("TCD_Current_Thread", B), **gvar("TCD_Highest_Priority", cur), **gvar("TCD_Priority_List", *range(1, 257)),
                 **rec(TCT_Set_Execute_Task=0, **nu_rec)})
           for prio, cur in ((5, 5), (5, 4), (255, 255)) for nx in (B, B + 0x300)], []),
         ("TCC_Resume_Service", ROM_BASE + 0x0000B224,
@@ -6875,10 +6875,10 @@ def main():
          [((B, 0x1111, 0x2222), {B: bytes([0xA5]) * 0x18 + bytes([st]) + bytes([0xA5]) * 0x60,
                                  **rec(TCT_Build_Task_Stack=0, **nu_rec)}) for st in (0, 1, 10, 11, 12, 13)], []),
         ("TCC_Delete_Task", ROM_BASE + 0x0000B4C8,
-         [((B,), {B: b"\xA5" * 32, **gvar("g_nu_fc60", 4), **rec(CSC_Remove_From_List=0, **nu_rec)})], []),
+         [((B,), {B: b"\xA5" * 32, **gvar("TCD_Total_Tasks", 4), **rec(CSC_Remove_From_List=0, **nu_rec)})], []),
         ("PMC_Create_Partition_Pool", ROM_BASE + 0x00016E7C,
          [((B, B + 0x100, B + 0x1000, total, part, susp),
-           {B: b"\xA5" * 0x3C, B + 0x100: b"PARTPOOL", **gvar("g_nu_fcc8", 2), **rec(CSC_Place_On_List=0, **nu_rec)})
+           {B: b"\xA5" * 0x3C, B + 0x100: b"PARTPOOL", **gvar("PMD_Total_Pools", 2), **rec(CSC_Place_On_List=0, **nu_rec)})
           for total in (0, 64, 1000) for part in (1, 16, 57, 2000) for susp in (6, 11)], []),
         ("boot_assert_failed", ROM_BASE + 0x0000D368,
          [((B, 123), {B: b"file.c\0", **rec(console_printf=0, boot_f3a0=0)})], []),
@@ -6934,7 +6934,7 @@ def main():
         ("vic_init_irq_map", ROM_BASE + 0x00013228, [((), gvar("g_var_ec58", 1))], []),
         ("vic_get_periph_id", ROM_BASE + 0x00013424,
          [((), {VIC_BASE + 0xFE0: words(*(u32() for _ in range(4)))}) for _ in range(6)], []),
-        ("pool_set_fallback", ROM_BASE + 0x00013788, [((v,), gvar("g_pool_8488", 9)) for v in (0, B)], []),
+        ("pool_set_fallback", ROM_BASE + 0x00013788, [((v,), gvar("g_sysmem_pool_ptr", 9)) for v in (0, B)], []),
         ("pool_add_range", ROM_BASE + 0x00013820,
          [(a, gvar("g_range_tbl_ed80", n))
           for a in ((B, 0x1000, 0x200, 64), (0, 1, 2, 3), (1, 0, 2, 3), (1, 2, 0, 3), (1, 2, 3, 0))
@@ -6944,13 +6944,13 @@ def main():
         ("dma_is_busy", ROM_BASE + 0x00016744, [((c,), {0xBC000020: words(0xA5)}) for c in range(8)], []),
         ("dma_start", ROM_BASE + 0x0001678C,
          [((c, u32(), u32(), u32(), u32(), u32()),
-           {0xBC000100: words(*(u32() for _ in range(64))), **rec(nu_set_pair_ee4c=0)}) for c in range(8)], []),
+           {0xBC000100: words(*(u32() for _ in range(64))), **rec(dma_set_callback=0)}) for c in range(8)], []),
         ("ncs_free_result", ROM_BASE + 0x00017AB0,
          [((0,), {}), ((B,), {})] + [((B,), {B: words(B + 0x100), **rec(DMC_Deallocate_Memory=r)}) for r in (0, -4)], []),
-        ("vtable89c4_call_fn0", ROM_BASE + 0x00017C30,
+        ("ncs_sig_call_fn0", ROM_BASE + 0x00017C30,
          [((0,), {})] +
          [((B,), {B: words(0, a, o) + struct.pack("<H2B", h, k, ch), B + 0x200: words(0x1234),
-                  **gvar("g_vtable_89c4", rec_code, 0, 0, rec_code + 0x40), **rec_handler(0, 5), **rec_handler(1, 6)})
+                  **gvar("g_ncs_sig_methods", rec_code, 0, 0, rec_code + 0x40), **rec_handler(0, 5), **rec_handler(1, 6)})
           for a, o, h, k, ch in ((B + 0x100, B + 0x200, 8, 4, 0), (B + 0x100, B + 0x200, 8, 4, 1),
                                  (B + 0x100, B + 0x200, 8, 4, 2), (0, B + 0x200, 8, 4, 0), (B + 0x100, 0, 8, 4, 0),
                                  (B + 0x100, B + 0x200, 0, 4, 0), (B + 0x100, B + 0x200, 8, 0, 0))], []),
@@ -7148,7 +7148,7 @@ def main():
                     "init_ec00_once", "console_puts_if_enabled", "console_puts_if_verbose", "drv15_enable_10",
                     "gpio_pins_28_27_off", "gpio_set_ec1c_mode", "gpio_pin28_clr", "gpio_pin27_set",
                     "gpio_pin27_clr", "gpio_pin28_set", "gpio_pin28_pulse", "gpio_pin28_enable_if_flag",
-                    "gpio_pin28_reset_12", "thunk_vsprintf_ext_0", "nu_set_pair_ee4c", "dma_hisr_trigger",
+                    "gpio_pin28_reset_12", "thunk_vsprintf_ext_0", "dma_set_callback", "dma_hisr_trigger",
                     "TMC_Stop_Task_Timer", "thunk_tmc_start_timer", "ncs_crypto_free",
                     "pmu_set_rail_state", "uart_irq_disable", "uart_irq_enable", "delay_ms",
                     "mmu_remap", "boot_d4d8",

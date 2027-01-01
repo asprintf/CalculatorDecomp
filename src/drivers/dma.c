@@ -19,9 +19,6 @@ struct DmaTbl {
     unsigned int lock;
 };
 
-extern unsigned char g_dma_hisr_stack[];
-extern unsigned int g_dma_hisr_obj[];
-
 /* read the channel enable register. */
 unsigned int dma_get_enabled(void)
 {
@@ -34,10 +31,10 @@ unsigned int dma_is_busy(unsigned int ch)
     return (*(volatile unsigned int *)0xBC000020u >> ch) & 1u;
 }
 
-/* atomically store (a, b) into g_nu_ee4c under protection lock. */
-void nu_set_pair_ee4c(int idx, unsigned int a, unsigned int b)
+/* set the callback and its argument for channel idx. */
+void dma_set_callback(int idx, unsigned int a, unsigned int b)
 {
-    volatile unsigned int *p = g_nu_ee4c;
+    volatile unsigned int *p = g_dma_callbacks;
     TCT_Protect((void *)(p + 12));
     p[idx + 6] = b;
     p[idx] = a;
@@ -48,7 +45,7 @@ void nu_set_pair_ee4c(int idx, unsigned int a, unsigned int b)
 void dma_start(unsigned int ch, unsigned int src, unsigned int dst, unsigned int len,
                unsigned int cb, unsigned int arg)
 {
-    nu_set_pair_ee4c(ch, cb, arg);
+    dma_set_callback(ch, cb, arg);
     DMA_CH_CFG(ch) &= ~4u;
     DMA_CH_CFG(ch) &= ~2u;
     DMA_CH_CFG(ch) &= ~1u;
@@ -68,7 +65,7 @@ void dma_start(unsigned int ch, unsigned int src, unsigned int dst, unsigned int
 void dma_ch_irq_handler(unsigned int ch)
 {
     volatile unsigned int *dma = (volatile unsigned int *)0xBC000000u;
-    struct DmaTbl *tbl = (struct DmaTbl *)g_nu_ee4c;
+    struct DmaTbl *tbl = (struct DmaTbl *)g_dma_callbacks;
     void (*cb)(unsigned int, unsigned int);
     unsigned int flags = 0;
     unsigned int arg = 0;

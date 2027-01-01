@@ -5,6 +5,14 @@
 
 #include "ncs_bn.h"
 
+/* Shared state (src/crypto/ncs_mem.c) */
+extern unsigned int *g_ncs_mem_pool;
+extern unsigned char g_ncs_initialized;
+extern unsigned int g_ncs_sem1[];
+extern unsigned char g_ncs_sem2[];
+extern unsigned int g_ncs_sem3[];
+extern unsigned int g_ncs_last_error;
+
 /* ASN.1 (src/crypto/ncs_asn1.c) */
 int ASN1_check_infinite_end(unsigned char **pp, int n);
 void *ASN1_STRING_type_new(int a1);
@@ -80,8 +88,8 @@ void ncs_crypto_free(void *p);
 void *ncs_crypto_malloc(unsigned int size);
 void *Dyn_Reallocate(void *ptr, unsigned int new_size);
 int Ncs_Init_Sems(unsigned int alloc_handle);
-int vtable89c4_call_fn1(unsigned char *d);
-int vtable89c4_call_fn2(unsigned char *d);
+int ncs_sig_sign(unsigned char *d);
+int ncs_sig_verify(unsigned char *d);
 int SHA1_Init(void *ctx);
 int SHA1_Update(void *ctx, const void *data, unsigned int len);
 int SHA1_Final(void *ctx, void *md);
@@ -98,7 +106,7 @@ unsigned int OBJ_nid2obj(int nid);
 int OBJ_obj2nid(void *obj);
 int ASN1_object_size(int constructed, int length, int tag);
 void ASN1_STRING_free(void **obj);
-void *get_var_89f4_addr(void);
+void *BN_value_one(void);
 int highest_bit_u8(int x);
 int BN_is_bit_set(unsigned int **bs, int bit);
 void BN_init(void *p);
@@ -137,7 +145,7 @@ int RSA_eay_init(unsigned int *obj);
 int RSA_eay_finish(unsigned int *obj);
 
 /* src/crypto/ncs_sign.c */
-int vtable89c4_call_fn0(unsigned char *d);
+int ncs_sig_call_fn0(unsigned char *d);
 int rsa_verify_raw(unsigned int err_init, const unsigned char *msg, int msg_len, const unsigned char *sig, int sig_len, const unsigned char *key_data, unsigned short key_len);
 
 #endif /* NCS_H */
