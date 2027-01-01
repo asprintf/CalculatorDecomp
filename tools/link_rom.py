@@ -13,6 +13,8 @@ This is an experimental full-ROM linker driver. It:
 
 Note: the intentionally omitted early-boot region (0x00000100..0x0000079C) is
 left zero-filled unless a user-supplied --rom image is provided locally.
+The 3DES key block (0x27800..0x27FFF) stays zero-filled, as in a normal dump, unless
+--keys names a local image that contains the keys.
 """
 import argparse, csv, subprocess, sys
 from pathlib import Path
@@ -20,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build
+import inject_keys
 
 ROM_SIZE = 0x40000
 OMITTED_START = 0x00000100
@@ -146,10 +149,19 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=ROOT / "out/rom")
     ap.add_argument("--rom", type=Path, help="optional local ROM dump to inspect/splice omitted 0x100..0x79C")
+    ap.add_argument("--keys", type=Path,
+                    help="optional local ROM image to copy the 3DES key block from (default: leave it zeroed)")
     ap.add_argument("--mirror", action="store_true", help="also write 512 KB mirrored btrom.img.tns")
     ap.add_argument("--allow-unresolved", action="store_true",
                     help="bind unresolved symbols from decomp/names.tsv to original ROM addresses")
     a = ap.parse_args(argv)
+
+    keys = None
+    if a.keys:
+        try:
+            keys = inject_keys.read_keys(a.keys)
+        except (OSError, ValueError) as e:
+            sys.exit(f"link_rom: {e}")
 
     tc = build.find_gcc441()
     if not tc:
@@ -294,6 +306,11 @@ def main(argv=None):
             print(f"link_rom: relocated {reloc_cnt} function pointers in spliced .rodata/.data")
         else:
             print(f"link_rom: WARNING: linked image overlaps 0x{RODATA_DATA_START:08X}, skipping .rodata/.data splice")
+
+    if keys:
+        img[inject_keys.KEY_START:inject_keys.KEY_END] = keys
+        print(f"link_rom: copied {inject_keys.count_keys(keys)} keys from {a.keys}")
+        print(inject_keys.WARNING_BANNER)
 
     out_bin = a.out / "btrom.bin"
     out_bin.write_bytes(img)
