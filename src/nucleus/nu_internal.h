@@ -218,8 +218,8 @@ extern unsigned int g_nu_tick_start;
 extern void boot_stage1_init(void);
 extern int TCC_Create_Task(void *tcb, const char *name, void (*entry)(void),
                        unsigned int argc, void *argv, void *stack,
-                       unsigned int stack_size, unsigned int prio,
-                       unsigned int slice, unsigned int preempt, unsigned int auto_start);
+                       unsigned int stack_size, unsigned char prio,
+                       unsigned int slice, unsigned char preempt, unsigned char auto_start);
 extern int TCC_Resume_Task(void *task, unsigned char reason);
 extern void TCT_Control_To_System(void);
 extern void TCT_Unprotect_Specific(void *p);

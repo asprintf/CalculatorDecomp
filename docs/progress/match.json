@@ -1300,8 +1300,8 @@
   },
   "00007B1C": {
    "name": "serial_drv_ioctl",
-   "status": "differs",
-   "score": 0.856
+   "status": "match",
+   "score": 1.0
   },
   "00007E7C": {
    "name": "RingBuf_Pop",
@@ -1760,18 +1760,18 @@
   },
   "00009E48": {
    "name": "DMC_Deallocate_Memory",
-   "status": "differs",
-   "score": 0.984
+   "status": "match",
+   "score": 1.0
   },
   "0000A214": {
    "name": "DMC_Create_Memory_Pool",
-   "status": "differs",
-   "score": 0.987
+   "status": "match",
+   "score": 1.0
   },
   "0000A360": {
    "name": "DMC_Allocate_Memory",
-   "status": "differs",
-   "score": 0.709
+   "status": "match",
+   "score": 1.0
   },
   "0000A570": {
    "name": "CSC_Place_On_List",
@@ -1805,8 +1805,8 @@
   },
   "0000A840": {
    "name": "TCC_Register_LISR",
-   "status": "differs",
-   "score": 0.712
+   "status": "match",
+   "score": 1.0
   },
   "0000A970": {
    "name": "TCC_Dispatch_LISR",
@@ -1820,8 +1820,8 @@
   },
   "0000AC8C": {
    "name": "TCC_Suspend_Task",
-   "status": "differs",
-   "score": 0.468
+   "status": "match",
+   "score": 1.0
   },
   "0000AEB0": {
    "name": "TCC_Task_Shell",
@@ -1850,8 +1850,8 @@
   },
   "0000B29C": {
    "name": "TCC_Terminate_Task",
-   "status": "differs",
-   "score": 0.977
+   "status": "match",
+   "score": 1.0
   },
   "0000B478": {
    "name": "TCC_Delete_HISR",
@@ -1865,8 +1865,8 @@
   },
   "0000B608": {
    "name": "TCC_Create_Task",
-   "status": "differs",
-   "score": 0.525
+   "status": "match",
+   "score": 1.0
   },
   "0000D2E0": {
    "name": "fastboot_cache_get",
@@ -3530,8 +3530,8 @@
   },
   "00017430": {
    "name": "TMC_Timer_Expiration",
-   "status": "differs",
-   "score": 0.57
+   "status": "match",
+   "score": 1.0
   },
   "00017570": {
    "name": "TMC_Timer_HISR",
@@ -3550,8 +3550,8 @@
   },
   "000176D8": {
    "name": "DMS_Allocate_Aligned_Memory",
-   "status": "differs",
-   "score": 0.829
+   "status": "match",
+   "score": 1.0
   },
   "000179E0": {
    "name": "DMI_Initialize",

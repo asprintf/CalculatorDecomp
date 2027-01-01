@@ -915,53 +915,53 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
     unsigned int wrap = drv[7];
     unsigned int *ctx = *(unsigned int **)(wrap + 76);
-    unsigned int cmd = req[0];
-    int rc = 0;
+    unsigned int pool;
+    unsigned int base;
+    unsigned int flag;
 
     g_uart_err.err = 0u;
     req[2] = 0u;
     req[6] = (unsigned int)&g_uart_err.err;
 
-    switch ((int)cmd) {
+    switch ((int)req[0]) {
+    case 100:
+    case 101:
+        break;
     case 1:
-        if (*(unsigned int *)(wrap + 12) == 0u) {
-            unsigned int pool = req[7];
-
-            DMC_Allocate_Memory(pool, &g_uart_err.rx_buf, ctx[31], 0u);
-            if (g_uart_err.rx_buf == 0u) {
+        if (*(unsigned int *)(wrap + 12) != 0u)
+            break;
+        pool = req[7];
+        DMC_Allocate_Memory(pool, &g_uart_err.rx_buf, ctx[31], 0u);
+        if (g_uart_err.rx_buf == 0u) {
+            g_uart_err.err = 3u;
+        } else {
+            DMC_Allocate_Memory(pool, &g_uart_err.tx_buf, ctx[32], 0u);
+            if (g_uart_err.tx_buf == 0u) {
                 g_uart_err.err = 3u;
             } else {
-                DMC_Allocate_Memory(pool, &g_uart_err.tx_buf, ctx[32], 0u);
-                if (g_uart_err.tx_buf == 0u) {
+                if (RingBuf_Init(ctx + 24, g_uart_err.rx_buf, ctx[31]) != 0)
                     g_uart_err.err = 3u;
+                if (RingBuf_Init(ctx + 17, g_uart_err.tx_buf, ctx[32]) != 0)
+                    g_uart_err.err = 3u;
+                clear_stats_48_64(ctx);
+                if (uart_slot_init_irq(*(unsigned char *)(wrap + 104), ctx[1]) != 0)
+                    g_uart_err.err = 1u;
+                if (uart_tx_task(ctx) != 0)
+                    g_uart_err.err = 4u;
+                base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
+                flag = *(unsigned int *)(base + 104u);
+                if (flag == 1u) {
+                    set_verbose_log_flag(1);
                 } else {
-                    unsigned int base;
-                    unsigned int flag;
-
-                    if (RingBuf_Init(ctx + 24, g_uart_err.rx_buf, ctx[31]) != 0)
-                        g_uart_err.err = 3u;
-                    if (RingBuf_Init(ctx + 17, g_uart_err.tx_buf, ctx[32]) != 0)
-                        g_uart_err.err = 3u;
-                    clear_stats_48_64(ctx);
-                    if (uart_slot_init_irq(*(unsigned char *)(wrap + 104), ctx[1]) != 0)
-                        g_uart_err.err = 1u;
-                    if (uart_tx_task(ctx) != 0)
-                        g_uart_err.err = 4u;
-                    base = !is_model_101() ? 0xA403F600u : 0xA4012EB0u;
-                    flag = *(unsigned int *)(base + 104u);
-                    if (flag == 1u) {
-                        set_verbose_log_flag(1);
-                    } else {
-                        set_verbose_log_flag(0);
-                        flag = 0u;
-                    }
-                    if (*(unsigned int *)(wrap + 104) == flag) {
-                        *(unsigned int *)(wrap + 12) = 1u;
-                        if (*(unsigned int *)(wrap + 80) != 0u)
-                            boot_print_banner_info();
-                        console_puts_if_enabled(wrap, "\r\nBeginning driver initialization...\r\n");
-                    }
+                    set_verbose_log_flag(0);
+                    flag = 0u;
                 }
+                if (*(unsigned int *)(wrap + 104) != flag)
+                    break;
+                *(unsigned int *)(wrap + 12) = 1u;
+                if (*(unsigned int *)(wrap + 80) != 0u)
+                    boot_print_banner_info();
+                console_puts_if_enabled(wrap, "\r\nBeginning driver initialization...\r\n");
             }
         }
         break;
@@ -980,34 +980,35 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
             uart_unlock_8778((unsigned char *)ctx);
         }
         break;
-    case 100:
-    case 101:
-        return;
     case 103:
         req[3] = ((*(unsigned int *)(ctx[0] + 24u) & 8u) != 0u) ? 2u : 0u;
         break;
-    case 1001:
-        if (req[9] != 0u && req[7] != 0u)
-            rc = thunk_uart_tx_write_buf(ctx, (const void *)req[9], req[7]);
-        if (rc != 0)
-            g_uart_err.err = 5u;
-        break;
+    /* The shared "err = 5" tail stays in case 1002 only with this mix of break styles. */
     case 1002:
-        if (req[9] != 0u)
-            rc = uart_write_str(ctx, (const char *)req[9]);
-        if (rc != 0)
+        if (req[9] != 0u) {
+            if (uart_write_str(ctx, (const char *)req[9]) != 0)
+                g_uart_err.err = 5u;
+        }
+        break;
+    case 1001:
+        if (req[9] == 0u || req[7] == 0u)
+            break;
+        if (thunk_uart_tx_write_buf(ctx, (const void *)req[9], req[7]) != 0)
             g_uart_err.err = 5u;
         break;
     case 1003:
-        if (req[9] != 0u)
-            rc = uart_write_byte(ctx, *(const unsigned char *)req[9]);
-        if (rc != 0)
+        if (req[9] != 0u) {
+            if (uart_write_byte(ctx, *(const unsigned char *)req[9]) == 0)
+                break;
             g_uart_err.err = 5u;
+        }
         break;
     case 1004:
-        if (req[9] == 0u)
+        if (req[9] == 0u) {
             g_uart_err.err = 7u;
-        else if (thunk_ringbuf_pop_add68(ctx, req[9]) != 0)
+            break;
+        }
+        if (thunk_ringbuf_pop_add68(ctx, req[9]) != 0)
             g_uart_err.err = 6u;
         break;
     case 1005:

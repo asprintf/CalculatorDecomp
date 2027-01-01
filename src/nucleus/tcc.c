@@ -101,35 +101,36 @@ int TCC_Create_HISR(unsigned char *hisr_p, const char *name, unsigned int entry,
 int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
 {
     int rc = 0;
+    int i;
+    unsigned char slot;
 
     TCT_Check_Stack();
     if (vec > 32)
         return -27;
     TCT_Protect(&g_nu_fc54);
-    if (handler) {
-        unsigned char slot = g_nu_fc20[vec];
-        if (!slot) {
-            unsigned int i;
-            for (i = 1u; i < 33u; i++) {
-                if (g_nu_fb9c[i] == 0u)
-                    break;
-            }
-            if (i == 33u) {
-                rc = -33;
-            } else {
-                g_nu_fc20[vec] = (unsigned char)i;
+    /* Tested as a pointer: GCC predicts non-null pointers, which fixes the block order. */
+    if ((void *)handler != 0) {
+        slot = g_nu_fc20[vec];
+        if (slot) {
+            *old_out = g_nu_fb9c[slot];
+            g_nu_fb9c[slot] = handler;
+            g_nu_fc20[vec] = slot;
+        } else {
+            i = 1;
+            while (i <= 32 && g_nu_fb9c[i] != 0u)
+                i++;
+            if (i <= 32) {
                 g_nu_fb9c[i] = handler;
+                g_nu_fc20[vec] = (unsigned char)i;
                 *old_out = 0u;
                 if (!startup_get_boot_flag())
                     vic_set_handler(vec, vic_get_handler(vec));
+            } else {
+                rc = -33;
             }
-        } else {
-            *old_out = g_nu_fb9c[slot];
-            g_nu_fc20[vec] = slot;
-            g_nu_fb9c[slot] = handler;
         }
     } else {
-        unsigned char slot = g_nu_fc20[vec];
+        slot = g_nu_fc20[vec];
         if (slot) {
             g_nu_fc20[vec] = 0u;
             *old_out = g_nu_fb9c[slot];
@@ -233,6 +234,7 @@ int TCC_Terminate_Task(unsigned char *task_p)
             unsigned int st = task->status;
             if (st == 0u) {
                 TCC_Suspend_Task(task, 12u, 0u, 0u, (unsigned int)-1);
+                TCT_Unprotect();
             } else {
                 prot = task->susp_protect;
                 TCT_Unprotect();
@@ -252,8 +254,8 @@ int TCC_Terminate_Task(unsigned char *task_p)
                     TCT_Unprotect_Specific(prot);
                     task->susp_protect = 0;
                 }
+                TCT_Unprotect();
             }
-            TCT_Unprotect();
             TCT_Protect(&TCD_System_Protect);
         }
         TCT_Unprotect();
@@ -265,67 +267,75 @@ int TCC_Terminate_Task(unsigned char *task_p)
 void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, unsigned int info, unsigned int ticks)
 {
     struct NuTask *task = (struct NuTask *)task_p;
+    int grp;
+    unsigned int bits;
+    struct NuTask *other;
 
     TCT_Check_Stack();
     if (ticks != (unsigned int)-1) {
         task->timer_active = 1u;
         thunk_tmc_start_timer(task->timer_link, (int)ticks);
     }
-    while (task != (struct NuTask *)TCD_Current_Thread && task->protect[0] != 0u) {
-        TCT_Unprotect();
-        TCT_Protect_Switch(task);
-        TCT_Protect(&TCD_System_Protect);
+    if (task != (struct NuTask *)TCD_Current_Thread) {
+        do {
+            if (task->protect[0]) {
+                TCT_Unprotect();
+                TCT_Protect_Switch(task);
+                TCT_Protect(&TCD_System_Protect);
+            }
+        } while (task->protect[0]);
     }
-    if (task->status != 0u) {
-        if (reason == 1u)
-            task->delayed_susp = 1u;
-        return;
-    }
-    task->status = (unsigned char)reason;
-    task->cleanup = (void (*)(unsigned int))cleanup;
-    task->cleanup_info = info;
-    {
-        struct NuTask **head_pp = task->prio_head;
-        struct NuTask *next = task->ready_next;
-        if (task == next) {
-            task->ready_prev = 0;
+    if (task->status == 0u) {
+        task->status = (unsigned char)reason;
+        task->cleanup = (void (*)(unsigned int))cleanup;
+        task->cleanup_info = info;
+        other = task->ready_next;
+        if (task == other) {
             task->ready_next = 0;
-            *head_pp = 0;
-            *task->prio_grp_b &= (unsigned char)(~task->prio_bit);
+            task->ready_prev = 0;
+            *task->prio_head = 0;
+            *task->prio_grp_b = *task->prio_grp_b & ~task->prio_bit;
             if (*task->prio_grp_b == 0u)
                 g_nu_fc5c &= ~task->prio_group;
             if (task->priority == (unsigned char)g_nu_fc4c) {
-                if (g_nu_fc5c != 0u) {
-                    int shift;
-                    unsigned int idx;
-                    if (g_nu_fc5c & 0xFFu) shift = 0;
-                    else if (g_nu_fc5c & 0xFF00u) shift = 8;
-                    else if (g_nu_fc5c & 0xFF0000u) shift = 16;
-                    else shift = 24;
-                    idx = (unsigned int)g_nu_prio_lut_8168[(unsigned char)(g_nu_fc5c >> shift)] + (unsigned int)shift;
-                    g_nu_fc4c = (unsigned int)g_nu_prio_lut_8168[g_nu_f74c[idx]] + 8u * idx;
+                if (g_nu_fc5c == 0u) {
+                    g_nu_fc4c = 256;
                 } else {
-                    g_nu_fc4c = 256u;
+                    if (g_nu_fc5c & 0xFFu)
+                        grp = 0;
+                    else if (g_nu_fc5c & 0xFF00u)
+                        grp = 8;
+                    else if (g_nu_fc5c & 0xFF0000u)
+                        grp = 16;
+                    else
+                        grp = 24;
+                    grp += g_nu_prio_lut_8168[(int)((g_nu_fc5c >> grp) & 0xFFu)];
+                    bits = g_nu_f74c[grp];
+                    g_nu_fc4c = (grp << 3) + g_nu_prio_lut_8168[bits];
                 }
             }
         } else {
-            struct NuTask *prev = task->ready_prev;
-            prev->ready_next = next;
-            next->ready_prev = prev;
-            if (task == *head_pp)
-                *head_pp = next;
-            task->ready_prev = 0;
+            task->ready_prev->ready_next = task->ready_next;
+            task->ready_next->ready_prev = task->ready_prev;
+            other = *task->prio_head;
+            if (task == other)
+                *task->prio_head = task->ready_next;
             task->ready_next = 0;
+            task->ready_prev = 0;
         }
+        other = (struct NuTask *)g_nu_fc50;
+        if (task == other) {
+            if (g_nu_fc4c < 256)
+                TCT_Set_Execute_Task((void *)g_nu_f794[g_nu_fc4c]);
+            else
+                TCT_Set_Execute_Task(0);
+        }
+        if (task == (struct NuTask *)TCD_Current_Thread)
+            TCT_Control_To_System();
+    } else {
+        if (reason == 1u)
+            task->delayed_susp = 1u;
     }
-    if (task == (struct NuTask *)g_nu_fc50) {
-        if (g_nu_fc4c > 255u)
-            TCT_Set_Execute_Task(0);
-        else
-            TCT_Set_Execute_Task((void *)g_nu_f794[g_nu_fc4c]);
-    }
-    if (task == (struct NuTask *)TCD_Current_Thread)
-        TCT_Control_To_System();
 }
 
 /* 0x0000AF94: resume a suspended task control block and return whether preemption is needed. */
@@ -396,8 +406,8 @@ int TCC_Resume_Task(void *task_p, unsigned char reason)
 /* 0x0000B608: create and optionally start a Nucleus task control block. */
 int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
                  unsigned int argc, void *argv, void *stack,
-                 unsigned int stack_size, unsigned int prio,
-                 unsigned int slice, unsigned int preempt, unsigned int auto_start)
+                 unsigned int stack_size, unsigned char prio,
+                 unsigned int slice, unsigned char preempt, unsigned char auto_start)
 {
     struct NuTask *tcb = (struct NuTask *)tcb_p;
     int status = 0;
@@ -419,7 +429,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     tcb->susp_protect = 0;
     tcb->cleanup = 0;
     tcb->cleanup_info = 0u;
-    if ((unsigned char)preempt == 10u)
+    if (preempt == 10u)
         tcb->preempt = 1u;
     else
         tcb->preempt = 0u;
@@ -427,7 +437,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     tcb->stack_end = 0;
     tcb->stack_size = stack_size;
     tcb->stack_min = stack_size;
-    tcb->priority = (unsigned char)prio;
+    tcb->priority = prio;
     tcb->prio_head = (struct NuTask **)&g_nu_f794[prio];
     tcb->prio_bit = (unsigned char)(1u << (prio & 7u));
     prio = prio >> 3;
@@ -449,7 +459,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     CSC_Place_On_List((struct NuNode **)&g_nu_f790, &tcb->created);
     g_nu_fc60++;
     TCT_Unprotect();
-    if ((unsigned char)auto_start == 12u) {
+    if (auto_start == 12u) {
         TCT_Protect(&TCD_System_Protect);
         if (TCC_Resume_Task(tcb, 1u) != 0)
             TCT_Control_To_System();

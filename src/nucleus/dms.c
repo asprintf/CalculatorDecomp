@@ -9,7 +9,7 @@ int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigne
     struct NuDynPool *pool = (struct NuDynPool *)pool_p;
     unsigned int req;
     unsigned int al;
-    struct NuDynBlk *start;
+    void *start;
     struct NuDynBlk *cur;
     unsigned int avail = 0u;
     unsigned int pad = 0u;
@@ -24,7 +24,7 @@ int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigne
     al = (align + 3u) & ~3u;
     cur = start;
     do {
-        avail = (unsigned int)cur->next - (unsigned int)cur - 16u;
+        avail = (unsigned int)((unsigned char *)cur->next - (unsigned char *)cur) - 16u;
         if (req <= avail) {
             if (cur->free != 0u) {
                 unsigned int data = (unsigned int)((unsigned char *)cur + 16u);
@@ -53,13 +53,11 @@ int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigne
         struct NuDynBlk *blk;
 
         if (pad != 0u) {
-            struct NuDynBlk *nxt = cur->next;
-
             blk = (struct NuDynBlk *)((unsigned char *)cur + pad);
-            blk->next = nxt;
+            blk->next = cur->next;
             blk->prev = cur;
             blk->pool = pool;
-            nxt->prev = blk;
+            blk->next->prev = blk;
             cur->next = blk;
             pool->available -= 16u;
         } else {
@@ -97,13 +95,10 @@ int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigne
         } else {
             pool->available -= avail;
             if (cur == blk) {
-                struct NuDynBlk *prv = blk->prev_free;
-                struct NuDynBlk *nxt = blk->next_free;
-
-                prv->next_free = nxt;
-                nxt->prev_free = prv;
-                if (start == blk)
-                    pool->search_ptr = nxt;
+                blk->prev_free->next_free = blk->next_free;
+                blk->next_free->prev_free = blk->prev_free;
+                if ((unsigned int)start == (unsigned int)blk)
+                    pool->search_ptr = blk->next_free;
             }
         }
         blk->free = 0u;
@@ -114,9 +109,9 @@ int DMS_Allocate_Aligned_Memory(unsigned int *pool_p, unsigned int *out, unsigne
         struct NuTask *task;
 
         pool->tasks_waiting++;
-        node.link.prev = 0;
-        node.link.next = 0;
         node.pool = pool;
+        node.link.next = 0;
+        node.link.prev = 0;
         node.req_size = req;
         task = (struct NuTask *)TCT_Current_Thread();
         node.task = task;

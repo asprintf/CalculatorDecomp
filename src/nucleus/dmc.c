@@ -50,19 +50,19 @@ int DMC_Create_Memory_Pool(unsigned char *pool_p, const unsigned char *name, uns
     pool->created.next = 0;
     pool->mem_list = mem;
     pool->search_ptr = mem;
-    mem->free = 1u;
     mem->pool = pool;
+    mem->free = 1u;
     tail = (struct NuDynBlk *)((unsigned char *)mem + pool->available + 16u);
     mem->next = tail;
-    tail->next = mem;
     mem->prev = tail;
     mem->prev_free = tail;
     mem->next_free = tail;
+    tail->next = mem;
     tail->prev = mem;
-    tail->next_free = mem;
     tail->pool = pool;
     tail->free = 0u;
     tail->prev_free = mem;
+    tail->next_free = mem;
     pool->protect[0] = 0u;
     TCT_Protect(&DMD_List_Protect);
     pool->id = 0x44594E41u;
@@ -79,7 +79,9 @@ int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int si
     unsigned int req;
     struct NuDynBlk *start;
     struct NuDynBlk *cur;
-    unsigned int avail = 0u;
+    struct NuDynBlk *split;
+    struct NuDynBlk *nx;
+    unsigned int avail;
     int status;
 
     TCT_Check_Stack();
@@ -90,39 +92,39 @@ int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int si
     start = pool->search_ptr;
     cur = start;
     do {
-        avail = (unsigned int)cur->next - (unsigned int)cur - 16u;
-        if (req <= avail) {
-            if (cur->free != 0u)
+        avail = (unsigned int)((unsigned char *)cur->next - (unsigned char *)cur) - 16u;
+        if (avail >= req) {
+            if (cur->free)
                 break;
             avail = 0u;
         }
         cur = cur->next_free;
     } while (cur != start);
 
-    if (req <= avail) {
-        struct NuDynBlk *next;
-
-        if (pool->min_alloc + 16u + req > avail) {
-            pool->available -= avail;
-            next = cur->next_free;
-            next->prev_free = cur->prev_free;
-            cur->prev_free->next_free = next;
+    if (avail >= req) {
+        if (avail >= req + 16u + pool->min_alloc) {
+            split = (struct NuDynBlk *)((unsigned char *)cur + req + 16u);
+            split->next_free = cur->next_free;
+            split->prev_free = cur->prev_free;
+            cur->next_free->prev_free = split;
+            nx = cur->next;
+            split->next = nx;
+            split->prev = cur;
+            nx->prev = split;
+            split->free = 1u;
+            cur->prev_free->next_free = split;
+            split->pool = pool;
+            cur->next = split;
+            pool->available = pool->available - 16u - req;
+            if (start == cur)
+                pool->search_ptr = split;
         } else {
-            next = (struct NuDynBlk *)((unsigned char *)cur + req + 16u);
-            next->next_free = cur->next_free;
-            next->prev_free = cur->prev_free;
-            cur->next_free->prev_free = next;
-            cur->prev_free->next_free = next;
-            next->next = cur->next;
-            next->prev = cur;
-            next->free = 1u;
-            cur->next->prev = next;
-            next->pool = pool;
-            cur->next = next;
-            pool->available -= (req + 16u);
+            cur->next_free->prev_free = cur->prev_free;
+            cur->prev_free->next_free = cur->next_free;
+            pool->available -= avail;
+            if (start == cur)
+                pool->search_ptr = cur->next_free;
         }
-        if (cur == start)
-            pool->search_ptr = next;
         cur->free = 0u;
         *out = (unsigned int)((unsigned char *)cur + 16u);
         status = 0;
@@ -131,9 +133,9 @@ int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int si
         struct NuTask *task;
 
         pool->tasks_waiting++;
-        node.link.prev = 0;
-        node.link.next = 0;
         node.pool = pool;
+        node.link.next = 0;
+        node.link.prev = 0;
         node.req_size = req;
         task = (struct NuTask *)TCT_Current_Thread();
         node.task = task;
@@ -160,7 +162,7 @@ int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int si
 /* 0x00009E48: free block back to Nucleus dynamic memory pool (DMCE_Deallocate_Memory). */
 int DMC_Deallocate_Memory(void *mem)
 {
-    struct NuDynBlk *start;
+    void *start;
     struct NuDynBlk *hdr;
     struct NuDynPool *pool;
     struct NuDynSusp *waiter;
@@ -242,7 +244,7 @@ int DMC_Deallocate_Memory(void *mem)
             } else {
                 hdr = hdr->next_free;
             }
-        } while (hdr != start);
+        } while (start != (void *)hdr);
         if (avail >= size) {
             if (avail >= size + 16u + pool->min_alloc) {
                 split = (struct NuDynBlk *)((unsigned char *)hdr + size + 16u);
@@ -259,13 +261,13 @@ int DMC_Deallocate_Memory(void *mem)
                 split->free = 1u;
                 split->pool = pool;
                 hdr->next = split;
-                if (start == pool->search_ptr)
+                if ((unsigned int)start == (unsigned int)pool->search_ptr)
                     pool->search_ptr = split;
                 pool->available = pool->available - 16u - size;
             } else {
                 hdr->next_free->prev_free = hdr->prev_free;
                 hdr->prev_free->next_free = hdr->next_free;
-                if (start == pool->search_ptr)
+                if ((unsigned int)start == (unsigned int)pool->search_ptr)
                     pool->search_ptr = hdr->next_free;
                 pool->available -= avail;
             }

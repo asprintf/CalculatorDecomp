@@ -12,6 +12,20 @@ struct NuTimer {
     struct NuTimer *prev;      /* +0x10 */
 };
 
+struct NuAppTimer {
+    struct NuNode created;         /* +0x00 (12 B w/ trailing pad) */
+    unsigned int id;               /* +0x0C */
+    char name[8];                  /* +0x10 */
+    void (*routine)(unsigned int); /* +0x18 */
+    unsigned int expiration_id;    /* +0x1C */
+    unsigned char enabled;         /* +0x20 */
+    unsigned char pad_21[3];       /* +0x21 */
+    unsigned int expirations;      /* +0x24 */
+    unsigned int initial_time;     /* +0x28 */
+    unsigned int resched_time;     /* +0x2C */
+    struct NuTimer timer;          /* +0x30 */
+};
+
 /* 0x000172C4 */
 void TMC_Stop_Task_Timer(unsigned int *obj)
 {
@@ -62,51 +76,62 @@ void TMC_Timer_HISR(void)
 /* 0x00017430: process expired software timers and reschedule next tick. */
 void TMC_Timer_Expiration(void)
 {
-    unsigned int *head;
+    struct NuTimer *tmr;
+    struct NuAppTimer *app;
+    int idle;
+    int kind = 0;
+    void *task = 0;
+    unsigned int arg = 0;
+    void (*callback)(unsigned int) = 0;
 
     TCT_Protect(&TCD_System_Protect);
     TMT_Disable_Timer();
     g_nu_fd48 = 1u;
-    if (g_nu_fd50 != 0u) {
-        unsigned int *t = (unsigned int *)g_nu_fd50;
-        if (t[1] <= g_nu_fcec)
-            t[1] = 0u;
+    tmr = g_nu_fd50;
+    if (tmr) {
+        if (tmr->remaining > g_nu_fcec)
+            tmr->remaining = tmr->remaining - g_nu_fcec;
         else
-            t[1] -= g_nu_fcec;
+            tmr->remaining = 0u;
     }
     TCT_Unprotect();
-    for (;;) {
+    idle = 0;
+    do {
         TCT_Protect(&TCD_System_Protect);
-        head = (unsigned int *)g_nu_fd50;
-        if (!head || head[1] != 0u)
-            break;
-        if (head[0] == 1u) {
-            unsigned char *tmr = (unsigned char *)head[2];
-            void (*cb)(unsigned int) = *(void (**)(unsigned int))(tmr + 24);
-            unsigned int arg = *(unsigned int *)(tmr + 28);
-            unsigned int resched;
-            tmr[32] = 0u;
-            *(unsigned int *)(tmr + 36) = *(unsigned int *)(tmr + 36) + 1u;
-            TMC_Stop_Timer(head);
-            resched = *(unsigned int *)(tmr + 44);
-            if (resched != 0u) {
-                tmr[32] = 1u;
-                TMC_Start_Timer(head, resched);
+        tmr = g_nu_fd50;
+        if (tmr && tmr->remaining == 0u) {
+            if (tmr->type == 1u) {
+                kind = 1;
+                app = (struct NuAppTimer *)tmr->info;
+                app->expirations++;
+                arg = app->expiration_id;
+                callback = app->routine;
+                app->enabled = 0u;
+                TMC_Stop_Timer((unsigned int *)tmr);
+                if (app->resched_time) {
+                    app->enabled = 1u;
+                    TMC_Start_Timer((unsigned int *)tmr, app->resched_time);
+                }
+            } else {
+                kind = 2;
+                TMC_Stop_Timer((unsigned int *)tmr);
+                task = tmr->info;
             }
-            TCT_Unprotect();
-            cb(arg);
         } else {
-            void *task = (void *)head[2];
-            TMC_Stop_Timer(head);
-            TCT_Unprotect();
-            TCC_Task_Timeout((unsigned char *)task);
+            idle = 1;
         }
-    }
-    TCT_Unprotect();
+        TCT_Unprotect();
+        if (!idle) {
+            if (kind == 1)
+                callback(arg);
+            else
+                TCC_Task_Timeout((unsigned char *)task);
+        }
+    } while (!idle);
     TCT_Protect(&TCD_System_Protect);
     g_nu_fd48 = 0u;
-    if (g_nu_fd50 != 0u) {
-        g_nu_fcec = ((unsigned int *)g_nu_fd50)[1];
+    if (g_nu_fd50) {
+        g_nu_fcec = g_nu_fd50->remaining;
         TMT_Enable_Timer(g_nu_fcec);
     }
     TCT_Unprotect();

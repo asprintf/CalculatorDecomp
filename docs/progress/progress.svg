@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 925/973 functions byte-matched (95.1%), 78.9% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 935/973 functions byte-matched (96.1%), 83.3% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">973/973 reconstructed, 955 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">925</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">48</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">935</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">38</tspan></text>
 <g><title>0x012000: 94 of 94 functions reconstructed</title>
 <rect class="f1 sep1" x="21.0" y="88.0" width="110.8" height="43.4"><title>00013B50 vsprintf_ext, 2412 bytes, tested</title></rect>
 <rect class="f0 sep1" x="21.0" y="131.4" width="26.1" height="25.1"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -271,7 +271,7 @@
 </g>
 <g><title>0x006000: 103 of 103 functions reconstructed</title>
 <rect class="f0 sep1" x="295.5" y="88.0" width="43.2" height="59.8"><title>000069BC pmu_drv_ioctl, 1356 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="295.5" y="147.8" width="43.2" height="36.9"><title>00007B1C serial_drv_ioctl, 836 bytes, tested</title></rect>
+<rect class="f0 sep1" x="295.5" y="147.8" width="43.2" height="36.9"><title>00007B1C serial_drv_ioctl, 836 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="338.6" y="88.0" width="17.2" height="21.7"><title>00007A50 nvlog_drv_ioctl, 196 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="338.6" y="109.7" width="17.2" height="16.4"><title>00006630 pmu_transition_band, 148 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="338.6" y="126.2" width="17.2" height="15.5"><title>000066C4 pmu_apply_pending_freq, 140 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -451,7 +451,7 @@
 <text class="m" font-size="10" x="298.5" y="196.7">10000  72/72</text>
 </g>
 <g><title>0x008000: 86 of 86 functions reconstructed</title>
-<rect class="f1 sep1" x="295.5" y="310.5" width="31.9" height="44.5"><title>00009E48 DMC_Deallocate_Memory, 748 bytes, tested</title></rect>
+<rect class="f0 sep1" x="295.5" y="310.5" width="31.9" height="44.5"><title>00009E48 DMC_Deallocate_Memory, 748 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="295.5" y="355.0" width="31.9" height="27.8"><title>000091C8 uart_drv_ioctl, 468 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="295.5" y="382.8" width="31.9" height="20.2"><title>00008DFC uart_configure_line_fifo, 340 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="327.3" y="310.5" width="18.7" height="24.3"><title>00008540 uart_slot_init_irq, 240 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -929,14 +929,14 @@
 <text class="m" font-size="10" x="594.6" y="221.3">02000  71/71</text>
 </g>
 <g><title>0x00A000: 45 of 45 functions reconstructed</title>
-<rect class="f1 sep1" x="591.6" y="324.0" width="34.5" height="27.6"><title>0000A360 DMC_Allocate_Memory, 516 bytes, tested</title></rect>
-<rect class="f1 sep1" x="591.6" y="351.6" width="34.5" height="27.6"><title>0000AC8C TCC_Suspend_Task, 516 bytes, tested</title></rect>
-<rect class="f1 sep1" x="591.6" y="379.2" width="34.5" height="23.8"><title>0000B608 TCC_Create_Task, 444 bytes, tested</title></rect>
+<rect class="f0 sep1" x="591.6" y="324.0" width="34.5" height="27.6"><title>0000A360 DMC_Allocate_Memory, 516 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="591.6" y="351.6" width="34.5" height="27.6"><title>0000AC8C TCC_Suspend_Task, 516 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="591.6" y="379.2" width="34.5" height="23.8"><title>0000B608 TCC_Create_Task, 444 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="626.1" y="324.0" width="27.3" height="29.0"><title>0000AF94 TCC_Resume_Task, 428 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="626.1" y="352.9" width="27.3" height="26.5"><title>0000BCF0 mmu_init_tables, 392 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="626.1" y="379.4" width="27.3" height="23.6"><title>0000B29C TCC_Terminate_Task, 348 bytes, tested</title></rect>
-<rect class="f1 sep1" x="653.4" y="324.0" width="28.4" height="20.6"><title>0000A214 DMC_Create_Memory_Pool, 316 bytes, tested</title></rect>
-<rect class="f1 sep1" x="681.8" y="324.0" width="26.2" height="20.6"><title>0000A840 TCC_Register_LISR, 292 bytes, tested</title></rect>
+<rect class="f0 sep1" x="626.1" y="379.4" width="27.3" height="23.6"><title>0000B29C TCC_Terminate_Task, 348 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="653.4" y="324.0" width="28.4" height="20.6"><title>0000A214 DMC_Create_Memory_Pool, 316 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="681.8" y="324.0" width="26.2" height="20.6"><title>0000A840 TCC_Register_LISR, 292 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="708.0" y="324.0" width="20.1" height="20.6"><title>0000B518 TCC_Create_HISR, 224 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="653.4" y="344.5" width="17.6" height="21.0"><title>0000B158 TCC_Task_Timeout, 200 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="653.4" y="365.6" width="17.6" height="21.0"><title>0000BFC4 dabt_entry, 200 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -977,11 +977,11 @@
 <text class="m" font-size="10" x="594.6" y="321.0">0A000  45/45</text>
 </g>
 <g><title>0x016000: 47 of 47 functions reconstructed</title>
-<rect class="f1 sep1" x="730.1" y="224.3" width="41.8" height="36.1"><title>000176D8 DMS_Allocate_Aligned_Memory, 764 bytes, tested</title></rect>
+<rect class="f0 sep1" x="730.1" y="224.3" width="41.8" height="36.1"><title>000176D8 DMS_Allocate_Aligned_Memory, 764 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f1 sep1" x="771.9" y="224.3" width="27.1" height="36.1"><title>00016544 double_extract_frac_digits, 496 bytes, tested</title></rect>
 <rect class="f0 sep1" x="730.1" y="260.4" width="24.9" height="28.6"><title>00017EF8 rsa_verify_pkcs1_digest, 360 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="755.0" y="260.4" width="23.0" height="28.6"><title>000172D4 TMC_Start_Timer, 332 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f1 sep1" x="778.0" y="260.4" width="21.0" height="28.6"><title>00017430 TMC_Timer_Expiration, 304 bytes, tested</title></rect>
+<rect class="f0 sep1" x="778.0" y="260.4" width="21.0" height="28.6"><title>00017430 TMC_Timer_Expiration, 304 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="730.1" y="289.0" width="26.4" height="20.7"><title>00017DE4 rsa_verify_raw, 276 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="756.5" y="289.0" width="24.1" height="20.7"><title>00016FB8 PMC_Allocate_Partition, 252 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="780.6" y="289.0" width="18.4" height="20.7"><title>000175D4 TMI_Initialize, 192 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1041,11 +1041,11 @@
 <text class="m" font-size="11" x="20" y="491">000187C4</text><text font-size="11" x="86" y="491">rsa_d2i_priv_key</text><rect class="f1" x="250" y="482" width="130.7" height="9" rx="2"/><text font-size="11" x="386.7" y="491">1104, 97%</text>
 <text class="m" font-size="11" x="20" y="508">0001CD88</text><text font-size="11" x="86" y="508">bn_mod_exp_mont</text><rect class="f1" x="250" y="499" width="129.7" height="9" rx="2"/><text font-size="11" x="385.7" y="508">1096, 50%</text>
 <text class="m" font-size="11" x="20" y="525">0001D1DC</text><text font-size="11" x="86" y="525">bn_mod_exp_simple</text><rect class="f1" x="250" y="516" width="109.4" height="9" rx="2"/><text font-size="11" x="365.4" y="525">924, 40%</text>
-<text class="m" font-size="11" x="20" y="542">00007B1C</text><text font-size="11" x="86" y="542">serial_drv_ioctl</text><rect class="f1" x="250" y="533" width="99.0" height="9" rx="2"/><text font-size="11" x="355.0" y="542">836, 86%</text>
-<text class="m" font-size="11" x="20" y="559">00003430</text><text font-size="11" x="86" y="559">tlv_parse_fw_header</text><rect class="f1" x="250" y="550" width="96.6" height="9" rx="2"/><text font-size="11" x="352.6" y="559">816, 64%</text>
-<text class="m" font-size="11" x="20" y="576">000176D8</text><text font-size="11" x="86" y="576">DMS_Allocate_Aligned_Memor</text><rect class="f1" x="250" y="567" width="90.4" height="9" rx="2"/><text font-size="11" x="346.4" y="576">764, 83%</text>
-<text class="m" font-size="11" x="20" y="593">00009E48</text><text font-size="11" x="86" y="593">DMC_Deallocate_Memory</text><rect class="f1" x="250" y="584" width="88.5" height="9" rx="2"/><text font-size="11" x="344.5" y="593">748, 98%</text>
-<text class="m" font-size="11" x="20" y="610">00015C2C</text><text font-size="11" x="86" y="610">fmt_double_efg</text><rect class="f1" x="250" y="601" width="85.2" height="9" rx="2"/><text font-size="11" x="341.2" y="610">720, 14%</text>
-<text class="m" font-size="11" x="20" y="627">00010958</text><text font-size="11" x="86" y="627">tlv_verify_signed_image</text><rect class="f1" x="250" y="618" width="77.7" height="9" rx="2"/><text font-size="11" x="333.7" y="627">656, 64%</text>
-<text class="m" font-size="11" x="20" y="644">00015878</text><text font-size="11" x="86" y="644">fmt_decimal_digits</text><rect class="f1" x="250" y="635" width="70.1" height="9" rx="2"/><text font-size="11" x="326.1" y="644">592, 7%</text>
+<text class="m" font-size="11" x="20" y="542">00003430</text><text font-size="11" x="86" y="542">tlv_parse_fw_header</text><rect class="f1" x="250" y="533" width="96.6" height="9" rx="2"/><text font-size="11" x="352.6" y="542">816, 64%</text>
+<text class="m" font-size="11" x="20" y="559">00015C2C</text><text font-size="11" x="86" y="559">fmt_double_efg</text><rect class="f1" x="250" y="550" width="85.2" height="9" rx="2"/><text font-size="11" x="341.2" y="559">720, 14%</text>
+<text class="m" font-size="11" x="20" y="576">00010958</text><text font-size="11" x="86" y="576">tlv_verify_signed_image</text><rect class="f1" x="250" y="567" width="77.7" height="9" rx="2"/><text font-size="11" x="333.7" y="576">656, 64%</text>
+<text class="m" font-size="11" x="20" y="593">00015878</text><text font-size="11" x="86" y="593">fmt_decimal_digits</text><rect class="f1" x="250" y="584" width="70.1" height="9" rx="2"/><text font-size="11" x="326.1" y="593">592, 7%</text>
+<text class="m" font-size="11" x="20" y="610">0001AEF0</text><text font-size="11" x="86" y="610">rsa_priv_decrypt</text><rect class="f1" x="250" y="601" width="65.3" height="9" rx="2"/><text font-size="11" x="321.3" y="610">552, 96%</text>
+<text class="m" font-size="11" x="20" y="627">00004DB8</text><text font-size="11" x="86" y="627">spi_nand_program_page</text><rect class="f1" x="250" y="618" width="60.6" height="9" rx="2"/><text font-size="11" x="316.6" y="627">512, 48%</text>
+<text class="m" font-size="11" x="20" y="644">00019A48</text><text font-size="11" x="86" y="644">asn1_c2i_int</text><rect class="f1" x="250" y="635" width="60.6" height="9" rx="2"/><text font-size="11" x="316.6" y="644">512, 97%</text>
 </svg>
