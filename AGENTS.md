@@ -1,6 +1,6 @@
 # AGENTS.md — CalculatorDecomp
 
-Clean-room byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`).
+Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`).
 
 ## Target & Compiler
 - **Image:** `rom/btrom.img.tns` (512 KB, two identical 256 KB halves; real size is `0x40000` bytes at base `0x00000000`, ARM926EJ-S, ARMv5TE, little-endian, ARM mode)
@@ -36,5 +36,5 @@ Environment variables: `ROM` (default `rom/btrom.img.tns`), `PYTHON` (default `.
 - **Never commit** ROM dumps (`rom/`, `*.img*`, `*.bin`), IDA databases/logs, or raw mechanical decompiler output (`ida_export/`).
 - **Never include** decryption keys, key offsets, or key-extraction code anywhere in the repository, docs, or comments. Users must supply their own dump.
 - **Never use** conventional commit prefixes (`feat:`, `chore:`, `fix:`, etc.) — write plain, descriptive commit messages.
-- **Nucleus PLUS v1.15:** clean-room reconstruction from disassembly only; do not copy proprietary Nucleus source code into the repo.
+- **Nucleus PLUS v1.15:** this is **not** a clean-room project (earlier work consulted real Nucleus PLUS v1.14 source), so never describe it as one in code, docs, or commit messages. Still do not paste proprietary Nucleus source code into the repo.
 - Keep `tools/progress.py` / `docs/progress/*` / `CHECKLIST.md` generated — never hand-edit them.

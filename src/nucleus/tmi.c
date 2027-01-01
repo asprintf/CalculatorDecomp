@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 */
-/* Clean-room Nucleus PLUS v1.15 tmi.c reconstructed from disassembly. */
+/* Nucleus PLUS v1.15 tmi.c reconstruction. */
 
 #include "nu_internal.h"
 

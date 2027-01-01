@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
-/* Clean-room Nucleus PLUS v1.15 pmc.c reconstructed from disassembly. */
+/* Nucleus PLUS v1.15 pmc.c reconstruction. */
 
 #include "nu_internal.h"
 

@@ -1,5 +1,5 @@
 /* CFLAGS: -Os */
-/* Clean-room libc and utility leaf helpers reconstructed from disassembly. */
+/* Libc and utility leaf helpers reconstructed from disassembly. */
 
 #include "libc.h"
 #include <stdarg.h>

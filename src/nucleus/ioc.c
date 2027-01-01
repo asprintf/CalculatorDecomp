@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 */
-/* Clean-room Nucleus PLUS v1.15 ioc.c reconstructed from disassembly. */
+/* Nucleus PLUS v1.15 ioc.c reconstruction. */
 
 #include "nu_internal.h"
 
@@ -15,7 +15,7 @@ int IOC_Delete_Driver(unsigned int *drv)
     return 0;
 }
 
-/* 0x00016C0C: clean-room I/O driver control block init and list registration. */
+/* 0x00016C0C: I/O driver control block init and list registration. */
 int IOC_Create_Driver(unsigned char *drv, const char *name, unsigned int assign_fn)
 {
     unsigned int i;

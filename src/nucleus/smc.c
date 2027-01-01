@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
-/* Clean-room Nucleus PLUS v1.15 smc.c reconstructed from disassembly. */
+/* Nucleus PLUS v1.15 smc.c reconstruction. */
 
 #include "nu_internal.h"
 
@@ -13,7 +13,7 @@ void SMC_Cleanup(struct NuWaitNode *n)
     CSC_Remove_From_List(&s->sem->susp_list, &s->link);
 }
 
-/* 0x0000992C: clean-room semaphore control block init and list registration. */
+/* 0x0000992C: semaphore control block init and list registration. */
 int SMC_Create_Semaphore(unsigned char *sem_p, const char *name, unsigned int init_count, int suspend_type)
 {
     struct NuSem *sem = (struct NuSem *)sem_p;

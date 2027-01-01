@@ -1,7 +1,7 @@
 #ifndef NCS_H
 #define NCS_H
 
-/* Clean-room NCS (OpenSSL 0.9.7m) bigint, ASN.1, and RSA prototypes. */
+/* NCS (OpenSSL 0.9.7m) bigint, ASN.1, and RSA prototypes. */
 
 #include "ncs_bn.h"
 

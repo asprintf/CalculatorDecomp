@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
-/* Clean-room Nucleus PLUS partition deallocation helper reconstructed from disassembly. */
+/* Nucleus PLUS partition deallocation helper reconstruction. */
 
 #include "nucleus.h"
 #include "nu_internal.h"

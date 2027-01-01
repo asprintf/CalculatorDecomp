@@ -1,7 +1,7 @@
 #ifndef NCS_BN_H
 #define NCS_BN_H
 
-/* Clean-room NCS (OpenSSL 0.9.7m) multi-precision bigint prototypes. */
+/* NCS (OpenSSL 0.9.7m) multi-precision bigint prototypes. */
 
 struct NcsBn;
 struct NcsBnCtx;

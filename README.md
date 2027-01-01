@@ -1,6 +1,6 @@
 # CalculatorDecomp
 
-Clean-room byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`).
+Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`).
 
 - **Target:** ARM926EJ-S (ARMv5TE), base `0x00000000`, SRAM `0xa402xxxx`, little-endian ARM mode
 - **Image:** 512 KB (two identical 256 KB halves)

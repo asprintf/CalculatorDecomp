@@ -1,4 +1,4 @@
-/* Clean-room Nucleus PLUS v1.15 internal declarations. */
+/* Nucleus PLUS v1.15 internal declarations. */
 #ifndef NU_INTERNAL_H
 #define NU_INTERNAL_H
 
@@ -52,7 +52,7 @@ extern int nu_alloc_cb_a360(unsigned int handle, void **out, unsigned int size);
 extern void zero_704_bytes(void *p);
 extern void zero_3x20_1d700(void *p);
 
-/* Clean-room Nucleus PLUS v1.15 internal structs (offsets verified from ROM). */
+/* Nucleus PLUS v1.15 internal structs (offsets verified from ROM). */
 struct NuSem {
     struct NuNode created;       /* +0x00 (12 B w/ trailing pad) */
     unsigned int id;             /* +0x0C ("SEMA") */

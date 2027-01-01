@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 -fno-tree-ter */
-/* Remaining clean-room Nucleus PLUS wrapper stubs. */
+/* Remaining Nucleus PLUS wrapper stubs. */
 
 #include "nu_internal.h"
 

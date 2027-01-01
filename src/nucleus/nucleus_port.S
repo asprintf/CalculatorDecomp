@@ -1,5 +1,5 @@
 /* BASE: 0x0000C680 SIZE: 0xB54 */
-/* Clean-room reconstruction of low-level ARM RTOS port (IRQ lock, stack frames,
+/* Reconstruction of low-level ARM RTOS port (IRQ lock, stack frames,
  * scheduler dispatch, context switch, HISR activation, and tick timer ISR). */
 
     .arm

@@ -1,7 +1,7 @@
 #ifndef NUCLEUS_H
 #define NUCLEUS_H
 
-/* Clean-room Nucleus PLUS v1.15 shared types, globals, and prototypes. */
+/* Nucleus PLUS v1.15 shared types, globals, and prototypes. */
 
 struct NuNode {
     struct NuNode *prev;

@@ -1,10 +1,11 @@
 # Third-Party Notices
 
-This repository contains original clean-room decompilation source code, tests,
-and tooling. The following third-party software, libraries, specifications, and
-trademarks are referenced, reconstructed, or used when building locally. They
-are **not** relicensed under CalculatorDecomp's `LICENSE`; each remains subject
-to its own owner's rights and license terms.
+This repository contains decompilation source code, tests, and tooling. It is
+**not** a clean-room project (see section 2). The following third-party
+software, libraries, specifications, and trademarks are referenced,
+reconstructed, or used when building locally. They are **not** relicensed under
+CalculatorDecomp's `LICENSE`; each remains subject to its own owner's rights
+and license terms.
 
 ---
 
@@ -30,13 +31,17 @@ OpenSSL License (BSD-style with advertising clause) and Original SSLeay License:
 
 ## 2. Mentor Graphics — Nucleus PLUS v1.15 (`src/nucleus/*`)
 
-The RTOS modules under `src/nucleus/` are clean-room reconstructions from
-disassembly targeting the **Nucleus PLUS v1.15** interface present in the
-TI-Nspire CX II BootROM (`Copyright MGC 2005 - Nucleus PLUS - v. 1.15`).
+The RTOS modules under `src/nucleus/` reconstruct the **Nucleus PLUS v1.15**
+code present in the TI-Nspire CX II BootROM (`Copyright MGC 2005 - Nucleus PLUS
+- v. 1.15`). They are **not** clean-room work: they were written from ROM
+disassembly, and proprietary Nucleus PLUS v1.14 source code was also consulted
+during development. At least `TCC_Create_Task` in `src/nucleus/tcc.c` was
+restructured to follow that source's layout.
 
 - Nucleus and Nucleus PLUS are trademarks/products of Mentor Graphics
   Corporation (now Siemens EDA).
-- No proprietary Nucleus PLUS source code is included in this repository.
+- Rights in Nucleus PLUS remain with its owner; CalculatorDecomp's `LICENSE`
+  does not grant any rights in it.
 - This project is not affiliated with, endorsed by, or sponsored by Mentor
   Graphics or Siemens.
 

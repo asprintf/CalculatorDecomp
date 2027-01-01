@@ -390,7 +390,7 @@ addr	name	evidence
 0x00009814	fatal_error_handler	src/fatal_err.c: fatal error handler with hooks and reset
 0x0000988C	SMC_Cleanup	src/nucleus/smc.c
 0x000098B4	SMC_Release_Semaphore	src/nucleus/smc.c: release Nucleus semaphore
-0x0000992C	SMC_Create_Semaphore	src/nucleus/smc.c: clean-room NU_Create_Semaphore
+0x0000992C	SMC_Create_Semaphore	src/nucleus/smc.c: NU_Create_Semaphore
 0x000099FC	SMC_Obtain_Semaphore	src/nucleus/smc.c: obtain Nucleus semaphore
 0x00009AD0	SMC_Delete_Semaphore	src/nucleus/smc.c: delete Nucleus semaphore
 0x00009E18	DMC_Cleanup	src/nucleus/dmc.c
@@ -403,7 +403,7 @@ addr	name	evidence
 0x0000A64C	DMF_Established_Memory_Pools	src/nucleus/dmf.c
 0x0000A770	DMF_Memory_Pool_Pointers	src/nucleus/dmf.c: collect up to max pointers from circular dynamic memory pool list g_nu_f724
 0x0000A808	TCC_Current_HISR_Pointer	src/nucleus/tcc.c
-0x0000A840	TCC_Register_LISR	src/nucleus/tcc.c: clean-room NU_Register_LISR
+0x0000A840	TCC_Register_LISR	src/nucleus/tcc.c: NU_Register_LISR
 0x0000A970	TCC_Dispatch_LISR	src/nucleus/tcc.c: dispatch IRQ vector or default handler
 0x0000A9C0	TCC_Time_Slice	src/nucleus/tcc.c: rotate task ready list on time-slice expiration
 0x0000AC8C	TCC_Suspend_Task	src/nucleus/tcc.c: suspend task control block
@@ -414,7 +414,7 @@ addr	name	evidence
 0x0000B158	TCC_Task_Timeout	src/nucleus/tcc.c: expire task timer and resume
 0x0000B29C	TCC_Terminate_Task	src/nucleus/tcc.c: terminate task control block
 0x0000B478	TCC_Delete_HISR	src/nucleus/tcc.c
-0x0000B518	TCC_Create_HISR	src/nucleus/tcc.c: clean-room NU_Create_HISR
+0x0000B518	TCC_Create_HISR	src/nucleus/tcc.c: NU_Create_HISR
 0x0000B608	TCC_Create_Task	src/nucleus/tcc.c: create Nucleus task control block
 0x0000B870	reset_entry	vector table @ 0x20
 0x0000B8D4	startup_get_boot_flag	src/startup.S: reads boot flag at 0xA4028268
@@ -793,7 +793,7 @@ addr	name	evidence
 0x00016AA0	IOC_Request_Driver	src/nucleus/nucleus_helpers.c
 0x00016AC8	IOC_Suspend_Driver	src/nucleus/tcc.c: release protect and suspend task
 0x00016BBC	IOC_Delete_Driver	src/nucleus/ioc.c
-0x00016C0C	IOC_Create_Driver	src/nucleus/ioc.c: clean-room NU_Create_Driver
+0x00016C0C	IOC_Create_Driver	src/nucleus/ioc.c: NU_Create_Driver
 0x00016CB4	IOF_Established_Drivers	src/nucleus/iof.c
 0x00016CCC	IOF_Driver_Pointers	src/nucleus/iof.c: collect up to max pointers from circular registered driver list g_nu_fcc4
 0x00016D2C	IOI_Initialize	Nucleus PLUS zero-init triple (fcb8,fcc4,fcc0)

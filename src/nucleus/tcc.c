@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
-/* Clean-room Nucleus PLUS v1.15 tcc.c reconstructed from disassembly. */
+/* Nucleus PLUS v1.15 tcc.c reconstruction. */
 
 #include "nu_internal.h"
 
@@ -64,7 +64,7 @@ void TCC_Time_Slice(unsigned char *task_p)
     TCT_Unprotect();
 }
 
-/* 0x0000B518: clean-room HISR control block init and list registration. */
+/* 0x0000B518: HISR control block init and list registration. */
 int TCC_Create_HISR(unsigned char *hisr, const char *name, unsigned int entry,
                  unsigned int prio, unsigned int stack_addr, unsigned int stack_size)
 {
@@ -96,7 +96,7 @@ int TCC_Create_HISR(unsigned char *hisr, const char *name, unsigned int entry,
     return 0;
 }
 
-/* 0x0000A840: clean-room LISR registration / unregistration. */
+/* 0x0000A840: LISR registration / unregistration. */
 int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
 {
     int rc = 0;

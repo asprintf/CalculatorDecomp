@@ -1,5 +1,5 @@
 /* CFLAGS: -O2 -funroll-loops --param max-unroll-times=2 -fno-strict-aliasing */
-/* Clean-room snprintf_wrapper (0x00013AF8), vsprintf_ext (0x00013B50),
+/* snprintf_wrapper (0x00013AF8), vsprintf_ext (0x00013B50),
  * and vsnprintf_bounded (0x000144D4). */
 
 #include <stdarg.h>
