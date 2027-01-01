@@ -723,7 +723,7 @@ int console_vprintf_ch(unsigned int ch, const char *fmt, va_list ap)
     if (DMC_Allocate_Memory(*(unsigned int *)((unsigned char *)dev + 20), &buf, 1024u, 0u) != 0)
         buf = 0;
     if (buf != 0) {
-        thunk_vsprintf_ext_0((int)buf, (int)fmt, *(int *)&ap);
+        thunk_vsprintf_ext_0(buf, fmt, ap);
         req[9] = (unsigned int)buf;
     } else {
         req[9] = (unsigned int)fmt;

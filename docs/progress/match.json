@@ -3285,8 +3285,8 @@
   },
   "00013B50": {
    "name": "vsprintf_ext",
-   "status": "differs",
-   "score": 0.109
+   "status": "match",
+   "score": 1.0
   },
   "000144D4": {
    "name": "vsnprintf_bounded",

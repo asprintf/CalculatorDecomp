@@ -1,6 +1,7 @@
 /* CFLAGS: -O2 -fno-strict-aliasing */
 /* Minimal C string/memory helpers (0x00015498..0x000156F8). */
 
+#include <stdarg.h>
 #include "libc.h"
 
 void *memset(void *dst, int val, unsigned int n)
@@ -114,14 +115,11 @@ void reverse_bytes(unsigned char *buf, unsigned int len)
     }
 }
 
-/* 0x00015BD4: read 8-byte aligned double from cursor; if negative, negate *out and return 1. */
-int va_arg_double_abs(unsigned int *ap, double *out)
+/* 0x00015BD4: read the next double argument; if negative, negate *out and return 1. */
+int va_arg_double_abs(va_list *ap, double *out)
 {
-    unsigned int p = (*ap + 7u) & ~7u;
-    double val;
+    double val = va_arg(*ap, double);
 
-    *ap = p + 8u;
-    val = *(const double *)p;
     *out = val;
     if (val < 0.0) {
         *out = -val;

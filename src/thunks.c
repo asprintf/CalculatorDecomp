@@ -412,7 +412,7 @@ void gpio_pin28_reset_12(void)
 }
 
 /* 0x00013B48 */
-void thunk_vsprintf_ext_0(int a, int b, int c) { vsprintf_ext(a, b, c, 0); }
+void thunk_vsprintf_ext_0(char *out, const char *fmt, va_list ap) { vsprintf_ext(out, fmt, ap, 0); }
 
 /* 0x000175D0 */
 void thunk_tmc_start_timer(unsigned int *node, unsigned int time) { TMC_Start_Timer(node, time); }
