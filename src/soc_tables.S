@@ -1,4 +1,4 @@
-/* BASE: 0x0000D1E0 SIZE: 0xF8 */
+/* BASE: 0x0000D1D4 SIZE: 0x10C */
 /* Early SoC / GPIO MMIO initialization (addr, value) tables used by startup.S. */
 
     .section .rodata, "a"
@@ -6,6 +6,9 @@
 
     .global soc_init_tbl_d1e0
     .global soc_init_tbl_d2b0
+
+    /* 0x0000D1D4: padding up to the 16-byte aligned table. */
+    .space  12
 
 soc_init_tbl_d1e0:
     .word   0x9000000C, 0x000000FF
@@ -41,3 +44,7 @@ soc_init_tbl_d2b0:
     .word   0xC0000018, 0x00000000
     .word   0x900B0018, 0x08002A4D
     .word   0x00000000, 0x00000000
+
+    /* 0x0000D2D8: code padding (two nops) up to the next 16-byte boundary. */
+    mov     r0, r0
+    mov     r0, r0

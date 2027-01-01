@@ -91,3 +91,41 @@ void dma_irq_dispatch(void)
     vic_enable_irq(3u);
 }
 
+/* 0x00016738: read the channel enable register. */
+unsigned int dma_get_enabled(void)
+{
+    return *(volatile unsigned int *)0xBC00001Cu;
+}
+
+/* 0x00016744: return 1 if channel ch is busy. */
+unsigned int dma_is_busy(unsigned int ch)
+{
+    return (*(volatile unsigned int *)0xBC000020u >> ch) & 1u;
+}
+
+#define DMA_CH_REG(ch, off) (*(volatile unsigned int *)(0xBC000100u + (off) + (ch) * 0x20u))
+#define DMA_CH_CSR(ch)  DMA_CH_REG(ch, 0x00u)
+#define DMA_CH_CFG(ch)  DMA_CH_REG(ch, 0x04u)
+#define DMA_CH_SRC(ch)  DMA_CH_REG(ch, 0x08u)
+#define DMA_CH_DST(ch)  DMA_CH_REG(ch, 0x0Cu)
+#define DMA_CH_SIZE(ch) DMA_CH_REG(ch, 0x14u)
+
+/* 0x0001678C: start a 32-bit memory copy on channel ch; cb(flags, arg) runs when it ends. */
+void dma_start(unsigned int ch, unsigned int src, unsigned int dst, unsigned int len,
+               unsigned int cb, unsigned int arg)
+{
+    nu_set_pair_ee4c(ch, cb, arg);
+    DMA_CH_CFG(ch) &= ~4u;
+    DMA_CH_CFG(ch) &= ~2u;
+    DMA_CH_CFG(ch) &= ~1u;
+    DMA_CH_CSR(ch) |= 4u;
+    DMA_CH_CSR(ch) |= 2u;
+    DMA_CH_CSR(ch) |= 0x70000u;
+    DMA_CH_CSR(ch) = (DMA_CH_CSR(ch) & ~0x3800u) | 0x1000u;
+    DMA_CH_CSR(ch) = (DMA_CH_CSR(ch) & ~0x700u) | 0x200u;
+    DMA_CH_CSR(ch) &= ~0x80u;
+    DMA_CH_SRC(ch) = src;
+    DMA_CH_DST(ch) = dst;
+    DMA_CH_SIZE(ch) = len >> 2;
+    DMA_CH_CSR(ch) |= 1u;
+}

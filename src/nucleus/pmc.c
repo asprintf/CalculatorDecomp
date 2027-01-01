@@ -57,3 +57,85 @@ int PMC_Allocate_Partition(unsigned char *pool_p, void **out, int suspend)
     return status;
 }
 
+/* 0x00016E7C: set up a partition pool and split its memory into free partitions. */
+int PMC_Create_Partition_Pool(unsigned char *pool_p, const char *name, void *start_addr,
+                              unsigned int pool_size, unsigned int part_size,
+                              unsigned char suspend_type)
+{
+    struct NuPartPool *pool = (struct NuPartPool *)pool_p;
+    struct NuPartHdr *hdr;
+    unsigned char *p;
+    int i;
+
+    TCT_Check_Stack();
+    pool->id = 0u;
+    for (i = 0; i < 8; i++)
+        pool->name[i] = name[i];
+    pool->start_addr = start_addr;
+    pool->pool_size = pool_size;
+    pool->part_size = part_size;
+    if (suspend_type == 6u)
+        pool->fifo_suspend = 1u;
+    else
+        pool->fifo_suspend = 0u;
+    pool->susp_list = 0;
+    pool->tasks_waiting = 0u;
+    pool->created.prev = 0;
+    pool->created.next = 0;
+    pool->available = 0u;
+    pool->allocated = 0u;
+    pool->available_list = 0;
+    part_size = ((part_size + 3u) / 4u) * 4u;
+    p = start_addr;
+    while (pool_size >= 8u + part_size) {
+        hdr = (struct NuPartHdr *)p;
+        hdr->pool = pool;
+        hdr->next = pool->available_list;
+        pool->available_list = hdr;
+        pool->available++;
+        pool_size = pool_size - (8u + part_size);
+        p = p + (8u + part_size);
+    }
+    TCT_Protect(&PMD_List_Protect);
+    pool->id = 0x50415254u;
+    CSC_Place_On_List((struct NuNode **)&g_nu_fccc, &pool->created);
+    g_nu_fcc8++;
+    TCT_Unprotect();
+    return 0;
+}
+
+/* 0x000170BC: remove a partition pool and wake its waiters with NU_POOL_DELETED. */
+int PMC_Delete_Partition_Pool(unsigned char *pool_p)
+{
+    struct NuPartPool *pool = (struct NuPartPool *)pool_p;
+    struct NuPartSusp *waiter;
+    struct NuPartSusp *next;
+    int preempt;
+
+    TCT_Check_Stack();
+    TCT_Protect(&TCD_System_Protect);
+    pool->id = 0u;
+    TCT_Unprotect();
+    TCT_Protect(&PMD_List_Protect);
+    CSC_Remove_From_List((struct NuNode **)&g_nu_fccc, &pool->created);
+    g_nu_fcc8--;
+    waiter = (struct NuPartSusp *)pool->susp_list;
+    preempt = 0;
+    while (waiter) {
+        TCT_Protect(&TCD_System_Protect);
+        waiter->ret_ptr = 0;
+        waiter->status = -43;
+        next = (struct NuPartSusp *)waiter->link.next;
+        preempt |= TCC_Resume_Task(waiter->task, 8u);
+        if (next == (struct NuPartSusp *)pool->susp_list)
+            waiter = 0;
+        else
+            waiter = next;
+        TCT_Set_Current_Protect(&PMD_List_Protect);
+        TCT_Unprotect_Specific(&TCD_System_Protect);
+    }
+    if (preempt)
+        TCT_Control_To_System();
+    TCT_Unprotect();
+    return 0;
+}

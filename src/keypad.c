@@ -19,6 +19,11 @@
 unsigned char g_keypad_state[0x87C] = { 0 };
 extern unsigned int g_keypad_ptr;
 struct KeyPair { unsigned char row, col; };
+struct KeypadTable {
+    struct KeyPair chords_00[6][4];
+    struct KeyPair key_30;
+    struct KeyPair digits[10];
+};
 
 /* 0x0000E274: sum popcounts across 9 keypad halfwords. */
 unsigned char keypad_total_pressed(void)
@@ -153,3 +158,64 @@ void keypad_wait_release(void)
     }
 }
 
+/* 0x0000E338 */
+int keypad_get_00(void)
+{
+    return keypad_match_chord((const struct KeyPair *)g_keypad_ptr);
+}
+
+/* 0x0000E370 */
+int keypad_get_20(void)
+{
+    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x20u));
+}
+
+/* 0x0000E398 */
+int keypad_get_18(void)
+{
+    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x18u));
+}
+
+/* 0x0000E3AC */
+int keypad_get_10(void)
+{
+    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x10u));
+}
+
+/* 0x0000E3C0 */
+int keypad_get_08(void)
+{
+    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x08u));
+}
+
+/* 0x0000E3D4: check that the key at table offset 0x30 is the only one pressed. */
+int keypad_only_key_30(void)
+{
+    const struct KeypadTable *tbl = (const struct KeypadTable *)g_keypad_ptr;
+    unsigned char col = tbl->key_30.col;
+    unsigned char row = tbl->key_30.row;
+
+    if (keypad_total_pressed() != 1u)
+        return 0;
+    return keypad_is_key_pressed(row, col) != 0;
+}
+
+/* 0x0000E414: check that digit key n (0..9) is the only one pressed. */
+int keypad_only_digit(unsigned int n)
+{
+    if (n <= 9u) {
+        const struct KeypadTable *tbl = (const struct KeypadTable *)g_keypad_ptr;
+        unsigned char col = tbl->digits[n].col;
+        unsigned char row = tbl->digits[n].row;
+
+        if (keypad_total_pressed() == 1u)
+            return keypad_is_key_pressed(row, col) != 0;
+    }
+    return 0;
+}
+
+/* 0x0000E478: replace the saved key matrix. */
+void keypad_set_state(const void *src)
+{
+    memcpy(g_keypad_state, src, 18);
+}

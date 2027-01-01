@@ -27,12 +27,12 @@ struct DrvObj {
 };
 
 struct DrvInfo8364 {
-    unsigned int pad[3];
+    unsigned char bytes_00[12];
     unsigned int shift;
-    unsigned int pad2;
+    unsigned int field_10;
     unsigned int mult;
     unsigned int count;
-    unsigned int pad3[3];
+    unsigned char bytes_1c[12];
     unsigned int field_28;
 };
 

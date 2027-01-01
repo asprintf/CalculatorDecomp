@@ -2061,8 +2061,8 @@ def main():
         ("drv25_read_u16_3eb", ROM_BASE + 0x00007848,
          [((BUF_BASE,), make_drv3_env(0xA402A714, arg0=0x2222, write_u16=0x1357))],
          [(BUF_BASE, 2), (LOG_BUF3, 8)]),
-        ("drv25_write_pkt", ROM_BASE + 0x00007890,
-         [((0x11, 0x22, 0x33445566, 0x3EC), make_drv3_env(0xA402A714, arg0=0x9999))],
+        ("drv25_write_pkt", ROM_BASE + 0x0000788C,
+         [((0x11, 0x22, 0x33445566), make_drv3_env(0xA402A714, arg0=0x9999))],
          [(LOG_BUF3, 8)]),
         ("drv_7fcc_cmd_3ee", ROM_BASE + 0x000080E4,
          [((0,), {0xA402A730: struct.pack("<I", 0), 0x00011578: STUB_RET0}),
@@ -5733,6 +5733,10 @@ def main():
     for _nm, _ra in _new_m_syms:
         if _nm in syms:
             _AUTO_STUB_MIRROR[_ra] = syms[_nm]
+    with open(ROOT / "decomp/names.tsv") as f:
+        rom_syms = {r["name"]: int(r["addr"], 16) for r in csv.DictReader(f, delimiter="\t")}
+    with open(ROOT / "decomp/data_syms.tsv") as f:
+        data_syms = {r["name"]: int(r["addr"], 16) for r in csv.DictReader(f, delimiter="\t")}
 
     # Build minimal valid Nucleus dynamic pool at BUF_BASE + 0x1000 (header=68B, 2 blocks).
     def _mk_pool(paddr=BUF_BASE + 0x1000, blk_sz=0x100, min_alloc=4, avail=0x100, free=1, waiter=0):
@@ -6645,6 +6649,415 @@ def main():
          [(BUF_BASE + 48, 4)]),
     ]
     tests.extend(batch_m_tests)
+
+    # Recording stubs: every call appends (r0..r3, stub index) to a log in scratch RAM, which
+    # the dirty-page check compares, so call order and arguments must agree with the ROM.
+    rec_code = BUF_BASE + 0xC000
+    rec_log = BUF_BASE + 0xD000
+
+    def rec_handler(idx, ret=0):
+        return {rec_code + idx * 0x40: struct.pack(
+            "<15I",
+            0xE92D0030,  # push {r4, r5}
+            0xE59F4024,  # ldr r4, =rec_log
+            0xE5945000,  # ldr r5, [r4]
+            0xE2855014,  # add r5, r5, #20
+            0xE5845000,  # str r5, [r4]
+            0xE0844005,  # add r4, r4, r5
+            0xE59F5014,  # ldr r5, =idx
+            0xE884002F,  # stm r4, {r0-r3, r5}
+            0xE8BD0030,  # pop {r4, r5}
+            0xE59F000C,  # ldr r0, =ret
+            0xE12FFF1E,  # bx lr
+            0, rec_log, idx, ret & 0xFFFFFFFF)}
+
+    def rec(**rets):
+        """Replace the named functions, in ROM and ELF, with recording stubs."""
+        mem = {}
+        for idx, (fn, ret) in enumerate(rets.items()):
+            mem.update(rec_handler(idx, ret))
+            jump = struct.pack("<2I", 0xE51FF004, rec_code + idx * 0x40)  # ldr pc, [pc, #-4]
+            mem[rom_syms[fn]] = jump
+            if fn in syms:
+                mem[syms[fn]] = jump
+        return mem
+
+    def words(*vals):
+        return struct.pack(f"<{len(vals)}I", *[v & 0xFFFFFFFF for v in vals])
+
+    def gvar(name, *vals):
+        return {data_syms[name]: words(*vals)}
+
+    rn = random.Random(20270101)
+    u32 = lambda: _auto_rand_u32(rn)
+    B = BUF_BASE
+    nu_rec = dict(TCT_Check_Stack=0, TCT_Protect=0, TCT_Unprotect=0, TCT_Unprotect_Specific=0,
+                  TCT_Set_Current_Protect=0, TCT_Control_To_System=0)
+
+    def resize_case():
+        """Pool at B+0x1000, blocks prev/hdr/next/after in one ring, free list through `search`."""
+        pool, b0, hdr = B + 0x1000, B + 0x1100, B + 0x1200
+        cur = rn.randrange(8, 0x100, 4)
+        nxt = hdr + 16 + cur
+        gap = rn.randrange(0x18, 0x100, 4)
+        aft = nxt + gap
+        nfree = rn.randint(0, 1)
+        search = rn.choice((nxt, aft)) if nfree else aft
+        fl = (nxt, aft) if nfree else (aft, aft)
+        size = rn.choice((cur, cur - 4, cur + 4, cur + gap, cur + gap - 20, cur + gap + 4, 0,
+                          max(cur - 20, 0), max(cur - 40, 0), rn.randrange(0, 0x200)))
+        mem = rec(**nu_rec)
+        mem.update({
+            pool: bytes(0x28) + words(rn.choice((4, 8, 20)), 0x1000, b0, search),
+            b0: words(hdr, aft, 0, pool, 0, 0),
+            hdr: words(nxt, b0, 0, pool, 0x11, 0x22),
+            nxt: words(aft, hdr, nfree, pool, aft, aft),
+            aft: words(b0, nxt, 1, pool, fl[0], fl[0]),
+        })
+        return (hdr + 16, size), mem
+
+    def delete_pool_case(list_off, task_off, n):
+        """Pool at B with n suspended waiters in a ring at B+0x200."""
+        w = [B + 0x200 + i * 0x40 for i in range(n)]
+        mem = rec(CSC_Remove_From_List=0, TCC_Resume_Task=rn.randint(0, 1), **nu_rec)
+        mem[B] = bytes(rn.getrandbits(8) for _ in range(list_off)) + words(w[0] if w else 0)
+        for i, a in enumerate(w):
+            blk = bytearray(0x20)
+            struct.pack_into("<2I", blk, 0, w[i - 1], w[(i + 1) % n])
+            struct.pack_into("<I", blk, task_off, B + 0x800 + i * 0x100)
+            mem[a] = bytes(blk)
+        mem.update(gvar("DMD_Total_Pools", 3))
+        mem.update(gvar("g_nu_fcc8", 3))
+        return (B,), mem
+
+    def pool_info_case(pid, fifo, waiting):
+        pool = bytearray(0x44)
+        struct.pack_into("<I8s4I", pool, 0x14, pid, b"POOLNAME", *(u32() for _ in range(4)))
+        pool[0x38] = fifo
+        struct.pack_into("<2I", pool, 0x3C, waiting, B + 0x200 if waiting else 0)
+        return ((B, *(B + 0x400 + i * 0x10 for i in range(8))),
+                {B: bytes(pool), B + 0x200: words(0, 0, 0, 0, 0, 0xABCD1234), **rec(**nu_rec)})
+
+    lut = bytes([0] + [(x & -x).bit_length() - 1 for x in range(1, 256)])
+
+    def signal_shell_case():
+        prio = rn.choice((0, 9, 77, 130, 255))
+        alone = rn.randint(0, 1)
+        others = rn.choice((0, 1 << rn.randint(0, 31)))
+        other = B + 0x300
+        task = bytearray(0x98)
+        task[0x1A] = prio
+        struct.pack_into("<I", task, 0x3C, rn.choice((0, 0x1234, 0x1234)))
+        struct.pack_into("<3I", task, 0x44, *((B, B) if alone else (other, other)), 1 << (prio >> 3))
+        struct.pack_into("<2I", task, 0x50, data_syms["g_nu_f794"] + 4 * prio, data_syms["g_nu_f74c"] + (prio >> 3))
+        task[0x58:0x5B] = bytes((1 << (prio & 7), rn.choice((0, 5, 5)), 1))
+        struct.pack_into("<3I", task, 0x8C, rn.getrandbits(3), rn.getrandbits(3),
+                         rn.choice((0, rec_code + 15 * 0x40)))
+        group = bytearray(32)
+        for g in range(32):
+            if others >> g & 1:
+                group[g] = 1 << rn.randint(0, 7)
+        group[prio >> 3] |= 1 << (prio & 7)
+        ready = [B + 0x4000 + 0x100 * (x & 15) for x in range(256)]
+        ready[prio] = rn.choice((B, B if alone else other))
+        return (), {
+            B: bytes(task), other: bytes(0x44) + words(B, B),
+            data_syms["g_nu_f794"]: words(*ready),
+            data_syms["g_nu_f74c"]: bytes(group),
+            data_syms["g_nu_prio_lut_8168"]: lut,
+            **gvar("g_nu_fc5c", others | 1 << (prio >> 3)),
+            **gvar("g_nu_fc4c", rn.choice((prio, prio, 3, 256))),
+            **gvar("TCD_Current_Thread", B),
+            **rec(TCT_Set_Execute_Task=0, TCT_Signal_Exit=0, **nu_rec), **rec_handler(15)}
+
+    def resume_case(prot, ret):
+        return ((B + 0x200,), {B: bytes(0x38) + words(prot), **gvar("TCD_Current_Thread", B),
+                               **rec(TCC_Resume_Task=ret, **nu_rec)})
+
+    def bn(addr, data, limbs, neg=0):
+        return {addr: words(data, len(limbs), 8, neg, 0), data: words(*limbs)}
+
+    def asn1(addr, typ, data, null=False):
+        return {addr: words(len(data), typ, 0 if null else addr + 0x40, 0), addr + 0x40: data.ljust(16, b"\xEE")}
+
+    def asn1_pair():
+        a = rn.randbytes(rn.randint(0, 6))
+        b = rn.choice((a, rn.randbytes(len(a)), rn.randbytes(rn.randint(0, 6))))
+        return ((B, B + 0x100), {**asn1(B, rn.choice((2, 0x102)), a), **asn1(B + 0x100, rn.choice((2, 0x102)), b)})
+
+    def keypad_case(args, down):
+        tbl = bytes(x for i in range(0x50 // 2) for x in (i % 9, i % 11))
+        state = [0] * 9
+        for r, c in down:
+            state[r] |= 1 << c
+        return args, {**gvar("g_keypad_ptr", B), B: tbl, data_syms["g_keypad_state"]: struct.pack("<9H", *state)}
+
+    key_sets = ([], [(0, 0)], [(6, 2)], [(7, 3)], [(6, 2), (0, 0)], [(r, c) for r in range(9) for c in range(11)])
+    none = [((), {})]
+    batch_n_tests = [
+        ("auth_set_dev_mode", ROM_BASE + 0x00001100, [((), rand_auth()) for _ in range(4)], []),
+        ("auth_toggle_table_mode", ROM_BASE + 0x00001114, [((), rand_auth()) for _ in range(8)], []),
+        ("auth_key_size_a", ROM_BASE + 0x0000114C, none, []),
+        ("auth_get_key_a0", ROM_BASE + 0x00001158, none, []),
+        ("auth_get_key_a1", ROM_BASE + 0x00001164, none, []),
+        ("auth_get_key_a2", ROM_BASE + 0x00001170, none, []),
+        ("auth_key_size_b", ROM_BASE + 0x0000117C, none, []),
+        ("auth_get_key_b0", ROM_BASE + 0x00001188, none, []),
+        ("auth_get_key_b1", ROM_BASE + 0x00001194, none, []),
+        ("auth_get_key_b2", ROM_BASE + 0x000011A0, none, []),
+        ("isrmgr_clear_slot", ROM_BASE + 0x00002AD8,
+         [((s,), gvar("g_irq_tbl_9438", i, *(u32() for _ in range(66))))
+          for i in (0, 1) for s in (0, 5, 32, 33, 0xFFFFFFFF)], []),
+        ("isrmgr_get_slot", ROM_BASE + 0x00002B14,
+         [((s, out), gvar("g_irq_tbl_9438", i, *(u32() for _ in range(66))))
+          for i in (0, 1) for s in (0, 5, 32, 33, 0xFFFFFFFF) for out in (0, B)], []),
+        ("nand_geom_block_pages", ROM_BASE + 0x00003ED4, [((), rand_geom()) for _ in range(8)], []),
+        ("drv_clear_handle_24", ROM_BASE + 0x00005C44, [((), gvar("g_drv_h_24", 5))], []),
+        ("drv_clear_handle_25", ROM_BASE + 0x000077D8, [((), gvar("g_drv_h_25", 5))], []),
+        ("drv_clear_handle_8", ROM_BASE + 0x0001208C, [((), gvar("g_drv_h_8", 5))], []),
+        ("console_cmd_3ee", ROM_BASE + 0x00008128,
+         [((), {data_syms["g_flag_a402a72c"]: bytes([v]), **rec(drv_7fcc_cmd_3ee=v + 7)}) for v in (0, 1, 255)], []),
+        ("console_write_buf", ROM_BASE + 0x00008344,
+         [((B, 12), {data_syms["g_flag_a402a72c"]: bytes([v]), **rec(drv7_cmd_3e9_write_buf=-v)}) for v in (0, 1)], []),
+        ("uart_restore_regs", ROM_BASE + 0x00008918,
+         [((0,), {})] + [((B,), {B: words(B + 0x200, *(u32() for _ in range(15)))}) for _ in range(4)], []),
+        ("thunk_uart_restore_regs", ROM_BASE + 0x00008750,
+         [((0,), {})] + [((B,), {B: words(B + 0x200, *(u32() for _ in range(15)))}) for _ in range(4)], []),
+        ("timer_restore_sp804_all", ROM_BASE + 0x00009594,
+         [((0,), {})] + [((B,), {B: words(*(u32() for _ in range(15)))}) for _ in range(6)], []),
+        ("DMC_Memory_Block_Size", ROM_BASE + 0x00009BA4,
+         [((B + 0x110,), {B + 0x100: words(B + 0x110 + n, 0, 0, pool),
+                          **rec(DMF_Memory_Pool_Pointers=cnt), **gvar("g_nu_pool_ptrs", B + 0x500, B + 0x600, B + 0x700)})
+          for n in (16, 400) for cnt in (0, 1, 3) for pool in (B + 0x500, B + 0x700, B + 0x900)], []),
+        ("DMC_Resize_Memory", ROM_BASE + 0x00009C20, [resize_case() for _ in range(300)], []),
+        ("DMC_Delete_Memory_Pool", ROM_BASE + 0x0000A138,
+         [delete_pool_case(0x40, 0x14, n) for n in (0, 1, 2, 3) for _ in range(4)], []),
+        ("PMC_Delete_Partition_Pool", ROM_BASE + 0x000170BC,
+         [delete_pool_case(0x38, 0x10, n) for n in (0, 1, 2, 3) for _ in range(4)], []),
+        ("DMF_Memory_Pool_Information", ROM_BASE + 0x0000A664,
+         [((0,) + (B + 0x400,) * 8, rec(**nu_rec))] +
+         [pool_info_case(pid, fifo, w) for pid in (0x44594E41, 0) for fifo in (0, 1) for w in (0, 2)], []),
+        ("TCC_Current_Task_Pointer", ROM_BASE + 0x0000A7D0,
+         [((), {**gvar("TCD_Current_Thread", c), B: words(0, 0, 0, tid)})
+          for c in (0, B) for tid in (0x5441534B, 0x48495352)], []),
+        ("CRYPTO_thread_id", ROM_BASE + 0x0001A830,
+         [((), {**gvar("TCD_Current_Thread", c), B: words(0, 0, 0, tid)})
+          for c in (0, B) for tid in (0x5441534B, 0x48495352)], []),
+        ("TCC_Signal_Shell", ROM_BASE + 0x0000AA48, [signal_shell_case() for _ in range(300)], []),
+        ("TCC_Relinquish", ROM_BASE + 0x0000AC18,
+         [((), {B: bytes(0x1A) + bytes([prio]) + bytes(0x2D) + words(nx, 0, B + 0x200),
+                **gvar("TCD_Current_Thread", B), **gvar("g_nu_fc4c", cur), **gvar("g_nu_f794", *range(1, 257)),
+                **rec(TCT_Set_Execute_Task=0, **nu_rec)})
+          for prio, cur in ((5, 5), (5, 4), (255, 255)) for nx in (B, B + 0x300)], []),
+        ("TCC_Resume_Service", ROM_BASE + 0x0000B224,
+         [((B + 0x200,), {**gvar("TCD_Current_Thread", 0), **rec(TCC_Resume_Task=r, **nu_rec)}) for r in (0, 1)] +
+         [resume_case(p, r) for p in (0, B + 0x400) for r in (0, 1)], []),
+        ("IOC_Resume_Driver", ROM_BASE + 0x00016B38,
+         [resume_case(p, r) for p in (0, B + 0x400) for r in (0, 1)], []),
+        ("TCC_Reset_Task", ROM_BASE + 0x0000B400,
+         [((B, 0x1111, 0x2222), {B: bytes([0xA5]) * 0x18 + bytes([st]) + bytes([0xA5]) * 0x60,
+                                 **rec(TCT_Build_Task_Stack=0, **nu_rec)}) for st in (0, 1, 10, 11, 12, 13)], []),
+        ("TCC_Delete_Task", ROM_BASE + 0x0000B4C8,
+         [((B,), {B: b"\xA5" * 32, **gvar("g_nu_fc60", 4), **rec(CSC_Remove_From_List=0, **nu_rec)})], []),
+        ("PMC_Create_Partition_Pool", ROM_BASE + 0x00016E7C,
+         [((B, B + 0x100, B + 0x1000, total, part, susp),
+           {B: b"\xA5" * 0x3C, B + 0x100: b"PARTPOOL", **gvar("g_nu_fcc8", 2), **rec(CSC_Place_On_List=0, **nu_rec)})
+          for total in (0, 64, 1000) for part in (1, 16, 57, 2000) for susp in (6, 11)], []),
+        ("boot_assert_failed", ROM_BASE + 0x0000D368,
+         [((B, 123), {B: b"file.c\0", **rec(console_printf=0, boot_f3a0=0)})], []),
+        ("boot_reboot", ROM_BASE + 0x0000D3CC, [((), rec(boot_reboot_or_poweroff=0))], []),
+        ("stub_clear_dea0", ROM_BASE + 0x0000DEA0, [((B,), {B: words(99)})], []),
+        ("thunk_memcpy", ROM_BASE + 0x0000DF64, [((B, B + 0x1000, n), rand_buf_pair()) for n in (0, 1, 32, 77)], []),
+        ("thunk_memset", ROM_BASE + 0x0000DF68, [((B, 0x5A, n), rand_buf_pair()) for n in (0, 1, 32, 77)], []),
+        ("boot_xmodem_update_nor", ROM_BASE + 0x0000DF80,
+         [((chk, 0x77), rec(console_printf=0, xmodem_recv_stream=err, TCC_Task_Sleep=0, batt_is_ok=batt,
+                            drv20_cmd_3fe=erase, drv20_cmd_3f2=prog))
+          for chk, err, batt, erase, prog in ((0, 0, 0, 0, 0), (1, 0, 0, 0, 0), (1, 0, 1, 0, 0), (1, 0, 1, 1, 0),
+                                              (0, 0, 0, 0, 1), (0, 3, 0, 0, 0), (0, 256, 0, 0, 0))], []),
+        ("keypad_get_00", ROM_BASE + 0x0000E338, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_get_20", ROM_BASE + 0x0000E370, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_get_18", ROM_BASE + 0x0000E398, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_get_10", ROM_BASE + 0x0000E3AC, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_get_08", ROM_BASE + 0x0000E3C0, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_only_key_30", ROM_BASE + 0x0000E3D4, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_only_digit", ROM_BASE + 0x0000E414,
+         [keypad_case((n,), k) for n in (0, 1, 9, 10, 0xFFFFFFFF)
+          for k in (*key_sets, [(min(n + 25, 34) % 9, min(n + 25, 34) % 11)])], []),
+        ("keypad_set_state", ROM_BASE + 0x0000E478, [((B,), rand_buf_pair(32))], []),
+        ("thunk_console_puts", ROM_BASE + 0x0000F3F8, [((B,), rec(console_puts=0))], []),
+        ("version_major", ROM_BASE + 0x0000FB24, [((v,), {}) for v in (0, 0x12345678, 0xFFFFFFFF)], []),
+        ("version_minor", ROM_BASE + 0x0000FB2C, [((v,), {}) for v in (0, 0x12345678, 0xFFFFFFFF)], []),
+        ("version_build", ROM_BASE + 0x0000FB38, [((v,), {}) for v in (0, 0x12345678, 0xFFFFFFFF)], []),
+        ("boot_empty_str", ROM_BASE + 0x0000FB44, none, []),
+        ("boot_const_290", ROM_BASE + 0x0000FF1C, none, []),
+        ("boot_const_2a0", ROM_BASE + 0x0000FF24, none, []),
+        ("sdram_top_region_1", ROM_BASE + 0x0001100C,
+         [((), rec(get_cached_clamp127=v)) for v in (0, 32, 64, 127)], []),
+        ("sdram_top_region_2", ROM_BASE + 0x00011034,
+         [((), rec(get_cached_clamp127=v)) for v in (0, 32, 64, 127)], []),
+        ("thunk_dmc_deallocate", ROM_BASE + 0x000112D8, [((B,), rec(DMC_Deallocate_Memory=-5))], []),
+        ("alloc_4k_table", ROM_BASE + 0x0001132C, [((), rec(Dyn_Alloc_Zero_Words=B))], []),
+        ("alloc_1k_table", ROM_BASE + 0x00011338, [((), rec(Dyn_Alloc_Zero_Words=B))], []),
+        ("misc_set_chip_id", ROM_BASE + 0x000113D4, [((u32(), u32()), {}) for _ in range(4)], []),
+        ("misc_set_field_8", ROM_BASE + 0x00011684, [((u32(),), {}) for _ in range(4)], []),
+        ("is_model_10_tag0", ROM_BASE + 0x00011784,
+         [((), {**gvar("g_misc_id", i, tag), **rec(misc_cache_chip_id=0)})
+          for i in (0x10, 0x101) for tag in (0, 1, 0x100)], []),
+        ("thunk_is_model_101", ROM_BASE + 0x000117B8, [((), rec(is_model_101=v)) for v in (0, 1)], []),
+        ("thunk_is_model_10", ROM_BASE + 0x000117BC, [((), rec(is_model_10=v)) for v in (0, 1)], []),
+        ("drv8_reset_info", ROM_BASE + 0x000126AC,
+         [((), {data_syms["g_drv_info_8364"]: b"\xA5" * 48, **gvar("g_drv8_info_initialized", 1)})], []),
+        ("nand_raw_cmd_3ee", ROM_BASE + 0x000126E0, [((u32(), u32()), rec(drv8_cmd_3ee=3)) for _ in range(4)], []),
+        ("nand_raw_cmd_3ec", ROM_BASE + 0x00012704, [((u32(), u32(), u32()), rec(drv8_cmd_3ec=3)) for _ in range(4)], []),
+        ("nand_raw_cmd_3eb", ROM_BASE + 0x00012720, [((u32(), u32(), u32()), rec(drv8_cmd_3eb=3)) for _ in range(4)], []),
+        ("sha256_hw_test_reg8", ROM_BASE + 0x00012E80, [((u32(),), {0xCC000008: words(u32())}) for _ in range(6)], []),
+        ("gpio_swap_ec1c_mode", ROM_BASE + 0x00012E98,
+         [((u32(),), {data_syms["g_var_ec1c"]: bytes([v])}) for v in (0, 1, 255)], []),
+        ("gpio_pin28_pulse_13", ROM_BASE + 0x00013080, [((), rec(gpio_pin28_pulse=0, drv15_set_u32_401=0))], []),
+        ("vic_init_irq_map", ROM_BASE + 0x00013228, [((), gvar("g_var_ec58", 1))], []),
+        ("vic_get_periph_id", ROM_BASE + 0x00013424,
+         [((), {VIC_BASE + 0xFE0: words(*(u32() for _ in range(4)))}) for _ in range(6)], []),
+        ("pool_set_fallback", ROM_BASE + 0x00013788, [((v,), gvar("g_pool_8488", 9)) for v in (0, B)], []),
+        ("pool_add_range", ROM_BASE + 0x00013820,
+         [(a, gvar("g_range_tbl_ed80", n))
+          for a in ((B, 0x1000, 0x200, 64), (0, 1, 2, 3), (1, 0, 2, 3), (1, 2, 0, 3), (1, 2, 3, 0))
+          for n in (0, 4, 9, 10, 0xFFFFFFFF)], []),
+        ("rand_r", ROM_BASE + 0x00015398, [((B,), {B: words(v)}) for v in (0, 1, *(u32() for _ in range(20)))], []),
+        ("dma_get_enabled", ROM_BASE + 0x00016738, [((), {0xBC00001C: words(u32())}) for _ in range(3)], []),
+        ("dma_is_busy", ROM_BASE + 0x00016744, [((c,), {0xBC000020: words(0xA5)}) for c in range(8)], []),
+        ("dma_start", ROM_BASE + 0x0001678C,
+         [((c, u32(), u32(), u32(), u32(), u32()),
+           {0xBC000100: words(*(u32() for _ in range(64))), **rec(nu_set_pair_ee4c=0)}) for c in range(8)], []),
+        ("ncs_free_result", ROM_BASE + 0x00017AB0,
+         [((0,), {}), ((B,), {})] + [((B,), {B: words(B + 0x100), **rec(DMC_Deallocate_Memory=r)}) for r in (0, -4)], []),
+        ("vtable89c4_call_fn0", ROM_BASE + 0x00017C30,
+         [((0,), {})] +
+         [((B,), {B: words(0, a, o) + struct.pack("<H2B", h, k, ch), B + 0x200: words(0x1234),
+                  **gvar("g_vtable_89c4", rec_code, 0, 0, rec_code + 0x40), **rec_handler(0, 5), **rec_handler(1, 6)})
+          for a, o, h, k, ch in ((B + 0x100, B + 0x200, 8, 4, 0), (B + 0x100, B + 0x200, 8, 4, 1),
+                                 (B + 0x100, B + 0x200, 8, 4, 2), (0, B + 0x200, 8, 4, 0), (B + 0x100, 0, 8, 4, 0),
+                                 (B + 0x100, B + 0x200, 0, 4, 0), (B + 0x100, B + 0x200, 8, 0, 0))], []),
+        ("asn1_add_error", ROM_BASE + 0x00019288, [((B, u32()), {}) for _ in range(3)], []),
+        ("ASN1_STRING_cmp", ROM_BASE + 0x00019298, [asn1_pair() for _ in range(60)], []),
+        ("ASN1_INTEGER_cmp", ROM_BASE + 0x00019EB0, [asn1_pair() for _ in range(20)], []),
+        ("ASN1_STRING_new", ROM_BASE + 0x00019360, [((), rec(ASN1_STRING_type_new=B))], []),
+        ("ASN1_INTEGER_new", ROM_BASE + 0x00019730, [((), rec(ASN1_STRING_type_new=B))], []),
+        ("ASN1_INTEGER_free", ROM_BASE + 0x000197D8, [((B,), rec(ASN1_STRING_free=0))], []),
+        ("ASN1_INTEGER_get", ROM_BASE + 0x00019648,
+         [((0,), {})] + [((B,), asn1(B, typ, rn.randbytes(n), null))
+                         for typ in (2, 0x102, 3) for n in range(6) for null in (False, True)], []),
+        ("BN_mask_bits", ROM_BASE + 0x0001A160,
+         [((B, n), bn(B, B + 0x100, [rn.choice((0, 0x80, u32())) for _ in range(k)]))
+          for k in (0, 1, 3, 5) for n in (0, 1, 31, 32, 33, 64, 95, 96, 159, 160, 500)], []),
+        ("ncs_free_locks", ROM_BASE + 0x0001A708,
+         [((), {**gvar("g_ncs_locks", *(rn.choice((0, B + 0x100 * i)) for i in range(10))),
+                **rec(nu_delete_sem_and_free=0)}) for _ in range(6)], []),
+        ("ncs_locks_attach", ROM_BASE + 0x0001A800, [((r,), rec(ncs_init_locks=0)) for r in range(5)], []),
+        ("BN_mod_exp", ROM_BASE + 0x0001D584,
+         [((B, B + 0x20, B + 0x40, B + 0x60, B + 0x80),
+           {**bn(B + 0x60, B + 0x200, m), **rec(BN_mod_exp_mont=1, BN_mod_exp_recp=2)}) for m in ([], [6], [7], [7, 1])], []),
+    ]
+    for _nm, _ra in (("boot_info_get_46", ROM_BASE + 0x0000FB68), ("boot_info_get_44", ROM_BASE + 0x0000FB90),
+                     ("boot_info_get_4c", ROM_BASE + 0x0000FBB8), ("boot_info_get_04", ROM_BASE + 0x0000FBE0),
+                     ("boot_info_get_00", ROM_BASE + 0x0000FC08)):
+        batch_n_tests.append((_nm, _ra, [
+            ((), {0xA4012EB0: rn.randbytes(0x50), 0xA403F600: rn.randbytes(0x50), **rec(is_model_101=v)})
+            for v in (0, 1)], []))
+    for _nm, _ra in (("drv_get_info_01", ROM_BASE + 0x00012590), ("drv_get_info_00", ROM_BASE + 0x000125A8),
+                     ("drv_get_info_24", ROM_BASE + 0x00012608), ("drv_get_info_10", ROM_BASE + 0x00012620)):
+        batch_n_tests.append((_nm, _ra, [
+            ((), {data_syms["g_drv_info_8364"]: rn.randbytes(44), **rec(drv8_init_info_3e8=0)}) for _ in range(3)], []))
+    for _nm, _ra in (("vic_select_fiq", ROM_BASE + 0x0001332C), ("vic_softint_set", ROM_BASE + 0x000133A0),
+                     ("vic_softint_clear", ROM_BASE + 0x000133C4), ("vic_raw_pending", ROM_BASE + 0x0001345C)):
+        batch_n_tests.append((_nm, _ra, [
+            ((i,), {**gvar("g_vic_irq_map", *(rn.randint(0, 31) for _ in range(33))),
+                    VIC_BASE: words(*(u32() for _ in range(16)))}) for i in (0, 1, 17, 31)], []))
+    # Constant-return and empty functions.
+    for _nm, _ra in (
+        ("pmu_nop_5f08", ROM_BASE + 0x00005F08),
+        ("pmu_nop_5f0c", ROM_BASE + 0x00005F0C),
+        ("stub_zero_de28", ROM_BASE + 0x0000DE28),
+        ("stub_zero_de30", ROM_BASE + 0x0000DE30),
+        ("stub_zero_de38", ROM_BASE + 0x0000DE38),
+        ("stub_zero_de40", ROM_BASE + 0x0000DE40),
+        ("stub_nop_de54", ROM_BASE + 0x0000DE54),
+        ("stub_zero_de58", ROM_BASE + 0x0000DE58),
+        ("stub_zero_de60", ROM_BASE + 0x0000DE60),
+        ("stub_zero_de68", ROM_BASE + 0x0000DE68),
+        ("stub_zero_de70", ROM_BASE + 0x0000DE70),
+        ("stub_zero_de78", ROM_BASE + 0x0000DE78),
+        ("stub_zero_de88", ROM_BASE + 0x0000DE88),
+        ("stub_zero_de90", ROM_BASE + 0x0000DE90),
+        ("stub_minus1_de98", ROM_BASE + 0x0000DE98),
+        ("stub_one_deb0", ROM_BASE + 0x0000DEB0),
+        ("stub_one_deb8", ROM_BASE + 0x0000DEB8),
+        ("stub_one_dec0", ROM_BASE + 0x0000DEC0),
+        ("stub_one_dec8", ROM_BASE + 0x0000DEC8),
+        ("stub_nop_e7b8", ROM_BASE + 0x0000E7B8),
+        ("stub_nop_e7bc", ROM_BASE + 0x0000E7BC),
+        ("stub_nop_ebe0", ROM_BASE + 0x0000EBE0),
+        ("stub_zero_116a4", ROM_BASE + 0x000116A4),
+        ("stub_zero_116ac", ROM_BASE + 0x000116AC),
+        ("return_zero", ROM_BASE + 0x000117C8),
+        ("nop_12eb0", ROM_BASE + 0x00012EB0),
+        ("ncs_stub_182d4", ROM_BASE + 0x000182D4),
+        ("ncs_stub_182dc", ROM_BASE + 0x000182DC),
+        ("ncs_stub_182e4", ROM_BASE + 0x000182E4),
+        ("ncs_stub_182e8", ROM_BASE + 0x000182E8),
+        ("ncs_stub_182ec", ROM_BASE + 0x000182EC),
+        ("ncs_stub_182f0", ROM_BASE + 0x000182F0),
+        ("ncs_stub_182f4", ROM_BASE + 0x000182F4),
+        ("ncs_stub_182fc", ROM_BASE + 0x000182FC),
+        ("ncs_stub_18304", ROM_BASE + 0x00018304),
+        ("ncs_stub_18308", ROM_BASE + 0x00018308),
+        ("ncs_stub_1830c", ROM_BASE + 0x0001830C),
+        ("ncs_stub_18310", ROM_BASE + 0x00018310),
+        ("ncs_stub_18314", ROM_BASE + 0x00018314),
+        ("ncs_stub_1831c", ROM_BASE + 0x0001831C),
+        ("ncs_stub_18324", ROM_BASE + 0x00018324),
+        ("ncs_stub_18328", ROM_BASE + 0x00018328),
+        ("ncs_stub_1832c", ROM_BASE + 0x0001832C),
+        ("ncs_stub_18330", ROM_BASE + 0x00018330),
+        ("ncs_stub_18334", ROM_BASE + 0x00018334),
+        ("ncs_stub_18338", ROM_BASE + 0x00018338),
+        ("ncs_stub_18340", ROM_BASE + 0x00018340),
+        ("ncs_stub_18348", ROM_BASE + 0x00018348),
+        ("ncs_stub_18350", ROM_BASE + 0x00018350),
+        ("ncs_stub_18358", ROM_BASE + 0x00018358),
+        ("ncs_stub_18360", ROM_BASE + 0x00018360),
+        ("ncs_stub_18388", ROM_BASE + 0x00018388),
+        ("ncs_stub_18390", ROM_BASE + 0x00018390),
+        ("ncs_stub_18398", ROM_BASE + 0x00018398),
+        ("ncs_stub_183a0", ROM_BASE + 0x000183A0),
+        ("ncs_stub_183a8", ROM_BASE + 0x000183A8),
+        ("ncs_stub_183b0", ROM_BASE + 0x000183B0),
+        ("ncs_stub_183b4", ROM_BASE + 0x000183B4),
+        ("ncs_stub_183b8", ROM_BASE + 0x000183B8),
+        ("ncs_stub_183bc", ROM_BASE + 0x000183BC),
+        ("ncs_stub_183c0", ROM_BASE + 0x000183C0),
+        ("ncs_stub_1840c", ROM_BASE + 0x0001840C),
+        ("ncs_stub_18414", ROM_BASE + 0x00018414),
+        ("ncs_stub_1841c", ROM_BASE + 0x0001841C),
+        ("ncs_stub_18420", ROM_BASE + 0x00018420),
+        ("ncs_stub_18424", ROM_BASE + 0x00018424),
+        ("ncs_stub_1842c", ROM_BASE + 0x0001842C),
+        ("ncs_stub_18434", ROM_BASE + 0x00018434),
+        ("ncs_stub_18438", ROM_BASE + 0x00018438),
+        ("ncs_stub_18440", ROM_BASE + 0x00018440),
+        ("ncs_stub_18448", ROM_BASE + 0x00018448),
+        ("ncs_stub_18450", ROM_BASE + 0x00018450),
+        ("ncs_stub_18458", ROM_BASE + 0x00018458),
+        ("ncs_stub_18460", ROM_BASE + 0x00018460),
+        ("ncs_stub_18468", ROM_BASE + 0x00018468),
+        ("ncs_stub_18470", ROM_BASE + 0x00018470),
+        ("ncs_stub_18474", ROM_BASE + 0x00018474),
+        ("ncs_stub_18478", ROM_BASE + 0x00018478),
+        ("ncs_stub_1847c", ROM_BASE + 0x0001847C),
+        ("ncs_stub_18480", ROM_BASE + 0x00018480),
+        ("ncs_stub_18484", ROM_BASE + 0x00018484),
+    ):
+        batch_n_tests.append((_nm, _ra, none, []))
+    tests.extend(batch_n_tests)
 
     total_cases = 0
     auto_specs = []

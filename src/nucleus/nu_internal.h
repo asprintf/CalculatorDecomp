@@ -110,7 +110,9 @@ struct NuPartPool {
     struct NuNode created;       /* +0x00 (12 B w/ trailing pad) */
     unsigned int id;             /* +0x0C */
     char name[8];                /* +0x10 */
-    unsigned int pad_18[3];      /* +0x18 */
+    void *start_addr;            /* +0x18 */
+    unsigned int pool_size;      /* +0x1C */
+    unsigned int part_size;      /* +0x20 */
     unsigned int available;      /* +0x24 */
     unsigned int allocated;      /* +0x28 */
     void *available_list;        /* +0x2C */
@@ -118,6 +120,11 @@ struct NuPartPool {
     unsigned char pad_31[3];     /* +0x31 */
     unsigned int tasks_waiting;  /* +0x34 */
     struct NuNode *susp_list;    /* +0x38 */
+};
+
+struct NuPartHdr {
+    struct NuPartHdr *next;      /* +0x00 */
+    struct NuPartPool *pool;     /* +0x04 */
 };
 
 struct NuPartSusp {
@@ -143,7 +150,8 @@ struct NuTask {
     void *stack_ptr;             /* +0x2C */
     unsigned int stack_size;     /* +0x30 */
     unsigned int stack_min;      /* +0x34 */
-    unsigned int protect[2];     /* +0x38 */
+    void *cur_protect;           /* +0x38 */
+    void *saved_stack_ptr;       /* +0x3C */
     unsigned int time_slice;     /* +0x40 */
     struct NuTask *ready_prev;   /* +0x44 */
     struct NuTask *ready_next;   /* +0x48 */
@@ -162,7 +170,9 @@ struct NuTask {
     void *susp_protect;          /* +0x70 */
     unsigned int timer_active;   /* +0x74 */
     unsigned int timer_link[5];  /* +0x78 */
-    unsigned int sig_8c[3];      /* +0x8C */
+    unsigned int signals;        /* +0x8C */
+    unsigned int enabled_signals;/* +0x90 */
+    void (*signal_handler)(unsigned int); /* +0x94 */
 };
 
 struct NuHisr {
@@ -213,6 +223,10 @@ extern void EVI_Initialize(void);
 extern void HII_Initialize(void);
 extern unsigned int TMT_Retrieve_TS_Task(void);
 extern void TCT_Schedule(void);
+extern void TCT_Signal_Exit(void);
+extern void *TCC_Current_Task_Pointer(void);
+extern struct NuDynPool *g_nu_pool_ptrs[];
+extern unsigned int DMF_Memory_Pool_Pointers(unsigned int *out, unsigned int max);
 extern int sys_create_mem_pools(void *p);
 extern unsigned int g_nu_tick_start;
 extern void boot_stage1_init(void);

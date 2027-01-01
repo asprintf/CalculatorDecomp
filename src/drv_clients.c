@@ -674,3 +674,49 @@ void *auth_get_root_table(void)
     }
     return g_auth.prod_root;
 }
+
+/* 0x00005C44: forget the cached handle of driver 24. */
+void drv_clear_handle_24(void)
+{
+    g_drv_h_24 = 0;
+}
+
+/* 0x000077D8: forget the cached handle of driver 25. */
+void drv_clear_handle_25(void)
+{
+    g_drv_h_25 = 0;
+}
+
+/* 0x0001208C: forget the cached handle of driver 8. */
+void drv_clear_handle_8(void)
+{
+    g_drv_h_8 = 0;
+}
+
+/* 0x00012590 */
+unsigned char drv_get_info_01(void)
+{
+    drv8_init_info_3e8();
+    return g_drv_info_8364.bytes_00[1];
+}
+
+/* 0x000125A8 */
+unsigned char drv_get_info_00(void)
+{
+    drv8_init_info_3e8();
+    return g_drv_info_8364.bytes_00[0];
+}
+
+/* 0x00012608 */
+unsigned char drv_get_info_24(void)
+{
+    drv8_init_info_3e8();
+    return g_drv_info_8364.bytes_1c[8];
+}
+
+/* 0x00012620 */
+unsigned int drv_get_info_10(void)
+{
+    drv8_init_info_3e8();
+    return g_drv_info_8364.field_10;
+}

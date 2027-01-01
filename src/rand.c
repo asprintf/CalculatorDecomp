@@ -12,3 +12,14 @@ void srand(unsigned int seed)
 {
     g_rand_seed = seed;
 }
+
+/* 0x00015398: reentrant rand() that keeps its state in *seed. */
+int rand_r(unsigned int *seed)
+{
+    unsigned int s = *seed;
+
+    s = s ? s : 1U;
+    s = s * 11035U + 12345U;
+    *seed = s;
+    return (int)((s / 32767U) & 0x7FFFU);
+}

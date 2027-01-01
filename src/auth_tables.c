@@ -67,3 +67,15 @@ int auth_entry_size(void)
 {
     return 0x10e;
 }
+
+/* 0x00001100: select the dev auth table. */
+void auth_set_dev_mode(void)
+{
+    g_auth.use_dev = 1;
+}
+
+/* 0x00001114: toggle which root table pair (prod or dev) is selected. */
+void auth_toggle_table_mode(void)
+{
+    g_auth.mode = !g_auth.mode;
+}

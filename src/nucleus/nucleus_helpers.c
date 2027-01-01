@@ -49,6 +49,27 @@ void ncs_crypto_free(void *p)
         g_ncs_fe44 = 3;
 }
 
+/* 0x00017AB0: free the buffer that an NCS call returned through *p. */
+int ncs_free_result(unsigned int *p)
+{
+    unsigned int rc;
+
+    if (!p || *p == 0) {
+        rc = -5251;
+    } else {
+        rc = DMC_Deallocate_Memory((void *)*p);
+        if (rc != 0)
+            g_ncs_fe44 = 2;
+    }
+    return rc;
+}
+
+/* 0x0001A830: the current task identifies the thread (OpenSSL CRYPTO_thread_id). */
+void *CRYPTO_thread_id(void)
+{
+    return TCC_Current_Task_Pointer();
+}
+
 /* 0x0001A834 */
 int nu_release_sem(void *p)
 {

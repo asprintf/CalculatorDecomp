@@ -13,6 +13,7 @@
 #include "rom_misc.h"
 #include "spi_nand.h"
 
+extern unsigned char g_flag_a402a72c;
 extern unsigned int g_drv8_info_initialized;
 extern volatile unsigned int __stack_chk_guard;
 
@@ -1812,4 +1813,17 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[2] = (unsigned int)-6;
         break;
     }
+}
+
+/* 0x000126AC: drop the cached driver 8 info so the next query reads it again. */
+void drv8_reset_info(void)
+{
+    g_drv8_info_initialized = 0u;
+    memset(&g_drv_info_8364, 0, 44u);
+}
+
+/* 0x00008344: write a buffer to the active console port. */
+int console_write_buf(const unsigned char *buf, unsigned int len)
+{
+    return drv7_cmd_3e9_write_buf(g_flag_a402a72c, buf, len);
 }

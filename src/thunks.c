@@ -433,3 +433,28 @@ int copy_if_len_eq(void *dst, unsigned int expected, const void *src, unsigned i
     memcpy(dst, src, len);
     return 1;
 }
+
+/* 0x00012E80: return which of the given bits are set in the SHA-256 block's register 0xCC000008. */
+unsigned int sha256_hw_test_reg8(unsigned int mask)
+{
+    return *(volatile unsigned int *)0xCC000008u & mask;
+}
+
+/* 0x00012E98: set the GPIO mode flag and return the old value. */
+unsigned char gpio_swap_ec1c_mode(unsigned char val)
+{
+    unsigned char old = g_var_ec1c;
+
+    g_var_ec1c = val;
+    return old;
+}
+
+/* 0x00012EB0 */
+void nop_12eb0(void) {}
+
+/* 0x00013080 */
+void gpio_pin28_pulse_13(void)
+{
+    gpio_pin28_pulse();
+    drv15_set_u32_401(13);
+}

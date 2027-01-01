@@ -19,6 +19,7 @@ ROM_SIZE = 0x40000
 # Verified placements in btrom.img.tns (first 256 KB)
 PLACEMENTS = [
     (0x000135EC, "_udivsi3.o",       {"__aeabi_idiv0": 0x00013700}),
+    (0x00013700, "_dvmd_tls.o",      {}),
     (0x0001F0A0, "_divsi3.o",        {"__aeabi_idiv0": 0x00013700}),
     (0x0001F1E8, "_arm_addsubdf3.o", {}),
     (0x0001F604, "_arm_muldivdf3.o", {}),

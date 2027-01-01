@@ -972,3 +972,87 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
     if (g_uart_err.err != 0u)
         req[2] = (unsigned int)-1;
 }
+
+/* 0x00008750 */
+void thunk_uart_restore_regs(void *ctx)
+{
+    uart_restore_regs(ctx);
+}
+
+/* 0x00009594: write back the SP804 registers saved by timer_save_sp804_all. */
+void timer_restore_sp804_all(const unsigned int *in)
+{
+    unsigned int bases[3] = { 0x90010000u, 0x900C0000u, 0x900D0000u };
+    unsigned char i;
+    unsigned char idx = 0;
+
+    if (in == 0)
+        return;
+    for (i = 0; i < 3; i++) {
+        volatile unsigned int *t = (volatile unsigned int *)bases[i];
+
+        t[0x80 / 4] = in[i + 12];
+        t[0x08 / 4] = in[idx];
+        t[0x00 / 4] = in[idx + 6];
+        idx++;
+        t[0x28 / 4] = in[idx];
+        t[0x20 / 4] = in[idx + 6];
+        idx++;
+    }
+}
+
+/* 0x0000DF80: receive a new BootROM image over XMODEM and program it into NOR flash. */
+int boot_xmodem_update_nor(int check_batt, int (*abort_cb)(void))
+{
+    int received;
+    unsigned char err;
+
+    console_printf("\n\rReady to download BootROM software...\n\n\r");
+    console_printf("Begin XMODEM file transfer.\n\r");
+    err = xmodem_recv_stream(g_sdram_base, 0x28400, &received, abort_cb);
+    if (err == 0) {
+        TCC_Task_Sleep(20u);
+        if (check_batt != 0 && batt_is_ok() == 0) {
+            console_printf("batteries are low - NOR not programmed.");
+            return 0;
+        }
+        console_printf("Erasing NOR.\n\r");
+        if (drv20_cmd_3fe(0u) == 0) {
+            console_printf("Updating NOR with %d bytes.\n\r", received);
+            if (drv20_cmd_3f2(0u, 0u, (unsigned int)g_sdram_base, (unsigned int *)&received) == 0) {
+                console_printf("NOR has been updated.");
+                return 1;
+            }
+            console_printf("Fatal error updating NOR.");
+            return 0;
+        }
+        console_printf("Fatal error erasing NOR");
+    } else {
+        console_printf("Download error: %d", err);
+        console_printf("\n\rHalting due to download error.\n\r");
+        memset(g_sdram_base, 0, 0x28000u);
+    }
+    return 0;
+}
+
+/* 0x0000E678: return 1 if this code was linked to run from SDRAM. */
+int boot_runs_from_sdram(void)
+{
+    return (unsigned int)boot_runs_from_sdram > (unsigned int)g_sdram_base;
+}
+
+/* 0x0001100C: address of the last MiB of SDRAM. */
+unsigned int sdram_top_region_1(void)
+{
+    unsigned int n = div_ceil_64k(0x100000u);
+    return (unsigned int)g_sdram_base + (get_cached_clamp127() << 20) - (n << 16);
+}
+
+/* 0x00011034: offset of the 64 KiB-aligned region below the last MiB of SDRAM. */
+unsigned int sdram_top_region_2(void)
+{
+    unsigned int size = get_cached_clamp127() << 20;
+
+    size -= (div_ceil_64k(0xFE00u) + div_ceil_64k(0x100000u)) << 16;
+    return size;
+}

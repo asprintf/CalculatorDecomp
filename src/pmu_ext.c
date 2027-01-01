@@ -494,3 +494,8 @@ int pmu_apply_pending_freq(unsigned int ctx)
     *(unsigned char *)(ctx + 85) = 14u;
     return 1;
 }
+
+/* 0x00005F08 */
+void pmu_nop_5f08(void) {}
+/* 0x00005F0C */
+void pmu_nop_5f0c(void) {}

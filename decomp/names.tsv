@@ -45,8 +45,18 @@ addr	name	evidence
 0x000010C0	auth_is_dev_mode	returns g_auth.use_dev (caller prints dev/prod banner)
 0x000010D0	auth_toggle_dev_mode	toggles g_auth.use_dev
 0x000010EC	auth_clear_dev_mode	clears g_auth.use_dev
+0x00001100	auth_set_dev_mode	gap between listed functions
+0x00001114	auth_toggle_table_mode	gap between listed functions
 0x00001130	auth_entry_size	returns 0x10e (270)
 0x0000113C	init_auth_tables	src/rom_init_ctors.c: init_array ctor
+0x0000114C	auth_key_size_a	gap between listed functions
+0x00001158	auth_get_key_a0	gap between listed functions
+0x00001164	auth_get_key_a1	gap between listed functions
+0x00001170	auth_get_key_a2	gap between listed functions
+0x0000117C	auth_key_size_b	gap between listed functions
+0x00001188	auth_get_key_b0	gap between listed functions
+0x00001194	auth_get_key_b1	gap between listed functions
+0x000011A0	auth_get_key_b2	gap between listed functions
 0x000011AC	sha256_hw_read_digest	src/sha256.c: byte-swap 8 SHA-256 digest words from 0xCC000060..0xCC00007C into dst
 0x00001208	crypt_sha_cmd_1007	src/rom_init_ctors.c: SHA read digest ioctl helper
 0x00001218	sha256_hw_process_block	src/sha256.c: SHA-256 hardware block submit
@@ -86,6 +96,8 @@ addr	name	evidence
 0x000029FC	drv18_cmd_3eb	src/drv_clients2.c: drv18 ioctl cmd 0x3EB setter with slot validation
 0x00002A48	drv18_cmd_3ea	src/drv_clients2.c: drv18 ioctl cmd 0x3EA setter with slot validation
 0x00002A94	drv18_cmd_3e9	src/drv_misc.c
+0x00002AD8	isrmgr_clear_slot	gap between listed functions
+0x00002B14	isrmgr_get_slot	gap between listed functions
 0x00002B5C	isrmgr_deinit	src/isrmgr.c: tear down IRQ slot manager
 0x00002C00	isrmgr_register_slot	src/isrmgr.c: register IRQ slot handler under lock
 0x00002C7C	isrmgr_init	xref 'ISRMGR' @ 0x203fc
@@ -138,6 +150,7 @@ addr	name	evidence
 0x00003E80	nand_geom_page_align_down	addr & (~0U << g_nand_geom.page_shift)
 0x00003E98	nand_geom_align_down_block	addr & -(field_14 << page_shift)
 0x00003EB8	nand_geom_block_size	src/nand_util.c
+0x00003ED4	nand_geom_block_pages	gap between listed functions
 0x00003EE4	nand_geom_get_18	returns g_nand_geom.field_18
 0x00003EF4	nand_geom_get_flag24	returns g_nand_geom.flag_24
 0x00003F04	nand_probe_otp_geom	src/nand_geom.c: probe NAND OTP page 1 into g_nand_geom
@@ -185,6 +198,7 @@ addr	name	evidence
 0x00005A2C	nand_stats_flush	src/thunks.c
 0x00005A54	nand_stats_flush_all	src/nand_util.c: flush NAND stats slots 0..12
 0x00005B3C	nand_stats_drv_ioctl	src/nand_util.c: NAND stats/map ioctl dispatcher
+0x00005C44	drv_clear_handle_24	gap between listed functions
 0x00005C58	drv_get_handle_24	src/drv_clients.c
 0x00005C8C	drv24_cmd_3ef	src/drv_clients.c
 0x00005CC0	drv24_cmd_3ee	src/drv_clients.c
@@ -195,6 +209,8 @@ addr	name	evidence
 0x00005DE4	drv24_get_u32_3e9	src/drv_misc.c
 0x00005E24	clock_calc_5e24	src/thunks.c
 0x00005E54	pmu_get_clock_freq	src/pmu_ext.c: query derived clock frequency by selector
+0x00005F08	pmu_nop_5f08	gap between listed functions
+0x00005F0C	pmu_nop_5f0c	gap between listed functions
 0x00005F10	pmu_is_periph_disabled	src/pmu_ext.c
 0x00005F68	pmu_check_bits_2_3	Aladdin PMU: checks (0x90140858 & 0x0c) == 0x0c
 0x00005F88	pmu_check_bits_4_5	Aladdin PMU: checks (0x90140858 & 0x30) == 0x30
@@ -290,10 +306,11 @@ addr	name	evidence
 0x00007754	drv15_cmd_3f3	src/drv_clients.c
 0x00007780	drv15_set_u32_3ea	src/drv_clients2.c
 0x000077AC	drv15_set_u32_3e9	src/drv_clients2.c
+0x000077D8	drv_clear_handle_25	gap between listed functions
 0x000077EC	drv_get_handle_25	src/drv_clients.c
 0x00007820	drv_ioctl_25	src/drv_clients.c
 0x00007848	drv25_read_u16_3eb	src/drv_misc.c
-0x00007890	drv25_write_pkt	src/drv_misc.c
+0x0000788C	drv25_write_pkt	src/drv_misc.c
 0x000078D0	drv25_get_info_3e9	src/drv_clients2.c: query drv25 cmd 0x3E9 for two u16 values and one u32 value
 0x0000792C	drv25_cmd_3ec	src/drv_clients.c
 0x00007954	zero_pair_struct	zeros u32+4 and two u16s at +0,+2
@@ -310,6 +327,7 @@ addr	name	evidence
 0x00008018	drv7_set_config_32	src/drv_clients2.c: update 32-byte drv7 config block
 0x0000809C	drv7_get_config_32	src/drv_clients2.c: read 32-byte drv7 config block
 0x000080E4	drv_7fcc_cmd_3ee	src/drv_misc.c
+0x00008128	console_cmd_3ee	gap between listed functions
 0x00008138	drv7_cmd_3ed_check	src/drv_clients2.c: drv7 cmd 0x3ED query
 0x00008184	serial_rx_has_data	src/hw_helpers.c
 0x00008194	drv7_cmd_3ec_read	src/drv_clients2.c: drv7 cmd 0x3EC read
@@ -319,6 +337,7 @@ addr	name	evidence
 0x00008264	drv7_cmd_3ea_write_str	src/drv_clients2.c: drv7 cmd 0x3EA write string
 0x000082C4	console_puts	src/hw_helpers.c
 0x000082D8	drv7_cmd_3e9_write_buf	src/drv_clients2.c: drv7 cmd 0x3E9 write buffer
+0x00008344	console_write_buf	gap between listed functions
 0x00008360	set_verbose_log_flag	src/drv_misc.c
 0x000083A0	uart_irq_dispatch	src/hw_helpers.c: disable matching VIC IRQ slot and activate its HISR if armed
 0x00008404	uart_rx_drain_fifo	src/uart_regs.c: drain UART RX FIFO into ringbuf
@@ -329,6 +348,7 @@ addr	name	evidence
 0x000086E0	console_printf_ch	src/console.c: formatted print to channel
 0x00008708	console_printf	src/console.c: formatted print to default channel
 0x00008734	clear_stats_48_64	zeros p[12..16]
+0x00008750	thunk_uart_restore_regs	gap between listed functions
 0x00008754	uart_reset_stats_save	src/hw_helpers.c
 0x00008778	uart_unlock_8778	src/hw_helpers.c
 0x00008794	uart_has_60	src/hw_helpers.c
@@ -343,6 +363,7 @@ addr	name	evidence
 0x0000883C	uart_tx_task	xref 'uart_tx' @ 0x2090d
 0x0000888C	uart_set_baud_divisor	src/uart_regs.c: compute UART fractional baud-rate dividers into regs[9] and regs[10]
 0x000088E8	uart_save_regs	saves UART regs[9..12] into ctx
+0x00008918	uart_restore_regs	gap between listed functions
 0x00008960	uart_tx_enqueue_byte	src/uart_regs.c: queue UART TX byte and kick FIFO
 0x000089BC	uart_tx_write_buf	src/uart_regs.c: locked UART buffer transmit
 0x00008A1C	uart_hw_configure	src/uart_regs.c: configure UART regs and enable TX/RX
@@ -374,6 +395,7 @@ addr	name	evidence
 0x00009498	delay_ms	src/boot.c
 0x000094D8	delay_ms_thunk	src/thunks.c
 0x000094DC	timer_save_sp804_all	src/hw_helpers.c: snapshot SP804 timers and clear enable
+0x00009594	timer_restore_sp804_all	gap between listed functions
 0x0000960C	poll_until_timeout	src/hw_helpers.c: poll predicate(arg) until nonzero or timer2-based timeout expires
 0x00009658	run_init_array	src/drv_mgr.c
 0x00009684	nu_nop	src/nucleus/nucleus_helpers.c
@@ -392,27 +414,37 @@ addr	name	evidence
 0x0000992C	SMC_Create_Semaphore	src/nucleus/smc.c: NU_Create_Semaphore
 0x000099FC	SMC_Obtain_Semaphore	src/nucleus/smc.c: obtain Nucleus semaphore
 0x00009AD0	SMC_Delete_Semaphore	src/nucleus/smc.c: delete Nucleus semaphore
+0x00009BA4	DMC_Memory_Block_Size	calls DMF_Memory_Pool_Pointers; compares hdr->pool with each pool (descriptive name)
+0x00009C20	DMC_Resize_Memory	splits or extends a block into the next free one (descriptive name)
 0x00009E18	DMC_Cleanup	src/nucleus/dmc.c
 0x00009E48	DMC_Deallocate_Memory	src/nucleus/dmc.c: free block to Nucleus dynamic memory pool
+0x0000A138	DMC_Delete_Memory_Pool	Nucleus PLUS: clears DYNA id, wakes waiters with -43
 0x0000A214	DMC_Create_Memory_Pool	src/nucleus/dmc.c: init dynamic memory pool
 0x0000A360	DMC_Allocate_Memory	src/nucleus/dmc.c: allocate Nucleus dynamic memory pool block
 0x0000A570	CSC_Place_On_List	src/nucleus/csc.c: circular doubly-linked list insert (tail / before head)
 0x0000A5A0	CSC_Priority_Place_On_List	src/nucleus/csc.c: circular doubly-linked list priority insert (inferred name)
 0x0000A618	CSC_Remove_From_List	src/nucleus/csc.c: circular doubly-linked list remove
 0x0000A64C	DMF_Established_Memory_Pools	src/nucleus/dmf.c
+0x0000A664	DMF_Memory_Pool_Information	Nucleus PLUS: copies pool fields out, -16 on bad id
 0x0000A770	DMF_Memory_Pool_Pointers	src/nucleus/dmf.c: collect up to max pointers from circular dynamic memory pool list g_nu_f724
+0x0000A7D0	TCC_Current_Task_Pointer	Nucleus PLUS: TCD_Current_Thread if id is "TASK"
 0x0000A808	TCC_Current_HISR_Pointer	src/nucleus/tcc.c
 0x0000A840	TCC_Register_LISR	src/nucleus/tcc.c: NU_Register_LISR
 0x0000A970	TCC_Dispatch_LISR	src/nucleus/tcc.c: dispatch IRQ vector or default handler
 0x0000A9C0	TCC_Time_Slice	src/nucleus/tcc.c: rotate task ready list on time-slice expiration
+0x0000AA48	TCC_Signal_Shell	Nucleus PLUS: address in nucleus_port.S .L_sig_shell_addr
+0x0000AC18	TCC_Relinquish	Nucleus PLUS
 0x0000AC8C	TCC_Suspend_Task	src/nucleus/tcc.c: suspend task control block
 0x0000AEB0	TCC_Task_Shell	src/nucleus/tcc.c: cleanup current thread and suspend
 0x0000AF04	TCC_Task_Sleep	src/nucleus/tcc.c
 0x0000AF4C	TCC_Suspend_Service	src/nucleus/tcc.c
 0x0000AF94	TCC_Resume_Task	src/nucleus/tcc.c: resume suspended task control block
 0x0000B158	TCC_Task_Timeout	src/nucleus/tcc.c: expire task timer and resume
+0x0000B224	TCC_Resume_Service	Nucleus PLUS: TCC_Resume_Task(task, 1)
 0x0000B29C	TCC_Terminate_Task	src/nucleus/tcc.c: terminate task control block
+0x0000B400	TCC_Reset_Task	Nucleus PLUS: -38 unless finished or terminated
 0x0000B478	TCC_Delete_HISR	src/nucleus/tcc.c
+0x0000B4C8	TCC_Delete_Task	Nucleus PLUS: removes from g_nu_f790 and clears id
 0x0000B518	TCC_Create_HISR	src/nucleus/tcc.c: NU_Create_HISR
 0x0000B608	TCC_Create_Task	src/nucleus/tcc.c: create Nucleus task control block
 0x0000B870	reset_entry	vector table @ 0x20
@@ -474,9 +506,11 @@ addr	name	evidence
 0x0000D2E0	fastboot_cache_get	src/vic_fastboot.c
 0x0000D32C	fastboot_cache_clear	src/vic_fastboot.c
 0x0000D364	nop_d364	src/boot.c
+0x0000D368	boot_assert_failed	string "error at %s:%d"
 0x0000D398	boot_kernel_error	xref 'Kernel error.' & 'panic.ldf'
 0x0000D3C4	thunk_wdog_disable_a	src/thunks.c
 0x0000D3C8	thunk_wdog_disable_b	src/thunks.c
+0x0000D3CC	boot_reboot	calls boot_reboot_or_poweroff(0, 0)
 0x0000D3D8	boot_d3d8	src/thunks.c
 0x0000D3E8	boot_set_ship_mode	xref 'setShipMode:  TRUE/FALSE'
 0x0000D438	boot_wait_on_key_reset	src/hw_helpers.c: wait for ON key and exit ship mode
@@ -499,36 +533,69 @@ addr	name	evidence
 0x0000DCCC	boot_maybe_start_wdog	src/boot.c: start watchdog after boot timeout
 0x0000DD1C	boot_print_pct_dd1c	src/thunks.c
 0x0000DD50	sys_create_mem_pools	src/hw_helpers.c: create SYSMEM/DPRMEM pools and init
+0x0000DE28	stub_zero_de28	gap between listed functions
+0x0000DE30	stub_zero_de30	gap between listed functions
+0x0000DE38	stub_zero_de38	gap between listed functions
+0x0000DE40	stub_zero_de40	gap between listed functions
 0x0000DE48	get_var_cc5c_addr	returns &g_var_cc5c
+0x0000DE54	stub_nop_de54	gap between listed functions
+0x0000DE58	stub_zero_de58	gap between listed functions
+0x0000DE60	stub_zero_de60	gap between listed functions
+0x0000DE68	stub_zero_de68	gap between listed functions
+0x0000DE70	stub_zero_de70	gap between listed functions
+0x0000DE78	stub_zero_de78	gap between listed functions
 0x0000DE80	stub_zero_de80	returns 0
+0x0000DE88	stub_zero_de88	gap between listed functions
+0x0000DE90	stub_zero_de90	gap between listed functions
+0x0000DE98	stub_minus1_de98	gap between listed functions
+0x0000DEA0	stub_clear_dea0	gap between listed functions
+0x0000DEB0	stub_one_deb0	gap between listed functions
+0x0000DEB8	stub_one_deb8	gap between listed functions
+0x0000DEC0	stub_one_dec0	gap between listed functions
+0x0000DEC8	stub_one_dec8	gap between listed functions
 0x0000DED0	stub_zero_ded0	returns 0
 0x0000DED8	nop_ded8	src/thunks.c
 0x0000DEDC	boot_seed_rand_chip_id	src/boot.c: seed PRNG from hardware ID CRC32 and timer2
+0x0000DF64	thunk_memcpy	gap between listed functions
+0x0000DF68	thunk_memset	gap between listed functions
 0x0000DF6C	stub_zero_df6c	returns 0
 0x0000DF74	boot_stage_banner	xref 'Boot ROM Stage  '
+0x0000DF80	boot_xmodem_update_nor	string "Ready to download BootROM software"
 0x0000E09C	boot_xmodem_download	xref 'Begin XMODEM file transfer.'
 0x0000E24C	popcount_u32	src/libc_ext.c
 0x0000E274	keypad_total_pressed	src/keypad.c
 0x0000E2AC	keypad_is_key_pressed	g_keypad_state[row] & (1 << col)
 0x0000E2C8	keypad_match_chord	src/keypad.c: match keypad chord pairs
+0x0000E338	keypad_get_00	gap between listed functions
 0x0000E348	keypad_get_4e	src/keypad.c
 0x0000E35C	keypad_get_46	src/keypad.c
+0x0000E370	keypad_get_20	gap between listed functions
 0x0000E384	keypad_get_56	src/keypad.c
+0x0000E398	keypad_get_18	gap between listed functions
+0x0000E3AC	keypad_get_10	gap between listed functions
+0x0000E3C0	keypad_get_08	gap between listed functions
+0x0000E3D4	keypad_only_key_30	gap between listed functions
+0x0000E414	keypad_only_digit	gap between listed functions
 0x0000E468	keypad_get_78	returns *(u32*)(g_keypad_state + 0x78)
+0x0000E478	keypad_set_state	gap between listed functions
 0x0000E48C	keypad_copy_state	src/keypad.c
 0x0000E49C	boot_keypad_init	xref 'keypadH' @ 0x20fdc
 0x0000E5B0	keypad_irq_activate	src/keypad.c
 0x0000E5CC	keypad_hisr_handler	src/keypad.c: keypad IRQ handler
 0x0000E64C	keypad_wait_ready	src/keypad.c
+0x0000E678	boot_runs_from_sdram	compares its own address with 0x10000000
 0x0000E698	call_fn_ptr	src/hw_helpers.c
 0x0000E6A4	boot_jump_to_image	src/boot.c: print boot summary and jump
 0x0000E708	boot_load_and_exec_part	src/hw_helpers.c: load and boot partition via e8bc
+0x0000E7B8	stub_nop_e7b8	gap between listed functions
+0x0000E7BC	stub_nop_e7bc	gap between listed functions
 0x0000E7C0	bit_encode_stream	src/bit_acc.c: encode stream with progress callback
 0x0000E8BC	boot_load_nand_image	src/boot.c: verify and load signed firmware image into SDRAM
 0x0000EB3C	nand_part_load_image	src/boot.c
 0x0000EB5C	nand_part_write	src/boot.c
 0x0000EB84	nand_part_erase	src/boot.c
 0x0000EBA8	nand_print_info	src/nand_util.c
+0x0000EBE0	stub_nop_ebe0	gap between listed functions
 0x0000EBE4	sdram_data_bus_test	src/sdram_test.c
 0x0000EC40	sdram_addr_pattern	src/sdram_test.c
 0x0000EC6C	bit_length_u32	src/libc_ext.c
@@ -554,6 +621,7 @@ addr	name	evidence
 0x0000F39C	thunk_wait_on_key_reset	src/thunks.c
 0x0000F3A0	boot_f3a0	src/thunks.c
 0x0000F3C8	sum8_checksum	src/libc_ext.c
+0x0000F3F8	thunk_console_puts	gap between listed functions
 0x0000F3FC	serial_rx_has_data_u8	src/thunks.c
 0x0000F40C	thunk_serial_tx_write_byte	src/drv_misc.c
 0x0000F410	xmodem_send_nak	src/thunks.c
@@ -580,8 +648,17 @@ addr	name	evidence
 0x0000FAD8	pack_nibbles_fad8	src/boot.c
 0x0000FAFC	div10_u8	src/thunks.c
 0x0000FB10	mod10_u8	src/thunks.c
+0x0000FB24	version_major	gap between listed functions
+0x0000FB2C	version_minor	gap between listed functions
+0x0000FB38	version_build	gap between listed functions
+0x0000FB44	boot_empty_str	gap between listed functions
 0x0000FB50	boot_print_banner	xref 'Build: 2018/3/2, 14:16:20'
 0x0000FB5C	get_build_date_str	src/thunks.c
+0x0000FB68	boot_info_get_46	gap between listed functions
+0x0000FB90	boot_info_get_44	gap between listed functions
+0x0000FBB8	boot_info_get_4c	gap between listed functions
+0x0000FBE0	boot_info_get_04	gap between listed functions
+0x0000FC08	boot_info_get_00	gap between listed functions
 0x0000FC30	boot_get_version_str	src/tlv.c: lazy format boot version string
 0x0000FD64	boot_get_version_u32	src/tlv.c: parse ROM build number
 0x0000FDCC	thunk_boot_get_version_u32	src/thunks.c
@@ -589,6 +666,8 @@ addr	name	evidence
 0x0000FDF0	boot_print_clocks	src/tlv.c: print CPU/AHB/APB clocks
 0x0000FE58	boot_print_banner_info	src/tlv.c: print Boot ROM banner
 0x0000FEE0	memchr_nz	src/libc_ext.c
+0x0000FF1C	boot_const_290	gap between listed functions
+0x0000FF24	boot_const_2a0	gap between listed functions
 0x0000FF2C	irq4_dispatch_ff2c	src/boot.c
 0x0000FF44	crypto_dispatch_desc21	src/tlv.c: build descriptor and dispatch 0x17D44
 0x0000FF90	crypto_verify_sig_sizes	src/tlv.c: validate sizes and dispatch 0xFF44
@@ -621,28 +700,41 @@ addr	name	evidence
 0x00010F90	div_ceil_4k	src/thunks.c
 0x00010F98	fill_64k_pages	src/mmu.c
 0x00010FD4	get_cached_clamp127	src/drv_clients.c
+0x0001100C	sdram_top_region_1	gap between listed functions
+0x00011034	sdram_top_region_2	gap between listed functions
 0x00011060	mmu_unmap_ap0_sections	src/mmu.c
 0x000110A4	mmu_init_sdram_tables	src/hw_helpers.c: build L2 page tables and map SDRAM
 0x00011284	mmu_tlb_inv_mva	src/tlb.S: invalidates I/D TLB entry by MVA
 0x000112A4	mmu_get_l1_entry	returns g_mmu_l1_table[va >> 20]
 0x000112B8	zero_u32_array	src/libc_ext.c
+0x000112D8	thunk_dmc_deallocate	gap between listed functions
 0x000112DC	Dyn_Alloc_Zero_Words	src/ncs_bn.c: alloc and zero u32 array from pool
+0x0001132C	alloc_4k_table	gap between listed functions
+0x00011338	alloc_1k_table	gap between listed functions
 0x00011344	mmu_set_l1_section	src/hw_helpers.c: update MMU L1 entry and flush cache/TLB
 0x000113A8	__stack_chk_fail	src/thunks.c
 0x000113B0	init_ec00_once	src/thunks.c
+0x000113D4	misc_set_chip_id	gap between listed functions
 0x000113E8	Drv_Common_Ioctl	src/drv_mgr.c: driver ioctl handler
 0x00011550	get_init_table_count	src/hw_helpers.c
 0x0001156C	get_var_8ba8_addr	returns &g_var_8ba8
 0x00011578	drv_open	src/drv_mgr.c
 0x00011604	drv_open_active	src/drv_mgr.c
+0x00011684	misc_set_field_8	gap between listed functions
 0x00011694	set_verbose_log	sets g_var_8360 = val
+0x000116A4	stub_zero_116a4	gap between listed functions
+0x000116AC	stub_zero_116ac	gap between listed functions
 0x000116B4	obj_get_name	returns name_ptr or inline name at +0x24
 0x000116D0	misc_cache_chip_id	caches 0x900A0000 id[23:0] and tag[31:24]
 0x00011708	is_model_cx2	src/thunks.c
 0x00011734	is_model_101	src/thunks.c
 0x00011760	is_model_10	src/thunks.c
+0x00011784	is_model_10_tag0	gap between listed functions
 0x000117B4	thunk_is_model_cx2	src/rom_init_ctors.c: tailcall is_model_cx2
+0x000117B8	thunk_is_model_101	gap between listed functions
+0x000117BC	thunk_is_model_10	gap between listed functions
 0x000117C0	return_one	src/rom_init_ctors.c: return 1 stub
+0x000117C8	return_zero	gap between listed functions
 0x000117D0	hex_nibble	nibble to uppercase ASCII hex
 0x000117E4	u32_to_dec_str	src/console.c: unsigned decimal utoa
 0x0001186C	console_puts_if_enabled	src/thunks.c
@@ -666,6 +758,7 @@ addr	name	evidence
 0x00011E90	nand_check_erase_blocks	src/nand_util.c: verify consecutive blocks
 0x00011EF0	nand_read_skip_bad	src/drv_clients2.c: NAND read skipping bad blocks with progress
 0x00012004	nand_write_skip_bad	src/drv_clients2.c: NAND write skipping bad blocks
+0x0001208C	drv_clear_handle_8	gap between listed functions
 0x000120A0	drv_get_handle_8	src/drv_clients.c
 0x000120D4	drv8_get_u8_3f5	src/drv_clients2.c
 0x00012108	drv8_cmd_3f4	src/drv_clients.c
@@ -684,14 +777,22 @@ addr	name	evidence
 0x000124D0	drv8_init_info_3e8	src/drv_clients2.c: lazily fetch drv8 info into g_drv_info_8364
 0x00012540	drv_align_down_12540	src/drv_clients.c
 0x00012564	drv_align_down_12564	src/drv_clients.c
+0x00012590	drv_get_info_01	gap between listed functions
+0x000125A8	drv_get_info_00	gap between listed functions
 0x000125C0	drv_get_info_28	src/drv_clients.c
 0x000125D8	drv_get_info_18	src/drv_clients.c
 0x000125F0	drv_get_info_14	src/drv_clients.c
+0x00012608	drv_get_info_24	gap between listed functions
+0x00012620	drv_get_info_10	gap between listed functions
 0x00012638	drv_get_shift_size	src/drv_clients.c
 0x00012658	drv_get_total_size	src/drv_clients.c
 0x00012670	drv_span_units	src/nand_util.c
+0x000126AC	drv8_reset_info	gap between listed functions
 0x000126D0	warn_121cc	src/thunks.c
+0x000126E0	nand_raw_cmd_3ee	gap between listed functions
 0x000126F4	warn_12248	src/thunks.c
+0x00012704	nand_raw_cmd_3ec	gap between listed functions
+0x00012720	nand_raw_cmd_3eb	gap between listed functions
 0x0001273C	nand_write_units	src/drv_clients2.c: write NAND units with 0xFF padding
 0x00012868	nand_read_units	src/drv_clients2.c: read NAND units with unaligned buffering
 0x000129B4	drv20_open	src/thunks.c
@@ -715,7 +816,10 @@ addr	name	evidence
 0x00012DDC	mmu_remap	src/mmu.c
 0x00012E24	cx2_mmu_remap_cached	src/mmu.c: CX II remap section VA cacheable
 0x00012E7C	nop_12e7c	src/thunks.c
+0x00012E80	sha256_hw_test_reg8	gap between listed functions
 0x00012E90	drv15_enable_10	src/thunks.c
+0x00012E98	gpio_swap_ec1c_mode	gap between listed functions
+0x00012EB0	nop_12eb0	gap between listed functions
 0x00012EB4	gpio_pins_28_27_off	src/thunks.c
 0x00012ED4	gpio_set_ec1c_mode	src/thunks.c
 0x00012EFC	gpio_pin28_clr	src/thunks.c
@@ -725,21 +829,28 @@ addr	name	evidence
 0x00013030	gpio_pin28_set	src/thunks.c
 0x0001303C	gpio_pin28_pulse	src/thunks.c
 0x0001305C	gpio_pin28_enable_if_flag	src/thunks.c
+0x00013080	gpio_pin28_pulse_13	gap between listed functions
 0x00013094	gpio_pin28_reset_12	src/thunks.c
 0x000130AC	drv_11cb0_cmd_66	src/drv_clients.c
 0x000130DC	drv_11cb0_cmd_65	src/drv_clients.c
 0x00013108	drv_11cb0_cmd_64	src/drv_clients.c
 0x00013138	wdog_disable	src/boot.c
 0x0001317C	wdog_sp805_init	src/drv_clients.c: initialize SP805 watchdog timer
+0x00013228	vic_init_irq_map	gap between listed functions
 0x0001324C	vic_save_state	src/vic_fastboot.c
 0x000132A8	vic_restore_state	src/vic_fastboot.c
 0x00013308	vic_enable_irq	VIC_INTENABLE = 1 << g_vic_irq_map[idx]
+0x0001332C	vic_select_fiq	PL190 VICINTSELECT
 0x00013354	vic_select_irq	VIC_INTSELECT &= ~(1 << g_vic_irq_map[idx])
 0x0001337C	vic_disable_irq	VIC_INTENCLEAR = 1 << g_vic_irq_map[idx]
+0x000133A0	vic_softint_set	PL190 VICSOFTINT
+0x000133C4	vic_softint_clear	PL190 VICSOFTINTCLEAR
 0x000133E8	vic_get_irq_bit	returns g_vic_irq_map[idx]
 0x000133FC	vic_get_intenable	returns VIC_INTENABLE
 0x00013408	vic_set_intenable	VIC_INTENABLE = mask
 0x00013414	vic_clear_all_irqs	VIC_INTENCLEAR = 0xffffffff
+0x00013424	vic_get_periph_id	PL190 VICPERIPHID0..3
+0x0001345C	vic_raw_pending	PL190 VICRAWINTR
 0x00013480	init_ec58_once	src/boot.c
 0x000134BC	nand_find_erased_page	src/drv_clients2.c: scan block for first erased page
 0x00013540	drv_calc_offset_13540	src/nand_util.c
@@ -753,7 +864,9 @@ addr	name	evidence
 0x00013718	isxdigit	calls isdigit + 'A'..'F' + 'a'..'f'
 0x00013754	toupper	sub #97; cmp #25; subls #32
 0x00013764	dmc_free_if_in_pool	src/drv_misc.c
+0x00013788	pool_set_fallback	gap between listed functions
 0x0001379C	pool_alloc_or_fallback	src/pool_alloc.c: allocate from range table or fallback pool
+0x00013820	pool_add_range	gap between listed functions
 0x0001389C	pool_check_range_min	src/pool_alloc.c: range table threshold lookup
 0x000139B0	pool_alloc_from_ranges	src/pool_alloc.c: allocate from first matching range pool
 0x00013A30	pool_free_by_range	src/pool_alloc.c: range table lookup calling 0x16DE0
@@ -763,6 +876,7 @@ addr	name	evidence
 0x000144D4	vsnprintf_bounded	src/printf_core.c: vsnprintf-style bounded formatter
 0x000152C8	atoi_simple	src/console.c: atoi
 0x00015350	rand	LCG PRNG: seed=seed*11035+12345; (seed/32767)&0x7fff
+0x00015398	rand_r	same generator as rand() on *seed
 0x000153EC	srand	sets g_rand_seed
 0x000153FC	memcmp	src/libc.c
 0x00015494	memcpy	b 0x156fc
@@ -782,7 +896,10 @@ addr	name	evidence
 0x0001652C	get_var_8830_addr	returns &g_var_8830
 0x00016538	get_var_8878_addr	returns &g_var_8878
 0x00016544	double_extract_frac_digits	src/printf_fmt.c: extract rounded fractional decimal digits from double
+0x00016738	dma_get_enabled	FTDMAC020 register 0x1C
+0x00016744	dma_is_busy	FTDMAC020 register 0x20
 0x00016758	nu_set_pair_ee4c	src/nucleus/nucleus_helpers.c
+0x0001678C	dma_start	FTDMAC020 channel registers 0x100 + ch * 0x20
 0x00016864	dma_ch_irq_handler	src/dma.c
 0x00016924	dma_hisr_create	src/dma.c
 0x0001695C	dma_hisr_init	xref 'DMA_HISR' @ 0x2223f
@@ -791,6 +908,7 @@ addr	name	evidence
 0x00016A3C	INC_Initialize	src/nucleus/inc.c: Nucleus subsystem init and schedule
 0x00016AA0	IOC_Request_Driver	src/nucleus/nucleus_helpers.c
 0x00016AC8	IOC_Suspend_Driver	src/nucleus/tcc.c: release protect and suspend task
+0x00016B38	IOC_Resume_Driver	Nucleus PLUS: TCC_Resume_Task(task, 10)
 0x00016BBC	IOC_Delete_Driver	src/nucleus/ioc.c
 0x00016C0C	IOC_Create_Driver	src/nucleus/ioc.c: NU_Create_Driver
 0x00016CB4	IOF_Established_Drivers	src/nucleus/iof.c
@@ -800,7 +918,9 @@ addr	name	evidence
 0x00016D84	PII_Initialize	Nucleus PLUS zero-init triple (fd84,fd80,fd8c)
 0x00016DB0	PMC_Cleanup	src/nucleus/pmc.c
 0x00016DE0	PMC_Deallocate_Partition	src/nucleus/nucleus_part.c: deallocate fixed-size partition block
+0x00016E7C	PMC_Create_Partition_Pool	Nucleus PLUS: sets "PART" id
 0x00016FB8	PMC_Allocate_Partition	src/nucleus/pmc.c: allocate fixed-size partition block
+0x000170BC	PMC_Delete_Partition_Pool	Nucleus PLUS: clears PART id, wakes waiters with -43
 0x00017198	PMI_Initialize	Nucleus PLUS zero-init triple (fcd0,fccc,fcc8)
 0x000171C4	QUI_Initialize	Nucleus PLUS zero-init triple (fd98,fd90,fd94)
 0x000171F0	RLC_Release_Information	xref 'Copyright MGC 2005 - Nucleus PLUS - v. 1.15'
@@ -819,19 +939,56 @@ addr	name	evidence
 0x00017A20	EVI_Initialize	Nucleus PLUS zero-init triple (fda4,fdac,fda0)
 0x00017A4C	HII_Initialize	Nucleus PLUS zero-init 5 globals (fdb0..fdc4)
 0x00017A90	ncs_crypto_free	src/nucleus/nucleus_helpers.c
+0x00017AB0	ncs_free_result	gap between listed functions
 0x00017AF0	ncs_crypto_malloc	src/ncs_bn.c
 0x00017B34	Dyn_Reallocate	src/nucleus/nucleus_helpers.c: reallocate dynamic memory block, copying up to min(old_size, new_size) bytes
 0x00017B80	Ncs_Init_Sems	src/ncs_bn.c: init NCS allocator and semaphores
+0x00017C30	vtable89c4_call_fn0	gap between listed functions
 0x00017CAC	vtable89c4_call_fn1	src/boot.c: validate descriptor and dispatch fn1
 0x00017D44	vtable89c4_call_fn2	src/boot.c: validate descriptor and dispatch fn2
 0x00017DE4	rsa_verify_raw	src/rom_init_ctors.c: RSA raw verify wrapper
 0x00017EF8	rsa_verify_pkcs1_digest	src/ncs_rsa.c: verify RSA PKCS#1 v1.5 signature
 0x00018074	rsa_priv_op_with_key	src/ncs_rsa.c: parse key, alloc buffer, run 0x18DFC
 0x00018160	rsa_sign_digest_info	src/ncs_rsa.c: sign DigestInfo with RSA private key
+0x000182D4	ncs_stub_182d4	return 0
+0x000182DC	ncs_stub_182dc	return 0
+0x000182E4	ncs_stub_182e4	empty
+0x000182E8	ncs_stub_182e8	empty
+0x000182EC	ncs_stub_182ec	empty
+0x000182F0	ncs_stub_182f0	empty
+0x000182F4	ncs_stub_182f4	return 0
+0x000182FC	ncs_stub_182fc	return 0
+0x00018304	ncs_stub_18304	empty
+0x00018308	ncs_stub_18308	empty
+0x0001830C	ncs_stub_1830c	empty
+0x00018310	ncs_stub_18310	empty
+0x00018314	ncs_stub_18314	return 0
+0x0001831C	ncs_stub_1831c	return 0
+0x00018324	ncs_stub_18324	empty
+0x00018328	ncs_stub_18328	empty
+0x0001832C	ncs_stub_1832c	empty
+0x00018330	ncs_stub_18330	empty
+0x00018334	ncs_stub_18334	empty
+0x00018338	ncs_stub_18338	return 0
+0x00018340	ncs_stub_18340	return 0
+0x00018348	ncs_stub_18348	return 0
+0x00018350	ncs_stub_18350	return 0
+0x00018358	ncs_stub_18358	return 0
+0x00018360	ncs_stub_18360	return 0
 0x00018368	SHA1_Init	returns 0
 0x00018370	SHA1_Update	returns 0
 0x00018378	SHA1_Final	returns 0
 0x00018380	SHA1	returns 0
+0x00018388	ncs_stub_18388	return 0
+0x00018390	ncs_stub_18390	return 0
+0x00018398	ncs_stub_18398	return 0
+0x000183A0	ncs_stub_183a0	return 0
+0x000183A8	ncs_stub_183a8	return 0
+0x000183B0	ncs_stub_183b0	empty
+0x000183B4	ncs_stub_183b4	empty
+0x000183B8	ncs_stub_183b8	empty
+0x000183BC	ncs_stub_183bc	empty
+0x000183C0	ncs_stub_183c0	return 0
 0x000183C8	X509_SIG_free	src/ncs_bn.c
 0x000183CC	i2d_X509_SIG	returns 0
 0x000183D4	d2i_X509_SIG	returns 0
@@ -842,6 +999,26 @@ addr	name	evidence
 0x000183F4	BN_mod_mul_reciprocal	returns 0
 0x000183FC	OBJ_nid2obj	returns 0
 0x00018404	OBJ_obj2nid	returns 0
+0x0001840C	ncs_stub_1840c	return 0
+0x00018414	ncs_stub_18414	return 0
+0x0001841C	ncs_stub_1841c	empty
+0x00018420	ncs_stub_18420	empty
+0x00018424	ncs_stub_18424	return 0
+0x0001842C	ncs_stub_1842c	return 0
+0x00018434	ncs_stub_18434	empty
+0x00018438	ncs_stub_18438	return 0
+0x00018440	ncs_stub_18440	return 0
+0x00018448	ncs_stub_18448	return 0
+0x00018450	ncs_stub_18450	return 0
+0x00018458	ncs_stub_18458	return 0
+0x00018460	ncs_stub_18460	return 0
+0x00018468	ncs_stub_18468	return 0
+0x00018470	ncs_stub_18470	empty
+0x00018474	ncs_stub_18474	empty
+0x00018478	ncs_stub_18478	empty
+0x0001847C	ncs_stub_1847c	empty
+0x00018480	ncs_stub_18480	empty
+0x00018484	ncs_stub_18484	empty
 0x00018488	i2d_RSAPrivateKey	src/ncs_rsa.c: DER-encode 8-bigint RSA private key
 0x00018654	i2d_RSAPublicKey	src/ncs_rsa.c: DER-encode 2-bigint SEQUENCE
 0x000187C4	d2i_RSAPrivateKey	src/ncs_rsa.c: DER-decode 8-bigint RSA private key
@@ -857,20 +1034,27 @@ addr	name	evidence
 0x000190CC	ASN1_put_object	src/ncs_asn1.c: ASN.1 DER tag and length encoder
 0x000191D8	ASN1_object_size	src/ncs_asn1.c
 0x00019218	asn1_Finish	src/ncs_asn1.c: validate ASN.1 node constraints
+0x00019288	asn1_add_error	OpenSSL 0.9.7m (probable)
+0x00019298	ASN1_STRING_cmp	OpenSSL 0.9.7m
 0x000192D4	ASN1_STRING_free	src/ncs_bn.c
 0x00019304	ASN1_STRING_type_new	src/ncs_asn1.c: allocate and zero-initialize a 16-byte ASN.1 string object of given type
+0x00019360	ASN1_STRING_new	OpenSSL 0.9.7m
 0x00019368	ASN1_get_object	src/ncs_asn1.c: ASN.1 DER tag and length decoder
 0x000194A0	asn1_GetSequence	src/ncs_asn1.c: decode ASN.1 SEQUENCE header
 0x00019548	ASN1_STRING_set	src/ncs_asn1.c: assign/resize dynamic byte string
 0x000195F8	ASN1_STRING_dup	src/ncs_asn1.c: duplicate ASN.1 string object
+0x00019648	ASN1_INTEGER_get	OpenSSL 0.9.7m
 0x000196C8	ASN1_INTEGER_to_BN	src/ncs_asn1.c: ASN.1 INTEGER to bignum
+0x00019730	ASN1_INTEGER_new	OpenSSL 0.9.7m: ASN1_STRING_type_new(2)
 0x00019738	BN_to_ASN1_INTEGER	src/ncs_asn1.c: bignum to ASN.1 INTEGER
+0x000197D8	ASN1_INTEGER_free	OpenSSL 0.9.7m
 0x000197DC	ASN1_INTEGER_set	src/ncs_asn1.c: assign signed int to ASN.1 INTEGER
 0x000198E8	d2i_ASN1_UINTEGER	src/ncs_asn1.c: decode DER INTEGER into ASN.1 struct
 0x00019A48	c2i_ASN1_INTEGER	src/ncs_asn1.c: DER-decode ASN.1 INTEGER into NCS object
 0x00019C50	d2i_ASN1_INTEGER	src/ncs_asn1.c: decode ASN.1 integer tag
 0x00019CE8	i2c_ASN1_INTEGER	src/ncs_asn1.c: encode ASN.1 INTEGER value bytes
 0x00019E44	i2d_ASN1_INTEGER	src/ncs_asn1.c: ASN.1 object size and encode
+0x00019EB0	ASN1_INTEGER_cmp	OpenSSL 0.9.7m
 0x00019EB4	get_var_89f4_addr	src/drv_misc.c
 0x00019EC0	highest_bit_u8	src/ncs_bn.c
 0x00019EE8	BN_num_bits_word	src/ncs_bn.c: compute bit position of highest set bit in a 32-bit word
@@ -880,6 +1064,7 @@ addr	name	evidence
 0x0001A008	BN_ucmp	src/ncs_bn.c: compare multi-precision unsigned ints
 0x0001A068	BN_cmp	src/ncs_bn.c: signed multi-precision bignum compare
 0x0001A128	BN_is_bit_set	src/ncs_asn1.c
+0x0001A160	BN_mask_bits	OpenSSL 0.9.7m
 0x0001A208	BN_free	src/ncs_bn.c: free NCS bigint by flags
 0x0001A274	BN_new	src/ncs_bn.c: alloc and init 20B NCS bigint
 0x0001A2D4	bn_expand_internal	src/ncs_bn.c: clone NCS bigint word array
@@ -891,10 +1076,13 @@ addr	name	evidence
 0x0001A630	BN_dup	src/ncs_bn.c: duplicate NCS bigint
 0x0001A670	BN_init	src/thunks.c
 0x0001A67C	BN_clear_free	src/ncs_bn.c: zero-wipe and free NCS bigint
+0x0001A708	ncs_free_locks	gap between listed functions
 0x0001A740	ncs_init_locks	src/ncs_bn.c
 0x0001A778	CRYPTO_lock	src/ncs_bn.c
 0x0001A7C4	CRYPTO_add_lock	src/ncs_bn.c
+0x0001A800	ncs_locks_attach	gap between listed functions
 0x0001A81C	ERR_put_error	stores 5th arg into g_ncs_fe44
+0x0001A830	CRYPTO_thread_id	OpenSSL role: returns the current task
 0x0001A834	nu_release_sem	src/nucleus/nucleus_helpers.c
 0x0001A848	nu_obtain_sem	src/nucleus/nucleus_helpers.c
 0x0001A868	nu_delete_sem_and_free	src/nucleus/nucleus_helpers.c
@@ -934,6 +1122,7 @@ addr	name	evidence
 0x0001C888	BN_div	src/ncs_bn_div.c: bigint division and remainder (Knuth Algorithm D)
 0x0001CD88	BN_mod_exp_mont	src/ncs_bn.c: Montgomery sliding-window modular exponentiation
 0x0001D1DC	BN_mod_exp_recp	src/ncs_bn.c: sliding-window modular exponentiation (reciprocal; the reciprocal calls are stubs)
+0x0001D584	BN_mod_exp	OpenSSL 0.9.7m
 0x0001D5EC	BN_nnmod	src/ncs_bn.c: non-negative remainder
 0x0001D66C	BN_mod_mul	src/ncs_bn.c: bigint stack op via BN_nnmod
 0x0001D700	BN_MONT_CTX_init	src/ncs_bn.c

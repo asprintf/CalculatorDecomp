@@ -27,10 +27,11 @@ Identified and verified byte-for-byte:
   - Stack-canary TUs (`src/device_id.c`, `src/tlv.c`, `src/sha256.c`): `-Os -fstack-protector` (`-fno-strict-aliasing` on `sha256.c`)
 - **Multilib:** default ARMv4T `libgcc.a` (no `CLZ` instructions anywhere in the ROM)
 
-### `libgcc.a` Byte-for-Byte Verification (3,252 / 3,252 non-relocated bytes)
+### `libgcc.a` Byte-for-Byte Verification (3,256 / 3,256 non-relocated bytes)
 | Archive member | ROM offset | Size | Non-reloc diff |
 |---|---:|---:|---|
 | `_udivsi3.o` | `0x135ec` | 276 B | 0 B (only 3-byte `b __aeabi_idiv0` reloc) |
+| `_dvmd_tls.o` | `0x13700` | 4 B | 0 B (`__aeabi_idiv0`, a bare `bx lr`) |
 | `_divsi3.o` | `0x1f0a0` | 328 B | 0 B (only 2-byte `b __aeabi_idiv0` reloc) |
 | `_arm_addsubdf3.o` | `0x1f1e8` | 1,052 B | 0 B |
 | `_arm_muldivdf3.o` | `0x1f604` | 1,180 B | 0 B |

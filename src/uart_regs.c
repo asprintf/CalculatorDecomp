@@ -39,6 +39,18 @@ void uart_save_regs(struct UartCtx *u)
     u->saved_30 = regs[12];
 }
 
+/* 0x00008918: put back the registers saved by uart_save_regs, with the UART disabled meanwhile. */
+void uart_restore_regs(struct UartCtx *u)
+{
+    if (!u)
+        return;
+    u->regs[12] = 0;
+    u->regs[9] = u->saved_24;
+    u->regs[10] = u->saved_28;
+    u->regs[11] = u->saved_2c;
+    u->regs[12] = u->saved_30;
+}
+
 void uart_set_ctrl_bit4(struct UartCtx *u)
 {
     u->regs[4] &= ~0x10U;

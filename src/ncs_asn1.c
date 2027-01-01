@@ -616,3 +616,73 @@ int BN_is_bit_set(unsigned int **bs, int bit)
     return (int)((bs[0][word_idx] >> (bit & 31)) & 1u);
 }
 
+/* 0x00019288: record an ASN.1 error offset as the last NCS error. */
+void asn1_add_error(unsigned char *address, int offset)
+{
+    (void)address;
+    g_ncs_fe44 = offset;
+}
+
+/* 0x00019298: compare two ASN.1 strings by length, contents and type. */
+int ASN1_STRING_cmp(const struct Asn1Int *a, const struct Asn1Int *b)
+{
+    int i = a->length - b->length;
+
+    if (i == 0) {
+        i = memcmp(a->data, b->data, a->length);
+        if (i == 0)
+            return a->type - b->type;
+    }
+    return i;
+}
+
+/* 0x00019360 */
+void *ASN1_STRING_new(void)
+{
+    return ASN1_STRING_type_new(4);
+}
+
+/* 0x00019648: value of an ASN.1 INTEGER, 0 if it has no data, -1 if it does not fit. */
+long ASN1_INTEGER_get(const struct Asn1Int *a)
+{
+    int neg = 0;
+    int i;
+    long r = 0;
+
+    if (a == 0)
+        return 0;
+    i = a->type;
+    if (i == 0x102)
+        neg = 1;
+    else if (i != 2)
+        return 0;
+    if (a->length > 4)
+        return -1;
+    if (a->data == 0)
+        return 0;
+    for (i = 0; i < a->length; i++) {
+        r <<= 8;
+        r |= a->data[i];
+    }
+    if (neg)
+        r = -r;
+    return r;
+}
+
+/* 0x00019730 */
+void *ASN1_INTEGER_new(void)
+{
+    return ASN1_STRING_type_new(2);
+}
+
+/* 0x000197D8 */
+void ASN1_INTEGER_free(void **a)
+{
+    ASN1_STRING_free(a);
+}
+
+/* 0x00019EB0 */
+int ASN1_INTEGER_cmp(const struct Asn1Int *a, const struct Asn1Int *b)
+{
+    return ASN1_STRING_cmp(a, b);
+}

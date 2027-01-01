@@ -101,3 +101,29 @@ int pool_free_by_range(unsigned int addr)
     }
     return -9602;
 }
+
+/* 0x00013788: set the pool used when no range matches. */
+void pool_set_fallback(unsigned int pool)
+{
+    if (pool)
+        g_pool_8488 = pool;
+}
+
+/* 0x00013820: register a partition pool that serves requests of up to limit bytes. */
+int pool_add_range(unsigned int pool, unsigned char *start, unsigned int size, unsigned int limit)
+{
+    int n;
+
+    if (pool == 0 || start == 0 || size == 0)
+        return -13;
+    n = g_range_tbl_ed80.count;
+    if (n > 9 || limit == 0)
+        return -13;
+    g_range_tbl_ed80.entries[n].pool = pool;
+    g_range_tbl_ed80.entries[n].start = (unsigned int)start;
+    g_range_tbl_ed80.entries[n].end = (unsigned int)start + size;
+    g_range_tbl_ed80.entries[n].rsvd = size;
+    g_range_tbl_ed80.entries[n].limit = limit;
+    g_range_tbl_ed80.count = n + 1;
+    return 0;
+}

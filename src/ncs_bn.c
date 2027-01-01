@@ -1589,3 +1589,61 @@ int CRYPTO_add_lock(int *ptr, int delta, int type)
     return ret;
 }
 
+/* 0x0001A160: truncate a to its lowest n bits. */
+int BN_mask_bits(struct NcsBn *a, int n)
+{
+    unsigned int *p;
+    int w = n / 32;
+    int b = n % 32;
+
+    if (w >= a->top)
+        return 0;
+    if (b == 0) {
+        a->top = w;
+    } else {
+        a->top = w + 1;
+        a->d[w] &= ~(0xFFFFFFFFu << b);
+    }
+    if (a->top > 0) {
+        for (p = &a->d[a->top - 1]; a->top > 0; a->top--)
+            if (*p--)
+                break;
+    }
+    return 1;
+}
+
+/* 0x0001A708: delete the lock semaphores created by ncs_init_locks. */
+void ncs_free_locks(void)
+{
+    int i;
+
+    for (i = 0; i < 10; i++) {
+        if (g_ncs_locks[i]) {
+            nu_delete_sem_and_free(g_ncs_locks[i]);
+            g_ncs_locks[i] = 0;
+        }
+    }
+}
+
+/* 0x0001A800: create the locks when reason is 1 or 3. */
+int ncs_locks_attach(int reason)
+{
+    if (reason == 1 || reason == 3)
+        ncs_init_locks();
+    return 1;
+}
+
+/* 0x0001D584: r = a^p mod m, with Montgomery reduction if m is odd. */
+int BN_mod_exp(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *p,
+               const struct NcsBn *m, unsigned int *ctx)
+{
+    int ret;
+
+    if (m->top > 0 && (m->d[0] & 1u))
+        ret = BN_mod_exp_mont((unsigned int *)r, (unsigned int *)a, (const unsigned int *)p,
+                              (unsigned int *)m, ctx, 0);
+    else
+        ret = BN_mod_exp_recp((unsigned int *)r, (unsigned int)a, (const unsigned int *)p,
+                              (const unsigned int *)m, ctx);
+    return ret;
+}

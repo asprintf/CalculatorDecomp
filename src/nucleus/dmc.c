@@ -159,6 +159,117 @@ int DMC_Allocate_Memory(unsigned int *pool_p, unsigned int *out, unsigned int si
     return status;
 }
 
+/* 0x00009BA4: usable size of a block, or 0 if its pool is not one of the created pools. */
+unsigned int DMC_Memory_Block_Size(void *mem)
+{
+    struct NuDynBlk *hdr = (struct NuDynBlk *)((unsigned char *)mem - 16);
+    struct NuDynPool *pool;
+    struct NuDynPool **p;
+    int n;
+
+    n = DMF_Memory_Pool_Pointers((unsigned int *)g_nu_pool_ptrs, 16u);
+    p = g_nu_pool_ptrs;
+    pool = ((struct NuDynPool **)mem)[-1];  /* hdr->pool */
+    for (; n-- != 0; p++) {
+        if (*p == pool)
+            return (unsigned int)hdr->next - (unsigned int)mem;
+    }
+    return 0u;
+}
+
+/* 0x00009C20: grow or shrink a block in place, moving the free space after it. */
+int DMC_Resize_Memory(void *mem, unsigned int size)
+{
+    struct NuDynBlk *hdr = (struct NuDynBlk *)((unsigned char *)mem - 16);
+    struct NuDynPool *pool = hdr->pool;
+    struct NuDynBlk *next;
+    struct NuDynBlk *after;
+    struct NuDynBlk *split;
+    struct NuDynBlk *search;
+    unsigned int cur;
+    int status = 0;
+
+    TCT_Check_Stack();
+    TCT_Protect(pool->protect);
+    if (size < pool->min_alloc)
+        size = pool->min_alloc;
+    size = ((size + 3u) / 4u) * 4u;
+    next = hdr->next;
+    cur = (unsigned int)((unsigned char *)next - (unsigned char *)mem);
+    search = pool->search_ptr;
+    if (cur != size) {
+        after = next->next;
+        if (size < cur) {
+            if (next->free) {
+                struct NuDynBlk *nf = next->next_free;
+                struct NuDynBlk *pf = next->prev_free;
+                split = (struct NuDynBlk *)((unsigned char *)mem + size);
+                hdr->next = split;
+                after->prev = split;
+                pf->next_free = split;
+                nf->prev_free = split;
+                split->free = 1u;
+                split->next = after;
+                split->prev = hdr;
+                split->next_free = nf;
+                split->prev_free = pf;
+                split->pool = pool;
+                if (search == next)
+                    pool->search_ptr = split;
+                pool->available = pool->available + cur - size;
+            } else if (cur >= size + 16u + pool->min_alloc) {
+                struct NuDynBlk *nf = search->next_free;
+                split = (struct NuDynBlk *)((unsigned char *)mem + size);
+                split->prev = hdr;
+                split->next = next;
+                split->next_free = nf;
+                split->free = 1u;
+                next->prev = split;
+                hdr->next = split;
+                split->prev_free = search;
+                split->pool = pool;
+                nf->prev_free = split;
+                search->next_free = split;
+                pool->available = pool->available - 16u + cur - size;
+            }
+        } else {
+            unsigned int gap = (unsigned int)((unsigned char *)after - (unsigned char *)next);
+            if (next->free && size <= cur + gap) {
+                if (cur + gap - size >= pool->min_alloc + 16u) {
+                    struct NuDynBlk *nf = next->next_free;
+                    struct NuDynBlk *pf = next->prev_free;
+                    split = (struct NuDynBlk *)((unsigned char *)mem + size);
+                    pf->next_free = split;
+                    nf->prev_free = split;
+                    after->prev = split;
+                    hdr->next = split;
+                    split->free = 1u;
+                    split->next_free = nf;
+                    split->prev_free = pf;
+                    split->prev = hdr;
+                    split->next = after;
+                    split->pool = pool;
+                    if (search == next)
+                        pool->search_ptr = split;
+                    pool->available = pool->available + cur - size;
+                } else {
+                    hdr->next = after;
+                    after->prev = hdr;
+                    next->next_free->prev_free = next->prev_free;
+                    next->prev_free->next_free = next->next_free;
+                    if (search == next)
+                        pool->search_ptr = search->next_free;
+                    pool->available = pool->available + 16u - gap;
+                }
+            } else {
+                status = -32;
+            }
+        }
+    }
+    TCT_Unprotect();
+    return status;
+}
+
 /* 0x00009E48: free block back to Nucleus dynamic memory pool (DMCE_Deallocate_Memory). */
 int DMC_Deallocate_Memory(void *mem)
 {
@@ -284,6 +395,42 @@ int DMC_Deallocate_Memory(void *mem)
         } else {
             waiter = 0;
         }
+    }
+    if (preempt)
+        TCT_Control_To_System();
+    TCT_Unprotect();
+    return 0;
+}
+
+/* 0x0000A138: remove a dynamic memory pool and wake its waiters with NU_POOL_DELETED. */
+int DMC_Delete_Memory_Pool(unsigned char *pool_p)
+{
+    struct NuDynPool *pool = (struct NuDynPool *)pool_p;
+    struct NuDynSusp *waiter;
+    struct NuDynSusp *next;
+    int preempt;
+
+    TCT_Check_Stack();
+    TCT_Protect(pool->protect);
+    pool->id = 0u;
+    TCT_Unprotect();
+    TCT_Protect(&DMD_List_Protect);
+    CSC_Remove_From_List((struct NuNode **)&DMD_Created_Pools_List, &pool->created);
+    DMD_Total_Pools--;
+    waiter = (struct NuDynSusp *)pool->susp_list;
+    preempt = 0;
+    while (waiter) {
+        TCT_Protect(&TCD_System_Protect);
+        waiter->ret_ptr = 0;
+        waiter->status = -43;
+        next = (struct NuDynSusp *)waiter->link.next;
+        preempt |= TCC_Resume_Task(waiter->task, 9u);
+        if (next == (struct NuDynSusp *)pool->susp_list)
+            waiter = 0;
+        else
+            waiter = next;
+        TCT_Set_Current_Protect(&DMD_List_Protect);
+        TCT_Unprotect_Specific(&TCD_System_Protect);
     }
     if (preempt)
         TCT_Control_To_System();

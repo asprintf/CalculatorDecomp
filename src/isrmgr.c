@@ -6,12 +6,14 @@
 #include "drv.h"
 #include "rom_misc.h"
 
+struct IsrSlot {
+    unsigned int id;
+    unsigned int cb;
+};
+
 struct IsrMgr {
     unsigned int init;
-    struct {
-        unsigned int id;
-        unsigned int cb;
-    } slots[33];
+    struct IsrSlot slots[33];
     unsigned int sema[10];
     unsigned char prio;
     unsigned char pad[3];
@@ -26,6 +28,32 @@ extern unsigned char g_hisr_9570[];
 
 void isrmgr_hisr_trigger(void);
 void isrmgr_hisr_handler(void);
+
+/* 0x00002AD8: remove the handler from an IRQ slot. */
+int isrmgr_clear_slot(unsigned int slot)
+{
+    if (g_isrmgr.init == 0u)
+        return -110;
+    if (slot > 32u)
+        return -112;
+    g_isrmgr.slots[slot].id = 255u;
+    g_isrmgr.slots[slot].cb = 0u;
+    return 0;
+}
+
+/* 0x00002B14: copy out the contents of an IRQ slot. */
+int isrmgr_get_slot(unsigned int slot, struct IsrSlot *out)
+{
+    if (g_isrmgr.init == 0u)
+        return -110;
+    if (slot > 32u)
+        return -112;
+    if (!out)
+        return -15;
+    out->id = g_isrmgr.slots[slot].id;
+    out->cb = g_isrmgr.slots[slot].cb;
+    return 0;
+}
 
 /* 0x00002B5C: tear down IRQ slot manager, disable IRQ 8, delete semaphore. */
 int isrmgr_deinit(void)

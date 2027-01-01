@@ -206,7 +206,7 @@ int IOC_Suspend_Driver(unsigned int a0, unsigned int a1, unsigned int a2)
     void *cur;
 
     TCT_Check_Stack();
-    prot = (void *)((struct NuTask *)TCD_Current_Thread)->protect[0];
+    prot = ((struct NuTask *)TCD_Current_Thread)->cur_protect;
     TCT_Protect(&TCD_System_Protect);
     if (prot) {
         TCT_Unprotect_Specific(prot);
@@ -278,12 +278,12 @@ void TCC_Suspend_Task(void *task_p, unsigned int reason, unsigned int cleanup, u
     }
     if (task != (struct NuTask *)TCD_Current_Thread) {
         do {
-            if (task->protect[0]) {
+            if (task->cur_protect) {
                 TCT_Unprotect();
                 TCT_Protect_Switch(task);
                 TCT_Protect(&TCD_System_Protect);
             }
-        } while (task->protect[0]);
+        } while (task->cur_protect);
     }
     if (task->status == 0u) {
         task->status = (unsigned char)reason;
@@ -425,7 +425,7 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     tcb->scheduled = 0u;
     tcb->time_slice = slice;
     tcb->cur_slice = slice;
-    tcb->protect[0] = 0u;
+    tcb->cur_protect = 0;
     tcb->susp_protect = 0;
     tcb->cleanup = 0;
     tcb->cleanup_info = 0u;
@@ -448,9 +448,9 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     tcb->ready_prev = 0;
     tcb->ready_next = 0;
     TCT_Build_Task_Stack(tcb);
-    tcb->sig_8c[0] = 0u;
-    tcb->sig_8c[1] = 0u;
-    tcb->sig_8c[2] = 0u;
+    tcb->signals = 0u;
+    tcb->enabled_signals = 0u;
+    tcb->signal_handler = 0;
     tcb->signal_active = 0u;
     tcb->timer_active = 0u;
     TMC_Init_Task_Timer(tcb->timer_link, (unsigned int)tcb);
@@ -469,3 +469,179 @@ int TCC_Create_Task(void *tcb_p, const char *name, void (*entry)(void),
     return status;
 }
 
+/* 0x0000A7D0: return current thread if its ID is "TASK", else NULL. */
+void *TCC_Current_Task_Pointer(void)
+{
+    struct NuTask *cur = (struct NuTask *)TCD_Current_Thread;
+
+    if (!cur)
+        return 0;
+    if (cur->id == 0x5441534Bu)
+        return cur;
+    return 0;
+}
+
+/* 0x0000AA48: run a task's signal handler until no enabled signal is pending, then
+ * suspend the task again if it was not running when the signal arrived. */
+void TCC_Signal_Shell(void)
+{
+    struct NuTask *task;
+    unsigned int signals;
+    int grp;
+    unsigned int bits;
+
+    TCT_Check_Stack();
+    task = (struct NuTask *)TCD_Current_Thread;
+    TCT_Protect(&TCD_System_Protect);
+    while (task->signals & task->enabled_signals) {
+        signals = task->signals;
+        task->signals = 0u;
+        TCT_Unprotect();
+        if (task->signal_handler)
+            task->signal_handler(signals);
+        TCT_Protect(&TCD_System_Protect);
+    }
+    task->signal_active = 0u;
+    if (task->saved_stack_ptr) {
+        if (task->saved_status != 0u) {
+            task->status = task->saved_status;
+            if (task->ready_next == task) {
+                task->ready_next = 0;
+                task->ready_prev = 0;
+                *task->prio_head = 0;
+                *task->prio_grp_b = *task->prio_grp_b & ~task->prio_bit;
+                if (*task->prio_grp_b == 0u)
+                    g_nu_fc5c &= ~task->prio_group;
+                if (task->priority == (unsigned char)g_nu_fc4c) {
+                    if (g_nu_fc5c == 0u) {
+                        g_nu_fc4c = 256;
+                    } else {
+                        if (g_nu_fc5c & 0xFFu)
+                            grp = 0;
+                        else if (g_nu_fc5c & 0xFF00u)
+                            grp = 8;
+                        else if (g_nu_fc5c & 0xFF0000u)
+                            grp = 16;
+                        else
+                            grp = 24;
+                        grp += g_nu_prio_lut_8168[(int)((g_nu_fc5c >> grp) & 0xFFu)];
+                        bits = g_nu_f74c[grp];
+                        g_nu_fc4c = (grp << 3) + g_nu_prio_lut_8168[bits];
+                    }
+                }
+            } else {
+                task->ready_prev->ready_next = task->ready_next;
+                task->ready_next->ready_prev = task->ready_prev;
+                if (*task->prio_head == task)
+                    *task->prio_head = task->ready_next;
+                task->ready_next = 0;
+                task->ready_prev = 0;
+            }
+            if (g_nu_fc4c < 256)
+                TCT_Set_Execute_Task((void *)g_nu_f794[g_nu_fc4c]);
+            else
+                TCT_Set_Execute_Task(0);
+        }
+        TCT_Signal_Exit();
+    }
+    TCT_Unprotect();
+}
+
+/* 0x0000AC18: move the running task behind the other ready tasks of its priority. */
+void TCC_Relinquish(void)
+{
+    struct NuTask *task;
+
+    TCT_Check_Stack();
+    TCT_Protect(&TCD_System_Protect);
+    task = (struct NuTask *)TCD_Current_Thread;
+    if (task->ready_next != task || task->priority != (unsigned char)g_nu_fc4c) {
+        *task->prio_head = task->ready_next;
+        TCT_Set_Execute_Task((void *)g_nu_f794[g_nu_fc4c]);
+        TCT_Control_To_System();
+    }
+    TCT_Unprotect();
+}
+
+/* 0x0000B224: resume a task that was suspended unconditionally (NU_PURE_SUSPEND). */
+int TCC_Resume_Service(void *task)
+{
+    void *prot;
+
+    TCT_Check_Stack();
+    if (TCD_Current_Thread)
+        prot = ((struct NuTask *)TCD_Current_Thread)->cur_protect;
+    else
+        prot = 0;
+    TCT_Protect(&TCD_System_Protect);
+    if (TCC_Resume_Task(task, 1u))
+        TCT_Control_To_System();
+    if (prot) {
+        TCT_Set_Current_Protect(prot);
+        TCT_Unprotect_Specific(&TCD_System_Protect);
+    } else {
+        TCT_Unprotect();
+    }
+    return 0;
+}
+
+/* 0x0000B400: give a finished or terminated task new arguments and a fresh stack. */
+int TCC_Reset_Task(void *task_p, unsigned int argc, void *argv)
+{
+    struct NuTask *task = (struct NuTask *)task_p;
+    int status;
+
+    TCT_Check_Stack();
+    TCT_Protect(&TCD_System_Protect);
+    if (task->status == 11u || task->status == 12u) {
+        status = 0;
+        task->argc = argc;
+        task->argv = argv;
+        task->status = 1u;
+        task->delayed_susp = 0u;
+        task->scheduled = 0u;
+        task->stack_min = task->stack_size;
+        TCT_Build_Task_Stack(task);
+    } else {
+        status = -38;
+    }
+    TCT_Unprotect();
+    return status;
+}
+
+/* 0x0000B4C8: remove a task from the list of created tasks and clear its ID. */
+int TCC_Delete_Task(void *task_p)
+{
+    struct NuTask *task = (struct NuTask *)task_p;
+
+    TCT_Check_Stack();
+    TCT_Protect(&g_nu_f770);
+    CSC_Remove_From_List((struct NuNode **)&g_nu_f790, &task->created);
+    g_nu_fc60--;
+    task->id = 0u;
+    TCT_Unprotect();
+    return 0;
+}
+
+/* 0x00016B38: resume a task suspended by an I/O driver, keeping the caller's protection. */
+int IOC_Resume_Driver(void *task)
+{
+    void *prot;
+
+    TCT_Check_Stack();
+    prot = ((struct NuTask *)TCD_Current_Thread)->cur_protect;
+    TCT_Protect(&TCD_System_Protect);
+    if (TCC_Resume_Task(task, 10u)) {
+        if (prot)
+            TCT_Unprotect_Specific(prot);
+        TCT_Control_To_System();
+    } else {
+        if (prot) {
+            TCT_Set_Current_Protect(prot);
+            TCT_Unprotect_Specific(&TCD_System_Protect);
+        } else {
+            TCT_Unprotect();
+        }
+    }
+    return 0;
+}

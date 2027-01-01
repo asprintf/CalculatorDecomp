@@ -18,7 +18,7 @@ Byte-matching decompilation of the **TI-Nspire CX II** boot ROM (`btrom.img.tns`
 ## Commands
 ```sh
 make match        # compile src/*.c with GCC 4.4.1, compare vs ROM, write docs/progress/match.json
-make match-lib    # byte-check all 6 libgcc.a objects (3,252 / 3,252 bytes)
+make match-lib    # byte-check all 7 libgcc.a objects (3,256 / 3,256 bytes)
 make test         # link out/test.elf and run Unicorn differential tests + deterministic fuzzing (.venv/bin/python)
 FAST=1 make test  # smoke cases only (no fuzz) — OK while iterating, NOT sufficient before a commit
 make progress     # regenerate CHECKLIST.md and docs/progress/*

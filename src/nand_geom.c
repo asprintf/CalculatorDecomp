@@ -45,6 +45,12 @@ unsigned int nand_geom_align_down_block(unsigned int addr)
     return addr & -(g_nand_geom.field_14 << g_nand_geom.page_shift);
 }
 
+/* 0x00003ED4: pages per erase block. */
+unsigned int nand_geom_block_pages(void)
+{
+    return g_nand_geom.field_14;
+}
+
 unsigned int nand_geom_get_18(void)
 {
     return g_nand_geom.field_18;

@@ -32,6 +32,7 @@ extern unsigned int __aeabi_uidiv(unsigned int n, unsigned int d);
 struct MiscIdCache {
     unsigned int id;
     unsigned char tag;
+    unsigned int field_08;
 };
 
 extern unsigned char g_sdram_base[];
@@ -549,3 +550,59 @@ unsigned int boot_seed_rand_chip_id(void)
     }
 }
 
+/* 0x0000D368: report a failed check and enter the panic handler. */
+void boot_assert_failed(const char *file, int line)
+{
+    console_printf("error at %s:%d\r\n", file, line);
+    boot_f3a0("Kernel error.", "panic.ldf");
+}
+
+/* 0x0000D3CC */
+void boot_reboot(void)
+{
+    boot_reboot_or_poweroff(0, 0);
+}
+
+/* 0x00013228: point the VIC map at the IRQ number table that follows it. */
+void vic_init_irq_map(void)
+{
+    g_var_ec58 = 0;
+    g_vic_irq_map[0] = (unsigned int)&g_vic_irq_map[1];
+}
+
+/* 0x00017C30: validate descriptor and dispatch g_vtable_89c4[ch].fn0. */
+int vtable89c4_call_fn0(unsigned char *d)
+{
+    unsigned char ch;
+    int rc;
+
+    if (!d)
+        return -5251;
+    ch = d[15];
+    if (ch > 1u)
+        return -5251;
+    if (!*(unsigned int *)(d + 8) || !*(unsigned int *)(d + 4) ||
+        !d[14] || !*(unsigned short *)(d + 12))
+        return -5251;
+    {
+        typedef int (*Fn0)(unsigned int, unsigned int, unsigned int, unsigned int *);
+        Fn0 fn = (Fn0)((unsigned int (*)[3])g_vtable_89c4)[ch][0];
+        rc = fn(*(unsigned short *)(d + 12), *(unsigned int *)(d + 4), d[14],
+                *(unsigned int **)(d + 8));
+    }
+    *(unsigned int *)d = **(unsigned int **)(d + 8);
+    return rc;
+}
+
+/* 0x000113D4: override the cached chip ID. */
+void misc_set_chip_id(unsigned int id, unsigned char tag)
+{
+    g_misc_id.id = id;
+    g_misc_id.tag = tag;
+}
+
+/* 0x00011684 */
+void misc_set_field_8(unsigned int val)
+{
+    g_misc_id.field_08 = val;
+}

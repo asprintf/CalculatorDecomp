@@ -191,3 +191,11 @@ addr	name
 0x11E00000	g_mmu_va_11e00000
 0x17F00000	g_mmu_va_17f00000
 0x18000000	g_mmu_va_18000000
+0xA402CAC8	g_nu_pool_ptrs
+0x0001FD80	g_auth_key_1fd80
+0x0001FE90	g_auth_key_1fe90
+0x0001FFA0	g_auth_key_1ffa0
+0x000200B0	g_auth_key_200b0
+0x000201C0	g_auth_key_201c0
+0x000202D0	g_auth_key_202d0
+0x00021800	g_boot_empty_str

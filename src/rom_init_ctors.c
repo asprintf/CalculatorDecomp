@@ -378,3 +378,37 @@ int RSA_eay_init(unsigned int *obj)
     obj[12] |= 6u;
     return 1;
 }
+
+/* 0x000117B8 */
+int thunk_is_model_101(void)
+{
+    return is_model_101();
+}
+
+/* 0x000117BC */
+int thunk_is_model_10(void)
+{
+    return is_model_10();
+}
+
+/* 0x000117C8 */
+int return_zero(void)
+{
+    return 0;
+}
+
+struct MiscIdCache {
+    unsigned int id;
+    unsigned char tag;
+};
+extern struct MiscIdCache g_misc_id;
+extern void misc_cache_chip_id(void);
+
+/* 0x00011784: chip ID is 0x10 and its tag byte is zero. */
+int is_model_10_tag0(void)
+{
+    misc_cache_chip_id();
+    if (g_misc_id.id != 0x10u)
+        return 0;
+    return g_misc_id.tag == 0;
+}

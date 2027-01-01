@@ -194,8 +194,8 @@ int drv25_read_u16_3eb(unsigned short *out)
 }
 
 
-/* 0x00007890: drv25 write {u16 a, u16 b, u32 c} using caller cmd. */
-int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c, unsigned int cmd)
+/* 0x0000788C: drv25 write {u16 a, u16 b, u32 c} (cmd 0x3EA). */
+int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c)
 {
     struct DrvReq req;
     struct {
@@ -203,7 +203,7 @@ int drv25_write_pkt(unsigned short a, unsigned short b, unsigned int c, unsigned
         unsigned short b;
         unsigned int c;
     } pkt;
-    req.cmd = cmd;
+    req.cmd = 0x3EAu;
     req.flags = 0;
     req.arg1 = (unsigned int)&pkt;
     pkt.a = a;
@@ -442,3 +442,8 @@ int drv8_cmd_3ee(unsigned int a, unsigned int b, unsigned int c)
     return req.status;
 }
 
+/* 0x00008128: drv_7fcc_cmd_3ee on the active console port. */
+int console_cmd_3ee(void)
+{
+    return drv_7fcc_cmd_3ee(g_flag_a402a72c);
+}

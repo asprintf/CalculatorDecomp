@@ -26,6 +26,7 @@ OMITTED_SPAN = None
 # Verified libgcc.a object spans from tools/match_lib.py / docs/NOTES.md.
 LIBGCC_SPANS = (
     (0x000135EC, 0x00013700),  # _udivsi3.o
+    (0x00013700, 0x00013704),  # _dvmd_tls.o
     (0x0001F0A0, 0x0001F1E8),  # _divsi3.o
     (0x0001F1E8, 0x0001F604),  # _arm_addsubdf3.o
     (0x0001F604, 0x0001FAA0),  # _arm_muldivdf3.o
