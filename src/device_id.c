@@ -15,7 +15,7 @@ void *device_id_get_tail(void *dst, unsigned int len)
     } else {
         signed char n = device_id_format((char *)tmp, 53u);
         memset(dst, 0, len);
-        memcpy_thunk(dst, tmp + (1 - (int)len + n), len - 1u);
+        memcpy(dst, tmp + (1 - (int)len + n), len - 1u);
     }
     return dst;
 }

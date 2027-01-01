@@ -41,13 +41,10 @@ void bit_acc_flush_u16(struct BitAcc *s)
 void bit_acc_feed_byte(struct BitAcc *s, unsigned char byte)
 {
     if (s->phase != 0u) {
-        unsigned short *slot = &s->lut[s->idx];
-        s->bcnt++;
-        *slot = (unsigned short)(*slot << 8);
-        *slot = (unsigned short)(*slot + byte);
-        if (s->bcnt == 2u) {
-            unsigned int v = *slot;
-            *slot = (unsigned short)((v >> 8) | (v << 8));
+        s->lut[s->idx] <<= 8;
+        s->lut[s->idx] += byte;
+        if (++s->bcnt == 2u) {
+            s->lut[s->idx] = (unsigned short)((s->lut[s->idx] >> 8) | (s->lut[s->idx] << 8));
             s->bcnt = 0u;
             s->idx++;
             if (s->idx == 64u)
@@ -55,10 +52,9 @@ void bit_acc_feed_byte(struct BitAcc *s, unsigned char byte)
         }
     } else {
         s->hdr = (s->hdr << 8) + byte;
-        s->bcnt++;
-        if (s->bcnt == 4u) {
-            s->bcnt = 0u;
+        if (++s->bcnt == 4u) {
             s->phase = 1u;
+            s->bcnt = 0u;
         }
     }
 }

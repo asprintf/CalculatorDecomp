@@ -28,9 +28,9 @@ int nand_read_pages_retry(unsigned int addr, unsigned char *data_out, unsigned c
             ok = spi_nand_read_full_page(cur, buf, (int)arg4);
             if (ok) {
                 if (data_out)
-                    memcpy_thunk(data_out + i * nand_geom_page_size(), buf, nand_geom_page_size());
+                    memcpy(data_out + i * nand_geom_page_size(), buf, nand_geom_page_size());
                 if (spare_out)
-                    memcpy_thunk(spare_out + i * nand_geom_get_10(), buf + nand_geom_page_size(), nand_geom_get_10());
+                    memcpy(spare_out + i * nand_geom_get_10(), buf + nand_geom_page_size(), nand_geom_get_10());
                 break;
             }
             tries++;
@@ -58,13 +58,13 @@ void nand_spare_scatter(unsigned char *spare, const unsigned char *src, unsigned
     if (nand_geom_get_10() == 64u) {
         for (i = 0u; i < 4u; i++) {
             unsigned char n = (unsigned char)(len < 4u ? len : 4u);
-            memcpy_thunk(spare + 4 + i * 16, p, n);
+            memcpy(spare + 4 + i * 16, p, n);
             p += n;
             len -= n;
         }
     } else {
         unsigned char n = (unsigned char)(len <= nand_geom_get_flag24() ? len : nand_geom_get_flag24());
-        memcpy_thunk(spare + 32, p, n);
+        memcpy(spare + 32, p, n);
     }
 }
 
@@ -109,13 +109,13 @@ void nand_spare_gather(const unsigned char *spare, unsigned char *dst, unsigned 
     if (nand_geom_get_10() == 64u) {
         for (i = 0u; i < 4u; i++) {
             unsigned char n = (unsigned char)(len < 4u ? len : 4u);
-            memcpy_thunk(p, spare + 4 + i * 16, n);
+            memcpy(p, spare + 4 + i * 16, n);
             p += n;
             len -= n;
         }
     } else {
         unsigned char n = (unsigned char)(len <= nand_geom_get_flag24() ? len : nand_geom_get_flag24());
-        memcpy_thunk(p, spare + 32, n);
+        memcpy(p, spare + 32, n);
     }
 }
 
@@ -179,7 +179,7 @@ int nand_read_pages_spare_retry(unsigned int flags, unsigned int addr, unsigned 
             ok = spi_nand_read_page_ecc(cur, buf, flags, (int)arg6);
             if (ok) {
                 ok = 1;
-                memcpy_thunk(data_out + (unsigned short)i * nand_geom_page_size(), buf, nand_geom_page_size());
+                memcpy(data_out + (unsigned short)i * nand_geom_page_size(), buf, nand_geom_page_size());
                 nand_spare_gather(buf + nand_geom_page_size(), spare_out + spare_stride * (unsigned short)i, spare_stride, flags);
                 cur += nand_geom_page_size();
                 break;

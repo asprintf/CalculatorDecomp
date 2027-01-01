@@ -90,7 +90,7 @@ void *Dyn_Reallocate(void *ptr, unsigned int new_size)
         unsigned int old_size = *(unsigned int *)((unsigned char *)ptr - 16) - (unsigned int)ptr;
         if (old_size > new_size)
             old_size = new_size;
-        memcpy_thunk(np, ptr, old_size);
+        memcpy(np, ptr, old_size);
         ncs_crypto_free(ptr);
     }
     return np;

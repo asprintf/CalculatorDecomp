@@ -2562,8 +2562,8 @@ def main():
              0x000126D0: struct.pack("<6I", 0xE3500A02, 0x03A00001, 0x13A00000, 0xE12FFF1E, 0, 0),
          })],
          [(0xA402A6CC, 16)]),
-        ("pmu_install_sleep_stub", ROM_BASE + 0x00006FC8,
-         [((BUF_BASE, 0xDEADBEEF, 64), {BUF_BASE: b"\x00" * 64, 0xA4028BDC: struct.pack("<I", 0x12345678)})],
+        ("pmu_install_sleep_stub", ROM_BASE + 0x00006FC4,
+         [((BUF_BASE, BUF_BASE + 64), {BUF_BASE: b"\x00" * 64, 0xA4028BDC: struct.pack("<I", 0x12345678)})],
          [(BUF_BASE, 64), (0xA4028BDC, 4)]),
         ("drv25_get_info_3e9", ROM_BASE + 0x000078D0,
          [((BUF_BASE, BUF_BASE + 2, BUF_BASE + 4), {
@@ -3928,7 +3928,7 @@ def main():
              0x000099FC: STUB_RET_VAL(0xFFFFFFFE), 0x000098B4: stub_log(0, 4),
           })],
          [(CALL_LOG, 12), (CALL_LOG + 16, 4)]),
-        ("boot_kernel_error", ROM_BASE + 0x0000D39C,
+        ("boot_kernel_error", ROM_BASE + 0x0000D398,
          [((5,), {0x00008644: stub_log_add(0, 1), 0x0000D438: stub_log_add(0, 2)})],
          [(CALL_LOG + 16, 4)]),
         ("boot_set_ship_mode", ROM_BASE + 0x0000D3E8,
@@ -4393,13 +4393,13 @@ def main():
     tests.extend(batch_f_tests)
 
     batch_g_tests = [
-        ("memcpy", ROM_BASE + 0x000156FC,
+        ("memcpy_words", ROM_BASE + 0x000156FC,
          [((BUF_BASE, BUF_BASE + 0x100, 0), {BUF_BASE: b"\xAA" * 64, BUF_BASE + 0x100: bytes(range(64))}),
           ((BUF_BASE, BUF_BASE + 0x100, 3), {BUF_BASE: b"\xAA" * 64, BUF_BASE + 0x100: bytes(range(64))}),
           ((BUF_BASE + 1, BUF_BASE + 0x101, 45), {BUF_BASE: b"\xAA" * 64, BUF_BASE + 0x100: bytes(range(64))}),
           ((BUF_BASE + 1, BUF_BASE + 0x102, 23), {BUF_BASE: b"\xAA" * 64, BUF_BASE + 0x100: bytes(range(64))})],
          [(BUF_BASE, 64)]),
-        ("memcpy_thunk", ROM_BASE + 0x00015494,
+        ("memcpy", ROM_BASE + 0x00015494,
          [((BUF_BASE, BUF_BASE + 0x100, 37), {BUF_BASE: b"\x55" * 64, BUF_BASE + 0x100: bytes(range(64))}),
           ((BUF_BASE + 2, BUF_BASE + 0x102, 19), {BUF_BASE: b"\x55" * 64, BUF_BASE + 0x100: bytes(range(64))})],
          [(BUF_BASE, 64)]),
@@ -6429,8 +6429,7 @@ def main():
              0x90140030: struct.pack("<I", 0x10 if flag else 0),
              0x90140810: struct.pack("<I", 0x111 if flag else 0),
              0x0000C8E0: STUB_RET0, 0x0000CB18: STUB_RET0, 0x0000CB80: STUB_RET0,
-             0x00006FC4: STUB_BX_LR, syms["pmu_install_sleep_stub_range"]: STUB_BX_LR,
-             0x00006FC8: STUB_BX_LR, syms["pmu_install_sleep_stub"]: STUB_BX_LR,
+             0x00006FC4: STUB_BX_LR, syms["pmu_install_sleep_stub"]: STUB_BX_LR,
              0x00006954: STUB_RET0, syms["pmu_set_rail_state"]: STUB_RET0,
              0x00006320: STUB_BX_LR, syms["pmu_prepare_sleep"]: STUB_BX_LR,
              0x0000654C: STUB_BX_LR, syms["pmu_mode_654c"]: STUB_BX_LR,
@@ -6463,7 +6462,7 @@ def main():
               (1036, 0), (1037, 0), (1038, 0), (999, 0),
           )],
          [(BUF_BASE + 0x108, 8), (BUF_BASE + 0x300 + 56, 32), (0x90140020, 4), (0x9014083C, 8), (0x90140804, 4)]),
-        # --- src/rom_init_ctors.c (20 funcs) + pmu_install_sleep_stub_range ---
+        # --- src/rom_init_ctors.c (20 funcs) ---
         ("init_auth_tables", ROM_BASE + 0x0000113C,
          [((), {
              0x00001028: STUB_BX_LR, syms["auth_set_dev_tables"]: STUB_BX_LR,
@@ -6635,11 +6634,6 @@ def main():
         ("rsa_eay_init", ROM_BASE + 0x0001A8E0,
          [((BUF_BASE,), {BUF_BASE + 48: struct.pack("<I", v)}) for v in (0, 1, 0x10)],
          [(BUF_BASE + 48, 4)]),
-        ("pmu_install_sleep_stub_range", ROM_BASE + 0x00006FC4,
-         [((BUF_BASE + 0x100, BUF_BASE + 0x140), {
-             0x00006FC8: STUB_BX_LR, syms["pmu_install_sleep_stub"]: STUB_BX_LR,
-          })],
-         []),
     ]
     tests.extend(batch_m_tests)
 
@@ -6753,7 +6747,7 @@ def main():
                     "init_auth_tables", "crypt_sha_cmd_1006", "crypt_sha_cmd_1007",
                     "crypt_sha_drv_ioctl", "efuse_read_id", "efuse_drv_ioctl",
                     "boot_set_tlv_cbs", "init_tlv_cbs", "mf_data_drv_ioctl",
-                    "timer_drv_ioctl", "init_mem_pools", "pmu_install_sleep_stub_range")
+                    "timer_drv_ioctl", "init_mem_pools")
         on_read_fn = None
         if name in ("uart_trigger_reg10_bit8", "uart_reset_after_loopback"):
             on_read_fn = _make_hw_clear

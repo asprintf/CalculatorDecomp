@@ -144,15 +144,13 @@ int TCC_Register_LISR(int vec, unsigned int handler, unsigned int *old_out)
 /* 0x0000A970: dispatch IRQ vector handler or call default handler 0x00009814. */
 void TCC_Dispatch_LISR(unsigned int irq)
 {
-    unsigned char idx = g_nu_fc20[irq];
-
-    if (idx != 0u) {
-        ((void (*)(void))g_nu_fb9c[idx])();
-        return;
+    if (g_nu_fc20[irq] != 0u) {
+        ((void (*)(unsigned int))g_nu_fb9c[g_nu_fc20[irq]])(irq);
+    } else {
+        g_nu_f784 = irq;
+        if (irq != 0u)
+            fatal_error_handler(4);
     }
-    g_nu_f784 = irq;
-    if (irq != 0u)
-        fatal_error_handler(4);
 }
 
 /* 0x0000AEB0: clean up current thread callback and suspend with status 11. */

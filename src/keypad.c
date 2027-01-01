@@ -1,4 +1,5 @@
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fno-strict-aliasing -fstack-protector */
+/* Keypad scan buffer, chord checks, and IRQ handling. */
 
 #include <stdarg.h>
 #include "drv.h"
@@ -15,7 +16,9 @@
 #include "vic_fastboot.h"
 #include "nucleus/nucleus.h"
 
-extern unsigned short g_keypad_state[];
+unsigned char g_keypad_state[0x87C] = { 0 };
+extern unsigned int g_keypad_ptr;
+struct KeyPair { unsigned char row, col; };
 
 /* 0x0000E274: sum popcounts across 9 keypad halfwords. */
 unsigned char keypad_total_pressed(void)
@@ -24,10 +27,118 @@ unsigned char keypad_total_pressed(void)
     unsigned int i;
 
     for (i = 0u; i < 9u; i++)
-        total = (unsigned char)(total + popcount_u32(g_keypad_state[i]));
+        total = (unsigned char)(total + popcount_u32(((unsigned short *)g_keypad_state)[i]));
     return total;
 }
 
+
+/* 0x0000E2C8: check whether keypad matches exact chord of (row, col) pairs terminated by 0xFF. */
+int keypad_match_chord(const struct KeyPair *pairs)
+{
+    unsigned char i = 0u;
+
+    if (!keypad_total_pressed())
+        return 0;
+    while (i < 4u) {
+        unsigned char r = pairs[i].row;
+        if (r == 0xFFu)
+            break;
+        if (!keypad_is_key_pressed(r, pairs[i].col))
+            return 0;
+        i++;
+    }
+    return keypad_total_pressed() == i;
+}
+
+/* 0x0000E348 */
+int keypad_get_4e(void)
+{
+    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x4Eu));
+}
+
+/* 0x0000E35C */
+int keypad_get_46(void)
+{
+    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x46u));
+}
+
+/* 0x0000E384 */
+int keypad_get_56(void)
+{
+    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x56u));
+}
+
+/* 0x0000E48C */
+void keypad_copy_state(void *dst)
+{
+    memcpy(dst, g_keypad_state, 18);
+}
+
+/* 0x0000E49C: initialize keypad controller MMIO, scan buffer, HISR, and VIC IRQ 17. */
+void boot_keypad_init(void)
+{
+    volatile unsigned int *kp = (volatile unsigned int *)0x900E0000u;
+    unsigned char *st = g_keypad_state;
+    unsigned int *flag = (unsigned int *)(st + 120);
+    unsigned int i;
+    unsigned int old;
+
+    kp[0] &= ~3u;
+    kp[1] = 0xFFFF0B09u;
+    for (i = 0u; i < 9u; i++)
+        *(unsigned short *)(st + i * 2u) = 0u;
+    g_keypad_ptr = 0x00020F7Cu;
+    kp[0x30 / 4] = 0x000FFFFFu;
+    kp[0x34 / 4] = 0u;
+    kp[0x3C / 4] = 0x000FFFFFu;
+    kp[0x40 / 4] = 0u;
+    if (TCC_Create_HISR(st + 32, "keypadH", (unsigned int)keypad_hisr_handler,
+                     st[20], (unsigned int)(st + 124), 2048u) == 0) {
+        if (TCC_Register_LISR((int)vic_get_irq_bit(17), (unsigned int)keypad_irq_activate, &old) == 0) {
+            kp[3] = 1u;
+            kp[0] = ~0xC000u;
+            memset(st + 24, 0, 8u);
+            kp[2] = 7u;
+            vic_select_irq(17);
+            vic_enable_irq(17);
+        } else {
+            TCC_Delete_HISR(st + 32);
+        }
+    }
+    *flag = 0u;
+}
+
+/* 0x0000E5B0 */
+void keypad_irq_activate(void)
+{
+    vic_disable_irq(17);
+    TCT_Activate_HISR((g_keypad_state + 32));
+}
+
+/* 0x0000E5CC: keypad IRQ handler — snapshot scan registers and re-enable IRQ 17. */
+void keypad_hisr_handler(void)
+{
+    volatile unsigned int *kp = (volatile unsigned int *)0x900E0000u;
+
+    if (kp[2] & 1u) {
+        int i;
+
+        TCT_Protect(g_keypad_state + 0x18);
+        for (i = 0; i < 9; i++)
+            ((unsigned short *)g_keypad_state)[i] = ((unsigned short *)0x900E0010u)[i];
+        *(unsigned int *)(g_keypad_state + 0x78) = 1u;
+        TCT_Unprotect();
+    }
+    kp[2] = 7u;
+    vic_enable_irq(17);
+}
+
+/* 0x0000E64C */
+int keypad_wait_ready(void)
+{
+    poll_until_timeout((int (*)(void *))keypad_get_78, 0, 0x666u);
+    return keypad_total_pressed() != 0;
+}
 
 /* 0x0000D518: wait until <= 4 keys pressed (up to 20 x 10 ms). */
 void keypad_wait_release(void)

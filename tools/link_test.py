@@ -50,8 +50,13 @@ def main(argv=None):
         "  .text : { *(.text*) *(.rodata*) }",
     ]
     if ds_path.is_file():
-        for r in csv.DictReader(ds_path.open(), delimiter="\t"):
-            lds_lines.append(f"  {r['name']} = {r['addr']};")
+        data_syms = {r["name"]: int(r["addr"], 16) for r in csv.DictReader(ds_path.open(), delimiter="\t")}
+        pins, pinned = build.pinned_sections(tc, objs, data_syms)
+        for i, (obj, sec, addr) in enumerate(pins):
+            lds_lines.append(f"  .pin{i} 0x{addr:08X} (NOLOAD) : {{ {obj}({sec}) }}")
+        for name, addr in data_syms.items():
+            if name not in pinned:
+                lds_lines.append(f"  {name} = 0x{addr:08X};")
     for sym in sorted(undefined):
         if sym in name_addrs:
             lds_lines.append(f"  {sym} = {name_addrs[sym]};")

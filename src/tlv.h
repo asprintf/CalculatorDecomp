@@ -3,8 +3,23 @@
 
 /* Boot version strings and TLV certificate/image verification (src/tlv.c). */
 
-struct ImgVerifyCtx {
-    unsigned int w[32];
+/* Parsed firmware image header; passed by value to tlv_verify_signed_image. */
+struct FwImgHdr {
+    unsigned int field_00;
+    unsigned int payload_off;     /* +0x04 */
+    const unsigned char *data;     /* +0x08 */
+    unsigned int data_len;        /* +0x0C */
+    unsigned int field_10[4];
+    unsigned int load_addr;       /* +0x20 */
+    unsigned int flags;           /* +0x24 */
+    const unsigned char *prefix;   /* +0x28 (hashed before the payload) */
+    unsigned int prefix_len;      /* +0x2C */
+    const unsigned char *certs;    /* +0x30 */
+    unsigned int certs_len;       /* +0x34 */
+    const unsigned char *preset_hash; /* +0x38 */
+    const unsigned char *key;      /* +0x3C */
+    unsigned int key_len;         /* +0x40 (written as u16) */
+    unsigned int field_44[16];
 };
 
 unsigned char *asn1_skip_hdr(unsigned char *p);
@@ -30,7 +45,7 @@ int tlv_init_header_desc(unsigned int data, unsigned int len, unsigned int *out)
 void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out);
 int tlv_parse_header_desc(unsigned int data, unsigned int len, unsigned int *out);
 int tlv_verify_cert_header(int expected_tag, const unsigned char *data, unsigned int len);
-int tlv_verify_signed_image(unsigned int a0, unsigned int a1, unsigned int data, unsigned int data_len, struct ImgVerifyCtx ctx);
+int tlv_verify_signed_image(struct FwImgHdr hdr, unsigned char pct_start, unsigned char pct_end, void (*progress_cb)(unsigned short));
 int asn1_decode_80a0(const void *a, const void *b, unsigned char *obj);
 void boot_print_banner_info(void);
 

@@ -76,65 +76,58 @@ unsigned int nand_skip_bad_blocks_stat(int idx1, int idx2)
 /* 0x000044D4: populate 20-byte NAND/SPI command descriptor. */
 void spi_nand_build_cmd(unsigned char *desc, unsigned char op, unsigned int arg0, unsigned int arg2)
 {
+    volatile unsigned char *d = desc;
+
     memset(desc, 0, 20u);
-    desc[16] = 0;
-    desc[17] = 1;
-    desc[19] = op;
-    desc[6] = 1;
-    desc[12] = 0;
-    desc[15] = 0;
+    d[16] = 0;
+    d[17] = 1;
+    d[19] = op;
+    d[6] = 1;
+    d[12] = 0;
+    d[15] = 0;
     switch (op) {
-    case 0x04:
-    case 0x06:
-    case 0xFF:
-        desc[12] = 1;
-        break;
-    case 0x0F:
-        desc[14] = 1;
-        *(unsigned int *)desc = arg0;
-        desc[4] = 1;
-        desc[13] = 1;
-        break;
-    case 0x02:
-    case 0x84:
-        desc[12] = 1;
-        *(unsigned int *)(desc + 8) = arg2;
-        desc[4] = 2;
-        *(unsigned int *)desc = arg0;
-        break;
-    case 0x1F:
-        *(unsigned int *)(desc + 8) = arg2;
-        *(unsigned int *)desc = arg0;
-        desc[12] = 1;
-        desc[4] = 1;
-        break;
-    case 0x32:
-    case 0x34:
-        desc[16] = 2;
-        desc[12] = 1;
-        *(unsigned int *)(desc + 8) = arg2;
-        desc[4] = 2;
-        *(unsigned int *)desc = arg0;
-        break;
-    case 0x6B:
-        desc[16] = 2;
-        desc[5] = 8;
-        desc[4] = 2;
-        *(unsigned int *)(desc + 8) = arg2;
-        *(unsigned int *)desc = arg0;
-        break;
-    case 0x0B:
-        desc[5] = 8;
-        desc[4] = 2;
-        *(unsigned int *)(desc + 8) = arg2;
-        *(unsigned int *)desc = arg0;
-        break;
     case 0x10:
     case 0x13:
     case 0xD8:
-        desc[4] = 3;
-        *(unsigned int *)desc = arg0;
-        desc[12] = 1;
+        d[4] = 3;
+        *(volatile unsigned int *)d = arg0;
+        /* fall through */
+    case 0x04:
+    case 0x06:
+    case 0xFF:
+        d[12] = 1;
+        break;
+    case 0x1F:
+        *(volatile unsigned int *)(d + 8) = arg2;
+        *(volatile unsigned int *)d = arg0;
+        d[12] = 1;
+        d[4] = 1;
+        break;
+    case 0x0F:
+        d[14] = 1;
+        *(volatile unsigned int *)d = arg0;
+        d[4] = 1;
+        d[13] = 1;
+        break;
+    case 0x32:
+    case 0x34:
+        d[16] = 2;
+        /* fall through */
+    case 0x02:
+    case 0x84:
+        d[12] = 1;
+        *(volatile unsigned int *)(d + 8) = arg2;
+        d[4] = 2;
+        *(volatile unsigned int *)d = arg0;
+        break;
+    case 0x6B:
+        d[16] = 2;
+        /* fall through */
+    case 0x0B:
+        d[5] = 8;
+        *(volatile unsigned int *)(d + 8) = arg2;
+        d[4] = 2;
+        *(volatile unsigned int *)d = arg0;
         break;
     default:
         break;

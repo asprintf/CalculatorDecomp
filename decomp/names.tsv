@@ -107,7 +107,7 @@ addr	name	evidence
 0x000030AC	drv23_get_u16_3ea	src/drv_clients.c
 0x000030E0	boot_set_tlv_cbs	src/rom_init_ctors.c: set TLV lookup callbacks
 0x00003100	boot_desc_copy	src/boot_hdr.c
-0x00003124	boot_read_image_payload	src/boot_hdr.c: read image with bswap or memcpy
+0x00003124	boot_read_image_payload	src/boot_hdr.c: read image with bswap or memcpy_words
 0x000031F4	boot_read_drv24_image	src/drv_clients2.c: wrapper calling 0x11EF0 with drv24 offset
 0x00003240	sha256_hash	src/drv_clients2.c: simple one-shot SHA-256 hash
 0x000032B0	boot_verify_signed_block	src/boot_hdr.c: verify signed 0x5000 block header
@@ -243,8 +243,7 @@ addr	name	evidence
 0x00006F64	set_var_a70c	sets g_var_a70c = val
 0x00006F74	mmio_bic_locked	src/pmu_ext.c
 0x00006F9C	mmio_orr_locked	src/pmu_ext.c
-0x00006FC4	pmu_install_sleep_stub_range	src/thunks.c: compute sleep stub length (end - dst) and fall through to pmu_install_sleep_stub
-0x00006FC8	pmu_install_sleep_stub	src/hw_helpers.c: copy sleep stub from 0x00023718, clean D-cache, drain WB, and invalidate I-cache
+0x00006FC4	pmu_install_sleep_stub	src/hw_helpers.c: copy sleep stub from 0x00023718, clean D-cache, drain WB, and invalidate I-cache
 0x00007018	clk_get_3	src/pmu_helpers.c
 0x00007020	clk_get_2	src/pmu_helpers.c
 0x00007028	clk_get_1	src/pmu_helpers.c
@@ -475,7 +474,7 @@ addr	name	evidence
 0x0000D2E0	fastboot_cache_get	src/vic_fastboot.c
 0x0000D32C	fastboot_cache_clear	src/vic_fastboot.c
 0x0000D364	nop_d364	src/boot.c
-0x0000D39C	boot_kernel_error	xref 'Kernel error.' & 'panic.ldf'
+0x0000D398	boot_kernel_error	xref 'Kernel error.' & 'panic.ldf'
 0x0000D3C4	thunk_wdog_disable_a	src/thunks.c
 0x0000D3C8	thunk_wdog_disable_b	src/thunks.c
 0x0000D3D8	boot_d3d8	src/thunks.c
@@ -511,16 +510,16 @@ addr	name	evidence
 0x0000E24C	popcount_u32	src/libc_ext.c
 0x0000E274	keypad_total_pressed	src/keypad.c
 0x0000E2AC	keypad_is_key_pressed	g_keypad_state[row] & (1 << col)
-0x0000E2C8	keypad_match_chord	src/hw_helpers.c: match keypad chord pairs
-0x0000E348	keypad_get_4e	src/hw_helpers.c
-0x0000E35C	keypad_get_46	src/hw_helpers.c
-0x0000E384	keypad_get_56	src/hw_helpers.c
+0x0000E2C8	keypad_match_chord	src/keypad.c: match keypad chord pairs
+0x0000E348	keypad_get_4e	src/keypad.c
+0x0000E35C	keypad_get_46	src/keypad.c
+0x0000E384	keypad_get_56	src/keypad.c
 0x0000E468	keypad_get_78	returns *(u32*)(g_keypad_state + 0x78)
-0x0000E48C	keypad_copy_state	src/hw_helpers.c
+0x0000E48C	keypad_copy_state	src/keypad.c
 0x0000E49C	boot_keypad_init	xref 'keypadH' @ 0x20fdc
-0x0000E5B0	keypad_irq_activate	src/hw_helpers.c
-0x0000E5CC	keypad_hisr_handler	src/hw_helpers.c: keypad IRQ handler
-0x0000E64C	keypad_wait_ready	src/hw_helpers.c
+0x0000E5B0	keypad_irq_activate	src/keypad.c
+0x0000E5CC	keypad_hisr_handler	src/keypad.c: keypad IRQ handler
+0x0000E64C	keypad_wait_ready	src/keypad.c
 0x0000E698	call_fn_ptr	src/hw_helpers.c
 0x0000E6A4	boot_jump_to_image	src/boot.c: print boot summary and jump
 0x0000E708	boot_load_and_exec_part	src/hw_helpers.c: load and boot partition via e8bc
@@ -766,11 +765,11 @@ addr	name	evidence
 0x00015350	rand	LCG PRNG: seed=seed*11035+12345; (seed/32767)&0x7fff
 0x000153EC	srand	sets g_rand_seed
 0x000153FC	memcmp	src/libc.c
-0x00015494	memcpy_thunk	b 0x156fc
+0x00015494	memcpy	b 0x156fc
 0x00015498	memset	GCC 4.4.1 -O2 -funroll-loops --param max-unroll-times=2
 0x000155FC	strlen	10/10 exact match GCC 4.4.1
 0x00015624	strncpy	8 strb unroll-by-2 copy + zero-fill GCC 4.4.1
-0x000156FC	memcpy	src/memcpy.S: hand-written ARM word/block copy called via 0x15494
+0x000156FC	memcpy_words	src/memcpy.S: hand-written ARM word/block copy called via 0x15494
 0x000157D0	isspace	c == ' ' || (unsigned)(c - '\t') <= 4
 0x000157E8	reverse_bytes	src/libc.c
 0x00015878	fmt_decimal_digits	src/printf_fmt.c: format decimal digit string with exponent

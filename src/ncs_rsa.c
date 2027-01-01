@@ -124,7 +124,7 @@ int rsa_pad_none_right_align(unsigned char *dst, int dst_len, const void *src, i
     if (src_len > dst_len)
         return -1;
     memset(dst, 0, (unsigned int)(dst_len - src_len));
-    memcpy_thunk(dst + (dst_len - src_len), src, (unsigned int)src_len);
+    memcpy(dst + (dst_len - src_len), src, (unsigned int)src_len);
     return dst_len;
 }
 
@@ -178,7 +178,7 @@ int pkcs1_check_type2_sslv23(unsigned char *to, int tlen, const unsigned char *f
     r = flen - 1 - i;
     if (r > tlen)
         return -1;
-    memcpy_thunk(to, p, (unsigned int)r);
+    memcpy(to, p, (unsigned int)r);
     return r;
 }
 
@@ -203,7 +203,7 @@ int pkcs1_check_type2(unsigned char *to, int tlen, const unsigned char *from, in
     r = flen - 1 - i;
     if (r > tlen)
         return -1;
-    memcpy_thunk(to, p, (unsigned int)r);
+    memcpy(to, p, (unsigned int)r);
     return r;
 }
 
@@ -234,7 +234,7 @@ int pkcs1_check_type1(unsigned char *to, int tlen, const unsigned char *from, in
     r = flen - 1 - i;
     if (r > tlen)
         return -1;
-    memcpy_thunk(to, p, (unsigned int)r);
+    memcpy(to, p, (unsigned int)r);
     return r;
 }
 
@@ -262,7 +262,7 @@ int pkcs1_add_type2(unsigned char *to, int tlen, const unsigned char *from, int 
         p++;
     }
     *p++ = 0;
-    memcpy_thunk(p, from, (unsigned int)flen);
+    memcpy(p, from, (unsigned int)flen);
     return 1;
 }
 
@@ -281,7 +281,7 @@ int pkcs1_add_type1(unsigned char *to, int tlen, const unsigned char *from, int 
     memset(p, 0xFF, (unsigned int)pad_len);
     p += pad_len;
     *p++ = 0;
-    memcpy_thunk(p, from, (unsigned int)flen);
+    memcpy(p, from, (unsigned int)flen);
     return 1;
 }
 
@@ -307,7 +307,7 @@ int oaep_mgf1(unsigned char *mask, int len, const unsigned char *seed, int seedl
             out += 20;
         } else {
             ncs_sha1_final_stub(ctx, md);
-            memcpy_thunk(mask + out, md, (unsigned int)(len - out));
+            memcpy(mask + out, md, (unsigned int)(len - out));
             out = len;
         }
     }
@@ -473,7 +473,7 @@ int oaep_pad(unsigned char *to, int tlen, const unsigned char *from, int flen,
         return 0;
     memset(db + 20, 0, (unsigned int)(emlen - flen - 41));
     db[emlen - flen - 21] = 1;
-    memcpy_thunk(db + emlen - flen - 20, from, (unsigned int)flen);
+    memcpy(db + emlen - flen - 20, from, (unsigned int)flen);
     if (ncs_rand_bytes_stub(seed, 20) <= 0)
         return 0;
     oaep_mgf1(dbmask, emlen - 20, seed, 20);
@@ -856,7 +856,7 @@ int oaep_unpad(unsigned char *out, int out_len, const unsigned char *em, int em_
             if (out_len < mlen)
                 mlen = -1;
             else
-                memcpy_thunk(out, db + i, (unsigned int)mlen);
+                memcpy(out, db + i, (unsigned int)mlen);
         }
     }
     if (DMC_Deallocate_Memory(db) != 0)

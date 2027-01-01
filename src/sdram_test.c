@@ -61,7 +61,7 @@ void sdram_write_pattern(unsigned int stride_mult)
     for (; p < g_sdram_end; p += step) {
         if (chunk >= rem)
             chunk = rem;
-        memcpy_thunk(p, (const void *)0x00021088u, chunk);
+        memcpy(p, (const void *)0x00021088u, chunk);
         rem -= chunk;
     }
 }

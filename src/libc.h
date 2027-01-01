@@ -8,7 +8,7 @@ unsigned int strlen(const char *s);
 char *strncpy(char *dst, const char *src, unsigned int n);
 int memcmp(const void *a, const void *b, unsigned int n);
 void reverse_bytes(unsigned char *buf, unsigned int len);
-void *memcpy_thunk(void *dst, const void *src, unsigned int n);
+void *memcpy(void *dst, const void *src, unsigned int n);
 
 int isdigit(int c);
 int isxdigit(int c);

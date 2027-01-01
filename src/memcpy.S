@@ -5,10 +5,10 @@
     .syntax divided
     .section .text, "ax"
 
-    .global memcpy
-    .type   memcpy, %function
+    .global memcpy_words
+    .type   memcpy_words, %function
 
-memcpy:
+memcpy_words:
     stmfd   sp!, {r0, r4, lr}
     eor     r3, r1, r0
     ands    r3, r3, #3
@@ -73,4 +73,4 @@ memcpy:
 .L_done:
     ldmfd   sp!, {r0, r4, lr}
     bx      lr
-    .size   memcpy, . - memcpy
+    .size   memcpy_words, . - memcpy_words

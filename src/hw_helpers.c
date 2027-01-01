@@ -12,21 +12,24 @@
 #include "uart.h"
 
 extern unsigned int g_var_8ba8;
+extern unsigned char g_sdram_base[];
 extern unsigned int g_init_tbl_end;
-extern unsigned char g_keypad_state[];
 extern unsigned int g_keypad_ptr;
 extern unsigned int g_uart_ctx_8360;
 struct Drv7Slots { unsigned int flag; void *handles[2]; };
 extern struct Drv7Slots g_flag_a402a72c;
 extern unsigned int g_var_a70c;
 struct KeyPair { unsigned char row, col; };
-extern unsigned char g_keypad_hisr[];
 struct IrqSlotA738 {
-    unsigned char irq;
-    unsigned char pad0[3];
-    unsigned char hisr[12];
-    unsigned int active;
-    unsigned char pad1[332];
+    unsigned int irq;
+    struct {
+        unsigned int created[3];
+        unsigned int id;          /* nonzero once created */
+        unsigned char rest[68];
+    } hisr;                       /* +0x04 */
+    unsigned int ch;              /* +0x58 */
+    unsigned char stack[256];     /* +0x5C */
+    unsigned int active;          /* +0x15C */
 };
 extern struct IrqSlotA738 g_irq_slots_a738[];
 extern unsigned int g_mmu_l1_table[];
@@ -165,44 +168,6 @@ void boot_set_delay_d4a8(int val)
     base[7] = (unsigned short)(val + 1000);
 }
 
-/* 0x0000E348 */
-int keypad_get_4e(void)
-{
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x4Eu));
-}
-
-/* 0x0000E35C */
-int keypad_get_46(void)
-{
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x46u));
-}
-
-/* 0x0000E384 */
-int keypad_get_56(void)
-{
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x56u));
-}
-
-/* 0x0000E48C */
-void keypad_copy_state(void *dst)
-{
-    memcpy_thunk(dst, g_keypad_state, 18);
-}
-
-/* 0x0000E5B0 */
-void keypad_irq_activate(void)
-{
-    vic_disable_irq(17);
-    TCT_Activate_HISR(g_keypad_hisr);
-}
-
-/* 0x0000E64C */
-int keypad_wait_ready(void)
-{
-    poll_until_timeout((int (*)(void *))keypad_get_78, 0, 0x666u);
-    return keypad_total_pressed() != 0;
-}
-
 /* 0x0000E698 */
 void call_fn_ptr(void (*fn)(void))
 {
@@ -230,13 +195,13 @@ int poll_until_timeout(int (*pred)(void *), void *arg, unsigned int timeout)
     return pred(arg);
 }
 
-/* 0x00006FC8: copy sleep stub from 0x00023718, clean D-cache, drain WB, inv I-cache. */
-unsigned int pmu_install_sleep_stub(void *dst, unsigned int unused, unsigned int len)
+/* 0x00006FC4: copy sleep stub from 0x00023718, clean D-cache, drain WB, inv I-cache. */
+void pmu_install_sleep_stub(void *dst, void *end)
 {
+    unsigned int len = (unsigned int)end - (unsigned int)dst;
     unsigned int old;
 
-    (void)unused;
-    memcpy_thunk(dst, (const void *)0x00023718u, len);
+    memcpy(dst, (const void *)0x00023718u, len);
     old = TCT_Control_Interrupts(~0u);
     __asm__ volatile (
         "1: mrc p15, 0, r15, c7, c10, 3\n"
@@ -249,7 +214,7 @@ unsigned int pmu_install_sleep_stub(void *dst, unsigned int unused, unsigned int
         "   mcr p15, 0, r0, c7, c5, 0\n"
         :: "r"(&g_init_tbl_end) : "r0", "cc", "memory"
     );
-    return TCT_Control_Interrupts(old);
+    TCT_Control_Interrupts(old);
 }
 
 /* 0x000083A0: mask matching IRQ slot and activate its HISR if armed. */
@@ -258,10 +223,10 @@ void uart_irq_dispatch(unsigned int irq_bit)
     int i;
 
     for (i = 0; i < 2; i++) {
-        if (irq_bit == vic_get_irq_bit(g_irq_slots_a738[i].irq)) {
-            vic_disable_irq(g_irq_slots_a738[i].irq);
-            if (g_irq_slots_a738[i].active)
-                TCT_Activate_HISR(g_irq_slots_a738[i].hisr);
+        if (irq_bit == vic_get_irq_bit((unsigned char)g_irq_slots_a738[i].irq)) {
+            vic_disable_irq((unsigned char)g_irq_slots_a738[i].irq);
+            if (g_irq_slots_a738[i].hisr.id)
+                TCT_Activate_HISR(&g_irq_slots_a738[i].hisr);
         }
     }
 }
@@ -306,43 +271,6 @@ void *drv7_get_handle(unsigned int idx)
     return g_flag_a402a72c.handles[idx];
 }
 
-/* 0x0000E2C8: check whether keypad matches exact chord of (row, col) pairs terminated by 0xFF. */
-int keypad_match_chord(const struct KeyPair *pairs)
-{
-    unsigned char i = 0u;
-
-    if (!keypad_total_pressed())
-        return 0;
-    while (i < 4u) {
-        unsigned char r = pairs[i].row;
-        if (r == 0xFFu)
-            break;
-        if (!keypad_is_key_pressed(r, pairs[i].col))
-            return 0;
-        i++;
-    }
-    return keypad_total_pressed() == i;
-}
-
-/* 0x0000E5CC: keypad IRQ handler — snapshot scan registers and re-enable IRQ 17. */
-void keypad_hisr_handler(void)
-{
-    volatile unsigned int *kp = (volatile unsigned int *)0x900E0000u;
-
-    if (kp[2] & 1u) {
-        unsigned int i;
-
-        TCT_Protect(g_keypad_state + 0x18);
-        for (i = 0u; i < 9u; i++)
-            ((unsigned short *)g_keypad_state)[i] =
-                ((volatile unsigned short *)0x900E0010u)[i];
-        *(unsigned int *)(g_keypad_state + 0x78) = 1u;
-        TCT_Unprotect();
-    }
-    kp[2] = 7u;
-    vic_enable_irq(17);
-}
-
 /* sdram_addr_bus_test / sdram_verify_pattern moved to src/sdram_test.c. */
 
 /* 0x00011344: replace MMU L1 section entry for va with clean/inv cache and TLB flush. */
@@ -362,40 +290,6 @@ unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry)
     );
     TCT_Control_Interrupts((unsigned int)saved);
     return old;
-}
-
-/* 0x0000E49C: initialize keypad controller MMIO, scan buffer, HISR, and VIC IRQ 17. */
-void boot_keypad_init(void)
-{
-    volatile unsigned int *kp = (volatile unsigned int *)0x900E0000u;
-    unsigned char *st = g_keypad_state;
-    unsigned int *flag = (unsigned int *)(st + 120);
-    unsigned int i;
-    unsigned int old;
-
-    kp[0] &= ~3u;
-    kp[1] = 0xFFFF0B09u;
-    for (i = 0u; i < 9u; i++)
-        *(unsigned short *)(st + i * 2u) = 0u;
-    g_keypad_ptr = 0x00020F7Cu;
-    kp[0x30 / 4] = 0x000FFFFFu;
-    kp[0x34 / 4] = 0u;
-    kp[0x3C / 4] = 0x000FFFFFu;
-    kp[0x40 / 4] = 0u;
-    if (TCC_Create_HISR(st + 32, "keypadH", (unsigned int)keypad_hisr_handler,
-                     st[20], (unsigned int)(st + 124), 2048u) == 0) {
-        if (TCC_Register_LISR((int)vic_get_irq_bit(17), (unsigned int)keypad_irq_activate, &old) == 0) {
-            kp[3] = 1u;
-            kp[0] = ~0xC000u;
-            memset(st + 24, 0, 8u);
-            kp[2] = 7u;
-            vic_select_irq(17);
-            vic_enable_irq(17);
-        } else {
-            TCC_Delete_HISR(st + 32);
-        }
-    }
-    *flag = 0u;
 }
 
 /* sdram_run_memtest moved to src/sdram_test.c. */
@@ -657,7 +551,7 @@ void sdram_drv_ioctl(const unsigned int *drv, unsigned int *req)
         break;
     case 1003u:
         if (g_sdram_init_table[0] && req[4])
-            memcpy_thunk((void *)req[4], (const void *)g_sdram_init_table[0], g_sdram_init_table[1] << 3);
+            memcpy((void *)req[4], (const void *)g_sdram_init_table[0], g_sdram_init_table[1] << 3);
         else
             req[2] = (unsigned int)-15;
         break;
@@ -696,7 +590,7 @@ int nand_probe_otp_geom(void)
         geom[6] = *(unsigned int *)(otp + 96);
         geom[7] = 0u;
         geom[10] = (unsigned int)name_buf;
-        memcpy_thunk(name_buf, otp + 32, 12u);
+        memcpy(name_buf, otp + 32, 12u);
     } else {
         geom[3] = 11u;
         geom[6] = 1024u;
@@ -715,27 +609,24 @@ int nand_probe_otp_geom(void)
 int uart_slot_init_irq(unsigned int ch, unsigned int irq)
 {
     int rc;
+    int old_int;
+    unsigned int prev;
+    char name[8];
 
-    if (ch <= 1u) {
-        unsigned char *slot = (unsigned char *)&g_irq_slots_a738[ch];
-        if (*(unsigned int *)(slot + 348) != 0u) {
-            rc = 0;
-        } else {
-            int old_int = TCT_Control_Interrupts(-1);
-            unsigned int prev;
-            char name[8];
-            *(unsigned int *)slot = irq;
-            *(unsigned int *)(slot + 88) = ch;
-            snprintf_wrapper(name, 8u, "uart_%d", ch + 1u);
-            TCC_Create_HISR(slot + 4, name, (void (*)(void))uart_hisr_handler, 2u, slot + 92, 256u);
-            vic_select_irq((unsigned char)irq);
-            rc = TCC_Register_LISR((int)vic_get_irq_bit((unsigned char)irq), (unsigned int)uart_irq_dispatch, &prev);
-            *(unsigned int *)(slot + 348) = 1u;
-            TCT_Control_Interrupts(old_int);
-        }
-    } else {
-        rc = -51;
-    }
+    if (ch > 1u)
+        return -51;
+    if (g_irq_slots_a738[ch].active != 0u)
+        return 0;
+    old_int = TCT_Control_Interrupts(-1);
+    g_irq_slots_a738[ch].irq = irq;
+    snprintf_wrapper(name, 8u, "uart_%d", ch + 1u);
+    TCC_Create_HISR(&g_irq_slots_a738[ch].hisr, name, (void (*)(void))uart_hisr_handler, 2u,
+                    g_irq_slots_a738[ch].stack, 256u);
+    g_irq_slots_a738[ch].ch = ch;
+    vic_select_irq((unsigned char)irq);
+    rc = TCC_Register_LISR((int)vic_get_irq_bit((unsigned char)irq), (unsigned int)uart_irq_dispatch, &prev);
+    g_irq_slots_a738[ch].active = 1u;
+    TCT_Control_Interrupts(old_int);
     return rc;
 }
 
@@ -810,7 +701,7 @@ void mmu_init_sdram_tables(void)
 int boot_xmodem_download(unsigned int part, const char *name, int check_batt, int (*abort_cb)(void))
 {
     int received;
-    unsigned char *buf = (unsigned char *)0x10000000u;
+    unsigned char *buf = g_sdram_base;
     int ok;
 
     if (part == 0u) {
@@ -824,10 +715,9 @@ int boot_xmodem_download(unsigned int part, const char *name, int check_batt, in
     }
     console_printf("\n\rReady to download %s software...\n\n\r", name);
     console_printf("Begin XMODEM file transfer.\n\r");
-    received = 0;
     {
-        unsigned int part_sz = drv24_get_u32_3eb(part);
-        int err = (int)(unsigned char)xmodem_recv_stream(buf, (int)(part_sz + 1024u), &received, abort_cb);
+        unsigned char err = xmodem_recv_stream(buf, (int)(drv24_get_u32_3eb(part) + 1024u), &received, abort_cb);
+
         if (err == 0) {
             TCC_Task_Sleep(20u);
             if (check_batt != 0 && batt_is_ok() == 0) {
@@ -943,11 +833,12 @@ int boot_wait_on_key_reset(void)
 
 void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
 {
-    unsigned int cmd = req[0];
-    unsigned int *wrap = (unsigned int *)drv[7];
+    int cmd = (int)req[0];
+    unsigned int *wrap;
 
     req[2] = 0u;
-    switch ((int)cmd) {
+    wrap = (unsigned int *)drv[7];
+    switch (cmd) {
     case 1:
         uart_reset_after_loopback((void *)wrap[19]);
         break;
@@ -975,13 +866,12 @@ void uart_drv_ioctl(unsigned int *drv, unsigned int *req)
     }
     case 1003: {
         int *p = (int *)req[4];
-        int res = uart_configure_and_read_28((void *)wrap[19], *(const struct UartLineCfg *)p, req[1]);
 
-        if (res >= 0) {
-            req[3] = (unsigned int)res;
+        req[2] = (unsigned int)uart_configure_and_read_28((void *)wrap[19], *(const struct UartLineCfg *)p, req[1]);
+        if ((int)req[2] >= 0) {
+            req[3] = req[2];
             req[2] = 0u;
         } else {
-            req[2] = (unsigned int)res;
             req[3] = 0u;
         }
         break;

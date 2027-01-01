@@ -80,6 +80,29 @@ def compile_c(tc_bin, out_dir, c_files=None):
     return objs
 
 
+def pinned_sections(tc_bin, objs, data_syms):
+    """Find .bss/.data sections holding globals listed in data_syms.tsv.
+
+    Returns ([(object path, section, address)], {global names}). Each section is
+    placed so every global in it lands on its ROM address; a TU whose layout
+    disagrees with data_syms.tsv is an error.
+    """
+    pins, names = [], set()
+    for rel, obj in sorted(objs.items()):
+        out = subprocess.check_output([str(tc_bin / "arm-none-eabi-objdump"), "-t", str(obj)], text=True)
+        bases = {}
+        for line in out.splitlines():
+            m = re.match(r"([0-9a-f]{8}) .{7} (\.bss|\.data)\t[0-9a-f]{8} (\w+)$", line)
+            if m and m.group(3) in data_syms:
+                sec, sym = m.group(2), m.group(3)
+                base = data_syms[sym] - int(m.group(1), 16)
+                if bases.setdefault(sec, (base, sym))[0] != base:
+                    raise RuntimeError(f"{rel}: {sec} layout of {bases[sec][1]} and {sym} does not match data_syms.tsv")
+                names.add(sym)
+        pins += [(obj, sec, base) for sec, (base, _) in sorted(bases.items())]
+    return pins, names
+
+
 def find_libgcc(tc_bin):
     p = tc_bin.parent / "lib/gcc/arm-none-eabi/4.4.1/libgcc.a"
     return p if p.is_file() else None

@@ -128,10 +128,10 @@ void strcpy_inline(char *dst, const char *src)
 
 /* 0x000156FC moved to src/memcpy.S (hand-written ARM assembly, 212 B). */
 
-/* 0x00015494: trampoline to memcpy. */
-void *memcpy_thunk(void *dst, const void *src, unsigned int n)
+/* 0x00015494: trampoline to memcpy_words. */
+void *memcpy(void *dst, const void *src, unsigned int n)
 {
-    return memcpy(dst, src, n);
+    return memcpy_words(dst, src, n);
 }
 
 /* Floating-point printf helpers (0x15878..0x16544) live in src/printf_fmt.c. */

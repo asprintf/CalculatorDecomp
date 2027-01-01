@@ -63,14 +63,13 @@ char *u32_to_dec_str(unsigned int val, char *dst)
 void log_u32_hex(unsigned int ch, unsigned int val)
 {
     char buf[9];
-    char *p;
+    signed char i;
 
     console_puts_if_enabled(ch, "0x");
-    p = buf + 7;
-    do {
-        *p-- = (char)hex_nibble(val & 0xFu);
+    for (i = 7; i >= 0; i--) {
+        buf[i] = (char)hex_nibble(val & 0xFu);
         val >>= 4;
-    } while (p >= buf);
+    }
     buf[8] = '\0';
     console_puts_if_enabled(ch, buf);
 }

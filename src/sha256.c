@@ -94,7 +94,7 @@ int sha256_final(struct Sha256Ctx *ctx, void *out, unsigned int *out_len)
     ctx->pos += 4u;
     drv14_cmd_3ee((unsigned int)ctx);
     drv14_cmd_3ef((unsigned int)tmp);
-    memcpy_thunk(out, tmp, 32u);
+    memcpy(out, tmp, 32u);
     nop_12e7c();
     return 0;
 }

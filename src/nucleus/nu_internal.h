@@ -9,7 +9,7 @@ extern void TCC_Suspend_Task(void *task, unsigned int reason, unsigned int a, un
 extern int DMC_Deallocate_Memory(void *p);
 extern void TMC_Stop_Timer(unsigned int *tmr);
 extern void *ncs_crypto_malloc(unsigned int size);
-extern void memcpy_thunk(void *dst, const void *src, unsigned int len);
+extern void memcpy(void *dst, const void *src, unsigned int len);
 extern unsigned int IOF_Established_Drivers(void);
 extern int IOC_Request_Driver(unsigned int *obj, unsigned int arg);
 extern void TCT_Build_HISR_Stack(void *hisr);
@@ -20,7 +20,7 @@ extern int SMC_Obtain_Semaphore(unsigned int *sem_p, unsigned int suspend);
 extern int SMC_Delete_Semaphore();
 extern unsigned int g_nu_f794[];
 extern int g_nu_fc4c;
-extern unsigned int g_nu_fd50;
+extern struct NuTimer *g_nu_fd50;
 extern unsigned int g_nu_fc54;
 extern unsigned char g_nu_fc20[];
 extern unsigned int g_nu_fb9c[];

@@ -34,6 +34,10 @@ struct MiscIdCache {
     unsigned char tag;
 };
 
+extern unsigned char g_sdram_base[];
+extern unsigned char g_sdram_image[];   /* same address, separate linker symbol in the ROM */
+extern unsigned char g_boot_info_word14[]; /* linker constant; its address is the value */
+
 /* 0x0000D4D8: update region 8 mapping under IRQ lock. */
 void boot_d4d8(unsigned int arg)
 {
@@ -235,10 +239,10 @@ int vtable89c4_call_fn2(unsigned char *d)
 }
 
 
-/* 0x0000D39C: print system error code and enter panic handler. */
-void boot_kernel_error(void)
+/* 0x0000D398: print system error code and enter panic handler. */
+void boot_kernel_error(int code)
 {
-    console_printf("system error: %d\r\n");
+    console_printf("system error: %d\r\n", code);
     boot_f3a0("Kernel error.", "panic.ldf");
 }
 
@@ -396,7 +400,7 @@ void boot_check_nand(void)
     boot_set_delay_d4a8(10);
     console_printf("\r\nAvailable system memory: %d\r\n", 29692);
     base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    base[14] = 0x100u;
+    base[14] = (unsigned int)g_boot_info_word14;
     boot_set_delay_d4a8(15);
     old_irq = TCT_Control_Interrupts(-1);
     drv15_enable_10();
@@ -438,7 +442,7 @@ void boot_check_nand(void)
         boot_f3a0("Stubbornly refusing to boot due to memory failure.", "panic.ldf");
     boot_set_delay_d4a8(65);
     boot_clear_sdram((unsigned int *)0x11FDA800u, (unsigned int *)0x12000000u, 1u);
-    boot_clear_sdram((unsigned int *)0x10000000u, (unsigned int *)0x11F00000u, 8u);
+    boot_clear_sdram((unsigned int *)g_sdram_base, (unsigned int *)0x11F00000u, 8u);
     boot_set_delay_d4a8(70);
     fatal_set_hook0((unsigned int)boot_kernel_error);
     boot_print_option();
@@ -457,20 +461,17 @@ void boot_check_nand(void)
 }
 
 
-int boot_load_nand_image(unsigned int src, unsigned int *hdr, unsigned int cb)
+int boot_load_nand_image(unsigned int src, unsigned int *hdr_out, unsigned int cb)
 {
-    unsigned int ctx[32];
+    struct FwImgHdr *hdr = (struct FwImgHdr *)hdr_out;
     unsigned int max_addr;
     unsigned int max_size;
-    unsigned int load_addr;
-    const unsigned char *tlv;
-    unsigned int tlv_off;
+    const unsigned char *cert;
+    unsigned int off;
 
-    ctx[0] = 0u;
-    ctx[1] = 0u;
-    if (nand_read_skip_bad(0x10000000u, 0x4000u, src, 0u, 0u, 0u) == 0)
+    if (nand_read_skip_bad((unsigned int)g_sdram_image, 0x4000u, src, 0u, 0u, 0u) == 0)
         return 0;
-    if (tlv_parse_header_desc(0x10000000u, 0x4000u, hdr) == 0)
+    if (tlv_parse_header_desc((unsigned int)g_sdram_image, 0x4000u, (unsigned int *)hdr) == 0)
         return 0;
     if (stub_zero_df6c() != 0) {
         max_addr = 0x13E00000u;
@@ -479,50 +480,45 @@ int boot_load_nand_image(unsigned int src, unsigned int *hdr, unsigned int cb)
         max_addr = 0x11E00000u;
         max_size = 0x00C00000u;
     }
-    load_addr = hdr[8];
-    if (load_addr < 0x10000000u || load_addr > max_addr)
+    if (hdr->load_addr < (unsigned int)g_sdram_base || hdr->load_addr > max_addr)
         return 0;
-    if (hdr[13] + hdr[3] > max_size)
+    if (hdr->data_len + hdr->certs_len > max_size)
         return 0;
-    if (hdr[1] > 0x4000u)
+    if (hdr->payload_off > 0x4000u)
         return 0;
     if (tlv_match_model_id((const unsigned char *)hdr) == 0)
         return 0;
-    hdr[12] = hdr[3] + 0x10000000u;
-    hdr[13] = 2048u;
-    hdr[10] = hdr[3] + 0x10000C00u;
-    hdr[2] = 0x10000000u;
-    memcpy_thunk((void *)hdr[10], (const void *)0x10000000u, hdr[11]);
-    memset((void *)0x10000000u, 0, 0x4000u);
-    ctx[0] = 20u;
-    ctx[1] = cb;
-    if (nand_read_skip_bad(hdr[2], hdr[13] + hdr[3], src + hdr[1], 0u, 20u, cb) == 0)
+    hdr->certs_len = 2048u;
+    hdr->certs = g_sdram_base + hdr->data_len;
+    hdr->prefix = g_sdram_base + hdr->data_len + 3072u;
+    hdr->data = g_sdram_base;
+    memcpy((void *)hdr->prefix, g_sdram_base, hdr->prefix_len);
+    memset(g_sdram_base, 0, 0x4000u);
+    if (nand_read_skip_bad((unsigned int)hdr->data, hdr->data_len + hdr->certs_len, src + hdr->payload_off, 0u, 20u, cb) == 0)
         return 0;
-    tlv = tlv_find_tag((const unsigned char *)hdr[12], hdr[13], 832u);
-    if (tlv == 0)
+    cert = tlv_find_tag(hdr->certs, hdr->certs_len, 832u);
+    if (cert == 0)
         return 0;
-    tlv_off = (unsigned int)tlv - hdr[12];
-    if (tlv_verify_cert_header(832, (unsigned int)tlv, hdr[13] - tlv_off) == 0)
+    off = (unsigned int)(cert - hdr->certs);
+    if (tlv_verify_cert_header(832, cert, hdr->certs_len - off) == 0)
         return 0;
-    hdr[15] = (unsigned int)tlv_find_subtag_2a0(tlv, (unsigned short)(((unsigned short *)hdr)[26] - tlv_off), (unsigned short *)(hdr + 16));
-    ctx[29] = 20u;
-    ctx[30] = ((hdr[9] & 5u) != 0u) ? 60u : 100u;
-    ctx[31] = cb;
-    memcpy_thunk(ctx, hdr + 4, 116u);
-    if (tlv_verify_signed_image(hdr[0], hdr[1], hdr[2], hdr[3], *(struct ImgVerifyCtx *)ctx) != 0) {
-        if ((hdr[9] & 4u) == 0u) {
-            if ((hdr[9] & 1u) != 0u)
-                bit_encode_stream(hdr, 60u, 100u, (void (*)(unsigned short))cb);
-            else
-                memcpy_thunk((void *)hdr[8], (const void *)hdr[2], hdr[3]);
-        }
-        memset((void *)hdr[2], 0, hdr[3]);
-        return 1;
+    hdr->key = tlv_find_subtag_2a0(cert, (unsigned short)(hdr->certs_len - off), (unsigned short *)&hdr->key_len);
+    if (tlv_verify_signed_image(*hdr, 20u, (hdr->flags & 5u) ? 60u : 100u, (void (*)(unsigned short))cb) == 0) {
+        memset((void *)hdr->data, 0, hdr->data_len);
+        memset((void *)hdr->prefix, 0, hdr->prefix_len);
+        memset((void *)hdr->certs, 0, hdr->certs_len);
+        return 0;
     }
-    memset((void *)hdr[2], 0, hdr[3]);
-    memset((void *)hdr[10], 0, hdr[11]);
-    memset((void *)hdr[12], 0, hdr[13]);
-    return 0;
+    if (hdr->flags & 4u) {
+        memset((void *)hdr->data, 0, hdr->data_len);
+    } else if (hdr->flags & 1u) {
+        bit_encode_stream((unsigned int *)hdr, 60u, 100u, (void (*)(unsigned short))cb);
+        memset((void *)hdr->data, 0, hdr->data_len);
+    } else {
+        memcpy((void *)hdr->load_addr, hdr->data, hdr->data_len);
+        memset((void *)hdr->data, 0, hdr->data_len);
+    }
+    return 1;
 }
 
 

@@ -41,7 +41,7 @@ Identified and verified byte-for-byte:
 - `0x155fc` (`strlen`), `0x153fc` (`memcmp`), `0x157e8` (`reverse_bytes`): 100.0% exact match at plain `-O2` (with `ivopts` enabled)
 - `0x15498` (`memset`): unroll-by-2 short, word-splat, align, word-fill, cleanup, and byte-tail loops
 - `0x15624` (`strncpy`): exact 8 `strb`s and unroll-by-2 copy + zero-fill loops (73.4%, +4 B)
-- `0x156fc` (`memcpy`): hand-written ARM assembly in `src/memcpy.S` (byte-matching 100.0%, 8/8 `.S` files)
+- `0x156fc` (`memcpy_words`, called by `memcpy` at `0x15494`): hand-written ARM assembly in `src/memcpy.S` (byte-matching 100.0%, 8/8 `.S` files)
 - `0x010c0`, `0x010d0`, `0x010ec`: exact matches including `rsbs; movcc` logical NOT and redundant `ldrne r3, [pc, #4]` reloads
 - Fully byte-matched modules: `src/drv_clients.c` (73/73), `src/nucleus/nucleus_init.c` (24/24), `src/drv_mgr.c` (20/20), `src/gpio.c` (5/5), `src/dma.c` (4/4), `src/ncs_bn_add.c` (4/4), `src/ncs_bn_gcd.c` (3/3), `src/ncs_bn_ctx.c` (2/2), `src/ncs_bn_div.c` (1/1), `src/nucleus/smc.c` (5/5), `src/nucleus/inc.c` (2/2), `src/nucleus/ioc.c` (2/2), `src/nucleus/tmi.c` (1/1)
 - Near-complete OpenSSL 0.9.7m modules: `src/ncs_asn1.c` (18/19), `src/ncs_bn.c` (55/58), `src/ncs_rsa.c` (25/28)
@@ -65,7 +65,7 @@ Identified and verified byte-for-byte:
 - `0x0D39C`–`0x0FB50`: BootROM main stage (`panic.ldf`, `setShipMode`, Recovery, Fastboot, SDRAM test, NAND check, XMODEM, keypad, battery, power-off, `Build: 2018/3/2, 14:16:20`)
 - `0x135EC`: `libgcc` `_udivsi3.o`
 - `0x13704`–`0x13760`: `ctype` (`isdigit`, `isxdigit`, `toupper`)
-- `0x15494`–`0x157FF`: `libc` (`memcpy_thunk`, `memset`, `strlen`, `strncpy`, `memcpy`) — note: `strlen` matches 100% **with** `ivopts` enabled
+- `0x15494`–`0x157FF`: `libc` (`memcpy`, `memset`, `strlen`, `strncpy`, `memcpy_words`) — note: `strlen` matches 100% **with** `ivopts` enabled
 - `0x1695C`: `DMA_HISR`
 - `0x171F0`: Nucleus PLUS v1.15 banner xref
 - `0x19304`–`0x19C50+`: OpenSSL 0.9.7m ASN.1 / bignum (`src/ncs_asn1.c`, `src/ncs_bn*.c`, `src/ncs_rsa.c`)

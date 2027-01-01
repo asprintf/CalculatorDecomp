@@ -8,7 +8,10 @@
 #include "rom_misc.h"
 
 extern volatile unsigned int __stack_chk_guard;
-extern unsigned char g_serial_rx_buf[];
+/* Serial receive buffer; the three variables share one section anchor. */
+unsigned short g_serial_rx_rd = 0;
+unsigned short g_serial_rx_wr = 0;
+unsigned char g_serial_rx_data[1040] = { 0 };
 extern const char g_boot_100_msg[];
 extern const char g_boot_f3a0_msg[];
 
@@ -16,7 +19,6 @@ unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt);
 int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units);
 unsigned int boot_countdown_reboot(unsigned char secs, unsigned short mode, int check_batt);
 unsigned int poll_f43c_5120(void);
-signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, int (*abort_cb)(void));
 signed short xmodem_recv_packet(unsigned char *dst, unsigned int avail, unsigned char exp_pkt, int (*abort_cb)(void));
 
 /* 0x0000F2C4: record boot mode, check battery/off condition, disable IRQs, call drv15. */
@@ -36,31 +38,24 @@ unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
 /* 0x0000F43C: read one byte from buffered serial RX or poll with timeout. */
 int serial_rx_read_byte_timeout(unsigned char *out, unsigned int timeout_units)
 {
-    unsigned short *hdr = (unsigned short *)g_serial_rx_buf;
-    unsigned char *buf = (unsigned char *)g_serial_rx_buf + 4;
     unsigned int start;
     unsigned int limit = timeout_units * 100u;
 
-    if (hdr[0] != hdr[1]) {
-        *out = buf[hdr[0]];
-        hdr[0] = (unsigned short)(hdr[0] + 1u);
+    if (g_serial_rx_rd != g_serial_rx_wr) {
+        *out = g_serial_rx_data[g_serial_rx_rd++];
         return 1;
     }
     start = TMT_Retrieve_Clock();
-    while ((TMT_Retrieve_Clock() - start) < limit) {
-        if (!serial_rx_has_data_u8()) {
-            TCC_Task_Sleep(1u);
-            continue;
+    while (TMT_Retrieve_Clock() - start < limit) {
+        if (serial_rx_has_data_u8()) {
+            *out = serial_rx_read_byte();
+            g_serial_rx_wr = 0u;
+            g_serial_rx_rd = 0u;
+            while (serial_rx_has_data_u8() && g_serial_rx_wr < sizeof(g_serial_rx_data))
+                g_serial_rx_data[g_serial_rx_wr++] = serial_rx_read_byte();
+            return 1;
         }
-        *out = serial_rx_read_byte();
-        hdr[0] = 0u;
-        hdr[1] = 0u;
-        while (serial_rx_has_data_u8() && hdr[1] < 0x410u) {
-            unsigned short n = hdr[1];
-            buf[n] = serial_rx_read_byte();
-            hdr[1] = (unsigned short)(n + 1u);
-        }
-        return 1;
+        TCC_Task_Sleep(1u);
     }
     return 0;
 }
@@ -104,7 +99,7 @@ signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, i
     xmodem_send_nak();
     for (;;) {
         if (abort_cb && abort_cb())
-            return -5;
+            goto aborted;
         r = xmodem_recv_packet(cur, max_len - *received, pkt, abort_cb);
         switch (r) {
         case -2:
@@ -121,7 +116,7 @@ signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, i
             *received += 1024;
             break;
         case 1:
-            return 0;
+            goto done;
         default:
             poll_f43c_5120();
             xmodem_send_can();
@@ -130,6 +125,10 @@ signed char xmodem_recv_stream(unsigned char *buf, int max_len, int *received, i
         }
         pkt = (unsigned char)(pkt + 1u);
     }
+done:
+    return 0;
+aborted:
+    return -5;
 }
 
 /* 0x0000F548: receive a single XMODEM 128B or 1024B packet with checksum verification. */

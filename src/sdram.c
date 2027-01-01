@@ -69,7 +69,7 @@ void sdram_set_init_table(const unsigned int *ctx, unsigned int count, const voi
             ctx[5], &g_sdram_init_table[0], bytes, 0u);
         if (g_sdram_init_table[0] != 0u) {
             g_sdram_init_table[1] = count;
-            memcpy_thunk((void *)g_sdram_init_table[0], src, bytes);
+            memcpy((void *)g_sdram_init_table[0], src, bytes);
         }
     }
 }

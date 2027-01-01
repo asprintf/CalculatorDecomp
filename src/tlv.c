@@ -21,7 +21,7 @@ unsigned char *asn1_skip_hdr(unsigned char *p)
 unsigned int read_be16_mask(const void *p)
 {
     unsigned short v;
-    memcpy_thunk(&v, p, 2u);
+    memcpy(&v, p, 2u);
     return (unsigned int)(((v >> 8) | (v << 8)) & 0xFFF0u);
 }
 
@@ -74,17 +74,17 @@ unsigned int tlv_read_len(const unsigned char *p)
     unsigned short h;
     unsigned int w;
 
-    memcpy_thunk(&hdr, p, 2u);
+    memcpy(&hdr, p, 2u);
     hdr = (unsigned short)((hdr >> 8) | (hdr << 8));
     kind = hdr & 0xFu;
     switch (kind) {
     case 13u:
         return p[2];
     case 14u:
-        memcpy_thunk(&h, p + 2, 2u);
+        memcpy(&h, p + 2, 2u);
         return (((unsigned int)h << 8) & 0xFFFFu) | ((unsigned int)h >> 8);
     case 15u:
-        memcpy_thunk(&w, p + 2, 4u);
+        memcpy(&w, p + 2, 4u);
         return (w >> 24) | ((w & 0x00FF0000u) >> 8) | ((w & 0x0000FF00u) << 8) | (w << 24);
     default:
         return kind;
@@ -168,15 +168,15 @@ int tlv_read_uint(const unsigned char *p, unsigned int *out)
     len = tlv_read_len(p) & 0xFFu;
     switch (len) {
     case 1u:
-        memcpy_thunk(&b, asn1_skip_hdr((unsigned char *)p), 1u);
+        memcpy(&b, asn1_skip_hdr((unsigned char *)p), 1u);
         *out = b;
         break;
     case 2u:
-        memcpy_thunk(&h, asn1_skip_hdr((unsigned char *)p), 2u);
+        memcpy(&h, asn1_skip_hdr((unsigned char *)p), 2u);
         *out = h;
         break;
     case 4u:
-        memcpy_thunk(&w, asn1_skip_hdr((unsigned char *)p), 4u);
+        memcpy(&w, asn1_skip_hdr((unsigned char *)p), 4u);
         *out = w;
         break;
     default:
@@ -195,7 +195,7 @@ int ascii_parse_uint_bounded(const char *s, unsigned int len)
         val = 0;
     } else {
         memset(buf, 0, 100u);
-        memcpy_thunk(buf, s, len);
+        memcpy(buf, s, len);
         val = atoi_simple(buf);
     }
     return val;
@@ -262,7 +262,7 @@ int tlv_read_tag_80e0(const unsigned char *buf, unsigned int bound, unsigned cha
         unsigned int n = tlv_read_len(found);
         if (n >= 4u)
             n = 4u;
-        memcpy_thunk(out + 96, payload, n);
+        memcpy(out + 96, payload, n);
         *(unsigned int *)(out + 92) = n;
         return 1;
     } else {
@@ -280,7 +280,7 @@ unsigned int version_parse_dotted(const char *s, unsigned int len)
 
     if (len <= 99u) {
         memset(buf, 0, 100u);
-        memcpy_thunk(buf, s, len);
+        memcpy(buf, s, len);
         dot1 = (char *)memchr_nz((const unsigned char *)buf, 100u, '.');
         if (dot1) {
             unsigned int a, b, c;
@@ -340,12 +340,12 @@ int tlv_parse_u32_pair_8080(unsigned int data, unsigned int len, unsigned int *o
     if (!tag)
         return 0;
     p = asn1_skip_hdr((unsigned char *)tag);
-    memcpy_thunk(&out[8], p, 4u);
+    memcpy(&out[8], p, 4u);
     v = out[8];
     out[8] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
     if (tlv_read_len(tag) > 4u) {
         p = asn1_skip_hdr((unsigned char *)tag) + 4u;
-        memcpy_thunk(&out[9], p, 4u);
+        memcpy(&out[9], p, 4u);
         v = out[9];
         out[9] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
     } else {
@@ -422,7 +422,7 @@ void tlv_read_str_8040(unsigned int data, unsigned int len, unsigned char *out)
         unsigned int n = tlv_read_len(tag);
         if (n > 16u)
             n = 16u;
-        memcpy_thunk(dst, asn1_skip_hdr((unsigned char *)tag), n);
+        memcpy(dst, asn1_skip_hdr((unsigned char *)tag), n);
         {
             unsigned char *p = out + 112u + n;
             while (n-- != 0u) {
@@ -459,7 +459,7 @@ int tlv_parse_header_desc(unsigned int data, unsigned int len, unsigned int *out
     if (tag) {
         const unsigned char *p = asn1_skip_hdr((unsigned char *)tag);
         unsigned int v;
-        memcpy_thunk(&out[7], p, 4u);
+        memcpy(&out[7], p, 4u);
         v = out[7];
         out[7] = (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
     } else {
@@ -528,81 +528,79 @@ done:
     return ok;
 }
 
+/* Hash a prefix block followed by the payload in 32 KB chunks, reporting progress. */
+static inline int sha256_hash_progress(const unsigned char *data, unsigned int len, const unsigned char *prefix, unsigned int prefix_len,
+                                unsigned char *out, unsigned int *out_len,
+                                unsigned char pct_start, unsigned char pct_end, void (*progress_cb)(unsigned short))
+{
+    unsigned char ctx[72];
+    unsigned int rem = len;
+    int rc;
+
+    sha256_reset(ctx);
+    rc = sha256_update(ctx, prefix, prefix_len);
+    while (rem != 0u && rc == 0) {
+        unsigned short chunk = (unsigned short)(rem < 0x8000u ? rem : 0x8000u);
+
+        rc = sha256_update(ctx, data, chunk);
+        rem -= chunk;
+        if (progress_cb != 0)
+            progress_cb((unsigned short)((len - rem) * (unsigned int)(pct_end - pct_start) / len + pct_start));
+        data += chunk;
+    }
+    if (rc == 0)
+        rc = sha256_final(ctx, out, out_len);
+    else
+        nop_12e7c();
+    return rc;
+}
+
 /* 0x00010958: verify signed firmware image hash and RSA signature against TLV table. */
-int tlv_verify_signed_image(unsigned int a0, unsigned int a1, unsigned int data, unsigned int data_len, struct ImgVerifyCtx ctx)
+int tlv_verify_signed_image(struct FwImgHdr hdr, unsigned char pct_start, unsigned char pct_end, void (*progress_cb)(unsigned short))
 {
     unsigned int hash_len = 32u;
-    unsigned char sha_ctx[72];
     unsigned char hash[32];
-    unsigned int buf1 = ctx.w[6];
-    unsigned int len1 = ctx.w[7];
-    unsigned int tlv_buf = ctx.w[8];
-    unsigned int tlv_len = ctx.w[9];
-    unsigned int preset_hash = ctx.w[10];
-    unsigned int key = ctx.w[11];
-    unsigned short key_len = (unsigned short)ctx.w[12];
-    unsigned char pct_start = (unsigned char)ctx.w[29];
-    unsigned char pct_end = (unsigned char)ctx.w[30];
-    void (*progress_cb)(unsigned short) = (void (*)(unsigned short))ctx.w[31];
     const unsigned char *sig_tlv;
-    unsigned short sig_len;
-    const unsigned char *sig_ptr;
-    unsigned int use_key;
-    unsigned short use_key_len;
-    int rc = 0;
+    unsigned int sig_len;
+    const unsigned char *sig;
+    const unsigned char *key;
+    unsigned short key_len;
+    signed char rc;
 
-    (void)a0;
-    (void)a1;
-    sig_tlv = tlv_find_tag((const unsigned char *)tlv_buf, tlv_len, 656u);
-    if (sig_tlv == 0 || tlv_next_entry(sig_tlv, tlv_buf + tlv_len - (unsigned int)sig_tlv) == 0)
-        goto out;
-    sig_len = (unsigned short)tlv_read_len(sig_tlv);
-    sig_ptr = asn1_skip_hdr((unsigned char *)sig_tlv);
-    if (key == 0u)
-        goto out;
+    sig_tlv = tlv_find_tag(hdr.certs, hdr.certs_len, 656u);
+    if (sig_tlv == 0 || tlv_next_entry(sig_tlv, (unsigned int)(hdr.certs - sig_tlv) + hdr.certs_len) == 0)
+        return 0;
+    sig_len = tlv_read_len(sig_tlv);
+    sig = asn1_skip_hdr((unsigned char *)sig_tlv);
+    if (hdr.key == 0)
+        return 0;
     if (stub_zero_df6c() != 0) {
-        use_key = key;
-        use_key_len = key_len;
+        key = hdr.key;
+        key_len = hdr.key_len;
     } else {
-        const unsigned char *ktlv = tlv_find_tag((const unsigned char *)tlv_buf, tlv_len, 832u);
-        unsigned int rem;
+        const unsigned char *cert = tlv_find_tag(hdr.certs, hdr.certs_len, 832u);
+        unsigned int cert_len;
 
-        if (ktlv == 0)
-            goto out;
-        rem = tlv_len - ((unsigned int)ktlv - tlv_buf);
-        if (tlv_verify_cert_header(832, (unsigned int)ktlv, rem) == 0)
-            goto out;
-        use_key = (unsigned int)tlv_find_subtag_2a0(ktlv, (unsigned short)rem, &use_key_len);
+        if (cert == 0)
+            return 0;
+        cert_len = (unsigned int)(cert - hdr.certs);
+        cert_len = hdr.certs_len - cert_len;
+        if (tlv_verify_cert_header(832, cert, cert_len) == 0)
+            return 0;
+        key = tlv_find_subtag_2a0(cert, (unsigned short)cert_len, &key_len);
     }
-    if (preset_hash != 0u) {
-        memcpy_thunk(hash, (const void *)preset_hash, hash_len);
+    if (hdr.preset_hash != 0) {
+        memcpy(hash, hdr.preset_hash, hash_len);
         if (progress_cb != 0)
             progress_cb(pct_end);
-        rc = ((int)crypto_verify_sig_sizes((unsigned char *)hash, (unsigned short)hash_len, (unsigned char *)sig_ptr, sig_len, (unsigned char *)use_key, use_key_len) >= 0);
-    } else {
-        unsigned int rem = data_len;
-        unsigned int ptr = data;
-        int sh_rc;
-
-        sha256_reset(sha_ctx);
-        sh_rc = sha256_update(sha_ctx, (const unsigned char *)buf1, len1);
-        while (sh_rc == 0 && rem != 0u) {
-            unsigned short chunk = (rem >= 0x8000u) ? 0x8000u : (unsigned short)rem;
-
-            rem -= chunk;
-            sh_rc = sha256_update(sha_ctx, (const unsigned char *)ptr, chunk);
-            if (progress_cb != 0) {
-                unsigned short p = (unsigned short)(((data_len - rem) * (unsigned int)(pct_end - pct_start)) / data_len);
-
-                progress_cb((unsigned short)(p + pct_start));
-            }
-            ptr += chunk;
-        }
-        if (sh_rc == 0 && sha256_final(sha_ctx, hash, &hash_len) == 0)
-            rc = ((int)crypto_verify_sig_sizes((unsigned char *)hash, (unsigned short)hash_len, (unsigned char *)sig_ptr, sig_len, (unsigned char *)use_key, use_key_len) >= 0);
+    } else if (sha256_hash_progress(hdr.data, hdr.data_len, hdr.prefix, hdr.prefix_len,
+                                    hash, &hash_len, pct_start, pct_end, progress_cb) != 0) {
+        rc = -1;
+        goto done;
     }
-out:
-    return rc;
+    rc = (signed char)crypto_verify_sig_sizes((unsigned int)hash, (unsigned short)hash_len, (unsigned int)sig, (unsigned short)sig_len, (unsigned int)key, key_len);
+done:
+    return rc >= 0;
 }
 
 /* 0x00010300: match ASN.1 tag 0x80A0 and decode into obj+0x44. */

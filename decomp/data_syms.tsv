@@ -1,7 +1,7 @@
 addr	name
+0x00000100	g_boot_info_word14
 0x00020428	g_table_3a40
 0x000205CC	g_pmu_freq_tbl
-0x00020614	g_pmu_pll_tbl
 0x00020738	g_pmu_lut_6f48
 0x00020794	g_pmu_default_6f48
 0x000209F6	g_boot_mfg_arg
@@ -14,6 +14,7 @@ addr	name
 0x0002183C	g_asn1_len_lut
 0x00025800	g_sdram_pool_size
 0x10000000	g_sdram_base
+0x10000000	g_sdram_image
 0x11000000	g_sdram_end
 0x90030000	g_fastboot_ram
 0x900A0000	g_mmio_misc
@@ -59,7 +60,6 @@ addr	name
 0xA402CC10	g_fastboot_cache_f108
 0xA402CC5C	g_var_cc5c
 0xA402CC60	g_keypad_state
-0xA402CC80	g_keypad_hisr
 0xA402DC00	g_var_dc00
 0xA402EC00	__stack_chk_guard
 0xA402EC04	g_misc_id
@@ -124,7 +124,9 @@ addr	name
 0xA402F794	g_nu_f794
 0xA402FC4C	g_nu_fc4c
 0xA402FD50	g_nu_fd50
-0xA402D4E4	g_serial_rx_buf
+0xA402D4E4	g_serial_rx_rd
+0xA402D4E6	g_serial_rx_wr
+0xA402D4E8	g_serial_rx_data
 0xA402ED80	g_range_tbl_ed80
 0xA402F730	g_nu_f730
 0xA402F73C	g_nu_f73c

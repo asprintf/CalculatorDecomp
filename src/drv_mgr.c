@@ -231,7 +231,7 @@ void Drv_Broadcast_Request(const void *req_in, int reverse)
     n = IOF_Driver_Pointers((unsigned int *)ptrs, n);
     idx = reverse ? (int)(n - 1u) : 0;
     for (i = 0; i < n; i++) {
-        memcpy_thunk(req, req_in, 40u);
+        memcpy(req, req_in, 40u);
         IOC_Request_Driver(ptrs[idx], (unsigned int)req);
         if (!reverse)
             idx++;

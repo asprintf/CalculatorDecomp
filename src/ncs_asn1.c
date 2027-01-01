@@ -141,7 +141,7 @@ int asn1_string_set(unsigned int *str, const char *src, int len)
     }
     str[0] = (unsigned int)len;
     if (src) {
-        memcpy_thunk((void *)str[2], src, (unsigned int)len);
+        memcpy((void *)str[2], src, (unsigned int)len);
         ((unsigned char **)str)[2][len] = '\0';
     }
     return 1;
@@ -473,7 +473,7 @@ unsigned int *asn1_d2i_int_str(unsigned int **out_pp, char **pp, int max_len)
             p++;
             len--;
         }
-        memcpy_thunk(s, p, (unsigned int)len);
+        memcpy(s, p, (unsigned int)len);
         p += len;
     }
     if (obj[2]) {
@@ -493,68 +493,6 @@ err:
         nu_free_pair_192d4(obj);
     obj = 0;
     return obj;
-}
-
-/* 0x00019CE8: encode ASN.1 INTEGER value bytes (two's complement if negative). */
-unsigned int asn1_i2c_int(const unsigned int *a_raw, unsigned char **pp)
-{
-    const struct Asn1Int *a = (const struct Asn1Int *)a_raw;
-    unsigned int pad = 0, ret;
-    int i, neg;
-    unsigned char *p, *n, pb = 0;
-
-    if ((a == 0) || (a->data == 0))
-        return 0;
-    neg = a->type & 0x100;
-    if (a->length == 0) {
-        ret = 1;
-    } else {
-        ret = (unsigned int)a->length;
-        i = a->data[0];
-        if (!neg && (i > 127)) {
-            pad = 1;
-            pb = 0;
-        } else if (neg) {
-            if (i > 128) {
-                pad = 1;
-                pb = 0xFF;
-            } else if (i == 128) {
-                for (i = 1; i < a->length; i++) {
-                    if (a->data[i]) {
-                        pad = 1;
-                        pb = 0xFF;
-                        break;
-                    }
-                }
-            }
-        }
-        ret += pad;
-    }
-    if (pp == 0)
-        return ret;
-    p = *pp;
-    if (pad)
-        *(p++) = pb;
-    if (a->length == 0) {
-        *(p++) = 0;
-    } else if (!neg) {
-        memcpy_thunk(p, a->data, (unsigned int)a->length);
-    } else {
-        n = a->data + a->length - 1;
-        p += a->length - 1;
-        i = a->length;
-        while (!*n) {
-            *(p--) = 0;
-            n--;
-            i--;
-        }
-        *(p--) = (unsigned char)(((*(n--)) ^ 0xFF) + 1);
-        i--;
-        for (; i > 0; i--)
-            *(p--) = (unsigned char)(*(n--) ^ 0xFF);
-    }
-    *pp += ret;
-    return ret;
 }
 
 /* 0x00019A48: DER-decode ASN.1 INTEGER (two's complement) into NCS object. */
@@ -619,7 +557,7 @@ void *asn1_c2i_int(void *out_v, const char **pp, unsigned int len_u)
         } else {
             len = (int)len_u;
         }
-        memcpy_thunk(s, p, (unsigned int)len);
+        memcpy(s, p, (unsigned int)len);
     }
     if (ret[2] != 0u) {
         ncs_crypto_free((void *)ret[2]);
@@ -640,12 +578,74 @@ err:
     return ret;
 }
 
+/* 0x00019CE8: encode ASN.1 INTEGER value bytes (two's complement if negative). */
+unsigned int asn1_i2c_int(const unsigned int *a_raw, unsigned char **pp)
+{
+    const struct Asn1Int *a = (const struct Asn1Int *)a_raw;
+    unsigned int pad = 0, ret;
+    int i, neg;
+    unsigned char *p, *n, pb = 0;
+
+    if ((a == 0) || (a->data == 0))
+        return 0;
+    neg = a->type & 0x100;
+    if (a->length == 0) {
+        ret = 1;
+    } else {
+        ret = (unsigned int)a->length;
+        i = a->data[0];
+        if (!neg && (i > 127)) {
+            pad = 1;
+            pb = 0;
+        } else if (neg) {
+            if (i > 128) {
+                pad = 1;
+                pb = 0xFF;
+            } else if (i == 128) {
+                for (i = 1; i < a->length; i++) {
+                    if (a->data[i]) {
+                        pad = 1;
+                        pb = 0xFF;
+                        break;
+                    }
+                }
+            }
+        }
+        ret += pad;
+    }
+    if (pp == 0)
+        return ret;
+    p = *pp;
+    if (pad)
+        *(p++) = pb;
+    if (a->length == 0) {
+        *(p++) = 0;
+    } else if (!neg) {
+        memcpy(p, a->data, (unsigned int)a->length);
+    } else {
+        n = a->data + a->length - 1;
+        p += a->length - 1;
+        i = a->length;
+        while (!*n) {
+            *(p--) = 0;
+            n--;
+            i--;
+        }
+        *(p--) = (unsigned char)(((*(n--)) ^ 0xFF) + 1);
+        i--;
+        for (; i > 0; i--)
+            *(p--) = (unsigned char)(*(n--) ^ 0xFF);
+    }
+    *pp += ret;
+    return ret;
+}
+
 /* 0x0001007C: lookup ASN.1 header length delta for tag codes 13..15. */
 unsigned int asn1_hdr_len(const void *p)
 {
     unsigned short v;
     unsigned short code;
-    memcpy_thunk(&v, p, 2u);
+    memcpy(&v, p, 2u);
     code = (unsigned short)(((v >> 8) & 0xFu) - 13u);
     if (code <= 2u)
         return g_asn1_len_lut[code];

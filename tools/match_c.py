@@ -30,7 +30,11 @@ with open(ROOT / "decomp/names.tsv") as _f:
 _ds = ROOT / "decomp/data_syms.tsv"
 DATA_SYMS = ({r["name"]: int(r["addr"], 16) for r in csv.DictReader(_ds.open(), delimiter="\t")}
              if _ds.is_file() else {})
-DATA_ADDRS = {addr: name for name, addr in DATA_SYMS.items()}
+DATA_ADDRS = {}
+for _name, _addr in DATA_SYMS.items():
+    DATA_ADDRS.setdefault(_addr, _name)
+# Symbols sharing one address link to the same bytes; compare them by the first name.
+ALIASES = {name: DATA_ADDRS[addr] for name, addr in DATA_SYMS.items() if DATA_ADDRS[addr] != name}
 DEF = re.compile(r"^[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
 
 
@@ -153,9 +157,17 @@ class ObjFuncs:
     def describe(self, sym, addend):
         n, v, info, sh = sym
         if sh == 0:
+            n = ALIASES.get(n, n)
             return n if addend == 0 else (n, addend)
         if (info & 0xF) == 2 or (sh, addend) in self.at:
             return self.at.get((sh, v + addend), n)
+        # Data defined in this TU (section symbol or .LANCHOR): name the object it
+        # lands in, so the reference is checked against its data_syms.tsv address.
+        t = v + addend
+        for k, (on, ov, oinfo, osh) in enumerate(self.o.syms):
+            if osh == sh and (oinfo & 0xF) == 1 and on in DATA_SYMS and ov <= t < ov + self.o.sizes[k]:
+                on = ALIASES.get(on, on)
+                return on if t == ov else (on, t - ov)
         return "<rom-data>"
 
 

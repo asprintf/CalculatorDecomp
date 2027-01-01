@@ -1,7 +1,16 @@
-/* CFLAGS: -O2 */
+/* CFLAGS: -O2 -fno-strict-aliasing */
 /* Nucleus PLUS v1.15 tmc.c reconstruction. */
 
 #include "nu_internal.h"
+
+/* Active timer, linked into a circular delta list. */
+struct NuTimer {
+    unsigned int type;         /* +0x00 (1 = application timer, else task timer) */
+    unsigned int remaining;    /* +0x04 (ticks after the previous entry) */
+    void *info;                /* +0x08 */
+    struct NuTimer *next;      /* +0x0C */
+    struct NuTimer *prev;      /* +0x10 */
+};
 
 /* 0x000172C4 */
 void TMC_Stop_Task_Timer(unsigned int *obj)
@@ -11,24 +20,23 @@ void TMC_Stop_Task_Timer(unsigned int *obj)
 }
 
 /* 0x00017240: unlink timer node from active delta list g_nu_fd50. */
-void TMC_Stop_Timer(unsigned int *tmr)
+void TMC_Stop_Timer(unsigned int *tmr_p)
 {
-    unsigned int *next = (unsigned int *)tmr[3];
+    struct NuTimer *tmr = (struct NuTimer *)tmr_p;
 
-    if (next != (unsigned int *)g_nu_fd50)
-        next[1] += tmr[1];
-    if (tmr == next) {
-        g_nu_fd50 = 0u;
+    if (tmr->next != g_nu_fd50)
+        tmr->next->remaining = tmr->next->remaining + tmr->remaining;
+    if (tmr->next == tmr) {
+        g_nu_fd50 = 0;
         TMT_Disable_Timer();
     } else {
-        unsigned int *prev = (unsigned int *)tmr[4];
-        prev[3] = (unsigned int)next;
-        next[4] = (unsigned int)prev;
-        if (tmr == (unsigned int *)g_nu_fd50)
-            g_nu_fd50 = tmr[3];
+        tmr->prev->next = tmr->next;
+        tmr->next->prev = tmr->prev;
+        if (g_nu_fd50 == tmr)
+            g_nu_fd50 = tmr->next;
     }
-    tmr[4] = 0u;
-    tmr[3] = 0u;
+    tmr->next = 0;
+    tmr->prev = 0;
 }
 
 /* 0x00017570: SYSTEM H timer HISR entry — expire delta timers and run task time-slice rotation. */
@@ -105,56 +113,57 @@ void TMC_Timer_Expiration(void)
 }
 
 /* 0x000172D4: insert software timer node into delta list and arm hardware timer. */
-void TMC_Start_Timer(unsigned int *node, unsigned int time)
+void TMC_Start_Timer(unsigned int *node_p, unsigned int time)
 {
-    unsigned int *cur = (unsigned int *)g_nu_fd50;
-    unsigned int rem;
+    struct NuTimer *node = (struct NuTimer *)node_p;
+    struct NuTimer *cur;
+    unsigned int elapsed;
+    int done;
 
-    if (!cur) {
-        node[3] = (unsigned int)node;
-        node[4] = (unsigned int)node;
-        g_nu_fd50 = (unsigned int)node;
+    if (g_nu_fd50 != 0) {
+        cur = g_nu_fd50;
+        if (g_nu_fd48 == 0u) {
+            elapsed = g_nu_fcec - TMT_Read_Timer();
+            g_nu_fcec = g_nu_fcec - elapsed;
+            if (elapsed < cur->remaining)
+                cur->remaining = cur->remaining - elapsed;
+            else
+                cur->remaining = 0u;
+        }
+        done = 0;
+        do {
+            if (time < cur->remaining) {
+                cur->remaining = cur->remaining - time;
+                if (cur == g_nu_fd50)
+                    g_nu_fd50 = node;
+                done = 1;
+            } else {
+                time = time - cur->remaining;
+                cur = cur->next;
+                if (cur == g_nu_fd50)
+                    done = 1;
+            }
+        } while (!done);
+        node->next = cur;
+        node->prev = cur->prev;
+        node->remaining = time;
+        cur->prev->next = node;
+        cur->prev = node;
+        if (g_nu_fd48 == 0u && g_nu_fd50->remaining <= g_nu_fcec) {
+            g_nu_fcec = g_nu_fd50->remaining;
+            if (g_nu_fcec != 0u)
+                TMT_Adjust_Timer(g_nu_fcec);
+            else
+                g_nu_fd68 = 2u;
+        }
+    } else {
+        node->next = node;
+        node->prev = node;
+        g_nu_fd50 = node;
         g_nu_fcec = time;
-        node[1] = time;
+        node->remaining = time;
         if (time != 0u)
             TMT_Enable_Timer(g_nu_fcec);
-        else
-            g_nu_fd68 = 2u;
-        return;
-    }
-    if (g_nu_fd48 != 0u) {
-        rem = cur[1];
-    } else {
-        unsigned int elapsed = g_nu_fcec - TMT_Read_Timer();
-        g_nu_fcec -= elapsed;
-        if (elapsed >= cur[1]) {
-            rem = 0u;
-            cur[1] = 0u;
-        } else {
-            rem = cur[1] - elapsed;
-            cur[1] = rem;
-        }
-    }
-    while (time >= rem) {
-        cur = (unsigned int *)cur[3];
-        time -= rem;
-        if (cur == (unsigned int *)g_nu_fd50)
-            goto insert;
-        rem = cur[1];
-    }
-    cur[1] = rem - time;
-    if (cur == (unsigned int *)g_nu_fd50)
-        g_nu_fd50 = (unsigned int)node;
-insert:
-    node[3] = (unsigned int)cur;
-    node[4] = cur[4];
-    node[1] = time;
-    ((unsigned int *)cur[4])[3] = (unsigned int)node;
-    cur[4] = (unsigned int)node;
-    if (g_nu_fd48 == 0u && ((unsigned int *)g_nu_fd50)[1] <= g_nu_fcec) {
-        g_nu_fcec = ((unsigned int *)g_nu_fd50)[1];
-        if (g_nu_fcec != 0u)
-            TMT_Adjust_Timer(g_nu_fcec);
         else
             g_nu_fd68 = 2u;
     }

@@ -778,7 +778,7 @@ void drv8_init_info_3e8(void)
     req.arg1 = (unsigned int)buf;
     drv_ioctl(drv_get_handle_8(), &req);
     if (req.status == 0) {
-        memcpy_thunk(&g_drv_info_8364, buf, 44u);
+        memcpy(&g_drv_info_8364, buf, 44u);
         g_drv8_info_initialized = 1u;
     }
 }
@@ -809,7 +809,7 @@ int drv7_set_config_32(unsigned int idx, const void *src)
     if (!ctx)
         return -1;
     ((void (*)(void *))h[1])(h);
-    memcpy_thunk(ctx + 124, src, 32u);
+    memcpy(ctx + 124, src, 32u);
     set_verbose_log(0);
     ((void (*)(void *, unsigned int, unsigned int))h[0])(h, h[5], h[6]);
     set_verbose_log(1);
@@ -830,7 +830,7 @@ int drv7_get_config_32(unsigned int idx, void *dst)
     ctx = (unsigned char *)h[76 / 4];
     if (!ctx)
         return -1;
-    memcpy_thunk(dst, ctx + 124, 32u);
+    memcpy(dst, ctx + 124, 32u);
     return 0;
 }
 
@@ -1239,7 +1239,7 @@ int nvlog_append_entry(void *cur_entry, const void *new_entry)
         pos = (int)base;
     }
     if (nand_write_units((unsigned int)pos, new_entry, 8u) == 8) {
-        memcpy_thunk(cur_entry, new_entry, 8u);
+        memcpy(cur_entry, new_entry, 8u);
         return 1;
     }
     return 0;
@@ -1263,7 +1263,7 @@ void nvlog_drv_ioctl(const unsigned int *drv, unsigned int *req)
         break;
     case 1001:
         req[3] = 0u;
-        memcpy_thunk(arg, state, 8u);
+        memcpy(arg, state, 8u);
         break;
     case 1002:
         req[3] = (unsigned int)nvlog_append_entry(state, arg);
@@ -1418,7 +1418,7 @@ int nand_write_units(unsigned int addr, const void *src, unsigned int len)
         }
         wbuf = tmp;
         memset((void *)wbuf, 0xFF, drv_get_shift_size());
-        memcpy_thunk((void *)wbuf, src, len);
+        memcpy((void *)wbuf, src, len);
         count = 1u;
     } else {
         unsigned int unit = drv_get_shift_size();
@@ -1468,7 +1468,7 @@ int nand_read_units(unsigned int addr, void *dst, unsigned int len)
     }
     rc = drv8_cmd_3e9(0x20524157u, addr, rbuf, 0u, 0u, &count, 1u);
     if (tmp) {
-        memcpy_thunk(dst, (const unsigned char *)tmp + off, len);
+        memcpy(dst, (const unsigned char *)tmp + off, len);
         DMC_Deallocate_Memory((void *)(tmp));
     }
     if (rc != 0)
@@ -1541,106 +1541,108 @@ out:
 
 /* 0x000040FC: NAND driver ioctl dispatcher (cmds 1, 7, 100..103, 130, 1000..1014). */
 
-void nand_drv_ioctl(unsigned int *drv, unsigned int *req)
+void nand_drv_ioctl(unsigned int *drv, unsigned int *req_raw)
 {
-    unsigned int cmd = req[0];
-    unsigned int wrap = drv[7];
-    unsigned int *ctx = *(unsigned int **)(wrap + 76);
+    struct DrvReq *req = (struct DrvReq *)req_raw;
+    unsigned int wrap;
+    unsigned int *ctx;
     unsigned int *p;
 
-    req[2] = 0u;
-    switch (cmd) {
+    req->status = 0;
+    wrap = drv[7];
+    ctx = *(unsigned int **)(wrap + 76);
+    switch ((int)req->cmd) {
     case 1u:
         obj_init_402c(ctx);
         break;
     case 7u:
         thunk_delete_sem_add16(ctx);
         break;
-    case 130u:
-        if (req[3] == 23u)
-            ctx[2] = drv23_get_u32_3fc();
-        break;
     case 100u:
         drv18_cmd_3ee(0x1Du, 1);
+        break;
+    case 130u:
+        if (req->arg0 == 23u)
+            ctx[2] = drv23_get_u32_3fc();
         break;
     case 101u:
         break;
     case 103u:
-        req[3] = (ctx[3] != 0u) ? 2u : 0u;
+        req->arg0 = (ctx[3] != 0u) ? 2u : 0u;
         break;
     case 1000u:
-        memcpy_thunk((void *)req[4], nand_geom_get(), 44u);
+        memcpy((void *)req->arg1, nand_geom_get(), 44u);
         break;
     case 1001u:
-        p = (unsigned int *)req[4];
+        p = (unsigned int *)req->arg1;
         nand_drv_lock((unsigned char *)wrap);
         if (nand_read_pages_spare_retry(p[0], p[4], (unsigned char *)p[1], (unsigned char *)p[2], p[5], (unsigned short *)(p + 6), ctx[2]) == 0)
-            req[2] = (unsigned int)-1;
+            req->status = (unsigned int)-1;
         drv_release_40b8(wrap);
         break;
     case 1002u:
-        p = (unsigned int *)req[4];
+        p = (unsigned int *)req->arg1;
         nand_drv_lock((unsigned char *)wrap);
-        req[2] = (unsigned int)nand_write_pages_spare(p[0], p[4], (const unsigned char *)p[1], (const unsigned char *)p[2], p[5], (unsigned short *)(p + 6), ctx[2]);
+        req->status = (unsigned int)nand_write_pages_spare(p[0], p[4], (const unsigned char *)p[1], (const unsigned char *)p[2], p[5], (unsigned short *)(p + 6), ctx[2]);
         drv_release_40b8(wrap);
         break;
     case 1005u:
-        p = (unsigned int *)req[4];
+        p = (unsigned int *)req->arg1;
         nand_drv_lock((unsigned char *)wrap);
         if (nand_erase_block(p[0], p[1], ctx[2]) == 0)
-            req[2] = (unsigned int)-1;
+            req->status = (unsigned int)-1;
         drv_release_40b8(wrap);
         break;
     case 1007u:
-        p = (unsigned int *)req[4];
+        p = (unsigned int *)req->arg1;
         nand_drv_lock((unsigned char *)wrap);
-        req[3] = (unsigned int)nand_is_bad_block(p[0], p[1], ctx[2]);
+        req->arg0 = (unsigned int)nand_is_bad_block(p[0], p[1], ctx[2]);
         drv_release_40b8(wrap);
         break;
     case 1011u:
-        p = (unsigned int *)req[4];
+        p = (unsigned int *)req->arg1;
         nand_drv_lock((unsigned char *)wrap);
-        req[2] = (unsigned int)nand_get_oob_wear_state(p[0], p[1], p + 2, ctx[2]);
+        req->status = (unsigned int)nand_get_oob_wear_state(p[0], p[1], p + 2, ctx[2]);
         drv_release_40b8(wrap);
         break;
     case 1003u:
     case 1009u:
         nand_drv_lock((unsigned char *)wrap);
-        req[2] = (unsigned int)nand_read_spare_pages(req[4], ctx[2]);
-        drv_release_40b8(wrap);
-        break;
-    case 1006u:
-        p = (unsigned int *)req[4];
-        nand_drv_lock((unsigned char *)wrap);
-        if (nand_erase_blocks(p[0], p[1], p[2], ctx[2]) == 0)
-            req[2] = (unsigned int)-1;
+        req->status = (unsigned int)nand_read_spare_pages(req->arg1, ctx[2]);
         drv_release_40b8(wrap);
         break;
     case 1004u:
     case 1010u:
         nand_drv_lock((unsigned char *)wrap);
-        req[2] = (unsigned int)nand_write_spare_pages((unsigned char *)req[4], ctx[2]);
+        req->status = (unsigned int)nand_write_spare_pages((unsigned char *)req->arg1, ctx[2]);
+        drv_release_40b8(wrap);
+        break;
+    case 1006u:
+        p = (unsigned int *)req->arg1;
+        nand_drv_lock((unsigned char *)wrap);
+        if (nand_erase_blocks(p[0], p[1], p[2], ctx[2]) == 0)
+            req->status = (unsigned int)-1;
         drv_release_40b8(wrap);
         break;
     case 1008u:
-        p = (unsigned int *)req[4];
+        p = (unsigned int *)req->arg1;
         nand_drv_lock((unsigned char *)wrap);
-        req[2] = (unsigned int)nand_read_pages_retry(p[4], (unsigned char *)p[1], (unsigned char *)p[3], (unsigned short *)(p + 6), ctx[2]);
+        req->status = (unsigned int)nand_read_pages_retry(p[4], (unsigned char *)p[1], (unsigned char *)p[3], (unsigned short *)(p + 6), ctx[2]);
         drv_release_40b8(wrap);
         break;
     case 1012u:
-        ctx[2] = (req[3] == 2u) ? 1u : 0u;
+        if (req->arg0 == 2u) ctx[2] = 1u; else ctx[2] = 0u;
         break;
     case 1013u:
-        req[3] = (ctx[2] != 0u) ? 2u : 1u;
+        req->arg0 = (ctx[2] != 0u) ? 2u : 1u;
         break;
     case 1014u:
         nand_drv_lock((unsigned char *)wrap);
-        req[3] = (unsigned int)nand_print_bad_blocks(ctx[2]);
+        req->arg0 = (unsigned int)nand_print_bad_blocks(ctx[2]);
         drv_release_40b8(wrap);
         break;
     default:
-        req[2] = (unsigned int)-6;
+        req->status = (unsigned int)-6;
         break;
     }
 }
@@ -1658,7 +1660,7 @@ void pmu_drv_ioctl(unsigned int *drv, unsigned int *req)
     case 1u:
         ctx[84] = ((*(volatile unsigned int *)0x90140030u & 0x10u) != 0u) ? 6u : 14u;
         ctx[85] = 14u;
-        pmu_install_sleep_stub_range((void *)0xA4028BDCu, (void *)0xA4029088u);
+        pmu_install_sleep_stub((void *)0xA4028BDCu, (void *)0xA4029088u);
         pmu_set_rail_state(ctx, 0u, 2u);
         pmu_set_rail_state(ctx, 1u, 2u);
         rtos_set_idle_cb(pmu_idle_measure_cb);

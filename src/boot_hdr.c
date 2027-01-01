@@ -13,7 +13,7 @@ extern unsigned char *(*g_tlv_cbs[6])(unsigned int data, unsigned int len);
     do {                                                                    \
         unsigned int _v;                                                    \
         unsigned int _n = ((len) >= 4u) ? 4u : (len);                       \
-        memcpy_thunk((dst), (const void *)(src), _n);                       \
+        memcpy((dst), (const void *)(src), _n);                       \
         _v = *(unsigned int *)(dst);                                        \
         _v = (_v >> 24) | ((_v & 0x00FF0000u) >> 8) |                       \
              ((_v & 0x0000FF00u) << 8) | (_v << 24);                        \
@@ -29,7 +29,7 @@ void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg);
 /* 0x00003100: copy 52-byte descriptor and set state byte to 2. */
 void boot_desc_copy(void **d)
 {
-    memcpy_thunk(d[0], d[1], 52u);
+    memcpy(d[0], d[1], 52u);
     ((unsigned char *)d)[8] = 2u;
 }
 
@@ -89,11 +89,11 @@ int boot_read_image_payload(const unsigned int *desc, unsigned char *dst)
                     (v >> 24) | ((v & 0x00FF0000u) >> 8) | ((v & 0x0000FF00u) << 8) | (v << 24);
             }
         } else {
-            memcpy_thunk(dst, (const void *)dst_ent[8], dst_ent[7]);
+            memcpy(dst, (const void *)dst_ent[8], dst_ent[7]);
             return -104;
         }
     } else {
-        memcpy_thunk(dst, (const void *)dst_ent[8], dst_ent[7]);
+        memcpy(dst, (const void *)dst_ent[8], dst_ent[7]);
     }
     return 0;
 }
@@ -140,7 +140,7 @@ void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg)
         case 0x5100u: {
             unsigned short v;
 
-            memcpy_thunk(info, (const void *)val, (flen >= 2u) ? 2u : flen);
+            memcpy(info, (const void *)val, (flen >= 2u) ? 2u : flen);
             v = *(unsigned short *)info;
             *(unsigned short *)info = (unsigned short)((v >> 8) | (v << 8));
             break;
@@ -148,14 +148,14 @@ void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg)
         case 0x5200u: {
             unsigned short v;
 
-            memcpy_thunk(info + 2, (const void *)val, (flen >= 2u) ? 2u : flen);
+            memcpy(info + 2, (const void *)val, (flen >= 2u) ? 2u : flen);
             v = *(unsigned short *)(info + 2);
             *(unsigned short *)(info + 2) = (unsigned short)((v >> 8) | (v << 8));
             break;
         }
         case 0x5300u:
             memset(info + 4, 0, 8u);
-            memcpy_thunk(info + 4, (const void *)val, (flen >= 7u) ? 7u : flen);
+            memcpy(info + 4, (const void *)val, (flen >= 7u) ? 7u : flen);
             break;
         case 0x5400u:
             READ_BE32_TRUNC(val, flen, info + 12);
@@ -168,7 +168,7 @@ void tlv_parse_fw_header(void *buf_p, unsigned int len, unsigned int arg)
             unsigned int tmp;
             unsigned int v;
 
-            memcpy_thunk(&tmp, (const void *)val, 4u);
+            memcpy(&tmp, (const void *)val, 4u);
             v = tmp;
             *(unsigned int *)(info + 16) = (v >> 24) | ((v & 0x00FF0000u) >> 8) |
                                            ((v & 0x0000FF00u) << 8) | (v << 24);

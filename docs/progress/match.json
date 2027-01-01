@@ -540,8 +540,8 @@
   },
   "000040FC": {
    "name": "nand_drv_ioctl",
-   "status": "differs",
-   "score": 0.711
+   "status": "match",
+   "score": 1.0
   },
   "00004474": {
    "name": "cx2_nand_hw_probe",
@@ -550,8 +550,8 @@
   },
   "000044D4": {
    "name": "spi_nand_build_cmd",
-   "status": "differs",
-   "score": 0.611
+   "status": "match",
+   "score": 1.0
   },
   "00004620": {
    "name": "nand_div_page_size",
@@ -825,8 +825,8 @@
   },
   "00006020": {
    "name": "pmu_find_freq_band",
-   "status": "differs",
-   "score": 0.917
+   "status": "match",
+   "score": 1.0
   },
   "00006054": {
    "name": "pmu_freq_to_code",
@@ -1029,11 +1029,6 @@
    "score": 1.0
   },
   "00006FC4": {
-   "name": "pmu_install_sleep_stub_range",
-   "status": "differs",
-   "score": 0.5
-  },
-  "00006FC8": {
    "name": "pmu_install_sleep_stub",
    "status": "match",
    "score": 1.0
@@ -1405,8 +1400,8 @@
   },
   "00008404": {
    "name": "uart_rx_drain_fifo",
-   "status": "differs",
-   "score": 0.636
+   "status": "match",
+   "score": 1.0
   },
   "0000848C": {
    "name": "uart_tx_pump_fifo",
@@ -1420,8 +1415,8 @@
   },
   "00008540": {
    "name": "uart_slot_init_irq",
-   "status": "differs",
-   "score": 0.683
+   "status": "match",
+   "score": 1.0
   },
   "00008644": {
    "name": "console_vprintf_ch",
@@ -1635,8 +1630,8 @@
   },
   "000091C8": {
    "name": "uart_drv_ioctl",
-   "status": "differs",
-   "score": 0.923
+   "status": "match",
+   "score": 1.0
   },
   "000093A8": {
    "name": "timer_drv_ioctl",
@@ -1815,8 +1810,8 @@
   },
   "0000A970": {
    "name": "TCC_Dispatch_LISR",
-   "status": "differs",
-   "score": 0.485
+   "status": "match",
+   "score": 1.0
   },
   "0000A9C0": {
    "name": "TCC_Time_Slice",
@@ -1888,7 +1883,7 @@
    "status": "match",
    "score": 1.0
   },
-  "0000D39C": {
+  "0000D398": {
    "name": "boot_kernel_error",
    "status": "match",
    "score": 1.0
@@ -1995,8 +1990,8 @@
   },
   "0000DA10": {
    "name": "boot_check_nand",
-   "status": "differs",
-   "score": 0.981
+   "status": "match",
+   "score": 1.0
   },
   "0000DCCC": {
    "name": "boot_maybe_start_wdog",
@@ -2045,8 +2040,8 @@
   },
   "0000E09C": {
    "name": "boot_xmodem_download",
-   "status": "differs",
-   "score": 0.777
+   "status": "match",
+   "score": 1.0
   },
   "0000E24C": {
    "name": "popcount_u32",
@@ -2055,8 +2050,8 @@
   },
   "0000E274": {
    "name": "keypad_total_pressed",
-   "status": "differs",
-   "score": 0.923
+   "status": "match",
+   "score": 1.0
   },
   "0000E2AC": {
    "name": "keypad_is_key_pressed",
@@ -2095,8 +2090,8 @@
   },
   "0000E49C": {
    "name": "boot_keypad_init",
-   "status": "differs",
-   "score": 0.983
+   "status": "match",
+   "score": 1.0
   },
   "0000E5B0": {
    "name": "keypad_irq_activate",
@@ -2105,8 +2100,8 @@
   },
   "0000E5CC": {
    "name": "keypad_hisr_handler",
-   "status": "differs",
-   "score": 0.717
+   "status": "match",
+   "score": 1.0
   },
   "0000E64C": {
    "name": "keypad_wait_ready",
@@ -2135,8 +2130,8 @@
   },
   "0000E8BC": {
    "name": "boot_load_nand_image",
-   "status": "differs",
-   "score": 0.388
+   "status": "match",
+   "score": 1.0
   },
   "0000EB3C": {
    "name": "nand_part_load_image",
@@ -2205,8 +2200,8 @@
   },
   "0000F048": {
    "name": "bit_acc_feed_byte",
-   "status": "differs",
-   "score": 0.61
+   "status": "match",
+   "score": 1.0
   },
   "0000F0F0": {
    "name": "bit_acc_push_f0f0",
@@ -2310,8 +2305,8 @@
   },
   "0000F43C": {
    "name": "serial_rx_read_byte_timeout",
-   "status": "differs",
-   "score": 0.152
+   "status": "match",
+   "score": 1.0
   },
   "0000F510": {
    "name": "poll_f43c_5120",
@@ -2325,8 +2320,8 @@
   },
   "0000F708": {
    "name": "xmodem_recv_stream",
-   "status": "differs",
-   "score": 0.903
+   "status": "match",
+   "score": 1.0
   },
   "0000F800": {
    "name": "console_reset_and_flush",
@@ -2556,7 +2551,7 @@
   "00010958": {
    "name": "tlv_verify_signed_image",
    "status": "differs",
-   "score": 0.363
+   "score": 0.642
   },
   "00010BEC": {
    "name": "hex_str_to_u16",
@@ -2740,8 +2735,8 @@
   },
   "000118D8": {
    "name": "log_u32_hex",
-   "status": "differs",
-   "score": 0.621
+   "status": "match",
+   "score": 1.0
   },
   "0001195C": {
    "name": "console_puts_if_verbose",
@@ -3291,12 +3286,12 @@
   "00013B50": {
    "name": "vsprintf_ext",
    "status": "differs",
-   "score": 0.109
+   "score": 0.088
   },
   "000144D4": {
    "name": "vsnprintf_bounded",
    "status": "differs",
-   "score": 0.044
+   "score": 0.05
   },
   "000152C8": {
    "name": "atoi_simple",
@@ -3319,7 +3314,7 @@
    "score": 1.0
   },
   "00015494": {
-   "name": "memcpy_thunk",
+   "name": "memcpy",
    "status": "match",
    "score": 1.0
   },
@@ -3520,8 +3515,8 @@
   },
   "00017240": {
    "name": "TMC_Stop_Timer",
-   "status": "differs",
-   "score": 0.523
+   "status": "match",
+   "score": 1.0
   },
   "000172C4": {
    "name": "TMC_Stop_Task_Timer",
@@ -3530,8 +3525,8 @@
   },
   "000172D4": {
    "name": "TMC_Start_Timer",
-   "status": "differs",
-   "score": 0.543
+   "status": "match",
+   "score": 1.0
   },
   "00017430": {
    "name": "TMC_Timer_Expiration",
@@ -3945,8 +3940,8 @@
   },
   "0001A740": {
    "name": "ncs_init_locks",
-   "status": "differs",
-   "score": 0.846
+   "status": "match",
+   "score": 1.0
   },
   "0001A778": {
    "name": "ncs_lock",
@@ -4156,7 +4151,7 @@
   "0001D1DC": {
    "name": "bn_mod_exp_simple",
    "status": "differs",
-   "score": 0.404
+   "score": 0.4
   },
   "0001D5EC": {
    "name": "bn_mod_norm",

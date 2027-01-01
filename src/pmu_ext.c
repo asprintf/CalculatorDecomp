@@ -51,13 +51,41 @@ unsigned char pmu_find_wakeup_bit(const unsigned char *map)
     return (unsigned char)i;
 }
 
+/* One object in the ROM: PLL rows directly follow the frequency rows (0x000205CC). */
+const struct PmuFreqTbl g_pmu_freq_tbl = {
+    {
+        { 0x01E84800u, 0x04030003u, 0x11u },
+        { 0x05B8D800u, 0x08020103u, 0x22u },
+        { 0x094C5F00u, 0x0D020203u, 0x33u },
+        { 0x0CDFE600u, 0x12020303u, 0x33u },
+        { 0x10736D00u, 0x17020303u, 0x44u },
+        { 0x1406F400u, 0x1C020303u, 0x55u },
+    },
+    {
+        { 0x01u, 0x21u, 0x02u, 0x00u, 0x00u },
+        { 0x01u, 0x20u, 0x02u, 0x00u, 0x00u },
+        { 0x01u, 0x1Fu, 0x02u, 0x00u, 0x00u },
+        { 0x01u, 0x1Eu, 0x02u, 0x00u, 0x00u },
+        { 0x01u, 0x1Du, 0x02u, 0x00u, 0x00u },
+        { 0x01u, 0x1Cu, 0x02u, 0x00u, 0x00u },
+        { 0x00u, 0x1Cu, 0x02u, 0x00u, 0x01u },
+        { 0x00u, 0x00u, 0x00u, 0x00u, 0x00u },
+        { 0x00u, 0x00u, 0x00u, 0x00u, 0x00u },
+        { 0x01u, 0x1Cu, 0x02u, 0x00u, 0x00u },
+        { 0x01u, 0x1Cu, 0x02u, 0x00u, 0x00u },
+        { 0x00u, 0x1Cu, 0x02u, 0x00u, 0x01u },
+        { 0x00u, 0x00u, 0x00u, 0x00u, 0x00u },
+        { 0x00u, 0x00u, 0x00u, 0x00u, 0x00u },
+    },
+};
+
 /* 0x00006020: find frequency band index for freq using g_pmu_freq_tbl. */
 int pmu_find_freq_band(unsigned int freq)
 {
     int i;
 
     for (i = 0; i < 6; i++) {
-        if (freq < g_pmu_freq_tbl[i].min_freq)
+        if (freq < g_pmu_freq_tbl.entries[i].min_freq)
             break;
     }
     return i - 1;
@@ -73,15 +101,10 @@ unsigned int pmu_freq_to_code(unsigned int freq)
     return 0x11u;
 }
 
-struct PmuFreqTbl {
-    struct PmuFreqEntry entries[6];
-    struct PmuPllEntry pll[16];
-};
-
 /* 0x000060EC: pack PLL table entry into control word. */
 unsigned int pmu_pack_pll_cfg(int idx)
 {
-    const struct PmuFreqTbl *t = (const struct PmuFreqTbl *)g_pmu_freq_tbl;
+    const struct PmuFreqTbl *t = &g_pmu_freq_tbl;
     return (t->pll[idx].en & 1u) | (t->pll[idx].div << 24) | 0x20300u | ((t->pll[idx].flag & 1u) << 4);
 }
 
@@ -341,7 +364,7 @@ void pmu_step_freq_down(unsigned int ctx)
         int i;
         *(unsigned int *)(ctx + 80) = cur;
         for (i = band; i != 0; i--) {
-            unsigned int val = g_pmu_freq_tbl[i].pad1;
+            unsigned int val = g_pmu_freq_tbl.entries[i].pad1;
             sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
         }
         sram_veneer_1fc48(0x04030003u, pmu_freq_to_code(clock_calc_5e24(0x04030003u)));
@@ -355,7 +378,7 @@ void pmu_step_freq_up(unsigned int ctx)
     unsigned int i;
 
     for (i = 1u; i <= band; i++) {
-        unsigned int val = g_pmu_freq_tbl[i].pad1;
+        unsigned int val = g_pmu_freq_tbl.entries[i].pad1;
         sram_veneer_1fc48(val, pmu_freq_to_code(clock_calc_5e24(val)));
     }
     sram_veneer_1fc48(*(const unsigned int *)(ctx + 80),

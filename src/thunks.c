@@ -292,11 +292,6 @@ unsigned int div_ceil_u32(unsigned int n, unsigned int d)
     return q;
 }
 
-/* 0x00006FC4: 1-insn `rsb r2, r0, r1` fallthrough into pmu_install_sleep_stub at 0x00006FC8. */
-void pmu_install_sleep_stub_range(void *dst, void *end)
-{
-    pmu_install_sleep_stub(dst, 0u, (unsigned int)end - (unsigned int)dst);
-}
 
 /* 0x00010F88 */
 unsigned int div_ceil_64k(unsigned int n) { return div_ceil_u32(n, 0x10000u); }
@@ -433,6 +428,6 @@ int copy_if_len_eq(void *dst, unsigned int expected, const void *src, unsigned i
 {
     if (len != expected)
         return 0;
-    memcpy_thunk(dst, src, len);
+    memcpy(dst, src, len);
     return 1;
 }

@@ -23,7 +23,7 @@ extern unsigned long long g_stat_ec40;
 /* 0x000060A8: compute PLL frequency code from table at 0x205CC+0x48. */
 unsigned int pmu_pll_idx_to_code(int idx)
 {
-    const unsigned char *e = (const unsigned char *)g_pmu_freq_tbl + idx * 20;
+    const unsigned char *e = (const unsigned char *)&g_pmu_freq_tbl + idx * 20;
     unsigned int bypass = *(const unsigned int *)(e + 0x58);
     if (bypass)
         return pmu_freq_to_code(0x016E3600u);

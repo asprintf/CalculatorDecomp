@@ -186,7 +186,7 @@ void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
         req[2] = (unsigned int)boot_read_image_payload(ctx, (void *)req[4]);
         return;
     case 1006:
-        memcpy_thunk((void *)req[4], hdr + 1, 8u);
+        memcpy((void *)req[4], hdr + 1, 8u);
         return;
     case 1018:
         req[3] = ((unsigned char *)ctx)[8];
@@ -205,7 +205,7 @@ void mf_data_drv_ioctl(unsigned int *drv, unsigned int *req)
             req[2] = (unsigned int)boot_read_drv24_image(ctx, (void *)req[4]);
         return;
     case 1017:
-        memcpy_thunk((void *)req[4], hdr + 9, 16u);
+        memcpy((void *)req[4], hdr + 9, 16u);
         return;
     default:
         req[2] = (unsigned int)-6;

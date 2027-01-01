@@ -118,18 +118,22 @@ int uart_configure_line_fifo(unsigned int *ctx, struct UartLineCfg cfg, unsigned
 /* 0x00008404: drain UART RX FIFO into ringbuf at ctx+0x44, tallying error counters. */
 void uart_rx_drain_fifo(unsigned int *ctx)
 {
-    unsigned int *rb = ctx + (0x44 / 4);
+    volatile unsigned int *regs;
+    unsigned int *rb;
+    unsigned int fr, dr;
 
-    while ((((volatile unsigned int *)ctx[0])[0x18 / 4] & 0x10u) == 0u) {
-        unsigned int dr = ((volatile unsigned int *)ctx[0])[0];
+    regs = (volatile unsigned int *)ctx[0]; rb = ctx + (0x44 / 4);
+    while (((fr = regs[0x18 / 4]) & 0x10u) == 0u) {
+        dr = ((volatile unsigned int *)ctx[0])[0];
         if (dr & 0x300u) {
             ctx[0x30 / 4] += (dr >> 9) & 1u;
             ctx[0x34 / 4] += (dr >> 8) & 1u;
         } else {
-            ctx[0x38 / 4] += (dr >> 11) & 1u;
+            ctx[0x38 / 4] += (fr >> 11) & 1u;
             if (RingBuf_Push(rb, (unsigned char)(dr & 0xFFu)) != 0)
                 ctx[0x3C / 4]++;
         }
+        regs = (volatile unsigned int *)ctx[0];
     }
 }
 

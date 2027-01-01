@@ -48,8 +48,12 @@ struct PmuPllEntry {
 };
 
 extern volatile struct AladdinPmu g_pmu;
-extern const struct PmuFreqEntry g_pmu_freq_tbl[];
-extern const struct PmuPllEntry g_pmu_pll_tbl[];
+struct PmuFreqTbl {
+    struct PmuFreqEntry entries[6];
+    struct PmuPllEntry pll[14];
+};
+
+extern const struct PmuFreqTbl g_pmu_freq_tbl;
 extern const unsigned int g_pmu_lut_6f48[17];
 extern const unsigned int g_pmu_default_6f48;
 
@@ -97,6 +101,5 @@ unsigned int pmu_enter_sleep_mode(unsigned int ctx, unsigned int mode);
 unsigned int pmu_get_clock_freq(unsigned int sel);
 void pmu_step_freq_up(unsigned int ctx);
 
-void pmu_install_sleep_stub_range(void *dst, void *end);
 
 #endif /* PMU_H */

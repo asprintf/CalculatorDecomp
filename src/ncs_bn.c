@@ -10,7 +10,7 @@ extern unsigned char g_ncs_init_f6e0;
 extern unsigned int g_ncs_sem1_fdf0;
 extern unsigned char g_ncs_sem2_fe18[];
 extern unsigned int g_nu_fc68;
-extern void *g_ncs_locks[10];
+void *g_ncs_locks[10] = { 0 };
 
 extern unsigned int g_ncs_fe40;
 extern unsigned int g_ncs_fe44;
@@ -496,7 +496,7 @@ void *bn_expand_clone(unsigned int *bn_raw, int words)
         if (DMC_Allocate_Memory(g_ncs_fe40, &p, bytes, 0u) == 0) {
             res = p;
             memset(res, 0, bytes);
-            memcpy_thunk(p, bn->d, (unsigned int)bn->top << 2);
+            memcpy(p, bn->d, (unsigned int)bn->top << 2);
         }
     }
     return res;
@@ -524,7 +524,7 @@ struct NcsBn *bn_copy(struct NcsBn *dst, const struct NcsBn *src)
         return dst;
     if (src->top > dst->dmax && !bn_expand2(dst, (unsigned int)src->top))
         return 0;
-    memcpy_thunk(dst->d, src->d, (unsigned int)(src->top * 4));
+    memcpy(dst->d, src->d, (unsigned int)(src->top * 4));
     dst->top = src->top;
     if (dst->top == 0 && dst->d != 0)
         dst->d[0] = 0u;

@@ -7,7 +7,7 @@ void TMI_Initialize(void)
 {
     g_nu_fce0 = 0u;
     g_nu_fd4c = 0u;
-    g_nu_fd50 = 0u;
+    g_nu_fd50 = 0;
     g_nu_fd48 = 0u;
     g_nu_fd58 = 0u;
     g_nu_fcdc = 0u;

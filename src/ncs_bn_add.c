@@ -141,7 +141,7 @@ int bn_usub(struct NcsBn *r, const struct NcsBn *a, const struct NcsBn *b)
                 break;
         }
     }
-    memcpy_thunk(rp, ap, sizeof(*rp) * (unsigned int)(max - i));
+    memcpy(rp, ap, sizeof(*rp) * (unsigned int)(max - i));
     r->top = max;
     r->neg = 0;
     NCS_BN_FIX_TOP(r);
