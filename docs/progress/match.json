@@ -2339,7 +2339,7 @@
    "score": 1.0
   },
   "0000E338": {
-   "name": "keypad_chord_0",
+   "name": "keypad_only_ctrl",
    "status": "match",
    "score": 1.0
   },
@@ -2354,7 +2354,7 @@
    "score": 1.0
   },
   "0000E370": {
-   "name": "keypad_chord_4",
+   "name": "keypad_chord_doc_enter_ee",
    "status": "match",
    "score": 1.0
   },
@@ -2364,22 +2364,22 @@
    "score": 1.0
   },
   "0000E398": {
-   "name": "keypad_chord_3",
+   "name": "keypad_chord_doc_enter_2",
    "status": "match",
    "score": 1.0
   },
   "0000E3AC": {
-   "name": "keypad_chord_2",
+   "name": "keypad_chord_doc_enter_minus",
    "status": "match",
    "score": 1.0
   },
   "0000E3C0": {
-   "name": "keypad_chord_1",
+   "name": "keypad_chord_esc_menu_minus",
    "status": "match",
    "score": 1.0
   },
   "0000E3D4": {
-   "name": "keypad_only_key_30",
+   "name": "keypad_only_enter",
    "status": "match",
    "score": 1.0
   },

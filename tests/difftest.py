@@ -6897,12 +6897,12 @@ def main():
                             nor_cmd_erase=erase, nor_cmd_write=prog))
           for chk, err, batt, erase, prog in ((0, 0, 0, 0, 0), (1, 0, 0, 0, 0), (1, 0, 1, 0, 0), (1, 0, 1, 1, 0),
                                               (0, 0, 0, 0, 1), (0, 3, 0, 0, 0), (0, 256, 0, 0, 0))], []),
-        ("keypad_chord_0", ROM_BASE + 0x0000E338, [keypad_case((), k) for k in key_sets], []),
-        ("keypad_chord_4", ROM_BASE + 0x0000E370, [keypad_case((), k) for k in key_sets], []),
-        ("keypad_chord_3", ROM_BASE + 0x0000E398, [keypad_case((), k) for k in key_sets], []),
-        ("keypad_chord_2", ROM_BASE + 0x0000E3AC, [keypad_case((), k) for k in key_sets], []),
-        ("keypad_chord_1", ROM_BASE + 0x0000E3C0, [keypad_case((), k) for k in key_sets], []),
-        ("keypad_only_key_30", ROM_BASE + 0x0000E3D4, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_only_ctrl", ROM_BASE + 0x0000E338, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_chord_doc_enter_ee", ROM_BASE + 0x0000E370, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_chord_doc_enter_2", ROM_BASE + 0x0000E398, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_chord_doc_enter_minus", ROM_BASE + 0x0000E3AC, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_chord_esc_menu_minus", ROM_BASE + 0x0000E3C0, [keypad_case((), k) for k in key_sets], []),
+        ("keypad_only_enter", ROM_BASE + 0x0000E3D4, [keypad_case((), k) for k in key_sets], []),
         ("keypad_only_digit", ROM_BASE + 0x0000E414,
          [keypad_case((n,), k) for n in (0, 1, 9, 10, 0xFFFFFFFF)
           for k in (*key_sets, [(min(n + 25, 34) % 9, min(n + 25, 34) % 11)])], []),

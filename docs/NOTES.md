@@ -152,7 +152,7 @@ In-memory ARM instruction mutation testing across all 840 functions in `tests/di
 | `spi_nand_read_spare_bytes` | 0/2 | **2/2** | +2 | Logged `spi_nand_read_page_bytes` call |
 | `model_init_3e34` | 0/2 | **2/2** | +2 | Logged `sdram_total_size` for `0x101`/`0x202` |
 | `nand_get_pages_per_block/18/28` | 0/1 | **1/1** | +1 | Logged `nand_load_info` call |
-| `keypad_chord_recovery/46/56` | 0/1 | **1/1** | +1 | Removed from `is_void` so `r0` is compared; added real chords |
+| `keypad_chord_recovery/mfg_data/boot_loader` | 0/1 | **1/1** | +1 | Removed from `is_void` so `r0` is compared; added real chords |
 | `keypad_copy_state` | 0/1 | **1/1** | +1 | `0xAA` sentinel + 20-byte non-zero source |
 | `nu_check_stack_get_f720/fcc0` | 0/1 | **1/1** | +1 | Logged `rtos_check_stack` (`0xC8E0`) |
 | `sfc_cmd_read_flash_status/3ea/3e9 (0x12C84..0x12D90)` | 2–3/3–4 | **100%** | +1 each | Custom `ioctl3_desc_code` copies 16-byte `SpiDesc` at `*(req+16)` |

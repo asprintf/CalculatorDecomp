@@ -565,15 +565,15 @@ addr	name	evidence
 0x0000E274	keypad_total_pressed	src/boot/keypad.c
 0x0000E2AC	keypad_is_key_pressed	g_keypad_state[row] & (1 << col)
 0x0000E2C8	keypad_match_chord	src/boot/keypad.c: match keypad chord pairs
-0x0000E338	keypad_chord_0	src/boot/keypad.c
+0x0000E338	keypad_only_ctrl	src/boot/keypad.c: Ctrl is the only key pressed
 0x0000E348	keypad_chord_recovery	src/boot/keypad.c
 0x0000E35C	keypad_chord_mfg_data	src/boot/keypad.c
-0x0000E370	keypad_chord_4	src/boot/keypad.c
+0x0000E370	keypad_chord_doc_enter_ee	src/boot/keypad.c: Doc + Enter + EE: documented by TI as the maintenance menu, which a later stage handles
 0x0000E384	keypad_chord_boot_loader	src/boot/keypad.c
-0x0000E398	keypad_chord_3	src/boot/keypad.c
-0x0000E3AC	keypad_chord_2	src/boot/keypad.c
-0x0000E3C0	keypad_chord_1	src/boot/keypad.c
-0x0000E3D4	keypad_only_key_30	src/boot/keypad.c: check that the key at table offset 0x30 is the only one pressed
+0x0000E398	keypad_chord_doc_enter_2	src/boot/keypad.c: Doc + Enter + 2: on older models, download Boot2 over the serial port (Hackspire)
+0x0000E3AC	keypad_chord_doc_enter_minus	src/boot/keypad.c: Doc + Enter + Minus: download a diagnostic image over the serial port (Hackspire)
+0x0000E3C0	keypad_chord_esc_menu_minus	src/boot/keypad.c: Esc + Menu + Minus: toggle diagnostics (Hackspire)
+0x0000E3D4	keypad_only_enter	src/boot/keypad.c: Enter is the only key pressed
 0x0000E414	keypad_only_digit	src/boot/keypad.c: check that digit key n (0..9) is the only one pressed
 0x0000E468	keypad_scan_done	src/boot/keypad.c: return 1 once the first key scan has finished
 0x0000E478	keypad_set_state	src/boot/keypad.c: replace the saved key matrix

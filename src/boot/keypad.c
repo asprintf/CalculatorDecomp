@@ -9,11 +9,22 @@
 
 struct KeyPair { unsigned char row, col; };
 
+/* Layout of g_keypad_keys (rom_tables.c). A chord holds up to four keys; row 0xFF ends it. */
 struct KeypadTable {
-    struct KeyPair chords_00[6][4];
-    struct KeyPair key_30;
+    struct KeyPair ctrl[4];
+    struct KeyPair esc_menu_minus[4];
+    struct KeyPair doc_enter_minus[4];
+    struct KeyPair doc_enter_2[4];
+    struct KeyPair doc_enter_ee[4];
+    struct KeyPair empty[4];
+    struct KeyPair enter;
     struct KeyPair digits[10];
+    struct KeyPair mfg_data[4];       /* Doc + Enter + 0 */
+    struct KeyPair recovery[4];       /* Flag + Var + 0 */
+    struct KeyPair boot_loader[4];    /* Flag + Var + 3 */
 };
+
+#define KEYPAD_TABLE ((const struct KeypadTable *)g_keypad_ptr)
 
 struct KeypadState {
     unsigned short rows[60];   /* +0x00..0x77 */
@@ -85,52 +96,61 @@ int keypad_match_chord(const struct KeyPair *pairs)
     return keypad_total_pressed() == i;
 }
 
-int keypad_chord_0(void)
+/* Ctrl is the only key pressed. Like the other functions here named after keys, it has no caller in the
+   boot ROM; later boot stages seem to share this table. */
+int keypad_only_ctrl(void)
 {
-    return keypad_match_chord((const struct KeyPair *)g_keypad_ptr);
+    return keypad_match_chord(KEYPAD_TABLE->ctrl);
 }
 
+/* Flag + Var + 0: recovery mode. */
 int keypad_chord_recovery(void)
 {
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x4Eu));
+    return keypad_match_chord(KEYPAD_TABLE->recovery);
 }
 
+/* Doc + Enter + 0: download manufacturing data. */
 int keypad_chord_mfg_data(void)
 {
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x46u));
+    return keypad_match_chord(KEYPAD_TABLE->mfg_data);
 }
 
-int keypad_chord_4(void)
+/* Doc + Enter + EE: documented by TI as the maintenance menu, which a later stage handles. */
+int keypad_chord_doc_enter_ee(void)
 {
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x20u));
+    return keypad_match_chord(KEYPAD_TABLE->doc_enter_ee);
 }
 
+/* Flag + Var + 3: download the boot loader. */
 int keypad_chord_boot_loader(void)
 {
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x56u));
+    return keypad_match_chord(KEYPAD_TABLE->boot_loader);
 }
 
-int keypad_chord_3(void)
+/* Doc + Enter + 2: on older models, download Boot2 over the serial port (Hackspire). */
+int keypad_chord_doc_enter_2(void)
 {
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x18u));
+    return keypad_match_chord(KEYPAD_TABLE->doc_enter_2);
 }
 
-int keypad_chord_2(void)
+/* Doc + Enter + Minus: download a diagnostic image over the serial port (Hackspire). */
+int keypad_chord_doc_enter_minus(void)
 {
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x10u));
+    return keypad_match_chord(KEYPAD_TABLE->doc_enter_minus);
 }
 
-int keypad_chord_1(void)
+/* Esc + Menu + Minus: toggle diagnostics (Hackspire). */
+int keypad_chord_esc_menu_minus(void)
 {
-    return keypad_match_chord((const struct KeyPair *)(g_keypad_ptr + 0x08u));
+    return keypad_match_chord(KEYPAD_TABLE->esc_menu_minus);
 }
 
-/* check that the key at table offset 0x30 is the only one pressed. */
-int keypad_only_key_30(void)
+/* Enter is the only key pressed. */
+int keypad_only_enter(void)
 {
-    const struct KeypadTable *tbl = (const struct KeypadTable *)g_keypad_ptr;
-    unsigned char col = tbl->key_30.col;
-    unsigned char row = tbl->key_30.row;
+    const struct KeypadTable *tbl = KEYPAD_TABLE;
+    unsigned char col = tbl->enter.col;
+    unsigned char row = tbl->enter.row;
 
     if (keypad_total_pressed() != 1u)
         return 0;
@@ -141,7 +161,7 @@ int keypad_only_key_30(void)
 int keypad_only_digit(unsigned int n)
 {
     if (n <= 9u) {
-        const struct KeypadTable *tbl = (const struct KeypadTable *)g_keypad_ptr;
+        const struct KeypadTable *tbl = KEYPAD_TABLE;
         unsigned char col = tbl->digits[n].col;
         unsigned char row = tbl->digits[n].row;
 

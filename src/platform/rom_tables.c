@@ -66,26 +66,24 @@ const unsigned int g_crc32_table[256] = {
     0xAFB010B1u, 0xAB710D06u, 0xA6322BDFu, 0xA2F33668u, 0xBCB4666Du, 0xB8757BDAu, 0xB5365D03u, 0xB1F740B4u,
 };
 
-/* Keypad positions {row, column}; NO_KEY ends a chord. g_keypad_ptr points here. */
+/* Keypad positions {row, column}; NO_KEY ends a chord. g_keypad_ptr points here; keypad.c has the
+   layout (struct KeypadTable). */
 struct KeyPos { unsigned char row, col; };
 #define NO_KEY { 0xFF, 0xFF }
 const struct KeyPos g_keypad_keys[47] = {
-    /* 0x00: six chords of up to four keys */
-    { 7, 9 }, NO_KEY, NO_KEY, NO_KEY,
-    { 6, 7 }, { 6, 5 }, { 5, 2 }, NO_KEY,
-    { 6, 3 }, { 0, 1 }, { 5, 2 }, NO_KEY,
-    { 6, 3 }, { 0, 1 }, { 6, 4 }, NO_KEY,
-    { 6, 3 }, { 0, 1 }, { 2, 8 }, NO_KEY,
+    { 7, 9 }, NO_KEY, NO_KEY, NO_KEY,           /* Ctrl */
+    { 6, 7 }, { 6, 5 }, { 5, 2 }, NO_KEY,       /* Esc, Menu, Minus */
+    { 6, 3 }, { 0, 1 }, { 5, 2 }, NO_KEY,       /* Doc, Enter, Minus */
+    { 6, 3 }, { 0, 1 }, { 6, 4 }, NO_KEY,       /* Doc, Enter, 2 */
+    { 6, 3 }, { 0, 1 }, { 2, 8 }, NO_KEY,       /* Doc, Enter, EE */
     NO_KEY, NO_KEY, NO_KEY, NO_KEY,
-    /* 0x30: single key */
-    { 0, 1 },
-    /* 0x32: digits 0 to 9 */
+    { 0, 1 },                                   /* Enter */
+    /* digits 0 to 9 */
     { 0, 7 }, { 1, 7 }, { 6, 4 }, { 1, 3 }, { 2, 7 },
     { 5, 6 }, { 2, 3 }, { 3, 7 }, { 6, 6 }, { 3, 3 },
-    /* 0x46: three more chords */
-    { 6, 3 }, { 0, 1 }, { 0, 7 }, NO_KEY,
-    { 6, 0 }, { 5, 1 }, { 0, 7 }, NO_KEY,
-    { 6, 0 }, { 5, 1 }, { 1, 3 }, NO_KEY,
+    { 6, 3 }, { 0, 1 }, { 0, 7 }, NO_KEY,       /* Doc, Enter, 0: manufacturing data */
+    { 6, 0 }, { 5, 1 }, { 0, 7 }, NO_KEY,       /* Flag, Var, 0: recovery mode */
+    { 6, 0 }, { 5, 1 }, { 1, 3 }, NO_KEY,       /* Flag, Var, 3: boot loader */
 };
 
 /* Data written across SDRAM by sdram_write_pattern and checked by sdram_verify_pattern. */
