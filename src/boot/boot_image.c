@@ -3,6 +3,7 @@
 
 #include "startup.h"
 #include "boot_image.h"
+#include "boot_info.h"
 #include "app_init.h"
 #include "decompress.h"
 #include "boot.h"
@@ -50,11 +51,9 @@ void boot_load_and_exec_part(unsigned int part, const char *name, unsigned int c
     unsigned char hdr[132];
 
     if (nand_part_load_image(part, hdr, cb) != 0) {
-        unsigned short *led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-        led[7] = 2u;
+        BOOT_INFO->progress = 2u;
         boot_jump_to_image((unsigned int *)hdr);
-        led = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-        led[7] = 3u;
+        BOOT_INFO->progress = 3u;
         call_fn_ptr(*(void (**)(void))(hdr + 32));
     } else {
         console_printf("Error reading/validating from %s partition\r\n", name);

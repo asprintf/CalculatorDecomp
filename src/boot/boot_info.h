@@ -3,6 +3,32 @@
 
 /* Version fields, banner text and the boot info block in SRAM. */
 
+/* Block in SRAM that the boot ROM leaves for the later boot stages. Fields that only have a getter here are
+   named after their offset. */
+struct BootInfo {
+    unsigned int version;          /* +0x00: boot ROM version, see boot_get_version_u32 */
+    unsigned int word_04;          /* +0x04 */
+    unsigned char pad_08[6];       /* +0x08 */
+    unsigned short progress;       /* +0x0E: last boot step reached (boot_set_progress adds 1000) */
+    unsigned char pad_10[12];      /* +0x10 */
+    unsigned char keys[18];        /* +0x1C: keys held at startup, see keypad_copy_state */
+    unsigned char pad_2e[6];       /* +0x2E */
+    unsigned short reboot_mode;    /* +0x34: why the last reboot was asked for */
+    unsigned int svc_table;        /* +0x38: boot ROM service table */
+    unsigned int pad_3c;           /* +0x3C */
+    unsigned int on_key_level;     /* +0x40: 0 if ON was held at startup */
+    unsigned short half_44;        /* +0x44 */
+    unsigned short half_46;        /* +0x46 */
+    unsigned int pad_48;           /* +0x48 */
+    unsigned int word_4c;          /* +0x4C */
+    unsigned int pad_50[5];        /* +0x50 */
+    unsigned int load_time;        /* +0x64: ticks when the next stage was loaded */
+    unsigned int console_port;     /* +0x68: serial port of the console */
+};
+
+/* The block is somewhere else on model 0x101. Needs model.h. */
+#define BOOT_INFO ((struct BootInfo *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u))
+
 const char *boot_build_date_str(void);
 const char *boot_copyright_str(void);
 char *boot_get_version_str(void);

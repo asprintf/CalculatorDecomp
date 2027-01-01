@@ -11,19 +11,6 @@
 #include "uart.h"
 #include "update.h"
 
-#define BOOT_INFO ((struct BootInfo *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u))
-
-/* Boot info block shared with the later boot stages. */
-struct BootInfo {
-    unsigned int word_00;
-    unsigned int word_04;
-    unsigned char pad_08[0x3C];
-    unsigned short half_44;
-    unsigned short half_46;
-    unsigned int pad_48;
-    unsigned int word_4c;
-};
-
 char g_ver_str_buf[16] = {0};
 
 /* major number of a packed 8.8.16 version. */
@@ -57,7 +44,7 @@ unsigned int boot_info_get_4c(void) { return BOOT_INFO->word_4c; }
 
 unsigned int boot_info_get_04(void) { return BOOT_INFO->word_04; }
 
-unsigned int boot_info_get_00(void) { return BOOT_INFO->word_00; }
+unsigned int boot_info_get_00(void) { return BOOT_INFO->version; }
 
 /* lazily format boot version string "5.0.0.42" into g_ver_str_buf. */
 char *boot_get_version_str(void)

@@ -5,6 +5,7 @@
 #include "app_init.h"
 #include "battery.h"
 #include "boot.h"
+#include "boot_info.h"
 #include "model.h"
 #include "nucleus/nucleus.h"
 #include "pmu_client.h"
@@ -20,9 +21,7 @@ unsigned char g_serial_rx_data[1040] = { 0 };
 /* store the reboot mode, then reset, or power off if the battery is low. */
 unsigned int boot_reboot_or_poweroff(unsigned short mode, int check_batt)
 {
-    unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
-
-    *(volatile unsigned short *)(base + 52u) = mode;
+    BOOT_INFO->reboot_mode = mode;
     thunk_wdog_disable_a();
     TCC_Task_Sleep(10u);
     if ((check_batt && batt_is_low()) || (mode == 1u && boot_get_stage()))
@@ -274,6 +273,6 @@ void boot_before_jump_hook(void) {}
 void boot_save_load_time(void)
 {
     unsigned int t = nu_elapsed_ticks();
-    unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    *(volatile unsigned int *)((unsigned char *)base + 0x64) = t;
+
+    BOOT_INFO->load_time = t;
 }

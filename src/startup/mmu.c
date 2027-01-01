@@ -2,6 +2,7 @@
 /* MMU tables: identity map, SDRAM pages, sections and remaps. */
 
 #include "mmu.h"
+#include "boot_info.h"
 #include "model.h"
 #include "nucleus/nucleus.h"
 #include "pmu_client.h"
@@ -189,8 +190,8 @@ unsigned int mmu_set_l1_section(unsigned int va, unsigned int entry)
 /* put back the access rights that mmu_map_boot_rom returned (CX II only). */
 void mmu_restore_boot_rom(unsigned int val)
 {
-    unsigned int *base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    unsigned int addr = *(unsigned int *)((unsigned char *)base + 0x38);
+    unsigned int addr = BOOT_INFO->svc_table;
+
     if (is_model_cx2())
         mmu_set_l1_section((addr >> 20) << 20, val);
 }
@@ -199,8 +200,7 @@ void mmu_restore_boot_rom(unsigned int val)
    only). */
 unsigned int mmu_map_boot_rom(void)
 {
-    unsigned int base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
-    unsigned int va = *(const unsigned int *)(base + 56u);
+    unsigned int va = BOOT_INFO->svc_table;
 
     if (!is_model_cx2())
         return 0;

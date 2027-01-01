@@ -97,8 +97,7 @@ int boot_wait_on_key_reset(void)
 
 void boot_set_progress(int val)
 {
-    unsigned short *base = (unsigned short *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    base[7] = (unsigned short)(val + 1000);
+    BOOT_INFO->progress = (unsigned short)(val + 1000);
 }
 
 /* run boot ROM service 8: load preset `arg` into the register block at 0x90110B00 (see early_boot.S). */
@@ -249,22 +248,17 @@ void boot_mfg_install_msg(void)
 
 void boot_check_nand(void)
 {
-    unsigned int *base;
     int old_irq;
     unsigned int wake;
 
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    console_printf("Last boot progress: %d\r\n", ((unsigned short *)base)[7]);
+    console_printf("Last boot progress: %d\r\n", BOOT_INFO->progress);
     boot_set_progress(5);
     boot_keypad_init();
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    base[0] = thunk_boot_get_version_u32();
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    base[16] = pmu_cmd_get_on_key_level();
+    BOOT_INFO->version = thunk_boot_get_version_u32();
+    BOOT_INFO->on_key_level = pmu_cmd_get_on_key_level();
     boot_set_progress(10);
     console_printf("\r\nAvailable system memory: %d\r\n", 29692);
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    base[14] = (unsigned int)g_boot_svc_table;
+    BOOT_INFO->svc_table = (unsigned int)g_boot_svc_table;
     boot_set_progress(15);
     old_irq = TCT_Control_Interrupts(-1);
     sha256_clock_on();
@@ -288,8 +282,7 @@ void boot_check_nand(void)
     if (keypad_chord_mfg_data() != 0 || mf_cmd_get_state() == 2)
         boot_mfg_install_msg();
     boot_set_progress(35);
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    keypad_copy_state((unsigned char *)base + 28);
+    keypad_copy_state(BOOT_INFO->keys);
     boot_run_mf_code();
     wake = TI_PMU_wakeupStatus();
     console_printf("Wakeup Status: %s\n\r", pmu_wakeup_source_name(wake));
@@ -313,8 +306,7 @@ void boot_check_nand(void)
     boot_apply_bootdata();
     if (keypad_chord_boot_loader() == 0) {
         console_printf("\n\rLoading from Boot Loader partition...\n\n\r");
-        base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-        ((unsigned short *)base)[7] = 1u;
+        BOOT_INFO->progress = 1u;
         boot_load_and_exec_part(1, "Boot Loader", boot_print_percent);
         console_printf("\n\rError loading from Boot Loader partition, install new version.\n\r");
     }

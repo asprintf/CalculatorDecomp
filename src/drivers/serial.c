@@ -24,7 +24,6 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
     unsigned int wrap = drv[7];
     unsigned int *ctx = *(unsigned int **)(wrap + 76);
     unsigned int pool;
-    unsigned int base;
     unsigned int flag;
 
     g_uart_err.err = 0u;
@@ -56,8 +55,7 @@ void serial_drv_ioctl(unsigned int *drv, unsigned int *req)
                     g_uart_err.err = 1u;
                 if (uart_init(ctx) != 0)
                     g_uart_err.err = 4u;
-                base = is_model_101() ? 0xA4012EB0u : 0xA403F600u;
-                flag = *(unsigned int *)(base + 104u);
+                flag = BOOT_INFO->console_port;
                 if (flag == 1u) {
                     console_set_port(1);
                 } else {

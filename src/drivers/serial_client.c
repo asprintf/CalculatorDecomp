@@ -2,6 +2,7 @@
 /* Client wrappers for the serial ports, and the console port built on them. */
 
 #include "serial_client.h"
+#include "boot_info.h"
 #include "console.h"
 #include "drv.h"
 #include "libc.h"
@@ -204,11 +205,8 @@ int console_write_buf(const unsigned char *buf, unsigned int len)
 /* choose the console serial port (0 or 1) and mirror it to model-specific SRAM+0x68. */
 void console_set_port(unsigned int val)
 {
-    unsigned int *base;
-
     if (val > 1u)
         return;
     g_console.port = (unsigned char)val;
-    base = (unsigned int *)(is_model_101() ? 0xA4012EB0u : 0xA403F600u);
-    *(unsigned int *)((unsigned char *)base + 0x68) = val;
+    BOOT_INFO->console_port = val;
 }
