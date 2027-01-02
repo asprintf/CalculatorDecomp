@@ -5847,6 +5847,186 @@
    "score": 1.0,
    "file": "src/drivers/watchdog.c"
   },
+  "11244ED8": {
+   "name": "inflateReset",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "11244F50": {
+   "name": "inflatePrime",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "11244FA8": {
+   "name": "inflateInit2_",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "112450A4": {
+   "name": "inflateInit_",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "112450B4": {
+   "name": "fixedtables",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "112450DC": {
+   "name": "inflateEnd",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "11245138": {
+   "name": "inflateGetHeader",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "1124516C": {
+   "name": "syncsearch",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "112451C0": {
+   "name": "inflateSync",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "112452D0": {
+   "name": "inflateSyncPoint",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "1124530C": {
+   "name": "inflateCopy",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "11245468": {
+   "name": "updatewindow",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "1124559C": {
+   "name": "inflateSetDictionary",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "11245688": {
+   "name": "inflate",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inflate.c"
+  },
+  "11246BF8": {
+   "name": "inflate_table",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inftrees.c"
+  },
+  "11247158": {
+   "name": "zlibVersion",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/zutil.c"
+  },
+  "11247164": {
+   "name": "zlibCompileFlags",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/zutil.c"
+  },
+  "1124716C": {
+   "name": "zError",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/zutil.c"
+  },
+  "11247180": {
+   "name": "zcfree",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/zutil.c"
+  },
+  "11247188": {
+   "name": "zcalloc",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/zutil.c"
+  },
+  "11247190": {
+   "name": "adler32",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/adler32.c"
+  },
+  "1124749C": {
+   "name": "adler32_combine",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/adler32.c"
+  },
+  "1124754C": {
+   "name": "get_crc_table",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/crc32.c"
+  },
+  "11247558": {
+   "name": "crc32_little",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/crc32.c"
+  },
+  "112478B4": {
+   "name": "crc32_big",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/crc32.c"
+  },
+  "11247C6C": {
+   "name": "crc32",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/crc32.c"
+  },
+  "11247CA0": {
+   "name": "gf2_matrix_times",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/crc32.c"
+  },
+  "11247CD0": {
+   "name": "gf2_matrix_square",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/crc32.c"
+  },
+  "11247D00": {
+   "name": "crc32_combine",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/crc32.c"
+  },
+  "11247DCC": {
+   "name": "inflate_fast",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zlib/inffast.c"
+  },
   "11248268": {
    "name": "INC_Initialize",
    "status": "match",

@@ -1128,6 +1128,36 @@ addr	name	evidence
 0x11244D88	wdog_disable	same code as boot ROM 0x00013138, src/drivers/watchdog.c
 0x11244DCC	wdog_reset	named from its code
 0x11244E2C	wdog_sp805_init	same code as boot ROM 0x0001317C, src/drivers/watchdog.c
+0x11244ED8	inflateReset	zlib 1.2.3 source, unchanged, gives the same code
+0x11244F50	inflatePrime	zlib 1.2.3 source, unchanged, gives the same code
+0x11244FA8	inflateInit2_	zlib 1.2.3 source, unchanged, gives the same code
+0x112450A4	inflateInit_	zlib 1.2.3 source, unchanged, gives the same code
+0x112450B4	fixedtables	zlib 1.2.3 source, unchanged, gives the same code
+0x112450DC	inflateEnd	zlib 1.2.3 source, unchanged, gives the same code
+0x11245138	inflateGetHeader	zlib 1.2.3 source, unchanged, gives the same code
+0x1124516C	syncsearch	zlib 1.2.3 source, unchanged, gives the same code
+0x112451C0	inflateSync	zlib 1.2.3 source, unchanged, gives the same code
+0x112452D0	inflateSyncPoint	zlib 1.2.3 source, unchanged, gives the same code
+0x1124530C	inflateCopy	zlib 1.2.3 source, unchanged, gives the same code
+0x11245468	updatewindow	zlib 1.2.3 source, unchanged, gives the same code
+0x1124559C	inflateSetDictionary	zlib 1.2.3 source, unchanged, gives the same code
+0x11245688	inflate	zlib 1.2.3 source, unchanged, gives the same code
+0x11246BF8	inflate_table	zlib 1.2.3 source, unchanged, gives the same code
+0x11247158	zlibVersion	zlib 1.2.3 source, unchanged, gives the same code
+0x11247164	zlibCompileFlags	zlib 1.2.3 source, unchanged, gives the same code
+0x1124716C	zError	zlib 1.2.3 source, unchanged, gives the same code
+0x11247180	zcfree	zlib 1.2.3 source, unchanged, gives the same code
+0x11247188	zcalloc	zlib 1.2.3 source, unchanged, gives the same code
+0x11247190	adler32	zlib 1.2.3 source, unchanged, gives the same code
+0x1124749C	adler32_combine	zlib 1.2.3 source, unchanged, gives the same code
+0x1124754C	get_crc_table	zlib 1.2.3 source, unchanged, gives the same code
+0x11247558	crc32_little	zlib 1.2.3 source, unchanged, gives the same code
+0x112478B4	crc32_big	zlib 1.2.3 source, unchanged, gives the same code
+0x11247C6C	crc32	zlib 1.2.3 source, unchanged, gives the same code
+0x11247CA0	gf2_matrix_times	zlib 1.2.3 source, unchanged, gives the same code
+0x11247CD0	gf2_matrix_square	zlib 1.2.3 source, unchanged, gives the same code
+0x11247D00	crc32_combine	zlib 1.2.3 source, unchanged, gives the same code
+0x11247DCC	inflate_fast	zlib 1.2.3 source, unchanged, gives the same code
 0x11248268	INC_Initialize	same code as boot ROM 0x00016A3C, src/nucleus/inc.c
 0x112482CC	IOC_Request_Driver	same code as boot ROM 0x00016AA0, src/nucleus/ioc.c
 0x112482F4	IOC_Suspend_Driver	same code as boot ROM 0x00016AC8, src/nucleus/ioc.c

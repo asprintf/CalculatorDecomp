@@ -37,13 +37,10 @@ if TARGET.name != "bootrom":
     DATA_ADDRS.update({a: n for n, a in FUNC_ADDRS.items() if a in DATA_ADDRS})
 # Symbols sharing one address link to the same bytes; compare them by the function or the first name.
 ALIASES = {name: DATA_ADDRS[addr] for name, addr in DATA_SYMS.items() if DATA_ADDRS[addr] != name}
-DEF = re.compile(r"^[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
 
 
 def c_functions(path):
-    text = path.read_text()
-    return [(m.group(1), FUNC_ADDRS[m.group(1)])
-            for m in DEF.finditer(text) if m.group(1) in FUNC_ADDRS]
+    return [(n, FUNC_ADDRS[n]) for n in target.c_definitions(path.read_text()) if n in FUNC_ADDRS]
 
 
 class Rom:
@@ -97,11 +94,15 @@ def _find_jt_words(code, start, jt_check=None):
     return jt
 
 
-def arm_tokens(code, start, call_at, lit_at, jt_check=None):
+def arm_tokens(code, start, call_at, lit_at, jt_check=None, pool=()):
     out, i, n = [], 0, len(code)
     jt = _find_jt_words(code, start, jt_check)
     while i + 4 <= n:
         w = struct.unpack_from("<I", code, i)[0]
+        if i in pool:       # constants between the code of a long function: compared where they are loaded
+            out.append("POOL")
+            i += 4
+            continue
         if i in jt:
             out.append(("JT", f"local+{w - start}"))
             i += 4
@@ -157,6 +158,14 @@ class ObjFuncs:
         ends = [v for v, m in maps if m == "d" and last < v < off + size]
         return min(ends) - off if ends else size
 
+    def data_words(self, sec, off, size):
+        """Offsets in a function that the assembler marked as data."""
+        out, maps = set(), sorted(self.o.map_at.get(sec, []))
+        for (v, m), (end, _) in zip(maps, maps[1:] + [(off + size, "")]):
+            if m == "d":
+                out |= set(range(v - off, min(end, off + size) - off, 4))
+        return {i for i in out if i >= 0}
+
     def describe(self, sym, addend):
         n, v, info, sh = sym
         if sh == 0:
@@ -175,6 +184,16 @@ class ObjFuncs:
             text = self.o.data[sh][t:]
             return "<string>", text[:text.index(b"\0") + 1]
         return "<rom-data>"
+
+
+def pool_words(code, data_at):
+    """Offsets of the constants inside `code`: marked as data by the assembler and loaded by an instruction."""
+    loaded = set()
+    for i in range(0, len(code) - 3, 4):
+        w, = struct.unpack_from("<I", code, i)
+        if i not in data_at and (w & 0x0F7F0000) == 0x051F0000:
+            loaded.add(i + 8 + (w & 0xFFF) * (1 if w & 0x00800000 else -1))
+    return loaded & data_at
 
 
 def compare(rom, obj, name, addr):
@@ -233,8 +252,9 @@ def compare(rom, obj, name, addr):
             return rom.word(w), w
         return None, None
 
-    mine = arm_tokens(data[off:off + n], off, o_call, o_lit)
-    theirs = arm_tokens(rom.data[addr - BASE:addr - BASE + min(n, rsize)], addr, r_call, r_lit)
+    pool = pool_words(data[off:off + n], obj.data_words(sec, off, n))
+    mine = arm_tokens(data[off:off + n], off, o_call, o_lit, pool=pool)
+    theirs = arm_tokens(rom.data[addr - BASE:addr - BASE + min(n, rsize)], addr, r_call, r_lit, pool=pool)
     if len(mine) == len(theirs) and mine != theirs:
         for idx in range(0, min(n, rsize), 4):
             w = rom.u32(addr + idx)

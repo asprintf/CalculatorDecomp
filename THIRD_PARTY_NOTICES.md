@@ -86,3 +86,16 @@ Register names of the Faraday parts (FTSPI020, FTDMAC020, FTDDR3030) also draw o
 the Linux kernel headers and on Faraday's patches to the qemu-devel mailing list.
 Only names and facts were used, no code. `docs/MMIO.md` says which source each
 name comes from.
+
+---
+
+## 6. zlib 1.2.3 (`src/bootloader/zlib/*`)
+
+The boot loader contains the unpacking half of **zlib 1.2.3**
+(`inflate 1.2.3 Copyright 1995-2005 Mark Adler`). The files in
+`src/bootloader/zlib/` are the original ones from `zlib-1.2.3.tar.gz`. The only
+change is two comment lines at the top of each `.c` file, which hold the
+compiler flags. They remain under the zlib license, whose full text is in
+`src/bootloader/zlib/zlib.h`:
+
+- Copyright (C) 1995-2005 Jean-loup Gailly and Mark Adler.

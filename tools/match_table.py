@@ -20,10 +20,6 @@ import target
 
 TARGET = target.get()
 ROOT = Path(__file__).resolve().parent.parent
-DEF_RE = re.compile(
-    r"^(?!extern\b)[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{",
-    re.M,
-)
 
 
 def load_sizes(path: Path) -> dict[int, int]:
@@ -40,8 +36,8 @@ def scan_sources(src_dir: Path) -> dict[str, str]:
     for p in (ROOT / f for f in TARGET.c_files()):
         rel = p.relative_to(ROOT).as_posix()
         txt = p.read_text(errors="replace")
-        for m in DEF_RE.finditer(txt):
-            by_name[m.group(1)] = rel
+        for n in target.c_definitions(txt):
+            by_name[n] = rel
     return by_name
 
 

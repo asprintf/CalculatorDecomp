@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
 """The images this repository decompiles. Every tool takes TARGET=bootrom (default) or TARGET=bootloader."""
-import csv, os, sys
+import csv, os, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+COMMENT = re.compile(r"/\*.*?\*/", re.S)
+# A function definition; zlib still declares its parameters in the old style, between the ")" and the "{".
+C_DEF = re.compile(r"^(?!extern\b)[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*(?:[A-Za-z_][\w\s*,]*;\s*)*\{", re.M)
+
+
+def c_definitions(text):
+    """names of the functions that C source text defines"""
+    return [m.group(1) for m in C_DEF.finditer(COMMENT.sub(" ", text))]
 
 
 class Target:

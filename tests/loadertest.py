@@ -12,6 +12,8 @@ their order, the return value, saved registers, and all memory written.
 
 --write  list the functions that passed in decomp/bootloader/tested.txt (read by tools/progress.py)
 -v       one line per function, with the conditional instructions that only went one way
+
+The unpacking functions of zlib run on real packed data instead, see tests/loader_zlib.py.
 """
 import argparse, bisect, multiprocessing, os, random, re, struct, subprocess, sys, zlib
 from pathlib import Path
@@ -22,7 +24,8 @@ from unicorn import arm_const as A
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 os.environ["TARGET"] = "bootloader"
-import link_test, match_c, target
+sys.path.insert(0, str(ROOT / "tests"))
+import link_test, loader_zlib, match_c, target
 
 T = target.TARGETS["bootloader"]
 BASE, RAM_END = T.base, 0x112E2000
@@ -38,6 +41,7 @@ REGS = [getattr(A, f"UC_ARM_REG_R{i}") for i in range(13)]
 SP, LR, PC, CPSR = A.UC_ARM_REG_SP, A.UC_ARM_REG_LR, A.UC_ARM_REG_PC, A.UC_ARM_REG_CPSR
 M32 = 0xFFFFFFFF
 MIN_CASES, MAX_CASES, MAX_BLOCKS, MAX_CALLS = 24, 1500, 20000, 120
+ALL_BLOCKS = 800000                         # all cases of one function: long loops get fewer cases
 # Small functions without side effects run for real, so their results mean something.
 PURE = ("memcpy", "memcpy_words", "memset", "memcmp", "strlen", "strncpy", "strcpy_inline", "memchr_nz", "posix_ptr_valid")
 SIZES = {"DrvReq": 40}                      # what a callee may write through a pointer to this struct
@@ -49,6 +53,12 @@ u32 = lambda b, o=0: struct.unpack_from("<I", b, o)[0]
 # ---- prototypes ----------------------------------------------------------------------------------------------------
 PROTO = re.compile(r"^(?:extern\s+|static\s+)?((?:const\s+|unsigned\s+|signed\s+|struct\s+)*\w+(?:\s+(?:long|int|char|short))*"
                    r"[\s*]+)(?:const\s+)?(\w+)\s*\(([^;{}]*)\)\s*(?:__attribute__\s*\(\(.*?\)\)\s*)?[;{]", re.M)
+
+
+# zlib's names for types and its macro around parameter lists
+ZLIB = (("OF\\(\\((.*?)\\)\\);", r"(\1);"), ("\\b(ZEXTERN|ZEXPORT|FAR|local)\\b", ""), ("\\b(z_streamp|gz_headerp)\\b", "struct z_stream *"),
+        ("\\bvoidpf?\\b", "void *"), ("\\bBytef?\\b", "unsigned char"), ("\\b(uInt|uLong)f?\\b", "unsigned int"),
+        ("\\bz_off_t\\b", "int"))
 
 
 def split_params(s):
@@ -88,7 +98,11 @@ def prototypes():
     out = {}
     files = sorted((ROOT / "src").rglob("*.h")) + sorted((ROOT / "src").rglob("*.c"))
     for f in sorted(files, key=lambda p: "bootloader" in p.parts):
-        text = re.sub(r"/\*.*?\*/", " ", f.read_text(), flags=re.S)
+        text = target.COMMENT.sub(" ", f.read_text())
+        if "zlib" in f.parts:
+            for old, new in ZLIB:
+                text = re.sub(old, new, text, flags=re.S)
+            text = re.sub(r"^\s+(?=\w)", "", text, flags=re.M)
         for m in PROTO.finditer(text):
             if m[1].split()[0] in ("return", "else", "typedef", "goto", "case"):
                 continue
@@ -289,7 +303,7 @@ class Side:
                 self.why = "call"               # through a made-up function pointer
             pc = uc.reg_read(PC)
             if self.why == "limit":
-                err = "limit"
+                err = "endless loop"
                 break
             if self.why == "call":
                 lr = uc.reg_read(LR)
@@ -497,17 +511,19 @@ class Tester:
 
         hooks = [rom.uc.hook_add(UC_HOOK_CODE, on_cond, None, a, a) for a in f.conds]
         hooks += [rom.uc.hook_add(UC_HOOK_CODE, on_cmp, None, a, a) for a in f.cmps]
-        n = clean = 0
+        n = clean = spent = 0
         fail = None
         quiet = 0
-        while n < max_cases and (n < MIN_CASES or (len(seen) < want or clean < 8) and quiet < 500):
+        while n < max_cases and (n < MIN_CASES or (len(seen) < want or clean < 8) and quiet < 500
+                                 and (spent < ALL_BLOCKS or clean < 8)):
             case = Case(r.getrandbits(32)) if not corpus or r.random() < 0.35 else self.mutate(r, *r.choice(corpus[-40:]))
             before = len(seen)
             cmps.clear()
             a, b = rom.run(f, case), elf.run(f, case)
             n += 1
             quiet += 1
-            clean += a.err in ("", "noreturn") or a.err == "limit" and len(a.trace) > 3
+            clean += a.err in ("", "noreturn") or a.err in ("limit", "endless loop") and len(a.trace) > 3
+            spent += a.blocks
             fail = self.compare(f, a, b)
             if fail and "UC_ERR_MAP" in a.err + b.err:
                 # Unicorn sometimes misses a page that was just mapped: let a new emulator decide
@@ -559,11 +575,14 @@ class Tester:
         return c
 
     def compare(self, f, a, b):
-        if a.err != b.err:
+        endless = "endless loop" in (a.err, b.err) and min(a.blocks, b.blocks) > MAX_BLOCKS // 2
+        if a.err != b.err and not endless:
             return f"boot loader ended with '{a.err}', C with '{b.err}'"
         for i, (x, y) in enumerate(zip(a.trace, b.trace)):
             if x != y:
                 return f"step {i}: boot loader {show(x)}, C {show(y)}"
+        if endless:         # a page border splits a block, so the two sides are not stopped at the same place
+            return None
         if len(a.trace) != len(b.trace):
             return f"{len(a.trace)} calls and register accesses, C {len(b.trace)}"
         if a.state != b.state:
@@ -597,6 +616,7 @@ def show(t):
 
 
 TESTER = None
+ZLIB_PARTS = 6
 
 
 def work(i):
@@ -605,6 +625,28 @@ def work(i):
     except Exception as e:
         import traceback
         return TESTER.funcs[i].name, 0, 0, 0, "test harness: " + traceback.format_exc()[-600:], []
+
+
+def work_zlib(part):
+    TESTER.base, TESTER.ram_end, TESTER.elf_base, TESTER.elf_end, TESTER.passes = BASE, RAM_END, ELF_BASE, ELF_END, passes
+    try:
+        return loader_zlib.test(TESTER, part, ZLIB_PARTS)
+    except Exception:
+        import traceback
+        return {"inflate": "test harness: " + traceback.format_exc()[-600:]}, 0, {}
+
+
+def zlib_results(parts):
+    """Like the results of Tester.test(), for the functions that are only run on real packed data."""
+    out = []
+    for f in TESTER.funcs:
+        if f.name in loader_zlib.NAMES:
+            seen = set().union(*(s.get(f.name, ()) for _, _, s in parts))
+            fail = next((bad[f.name] for bad, _, _ in parts if f.name in bad), None)
+            half = sorted(a for a in f.conds if len({(a, True), (a, False)} & seen) < 2)
+            out.append((f.name, sum(n for _, n, _ in parts) if f.name == "inflate" else 0, len(seen), 2 * len(f.conds), fail,
+                        [f"+{a - f.addr:x}" for a in half]))
+    return out
 
 
 def main():
@@ -620,8 +662,13 @@ def main():
     TESTER = Tester(T.read(a.image), a.elf)
     todo = [i for i, f in enumerate(TESTER.funcs) if not a.functions or f.name in a.functions]
     todo.sort(key=lambda i: -TESTER.funcs[i].size)
-    with multiprocessing.get_context("fork").Pool(min(a.jobs, len(todo) or 1)) as pool:
+    packed = [i for i in todo if TESTER.funcs[i].name in loader_zlib.NAMES]
+    todo = [i for i in todo if i not in packed]
+    with multiprocessing.get_context("fork").Pool(min(a.jobs, len(todo) + len(packed) or 1)) as pool:
+        parts = pool.imap_unordered(work_zlib, range(ZLIB_PARTS) if packed else ())
         res = {r[0]: r for r in pool.imap_unordered(work, todo)}
+        if packed:
+            res.update({r[0]: r for r in zlib_results(list(parts))})
     bad = got = want = cases = 0
     for f in TESTER.funcs:
         if f.name not in res:

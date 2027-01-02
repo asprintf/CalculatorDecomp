@@ -72,7 +72,6 @@ class GitRef:
         r = self._git("ls-tree", "-r", "--name-only", self.ref, prefix + "/")
         return sorted(l for l in r.stdout.splitlines() if l.endswith(suffix))
 
-DEF = re.compile(r"^[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
 ASM_LABEL = re.compile(r"^([A-Za-z_]\w*):", re.M)
 _DEFAULT_NAMES = None
 
@@ -95,7 +94,7 @@ def addrs(text, by_name=None):
         by_name = _load_default_names()
     found = {int(m, 16) for m in re.findall(r"\bwas\s+\w+\s+\(0x([0-9A-Fa-f]{8})\)", text, re.I)}
     if by_name:
-        found |= {by_name[m.group(1)] for m in DEF.finditer(text) if m.group(1) in by_name}
+        found |= {by_name[n] for n in target.c_definitions(text) if n in by_name}
         found |= {by_name[m.group(1)] for m in ASM_LABEL.finditer(text) if m.group(1) in by_name}
     for line in re.findall(r"covered:[^\n]*", text):
         found |= {int(m, 16) for m in re.findall(r"0x([0-9A-Fa-f]{8})", line, re.I)}

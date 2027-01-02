@@ -1,20 +1,20 @@
 {
  "counts": {
-  "tested": 488,
+  "tested": 518,
   "reconstructed": 812,
   "named": 55,
-  "unidentified": 1409,
+  "unidentified": 1379,
   "total": 2764,
   "omitted": 0,
-  "matched": 1293,
+  "matched": 1323,
   "bytes": {
-   "tested": 49676,
+   "tested": 62876,
    "reconstructed": 99548,
    "named": 7956,
-   "unidentified": 359096,
+   "unidentified": 345896,
    "total": 516276,
    "omitted": 0,
-   "matched": 148000
+   "matched": 161200
   },
   "groups": {
    "shared": {
@@ -31,13 +31,13 @@
    },
    "new": {
     "total": 1783,
-    "matched": 312,
+    "matched": 342,
     "bytes": 398256,
-    "matched_bytes": 29980
+    "matched_bytes": 43180
    }
   }
  },
- "percent_reconstructed": 47.03,
- "percent_bytes": 28.9,
- "percent_matched": 46.78
+ "percent_reconstructed": 48.12,
+ "percent_bytes": 31.46,
+ "percent_matched": 47.87
 }
