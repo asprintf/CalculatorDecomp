@@ -605,6 +605,7 @@ addr	name	evidence
 0x11213A08	Application_Initialize	same code as boot ROM 0x000096D0, src/boot/app_init.c
 0x11213AB4	boot_stage1_init	same code as boot ROM 0x0000977C, src/boot/app_init.c
 0x11213ADC	boot_show_menu	named from its code
+0x11213EC4	file_init	its own error message
 0x11213FB8	boot_progress_nop	callback that draws nothing
 0x11213FBC	boot_return_0	named from its code
 0x11213FC4	boot_before_reboot_hook	from callers, boot ROM 0x0000D3C4 differs
@@ -784,6 +785,7 @@ addr	name	evidence
 0x1121E0A8	posix_task_index	named from its code
 0x1121E1BC	posix_ptr_valid	named from its code
 0x1121FC58	filesystem_init	named from its code
+0x11221B4C	NU_FreeSpace	Nucleus FILE, from its parameters
 0x1122223C	NU_Unmount_File_System	named from its code
 0x11222390	NU_Unregister_File_System	named from its code
 0x11222630	NU_Mount_File_System	named from its code
@@ -1023,8 +1025,35 @@ addr	name	evidence
 0x1123AA10	drv_broadcast_verbose	same code as boot ROM 0x00011D60, src/drivers/drv_mgr.c
 0x1123AA40	drv_close_all	same code as boot ROM 0x00011D90, src/drivers/drv_mgr.c
 0x1123AA8C	drv_init_all	same code as boot ROM 0x00011DDC, src/drivers/drv_mgr.c
+0x1123AB40	log_drive_unmount	named from its code
+0x1123AB4C	os_drive_unmount	named from its code
 0x1123AB58	zip_drive_unmount	named from its code
+0x1123AB94	zip_file_drive_unmount	named from its code
 0x1123ABD0	zip_drive_mount	named from its code
+0x1123AC64	log_drive_mount	named from its code
+0x1123ACBC	os_drive_mount	named from its code
+0x1123AD14	zip_file_drive_mount	named from its code
+0x1123ADE4	os_drive_blocks_for_zip	named from its code
+0x1123AE84	flash_drive_unmount	named from its code
+0x1123AED4	log_drive_format	named from its code
+0x1123AF24	os_drive_format_memory	named from its code
+0x1123AFCC	os_drive_format_file	named from its code
+0x1123B0C8	flash_drive_create_devices	named from its code
+0x1123B138	flash_drive_erase	named from its code
+0x1123B214	flash_drive_format_memory	named from its code
+0x1123B320	flash_drive_format_file	named from its code
+0x1123B47C	flash_drive_mount	named from its code
+0x1123B56C	log_drive_get_free	named from its code
+0x1123B5C8	os_drive_erase	named from its code
+0x1123B670	os_drive_set_blocks	named from its code
+0x1123B76C	os_flash_remove_devices	named from its code
+0x1123B7D8	os_flash_create_devices	named from its code
+0x1123DBB8	logfs_dev_remove	named from its code
+0x1123DBBC	logfs_dev_create	named from its code
+0x1123E888	nand_part_dev_remove	named from its code
+0x1123E88C	nand_part_dev_create	named from its code
+0x1123EBA0	nand_dev_remove	named from its code
+0x1123EBA4	nand_dev_create	named from its code
 0x1123EEC8	path_to_slashes	named from its code
 0x1123EF04	path_to_backslashes	named from its code
 0x1123EF2C	path_separator_kind	named from its code
@@ -1515,6 +1544,8 @@ addr	name	evidence
 0x11275ED8	atoi	same code as boot ROM 0x000152C8, src/libc/libc.c
 0x11275FC0	strncat	named from its code
 0x1127609C	isspace	same code as boot ROM 0x000157D0, src/libc/ctype.c
+0x11277FC0	stat	named from its code
+0x11278808	NU_Format	Nucleus FILE, from its parameters and callers
 0x1127B1E8	__aeabi_frsub	libgcc.a
 0x1127B1F0	__aeabi_fsub	libgcc.a
 0x1127B1F4	__aeabi_fadd	libgcc.a

@@ -5181,6 +5181,144 @@
    "score": 1.0,
    "file": "src/drivers/drv_mgr.c"
   },
+  "1123AB40": {
+   "name": "log_drive_unmount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123AB4C": {
+   "name": "os_drive_unmount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123AB58": {
+   "name": "zip_drive_unmount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123AB94": {
+   "name": "zip_file_drive_unmount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123ABD0": {
+   "name": "zip_drive_mount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123AC64": {
+   "name": "log_drive_mount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123ACBC": {
+   "name": "os_drive_mount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123AD14": {
+   "name": "zip_file_drive_mount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123ADE4": {
+   "name": "os_drive_blocks_for_zip",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123AE84": {
+   "name": "flash_drive_unmount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123AED4": {
+   "name": "log_drive_format",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123AF24": {
+   "name": "os_drive_format_memory",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123AFCC": {
+   "name": "os_drive_format_file",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123B0C8": {
+   "name": "flash_drive_create_devices",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123B138": {
+   "name": "flash_drive_erase",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123B214": {
+   "name": "flash_drive_format_memory",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123B320": {
+   "name": "flash_drive_format_file",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123B47C": {
+   "name": "flash_drive_mount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123B56C": {
+   "name": "log_drive_get_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123B5C8": {
+   "name": "os_drive_erase",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123B670": {
+   "name": "os_drive_set_blocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123B76C": {
+   "name": "os_flash_remove_devices",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
+  "1123B7D8": {
+   "name": "os_flash_create_devices",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/drives.c"
+  },
   "1123EEC8": {
    "name": "path_to_slashes",
    "status": "match",

@@ -97,6 +97,13 @@ int NU_Unregister_File_System(const char *name);
 int NU_Create_File_Device(const char *name, const struct FileDevDriver *driver, const void *params);
 int NU_Remove_File_Device(const char *name);
 
+int NU_Mount_File_System(const char *name, const char *drive, const char *dev_name, const void *params);
+int NU_Unmount_File_System(const char *drive);
+int NU_Format(const char *name, const char *dev_name, const void *params);
+int NU_FreeSpace(const char *path, unsigned char *cluster_sectors, unsigned short *sector_size, unsigned int *free_clusters,
+                 unsigned int *clusters);
+
+int file_dev_find(const char *name, unsigned short *dev);
 int file_dev_ioctl(unsigned int dev, int cmd, void *arg);
 int file_dev_io(unsigned int dev, unsigned int sector, void *buf, unsigned short count, int reading);
 int file_dev_get_data(unsigned int dev, void *data, char *name);

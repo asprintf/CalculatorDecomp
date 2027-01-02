@@ -53,4 +53,12 @@ int fclose(struct File *f);
 unsigned int fread(void *dst, unsigned int size, unsigned int count, struct File *f);
 int fseek(struct File *f, int offset, int whence);
 
+struct stat {
+    unsigned int words_00[5];
+    unsigned int st_size;           /* +0x14 */
+    unsigned int words_18[4];
+};
+
+int stat(const char *path, struct stat *st);
+
 #endif /* POSIX_H */
