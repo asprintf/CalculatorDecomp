@@ -13,7 +13,7 @@ their order, the return value, saved registers, and all memory written.
 --write  list the functions that passed in decomp/bootloader/tested.txt (read by tools/progress.py)
 -v       one line per function, with the conditional instructions that only went one way
 
-The unpacking functions of zlib run on real packed data instead, and the zip reader on real files as well, see
+The unpacking functions of zlib run on real packed data instead, and the zip reader and ZIPFS on real files as well, see
 tests/loader_zlib.py.
 """
 import argparse, bisect, multiprocessing, os, random, re, struct, subprocess, sys, zlib
@@ -352,6 +352,7 @@ class Tester:
         self.code = Path(str(elf) + ".bin").read_bytes()
         self.addrs = {**{n: a for a, n in match_c.library_functions(match_c.Rom(image)).items()}, **T.names()}
         self.by_addr = {a: n for n, a in self.addrs.items()}
+        self.vars = T.data_syms()
         self.protos = prototypes()
         sizes = T.funcs()
         self.elf_funcs, self.elf_objs = {}, {}

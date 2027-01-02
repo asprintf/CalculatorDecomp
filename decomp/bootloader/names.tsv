@@ -784,6 +784,22 @@ addr	name	evidence
 0x1121E0A8	posix_task_index	named from its code
 0x1121E1BC	posix_ptr_valid	named from its code
 0x1121FC58	filesystem_init	named from its code
+0x1122223C	NU_Unmount_File_System	named from its code
+0x11222390	NU_Unregister_File_System	named from its code
+0x11222630	NU_Mount_File_System	named from its code
+0x11222BA4	NU_Register_File_System	named from its code
+0x11223EF8	file_dev_ioctl	named from its code
+0x11223F90	file_dev_io	named from its code
+0x11224170	NU_Remove_File_Device	named from its code
+0x11224214	NU_Create_File_Device	named from its code
+0x112245F8	mount_get_data	named from its code
+0x11224664	mount_set_data	named from its code
+0x11224728	file_dev_get_data	named from its code
+0x1122480C	file_dev_set_data	named from its code
+0x112249A4	file_dev_find	named from its code
+0x11224BC4	mount_get_current_dir	named from its code
+0x1122EFFC	file_name_matches	named from its code
+0x1122F620	file_make_short_name	named from its code
 0x11231BBC	__aeabi_uidiv	libgcc.a
 0x11231CB0	__aeabi_uidivmod	libgcc.a
 0x11231CD0	__aeabi_idiv	libgcc.a
@@ -812,6 +828,7 @@ addr	name	evidence
 0x11232874	__aeabi_d2uiz	libgcc.a
 0x11232AAC	strcmp	named from its code
 0x11232B00	strncmp	named from its code
+0x11232BAC	strrchr	named from its code
 0x11235DCC	nand_erase_good_blocks	from callers, boot ROM 0x00011E90 differs
 0x11235E74	nand_read_skip_bad	same code as boot ROM 0x00011EF0, src/drivers/nand_client.c
 0x11235F9C	nand_get_handle	same code as boot ROM 0x000120A0, src/drivers/nand_client.c
@@ -1008,6 +1025,68 @@ addr	name	evidence
 0x1123AA8C	drv_init_all	same code as boot ROM 0x00011DDC, src/drivers/drv_mgr.c
 0x1123AB58	zip_drive_unmount	named from its code
 0x1123ABD0	zip_drive_mount	named from its code
+0x1123EEC8	path_to_slashes	named from its code
+0x1123EF04	path_to_backslashes	named from its code
+0x1123EF2C	path_separator_kind	named from its code
+0x1123EF6C	path_separator	named from its code
+0x1123EF84	path_get_dir	named from its code
+0x1123EFE0	path_get_name	named from its code
+0x1123F020	path_split_name	named from its code
+0x1123F0F0	path_split_drive	named from its code
+0x1123F148	path_join	named from its code
+0x1123F2F8	path_join_slashes	named from its code
+0x1123F31C	path_join_backslashes	named from its code
+0x1123F340	zip_disk_remove	named from its code
+0x1123F344	zip_disk_create	named from its code
+0x1123F3D0	zip_disk_check	named from its code
+0x1123F3E4	zip_disk_ioctl	named from its code
+0x1123F434	zip_disk_io	named from its code
+0x1123F52C	zip_disk_close	named from its code
+0x1123F570	zip_disk_open	named from its code
+0x1123F688	zipfs_round_down	named from its code
+0x1123F698	zipfs_seek_raw	named from its code
+0x1123F6EC	zipfs_unregister	named from its code
+0x1123F710	zipfs_register	named from its code
+0x1123F88C	zipfs_reclaim	TI's name, in its string
+0x1123F8A4	zipfs_release	TI's name, in its string
+0x1123F8BC	zipfs_freespace	TI's name, in its string
+0x1123F8E0	zipfs_get_format_info	TI's name, in its string
+0x1123F904	zipfs_rename	TI's name, in its string
+0x1123F928	zipfs_remove_dir	TI's name, in its string
+0x1123F950	zipfs_make_dir	TI's name, in its string
+0x1123F978	zipfs_flush	TI's name, in its string
+0x1123F9A0	zipfs_truncate	TI's name, in its string
+0x1123F9C8	zipfs_get_attributes	TI's name, in its string
+0x1123F9E8	zipfs_set_attributes	TI's name, in its string
+0x1123FA0C	zipfs_utime	TI's name, in its string
+0x1123FA2C	zipfs_delete	TI's name, in its string
+0x1123FA54	zipfs_write	TI's name, in its string
+0x1123FA78	zipfs_disk_abort	TI's name, in its string
+0x1123FA9C	zipfs_get_current_dir	named from its code
+0x1123FAFC	zipfs_free_current_dir	named from its code
+0x1123FB04	zipfs_find_done	named from its code
+0x1123FB2C	zipfs_make_current_dir	named from its code
+0x1123FC40	zipfs_format	named from its code
+0x1123FF3C	zipfs_read_zip	named from its code
+0x112400A0	zipfs_read_raw	named from its code
+0x11240134	zipfs_find_next	named from its code
+0x112402D4	zipfs_find_first	named from its code
+0x11240498	zipfs_close	named from its code
+0x112404D4	zipfs_seek	named from its code
+0x11240528	zipfs_read	named from its code
+0x11240570	zipfs_open	named from its code
+0x112406A4	zipfs_unmount	named from its code
+0x11240728	zipfs_mount	named from its code
+0x112408C8	zipfs_init	named from its code
+0x112408EC	open_file_number_ok	named from its code
+0x112408FC	open_files_init	named from its code
+0x1124093C	open_files_set_buffer_sizes	named from its code
+0x11240964	open_file_get	named from its code
+0x11240988	open_file_seek_number	named from its code
+0x112409F4	open_file_free	named from its code
+0x11240A80	open_files_free_all	named from its code
+0x11240AB4	open_file_alloc_buffers	named from its code
+0x11240B64	open_file_add	named from its code
 0x11240C10	pool_table_set_default	boot ROM function with other sizes
 0x11240C24	pool_table_get_default	same code as boot ROM 0x00013590, src/platform/pool_table.c
 0x11240C3C	pool_table_set	boot ROM function with other sizes
@@ -1432,7 +1511,9 @@ addr	name	evidence
 0x11275B5C	isdigit	same code as boot ROM 0x00013704, src/libc/ctype.c
 0x11275B70	isxdigit	same code as boot ROM 0x00013718, src/libc/ctype.c
 0x11275BAC	toupper	same code as boot ROM 0x00013754, src/libc/ctype.c
+0x11275BBC	fseek	named from its code
 0x11275ED8	atoi	same code as boot ROM 0x000152C8, src/libc/libc.c
+0x11275FC0	strncat	named from its code
 0x1127609C	isspace	same code as boot ROM 0x000157D0, src/libc/ctype.c
 0x1127B1E8	__aeabi_frsub	libgcc.a
 0x1127B1F0	__aeabi_fsub	libgcc.a

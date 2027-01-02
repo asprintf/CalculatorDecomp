@@ -4,9 +4,8 @@
 #include "zip.h"
 #include "libc.h"
 #include "nand_client.h"
-#include "str_compare.h"
+#include "str_funcs.h"
 #include "uart.h"
-#include "zlib.h"
 
 #define ZIP_HEADER_SIGNATURE 0x04034B50     /* "PK" 3 4: in front of each file */
 #define ZIP_ENTRY_SIGNATURE 0x02014B50      /* "PK" 1 2 */
@@ -35,19 +34,6 @@ struct ZipHeader {
     unsigned short name_len;        /* +0x1A */
     unsigned short extra_len;       /* +0x1C */
 } __attribute__((packed));
-
-/* A file in a zip that is being read. */
-struct ZipFile {
-    const struct Zip *zip;          /* +0x00 */
-    const struct ZipEntry *entry;   /* +0x04 */
-    unsigned int start;             /* +0x08: of the data in the zip */
-    unsigned int pos;               /* +0x0C: bytes read from the zip */
-    unsigned int out_pos;           /* +0x10: bytes unpacked */
-    z_stream stream;                /* +0x14 */
-    unsigned char *in;              /* +0x4C */
-    unsigned int in_size;           /* +0x50 */
-    int status;                     /* +0x54: last result of inflate() */
-};
 
 /* 1 for a folder or an empty file. */
 int zip_entry_is_empty(const struct ZipEntry *entry)
@@ -139,29 +125,31 @@ int zip_file_seek(struct ZipFile *f, int offset, int whence)
     int size = f->entry->size;
     int pos = f->pos;
     int ret = -1;
+    int to;
 
     switch (whence) {
     case SEEK_FROM_START:
+        to = offset;
         break;
     case SEEK_FROM_HERE:
-        offset += pos;
+        to = offset + pos;
         break;
     case SEEK_FROM_END:
-        offset += size;
+        to = offset + size;
         break;
     default:
         return ret;
     }
-    if (offset > size || offset < 0)
+    if (to > size || to < 0)
         return ret;
     if (f->entry->method == ZIP_DEFLATED) {
-        if (offset == 0 || offset == size || offset == pos)
+        if (to == 0 || to == size || to == pos)
             goto ok;
         return ret;
     }
 ok:
-    f->pos = offset;
-    ret = offset;
+    f->pos = to;
+    ret = to;
     return ret;
 }
 

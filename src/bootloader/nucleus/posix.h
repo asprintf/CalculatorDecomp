@@ -51,5 +51,6 @@ struct File;
 struct File *fopen(const char *path, const char *mode);
 int fclose(struct File *f);
 unsigned int fread(void *dst, unsigned int size, unsigned int count, struct File *f);
+int fseek(struct File *f, int offset, int whence);
 
 #endif /* POSIX_H */

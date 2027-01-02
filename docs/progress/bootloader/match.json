@@ -4195,13 +4195,19 @@
    "name": "strcmp",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/libc/str_compare.c"
+   "file": "src/bootloader/libc/str_funcs.c"
   },
   "11232B00": {
    "name": "strncmp",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/libc/str_compare.c"
+   "file": "src/bootloader/libc/str_funcs.c"
+  },
+  "11232BAC": {
+   "name": "strrchr",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/libc/str_funcs.c"
   },
   "11235DCC": {
    "name": "nand_erase_good_blocks",
@@ -5175,6 +5181,378 @@
    "score": 1.0,
    "file": "src/drivers/drv_mgr.c"
   },
+  "1123EEC8": {
+   "name": "path_to_slashes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/fs_path.c"
+  },
+  "1123EF04": {
+   "name": "path_to_backslashes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/fs_path.c"
+  },
+  "1123EF2C": {
+   "name": "path_separator_kind",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/fs_path.c"
+  },
+  "1123EF6C": {
+   "name": "path_separator",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/fs_path.c"
+  },
+  "1123EF84": {
+   "name": "path_get_dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/fs_path.c"
+  },
+  "1123EFE0": {
+   "name": "path_get_name",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/fs_path.c"
+  },
+  "1123F020": {
+   "name": "path_split_name",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/fs_path.c"
+  },
+  "1123F0F0": {
+   "name": "path_split_drive",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/fs_path.c"
+  },
+  "1123F148": {
+   "name": "path_join",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/fs_path.c"
+  },
+  "1123F2F8": {
+   "name": "path_join_slashes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/fs_path.c"
+  },
+  "1123F31C": {
+   "name": "path_join_backslashes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/fs_path.c"
+  },
+  "1123F340": {
+   "name": "zip_disk_remove",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zip_disk.c"
+  },
+  "1123F344": {
+   "name": "zip_disk_create",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zip_disk.c"
+  },
+  "1123F3D0": {
+   "name": "zip_disk_check",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zip_disk.c"
+  },
+  "1123F3E4": {
+   "name": "zip_disk_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zip_disk.c"
+  },
+  "1123F434": {
+   "name": "zip_disk_io",
+   "status": "differs",
+   "score": 0.878,
+   "file": "src/bootloader/fs/zip_disk.c"
+  },
+  "1123F52C": {
+   "name": "zip_disk_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zip_disk.c"
+  },
+  "1123F570": {
+   "name": "zip_disk_open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zip_disk.c"
+  },
+  "1123F688": {
+   "name": "zipfs_round_down",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F698": {
+   "name": "zipfs_seek_raw",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F6EC": {
+   "name": "zipfs_unregister",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F710": {
+   "name": "zipfs_register",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F88C": {
+   "name": "zipfs_reclaim",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F8A4": {
+   "name": "zipfs_release",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F8BC": {
+   "name": "zipfs_freespace",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F8E0": {
+   "name": "zipfs_get_format_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F904": {
+   "name": "zipfs_rename",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F928": {
+   "name": "zipfs_remove_dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F950": {
+   "name": "zipfs_make_dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F978": {
+   "name": "zipfs_flush",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F9A0": {
+   "name": "zipfs_truncate",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F9C8": {
+   "name": "zipfs_get_attributes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123F9E8": {
+   "name": "zipfs_set_attributes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123FA0C": {
+   "name": "zipfs_utime",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123FA2C": {
+   "name": "zipfs_delete",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123FA54": {
+   "name": "zipfs_write",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123FA78": {
+   "name": "zipfs_disk_abort",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123FA9C": {
+   "name": "zipfs_get_current_dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123FAFC": {
+   "name": "zipfs_free_current_dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123FB04": {
+   "name": "zipfs_find_done",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123FB2C": {
+   "name": "zipfs_make_current_dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123FC40": {
+   "name": "zipfs_format",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "1123FF3C": {
+   "name": "zipfs_read_zip",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "112400A0": {
+   "name": "zipfs_read_raw",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "11240134": {
+   "name": "zipfs_find_next",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "112402D4": {
+   "name": "zipfs_find_first",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "11240498": {
+   "name": "zipfs_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "112404D4": {
+   "name": "zipfs_seek",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "11240528": {
+   "name": "zipfs_read",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "11240570": {
+   "name": "zipfs_open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "112406A4": {
+   "name": "zipfs_unmount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "11240728": {
+   "name": "zipfs_mount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "112408C8": {
+   "name": "zipfs_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/zipfs.c"
+  },
+  "112408EC": {
+   "name": "open_file_number_ok",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/open_files.c"
+  },
+  "112408FC": {
+   "name": "open_files_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/open_files.c"
+  },
+  "1124093C": {
+   "name": "open_files_set_buffer_sizes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/open_files.c"
+  },
+  "11240964": {
+   "name": "open_file_get",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/open_files.c"
+  },
+  "11240988": {
+   "name": "open_file_seek_number",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/open_files.c"
+  },
+  "112409F4": {
+   "name": "open_file_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/open_files.c"
+  },
+  "11240A80": {
+   "name": "open_files_free_all",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/open_files.c"
+  },
+  "11240AB4": {
+   "name": "open_file_alloc_buffers",
+   "status": "differs",
+   "score": 0.8,
+   "file": "src/bootloader/fs/open_files.c"
+  },
+  "11240B64": {
+   "name": "open_file_add",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/open_files.c"
+  },
   "11240C10": {
    "name": "pool_table_set_default",
    "status": "match",
@@ -5705,8 +6083,8 @@
   },
   "11243108": {
    "name": "zip_file_seek",
-   "status": "differs",
-   "score": 0.95,
+   "status": "match",
+   "score": 1.0,
    "file": "src/bootloader/zip/zip.c"
   },
   "112431A8": {
@@ -7688,6 +8066,12 @@
    "status": "match",
    "score": 1.0,
    "file": "src/libc/libc.c"
+  },
+  "11275FC0": {
+   "name": "strncat",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/libc/str_funcs.c"
   },
   "1127609C": {
    "name": "isspace",

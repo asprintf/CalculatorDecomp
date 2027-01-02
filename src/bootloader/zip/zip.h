@@ -3,7 +3,7 @@
 
 /* Reading .zip files from memory or from the NAND. */
 
-struct ZipFile;
+#include "zlib.h"
 
 /* Entry of the zip's directory, followed by the name (without a zero at the end), the extra field and the comment. */
 struct ZipEntry {
@@ -66,6 +66,19 @@ struct ZipOutput {
     void *buffer;                   /* +0x00 */
     int (*done)(void *data, struct ZipOutput *out, unsigned int len);   /* +0x04: gets the unpacked file */
     unsigned int size;              /* +0x08: of the buffer; a larger one is allocated if it is too small */
+};
+
+/* A file in a zip that is being read. */
+struct ZipFile {
+    const struct Zip *zip;          /* +0x00 */
+    const struct ZipEntry *entry;   /* +0x04 */
+    unsigned int start;             /* +0x08: of the data in the zip */
+    unsigned int pos;               /* +0x0C: bytes read from the zip */
+    unsigned int out_pos;           /* +0x10: bytes unpacked */
+    z_stream stream;                /* +0x14 */
+    unsigned char *in;              /* +0x4C */
+    unsigned int in_size;           /* +0x50 */
+    int status;                     /* +0x54: last result of inflate() */
 };
 
 enum {

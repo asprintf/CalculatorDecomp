@@ -4,6 +4,8 @@ inflate() and its helpers keep tables in memory that only make sense after a rea
 packed by Python's zlib is unpacked by the boot loader and by our build, whole and in small pieces, intact,
 damaged and cut off. Both must return the same codes, messages, output and state, and intact data must come out right.
 Zip files made by Python's zipfile are listed, unpacked and read in pieces the same way. Only malloc and free are replaced.
+The same zip files are also used through ZIPFS, from memory and written to a small disk; there the functions of Nucleus that
+find the device and its data are replaced too.
 """
 import io, random, struct, zipfile, zlib
 from unicorn import Uc, UcError, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_CODE
@@ -14,8 +16,13 @@ CALLED = NAMES + ("inflateInit2_", "inflateReset", "inflateEnd", "inflateSetDict
                   "fixedtables", "syncsearch", "adler32", "crc32", "crc32_little")
 ZIP_CALLED = ("zip_open_memory", "zip_close", "zip_count_files", "zip_find_entry", "zip_extract_to", "zip_open_inner", "zip_file_open",
               "zip_file_open_buffered", "zip_file_read", "zip_file_seek", "zip_file_close", "zip_mem_file_size", "zip_mem_read_file")
+ZIPFS_CALLED = ("zipfs_init", "zipfs_mount", "zipfs_unmount", "zipfs_format", "zipfs_find_first", "zipfs_find_next", "zipfs_find_done",
+                "zipfs_open", "zipfs_read", "zipfs_seek", "zipfs_close", "zipfs_make_current_dir", "zip_disk_open", "zip_disk_close",
+                "zip_disk_io", "zip_disk_ioctl")
 HEAP, IN, OUT, STRM, TEXT, STACK, TRAP, END = 0x60000000, 0x60100000, 0x60200000, 0x60300000, 0x60300800, 0x60308000, \
     0x60309000, 0x60310000
+NAME, ENTRY, PARAMS, DIR = TEXT + 64, TEXT + 0x400, TEXT + 0x600, TEXT + 0x800
+SECTOR, SECTORS = 512, 400                  # of the small disk
 OK, STREAM_END, NEED_DICT, DATA_ERROR, BUF_ERROR = 0, 1, 2, -3, -5
 SIGNED = struct.Struct("<i")
 
@@ -96,7 +103,7 @@ class Machine:
             a = t.addrs[name]
             uc.mem_write(a, struct.pack("<I", 0xE12FFF1E))      # bx lr
             uc.hook_add(UC_HOOK_CODE, fn, None, a, a)
-        self.at = {n: t.elf_funcs[n][0] if elf else t.addrs[n] for n in CALLED + ZIP_CALLED}
+        self.at = {n: t.elf_funcs[n][0] if elf else t.addrs[n] for n in CALLED + ZIP_CALLED + ZIPFS_CALLED}
         uc.hook_add(UC_HOOK_CODE, self.count_inflate, None, self.at["inflate"], self.at["inflate"])
         uc.mem_write(TEXT, b"1.2.3\0")
 
@@ -109,6 +116,71 @@ class Machine:
 
     def free(self, uc, *_):
         self.freed.append(uc.reg_read(A.UC_ARM_REG_R0))
+
+    def add_devices(self):
+        """Devices for ZIPFS: 0 is a zip disk in memory, 1 a disk of SECTORS sectors."""
+        uc, t = self.uc, self.t
+        for name, fn in (("DMC_Allocate_Memory", self.allocate), ("DMC_Deallocate_Memory", self.free), ("mount_get_data", self.get_mount),
+                         ("mount_set_data", self.set_mount), ("file_dev_get_data", self.get_data), ("file_dev_set_data", self.set_data),
+                         ("mount_get_current_dir", self.get_dir)):
+            uc.mem_write(t.addrs[name], struct.pack("<I", 0xE12FFF1E))
+            uc.hook_add(UC_HOOK_CODE, fn, None, t.addrs[name], t.addrs[name])
+        for name, fn, real in (("file_dev_io", self.disk_io, "zip_disk_io"), ("file_dev_ioctl", self.disk_ioctl, "zip_disk_ioctl")):
+            a = t.addrs[name]               # cmp r0, #0; ldreq pc, =real; bx lr
+            uc.mem_write(a, struct.pack("<4I", 0xE3500000, 0x059FF000, 0xE12FFF1E, self.at[real]))
+            uc.hook_add(UC_HOOK_CODE, fn, None, a + 8, a + 8)
+
+    def regs(self, n=4):
+        return [self.uc.reg_read(r) for r in (A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3)[:n]]
+
+    def answer(self, out, value, result=0):
+        if out:
+            self.uc.mem_write(out, struct.pack("<I", value))
+        self.uc.reg_write(A.UC_ARM_REG_R0, result)
+
+    def allocate(self, uc, *_):
+        _, out, n = self.regs(3)
+        self.blocks[self.heap] = n
+        uc.mem_write(self.heap, b"\xA5" * n)
+        self.answer(out, self.heap)
+        self.heap += n + 15 & ~15
+
+    def get_mount(self, *_):
+        self.answer(self.regs(2)[1], self.mounts[self.regs(1)[0]])
+
+    def set_mount(self, *_):
+        dev, self.mounts[dev] = self.regs(2)
+        self.answer(0, 0)
+
+    def get_data(self, *_):
+        self.answer(self.regs(2)[1], self.data[self.regs(1)[0]])
+
+    def set_data(self, *_):
+        dev, self.data[dev] = self.regs(2)
+        self.answer(0, 0)
+
+    def get_dir(self, *_):
+        self.answer(self.regs(2)[1], DIR if self.dir else 0)
+
+    def disk_io(self, uc, *_):
+        _, sector, buf, count = self.regs()
+        reading, = struct.unpack("<I", uc.mem_read(uc.reg_read(A.UC_ARM_REG_SP), 4))
+        a, n = sector * SECTOR, count * SECTOR
+        self.disk_log.append((sector, count, reading))
+        if a + n > len(self.disk):
+            return self.answer(0, 0, -1 & 0xFFFFFFFF)
+        if reading:
+            uc.mem_write(buf, bytes(self.disk[a:a + n]))
+        else:
+            self.disk[a:a + n] = uc.mem_read(buf, n)
+        self.answer(0, 0)
+
+    def disk_ioctl(self, uc, *_):
+        _, cmd, arg, _ = self.regs()
+        self.disk_log.append(("command", cmd))
+        if cmd == 10:
+            uc.mem_write(arg, struct.pack("<3I", SECTOR, SECTORS, 1))
+        self.answer(0, 0)
 
     def count_inflate(self, uc, *_):
         self.inflates += 1
@@ -256,9 +328,97 @@ def run_zip(m, z, names, log):
         m.call("zip_close", zp)
 
 
+def use_zipfs(m, z, names):
+    """everything that ZIPFS says about this zip: from memory, and after it was written to the small disk"""
+    log = []
+    for dev in (0, 1):
+        m.heap, m.blocks, m.freed, m.mounts, m.data, m.disk_log = HEAP, {}, [], [0, 0], [0, 0], []
+        m.dir, m.disk = dev == 0, bytearray(b"\xEE" * SECTOR * SECTORS)
+        m.uc.mem_write(IN, z + bytes(4096))
+        m.uc.mem_write(DIR, b"\\\0")
+        m.uc.mem_write(m.t.vars["g_open_files_ready"], bytes(44))
+        try:
+            run_zipfs(m, z, names, dev, log)
+        except Endless as e:
+            log.append(f"{e} never returns")
+        log.append((m.disk_log, bytes(m.disk), sorted(m.freed), m.mounts))
+    return log
+
+
+def run_zipfs(m, z, names, dev, log):
+    uc = m.uc
+
+    def put(name):
+        uc.mem_write(NAME, name.encode() + b"\0")
+        return NAME
+
+    def found():
+        e = bytes(uc.mem_read(ENTRY, 0x134))
+        size, = struct.unpack_from("<I", e, 0x120)
+        return tuple(e[a:b].split(b"\0")[0].decode("latin1") for a, b in ((13, 269), (0, 9), (9, 13))) + (e[0x10D], size)
+
+    m.call("zipfs_init")
+    if dev == 0:
+        uc.mem_write(PARAMS, struct.pack("<II256s8xI16s", 1, IN, b"memory.zip", len(z), b""))
+        log.append(m.call("zip_disk_open", 0, NAME, PARAMS))
+    else:
+        uc.mem_write(PARAMS, struct.pack("<II16sII", 1, len(z), b"memory.zip", IN, 0))
+        log.append(m.call("zipfs_format", 1, PARAMS))
+    log.append(m.call("zipfs_mount", dev))
+    if log[-1] == 0:
+        for pattern in ("*.*", "*", "/folder/*", "folder\\*.bmp", "b", "A:\\image.*", "/../basezipfile.zip", "nothing/*"):
+            uc.mem_write(ENTRY, bytes(0x130) + struct.pack("<I", dev))
+            rc, got = m.call("zipfs_find_first", ENTRY, put(pattern)), []
+            while rc == 0 and len(got) < 12:
+                got.append(found())
+                rc = m.call("zipfs_find_next", ENTRY) if pattern[1:3] != ".." else -3024
+            log.append(("find", pattern, got, rc, m.call("zipfs_find_done", ENTRY)))
+        for n in names + ["/../basezipfile.zip", "/folder/../b"]:
+            got, fd = b"", m.call("zipfs_open", dev, put(n), 0)
+            for piece in (700, 5000) * 30 if fd >= 0 else ():
+                k = m.call("zipfs_read", fd, OUT, piece)
+                got += bytes(uc.mem_read(OUT, k)) if 0 < k <= piece else b""
+                if k <= 0:
+                    break
+            log.append(("read", n, fd, got))
+            if fd >= 0:
+                log.append([m.call("zipfs_seek", fd, o, w) for o, w in ((0, 1), (1, 2), (-1, 0), (0, 2), (0, 7), (0, 0))])
+                log.append((m.call("zipfs_read", fd, OUT, 600), bytes(uc.mem_read(OUT, 600)), m.call("zipfs_close", fd)))
+        log.append([m.call("zipfs_read", 3, OUT, 10), m.call("zipfs_seek", 3, 0, 0), m.call("zipfs_close", 12), m.call("zipfs_unmount", dev)])
+    for path in ("folder", "\\folder", "A:folder\\", "\\", "x" * 255, "x" * 256) if dev == 0 else ():
+        uc.mem_write(NAME, path.encode() + b"\0")
+        rc = m.call("zipfs_make_current_dir", dev, NAME, OUT)
+        log.append((rc, bytes(uc.mem_read(struct.unpack("<I", uc.mem_read(OUT, 4))[0], 256)) if rc == 0 else b""))
+    if dev == 0:
+        log.append(m.call("zip_disk_close", 0))
+
+
+def check_zipfs(z, files, log):
+    """What is wrong with the results for an intact zip, or None."""
+    if any(isinstance(e, str) for e in log):
+        return "zipfs_read", "never returns"
+    for e in log:
+        if isinstance(e, tuple) and e[0] == "read":
+            n = "b" if e[1] == "/folder/../b" else e[1]
+            want = z if n == "/../basezipfile.zip" else files.get(n) or None       # an empty file counts as a folder
+            if (e[2] >= 0) != (want is not None) or want is not None and e[3] != want:
+                return "zipfs_read", f"wrong contents of {e[1]}"
+        elif isinstance(e, tuple) and e[0] == "find":
+            folder = {"/folder/*": "folder/", "*": ""}.get(e[1])
+            if folder is not None and sorted((x[0], x[4]) for x in e[2]) != sorted(
+                    (n[len(folder):], len(d)) for n, d in files.items() if n.rpartition("/")[0] == folder.rstrip("/")):
+                return "zipfs_find_next", f"wrong list for {e[1]}: {e[2]}"
+    if log[1] != 0 or sum(isinstance(e, tuple) and e[0] == "find" for e in log) != 16:
+        return "zipfs_mount", "intact zip was not mounted"
+    return None
+
+
 def test_zip(t, part, parts):
     """Like test(), for the zip reader."""
     a, b = Machine(t, False), Machine(t, True)
+    fa, fb = Machine(t, False), Machine(t, True)
+    fa.add_devices()
+    fb.add_devices()
     bad, cases = {}, 0
     for z, files in zips()[part::parts]:
         x, y = (use_zip(m, z, [*(files or ("image.bin", "folder/a.bmp", "b")), "missing"]) for m in (a, b))
@@ -271,6 +431,13 @@ def test_zip(t, part, parts):
         for e in x[0] if files else ():
             if isinstance(e, tuple) and e[0] in files and (e[1] != len(files[e[0]]) or e[2][:e[1]] != files[e[0]]):
                 bad.setdefault("zip_mem_read_file", f"wrong contents of {e[0]}")
+        x, y = (use_zipfs(m, z, [*(files or ("image.bin", "folder/a.bmp", "b")), "missing"]) for m in (fa, fb))
+        if x != y:
+            k = next((i for i, (p, q) in enumerate(zip(x, y)) if p != q), "count")
+            bad.setdefault("zipfs_mount", f"zip {part + parts * (cases - 1)}: ZIPFS result {k} differs")
+        wrong = files and check_zipfs(z, files, x)
+        if wrong:
+            bad.setdefault(*wrong)
     return bad, cases, {}
 
 
