@@ -1,16 +1,49 @@
 #!/usr/bin/env python3
 """Compile src/*.c and link a standalone test ELF at CODE_BASE for tests/difftest.py.
 
-usage: tools/link_test.py [OUT_DIR]
+usage: [TARGET=bootloader] tools/link_test.py [OUT_DIR]
+
+With TARGET=bootloader only src/bootloader/ is linked, to OUT_DIR/loader, for tests/loadertest.py.
 """
 import csv, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build
+import build, target
 
 CODE_BASE = 0x20000000
+LOADER_CODE_BASE = 0x12000000       # in reach of a branch from the boot loader
+
+
+def link_loader(tc, out_dir):
+    """Link src/bootloader/ alone: every name it does not define is an address in the boot loader."""
+    import match_c
+    t = target.get()
+    rom = match_c.Rom(t.read())
+    syms = {**{n: a for a, n in match_c.library_functions(rom).items()}, **t.data_syms(), **t.names()}
+    files = [f for f in t.c_files() if f.startswith("src/bootloader/")]
+    objs = build.compile_c(tc, out_dir / "obj", files)
+    nm = str(tc / "arm-none-eabi-nm")
+    defined, undefined = set(), set()
+    for o in objs.values():
+        for line in subprocess.check_output([nm, "-g", str(o)], text=True).splitlines():
+            p = line.split()
+            (undefined if p[-2] == "U" else defined).add(p[-1])
+    missing = sorted(undefined - defined - set(syms))
+    if missing:
+        sys.exit("link_test: no address in decomp/bootloader for " + ", ".join(missing))
+    pins, pinned = build.pinned_sections(tc, objs, t.data_syms())
+    lds = ["SECTIONS {", f"  . = 0x{LOADER_CODE_BASE:08X};", "  .text : { *(.text*) *(.rodata*) }"]
+    lds += [f"  .pin{i} 0x{addr:08X} (NOLOAD) : {{ {obj}({sec}) }}" for i, (obj, sec, addr) in enumerate(pins)]
+    lds += [f"  {n} = 0x{syms[n]:08X};" for n in sorted(undefined - defined - pinned)] + ["}"]
+    (out_dir / "test.ld").write_text("\n".join(lds) + "\n")
+    elf = out_dir / "test.elf"
+    subprocess.check_call([str(tc / "arm-none-eabi-ld"), "-T", str(out_dir / "test.ld"), "-o", str(elf)]
+                          + [str(o) for o in objs.values()])
+    subprocess.check_call([str(tc / "arm-none-eabi-objcopy"), "-O", "binary", "-j", ".text", str(elf), f"{elf}.bin"])
+    print(f"link_test: linked {len(objs)} boot loader objects -> {elf}")
+    return 0
 
 
 def main(argv=None):
@@ -18,6 +51,8 @@ def main(argv=None):
     tc = build.find_gcc441()
     if not tc:
         sys.exit("link_test: GCC 4.4.1 not found (set GCC441_BIN or unpack to /tmp/cs441)")
+    if target.get().name == "bootloader":
+        return link_loader(tc, out_dir / "loader")
     objs = build.compile_c(tc, out_dir / "obj")
     for rel in ("src/libc/memcpy.S",):
         asm_s = ROOT / rel

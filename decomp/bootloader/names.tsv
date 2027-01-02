@@ -1,8 +1,32 @@
 addr	name	evidence
 0x1120004C	irq_default_handler	same code as boot ROM 0x0000004C, src/startup/vectors.S
+0x11200080	pwr_deep_sleep	named from its code
+0x11200144	pwr_suspend_resume	named from its code
+0x1120023C	pwr_loop_forever	named from its code
+0x11200240	pwr_delay	named from its code
+0x11200264	pwr_drain_wb	named from its code
+0x11200270	pwr_idle	named from its code
 0x1120027C	pwr_idle_ddr_refresh	same code as boot ROM 0x00023908, src/platform/sleep.S
+0x1120029C	pwr_set_clock_ddr_refresh	named from its code
 0x11200348	pwr_ddr_self_refresh_enter	from callers, boot ROM 0x000239CC differs
 0x11200368	pwr_ddr_self_refresh_exit	from callers, boot ROM 0x000239DC differs
+0x112003B4	pwr_lcd_standby_enter	named from its code
+0x1120042C	pwr_lcd_standby_exit	named from its code
+0x112004A4	pwr_irq_enable	named from its code
+0x112004B4	pwr_irq_disable	named from its code
+0x112004C4	pwr_set_clock	named from its code
+0x112005A0	sram_pll_to_hz	named from its code
+0x112005D0	sram_read_ticks	named from its code
+0x112005EC	sram_delay_us	named from its code
+0x11200630	sram_find_clock_step	named from its code
+0x1120065C	sram_clock_is_slowest	named from its code
+0x11200680	sram_enter_self_refresh	named from its code
+0x112006B8	sram_apply_pll	named from its code
+0x11200704	sram_leave_self_refresh	named from its code
+0x11200734	sram_speed_up	named from its code
+0x112007A8	sram_slow_down	named from its code
+0x11200848	sram_idle_slow	named from its code
+0x11200910	__aeabi_uidiv_veneer	long branch added by the linker
 0x11201AE4	adc_get_handle	driver 4 in the device table
 0x11201B18	adc_cmd_1008	named from its code
 0x11201B44	adc_cmd_1007	named from its code
@@ -223,17 +247,35 @@ addr	name	evidence
 0x1120D884	pmu_periph_is_off	same code as boot ROM 0x00005F10, src/drivers/pmu.c
 0x1120D8DC	pmu_rail0_is_ready	same code as boot ROM 0x00005F68, src/drivers/pmu.c
 0x1120D8FC	pmu_rail1_is_ready	same code as boot ROM 0x00005F88, src/drivers/pmu.c
+0x1120D91C	pmu_get_rail_state	named from its code
+0x1120D928	pmu_find_wakeup_source	named from its code
 0x1120D968	pmu_wakeup_ack_all	by position as boot ROM 0x00005FF4, src/drivers/pmu.c
 0x1120D97C	pmu_get_on_key_level	same code as boot ROM 0x00006008, src/drivers/pmu.c
+0x1120D994	pmu_find_timing	named from its code
+0x1120D9C4	pmu_pll_idx_to_timing	named from its code
+0x1120DA08	pmu_pack_pll_cfg	named from its code
+0x1120DA44	pmu_select_pll_idx	named from its code
 0x1120DA84	pmu_encode_clk_freq_code	same code as boot ROM 0x00006124, src/drivers/pmu.c
+0x1120DAD8	pmu_inc_clamp_32	named from its code
+0x1120DAE4	pmu_dec_floor_3	named from its code
+0x1120DAF0	pmu_step_clk_div	named from its code
+0x1120DB88	pmu_transition_band	named from its code
+0x1120DC68	pmu_apply_pending_freq	named from its code
+0x1120DD30	pmu_restore_clocks	named from its code
+0x1120DD80	pmu_enter_sleep_mode	named from its code
+0x1120DE0C	pmu_set_mode	named from its code
+0x1120DE70	pmu_get_810_bit0	named from its code
 0x1120DE84	pmu_set_800_mode	same code as boot ROM 0x000061A4, src/drivers/pmu.c
 0x1120DEF0	pmu_clr_800_mode	same code as boot ROM 0x00006210, src/drivers/pmu.c
 0x1120DF5C	pmu_set_804_bit8	same code as boot ROM 0x0000627C, src/drivers/pmu.c
 0x1120DF74	pmu_clear_804_bit8	same code as boot ROM 0x00006294, src/drivers/pmu.c
 0x1120DF8C	pmu_set_830_834_field	same code as boot ROM 0x000062AC, src/drivers/pmu.c
 0x1120E000	pmu_prepare_sleep	same code as boot ROM 0x00006320, src/drivers/pmu.c
+0x1120E038	pmu_get_busy_level	named from its code
 0x1120E06C	pmu_periph_off	same code as boot ROM 0x0000638C, src/drivers/pmu.c
+0x1120E0A4	pmu_wakeup_disable	named from its code
 0x1120E104	pmu_periph_on	same code as boot ROM 0x0000641C, src/drivers/pmu.c
+0x1120E13C	pmu_wakeup_enable	named from its code
 0x1120E1AC	pmu_wakeup_ack	same code as boot ROM 0x000064BC, src/drivers/pmu.c
 0x1120E1C8	pmu_set_818_bit4	same code as boot ROM 0x000064D8, src/drivers/pmu.c
 0x1120E1EC	pmu_rail0_off	same code as boot ROM 0x000064FC, src/drivers/pmu.c
@@ -244,6 +286,7 @@ addr	name	evidence
 0x1120E2DC	pmu_rails_off	same code as boot ROM 0x00006994, src/drivers/pmu.c
 0x1120E304	pmu_hw_reset	named from its code
 0x1120E308	pmu_drv_ioctl	named from its code
+0x1120E8C8	pmu_wakeup_source_name	named from its code
 0x1120E8E4	pmu_set_direct_clock_reads	by position as boot ROM 0x00006F64, src/drivers/pmu.c
 0x1120E8F4	mmio_bic_locked	same code as boot ROM 0x00006F74, src/drivers/pmu.c
 0x1120E91C	mmio_orr_locked	same code as boot ROM 0x00006F9C, src/drivers/pmu.c
@@ -378,6 +421,7 @@ addr	name	evidence
 0x11212EA8	sfc_drv_ioctl	same code as boot ROM 0x000091C8, src/drivers/serial_flash.c
 0x112133F0	timer_drv_ioctl	same code as boot ROM 0x000093A8, src/drivers/timer.c
 0x112134C0	timer2_read_inv16	same code as boot ROM 0x00009478, src/drivers/timer.c
+0x112134DC	timer2_read_inv16_thunk	named from its code
 0x112134E0	delay_ms	same code as boot ROM 0x00009498, src/drivers/timer.c
 0x11213520	delay_ms_thunk	from callers, boot ROM 0x000094D8 differs
 0x11213524	timer_save_sp804_all	same code as boot ROM 0x000094DC, src/drivers/timer.c
@@ -867,6 +911,8 @@ addr	name	evidence
 0x11243E14	crc32_update_byte	same code as boot ROM 0x0000F898, src/boot/crc32.c
 0x11243E2C	crc32_buf_strided	same code as boot ROM 0x0000F8B0, src/boot/crc32.c
 0x11243EAC	idle_swap_sleep_mode	same code as boot ROM 0x00012E98, src/platform/board.c
+0x11243EC8	idle_enter_cb	given to rtos_set_idle_cb
+0x11243FC4	idle_exit_cb	given to rtos_set_switch_cb
 0x11243FEC	pmu_enter_mode_16	named from its code
 0x112440F4	thunk_charger_init	named from its code
 0x11244194	charger_init	named from its code
@@ -878,6 +924,7 @@ addr	name	evidence
 0x11244788	sha256_clock_off	same code as boot ROM 0x00012E7C, src/platform/board.c
 0x1124478C	sha256_hw_test_reg8	by position as boot ROM 0x00012E80, src/platform/board.c
 0x1124479C	sha256_clock_on	same code as boot ROM 0x00012E90, src/platform/board.c
+0x112449F0	usb_is_active	named from its code
 0x11244AF4	vic_init_irq_map	same code as boot ROM 0x00013228, src/platform/vic.c
 0x11244B18	vic_save_state	same code as boot ROM 0x0001324C, src/platform/vic.c
 0x11244B74	vic_restore_state	same code as boot ROM 0x000132A8, src/platform/vic.c

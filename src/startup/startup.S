@@ -1,4 +1,4 @@
-/* BASE: 0x0000B7E0 SIZE: 0xEA0 */
+/* BASE: 0x0000B7E0 SIZE: 0xEA0 LOADER: 0x112173F0 */
 /* TI-Nspire CX II BootROM: reset entry, mode stacks, VIC/IRQ dispatch,
  * MMU L1 setup, exception handlers, and early SoC/PLL/SDRAM init. */
 
@@ -49,39 +49,71 @@
     .global soc_init_v2
     .global soc_init_timer_v2
 
+/* What the start code still has to do. The boot ROM has already set up the clocks, the SDRAM and
+   the pins when the boot loader starts, and the boot loader runs where it was loaded. */
+    .ifdef BOOTLOADER
+    .equ    COPY_DATA,  0
+    .equ    INIT_SOC,   0
+    .equ    COPY_IMAGE, 0
+    .equ    MAP_VECTORS, 1                   /* address 0 shows the SRAM, which has the vectors */
+    .equ    SRAM0_SRC,  g_image_start           /* vectors and sleep code */
+    .equ    SRAM0_END,  g_sram_code_end
+    .equ    IRQ_DEFAULT, irq_default_handler - 0x11200000   /* the SRAM copy at address 0 */
+    .equ    SRAM1_DST,  0
+    .equ    SRAM1_SRC,  0
+    .equ    SRAM1_END,  0
+    .equ    PATCH_SRC,  0
+    .equ    PATCH_END,  0
+    .equ    PATCH_DST,  0
+    .else
+    .equ    COPY_DATA,  1
+    .equ    INIT_SOC,   1
+    .equ    COPY_IMAGE, 1
+    .equ    MAP_VECTORS, 0
+    .equ    SRAM0_SRC,  0                       /* vectors */
+    .equ    SRAM0_END,  0x100
+    .equ    IRQ_DEFAULT, irq_default_handler
+    .equ    SRAM1_DST,  0xA4001000
+    .equ    SRAM1_SRC,  0x1000
+    .equ    SRAM1_END,  0x23BC8
+    .equ    PATCH_SRC,  0x23BC8
+    .equ    PATCH_END,  0x23BC8
+    .equ    PATCH_DST,  g_sram_bss_end
+    .endif
+
 /* linker & boot literal pool. */
-.L_bss_start:        .word g_auth
-.L_bss_end:          .word 0xA40300C8
-.L_copy_data_flag:   .word 0x00000001
-.L_data_load_start:  .word 0x0002233C
-.L_data_start:       .word g_drv_crypt_sha
-.L_data_end:         .word g_init_tbl_end
-.L_boot_flag:        .word 0xA4028268
-.L_spurious_count:   .word 0xA402826C
-.L_active_irq:       .word 0xA4028270
+.L_bss_start:        .word g_bss_start
+.L_bss_end:          .word g_bss_end
+.L_copy_data_flag:   .word COPY_DATA
+.L_data_load_start:  .word g_data_load_start
+.L_data_start:       .word g_data_start
+.L_data_end:         .word g_data_end
+.L_boot_flag:        .word g_boot_flag
+.L_spurious_count:   .word g_spurious_irqs
+.L_active_irq:       .word g_active_irq
 .L_timer_hisr_stack_ptr:    .word TMD_HISR_Stack_Ptr
 .L_timer_hisr_stack_size:   .word TMD_HISR_Stack_Size
 .L_timer_hisr_priority:    .word TMD_HISR_Priority
 .L_system_stack:         .word TCD_System_Stack
-.L_stack_limit:      .word 0xA4028308
-.L_svc_stack_top:    .word 0xA40304C8
-.L_sys_mode_sp:      .word 0xA40308CC
-.L_app_init_arg:     .word 0xA4038000
+.L_stack_limit:      .word g_stack_limit
+.L_svc_stack_top:    .word g_svc_stack_top
+.L_sys_mode_sp:      .word g_sys_stack_top
+.L_app_init_arg:     .word g_free_memory
 .L_app_init_fn:      .word INC_Initialize
 .L_irq_table_ptr:    .word g_irq_handlers
-.L_irq_stack_top:    .word 0xA4030DD4
-.L_fiq_stack_top:    .word 0xA4030ED8
-.L_abt_stack_top:    .word 0xA4030FDC
-.L_und_stack_top:    .word 0xA40310E0
-.L_sys_stack_base:   .word 0xA40308D0
+.L_irq_stack_top:    .word g_irq_stack_top
+.L_fiq_stack_top:    .word g_fiq_stack_top
+.L_abt_stack_top:    .word g_abt_stack_top
+.L_und_stack_top:    .word g_und_stack_top
+.L_sys_stack_base:   .word g_timer_hisr_stack
                      .word 0x00000000
 .L_vic_base_pool:    .word 0xDC000000
                      .word 0xFFFFFFFF
                      .word 0x900A0000
                      .word 0x00000001
                      .word 0x00000020
-.L_model_id_ptr:     .word 0xA4028280
-                     .word 0x00000000
+.L_model_id_ptr:     .word g_model_id
+                     .word MAP_VECTORS
                      .word TCD_Execute_HISR
                      .word TCD_Current_Thread
                      .word TCD_LISR_Pointers
@@ -397,10 +429,10 @@ detect_model_id:
     str     r0, [r1]
     bx      lr
 
-.L_reset_8274:       .word 0xA4028274
-.L_reset_8278:       .word 0xA4028278
+.L_reset_8274:       .word g_abort_resume_list
+.L_reset_8278:       .word g_abort_resume_enabled
 .L_reset_2a1:        .word 0x000002A1
-.L_reset_827c:       .word 0xA402827C
+.L_reset_827c:       .word g_abort_resume_ctx
 .L_execute_hisr:      .word TCD_Execute_HISR
 .L_current_thread:      .word TCD_Current_Thread
 .L_gpio_154:         .word 0x90000154
@@ -408,8 +440,8 @@ detect_model_id:
 .L_model_cx2:        .word 0x00000202
 .L_vic_irq_stub_addr:.word vic_irq_stub
 .L_sram_vec_dst:     .word g_sram_base
-.L_rom_vec_src:      .word 0x00000000
-.L_rom_vec_end:      .word 0x00000100
+.L_rom_vec_src:      .word SRAM0_SRC
+.L_rom_vec_end:      .word SRAM0_END
 .L_misc_base:        .word 0x900A0000
     nop
     nop
@@ -420,8 +452,8 @@ detect_model_id:
     .word   0x00100000
     .word   0x00000003
     .word   0x00001007
-.L_mmu_model_id:     .word 0xA4028280
-.L_mmu_extra_flag:   .word 0x00000000
+.L_mmu_model_id:     .word g_model_id
+.L_mmu_vectors_flag: .word MAP_VECTORS
     nop
     nop
 
@@ -512,7 +544,7 @@ mmu_init_tables:
 13: cmp     r4, r3
     bne     17b
 
-14: ldr     r1, .L_mmu_extra_flag
+14: ldr     r1, .L_mmu_vectors_flag
     cmp     r1, #1
     bne     18f
     ldr     r4, .L_mmu_sec_attr
@@ -556,22 +588,22 @@ mmu_set_l1_entry:
 .L_mmu_v2b_e:        .word g_mmu_remap_vram
 .L_mmu_opt_flag:     .word 0x00000000
 .L_mmu_v2c_s:        .word g_mmu_remap_vram
-.L_mmu_v2c_e:        .word g_init_array_start
+.L_mmu_v2c_e:        .word g_mmu_remap_end
 .L_mmu_v1a_s:        .word g_mmu_sections_old
 .L_mmu_v1a_e:        .word g_mmu_remap
-.L_mmu_v1b_s:        .word g_init_array_start
-.L_mmu_v1b_e:        .word g_init_array_start
+.L_mmu_v1b_s:        .word g_mmu_remap_end
+.L_mmu_v1b_e:        .word g_mmu_remap_end
 .L_mmu_sec_attr:     .word 0x00000C12
 .L_mmu_sec_base:     .word g_sram_base
 .L_cp15_bic:         .word 0xFFFA1F07
 .L_cp15_orr:         .word 0x00001007
     nop
     nop
-    .word   0xA402CAB4
-    .word   0xA402CAB8
-    .word   0xA402CABC
-    .word   0xA402CAC0
-    .word   0xA402CAC4
+    .word   g_exc_pc
+    .word   g_exc_caller
+    .word   g_exc_lr
+    .word   g_exc_far
+    .word   g_exc_dfsr
     nop
     nop
     nop
@@ -705,23 +737,23 @@ reserved_entry:
     mov     r0, #12
     b       fatal_error_handler
 
-.L_exc_pc:           .word 0xA402CAB4
-.L_exc_caller:       .word 0xA402CAB8
-.L_dabt_lr:          .word 0xA402CABC
-.L_dabt_dfsr:        .word 0xA402CAC4
-.L_dabt_far:         .word 0xA402CAC0
+.L_exc_pc:           .word g_exc_pc
+.L_exc_caller:       .word g_exc_caller
+.L_dabt_lr:          .word g_exc_lr
+.L_dabt_dfsr:        .word g_exc_dfsr
+.L_dabt_far:         .word g_exc_far
 .L_far_mask:         .word 0xFFFFF000
 .L_far_match:        .word 0x17FFF000
-.L_dabt_flag:        .word 0xA4028278
-.L_dabt_list:        .word 0xA4028274
-.L_dabt_spsr:        .word 0xA4028304
-.L_dabt_ctx:         .word 0xA402827C
+.L_dabt_flag:        .word g_abort_resume_enabled
+.L_dabt_list:        .word g_abort_resume_list
+.L_dabt_spsr:        .word g_abort_resume_spsr
+.L_dabt_ctx:         .word g_abort_resume_ctx
     nop
     nop
     nop
 
 /* v1 hardware init tables. */
-.L_v1_init_flag:     .word 0x00000001
+.L_v1_init_flag:     .word INIT_SOC
 .L_v1_gpio_tbl:
     .word 0x90000014, 0x00000060
     .word 0x90000054, 0x00000003
@@ -913,8 +945,8 @@ soc_init_timer_v1:
 .L_v1_adc_orr:       .word 0x00101004
 .L_v1_tmr2_base:     .word 0x900D0000
 .L_v1_adc_00c:       .word 0x900B000C
-.L_v1_zi_s:          .word g_init_tbl_end
-.L_v1_zi_e:          .word 0xA402908C
+.L_v1_zi_s:          .word g_sram_bss_start
+.L_v1_zi_e:          .word g_sram_bss_end
 .L_v1_fb_base:       .word 0x90030000
 .L_v1_fb_magic:      .word 0xB1A7E3B1
 .L_v1_misc_base:     .word 0x900A0000
@@ -924,7 +956,7 @@ soc_init_timer_v1:
     nop
 
 /* v2 (CX II) hardware init tables. */
-.L_v2_init_flag:     .word 0x00000001
+.L_v2_init_flag:     .word INIT_SOC
 .L_v2_gpio_tbl:
     .word 0x90000010, 0x000000FF
     .word 0x90000050, 0x000000FF
@@ -1045,19 +1077,19 @@ soc_init_timer_v2:
     bx      lr
 
 .L_v2_vic_stub:      .word vic_irq_stub
-.L_v2_vic_def:       .word irq_default_handler
+.L_v2_vic_def:       .word IRQ_DEFAULT
 .L_v2_misc_4:        .word 0x900A0004
-.L_v2_ov_src:        .word 0x00023BC8
-.L_v2_ov_end:        .word 0x00023BC8
-.L_v2_ov_dst:        .word 0xA402908C
-.L_v2_copy_flag:     .word 0x00000001
+.L_v2_ov_src:        .word PATCH_SRC
+.L_v2_ov_end:        .word PATCH_END
+.L_v2_ov_dst:        .word PATCH_DST
+.L_v2_copy_flag:     .word COPY_IMAGE
 .L_v2_sram0_dst:     .word g_sram_base
-.L_v2_sram0_src:     .word 0x00000000
-.L_v2_sram0_end:     .word 0x00000100
-.L_v2_sram1_dst:     .word 0xA4001000
-.L_v2_sram1_src:     .word 0x00001000
-.L_v2_sram1_end:     .word 0x00023BC8
-.L_v2_zi_s:          .word g_init_tbl_end
-.L_v2_zi_e:          .word 0xA402908C
+.L_v2_sram0_src:     .word SRAM0_SRC
+.L_v2_sram0_end:     .word SRAM0_END
+.L_v2_sram1_dst:     .word SRAM1_DST
+.L_v2_sram1_src:     .word SRAM1_SRC
+.L_v2_sram1_end:     .word SRAM1_END
+.L_v2_zi_s:          .word g_sram_bss_start
+.L_v2_zi_e:          .word g_sram_bss_end
 .L_v2_fb_base:       .word 0x90030000
 .L_v2_fb_magic:      .word 0xB1A7E3B1

@@ -32,7 +32,7 @@ struct SerialPriv {
     unsigned int baud;              /* +0x8C */
     unsigned int word_len;          /* +0x90 */
     unsigned int line_94;           /* +0x94 */
-    unsigned int pad_98;            /* +0x98 */
+    unsigned int cr_bits;           /* +0x98: the boot loader adds these to UART_CR */
     unsigned int saved_ibrd;        /* +0x9C: registers kept by uart_save_regs */
     unsigned int saved_fbrd;        /* +0xA0 */
     unsigned int saved_lcrh;        /* +0xA4 */

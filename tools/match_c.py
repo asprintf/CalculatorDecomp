@@ -6,7 +6,7 @@ usage: [TARGET=bootloader] tools/match_c.py IMAGE [--write] [-v] [NAME ...]
 Compiles src/*.c via tools/build.py, then compares every function listed in
 the target's names.tsv against the image (see tools/target.py). For the boot loader the
 same files are compared with the boot loader's own bytes, src/bootloader/ wins over a shared
-file that defines the same function, and shared assembly is compared function by function.
+file that defines the same function, and the assembly files are compared function by function.
 Link-dependent fields are compared by meaning:
   - BL / B (external): callee symbol name
   - LDR [pc, #imm]: loaded word or referenced symbol name
@@ -33,7 +33,9 @@ DATA_SYMS = TARGET.data_syms()
 DATA_ADDRS = {}
 for _name, _addr in DATA_SYMS.items():
     DATA_ADDRS.setdefault(_addr, _name)
-# Symbols sharing one address link to the same bytes; compare them by the first name.
+if TARGET.name != "bootrom":
+    DATA_ADDRS.update({a: n for n, a in FUNC_ADDRS.items() if a in DATA_ADDRS})
+# Symbols sharing one address link to the same bytes; compare them by the function or the first name.
 ALIASES = {name: DATA_ADDRS[addr] for name, addr in DATA_SYMS.items() if DATA_ADDRS[addr] != name}
 DEF = re.compile(r"^[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
 
@@ -54,6 +56,8 @@ class Rom:
         return struct.unpack_from("<I", self.data, a - BASE)[0]
 
     def target(self, a):
+        if self.name.get(a, "").endswith("_veneer"):    # the linker's long branch: ldr pc, =target
+            a = self.u32(a + 4)
         if a in self.funcs:
             return self.name.get(a, f"sub_{a:08X}")
         return self.name.get(a, f"0x{a:08X}")
@@ -266,29 +270,18 @@ def library_functions(rom):
             for member, i, _, syms in find_funcs.find_libgcc(find_funcs.Search(find_funcs.words(rom.data)))}
 
 
-def shared_assembly(tc, rom):
-    """{address: (name, file, status)} of the src/*.S functions this image has too.
-
-    The .S files are assembled at their boot ROM addresses (`make match-s` checks them against
-    the boot ROM); here each function is compared with the image, its links by meaning."""
-    import carry_names, match_s
-    boot = target.get("bootrom")
-    files = [(str(p.relative_to(ROOT)), match_s.parse_span(p)) for p in sorted((ROOT / "src").rglob("*.S"))]
-    built = match_s.collect_global_addrs(tc, files, {**boot.data_syms(), **boot.names()})
-    data = bytearray(boot.size)
-    for rel, (base, _) in files:
-        data[base:base + len(built[rel])] = built[rel]
-    W = carry_names.words(rom.data)
-    out, known = {}, {**DATA_SYMS, **FUNC_ADDRS}
-    for name, (f, pat, links) in carry_names.assembly_functions(
-            bytes(data), boot.names(), boot.funcs(), boot.data_syms()).items():
-        if name not in FUNC_ADDRS or FUNC_ADDRS[name] not in rom.funcs:
-            continue
-        at = (FUNC_ADDRS[name] - BASE) // 4
-        syms = carry_names.solve(W, BASE, links, at)
-        same = syms is not None and all(known.get(n, v) == v for n, v in syms.items()) \
-            and all(W[at + i] & m == v & m for i, (v, m) in enumerate(pat))
-        out[FUNC_ADDRS[name]] = (name, f, "assembly" if same else "differs")
+def assembly_functions(tc, rom):
+    """{address: (name, file, status)} of the functions in the .S files of this image."""
+    import match_s
+    files = match_s.spans(TARGET)
+    built = match_s.collect_global_addrs(tc, files, {**DATA_SYMS, **FUNC_ADDRS}, TARGET)
+    out = {}
+    for rel, (base, size) in files:
+        for name, addr in FUNC_ADDRS.items():
+            if base <= addr < base + size and addr in rom.funcs:
+                at, (_, n) = addr - base, rom.funcs[addr]
+                same = built[rel][at:at + n] == bytes(rom.data[addr - BASE:addr - BASE + n])
+                out[addr] = (name, rel, "assembly" if same else "differs")
     return out
 
 
@@ -344,7 +337,7 @@ def main(argv=None):
             for addr, r in results.items():
                 funcs_json[f"{addr:08X}"]["file"] = r[1]
             libgcc_funcs = library_functions(rom)
-            for addr, (name, f, st) in sorted(shared_assembly(tc, rom).items()):
+            for addr, (name, f, st) in sorted(assembly_functions(tc, rom).items()):
                 funcs_json[f"{addr:08X}"] = {"name": name, "status": st, "score": float(st == "assembly"), "file": f}
         for addr, name in sorted(libgcc_funcs.items()):
             funcs_json[f"{addr:08X}"] = {"name": name, "status": "library", "score": 1.0}

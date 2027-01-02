@@ -1,4 +1,4 @@
-/* BASE: 0x00011284 SIZE: 0x20 */
+/* BASE: 0x00011284 SIZE: 0x20 LOADER: 0x11242CEC */
 /* ARM926EJ-S TLB invalidation and domain/TTB helpers. */
 
     .arm
@@ -20,10 +20,10 @@ mmu_set_dacr:
     mcr     p15, 0, r0, c3, c0, 0
     bx      lr
 
-/* return L1 translation table base (0xA4034000). */
+/* return L1 translation table base. */
 mmu_get_l1_base:
     ldr     r0, [pc, #0]
     bx      lr
 
 .L_l1_base:
-    .word   0xA4034000
+    .word   g_mmu_l1_table

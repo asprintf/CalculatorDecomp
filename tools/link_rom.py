@@ -226,10 +226,11 @@ def link(tc, out, objs, sections, strings, addrs, names, data_syms, probe=False)
             if addr is None:
                 raise RuntimeError(f"{rel}: no address for {name or 'the .rodata tables (run --update-strings)'}")
             place(addr, name or rel, f"{obj}({sec})")
-    for path in sorted((ROOT / "src").rglob("*.S")):
+    for rel, span in match_s.spans():
+        path = ROOT / rel
         obj = out / "obj" / (path.stem + "_S.o")
         subprocess.check_call([*as_cmd, "-o", str(obj), str(path)])
-        place(match_s.parse_span(path)[0], path.name, f"{obj}(.text .rodata)")
+        place(span[0], path.name, f"{obj}(.text .rodata)")
         pinned_files.append(obj)
     libdir = out / "obj/libgcc"
     libdir.mkdir(exist_ok=True)

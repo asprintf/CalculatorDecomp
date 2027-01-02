@@ -1,57 +1,64 @@
 #!/usr/bin/env python3
-"""Byte-for-byte verification of src/*.S against btrom.img.tns using Sourcery as/ld.
+"""Byte-for-byte verification of src/*.S against an image using Sourcery as/ld.
 
-usage: tools/match_s.py path/to/btrom.img.tns [-v] [FILE ...]
+usage: [TARGET=bootloader] tools/match_s.py IMAGE [-v] [FILE ...]
 
-Each src/*.S file declares its ROM span in a top comment:
-  /* BASE: 0x00000000 SIZE: 0x100 */
+Each src/*.S file declares its ROM span in a top comment, and where it is in the boot loader
+if that has the same code (with its size if it differs):
+  /* BASE: 0x00000000 SIZE: 0x100 LOADER: 0x11200000 0x80 */
+Files in src/bootloader/ have only a BASE, which is their boot loader address. The symbol
+BOOTLOADER is defined when a file is assembled for the boot loader.
 
 The script assembles each file with arm-none-eabi-as (GCC 4.4.1 toolchain),
-links it at BASE with all symbols from decomp/names.tsv, decomp/data_syms.tsv,
+links it at its address with all symbols from names.tsv and data_syms.tsv of the target,
 and all other src/*.S symbol tables, and checks that every single byte matches
-the first 256 KB of the ROM image.
+the image.
 """
-import argparse, csv, re, subprocess, sys, tempfile
+import argparse, re, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build
+import build, target
 
-ROM_SIZE = 0x40000
-SPAN_RE = re.compile(r"/\*\s*BASE:\s*0x([0-9A-Fa-f]+)\s+SIZE:\s*0x([0-9A-Fa-f]+)\s*\*/")
+TARGET = target.get()
+SPAN_RE = re.compile(r"/\*\s*BASE:\s*0x([0-9A-Fa-f]+)\s+SIZE:\s*0x([0-9A-Fa-f]+)(?:\s+LOADER:\s*0x([0-9A-Fa-f]+)(?:\s+0x([0-9A-Fa-f]+))?)?\s*\*/")
 # Optional extra cross-file symbol declarations in a comment line, if needed
 LABEL_RE = re.compile(r"^\s*\.global\s+([A-Za-z_]\w*)", re.M)
 
 
-def parse_span(path):
-    head = path.read_text(errors="replace")[:1024]
-    m = SPAN_RE.search(head)
+def parse_span(path, tgt=TARGET):
+    """(address, size) of a .S file in the image, or None if the image does not have it"""
+    m = SPAN_RE.search(path.read_text(errors="replace")[:1024])
     if not m:
-        return None
-    return int(m.group(1), 16), int(m.group(2), 16)
+        sys.exit(f"match_s: missing /* BASE: 0x... SIZE: 0x... */ header in {path}")
+    own = path.relative_to(ROOT).parts[1] == "bootloader"
+    if tgt.name == "bootrom":
+        base = None if own else m.group(1)
+    else:
+        base = m.group(1) if own else m.group(3)
+    size = m.group(4) if m.group(4) and tgt.name != "bootrom" else m.group(2)
+    return (int(base, 16), int(size, 16)) if base else None
 
 
-def load_tsv_syms(path):
-    out = {}
-    if path.is_file():
-        with open(path) as f:
-            for r in csv.DictReader(f, delimiter="\t"):
-                out[r["name"]] = int(r["addr"], 16)
-    return out
+def spans(tgt=TARGET):
+    """[(file, (address, size))] of the .S files the image has"""
+    files = [(str(p.relative_to(ROOT)), parse_span(p, tgt)) for p in sorted((ROOT / "src").rglob("*.S"))]
+    return [(f, s) for f, s in files if s]
 
 
-def collect_global_addrs(tc_bin, files, base_syms):
+def collect_global_addrs(tc_bin, files, base_syms, tgt=TARGET):
     """Assemble files first to export cross-file globals at their real ROM addresses."""
     as_bin = tc_bin / "arm-none-eabi-as"
     nm_bin = tc_bin / "arm-none-eabi-nm"
     syms = dict(base_syms)
+    defs = ["--defsym", "BOOTLOADER=1"] if tgt.name == "bootloader" else []
     objs = {}
     with tempfile.TemporaryDirectory() as tmp:
         for rel, (base, size) in files:
-            obj = Path(tmp) / (Path(rel).stem + ".o")
+            obj = Path(tmp) / (rel.replace("/", "_") + ".o")
             res = subprocess.run(
-                [str(as_bin), "-mcpu=arm926ej-s", "-EL", "-o", str(obj), str(ROOT / rel)],
+                [str(as_bin), "-mcpu=arm926ej-s", "-EL", *defs, "-o", str(obj), str(ROOT / rel)],
                 capture_output=True, text=True,
             )
             if res.returncode != 0:
@@ -72,7 +79,7 @@ def collect_global_addrs(tc_bin, files, base_syms):
         results = {}
         lds_common = [f"{k} = 0x{v:08X};" for k, v in sorted(syms.items())]
         for rel, (base, size) in files:
-            lds = Path(tmp) / (Path(rel).stem + ".ld")
+            lds = Path(tmp) / (rel.replace("/", "_") + ".ld")
             lds_lines = [
                 "SECTIONS {",
                 f"  . = 0x{base:08X};",
@@ -88,8 +95,8 @@ def collect_global_addrs(tc_bin, files, base_syms):
                     nm_def.add(parts[2])
             prov = [f"{k} = 0x{v:08X};" for k, v in sorted(syms.items()) if k not in nm_def]
             lds.write_text("\n".join(prov + lds_lines) + "\n")
-            elf = Path(tmp) / (Path(rel).stem + ".elf")
-            binp = Path(tmp) / (Path(rel).stem + ".bin")
+            elf = Path(tmp) / (rel.replace("/", "_") + ".elf")
+            binp = Path(tmp) / (rel.replace("/", "_") + ".bin")
             res = subprocess.run(
                 [str(ld_bin), "-T", str(lds), "-o", str(elf), str(objs[rel])],
                 capture_output=True, text=True,
@@ -110,31 +117,18 @@ def main(argv=None):
     tc = build.find_gcc441()
     if not tc:
         sys.exit("match_s: GCC 4.4.1 not found (set GCC441_BIN or unpack to /tmp/cs441)")
-    rom = Path(a.rom).read_bytes()[:ROM_SIZE]
+    rom = TARGET.read(a.rom)
 
-    all_s = sorted((ROOT / "src").rglob("*.S"))
-    entries = []
-    for p in all_s:
-        rel = str(p.relative_to(ROOT))
-        if a.files and rel not in a.files and p.name not in a.files:
-            continue
-        span = parse_span(p)
-        if not span:
-            sys.exit(f"match_s: missing /* BASE: 0x... SIZE: 0x... */ header in {rel}")
-        entries.append((rel, span))
+    all_entries = spans()
+    entries = [(f, s) for f, s in all_entries if not a.files or f in a.files or Path(f).name in a.files]
     # Always include all .S files when resolving cross-file globals
-    all_entries = [(str(p.relative_to(ROOT)), parse_span(p)) for p in all_s]
-    base_syms = {}
-    base_syms.update(load_tsv_syms(ROOT / "decomp/data_syms.tsv"))
-    base_syms.update(load_tsv_syms(ROOT / "decomp/names.tsv"))
-
-    built = collect_global_addrs(tc, all_entries, base_syms)
+    built = collect_global_addrs(tc, all_entries, {**TARGET.data_syms(), **TARGET.names()})
     ok_files = 0
     total_bytes = 0
     matched_bytes = 0
     for rel, (base, size) in entries:
         got = built[rel]
-        exp = rom[base:base + size]
+        exp = rom[base - TARGET.base:base - TARGET.base + size]
         total_bytes += size
         if got == exp:
             ok_files += 1

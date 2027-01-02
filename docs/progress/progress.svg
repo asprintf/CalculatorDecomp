@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="656" role="img" aria-label="Reconstruction progress: 100.0% of functions, 100.0% of code bytes">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="656" role="img" aria-label="Reconstruction progress: 99.6% of functions, 99.8% of code bytes">
 <style>
 .bg{fill:#fff}.sep{stroke:#fff;stroke-width:2}.sep1{stroke:#fff;stroke-width:1}text{font-family:system-ui,sans-serif;fill:#191919}.m{fill:#666}
 .f0{fill:#f47230}.f1{fill:#0f4a96}.f2{fill:#257de0}.f3{fill:#84b9f3}.f4{fill:#d0d7de}
@@ -8,9 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 1161/1161 functions byte-matched (100.0%), 100.0% of code bytes</text>
-<text class="m" font-size="11" x="20" y="46">1161/1161 reconstructed, 1142 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">1161</tspan></text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 1156/1161 functions byte-matched (99.6%), 99.8% of code bytes</text>
+<text class="m" font-size="11" x="20" y="46">1156/1161 reconstructed, 1137 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC 4.4.1.</text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">1156</tspan></text>
+<rect class="f4" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">unidentified <tspan class="m">5</tspan></text>
 <g><title>0x012000: 115 of 115 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="109.6" height="41.7"><title>00013B50 vsprintf_ext, 2412 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="21.0" y="129.7" width="25.5" height="24.4"><title>00012868 nand_read_units, 328 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -943,7 +944,7 @@
 <rect class="f0 sep1" x="689.1" y="202.6" width="2.7" height="2.7"><title>00001B1C gpio_deinit_hw, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <text class="m" font-size="10" x="589.3" y="85.0">00000  67/67</text>
 </g>
-<g><title>0x00C000: 95 of 95 functions reconstructed</title>
+<g><title>0x00C000: 90 of 95 functions reconstructed</title>
 <rect class="f0 sep1" x="693.8" y="88.0" width="43.7" height="26.1"><title>0000DA10 boot_check_nand, 620 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="737.5" y="88.0" width="34.4" height="26.1"><title>0000C194 soc_init_v1, 488 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="771.9" y="88.0" width="27.1" height="26.1"><title>0000C4AC soc_init_v2, 384 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -969,11 +970,11 @@
 <rect class="f0 sep1" x="730.6" y="146.4" width="14.7" height="13.1"><title>0000D6F8 fastboot_verify_segments_crc, 104 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="730.6" y="159.5" width="14.7" height="12.1"><title>0000CB80 TCT_Unprotect, 96 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="730.6" y="171.6" width="14.7" height="11.6"><title>0000C8E0 TCT_Check_Stack, 92 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="730.6" y="183.1" width="14.7" height="11.1"><title>0000CA40 sub_0000CA40, 88 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f4 sep1" x="730.6" y="183.1" width="14.7" height="11.1"><title>0000CA40 sub_0000CA40, 88 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="730.6" y="194.2" width="14.7" height="11.1"><title>0000D624 boot_run_mf_code, 88 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="745.3" y="146.4" width="10.7" height="12.3"><title>0000CC24 sub_0000CC24, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f4 sep1" x="745.3" y="146.4" width="10.7" height="12.3"><title>0000CC24 sub_0000CC24, 72 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="756.0" y="146.4" width="10.7" height="12.3"><title>0000CC88 TCT_Protect_Switch, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="766.8" y="146.4" width="10.7" height="12.3"><title>0000CCE8 sub_0000CCE8, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f4 sep1" x="766.8" y="146.4" width="10.7" height="12.3"><title>0000CCE8 sub_0000CCE8, 72 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="777.5" y="146.4" width="10.7" height="12.3"><title>0000D3E8 boot_set_ship_mode, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="788.3" y="146.4" width="10.7" height="12.3"><title>0000D9A0 boot_xmodem_update_or_reboot, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="745.3" y="158.8" width="10.6" height="12.5"><title>0000DCCC boot_maybe_start_wdog, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -988,13 +989,13 @@
 <rect class="f0 sep1" x="755.9" y="179.1" width="8.5" height="9.6"><title>0000DD1C boot_print_percent, 44 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="755.9" y="188.7" width="8.5" height="8.7"><title>0000D4A8 boot_set_progress, 40 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="755.9" y="197.4" width="8.5" height="7.8"><title>0000C700 TCT_Control_Interrupts, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="764.4" y="168.7" width="8.9" height="7.4"><title>0000CFDC sub_0000CFDC, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f4 sep1" x="764.4" y="168.7" width="8.9" height="7.4"><title>0000CFDC sub_0000CFDC, 36 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="773.3" y="168.7" width="8.9" height="7.4"><title>0000D064 TMT_Adjust_Timer, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="782.2" y="168.7" width="8.9" height="7.4"><title>0000D368 boot_assert_failed, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="791.1" y="168.7" width="7.9" height="7.4"><title>0000CA20 TCT_Control_To_System, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="764.4" y="176.1" width="7.3" height="8.0"><title>0000D398 boot_kernel_error, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="764.4" y="184.2" width="7.3" height="8.0"><title>0000D9E8 boot_mfg_install_msg, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="764.4" y="192.2" width="7.3" height="7.0"><title>0000CFC0 sub_0000CFC0, 28 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f4 sep1" x="764.4" y="192.2" width="7.3" height="7.0"><title>0000CFC0 sub_0000CFC0, 28 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="764.4" y="199.2" width="7.3" height="6.0"><title>0000CCD0 TCT_Schedule_Protected, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="771.7" y="176.1" width="7.8" height="5.7"><title>0000D04C TMT_Enable_Timer, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="779.5" y="176.1" width="6.5" height="5.7"><title>0000C69C rtos_set_idle_cb, 20 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1039,7 +1040,7 @@
 <rect class="f0 sep1" x="793.6" y="201.1" width="3.6" height="2.1"><title>0000DED8 log_stub, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="793.6" y="203.2" width="3.6" height="2.1"><title>0000DF64 thunk_memcpy, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="797.2" y="201.1" width="1.8" height="4.1"><title>0000DF68 thunk_memset, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<text class="m" font-size="10" x="696.8" y="85.0">0C000  95/95</text>
+<text class="m" font-size="10" x="696.8" y="85.0">0C000  90/95</text>
 </g>
 <g><title>0x01E000: 34 of 34 functions reconstructed</title>
 <rect class="f0 sep1" x="586.3" y="220.2" width="49.6" height="56.3"><title>0001E6B4 BN_mod_inverse, 1576 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -1222,5 +1223,10 @@
 <rect class="f0 sep1" x="791.3" y="392.3" width="7.7" height="6.8"><title>000239DC pwr_ddr_self_refresh_exit, 28 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="791.3" y="399.1" width="7.7" height="3.9"><title>000239CC pwr_ddr_self_refresh_enter, 16 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 </g>
-<text x="20" y="430" font-size="13" font-weight="600">Largest functions not yet byte-matched (bytes, GCC match score)</text>
+<text x="20" y="430" font-size="13" font-weight="600">Largest functions still unidentified (bytes)</text>
+<text class="m" font-size="11" x="20" y="457">0000CA40</text><text font-size="11" x="86" y="457">sub_0000CA40</text><rect class="f4" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">88</text>
+<text class="m" font-size="11" x="20" y="474">0000CC24</text><text font-size="11" x="86" y="474">sub_0000CC24</text><rect class="f4" x="250" y="465" width="343.6" height="9" rx="2"/><text font-size="11" x="599.6" y="474">72</text>
+<text class="m" font-size="11" x="20" y="491">0000CCE8</text><text font-size="11" x="86" y="491">sub_0000CCE8</text><rect class="f4" x="250" y="482" width="343.6" height="9" rx="2"/><text font-size="11" x="599.6" y="491">72</text>
+<text class="m" font-size="11" x="20" y="508">0000CFDC</text><text font-size="11" x="86" y="508">sub_0000CFDC</text><rect class="f4" x="250" y="499" width="171.8" height="9" rx="2"/><text font-size="11" x="427.8" y="508">36</text>
+<text class="m" font-size="11" x="20" y="525">0000CFC0</text><text font-size="11" x="86" y="525">sub_0000CFC0</text><rect class="f4" x="250" y="516" width="133.6" height="9" rx="2"/><text font-size="11" x="389.6" y="525">28</text>
 </svg>

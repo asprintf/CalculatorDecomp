@@ -8,6 +8,8 @@ Byte-matching decompilation of the **TI-Nspire CX II** firmware: the boot ROM (`
 - Its lists are in `decomp/bootloader/`, its progress files in `docs/progress/bootloader/`. Boot ROM files stay where they are: `tools/progress_history.py` reads old commits by path.
 - Shared code stays in `src/<folder>/` and must keep matching both images. New code, and the boot loader's version of a function that changed, goes to `src/bootloader/<folder>/`; a definition there wins over the shared one. Use `#ifdef BOOTLOADER` only for constants and strings (`boot/version.h`).
 - A boot loader function counts only after it was compared with the boot loader itself.
+- Shared `.S` files give both addresses in their first line (`BASE: ... SIZE: ... LOADER: ...`) and use `.ifdef BOOTLOADER` for what differs; `TARGET=bootloader python3 tools/match_s.py rom/bootloader.bin` checks them.
+- `tests/loadertest.py` needs no cases per function: it makes up inputs, stubs the calls and compares both sides. New functions are picked up by themselves.
 
 ## Boot ROM & Compiler
 - **Boot ROM image:** `rom/btrom.img.tns` (512 KB, two identical 256 KB halves; real size is `0x40000` bytes at base `0x00000000`, ARM926EJ-S, ARMv5TE, little-endian, ARM mode)
@@ -31,6 +33,7 @@ make match        # compile src/*.c with GCC 4.4.1, compare vs ROM, write docs/p
 make match-rom    # link every function, table and string at its ROM address, compare all 256 KB
 make rom          # build out/rom/btrom.img.tns (key bytes come from your ROM; KEYS=image adds the 3DES key block)
 make match-loader # compare src/ with the boot loader, write docs/progress/bootloader/match.json
+make test-loader  # run every function of src/bootloader/ against the boot loader on made-up inputs
 make match-lib    # byte-check all 7 libgcc.a objects (3,256 / 3,256 bytes)
 make test         # link out/test.elf and run Unicorn differential tests + deterministic fuzzing (.venv/bin/python)
 FAST=1 make test  # smoke cases only (no fuzz) — OK while iterating, NOT sufficient before a commit
@@ -42,10 +45,11 @@ Environment variables: `ROM` (default `rom/btrom.img.tns`), `PYTHON` (default `.
 ## Workflow for Adding Functions
 1. Pick functions from `decomp/funcs.txt` / `CHECKLIST.md` (and cross-check `docs/NOTES.md` for subsystem/MMIO names).
 2. Write clean C in `src/<folder>/<module>.c`. Each module has its own header with the same name (`drivers/gpio.c` and `drivers/gpio.h`); `libc/`, `crypto/` and `nucleus/` share `libc.h`, `ncs.h`/`ncs_bn.h` and `nucleus.h`/`nu_internal.h`, and assembly functions are in `startup/startup.h`. Include the headers of the modules you call instead of repeating `extern` prototypes across `.c` files; add new prototypes to the defining module's header (and keep global declarations matching `decomp/data_syms.tsv`).
-3. Register new symbols in `decomp/names.tsv` (and new SRAM/MMIO globals in `decomp/data_syms.tsv`).
-4. Add Unicorn differential test cases to `tests/difftest.py` (use `ROM_BASE + 0x...` so `tools/progress.py` marks them tested).
-5. New string literals or moved strings: run `python3 tools/link_rom.py --rom rom/btrom.img.tns --update-strings` to refresh `decomp/strings.tsv` (generated, never hand-edit).
-6. Run `make match && make match-rom && make match-loader && make test && make progress` before committing. Use the full `make test` (with fuzz, ~20-30 s) — `FAST=1` is only for quick iteration and must never be the last test run before a commit.
+3. Name functions, fields and globals after what they do. Use an address, offset or command number in a name only if the purpose is really unknown.
+4. Register new symbols in `decomp/names.tsv` (and new SRAM/MMIO globals in `decomp/data_syms.tsv`).
+5. Add Unicorn differential test cases to `tests/difftest.py` (use `ROM_BASE + 0x...` so `tools/progress.py` marks them tested).
+6. New string literals or moved strings: run `python3 tools/link_rom.py --rom rom/btrom.img.tns --update-strings` to refresh `decomp/strings.tsv` (generated, never hand-edit).
+7. Run `make match && make match-rom && make match-loader && make test && make test-loader && make progress` before committing. Use the full `make test` (with fuzz, ~20-30 s) — `FAST=1` is only for quick iteration and must never be the last test run before a commit.
 
 ## Hard Rules
 - **Prefer headers over duplicate `extern`s:** never copy-paste `extern` function prototypes across `.c` files when a header exists or multiple TUs call the symbol; mismatched return/parameter types break GCC 4.4.1 byte-matching silently.

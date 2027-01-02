@@ -17,7 +17,9 @@ struct PmuRegs {
     unsigned int periph_en0;        /* +0x50: one bit per peripheral, see pmu_periph_on */
     unsigned int pad_54[3];
     unsigned int periph_en1;        /* +0x60: the same for another 32 */
-    unsigned int pad_64[487];
+    unsigned int pad_64[24];
+    unsigned int reg_c4;            /* +0xC4 */
+    unsigned int pad_c8[462];
     unsigned int reg_800;           /* +0x800 */
     unsigned int reg_804;           /* +0x804 */
     unsigned int efuse0;            /* +0x808: chip ID, high word */
@@ -25,7 +27,11 @@ struct PmuRegs {
     unsigned int status;            /* +0x810: PMU_STATUS_* */
     unsigned int reg_814;           /* +0x814 */
     unsigned int reg_818;           /* +0x818 */
-    unsigned int pad_81c[5];
+    unsigned int pad_81c;
+    unsigned int reg_820;           /* +0x820 */
+    unsigned int pad_824;
+    unsigned int reg_828;           /* +0x828 */
+    unsigned int pad_82c;
     unsigned int reg_830;           /* +0x830 */
     unsigned int reg_834;           /* +0x834 */
     unsigned int pad_838;
@@ -59,20 +65,13 @@ struct PmuRegs {
 #define PMU_RAIL0_READY      0x0000000Cu
 #define PMU_RAIL1_READY      0x00000030u
 
-/* Private data of the driver. */
-struct PmuPriv {
-    unsigned char periph_bits[29];   /* +0x00: bit of each peripheral (0x80 = periph_en0, else periph_en1; 0xFF = none) */
-    unsigned char wakeup_bits[17];   /* +0x1D: bit of each wake-up source (0xFF = none) */
-    unsigned char bytes_2e[10];      /* +0x2E: 0, 1, 2, 3; not used here */
-    unsigned int saved_int_enable;   /* +0x38: interrupts enabled before a suspend */
-    unsigned int wakeup_enable;      /* +0x3C: last value written to PMU->wakeup_enable */
-    unsigned int pad_40[4];          /* +0x40 */
-    unsigned int saved_pll;          /* +0x50: PLL setting from before the clock was slowed down */
-    unsigned char freq_step;         /* +0x54: frequency step in use, 14 if not one of the table */
-    unsigned char next_freq_step;    /* +0x55: step asked for, 14 = none */
-    unsigned char rail_state[2];     /* +0x56: 0 = on, 1 or 2 = off */
-    unsigned int pad_58;             /* +0x58 */
-};
+#ifdef BOOTLOADER
+#define PMU_WAKEUP_SOURCES  18
+#else
+#define PMU_WAKEUP_SOURCES  17
+#endif
+
+struct PmuPriv;     /* pmu_priv.h */
 
 struct PmuFreqEntry {
     unsigned int min_freq;
@@ -101,7 +100,7 @@ struct PmuClient {
 
 extern struct PmuClient g_pmu_client;
 extern const struct PmuFreqTbl g_pmu_freq_tbl;
-extern const unsigned int g_pmu_wakeup_names[17];
+extern const unsigned int g_pmu_wakeup_names[PMU_WAKEUP_SOURCES];
 extern unsigned long long g_idle_ticks_mode9;
 
 unsigned int pmu_calc_pll_freq(unsigned int cfg);

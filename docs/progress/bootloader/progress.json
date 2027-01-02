@@ -1,27 +1,27 @@
 {
  "counts": {
-  "tested": 15,
-  "reconstructed": 1015,
-  "named": 94,
-  "unidentified": 1582,
-  "total": 2706,
+  "tested": 147,
+  "reconstructed": 963,
+  "named": 61,
+  "unidentified": 1593,
+  "total": 2764,
   "omitted": 0,
-  "matched": 1030,
+  "matched": 1108,
   "bytes": {
-   "tested": 7368,
-   "reconstructed": 110600,
-   "named": 13844,
-   "unidentified": 378364,
-   "total": 510176,
+   "tested": 19596,
+   "reconstructed": 108228,
+   "named": 7576,
+   "unidentified": 380876,
+   "total": 516276,
    "omitted": 0,
-   "matched": 117968
+   "matched": 127516
   },
   "groups": {
    "shared": {
-    "total": 937,
-    "matched": 937,
-    "bytes": 105404,
-    "matched_bytes": 105404
+    "total": 948,
+    "matched": 948,
+    "bytes": 106928,
+    "matched_bytes": 106928
    },
    "library": {
     "total": 15,
@@ -30,14 +30,14 @@
     "matched_bytes": 7368
    },
    "new": {
-    "total": 1754,
-    "matched": 78,
-    "bytes": 397404,
-    "matched_bytes": 5196
+    "total": 1801,
+    "matched": 145,
+    "bytes": 401980,
+    "matched_bytes": 13220
    }
   }
  },
- "percent_reconstructed": 38.06,
- "percent_bytes": 23.12,
- "percent_matched": 38.06
+ "percent_reconstructed": 40.16,
+ "percent_bytes": 24.76,
+ "percent_matched": 40.09
 }

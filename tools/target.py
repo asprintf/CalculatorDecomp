@@ -53,7 +53,7 @@ TARGETS = {t.name: t for t in (
            (0x1100, 0x1FC70), ((0xB7E0, 0xD2E0), (0x11284, 0x112A4), (0x156FC, 0x157D0)), "CHECKLIST.md"),
     Target("bootloader", "Boot loader 6.20.7", 0x11200000, 643568, "rom/bootloader.bin", "decomp/bootloader",
            "docs/progress/bootloader", (0x11200040, 0x1127E638),
-           ((0x11200040, 0x11200930), (0x112173F0, 0x11218EF0), (0x11242CEC, 0x11242D0C), (0x1121B704, 0x1121B7D8)),
+           ((0x11200040, 0x112005A0), (0x112173F0, 0x11218EF0), (0x11242CEC, 0x11242D0C), (0x1121B704, 0x1121B7D8)),
            "docs/progress/bootloader/CHECKLIST.md"),
 )}
 

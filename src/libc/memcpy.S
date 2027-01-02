@@ -1,4 +1,4 @@
-/* BASE: 0x000156FC SIZE: 0xD4 */
+/* BASE: 0x000156FC SIZE: 0xD4 LOADER: 0x1121B704 */
 /* Hand-written ARM word/block copy routine. */
 
     .arm

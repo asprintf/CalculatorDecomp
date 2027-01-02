@@ -9,12 +9,13 @@ struct FwImgHdr {
     unsigned int payload_off;     /* +0x04: where the payload starts in the image */
     const unsigned char *data;    /* +0x08: the payload in memory */
     unsigned int data_len;        /* +0x0C */
-    unsigned int stream_hdr;      /* +0x10: first word of an encoded payload */
+    unsigned int stream_hdr;      /* +0x10: first word of an encoded payload: its unpacked size */
     unsigned int off_8200;        /* +0x14: where entry 0x8200 starts */
     unsigned int len_8200;        /* +0x18: its length, 0 if there is none */
     unsigned int word_8210;       /* +0x1C */
     unsigned int load_addr;       /* +0x20: entry 0x8080, also the address to start at */
-    unsigned int flags;           /* +0x24: second word of entry 0x8080. 1 = packed, 4 = do not load */
+    unsigned int flags;           /* +0x24: second word of entry 0x8080. 1 = packed, 4 = zipped, 8 = encrypted (the
+                                     boot ROM loads only the first kind) */
     const unsigned char *prefix;  /* +0x28: header bytes that are hashed before the payload */
     unsigned int prefix_len;      /* +0x2C */
     const unsigned char *certs;   /* +0x30 */

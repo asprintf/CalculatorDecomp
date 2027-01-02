@@ -1,4 +1,4 @@
-/* BASE: 0x0000D1D4 SIZE: 0x10C */
+/* BASE: 0x0000D1D4 SIZE: 0x10C LOADER: 0x11218DE4 */
 /* Early SoC / GPIO MMIO initialization (addr, value) tables used by startup.S. */
 
     .section .rodata, "a"

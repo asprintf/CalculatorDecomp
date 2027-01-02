@@ -2,6 +2,7 @@
 /* Aladdin PMU driver (15): clocks, sleep and wake-up. */
 
 #include "pmu.h"
+#include "pmu_priv.h"
 #include "board.h"
 #include "drv.h"
 #include "libc.h"
@@ -127,13 +128,13 @@ unsigned char pmu_get_rail_state(struct PmuPriv *pmu, int idx)
     return pmu->rail_state[idx];
 }
 
-/* first wake-up source that is pending (see g_pmu_wakeup_names), or 17. */
+/* first wake-up source that is pending (see g_pmu_wakeup_names), or PMU_WAKEUP_SOURCES. */
 unsigned char pmu_find_wakeup_source(struct PmuPriv *pmu)
 {
     unsigned int status = PMU->wakeup_status;
     unsigned int i = 0;
 
-    while (i < 17) {
+    while (i < PMU_WAKEUP_SOURCES) {
         unsigned char bit = pmu->wakeup_bits[i];
         unsigned int mask = 1u << bit;
         if (bit != 0xFFu && (status & mask) != 0)
@@ -806,7 +807,7 @@ void pmu_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 /* name of a wake-up source. */
 unsigned int pmu_wakeup_source_name(unsigned int idx)
 {
-    if (idx <= 16u)
+    if (idx <= PMU_WAKEUP_SOURCES - 1)
         return g_pmu_wakeup_names[idx];
     return (unsigned int)"**unknown**";
 }

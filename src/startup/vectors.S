@@ -1,4 +1,4 @@
-/* BASE: 0x00000000 SIZE: 0x100 */
+/* BASE: 0x00000000 SIZE: 0x100 LOADER: 0x11200000 0x80 */
 /* TI-Nspire CX II BootROM: ARM exception vector table and IRQ entry stub. */
 
     .arm
@@ -34,7 +34,11 @@ vector_table:
     .word   pabt_entry              /* 0x2C */
     .word   dabt_entry              /* 0x30 */
     .word   reserved_entry          /* 0x34 */
+    .ifdef BOOTLOADER
+    .word   irq_entry - vector_table    /* 0x38: the SRAM copy at address 0 */
+    .else
     .word   irq_entry               /* 0x38 */
+    .endif
     .word   fiq_entry               /* 0x3C */
 
 /* IRQ entry — save r0-r5 and dispatch through PL190 VIC vector. */
@@ -59,4 +63,8 @@ irq_default_handler:
 .L_pmu_base:
     .word   0x90140000              /* Aladdin PMU base */
 
+    .ifdef BOOTLOADER                       /* the sleep code follows */
+    .space  0x80 - (. - vector_table), 0
+    .else
     .space  0x100 - (. - vector_table), 0
+    .endif

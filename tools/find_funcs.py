@@ -82,7 +82,8 @@ class Finder:
         self.noreturn = {self.idx(names[n]) for n in ("__stack_chk_fail",) if n in names}
         self.lib = {i: i + n for _, i, n, _ in find_libgcc(Search(self.W))}
         self.lib_words = {w for a, b in self.lib.items() for w in range(a, b)}
-        self.starts = {self.idx(a) for a in names.values() if tgt.code[0] <= a < tgt.code[1]} | {self.lo} | set(self.lib)
+        self.starts = {self.idx(a) for a in names.values() if tgt.code[0] <= a < tgt.code[1]} | {self.lo} | set(self.lib) \
+            | {b for _, b in self.asm if self.lo <= b < self.hi}
 
     def in_asm(self, i):
         return any(a <= i < b for a, b in self.asm)

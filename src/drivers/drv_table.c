@@ -5,6 +5,7 @@
 #include "drv_table.h"
 #include "gpio.h"
 #include "pmu.h"
+#include "pmu_priv.h"
 #include "serial.h"
 #include "uart.h"
 #include "model.h"

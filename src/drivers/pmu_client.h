@@ -8,7 +8,7 @@ struct Driver;
 struct Driver *pmu_get_handle(void);
 unsigned int pmu_cmd_get_on_key_level(void);
 void pmu_cmd_clear_804_bit8(void);
-unsigned int pmu_cmd_reset(void);
+void pmu_cmd_reset(void);
 int pmu_cmd_810_bit0_is_clear(void);
 void pmu_cmd_restore_clocks(void);
 unsigned char pmu_cmd_enter_sleep(unsigned int val);

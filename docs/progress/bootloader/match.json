@@ -3,6 +3,72 @@
  "flags": "-O2 -funroll-loops --param max-unroll-times=2 -mcpu=arm926ej-s -mabi=aapcs -mfloat-abi=soft -marm -fomit-frame-pointer -fno-strict-aliasing -fno-inline-small-functions -fno-builtin -ffreestanding -nostdlib -Wall",
  "generated_by": "tools/match_c.py",
  "functions": {
+  "112005A0": {
+   "name": "sram_pll_to_hz",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sram_clock.c"
+  },
+  "112005D0": {
+   "name": "sram_read_ticks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sram_clock.c"
+  },
+  "112005EC": {
+   "name": "sram_delay_us",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sram_clock.c"
+  },
+  "11200630": {
+   "name": "sram_find_clock_step",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sram_clock.c"
+  },
+  "1120065C": {
+   "name": "sram_clock_is_slowest",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sram_clock.c"
+  },
+  "11200680": {
+   "name": "sram_enter_self_refresh",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sram_clock.c"
+  },
+  "112006B8": {
+   "name": "sram_apply_pll",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sram_clock.c"
+  },
+  "11200704": {
+   "name": "sram_leave_self_refresh",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sram_clock.c"
+  },
+  "11200734": {
+   "name": "sram_speed_up",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sram_clock.c"
+  },
+  "112007A8": {
+   "name": "sram_slow_down",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sram_clock.c"
+  },
+  "11200848": {
+   "name": "sram_idle_slow",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sram_clock.c"
+  },
   "11201AE4": {
    "name": "adc_get_handle",
    "status": "match",
@@ -465,6 +531,12 @@
    "score": 1.0,
    "file": "src/drivers/mf_data.c"
   },
+  "11208EE0": {
+   "name": "mf_cmd_1004",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/mf_data_client.c"
+  },
   "11208F44": {
    "name": "mf_cmd_get_model_id",
    "status": "match",
@@ -575,9 +647,15 @@
   },
   "11209E2C": {
    "name": "sdram_size_mb_cx2",
-   "status": "differs",
-   "score": 0.714,
-   "file": "src/drivers/sdram.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/sdram.c"
+  },
+  "11209E4C": {
+   "name": "sdram_size_mb_ctrl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/sdram.c"
   },
   "1120A00C": {
    "name": "nand_geom_get",
@@ -719,9 +797,9 @@
   },
   "1120AD08": {
    "name": "spi_nand_read_spare_bytes",
-   "status": "differs",
-   "score": 0.051,
-   "file": "src/drivers/spi_nand.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi_nand.c"
   },
   "1120AD64": {
    "name": "nand_get_oob_wear_state",
@@ -1245,6 +1323,18 @@
    "score": 1.0,
    "file": "src/drivers/pmu.c"
   },
+  "1120D91C": {
+   "name": "pmu_get_rail_state",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
+  "1120D928": {
+   "name": "pmu_find_wakeup_source",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
   "1120D968": {
    "name": "pmu_wakeup_ack_all",
    "status": "match",
@@ -1257,8 +1347,86 @@
    "score": 1.0,
    "file": "src/drivers/pmu.c"
   },
+  "1120D994": {
+   "name": "pmu_find_timing",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
+  "1120D9C4": {
+   "name": "pmu_pll_idx_to_timing",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
+  "1120DA08": {
+   "name": "pmu_pack_pll_cfg",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
+  "1120DA44": {
+   "name": "pmu_select_pll_idx",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
   "1120DA84": {
    "name": "pmu_encode_clk_freq_code",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120DAD8": {
+   "name": "pmu_inc_clamp_32",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120DAE4": {
+   "name": "pmu_dec_floor_3",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/pmu.c"
+  },
+  "1120DAF0": {
+   "name": "pmu_step_clk_div",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
+  "1120DB88": {
+   "name": "pmu_transition_band",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
+  "1120DC68": {
+   "name": "pmu_apply_pending_freq",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
+  "1120DD30": {
+   "name": "pmu_restore_clocks",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
+  "1120DD80": {
+   "name": "pmu_enter_sleep_mode",
+   "status": "differs",
+   "score": 0.708,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
+  "1120DE0C": {
+   "name": "pmu_set_mode",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
+  "1120DE70": {
+   "name": "pmu_get_810_bit0",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/pmu.c"
@@ -1299,17 +1467,35 @@
    "score": 1.0,
    "file": "src/drivers/pmu.c"
   },
+  "1120E038": {
+   "name": "pmu_get_busy_level",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
   "1120E06C": {
    "name": "pmu_periph_off",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/pmu.c"
   },
+  "1120E0A4": {
+   "name": "pmu_wakeup_disable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
   "1120E104": {
    "name": "pmu_periph_on",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/pmu.c"
+  },
+  "1120E13C": {
+   "name": "pmu_wakeup_enable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
   },
   "1120E1AC": {
    "name": "pmu_wakeup_ack",
@@ -1349,9 +1535,9 @@
   },
   "1120E29C": {
    "name": "pmu_set_rail_state",
-   "status": "differs",
-   "score": 0.938,
-   "file": "src/drivers/pmu.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
   },
   "1120E2DC": {
    "name": "pmu_rails_off",
@@ -1359,10 +1545,22 @@
    "score": 1.0,
    "file": "src/drivers/pmu.c"
   },
+  "1120E304": {
+   "name": "pmu_hw_reset",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
   "1120E308": {
    "name": "pmu_drv_ioctl",
-   "status": "differs",
-   "score": 0.707,
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu.c"
+  },
+  "1120E8C8": {
+   "name": "pmu_wakeup_source_name",
+   "status": "match",
+   "score": 1.0,
    "file": "src/drivers/pmu.c"
   },
   "1120E8E4": {
@@ -1551,11 +1749,17 @@
    "score": 1.0,
    "file": "src/drivers/pmu_client.c"
   },
+  "1120EDFC": {
+   "name": "pmu_cmd_409",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu_client.c"
+  },
   "1120EE28": {
    "name": "pmu_cmd_reset",
-   "status": "differs",
-   "score": 0.0,
-   "file": "src/drivers/pmu_client.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/pmu_client.c"
   },
   "1120EE44": {
    "name": "pmu_cmd_get_apb_clock",
@@ -1817,9 +2021,9 @@
   },
   "1121048C": {
    "name": "serial_write_byte",
-   "status": "differs",
-   "score": 0.829,
-   "file": "src/drivers/serial_client.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/serial_client.c"
   },
   "112104D8": {
    "name": "console_write_byte",
@@ -2015,9 +2219,9 @@
   },
   "11210CA4": {
    "name": "uart_hw_configure",
-   "status": "differs",
-   "score": 0.871,
-   "file": "src/drivers/uart.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/uart.c"
   },
   "11210D24": {
    "name": "uart_irq_disable",
@@ -2135,15 +2339,15 @@
   },
   "11212CB8": {
    "name": "sfc_read_data",
-   "status": "differs",
-   "score": 0.5,
-   "file": "src/drivers/serial_flash.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/serial_flash.c"
   },
   "11212DB0": {
    "name": "sfc_write_data",
-   "status": "differs",
-   "score": 0.5,
-   "file": "src/drivers/serial_flash.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/serial_flash.c"
   },
   "11212EA8": {
    "name": "sfc_drv_ioctl",
@@ -2159,6 +2363,12 @@
   },
   "112134C0": {
    "name": "timer2_read_inv16",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/drivers/timer.c"
+  },
+  "112134DC": {
+   "name": "timer2_read_inv16_thunk",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/timer.c"
@@ -2843,9 +3053,9 @@
   },
   "11235DCC": {
    "name": "nand_erase_good_blocks",
-   "status": "differs",
-   "score": 0.333,
-   "file": "src/drivers/nand_client.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/nand_client.c"
   },
   "11235E74": {
    "name": "nand_read_skip_bad",
@@ -3309,6 +3519,30 @@
    "score": 1.0,
    "file": "src/boot/boot_image.c"
   },
+  "112388FC": {
+   "name": "boot_image_key_slot",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/boot_image.c"
+  },
+  "11238914": {
+   "name": "boot_image_nonce",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/boot_image.c"
+  },
+  "11238998": {
+   "name": "boot_decrypt_image",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/boot_image.c"
+  },
+  "11238A28": {
+   "name": "boot_unzip_image",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/boot_image.c"
+  },
   "11238A80": {
    "name": "boot_decompress_image",
    "status": "match",
@@ -3317,9 +3551,9 @@
   },
   "11238B7C": {
    "name": "boot_load_nand_image",
-   "status": "differs",
-   "score": 0.838,
-   "file": "src/boot/boot_image.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/boot_image.c"
   },
   "11238E28": {
    "name": "nand_part_load_image",
@@ -3413,9 +3647,9 @@
   },
   "11239368": {
    "name": "boot_power_off",
-   "status": "differs",
-   "score": 0.739,
-   "file": "src/boot/battery.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/battery.c"
   },
   "112393D4": {
    "name": "boot_reboot_or_poweroff",
@@ -3516,14 +3750,14 @@
   "11239964": {
    "name": "boot_before_jump_hook",
    "status": "differs",
-   "score": 0.0,
-   "file": "src/boot/xmodem.c"
+   "score": 0.95,
+   "file": "src/bootloader/boot/stage_times.c"
   },
   "11239A0C": {
    "name": "boot_save_load_time",
-   "status": "differs",
-   "score": 0.375,
-   "file": "src/boot/xmodem.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/stage_times.c"
   },
   "11239BE8": {
    "name": "nand_find_erased_page",
@@ -3845,9 +4079,15 @@
   },
   "11240E68": {
    "name": "device_get_tag_5200",
-   "status": "differs",
-   "score": 0.0,
-   "file": "src/boot/device_id.c"
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/device_id.c"
+  },
+  "11240E6C": {
+   "name": "device_tag_is_1",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/device_id.c"
   },
   "11240E84": {
    "name": "device_get_id_prefix",
@@ -4281,6 +4521,24 @@
    "score": 1.0,
    "file": "src/platform/board.c"
   },
+  "11243EC8": {
+   "name": "idle_enter_cb",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/idle.c"
+  },
+  "11243FC4": {
+   "name": "idle_exit_cb",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/idle.c"
+  },
+  "11243FEC": {
+   "name": "pmu_enter_mode_16",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/platform/idle.c"
+  },
   "11244230": {
    "name": "drv_broadcast_cmd_102",
    "status": "match",
@@ -4328,6 +4586,12 @@
    "status": "match",
    "score": 1.0,
    "file": "src/platform/board.c"
+  },
+  "112449F0": {
+   "name": "usb_is_active",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/usb_state.c"
   },
   "11244AF4": {
    "name": "vic_init_irq_map",
@@ -4430,6 +4694,12 @@
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/watchdog.c"
+  },
+  "11244DCC": {
+   "name": "wdog_reset",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/watchdog.c"
   },
   "11244E2C": {
    "name": "wdog_sp805_init",
@@ -5865,23 +6135,95 @@
    "score": 1.0,
    "file": "src/startup/vectors.S"
   },
+  "11200080": {
+   "name": "pwr_deep_sleep",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
+  },
+  "11200144": {
+   "name": "pwr_suspend_resume",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
+  },
+  "1120023C": {
+   "name": "pwr_loop_forever",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
+  },
+  "11200240": {
+   "name": "pwr_delay",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
+  },
+  "11200264": {
+   "name": "pwr_drain_wb",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
+  },
+  "11200270": {
+   "name": "pwr_idle",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
+  },
   "1120027C": {
    "name": "pwr_idle_ddr_refresh",
    "status": "assembly",
    "score": 1.0,
-   "file": "src/platform/sleep.S"
+   "file": "src/bootloader/platform/sleep.S"
+  },
+  "1120029C": {
+   "name": "pwr_set_clock_ddr_refresh",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
   },
   "11200348": {
    "name": "pwr_ddr_self_refresh_enter",
-   "status": "differs",
-   "score": 0.0,
-   "file": "src/platform/sleep.S"
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
   },
   "11200368": {
    "name": "pwr_ddr_self_refresh_exit",
-   "status": "differs",
-   "score": 0.0,
-   "file": "src/platform/sleep.S"
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
+  },
+  "112003B4": {
+   "name": "pwr_lcd_standby_enter",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
+  },
+  "1120042C": {
+   "name": "pwr_lcd_standby_exit",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
+  },
+  "112004A4": {
+   "name": "pwr_irq_enable",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
+  },
+  "112004B4": {
+   "name": "pwr_irq_disable",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
+  },
+  "112004C4": {
+   "name": "pwr_set_clock",
+   "status": "assembly",
+   "score": 1.0,
+   "file": "src/bootloader/platform/sleep.S"
   },
   "11217480": {
    "name": "reset_entry",
@@ -5921,14 +6263,14 @@
   },
   "11217618": {
    "name": "runtime_copy_data",
-   "status": "differs",
-   "score": 0.0,
+   "status": "assembly",
+   "score": 1.0,
    "file": "src/startup/startup.S"
   },
   "11217644": {
    "name": "runtime_zero_bss",
-   "status": "differs",
-   "score": 0.0,
+   "status": "assembly",
+   "score": 1.0,
    "file": "src/startup/startup.S"
   },
   "11217660": {
@@ -5963,8 +6305,8 @@
   },
   "112177BC": {
    "name": "vic_init_vectors",
-   "status": "differs",
-   "score": 0.0,
+   "status": "assembly",
+   "score": 1.0,
    "file": "src/startup/startup.S"
   },
   "1121780C": {
@@ -5993,8 +6335,8 @@
   },
   "11217900": {
    "name": "mmu_init_tables",
-   "status": "differs",
-   "score": 0.0,
+   "status": "assembly",
+   "score": 1.0,
    "file": "src/startup/startup.S"
   },
   "11217A88": {
@@ -6035,8 +6377,8 @@
   },
   "11217DA4": {
    "name": "soc_init_v1",
-   "status": "differs",
-   "score": 0.0,
+   "status": "assembly",
+   "score": 1.0,
    "file": "src/startup/startup.S"
   },
   "11217F8C": {
@@ -6047,8 +6389,8 @@
   },
   "112180BC": {
    "name": "soc_init_v2",
-   "status": "differs",
-   "score": 0.0,
+   "status": "assembly",
+   "score": 1.0,
    "file": "src/startup/startup.S"
   },
   "1121823C": {

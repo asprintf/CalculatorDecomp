@@ -1,7 +1,7 @@
 [
  {
   "day": "2027-01-01",
-  "sha": "worktree",
+  "sha": "2c9f7dfe7f",
   "tested": 15,
   "reconstructed": 1015,
   "named": 94,
@@ -36,6 +36,46 @@
     "matched": 78,
     "bytes": 397404,
     "matched_bytes": 5196
+   }
+  }
+ },
+ {
+  "day": "2027-01-02",
+  "sha": "worktree",
+  "tested": 147,
+  "reconstructed": 963,
+  "named": 61,
+  "unidentified": 1593,
+  "total": 2764,
+  "omitted": 0,
+  "matched": 1108,
+  "bytes": {
+   "tested": 19596,
+   "reconstructed": 108228,
+   "named": 7576,
+   "unidentified": 380876,
+   "total": 516276,
+   "omitted": 0,
+   "matched": 127516
+  },
+  "groups": {
+   "shared": {
+    "total": 948,
+    "matched": 948,
+    "bytes": 106928,
+    "matched_bytes": 106928
+   },
+   "library": {
+    "total": 15,
+    "matched": 15,
+    "bytes": 7368,
+    "matched_bytes": 7368
+   },
+   "new": {
+    "total": 1801,
+    "matched": 145,
+    "bytes": 401980,
+    "matched_bytes": 13220
    }
   }
  }

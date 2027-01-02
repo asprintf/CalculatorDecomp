@@ -94,12 +94,12 @@ void pmu_cmd_set_800_mode(unsigned int a, unsigned int b)
     drv_ioctl(pmu_get_handle(), &req);
 }
 
-unsigned int pmu_cmd_reset(void)
+void pmu_cmd_reset(void)
 {
     struct DrvReq req;
     pmu_cmd_clear_804_bit8();
     req.cmd = 0x409u;
-    return (unsigned int)drv_ioctl(pmu_get_handle(), &req);
+    drv_ioctl(pmu_get_handle(), &req);
 }
 
 unsigned int pmu_cmd_get_810_bit4(void)

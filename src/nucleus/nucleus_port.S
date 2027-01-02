@@ -1,4 +1,4 @@
-/* BASE: 0x0000C680 SIZE: 0xB54 */
+/* BASE: 0x0000C680 SIZE: 0xB54 LOADER: 0x11218290 */
 /* Reconstruction of low-level ARM RTOS port (IRQ lock, stack frames,
  * scheduler dispatch, context switch, HISR activation, and tick timer ISR). */
 
@@ -49,7 +49,7 @@
     .global rtos_set_tick_cb
     .global TMT_Timer_Interrupt
 
-.L_fatal_cb:         .word 0xA402830C
+.L_fatal_cb:         .word g_fatal_cb
 rtos_set_fatal_cb:
     push1   1  /* r1 */
     ldr     r1, .L_fatal_cb
@@ -57,7 +57,7 @@ rtos_set_fatal_cb:
     pop1    1  /* r1 */
     b       TCT_Control_To_System
 
-.L_idle_cb:          .word 0xA4028310
+.L_idle_cb:          .word g_idle_cb
 rtos_set_idle_cb:
     push1   1  /* r1 */
     ldr     r1, .L_idle_cb
@@ -65,7 +65,7 @@ rtos_set_idle_cb:
     pop1    1  /* r1 */
     bx      lr
 
-.L_switch_cb:        .word 0xA4028314
+.L_switch_cb:        .word g_switch_cb
 rtos_set_switch_cb:
     push1   1  /* r1 */
     ldr     r1, .L_switch_cb
@@ -74,10 +74,10 @@ rtos_set_switch_cb:
     bx      lr
 
 /* scheduler state pointer pool. */
-.L_sys_stack_lim:    .word 0xA4028308
+.L_sys_stack_lim:    .word g_stack_limit
 .L_irq_level_mask:   .word TCD_Interrupt_Level
 .L_task_shell_addr:  .word TCC_Task_Shell
-.L_sig_shell_addr:   .word 0x0000AA48
+.L_sig_shell_addr:   .word TCC_Signal_Shell
 .L_current_thread:       .word TCD_Current_Thread
 .L_execute_hisr:        .word TCD_Execute_HISR
 .L_execute_task:        .word TCD_Execute_Task
@@ -723,7 +723,7 @@ TCT_HISR_Shell:
 .L_current_thread_2:     .word TCD_Current_Thread
 .L_time_slice_task:     .word TMD_Time_Slice_Task
 .L_timer_hisr:       .word TMD_HISR
-                     .word 0xA4028270
+                     .word g_active_irq
 
 TMT_Set_Clock:
     ldr     r1, .L_system_clock
@@ -770,7 +770,7 @@ TMT_Retrieve_TS_Task:
     ldr     r0, [r1]
     bx      lr
 
-.L_tick_cb:          .word 0xA4028318
+.L_tick_cb:          .word g_tick_cb
 rtos_set_tick_cb:
     push1   1  /* r1 */
     ldr     r1, .L_tick_cb

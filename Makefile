@@ -9,6 +9,7 @@
 #   make rom          build out/rom/btrom.img.tns; ROM supplies the key bytes that are not in the repository
 #   make unpack IMG=path/to/bootloader.img   unpack TI's boot loader to rom/bootloader.bin
 #   make match-loader   per-function byte match against the boot loader
+#   make test-loader    run src/bootloader/ and the boot loader on the same made-up inputs
 #   make progress     regenerate badges, charts, checklist and history
 #   make toolchain    download & trim GCC 4.4.1 into toolchain/ (gitignored)
 #   make clean
@@ -25,7 +26,7 @@ LOADER ?= rom/bootloader.bin
 PYTHON ?= .venv/bin/python
 OUT    ?= out
 
-.PHONY: all build test match match-s match-lib match-rom match-loader unpack rom progress toolchain clean check-rom
+.PHONY: all build test match match-s match-lib match-rom match-loader test-loader unpack rom progress toolchain clean check-rom
 
 all: build
 
@@ -58,6 +59,11 @@ unpack:
 match-loader:
 	@test -f "$(LOADER)" || { echo "no boot loader at $(LOADER): use make unpack IMG=path/to/bootloader.img"; exit 1; }
 	TARGET=bootloader python3 tools/match_c.py $(LOADER) --write
+
+test-loader:
+	@test -f "$(LOADER)" || { echo "no boot loader at $(LOADER): use make unpack IMG=path/to/bootloader.img"; exit 1; }
+	TARGET=bootloader python3 tools/link_test.py $(OUT)
+	$(PYTHON) tests/loadertest.py $(LOADER) $(OUT)/loader/test.elf --write
 
 rom: check-rom
 	python3 tools/link_rom.py --rom $(ROM) --mirror $(if $(KEYS),--keys $(KEYS))
