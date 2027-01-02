@@ -205,5 +205,9 @@ unsigned int sdram_size_mb_cx2(void)
 {
     if (is_aladdin())
         return sdram_total_size();
+#ifdef BOOTLOADER
+    return sdram_size_mb_ctrl();
+#else
     return 0;
+#endif
 }

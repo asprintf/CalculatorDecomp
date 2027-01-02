@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Differential test of src/bootloader/: every function runs on the same inputs as the boot loader's own copy.
+"""Differential test of src/bootloader/ and the shared files with an #ifdef BOOTLOADER: every function runs on
+the same inputs as the boot loader's own copy.
 
 usage: tests/loadertest.py [--write] [-v] [-j N] [BOOTLOADER_BIN OUT/loader/test.elf] [-f NAME ...]
 
@@ -21,7 +22,7 @@ from unicorn import arm_const as A
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 os.environ["TARGET"] = "bootloader"
-import match_c, target
+import link_test, match_c, target
 
 T = target.TARGETS["bootloader"]
 BASE, RAM_END = T.base, 0x112E2000
@@ -343,7 +344,7 @@ class Tester:
                 self.pure[a] = "mem" if n.startswith(("mem", "str")) else "lib"
                 self.pure_spans.append((a, a + sizes.get(a, 0x400 if n.startswith("__") else 4)))
         self.funcs = []
-        defined = {n for f in T.c_files() if f.startswith("src/bootloader/") for n, _ in match_c.c_functions(ROOT / f)}
+        defined = {n for fs in link_test.loader_files(T) for f in fs for n, _ in match_c.c_functions(ROOT / f)}
         for n in sorted(defined, key=self.addrs.get):
             f = Func()
             f.name, f.addr, f.size = n, self.addrs[n], sizes.get(self.addrs[n], 0)
@@ -495,7 +496,7 @@ class Tester:
         n = clean = 0
         fail = None
         quiet = 0
-        while n < max_cases and (n < MIN_CASES or len(seen) < want and quiet < 500):
+        while n < max_cases and (n < MIN_CASES or (len(seen) < want or clean < 8) and quiet < 500):
             case = Case(r.getrandbits(32)) if not corpus or r.random() < 0.35 else self.mutate(r, *r.choice(corpus[-40:]))
             before = len(seen)
             cmps.clear()
@@ -538,8 +539,8 @@ class Tester:
                         c.over[h] = y
                     continue
             if reads and r.random() < 0.5:
-                a = r.choice(sorted(reads))
-                c.over[a] = self.make(r, "word")
+                a = r.choice(sorted(reads))         # now and then a pointer to registers
+                c.over[a] = self.make(r, "word") if r.random() < 0.9 else r.choice(MMIO)[0] + 0x100 * r.randrange(16)
             elif slots:
                 s, i = r.choice(slots)
                 k = self.f.proto[1][i] if s is c.args else "word"

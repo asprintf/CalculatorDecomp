@@ -11,8 +11,8 @@
 #include "timer.h"
 
 extern unsigned char g_idle_sleep_mode;
-extern unsigned long long g_idle_ticks_mode10;
-extern unsigned long long g_idle_ticks_mode11;
+extern unsigned long long g_idle_slow_ticks;
+extern unsigned long long g_idle_deep_ticks;
 
 void sha256_clock_off(void) {}
 
@@ -56,41 +56,47 @@ void gpio_pin27_set(void) { gpio_set_output(27, 1); }
 
 void gpio_pin27_clr(void) { gpio_set_output(27, 0); }
 
-/* idle task hook: sleep as deep as the drivers allow and add up the time spent in each mode. GPIO 28 is low
-   while idle, GPIO 27 high while asleep. */
+/* idle task hook: sleep as deep as the drivers allow and add up the time spent in each mode. The boot ROM also
+   shows it on two pins: GPIO 28 is low while idle, GPIO 27 high while asleep. */
 void idle_enter_cb(void)
 {
-    static const unsigned char lut[2] = { 11u, 10u };
+    static const unsigned char modes[2] = { PMU_MODE_IDLE_DEEP, PMU_MODE_IDLE_SLOW };
     unsigned int saved = TCT_Control_Interrupts((unsigned int)-1);
-    unsigned int d = Drv_Query_Max_Busy();
+    unsigned int busy = Drv_Query_Max_Busy();
 
-    if (d == 2u || pmu_cmd_apply_pending_freq() == 0u) {
+    if (busy == 2u || pmu_cmd_apply_pending_freq() == 0u) {
         unsigned char mode;
         unsigned int code;
-        unsigned int t0, t1, res;
+        unsigned int start, now, res;
 
+#ifndef BOOTLOADER
         gpio_pin28_clr();
+#endif
         mode = g_idle_sleep_mode;
         if (mode != 0u) {
             if (mode == 1u) {
-                code = 9u;
+                code = PMU_MODE_IDLE;
             } else {
-                if (d == 0u && mode == 2u)
-                    d = 1u;
-                if (d <= 1u)
-                    code = lut[d];
+                if (busy == 0u && mode == 2u)
+                    busy = 1u;
+                if (busy <= 1u)
+                    code = modes[busy];
                 else
-                    code = 9u;
+                    code = PMU_MODE_IDLE;
             }
-            t0 = timer2_read_ticks_thunk();
+            start = timer2_read_ticks_thunk();
+#ifndef BOOTLOADER
             gpio_pin27_set();
+#endif
             res = pmu_cmd_enter_sleep((unsigned char)code);
+#ifndef BOOTLOADER
             gpio_pin27_clr();
-            t1 = timer2_read_ticks_thunk();
+#endif
+            now = timer2_read_ticks_thunk();
             switch (res) {
-            case 9u:  g_idle_ticks_mode9 += (t1 - t0) & 0xFFFFu; break;
-            case 10u: g_idle_ticks_mode10 += (t1 - t0) & 0xFFFFu; break;
-            case 11u: g_idle_ticks_mode11 += (t1 - t0) & 0xFFFFu; break;
+            case PMU_MODE_IDLE:      g_idle_ticks += (now - start) & 0xFFFFu; break;
+            case PMU_MODE_IDLE_SLOW: g_idle_slow_ticks += (now - start) & 0xFFFFu; break;
+            case PMU_MODE_IDLE_DEEP: g_idle_deep_ticks += (now - start) & 0xFFFFu; break;
             default: break;
             }
         }
@@ -108,7 +114,9 @@ void gpio_pin28_pulse(void)
 
 void idle_exit_cb(void)
 {
+#ifndef BOOTLOADER
     gpio_pin28_set();
+#endif
     if (g_idle_sleep_mode)
         pmu_cmd_restore_clocks();
 }
@@ -116,14 +124,18 @@ void idle_exit_cb(void)
 void board_halt(void)
 {
     gpio_pin28_pulse();
-    pmu_cmd_set_mode(13);
+    pmu_cmd_set_mode(PMU_MODE_HALT);
 }
 
 void board_power_off(void)
 {
+#ifdef BOOTLOADER
+    pmu_cmd_set_mode(PMU_MODE_POWER_OFF);
+#else
     gpio_pin28_pulse();
-    pmu_cmd_set_mode(12);
+    pmu_cmd_set_mode(PMU_MODE_POWER_OFF);
     gpio_pins_28_27_output();
+#endif
 }
 
 int drv_broadcast_cmd_102(void)

@@ -20,7 +20,6 @@ addr	name
 0x112824B8	g_asn1_len_lut
 0x112825B0	g_crc32_table
 0x112829B0	g_sram_clock_steps
-0x112829E0	g_idle_sleep_modes
 0x11285760	g_rsa_eay_method
 0x1128621C	g_data_load_start
 0x11286324	g_data_start
@@ -125,9 +124,9 @@ addr	name
 0x112A4400	g_mmu_l2_tables
 0x112A5000	__stack_chk_guard
 0x112A5004	g_idle_sleep_mode
-0x112A5018	g_idle_ticks_mode13
-0x112A5020	g_idle_ticks_mode14
-0x112A5028	g_idle_ticks_mode15
+0x112A5018	g_idle_ticks
+0x112A5020	g_idle_slow_ticks
+0x112A5028	g_idle_deep_ticks
 0x112A5058	g_vic_state
 0x112A505C	g_vic_save
 0x112A50E0	g_wdog_state

@@ -127,14 +127,16 @@ void console_read_into(void *p)
     serial_read_byte(g_console.port, p);
 }
 
-/* send one byte; zero bytes are dropped. */
+/* send one byte; the boot ROM drops zero bytes. */
 int serial_write_byte(unsigned int id, unsigned char arg)
 {
     struct DrvReq req;
     void *h;
 
+#ifndef BOOTLOADER
     if (arg == 0)
         return 0;
+#endif
     h = serial_get_handle(id);
     if (!h)
         return -6;

@@ -913,7 +913,7 @@ addr	name	evidence
 0x11243EAC	idle_swap_sleep_mode	same code as boot ROM 0x00012E98, src/platform/board.c
 0x11243EC8	idle_enter_cb	given to rtos_set_idle_cb
 0x11243FC4	idle_exit_cb	given to rtos_set_switch_cb
-0x11243FEC	pmu_power_off	named from its code
+0x11243FEC	board_power_off	named from its code
 0x112440F4	thunk_charger_init	named from its code
 0x11244194	charger_init	named from its code
 0x11244230	drv_broadcast_cmd_102	same code as boot ROM 0x000130AC, src/platform/board.c

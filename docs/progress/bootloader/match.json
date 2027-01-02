@@ -535,7 +535,7 @@
    "name": "mf_cmd_get_tag_5200",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/mf_data_client.c"
+   "file": "src/drivers/mf_data.c"
   },
   "11208F44": {
    "name": "mf_cmd_get_model_id",
@@ -649,7 +649,7 @@
    "name": "sdram_size_mb_cx2",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/sdram.c"
+   "file": "src/drivers/sdram.c"
   },
   "11209E4C": {
    "name": "sdram_size_mb_ctrl",
@@ -1327,7 +1327,7 @@
    "name": "pmu_get_rail_state",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/pmu.c"
+   "file": "src/drivers/pmu.c"
   },
   "1120D928": {
    "name": "pmu_find_wakeup_source",
@@ -1363,7 +1363,7 @@
    "name": "pmu_pack_pll_cfg",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/pmu.c"
+   "file": "src/drivers/pmu.c"
   },
   "1120DA44": {
    "name": "pmu_select_pll_idx",
@@ -1471,7 +1471,7 @@
    "name": "pmu_get_busy_level",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/pmu.c"
+   "file": "src/drivers/pmu.c"
   },
   "1120E06C": {
    "name": "pmu_periph_off",
@@ -1483,7 +1483,7 @@
    "name": "pmu_wakeup_disable",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/pmu.c"
+   "file": "src/drivers/pmu.c"
   },
   "1120E104": {
    "name": "pmu_periph_on",
@@ -1495,7 +1495,7 @@
    "name": "pmu_wakeup_enable",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/pmu.c"
+   "file": "src/drivers/pmu.c"
   },
   "1120E1AC": {
    "name": "pmu_wakeup_ack",
@@ -1537,7 +1537,7 @@
    "name": "pmu_set_rail_state",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/pmu.c"
+   "file": "src/drivers/pmu.c"
   },
   "1120E2DC": {
    "name": "pmu_rails_off",
@@ -1555,7 +1555,7 @@
    "name": "pmu_drv_ioctl",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/pmu.c"
+   "file": "src/drivers/pmu.c"
   },
   "1120E8C8": {
    "name": "pmu_wakeup_source_name",
@@ -2023,7 +2023,7 @@
    "name": "serial_write_byte",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/serial_client.c"
+   "file": "src/drivers/serial_client.c"
   },
   "112104D8": {
    "name": "console_write_byte",
@@ -2221,7 +2221,7 @@
    "name": "uart_hw_configure",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/uart.c"
+   "file": "src/drivers/uart.c"
   },
   "11210D24": {
    "name": "uart_irq_disable",
@@ -2341,13 +2341,13 @@
    "name": "sfc_read_data",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/serial_flash.c"
+   "file": "src/drivers/serial_flash.c"
   },
   "11212DB0": {
    "name": "sfc_write_data",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/drivers/serial_flash.c"
+   "file": "src/drivers/serial_flash.c"
   },
   "11212EA8": {
    "name": "sfc_drv_ioctl",
@@ -3523,25 +3523,25 @@
    "name": "boot_image_key_slot",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/boot/boot_image.c"
+   "file": "src/bootloader/boot/image_crypt.c"
   },
   "11238914": {
    "name": "boot_image_nonce",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/boot/boot_image.c"
+   "file": "src/bootloader/boot/image_crypt.c"
   },
   "11238998": {
    "name": "boot_decrypt_image",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/boot/boot_image.c"
+   "file": "src/bootloader/boot/image_crypt.c"
   },
   "11238A28": {
    "name": "boot_unzip_image",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/boot/boot_image.c"
+   "file": "src/bootloader/boot/image_crypt.c"
   },
   "11238A80": {
    "name": "boot_decompress_image",
@@ -3553,7 +3553,7 @@
    "name": "boot_load_nand_image",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/boot/boot_image.c"
+   "file": "src/boot/boot_image.c"
   },
   "11238E28": {
    "name": "nand_part_load_image",
@@ -3649,7 +3649,7 @@
    "name": "boot_power_off",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/boot/battery.c"
+   "file": "src/boot/battery.c"
   },
   "112393D4": {
    "name": "boot_reboot_or_poweroff",
@@ -4525,19 +4525,19 @@
    "name": "idle_enter_cb",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/platform/idle.c"
+   "file": "src/platform/board.c"
   },
   "11243FC4": {
    "name": "idle_exit_cb",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/platform/idle.c"
+   "file": "src/platform/board.c"
   },
   "11243FEC": {
-   "name": "pmu_power_off",
+   "name": "board_power_off",
    "status": "match",
    "score": 1.0,
-   "file": "src/bootloader/platform/idle.c"
+   "file": "src/platform/board.c"
   },
   "11244230": {
    "name": "drv_broadcast_cmd_102",

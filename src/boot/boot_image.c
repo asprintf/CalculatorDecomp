@@ -16,7 +16,9 @@
 #include "tlv.h"
 #include "uart.h"
 #include "xmodem.h"
-
+#ifdef BOOTLOADER
+#include "image_crypt.h"
+#endif
 
 /* return 1 if this code was linked to run from SDRAM. */
 int boot_runs_from_sdram(void)
@@ -73,7 +75,11 @@ int boot_load_nand_image(unsigned int src, struct FwImgHdr *hdr, void (*progress
         return 0;
     if (boot_get_stage() != 0) {
         max_addr = 0x13E00000u;
+#ifdef BOOTLOADER
+        max_size = (unsigned int)g_image_start;
+#else
         max_size = 0xA402FCACu;     /* an SRAM address, so in practice there is no limit */
+#endif
     } else {
         max_addr = 0x11E00000u;
         max_size = 0x00C00000u;
@@ -107,7 +113,14 @@ int boot_load_nand_image(unsigned int src, struct FwImgHdr *hdr, void (*progress
         memset((void *)hdr->certs, 0, hdr->certs_len);
         return 0;
     }
+#ifdef BOOTLOADER
+    if (hdr->flags & 8u)
+        boot_decrypt_image(hdr);
+#endif
     if (hdr->flags & 4u) {
+#ifdef BOOTLOADER
+        boot_unzip_image(hdr, 60u, 100u, progress_cb);
+#endif
         memset((void *)hdr->data, 0, hdr->data_len);
     } else if (hdr->flags & 1u) {
         boot_decompress_image(hdr, 60u, 100u, progress_cb);

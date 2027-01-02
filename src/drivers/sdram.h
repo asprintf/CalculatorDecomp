@@ -17,6 +17,7 @@ unsigned int sdram_cmd_get_size_mb(void);
 void sdram_cmd_init(unsigned int val);
 void sdram_cmd_set_init_table(unsigned int count, const void *table);
 unsigned int sdram_size_mb_cx2(void);
+int sdram_size_mb_ctrl(void);     /* boot loader only */
 unsigned int sdram_cmd_get_size_bytes(void);
 void sdram_cmd_get_init_table(unsigned int val);
 unsigned int sdram_cmd_get_init_count(void);

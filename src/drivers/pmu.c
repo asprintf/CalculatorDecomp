@@ -11,6 +11,10 @@
 #include "sys_stubs.h"
 #include "timer.h"
 #include "vic.h"
+#ifdef BOOTLOADER
+#include "pmu_reset.h"
+#include "usb_state.h"
+#endif
 
 /* The sleep code in ROM and the place in SRAM it runs from. */
 extern const unsigned char g_sleep_code_rom[];
@@ -191,8 +195,14 @@ unsigned int pmu_pll_idx_to_code(int idx)
 /* pack PLL table entry into control word. */
 unsigned int pmu_pack_pll_cfg(int idx)
 {
+#ifdef BOOTLOADER
+#define PLL g_pmu_pll_tbl[idx]
+#else
     const struct PmuFreqTbl *t = &g_pmu_freq_tbl;
-    return (t->pll[idx].enable & 1u) | (t->pll[idx].mul << 24) | 0x20300u | ((t->pll[idx].bypass & 1u) << 4);
+#define PLL t->pll[idx]
+#endif
+    return (PLL.enable & 1u) | (PLL.mul << 24) | 0x20300u | ((PLL.bypass & 1u) << 4);
+#undef PLL
 }
 
 /* map clock frequency to a 2-bit code in bits 8-9 of cfg. */
@@ -319,7 +329,11 @@ int pmu_get_busy_level(struct PmuPriv *pmu)
 {
     if (pmu->rail_state[0] && pmu->rail_state[1])
         return 0;
+#ifdef BOOTLOADER
+    return usb_is_active() ? 2 : 1;
+#else
     return pmu_rails_busy_stub() != 0 ? 2 : 1;
+#endif
 }
 
 /* clear the bit of peripheral idx, which the code does once it has finished with it. This fits a clock
@@ -344,6 +358,9 @@ void pmu_wakeup_disable(struct PmuPriv *pmu, int idx)
 
     pmu->wakeup_enable = v;
     PMU->wakeup_enable = v;
+#ifdef BOOTLOADER
+    PMU->reg_c4 = pmu->wakeup_enable_c4;
+#endif
     switch (idx) {
     case 6:
         mmio_bic_locked(&PMU->power_ctrl, PMU_POWER_USB_WAKE0);
@@ -376,6 +393,9 @@ void pmu_wakeup_enable(struct PmuPriv *pmu, int idx)
 
     pmu->wakeup_enable = v;
     PMU->wakeup_enable = v;
+#ifdef BOOTLOADER
+    PMU->reg_c4 = pmu->wakeup_enable_c4;
+#endif
     PMU->reg_814 |= 1u;
     switch (idx) {
     case 6:
@@ -646,13 +666,17 @@ void pmu_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
     req->status = 0;
     switch (cmd) {
     case 1u:
-        pmu->freq_step = (PMU->pll_ctrl & PMU_PLL_BYPASS) ? 6u : 14u;
-        pmu->next_freq_step = 14u;
+        pmu->freq_step = (PMU->pll_ctrl & PMU_PLL_BYPASS) ? PMU_STEP_OSC : PMU_STEP_NONE;
+        pmu->next_freq_step = PMU_STEP_NONE;
         pmu_install_sleep_code(g_sleep_code, g_sleep_code_end);
         pmu_set_rail_state(pmu, 0u, 2u);
         pmu_set_rail_state(pmu, 1u, 2u);
         rtos_set_idle_cb(idle_enter_cb);
         rtos_set_switch_cb(idle_exit_cb);
+#ifdef BOOTLOADER
+        PMU->reg_820 |= 0x100u;
+        PMU->reg_828 |= 0x100u;
+#endif
         pmu_prepare_sleep();
         PMU->reg_83c = (PMU->reg_83c & 0xF0FFFFFFu) | 0x04000000u;
         PMU->reg_83c = (PMU->reg_83c & 0x0FFFFFFFu) | 0x40000000u;
@@ -671,15 +695,25 @@ void pmu_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         vic_save_state();
         pmu->saved_int_enable = vic_get_intenable();
         vic_clear_all_irqs();
+#ifdef BOOTLOADER
+        pmu_clear_804_bit8();
+#endif
         vic_select_irq(16);
         vic_enable_irq(16);
         break;
     case 101u:
+#ifdef BOOTLOADER
+        PMU->reg_820 |= 0x100u;
+        PMU->reg_828 |= 0x100u;
+#endif
         vic_restore_state();
         vic_disable_irq(16);
         vic_set_intenable(pmu->saved_int_enable);
         break;
     case 102u:
+#ifdef BOOTLOADER
+        pmu_clear_804_bit8();
+#endif
         vic_enable_irq(16);
         break;
     case 103u:
@@ -753,10 +787,10 @@ void pmu_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         pmu_restore_clocks(pmu);
         break;
     case 1029u:
-        req->arg0 = 6u;
+        req->arg0 = PMU_STEP_OSC;
         break;
     case 1030u:
-        req->arg0 = 5u;
+        req->arg0 = PMU_STEP_LAST;
         break;
     case 1031u:
         req->arg0 = pmu_get_810_bit0();
@@ -765,7 +799,11 @@ void pmu_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         req->arg0 = (PMU->status & PMU_STATUS_PLL_USED) >> 4;
         break;
     case 1033u:
+#ifdef BOOTLOADER
+        pmu_hw_reset();
+#else
         PMU->ctrl = PMU_CTRL_RESET;
+#endif
         break;
     case 1034u:
         req->arg0 = pmu_get_on_key_level();

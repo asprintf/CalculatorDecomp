@@ -334,7 +334,11 @@ int uart_hw_configure(struct SerialPriv *uart)
     uart->regs[UART_ECR] = 0u;
     uart->regs[UART_IFLS] = 18u;
     uart->regs[UART_DR] = 0u;
+#ifdef BOOTLOADER
+    uart->regs[UART_CR] = uart->cr_bits | UART_CR_RX | UART_CR_TX | UART_CR_ENABLE;
+#else
     uart->regs[UART_CR] = UART_CR_RX | UART_CR_TX | UART_CR_ENABLE;
+#endif
     TCT_Control_Interrupts(saved);
     return 0;
 }

@@ -4,6 +4,7 @@
 #include "serial_flash.h"
 #include "drv.h"
 #include "drv_table.h"
+#include "nucleus/nucleus.h"
 #include "timer.h"
 
 /* What sfc_read_info reports. The meaning of feature bits 29-31 is not known. */
@@ -191,16 +192,18 @@ int sfc_wait_rx_ready(struct SerialFlashPriv *sfc)
 int sfc_read_data(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int *buf, unsigned int count, unsigned int ms)
 {
     unsigned int rem = count;
-    int rc;
+    int rc = -50;
     unsigned int chunk;
     unsigned int n;
+#ifdef BOOTLOADER
+    unsigned int saved = TCT_Control_Interrupts((unsigned int)-1);
+#endif
 
     sfc_start_cmd(sfc, cfg, 0u);
-    rc = -50;
     while ((int)rem > 0) {
         rc = sfc_wait_rx_ready(sfc);
         if (rc != 0)
-            break;
+            goto done;
         if (rem >= SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]))
             chunk = SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]);
         else
@@ -215,6 +218,10 @@ int sfc_read_data(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int *
     }
     if (rc == 0 && sfc_wait_cmd_complete(sfc, ms) != 0)
         rem = count;
+done:
+#ifdef BOOTLOADER
+    TCT_Control_Interrupts(saved);
+#endif
     return (int)(count - rem);
 }
 
@@ -228,16 +235,18 @@ int sfc_wait_tx_ready(struct SerialFlashPriv *sfc)
 int sfc_write_data(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int *buf, unsigned int count, unsigned int ms)
 {
     unsigned int rem = count;
-    int rc;
+    int rc = -50;
     unsigned int chunk;
     unsigned int n;
+#ifdef BOOTLOADER
+    unsigned int saved = TCT_Control_Interrupts((unsigned int)-1);
+#endif
 
     sfc_start_cmd(sfc, cfg, 0u);
-    rc = -50;
     while ((int)rem > 0) {
         rc = sfc_wait_tx_ready(sfc);
         if (rc != 0)
-            break;
+            goto done;
         if (rem >= SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]))
             chunk = SFC_FEATURE_RX_FIFO_SIZE(sfc->regs[SFC_FEATURE]);
         else
@@ -252,6 +261,10 @@ int sfc_write_data(struct SerialFlashPriv *sfc, struct SfcCmd cfg, unsigned int 
     }
     if (rc == 0 && sfc_wait_cmd_complete(sfc, ms) != 0)
         rem = count;
+done:
+#ifdef BOOTLOADER
+    TCT_Control_Interrupts(saved);
+#endif
     return (int)(count - rem);
 }
 

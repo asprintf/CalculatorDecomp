@@ -167,7 +167,7 @@ unsigned int mf_cmd_get_dram_table_count(void)
 unsigned short mf_cmd_get_tag_5200(void)
 {
     struct DrvReq req;
-    req.cmd = 0x3EBu;
+    req.cmd = MF_CMD_GET_TAG_5200;
     req.timeout = 0;
     return mf_ioctl(&req) == 0 ? (unsigned short)req.arg0 : 0u;
 }

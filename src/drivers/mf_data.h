@@ -3,6 +3,12 @@
 
 /* mf-data driver (23): manufacturing data, boot image headers and signed block checks. */
 
+#ifdef BOOTLOADER
+#define MF_CMD_GET_TAG_5200  1004
+#else
+#define MF_CMD_GET_TAG_5200  1003
+#endif
+
 struct DrvReq;
 struct MfDesc;
 

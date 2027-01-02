@@ -5,6 +5,7 @@
 #include "board.h"
 #include "boot.h"
 #include "device_id.h"
+#include "gpio.h"
 #include "libc.h"
 #include "nucleus/nucleus.h"
 #include "pmu_client.h"
@@ -71,7 +72,7 @@ void on_key_wait_release(void)
     }
 }
 
-/* turn the device off: wait for the ON key to be released, allow the ON key and timers to wake it, then
+/* turn the device off: wait for the ON key to be released, allow the ON key and USB power to wake it, then
    deep sleep. */
 void boot_power_off(void)
 {
@@ -79,7 +80,16 @@ void boot_power_off(void)
     boot_power_off_hook();
     on_key_wait_release();
     pmu_cmd_wakeup_enable(15u);
+#ifdef BOOTLOADER
+    if (device_tag_is_1()) {
+        pmu_cmd_wakeup_enable(6u);
+    } else {
+        gpio_set_direction(28, 1);
+        pmu_cmd_wakeup_enable(17u);
+    }
+#else
     pmu_cmd_wakeup_enable(6u);
+#endif
     TCT_Control_Interrupts((unsigned int)-1);
     drv_broadcast_suspend();
     vic_clear_all_irqs();

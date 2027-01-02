@@ -6,10 +6,11 @@ Byte-matching decompilation of the **TI-Nspire CX II** firmware: the boot ROM (`
 - `tools/target.py` describes both. Tools use the boot ROM unless `TARGET=bootloader` is set.
 - **Boot loader:** `rom/bootloader.bin`, unpacked with `make unpack IMG=path/to/bootloader.img` from TI's OS update 6.4.0.74. 643,568 bytes at `0x11200000`, code up to `0x1127E638`.
 - Its lists are in `decomp/bootloader/`, its progress files in `docs/progress/bootloader/`. Boot ROM files stay where they are: `tools/progress_history.py` reads old commits by path.
-- Shared code stays in `src/<folder>/` and must keep matching both images. New code, and the boot loader's version of a function that changed, goes to `src/bootloader/<folder>/`; a definition there wins over the shared one. Use `#ifdef BOOTLOADER` only for constants and strings (`boot/version.h`).
+- Code that both images have is in `src/<folder>/` and must match both. If the boot loader's version of a function is nearly the same, keep one copy there with a small `#ifdef BOOTLOADER` around the lines, constants or struct fields that differ.
+- `src/bootloader/<folder>/` is for code only the boot loader has, and for functions that were really rewritten (an `#ifdef` would hold two whole functions). A definition there wins over the shared one.
 - A boot loader function counts only after it was compared with the boot loader itself.
 - Shared `.S` files give both addresses in their first line (`BASE: ... SIZE: ... LOADER: ...`) and use `.ifdef BOOTLOADER` for what differs; `TARGET=bootloader python3 tools/match_s.py rom/bootloader.bin` checks them.
-- `tests/loadertest.py` needs no cases per function: it makes up inputs, stubs the calls and compares both sides. New functions are picked up by themselves.
+- `tests/loadertest.py` needs no cases per function: it makes up inputs, stubs the calls and compares both sides. It covers `src/bootloader/` and every shared file with an `#ifdef BOOTLOADER`.
 
 ## Boot ROM & Compiler
 - **Boot ROM image:** `rom/btrom.img.tns` (512 KB, two identical 256 KB halves; real size is `0x40000` bytes at base `0x00000000`, ARM926EJ-S, ARMv5TE, little-endian, ARM mode)
@@ -33,7 +34,7 @@ make match        # compile src/*.c with GCC 4.4.1, compare vs ROM, write docs/p
 make match-rom    # link every function, table and string at its ROM address, compare all 256 KB
 make rom          # build out/rom/btrom.img.tns (key bytes come from your ROM; KEYS=image adds the 3DES key block)
 make match-loader # compare src/ with the boot loader, write docs/progress/bootloader/match.json
-make test-loader  # run every function of src/bootloader/ against the boot loader on made-up inputs
+make test-loader  # run the boot loader's own and #ifdef BOOTLOADER code against the boot loader on made-up inputs
 make match-lib    # byte-check all 7 libgcc.a objects (3,256 / 3,256 bytes)
 make test         # link out/test.elf and run Unicorn differential tests + deterministic fuzzing (.venv/bin/python)
 FAST=1 make test  # smoke cases only (no fuzz) — OK while iterating, NOT sufficient before a commit

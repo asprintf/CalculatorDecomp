@@ -133,9 +133,9 @@ addr	name
 0xA402FC60	TCD_Total_Tasks
 0xA402FC64	TCD_Interrupt_Count
 0xA402D4DC	g_decomp_progress
-0xA402EC30	g_idle_ticks_mode9
-0xA402EC38	g_idle_ticks_mode10
-0xA402EC40	g_idle_ticks_mode11
+0xA402EC30	g_idle_ticks
+0xA402EC38	g_idle_slow_ticks
+0xA402EC40	g_idle_deep_ticks
 0xA402EEDC	g_dma_hisr_stack
 0xA402F6E0	g_ncs_initialized
 0xA402FDC8	g_ncs_sem3

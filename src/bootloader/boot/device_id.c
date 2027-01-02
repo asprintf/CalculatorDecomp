@@ -2,8 +2,7 @@
 /* Model of this calculator. */
 
 #include "device_id.h"
-#include "device_tag.h"
-#include "mf_data_client.h"
+#include "mf_data.h"
 
 unsigned short device_get_tag_5200(void)
 {

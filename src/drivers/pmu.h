@@ -71,6 +71,21 @@ struct PmuRegs {
 #define PMU_WAKEUP_SOURCES  17
 #endif
 
+/* Modes for pmu_cmd_set_mode and pmu_cmd_enter_sleep; smaller numbers are frequency steps. */
+#ifdef BOOTLOADER
+#define PMU_MODE_IDLE       13      /* stop the CPU until an interrupt */
+#define PMU_MODE_IDLE_SLOW  14      /* the same at the slowest clock */
+#define PMU_MODE_IDLE_DEEP  15      /* the same with the SDRAM in self-refresh */
+#define PMU_MODE_POWER_OFF  16
+#define PMU_MODE_HALT       18
+#else
+#define PMU_MODE_IDLE       9
+#define PMU_MODE_IDLE_SLOW  10
+#define PMU_MODE_IDLE_DEEP  11
+#define PMU_MODE_POWER_OFF  12
+#define PMU_MODE_HALT       13
+#endif
+
 struct PmuPriv;     /* pmu_priv.h */
 
 struct PmuFreqEntry {
@@ -101,7 +116,7 @@ struct PmuClient {
 extern struct PmuClient g_pmu_client;
 extern const struct PmuFreqTbl g_pmu_freq_tbl;
 extern const unsigned int g_pmu_wakeup_names[PMU_WAKEUP_SOURCES];
-extern unsigned long long g_idle_ticks_mode9;
+extern unsigned long long g_idle_ticks;
 
 unsigned int pmu_calc_pll_freq(unsigned int cfg);
 unsigned int pmu_get_clock_freq(unsigned int sel);

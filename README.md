@@ -52,7 +52,7 @@ make progress       # regenerate the charts and checklists; never edit them by h
 
 ## Layout
 - `src/` C and assembly, sorted into `startup/ drivers/ platform/ nucleus/ boot/ libc/ crypto/`; both images use these files
-- `src/bootloader/` code only the boot loader has, and its own versions of functions that changed
+- `src/bootloader/` code only the boot loader has, and functions that were rewritten for it; small differences are an `#ifdef BOOTLOADER` in the shared file
 - `decomp/` function lists, names, globals and strings of the boot ROM; `decomp/bootloader/` the same for the boot loader
 - `docs/NOTES.md`, `docs/MMIO.md` compiler identification, memory map, hardware registers
 - `docs/progress/` generated charts and data; `docs/progress/bootloader/` for the boot loader
