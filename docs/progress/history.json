@@ -142,21 +142,21 @@
  {
   "day": "2027-01-02",
   "sha": "worktree",
-  "tested": 1137,
+  "tested": 1142,
   "reconstructed": 19,
   "named": 0,
-  "unidentified": 5,
+  "unidentified": 0,
   "total": 1161,
   "omitted": 0,
   "bytes": {
-   "tested": 118396,
+   "tested": 118692,
    "reconstructed": 2956,
    "named": 0,
-   "unidentified": 296,
+   "unidentified": 0,
    "total": 121648,
    "omitted": 0,
-   "matched": 121352
+   "matched": 121648
   },
-  "matched": 1156
+  "matched": 1161
  }
 ]

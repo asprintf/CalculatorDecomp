@@ -40,7 +40,9 @@ LIBGCC_SPANS = (
     (0x0001FAA0, 0x0001FBE4),  # _arm_cmpdf2.o
     (0x0001FBE4, 0x0001FC40),  # _arm_fixdfsi.o
 )
-ASM_SPAN = re.compile(r"/\*\s*BASE:\s*0x([0-9A-Fa-f]+)\s+SIZE:\s*0x([0-9A-Fa-f]+)\s*\*/")
+# boot ROM address and size; what may follow is the address in the boot loader (see match_s.py)
+ASM_SPAN = re.compile(r"/\*\s*BASE:\s*0x([0-9A-Fa-f]+)\s+SIZE:\s*0x([0-9A-Fa-f]+)"
+                      r"(?:\s+LOADER:[\s0-9A-Fa-fx]+)?\s*\*/")
 
 
 def _in_span(addr, spans):
