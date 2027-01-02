@@ -42,14 +42,15 @@ int zipfs_unregister(void);
 int zipfs_register(void);
 void zipfs_reclaim(unsigned int dev);
 void zipfs_release(unsigned int dev);
-int zipfs_freespace(unsigned int dev);
+int zipfs_freespace(unsigned int dev, unsigned char *cluster_sectors, unsigned short *sector_size,
+                    unsigned int *free_clusters, unsigned int *clusters);
 int zipfs_get_format_info(unsigned int dev);
-int zipfs_rename(void);
+int zipfs_rename(const char *path, const char *new_path);
 int zipfs_remove_dir(const char *path);
 int zipfs_make_dir(const char *path);
 int zipfs_flush(int fd);
 int zipfs_truncate(int fd);
-int zipfs_get_attributes(void);
+int zipfs_get_attributes(unsigned char *attributes, const char *path);
 int zipfs_set_attributes(void);
 int zipfs_utime(void);
 int zipfs_delete(const char *path);

@@ -7,7 +7,8 @@
 struct FlashDevPart {
     unsigned int first_block;       /* +0x00 */
     unsigned int blocks;            /* +0x04 */
-    unsigned int reserved_08[2];
+    unsigned int block_pages;       /* +0x08: this and the page size are filled in when the device is opened */
+    unsigned int page_size;         /* +0x0C */
     char label[16];                 /* +0x10 */
 };
 

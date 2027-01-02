@@ -14,7 +14,7 @@ their order, the return value, saved registers, and all memory written.
 -v       one line per function, with the conditional instructions that only went one way
 
 The unpacking functions of zlib run on real packed data instead, and the zip reader and ZIPFS on real files as well, see
-tests/loader_zlib.py.
+tests/loader_zlib.py. LOGFS and the NAND devices under it also run on a simulated NAND, see tests/loader_logfs.py.
 """
 import argparse, bisect, multiprocessing, os, random, re, struct, subprocess, sys, zlib
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 os.environ["TARGET"] = "bootloader"
 sys.path.insert(0, str(ROOT / "tests"))
-import link_test, loader_zlib, match_c, target
+import link_test, loader_logfs, loader_zlib, match_c, target
 
 T = target.TARGETS["bootloader"]
 BASE, RAM_END = T.base, 0x112E2000
@@ -629,6 +629,7 @@ def show(t):
 
 TESTER = None
 ZLIB_PARTS = 6
+LOGFS_PARTS = 12
 
 
 def work(i):
@@ -639,13 +640,26 @@ def work(i):
         return TESTER.funcs[i].name, 0, 0, 0, "test harness: " + traceback.format_exc()[-600:], []
 
 
-def work_zlib(part):
+def set_ranges():
     TESTER.base, TESTER.ram_end, TESTER.elf_base, TESTER.elf_end, TESTER.passes = BASE, RAM_END, ELF_BASE, ELF_END, passes
+
+
+def work_zlib(part):
+    set_ranges()
     try:
         return (loader_zlib.test if part < ZLIB_PARTS else loader_zlib.test_zip)(TESTER, part % ZLIB_PARTS, ZLIB_PARTS)
     except Exception:
         import traceback
         return {"inflate" if part < ZLIB_PARTS else "zip_extract_packed": "test harness: " + traceback.format_exc()[-600:]}, 0, {}
+
+
+def work_logfs(part):
+    set_ranges()
+    try:
+        return loader_logfs.test(TESTER, part, LOGFS_PARTS)
+    except Exception:
+        import traceback
+        return {"logfs_mount": "test harness: " + traceback.format_exc()[-600:]}, 0, False
 
 
 def zlib_results(parts):
@@ -676,14 +690,17 @@ def main():
     todo.sort(key=lambda i: -TESTER.funcs[i].size)
     packed = [i for i in todo if TESTER.funcs[i].name in loader_zlib.NAMES]
     todo = [i for i in todo if i not in packed]
-    res, parts = {}, []
+    logs = any(TESTER.funcs[i].name in loader_logfs.CALLED for i in todo)
+    res, parts, runs = {}, [], []
     with ProcessPoolExecutor(min(a.jobs, len(todo) + len(packed) or 1), multiprocessing.get_context("fork")) as pool:
         jobs = [pool.submit(work_zlib, n) for n in range(2 * ZLIB_PARTS if packed else 0)]
+        log_jobs = [pool.submit(work_logfs, n) for n in range(LOGFS_PARTS if logs else 0)]
         names = {pool.submit(work, i): TESTER.funcs[i].name for i in todo}
         try:
             for job in as_completed(names):
                 res[names[job]] = job.result()
             parts = [job.result() for job in jobs]
+            runs = [job.result() for job in log_jobs]
         except BrokenProcessPool:
             sys.exit("loadertest: a worker process crashed, probably in Unicorn; not finished: "
                      + " ".join(sorted(set(names.values()) - set(res))[:40]))
@@ -694,6 +711,12 @@ def main():
                 res[name] = (*res.get(name, (name, 0, 0, 0))[:4], error, [])
         print(f"loadertest: {sum(n for _, n, _ in parts[:ZLIB_PARTS]):,} packed streams and "
               f"{sum(n for _, n, _ in parts[ZLIB_PARTS:])} zip files unpacked by both")
+    if runs:
+        for bad, _, _ in runs:
+            for name, error in bad.items():
+                res[name] = (*res.get(name, (name, 0, 0, 0))[:4], error, [])
+        print(f"loadertest: {sum(n for _, n, _ in runs)} runs of LOGFS on a simulated NAND"
+              + ("" if any(used for *_, used in runs) else ", without a real flash: there is no rom/flash.img"))
     bad = got = want = cases = 0
     for f in TESTER.funcs:
         if f.name not in res:

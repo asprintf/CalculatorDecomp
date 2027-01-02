@@ -5319,6 +5319,516 @@
    "score": 1.0,
    "file": "src/bootloader/fs/drives.c"
   },
+  "1123B900": {
+   "name": "logfs_is_erased",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123B930": {
+   "name": "logfs_unregister",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123B954": {
+   "name": "logfs_register",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BAD0": {
+   "name": "logfs_reclaim",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BAE8": {
+   "name": "logfs_release",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BB00": {
+   "name": "logfs_get_format_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BB24": {
+   "name": "logfs_remove_dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BB4C": {
+   "name": "logfs_make_dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BB74": {
+   "name": "logfs_flush",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BB9C": {
+   "name": "logfs_truncate",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BBC4": {
+   "name": "logfs_set_attributes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BBE8": {
+   "name": "logfs_utime",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BC08": {
+   "name": "logfs_disk_abort",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BC2C": {
+   "name": "logfs_get_current_dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BC8C": {
+   "name": "logfs_free_current_dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BC94": {
+   "name": "logfs_find_done",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BCBC": {
+   "name": "logfs_clear_file",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BD14": {
+   "name": "logfs_make_current_dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BE28": {
+   "name": "logfs_freespace",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BEB4": {
+   "name": "logfs_format",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BF0C": {
+   "name": "logfs_free_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BF64": {
+   "name": "logfs_delete_file",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123BFC4": {
+   "name": "logfs_check_file_continuity",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123C038": {
+   "name": "logfs_find_file",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123C084": {
+   "name": "logfs_find_next",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123C1FC": {
+   "name": "logfs_find_first",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123C308": {
+   "name": "logfs_get_attributes",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123C42C": {
+   "name": "logfs_delete",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123C538": {
+   "name": "logfs_read_good_pages",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123C5C4": {
+   "name": "logfs_write_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123C5EC": {
+   "name": "logfs_read_partial",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123C680": {
+   "name": "logfs_read_file",
+   "status": "differs",
+   "score": 0.903,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123C7A0": {
+   "name": "logfs_scan_file_system",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123C93C": {
+   "name": "logfs_alloc_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123CA04": {
+   "name": "logfs_write_partial",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123CB00": {
+   "name": "logfs_clean_partial",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123CBE4": {
+   "name": "logfs_rename",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123CD48": {
+   "name": "logfs_scan_partial",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123CE04": {
+   "name": "logfs_end_partial",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123CEC8": {
+   "name": "logfs_write_pages",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D018": {
+   "name": "logfs_write_buffer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D09C": {
+   "name": "logfs_clean_file",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D2B0": {
+   "name": "logfs_count_pages",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D374": {
+   "name": "logfs_check_file",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D414": {
+   "name": "logfs_create_file",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D4E0": {
+   "name": "logfs_write",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D5C8": {
+   "name": "logfs_read",
+   "status": "differs",
+   "score": 0.986,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D6DC": {
+   "name": "logfs_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D76C": {
+   "name": "logfs_seek",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D770": {
+   "name": "logfs_open",
+   "status": "differs",
+   "score": 0.87,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D968": {
+   "name": "logfs_unmount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123D9E0": {
+   "name": "logfs_mount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123DB94": {
+   "name": "logfs_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs.c"
+  },
+  "1123DBB8": {
+   "name": "logfs_dev_remove",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123DBBC": {
+   "name": "logfs_dev_create",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123DC48": {
+   "name": "logfs_dev_check",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123DC7C": {
+   "name": "logfs_dev_erase_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123DCF0": {
+   "name": "logfs_dev_find_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123DDEC": {
+   "name": "logfs_dev_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123DE48": {
+   "name": "logfs_dev_alloc",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123DF40": {
+   "name": "logfs_dev_move",
+   "status": "differs",
+   "score": 0.889,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123E0E4": {
+   "name": "logfs_dev_set_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123E1D0": {
+   "name": "logfs_dev_read_header",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123E270": {
+   "name": "logfs_dev_io_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123E338": {
+   "name": "logfs_dev_io",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123E3E0": {
+   "name": "logfs_dev_get_block_state",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123E478": {
+   "name": "logfs_dev_scan",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123E5CC": {
+   "name": "logfs_dev_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123E748": {
+   "name": "logfs_dev_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123E788": {
+   "name": "logfs_dev_open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/logfs_dev.c"
+  },
+  "1123E888": {
+   "name": "nand_part_dev_remove",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_part_dev.c"
+  },
+  "1123E88C": {
+   "name": "nand_part_dev_create",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_part_dev.c"
+  },
+  "1123E8F4": {
+   "name": "nand_part_dev_check",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_part_dev.c"
+  },
+  "1123E928": {
+   "name": "nand_part_dev_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_part_dev.c"
+  },
+  "1123EA40": {
+   "name": "nand_part_dev_io",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_part_dev.c"
+  },
+  "1123EAB8": {
+   "name": "nand_part_dev_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_part_dev.c"
+  },
+  "1123EAE8": {
+   "name": "nand_part_dev_open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_part_dev.c"
+  },
+  "1123EBA0": {
+   "name": "nand_dev_remove",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_dev.c"
+  },
+  "1123EBA4": {
+   "name": "nand_dev_create",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_dev.c"
+  },
+  "1123EBC0": {
+   "name": "nand_dev_check",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_dev.c"
+  },
+  "1123EBF0": {
+   "name": "nand_dev_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_dev.c"
+  },
+  "1123EC80": {
+   "name": "nand_dev_io",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_dev.c"
+  },
+  "1123ED70": {
+   "name": "nand_dev_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_dev.c"
+  },
+  "1123EDA0": {
+   "name": "nand_dev_find_good_blocks",
+   "status": "differs",
+   "score": 0.54,
+   "file": "src/bootloader/fs/nand_dev.c"
+  },
+  "1123EE24": {
+   "name": "nand_dev_open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/fs/nand_dev.c"
+  },
   "1123EEC8": {
    "name": "path_to_slashes",
    "status": "match",

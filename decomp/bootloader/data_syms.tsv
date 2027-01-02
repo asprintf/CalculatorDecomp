@@ -80,6 +80,9 @@ addr	name
 0x11294A88	g_keypad_ptr
 0x11294A8C	g_power_animation
 0x11294AC0	g_verbose_log
+0x11294AC4	g_logfs_dev_driver
+0x11294AD8	g_nand_part_dev_driver
+0x11294AEC	g_nand_dev_driver
 0x11294B00	g_zip_disk_driver
 0x11294B14	g_read_buffer_size
 0x11294B18	g_write_buffer_size
@@ -151,6 +154,7 @@ addr	name
 0x112A3590	g_dma_hisr_obj
 0x112A35E8	g_dma_hisr_stack
 0x112A3DEC	g_misc_id
+0x112A3DF8	g_logfs_pool
 0x112A3DFC	g_zipfs_pool
 0x112A3E00	g_open_files_ready
 0x112A3E04	g_open_files

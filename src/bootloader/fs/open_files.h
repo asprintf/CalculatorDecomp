@@ -6,7 +6,7 @@
 #define OPEN_FILES_MAX 10
 
 struct FileBuffer {
-    unsigned int block;             /* +0x00 */
+    unsigned int page;              /* +0x00: of the file */
     unsigned int start;             /* +0x04: of the data in the file (reading) or in the buffer (writing) */
     unsigned int len;               /* +0x08 */
     unsigned char *data;            /* +0x0C */

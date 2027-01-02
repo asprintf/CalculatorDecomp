@@ -15,7 +15,11 @@ struct FileDevInfo {
 enum {
     FILE_DEV_GET_INFO = 10,
     FILE_DEV_ERASE = 12,
-    FILE_DEV_SET_SIZE = 13
+    FILE_DEV_SET_SIZE = 13,
+    FILE_DEV_SET_PART = 14,
+    FILE_DEV_ALLOC_BLOCK = 15,      /* the last three are only for LOGFS, see logfs.h */
+    FILE_DEV_FREE_BLOCK = 16,
+    FILE_DEV_READ_HEADER = 17
 };
 
 /* Functions of a device driver. */
@@ -41,18 +45,19 @@ struct FileSystemOps {
     int (*remove)(const char *path);                                        /* +0x24 */
     int (*utime)(void);                                                     /* +0x28 */
     int (*set_attributes)(void);                                            /* +0x2C */
-    int (*get_attributes)(void);                                            /* +0x30 */
+    int (*get_attributes)(unsigned char *attributes, const char *path);     /* +0x30 */
     int (*truncate)(int fd);                                                /* +0x34 */
     int (*flush)(int fd);                                                   /* +0x38 */
     int (*make_dir)(const char *path);                                      /* +0x3C */
     int (*remove_dir)(const char *path);                                    /* +0x40 */
-    int (*rename)(void);                                                    /* +0x44 */
+    int (*rename)(const char *path, const char *new_path);                  /* +0x44 */
     int (*find_first)(struct DirEntry *entry, char *pattern);               /* +0x48 */
     int (*find_next)(struct DirEntry *entry);                               /* +0x4C */
     int (*find_done)(struct DirEntry *entry);                               /* +0x50 */
     int (*format)(unsigned int dev, const void *params);                    /* +0x54 */
     int (*get_format_info)(unsigned int dev);                               /* +0x58 */
-    int (*freespace)(unsigned int dev);                                     /* +0x5C */
+    int (*freespace)(unsigned int dev, unsigned char *cluster_sectors, unsigned short *sector_size,
+                     unsigned int *free_clusters, unsigned int *clusters);  /* +0x5C */
     int (*make_current_dir)(unsigned int dev, const char *path, char **dir);    /* +0x60 */
     int (*free_current_dir)(unsigned int dev, char *dir);                   /* +0x64 */
     int (*get_current_dir)(unsigned int dev, int unused, char *dst);        /* +0x68 */
@@ -66,7 +71,10 @@ struct DirEntry {
     char short_ext[4];              /* +0x009 */
     char name[256];                 /* +0x00D */
     unsigned char attributes;       /* +0x10D */
-    unsigned short times[9];        /* +0x10E */
+    unsigned char created_hundredths;   /* +0x10E */
+    unsigned short created_time;    /* +0x110 */
+    unsigned short created_date;    /* +0x112 */
+    unsigned short other_times[6];  /* +0x114 */
     unsigned int size;              /* +0x120 */
     unsigned int reserved_124;
     void *search;                   /* +0x128: the file system's own data */
@@ -89,7 +97,16 @@ enum {
     FS_ERR_READ_ONLY = -3021,
     FS_ERR_NOT_FOUND = -3024,
     FS_ERR_MEMORY = -3031,
+    FS_ERR_NO_SPACE = -3032,
+    FS_ERR_IN_USE = -3037,
     FS_ERR_IO_COMMAND = -3051
+};
+
+struct FileMount {
+    unsigned int unknown_00[5];
+    unsigned short drive;           /* +0x14 */
+    unsigned short dev;             /* +0x16 */
+    unsigned int unknown_18[4];
 };
 
 int NU_Register_File_System(const char *name, const struct FileSystemOps *ops);
@@ -108,6 +125,8 @@ int file_dev_ioctl(unsigned int dev, int cmd, void *arg);
 int file_dev_io(unsigned int dev, unsigned int sector, void *buf, unsigned short count, int reading);
 int file_dev_get_data(unsigned int dev, void *data, char *name);
 int file_dev_set_data(unsigned int dev, void *data, const char *name);
+struct FileMount *file_mount_of_path(const char *path);     /* 0 if there is no such drive */
+int file_dev_check(unsigned int dev);       /* 0 if it is there */
 int mount_get_data(unsigned int dev, void *data);
 int mount_set_data(unsigned int dev, void *data);
 int mount_get_current_dir(unsigned int dev, char **dir);

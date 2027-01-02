@@ -103,7 +103,8 @@ void zipfs_release(unsigned int dev)
     console_printf("OS FS: %s: dh: %d\n", "zipfs_release", dev);
 }
 
-int zipfs_freespace(unsigned int dev)
+int zipfs_freespace(unsigned int dev, unsigned char *cluster_sectors, unsigned short *sector_size,
+                    unsigned int *free_clusters, unsigned int *clusters)
 {
     console_printf("OS FS: %s: dh: %d\n", "zipfs_freespace", dev);
     return 0;
@@ -115,7 +116,7 @@ int zipfs_get_format_info(unsigned int dev)
     return 0;
 }
 
-int zipfs_rename(void)
+int zipfs_rename(const char *path, const char *new_path)
 {
     console_printf("OS FS: %s\n", "zipfs_rename");
     return FS_ERR_READ_ONLY;
@@ -145,7 +146,7 @@ int zipfs_truncate(int fd)
     return FS_ERR_READ_ONLY;
 }
 
-int zipfs_get_attributes(void)
+int zipfs_get_attributes(unsigned char *attributes, const char *path)
 {
     console_printf("OS FS: %s\n", "zipfs_get_attributes");
     return 0;
