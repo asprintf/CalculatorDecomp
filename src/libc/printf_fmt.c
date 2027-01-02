@@ -84,9 +84,9 @@ int fmt_double_efg(int spec, char *buf, const double *valp, int prec, int flags)
     if ((w[3] & 0x7FF0) == 0x7FF0) {
         /* All mantissa bits clear means infinity. */
         if (!((((unsigned short *)w)[3] & 0xF) | w[2] | w[1] | w[0]))
-            strcpy_inline(buf, "INF");
+            strcpy(buf, "INF");
         else
-            strcpy_inline(buf, "NaN");
+            strcpy(buf, "NaN");
         return strlen(buf);
     }
     if (!(flags & 8))

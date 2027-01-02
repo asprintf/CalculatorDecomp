@@ -93,7 +93,7 @@ unsigned int boot_get_version_u32(void)
         i++;
     }
     if (strlen(s) != 0u)
-        val = (unsigned int)atoi_simple(s);
+        val = (unsigned int)atoi(s);
     return (val & 0xFFFFu) | (unsigned int)VER_MAJOR << 24 | VER_MINOR << 16;
 }
 
@@ -136,7 +136,7 @@ void boot_print_banner_info(void)
 }
 
 /* search up to max bytes before NUL for target byte. */
-const unsigned char *memchr_nz(const unsigned char *s, unsigned int max, unsigned char target)
+const unsigned char *strnchr(const unsigned char *s, unsigned int max, unsigned char target)
 {
     unsigned int i = 0;
 

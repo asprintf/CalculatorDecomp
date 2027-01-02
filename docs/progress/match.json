@@ -2829,7 +2829,7 @@
    "score": 1.0
   },
   "0000FEE0": {
-   "name": "memchr_nz",
+   "name": "strnchr",
    "status": "match",
    "score": 1.0
   },
@@ -3804,7 +3804,7 @@
    "score": 1.0
   },
   "00013764": {
-   "name": "dmc_free_if_in_pool",
+   "name": "free",
    "status": "match",
    "score": 1.0
   },
@@ -3814,7 +3814,7 @@
    "score": 1.0
   },
   "0001379C": {
-   "name": "pool_alloc_or_fallback",
+   "name": "malloc",
    "status": "match",
    "score": 1.0
   },
@@ -3859,7 +3859,7 @@
    "score": 1.0
   },
   "000152C8": {
-   "name": "atoi_simple",
+   "name": "atoi",
    "status": "match",
    "score": 1.0
   },
@@ -3939,7 +3939,7 @@
    "score": 1.0
   },
   "00015F80": {
-   "name": "strcpy_inline",
+   "name": "strcpy",
    "status": "match",
    "score": 1.0
   },

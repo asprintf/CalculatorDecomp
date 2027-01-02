@@ -45,7 +45,7 @@ int display_init(struct Driver *drv)
         goto fail;
     size = info.height * info.width * 2;
     disp->size = size;
-    disp->buffer = pool_alloc_or_fallback(size);
+    disp->buffer = malloc(size);
     if (!disp->buffer)
         goto fail;
     memset(disp->buffer, 0, size);
@@ -209,7 +209,7 @@ void display_close(struct Driver *drv)
     if (disp->buffered)
         display_stop_buffering(disp);
     if (disp->buffer)
-        dmc_free_if_in_pool(disp->buffer);
+        free(disp->buffer);
     if (disp->capture_sem[3])
         SMC_Delete_Semaphore(disp->capture_sem);
 }

@@ -4,7 +4,7 @@
 #include "libc.h"
 
 /* standard atoi (skip whitespace, optional +/- sign, decimal digits). */
-int atoi_simple(const char *s)
+int atoi(const char *s)
 {
     int neg = 0;
     unsigned int val = 0;
@@ -134,7 +134,7 @@ int va_arg_double_abs(va_list *ap, double *out)
 }
 
 /* copy NUL-terminated string from src to dst. */
-void strcpy_inline(char *dst, const char *src)
+char *strcpy(char *dst, const char *src)
 {
     unsigned int i = 0;
     char c;
@@ -144,4 +144,5 @@ void strcpy_inline(char *dst, const char *src)
         dst[i] = c;
         i++;
     } while (c != 0);
+    return dst;
 }

@@ -22,7 +22,7 @@
 <rect class="f0 sep1" x="21.0" y="173.7" width="18.3" height="16.2"><title>0001317C wdog_sp805_init, 156 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="21.0" y="189.9" width="18.3" height="14.1"><title>00012004 nand_write_skip_bad, 136 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="21.0" y="204.0" width="18.3" height="13.7"><title>000134BC nand_find_erased_page, 132 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="21.0" y="217.7" width="18.3" height="13.3"><title>0001379C pool_alloc_or_fallback, 128 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="21.0" y="217.7" width="18.3" height="13.3"><title>0001379C malloc, 128 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="21.0" y="231.0" width="18.3" height="12.9"><title>000139B0 pool_alloc_from_ranges, 124 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="39.3" y="154.2" width="14.4" height="15.8"><title>00013820 pool_add_range, 120 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="39.3" y="170.0" width="14.4" height="13.7"><title>000124D0 nand_load_info, 104 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -77,7 +77,7 @@
 <rect class="f0 sep1" x="83.4" y="206.0" width="8.8" height="7.7"><title>00012ED4 idle_enable_sleep, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="83.4" y="213.7" width="8.8" height="7.7"><title>0001332C vic_select_fiq, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="83.4" y="221.5" width="8.8" height="7.7"><title>00013354 vic_select_irq, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="83.4" y="229.2" width="8.8" height="7.7"><title>00013764 dmc_free_if_in_pool, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="83.4" y="229.2" width="8.8" height="7.7"><title>00013764 free, 36 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="83.4" y="237.0" width="8.8" height="6.9"><title>00012540 nand_page_align_down, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="92.2" y="197.4" width="7.7" height="7.9"><title>00012EB4 gpio_pins_28_27_output, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="99.9" y="197.4" width="7.7" height="7.9"><title>0001303C gpio_pin28_pulse, 32 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -266,13 +266,13 @@
 <rect class="f0 sep1" x="233.5" y="277.4" width="24.2" height="15.8"><title>000156FC memcpy_words, 212 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="257.7" y="242.2" width="15.5" height="17.7"><title>000153FC memcmp, 152 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="273.2" y="242.2" width="14.7" height="17.7"><title>000157E8 reverse_bytes, 144 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="257.7" y="259.9" width="17.1" height="14.3"><title>000152C8 atoi_simple, 136 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="257.7" y="259.9" width="17.1" height="14.3"><title>000152C8 atoi, 136 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="274.8" y="259.9" width="13.1" height="14.3"><title>00015F14 err_tbl_lookup_str, 104 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="257.7" y="274.2" width="15.1" height="10.5"><title>00015BD4 va_arg_double_abs, 88 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="257.7" y="284.7" width="15.1" height="8.6"><title>00015398 rand_r, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="272.8" y="274.2" width="8.5" height="11.0"><title>00015350 rand, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="281.3" y="274.2" width="6.6" height="11.0"><title>000155FC strlen, 40 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="272.8" y="285.2" width="6.2" height="8.1"><title>00015F80 strcpy_inline, 28 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="272.8" y="285.2" width="6.2" height="8.1"><title>00015F80 strcpy, 28 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="279.0" y="285.2" width="5.3" height="8.1"><title>000157D0 isspace, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="284.4" y="285.2" width="3.6" height="6.1"><title>000153EC srand, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="284.4" y="291.2" width="3.6" height="2.0"><title>00015494 memcpy, 4 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -743,7 +743,7 @@
 <rect class="f0 sep1" x="520.7" y="257.1" width="11.2" height="11.0"><title>0000F1E0 boot_check_battery, 68 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="520.7" y="268.1" width="11.2" height="10.3"><title>0000FF90 crypto_verify_sig_sizes, 64 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="520.7" y="278.4" width="11.2" height="9.7"><title>0000E3D4 keypad_only_enter, 60 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="520.7" y="288.0" width="11.2" height="9.7"><title>0000FEE0 memchr_nz, 60 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="520.7" y="288.0" width="11.2" height="9.7"><title>0000FEE0 strnchr, 60 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="531.9" y="244.9" width="9.7" height="10.5"><title>0000F510 console_drain_input, 56 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="541.5" y="244.9" width="9.0" height="10.5"><title>0000E274 keypad_total_pressed, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="550.5" y="244.9" width="9.0" height="10.5"><title>0000EBA8 nand_print_info, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>

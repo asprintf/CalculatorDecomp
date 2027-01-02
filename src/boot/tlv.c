@@ -316,19 +316,19 @@ unsigned int version_parse_dotted(const char *s, unsigned int len)
     if (len <= 99u) {
         memset(buf, 0, 100u);
         memcpy(buf, s, len);
-        dot1 = (char *)memchr_nz((const unsigned char *)buf, 100u, '.');
+        dot1 = (char *)strnchr((const unsigned char *)buf, 100u, '.');
         if (dot1) {
             unsigned int a;
             *dot1++ = '\0';
-            a = (unsigned int)atoi_simple(buf);
-            dot2 = (char *)memchr_nz((const unsigned char *)dot1, 100u - (unsigned int)(dot1 - buf), '.');
+            a = (unsigned int)atoi(buf);
+            dot2 = (char *)strnchr((const unsigned char *)dot1, 100u - (unsigned int)(dot1 - buf), '.');
             if (dot2) {
                 unsigned char b8;
                 unsigned short c16;
                 *dot2++ = '\0';
                 v = a << 24;
-                b8 = (unsigned char)atoi_simple(dot1);
-                c16 = (unsigned short)atoi_simple(dot2);
+                b8 = (unsigned char)atoi(dot1);
+                c16 = (unsigned short)atoi(dot2);
                 v = (v + c16) + ((unsigned int)b8 << 16);
             }
         }
@@ -384,7 +384,7 @@ int ascii_parse_uint_bounded(const char *s, unsigned int len)
     } else {
         memset(buf, 0, 100u);
         memcpy(buf, s, len);
-        val = atoi_simple(buf);
+        val = atoi(buf);
     }
     return val;
 }

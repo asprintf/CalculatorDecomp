@@ -498,7 +498,7 @@ int nand_find_erased_page(unsigned int addr)
 {
     unsigned int start = nand_block_align_down(addr);
     unsigned int end = start + nand_get_block_size();
-    unsigned int *buf = pool_alloc_or_fallback(2048);
+    unsigned int *buf = malloc(2048);
 
     if (buf) {
         while (addr < end) {
@@ -506,12 +506,12 @@ int nand_find_erased_page(unsigned int addr)
             if (nand_read_units(addr, buf, step) == 0)
                 break;
             if (*buf == 0xFFFFFFFFu) {
-                dmc_free_if_in_pool(buf);
+                free(buf);
                 goto out;
             }
             addr += nand_get_page_size();
         }
-        dmc_free_if_in_pool(buf);
+        free(buf);
     }
     addr = (unsigned int)-1;
 out:

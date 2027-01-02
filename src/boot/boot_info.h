@@ -52,7 +52,7 @@ unsigned int thunk_boot_get_version_u32(void);
 int boot_get_version_if_stage5(void);
 void boot_print_clocks(void);
 void boot_print_banner_info(void);
-const unsigned char *memchr_nz(const unsigned char *s, unsigned int max, unsigned char target);
+const unsigned char *strnchr(const unsigned char *s, unsigned int max, unsigned char target);
 unsigned char version_major(unsigned int v);
 unsigned char version_minor(unsigned int v);
 unsigned short version_build(unsigned int v);

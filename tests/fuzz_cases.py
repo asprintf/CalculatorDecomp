@@ -189,13 +189,13 @@ def iter_fuzz_cases(seed=20261225):
     for _ in range(1500):
         s = _rand_bytes(r, 32)
         yield ("sum8_checksum", ROM_BASE + 0x0000F3C8, (B, r.randint(0, 32)), {B: s}, (), True)
-        yield ("memchr_nz", ROM_BASE + 0x0000FEE0, (B, r.randint(0, 32), r.getrandbits(8)), {B: s}, (), True)
+        yield ("strnchr", ROM_BASE + 0x0000FEE0, (B, r.randint(0, 32), r.getrandbits(8)), {B: s}, (), True)
         yield ("reverse_bytes", ROM_BASE + 0x000157E8, (B, r.randint(0, 32)), {B: s}, ((B, 32),), False)
 
     for _ in range(1500):
         n = r.randint(0, 32)
         src = bytes(r.randint(1, 255) for _ in range(n)) + b"\x00"
-        yield ("strcpy_inline", ROM_BASE + 0x00015F80, (B, B2), {B: b"\xCC" * 40, B2: src}, ((B, 40),), False)
+        yield ("strcpy", ROM_BASE + 0x00015F80, (B, B2), {B: b"\xCC" * 40, B2: src}, ((B, 40),), False)
 
     for _ in range(2000):
         v = _u32(r)

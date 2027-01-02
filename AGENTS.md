@@ -10,7 +10,7 @@ Byte-matching decompilation of the **TI-Nspire CX II** firmware: the boot ROM (`
 - `src/bootloader/<folder>/` is for code only the boot loader has, and for functions that were really rewritten (an `#ifdef` would hold two whole functions). A definition there wins over the shared one.
 - A boot loader function counts only after it was compared with the boot loader itself.
 - Shared `.S` files give both addresses in their first line (`BASE: ... SIZE: ... LOADER: ...`) and use `.ifdef BOOTLOADER` for what differs; `TARGET=bootloader python3 tools/match_s.py rom/bootloader.bin` checks them.
-- `tests/loadertest.py` needs no cases per function: it makes up inputs, stubs the calls and compares both sides. It covers `src/bootloader/` and every shared file with an `#ifdef BOOTLOADER`. zlib's `inflate` and its helpers run on real packed data instead (`tests/loader_zlib.py`).
+- `tests/loadertest.py` needs no cases per function: it makes up inputs, stubs the calls and compares both sides. It covers `src/bootloader/` and every shared file with an `#ifdef BOOTLOADER`. zlib's `inflate` and its helpers run on real packed data instead, and the zip reader on real zip files as well (`tests/loader_zlib.py`).
 
 ## Boot ROM & Compiler
 - **Boot ROM image:** `rom/btrom.img.tns` (512 KB, two identical 256 KB halves; real size is `0x40000` bytes at base `0x00000000`, ARM926EJ-S, ARMv5TE, little-endian, ARM mode)
@@ -24,7 +24,7 @@ Byte-matching decompilation of the **TI-Nspire CX II** firmware: the boot ROM (`
   - Most of `boot/`, `drivers/`, `platform/`, `startup/`: `-Os -fstack-protector`
   - `nucleus/` and `libc/`: `-O2`
   - `crypto/`: `-Os`, without the stack protector
-  - `bootloader/zlib/`: `-Os -fno-inline`. These are the original zlib 1.2.3 files: never edit them beyond the two lines at the top. `zutil.c` also maps `malloc` and `free` to our names for them.
+  - `bootloader/zlib/`: `-Os -fno-inline`. These are the original zlib 1.2.3 files: never edit them beyond the two lines at the top.
   - `boot/fatal_err.c`: `-O2 -fno-omit-frame-pointer -mapcs-frame`, the only code with APCS frames
 - **Layout of `src/`:** `startup/` (vectors, MMU), `drivers/` (one file per driver, `*_client.c` for the calls into it), `platform/` (interrupt controller, model, board, tables), `nucleus/`, `boot/` (boot flow, update, TLV, keypad), `libc/`, `crypto/`. Files follow ROM order: put a function in the file that owns its address range. Headers are included by name alone.
 - See `docs/NOTES.md` for `libgcc.a` proof, subsystem anchors, and the CX II MMIO map.

@@ -13,9 +13,12 @@ their order, the return value, saved registers, and all memory written.
 --write  list the functions that passed in decomp/bootloader/tested.txt (read by tools/progress.py)
 -v       one line per function, with the conditional instructions that only went one way
 
-The unpacking functions of zlib run on real packed data instead, see tests/loader_zlib.py.
+The unpacking functions of zlib run on real packed data instead, and the zip reader on real files as well, see
+tests/loader_zlib.py.
 """
 import argparse, bisect, multiprocessing, os, random, re, struct, subprocess, sys, zlib
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 from unicorn import Uc, UcError, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_BLOCK, UC_HOOK_CODE, UC_HOOK_MEM_READ, \
     UC_HOOK_MEM_WRITE, UC_HOOK_MEM_UNMAPPED
@@ -43,7 +46,7 @@ M32 = 0xFFFFFFFF
 MIN_CASES, MAX_CASES, MAX_BLOCKS, MAX_CALLS = 24, 1500, 20000, 120
 ALL_BLOCKS = 800000                         # all cases of one function: long loops get fewer cases
 # Small functions without side effects run for real, so their results mean something.
-PURE = ("memcpy", "memcpy_words", "memset", "memcmp", "strlen", "strncpy", "strcpy_inline", "memchr_nz", "posix_ptr_valid")
+PURE = ("memcpy", "memcpy_words", "memset", "memcmp", "strlen", "strncpy", "strcpy", "strnchr", "posix_ptr_valid")
 SIZES = {"DrvReq": 40}                      # what a callee may write through a pointer to this struct
 
 WORDS = struct.Struct("<1024I")
@@ -146,10 +149,15 @@ class Side:
             uc.emu_stop()
         elif not self.lo <= a < self.hi and a != TRAP:
             p = self.t.pure.get(a)
-            if p and not (p == "mem" and uc.reg_read(REGS[2]) > 0x8000) or self.t.in_pure(a) and not p:
+            if p and not (p == "mem" and (uc.reg_read(REGS[2]) > 0x8000 or self.past_end(a))) or self.t.in_pure(a) and not p:
                 return
             self.why = "call"
             uc.emu_stop()
+
+    def past_end(self, a):
+        """True if a memory function would run over the end of the address space: Unicorn can crash on that."""
+        regs = REGS[:1] if self.t.by_addr[a] in ("memset", "strlen", "strnchr") else REGS[:2]
+        return any(self.uc.reg_read(x) >= 0xFFFF0000 for x in regs)
 
     def on_write(self, uc, access, a, size, value, _):
         if not STACK <= a < STACK_END:
@@ -359,6 +367,9 @@ class Tester:
             if n in PURE or n.startswith(("__aeabi_", "__gnu_", "__div", "__udiv", "__mod", "__cmp", "__ge", "__le", "__clz")):
                 self.pure[a] = "mem" if n.startswith(("mem", "str")) else "lib"
                 self.pure_spans.append((a, a + sizes.get(a, 0x400 if n.startswith("__") else 4)))
+        # the size of some library functions is not known: they end where the next other function starts
+        others = sorted(a for a in sizes if a not in self.pure)
+        self.pure_spans = [(a, min([end] + others[bisect.bisect_right(others, a):][:1])) for a, end in self.pure_spans]
         self.funcs = []
         defined = {n for fs in link_test.loader_files(T) for f in fs for n, _ in match_c.c_functions(ROOT / f)}
         for n in sorted(defined, key=self.addrs.get):
@@ -630,10 +641,10 @@ def work(i):
 def work_zlib(part):
     TESTER.base, TESTER.ram_end, TESTER.elf_base, TESTER.elf_end, TESTER.passes = BASE, RAM_END, ELF_BASE, ELF_END, passes
     try:
-        return loader_zlib.test(TESTER, part, ZLIB_PARTS)
+        return (loader_zlib.test if part < ZLIB_PARTS else loader_zlib.test_zip)(TESTER, part % ZLIB_PARTS, ZLIB_PARTS)
     except Exception:
         import traceback
-        return {"inflate": "test harness: " + traceback.format_exc()[-600:]}, 0, {}
+        return {"inflate" if part < ZLIB_PARTS else "zip_extract_packed": "test harness: " + traceback.format_exc()[-600:]}, 0, {}
 
 
 def zlib_results(parts):
@@ -664,11 +675,24 @@ def main():
     todo.sort(key=lambda i: -TESTER.funcs[i].size)
     packed = [i for i in todo if TESTER.funcs[i].name in loader_zlib.NAMES]
     todo = [i for i in todo if i not in packed]
-    with multiprocessing.get_context("fork").Pool(min(a.jobs, len(todo) + len(packed) or 1)) as pool:
-        parts = pool.imap_unordered(work_zlib, range(ZLIB_PARTS) if packed else ())
-        res = {r[0]: r for r in pool.imap_unordered(work, todo)}
-        if packed:
-            res.update({r[0]: r for r in zlib_results(list(parts))})
+    res, parts = {}, []
+    with ProcessPoolExecutor(min(a.jobs, len(todo) + len(packed) or 1), multiprocessing.get_context("fork")) as pool:
+        jobs = [pool.submit(work_zlib, n) for n in range(2 * ZLIB_PARTS if packed else 0)]
+        names = {pool.submit(work, i): TESTER.funcs[i].name for i in todo}
+        try:
+            for job in as_completed(names):
+                res[names[job]] = job.result()
+            parts = [job.result() for job in jobs]
+        except BrokenProcessPool:
+            sys.exit("loadertest: a worker process crashed, probably in Unicorn; not finished: "
+                     + " ".join(sorted(set(names.values()) - set(res))[:40]))
+    if packed:
+        res.update({r[0]: r for r in zlib_results(parts[:ZLIB_PARTS])})
+        for bad, n, _ in parts[ZLIB_PARTS:]:    # the zip reader: both made-up inputs and real files have to pass
+            for name, error in bad.items():
+                res[name] = (*res.get(name, (name, 0, 0, 0))[:4], error, [])
+        print(f"loadertest: {sum(n for _, n, _ in parts[:ZLIB_PARTS]):,} packed streams and "
+              f"{sum(n for _, n, _ in parts[ZLIB_PARTS:])} zip files unpacked by both")
     bad = got = want = cases = 0
     for f in TESTER.funcs:
         if f.name not in res:

@@ -5,6 +5,7 @@
 #include "auth_tables.h"
 #include "drv.h"
 #include "tlv.h"
+#include "zip.h"
 
 /* slot of the AES key for boot images. */
 int boot_image_key_slot(void)

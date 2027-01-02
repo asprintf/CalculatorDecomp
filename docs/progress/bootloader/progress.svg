@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="656" role="img" aria-label="Reconstruction progress: 48.1% of functions, 31.5% of code bytes">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="656" role="img" aria-label="Reconstruction progress: 49.6% of functions, 32.3% of code bytes">
 <style>
 .bg{fill:#fff}.sep{stroke:#fff;stroke-width:2}.sep1{stroke:#fff;stroke-width:1}text{font-family:system-ui,sans-serif;fill:#191919}.m{fill:#666}
 .f0{fill:#f47230}.f1{fill:#0f4a96}.f2{fill:#257de0}.f3{fill:#84b9f3}.f4{fill:#d0d7de}
@@ -8,12 +8,12 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II Boot loader 6.20.7: 1323/2764 functions byte-matched (47.9%), 31.2% of code bytes</text>
-<text class="m" font-size="11" x="20" y="46">Byte-matched: 966 functions shared with the boot ROM, 15 from libgcc, 342 of 1783 new. Tiles: 8 KB bands; cells: functions sized by bytes.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">1323</tspan></text>
-<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">7</tspan></text>
-<rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">55</tspan></text>
-<rect class="f4" x="494" y="55" width="11" height="11" rx="2"/><text font-size="12" x="510" y="65">unidentified <tspan class="m">1379</tspan></text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II Boot loader 6.20.7: 1363/2764 functions byte-matched (49.3%), 31.9% of code bytes</text>
+<text class="m" font-size="11" x="20" y="46">Byte-matched: 966 functions shared with the boot ROM, 15 from libgcc, 382 of 1783 new. Tiles: 8 KB bands; cells: functions sized by bytes.</text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">1363</tspan></text>
+<rect class="f1" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">tested, not matched <tspan class="m">9</tspan></text>
+<rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">53</tspan></text>
+<rect class="f4" x="494" y="55" width="11" height="11" rx="2"/><text font-size="12" x="510" y="65">unidentified <tspan class="m">1339</tspan></text>
 <g><title>0x044000: 42 of 74 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="38.0" height="55.3"><title>11245688 inflate, 5488 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="59.0" y="88.0" width="11.0" height="12.1"><title>1124530C inflateCopy, 348 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -144,7 +144,7 @@
 <rect class="f0 sep1" x="92.4" y="236.4" width="6.4" height="10.0"><title>11218358 TCT_Build_Task_Stack, 172 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="66.3" y="246.3" width="7.2" height="7.7"><title>112187F0 TCT_Unprotect_Specific, 148 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="66.3" y="254.0" width="7.2" height="7.5"><title>11218AA0 TCT_Activate_HISR, 144 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="66.3" y="261.5" width="7.2" height="6.9"><title>11218F3C pool_alloc_or_fallback, 132 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="66.3" y="261.5" width="7.2" height="6.9"><title>11218F3C malloc, 132 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="66.3" y="268.4" width="7.2" height="6.7"><title>11219150 pool_alloc_from_ranges, 128 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="73.5" y="246.3" width="6.4" height="7.3"><title>11218404 TCT_Build_HISR_Stack, 124 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="79.9" y="246.3" width="6.4" height="7.3"><title>11218FC0 pool_add_range, 124 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
@@ -164,7 +164,7 @@
 <rect class="f3 sep1" x="85.8" y="263.7" width="4.2" height="5.0"><title>11219298 uprintf, 56 bytes, named</title></rect>
 <rect class="f0 sep1" x="85.8" y="268.6" width="4.2" height="3.2"><title>11218310 TCT_Control_Interrupts, 36 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="85.8" y="271.8" width="4.2" height="3.2"><title>11218C74 TMT_Adjust_Timer, 36 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="90.0" y="263.7" width="4.0" height="3.4"><title>11218F04 dmc_free_if_in_pool, 36 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="90.0" y="263.7" width="4.0" height="3.4"><title>11218F04 free, 36 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="93.9" y="263.7" width="2.6" height="3.4"><title>11218C5C TMT_Enable_Timer, 24 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="96.6" y="263.7" width="2.2" height="3.4"><title>112182AC rtos_set_idle_cb, 20 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="90.0" y="267.1" width="2.8" height="2.7"><title>112182C4 rtos_set_switch_cb, 20 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
@@ -207,7 +207,7 @@
 <rect class="f4 sep1" x="96.2" y="337.2" width="2.6" height="2.3"><title>1125E460 sub_1125E460, 16 bytes, unidentified</title></rect>
 <text class="m" font-size="10" x="24.0" y="287.0">5E000  0/22</text>
 </g>
-<g><title>0x032000: 4 of 32 functions reconstructed</title>
+<g><title>0x032000: 6 of 32 functions reconstructed</title>
 <rect class="f4 sep1" x="21.0" y="354.5" width="33.9" height="29.9"><title>11233F48 sub_11233F48, 2724 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="21.0" y="384.4" width="33.9" height="18.6"><title>11232ED0 sub_11232ED0, 1700 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="54.9" y="354.5" width="26.7" height="16.4"><title>11232238 __aeabi_dmul, 1180 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
@@ -217,7 +217,7 @@
 <rect class="f4 sep1" x="69.6" y="370.9" width="12.1" height="12.8"><title>11233574 sub_11233574, 416 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="81.7" y="370.9" width="9.4" height="12.8"><title>112326D4 __gedf2, 324 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="91.1" y="370.9" width="7.7" height="12.8"><title>112328C8 sub_112328C8, 264 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="69.6" y="383.7" width="8.2" height="7.8"><title>11232B00 sub_11232B00, 172 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="69.6" y="383.7" width="8.2" height="7.8"><title>11232B00 strncmp, 172 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="69.6" y="391.5" width="8.2" height="6.0"><title>112339CC sub_112339CC, 132 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="69.6" y="397.4" width="8.2" height="5.6"><title>11233E2C sub_11233E2C, 124 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="77.9" y="383.7" width="6.9" height="6.6"><title>11233EA8 sub_11233EA8, 124 bytes, unidentified</title></rect>
@@ -226,7 +226,7 @@
 <rect class="f0 sep1" x="84.8" y="383.7" width="7.2" height="4.8"><title>11232818 __aeabi_d2iz, 92 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="91.9" y="383.7" width="6.8" height="4.8"><title>11233D48 sub_11233D48, 88 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="84.8" y="388.5" width="4.8" height="6.5"><title>11232874 __aeabi_d2uiz, 84 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="89.6" y="388.5" width="4.8" height="6.5"><title>11232AAC sub_11232AAC, 84 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="89.6" y="388.5" width="4.8" height="6.5"><title>11232AAC strcmp, 84 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="94.4" y="388.5" width="4.4" height="6.5"><title>112329D0 sub_112329D0, 76 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="84.8" y="394.9" width="5.7" height="4.7"><title>11232A30 sub_11232A30, 72 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="84.8" y="399.6" width="5.7" height="3.4"><title>11232A78 sub_11232A78, 52 bytes, unidentified</title></rect>
@@ -240,7 +240,7 @@
 <rect class="f4 sep1" x="94.2" y="401.1" width="3.1" height="1.9"><title>11233F24 sub_11233F24, 16 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="97.2" y="401.1" width="1.5" height="1.0"><title>11233A50 sub_11233A50, 4 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="97.2" y="402.0" width="1.5" height="1.0"><title>11233E14 sub_11233E14, 4 bytes, unidentified</title></rect>
-<text class="m" font-size="10" x="24.0" y="351.5">32000  4/32</text>
+<text class="m" font-size="10" x="24.0" y="351.5">32000  6/32</text>
 </g>
 <g><title>0x024000: 0 of 35 functions reconstructed</title>
 <rect class="f4 sep1" x="100.8" y="75.0" width="24.2" height="51.2"><title>11225B78 sub_11225B78, 2640 bytes, unidentified</title></rect>
@@ -1557,7 +1557,7 @@
 <rect class="f0 sep1" x="469.3" y="310.1" width="5.4" height="5.9"><title>11241AE4 asn1_hdr_len, 68 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="474.7" y="310.1" width="5.1" height="5.9"><title>112408FC sub_112408FC, 64 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="479.8" y="310.1" width="4.8" height="5.9"><title>11240498 sub_11240498, 60 bytes, unidentified</title></rect>
-<rect class="f0 sep1" x="458.2" y="316.0" width="5.0" height="5.6"><title>11241948 memchr_nz, 60 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="458.2" y="316.0" width="5.0" height="5.6"><title>11241948 strnchr, 60 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="458.2" y="321.6" width="5.0" height="5.6"><title>11241D68 asn1_decode_80a0, 60 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="458.2" y="327.3" width="5.0" height="4.9"><title>11240A80 sub_11240A80, 52 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="458.2" y="332.2" width="5.0" height="4.9"><title>11241914 sub_11241914, 52 bytes, unidentified</title></rect>
@@ -1999,83 +1999,83 @@
 <rect class="f4 sep1" x="531.6" y="256.8" width="13.5" height="9.3"><title>11270074 sub_11270074, 268 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="531.6" y="266.1" width="13.5" height="4.4"><title>11271140 sub_11271140, 128 bytes, unidentified</title></rect>
 </g>
-<g><title>0x042000: 36 of 90 functions reconstructed</title>
+<g><title>0x042000: 76 of 90 functions reconstructed</title>
 <rect class="f0 sep1" x="486.6" y="272.5" width="19.2" height="16.1"><title>112423C0 tlv_verify_signed_image, 660 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="505.8" y="272.5" width="14.0" height="16.1"><title>11242B0C mmu_init_sdram_tables, 480 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="519.7" y="272.5" width="12.7" height="16.1"><title>1124220C tlv_verify_cert_header, 436 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="532.4" y="272.5" width="12.7" height="16.1"><title>112435D8 sub_112435D8, 436 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="486.6" y="288.6" width="11.9" height="14.0"><title>11243AD4 sub_11243AD4, 356 bytes, unidentified</title></rect>
+<rect class="f1 sep1" x="532.4" y="272.5" width="12.7" height="16.1"><title>112435D8 zip_extract_packed, 436 bytes, tested</title></rect>
+<rect class="f0 sep1" x="486.6" y="288.6" width="11.9" height="14.0"><title>11243AD4 zip_open_source, 356 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="486.6" y="302.6" width="11.9" height="13.8"><title>112427DC tlv_parse_header_desc, 352 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="486.6" y="316.4" width="11.9" height="10.5"><title>11242088 tlv_parse_version_flags, 268 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="486.6" y="326.9" width="11.9" height="9.9"><title>11243EC8 idle_enter_cb, 252 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="498.5" y="288.6" width="10.5" height="10.4"><title>11242F38 sub_11242F38, 232 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="509.0" y="288.6" width="9.8" height="10.4"><title>112431A8 sub_112431A8, 216 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="518.7" y="288.6" width="9.6" height="10.4"><title>112433A0 sub_112433A0, 212 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="528.3" y="288.6" width="8.5" height="10.4"><title>11243978 sub_11243978, 188 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="498.5" y="288.6" width="10.5" height="10.4"><title>11242F38 zip_check_header, 232 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="509.0" y="288.6" width="9.8" height="10.4"><title>112431A8 zip_file_read_packed, 216 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="518.7" y="288.6" width="9.6" height="10.4"><title>112433A0 zip_extract_stored, 212 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="528.3" y="288.6" width="8.5" height="10.4"><title>11243978 zip_file_open_buffered, 188 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="536.8" y="288.6" width="8.3" height="10.4"><title>11242724 tlv_init_header_desc, 184 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="498.5" y="299.0" width="9.3" height="8.9"><title>11243C8C sub_11243C8C, 176 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="498.5" y="307.8" width="9.3" height="8.1"><title>11243108 sub_11243108, 160 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="498.5" y="299.0" width="9.3" height="8.9"><title>11243C8C zip_open_inner, 176 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f1 sep1" x="498.5" y="307.8" width="9.3" height="8.1"><title>11243108 zip_file_seek, 160 bytes, tested</title></rect>
 <rect class="f0 sep1" x="498.5" y="315.9" width="9.3" height="7.1"><title>11242698 tlv_collect_tags_8010, 140 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="498.5" y="322.9" width="9.3" height="7.1"><title>11243474 sub_11243474, 140 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="498.5" y="330.0" width="9.3" height="6.9"><title>112438F0 sub_112438F0, 136 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="507.8" y="299.0" width="8.3" height="7.4"><title>1124386C sub_1124386C, 132 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="498.5" y="322.9" width="9.3" height="7.1"><title>11243474 zip_print_error, 140 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="498.5" y="330.0" width="9.3" height="6.9"><title>112438F0 zip_find_entry, 136 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="507.8" y="299.0" width="8.3" height="7.4"><title>1124386C zip_cursor_next, 132 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="516.1" y="299.0" width="7.6" height="7.4"><title>11242194 ascii_parse_uint_bounded, 120 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="523.7" y="299.0" width="7.3" height="7.4"><title>11243280 sub_11243280, 116 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="531.0" y="299.0" width="7.1" height="7.4"><title>11243020 sub_11243020, 112 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="538.0" y="299.0" width="7.1" height="7.4"><title>11243098 sub_11243098, 112 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="523.7" y="299.0" width="7.3" height="7.4"><title>11243280 zip_file_read, 116 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="531.0" y="299.0" width="7.1" height="7.4"><title>11243020 zip_find_data, 112 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="538.0" y="299.0" width="7.1" height="7.4"><title>11243098 zip_file_read_stored, 112 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="507.8" y="306.4" width="6.9" height="6.8"><title>11242DAC mmu_set_l1_section, 100 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="507.8" y="313.2" width="6.9" height="6.5"><title>112437C0 sub_112437C0, 96 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="507.8" y="319.7" width="6.9" height="5.7"><title>11243A80 sub_11243A80, 84 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="507.8" y="325.4" width="6.9" height="5.7"><title>11243C38 sub_11243C38, 84 bytes, unidentified</title></rect>
-<rect class="f3 sep1" x="507.8" y="331.1" width="6.9" height="5.7"><title>11243D50 zip_mem_file_size, 84 bytes, named</title></rect>
+<rect class="f0 sep1" x="507.8" y="313.2" width="6.9" height="6.5"><title>112437C0 zip_extract_to, 96 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="507.8" y="319.7" width="6.9" height="5.7"><title>11243A80 zip_read_nand, 84 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="507.8" y="325.4" width="6.9" height="5.7"><title>11243C38 zip_open, 84 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="507.8" y="331.1" width="6.9" height="5.7"><title>11243D50 zip_mem_file_size, 84 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="514.6" y="306.4" width="6.5" height="5.8"><title>11242D44 Dyn_Alloc_Zero_Words, 80 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="521.1" y="306.4" width="6.2" height="5.8"><title>11243820 sub_11243820, 76 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="521.1" y="306.4" width="6.2" height="5.8"><title>11243820 zip_read_memory, 76 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="527.3" y="306.4" width="6.2" height="5.8"><title>11243E2C crc32_buf_strided, 76 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="533.4" y="306.4" width="5.8" height="5.8"><title>1124293C u32_to_hex_str, 72 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f3 sep1" x="539.3" y="306.4" width="5.8" height="5.8"><title>11243DA4 zip_mem_read_file, 72 bytes, named</title></rect>
+<rect class="f0 sep1" x="539.3" y="306.4" width="5.8" height="5.8"><title>11243DA4 zip_mem_read_file, 72 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="514.6" y="312.1" width="5.1" height="6.2"><title>11242654 hex_str_to_u16, 68 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="514.6" y="318.3" width="5.1" height="6.2"><title>11242AC8 mmu_unmap_ap0_sections, 68 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="514.6" y="324.5" width="5.1" height="6.2"><title>112432F4 sub_112432F4, 68 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="514.6" y="330.7" width="5.1" height="6.2"><title>11243550 sub_11243550, 68 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="519.8" y="312.1" width="6.1" height="5.2"><title>11243594 sub_11243594, 68 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="519.8" y="317.4" width="6.1" height="5.2"><title>11243A3C sub_11243A3C, 68 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="519.8" y="322.6" width="6.1" height="4.9"><title>11243510 sub_11243510, 64 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="514.6" y="324.5" width="5.1" height="6.2"><title>112432F4 zip_inflate_piece, 68 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="514.6" y="330.7" width="5.1" height="6.2"><title>11243550 zip_inflate_init_header, 68 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="519.8" y="312.1" width="6.1" height="5.2"><title>11243594 zip_inflate_init, 68 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="519.8" y="317.4" width="6.1" height="5.2"><title>11243A3C zip_count_files, 68 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="519.8" y="322.6" width="6.1" height="4.9"><title>11243510 zip_file_close, 64 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="519.8" y="327.6" width="6.1" height="4.6"><title>11242984 hex_char_to_nibble, 60 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="519.8" y="332.2" width="6.1" height="4.6"><title>11242A00 fill_64k_pages, 60 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="525.9" y="312.1" width="4.8" height="5.4"><title>11242A3C sdram_size_mb_clamped, 56 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="530.7" y="312.1" width="4.8" height="5.4"><title>11242E5C sub_11242E5C, 56 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="535.5" y="312.1" width="4.8" height="5.4"><title>11242E94 sub_11242E94, 56 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="540.3" y="312.1" width="4.8" height="5.4"><title>11242EE0 sub_11242EE0, 56 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="525.9" y="317.6" width="5.4" height="4.9"><title>1124334C sub_1124334C, 56 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="531.2" y="317.6" width="5.0" height="4.9"><title>1124378C sub_1124378C, 52 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="530.7" y="312.1" width="4.8" height="5.4"><title>11242E5C zip_entry_is_empty, 56 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="535.5" y="312.1" width="4.8" height="5.4"><title>11242E94 zip_entry_has_data, 56 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="540.3" y="312.1" width="4.8" height="5.4"><title>11242EE0 zip_read, 56 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="525.9" y="317.6" width="5.4" height="4.9"><title>1124334C zip_close, 56 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="531.2" y="317.6" width="5.0" height="4.9"><title>1124378C zip_extract, 52 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="536.2" y="317.6" width="4.6" height="4.9"><title>112429C0 div_ceil_u32, 48 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="540.9" y="317.6" width="4.2" height="4.9"><title>11242A9C sdram_top_region_2, 44 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="525.9" y="322.5" width="4.5" height="4.1"><title>11242A74 sdram_top_region_1, 40 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="525.9" y="326.6" width="4.5" height="3.7"><title>11242E38 stack_guard_init, 36 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="525.9" y="330.3" width="4.5" height="3.3"><title>11242D20 zero_u32_array, 32 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f3 sep1" x="525.9" y="333.6" width="4.5" height="3.3"><title>11242E10 task_set_name, 32 bytes, named</title></rect>
-<rect class="f4 sep1" x="530.4" y="322.5" width="3.4" height="3.9"><title>11243384 sub_11243384, 28 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="530.4" y="322.5" width="3.4" height="3.9"><title>11243384 zip_output_alloc, 28 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="530.4" y="326.3" width="3.4" height="3.9"><title>11243E90 sub_11243E90, 28 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="530.4" y="330.2" width="3.4" height="3.3"><title>11242F18 sub_11242F18, 24 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="530.4" y="333.5" width="3.4" height="3.3"><title>11243DEC sub_11243DEC, 24 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="530.4" y="330.2" width="3.4" height="3.3"><title>11242F18 zip_source_has, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="530.4" y="333.5" width="3.4" height="3.3"><title>11243DEC zip_open_nand, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="533.8" y="322.5" width="3.8" height="3.0"><title>11243E14 crc32_update_byte, 24 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="537.5" y="322.5" width="3.8" height="3.0"><title>11243EAC idle_swap_sleep_mode, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="541.3" y="322.5" width="3.8" height="3.0"><title>11243FC4 idle_exit_cb, 24 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="533.8" y="325.4" width="2.8" height="3.3"><title>11242D0C mmu_get_l1_entry, 20 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="536.6" y="325.4" width="2.8" height="3.3"><title>11242ECC sub_11242ECC, 20 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="539.4" y="325.4" width="2.8" height="3.3"><title>11243338 sub_11243338, 20 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="542.3" y="325.4" width="2.8" height="3.3"><title>11243D3C sub_11243D3C, 20 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="536.6" y="325.4" width="2.8" height="3.3"><title>11242ECC zip_cursor_init, 20 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="539.4" y="325.4" width="2.8" height="3.3"><title>11243338 zip_output_free, 20 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="542.3" y="325.4" width="2.8" height="3.3"><title>11243D3C zip_open_memory, 20 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="533.8" y="328.7" width="2.8" height="3.4"><title>11243FF8 sub_11243FF8, 20 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="533.8" y="332.1" width="2.8" height="2.7"><title>11243500 sub_11243500, 16 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="533.8" y="332.1" width="2.8" height="2.7"><title>11243500 zip_inflate_end, 16 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="533.8" y="334.8" width="2.8" height="2.0"><title>11242CEC mmu_tlb_inv_mva, 12 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="536.5" y="328.7" width="2.3" height="2.4"><title>11242D94 alloc_4k_table, 12 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="536.5" y="331.2" width="2.3" height="2.4"><title>11242DA0 alloc_1k_table, 12 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="536.5" y="333.6" width="2.3" height="1.6"><title>112429F0 div_ceil_64k, 8 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="536.5" y="335.2" width="2.3" height="1.6"><title>112429F8 div_ceil_4k, 8 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="538.9" y="328.7" width="2.1" height="1.8"><title>11242E30 __stack_chk_fail, 8 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f4 sep1" x="540.9" y="328.7" width="2.1" height="1.8"><title>11242F30 sub_11242F30, 8 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="543.0" y="328.7" width="2.1" height="1.8"><title>11243090 sub_11243090, 8 bytes, unidentified</title></rect>
-<rect class="f4 sep1" x="538.9" y="330.5" width="2.1" height="1.8"><title>11243A34 sub_11243A34, 8 bytes, unidentified</title></rect>
+<rect class="f0 sep1" x="540.9" y="328.7" width="2.1" height="1.8"><title>11242F30 zip_entry_count, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="543.0" y="328.7" width="2.1" height="1.8"><title>11243090 zip_output_keep, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="538.9" y="330.5" width="2.1" height="1.8"><title>11243A34 zip_file_open, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="540.9" y="330.5" width="2.1" height="1.8"><title>11243E04 crc32_init, 8 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="543.0" y="330.5" width="2.1" height="1.8"><title>11243E0C crc32_finish, 8 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="538.9" y="332.3" width="1.7" height="2.3"><title>11243FDC sub_11243FDC, 8 bytes, unidentified</title></rect>
@@ -2442,7 +2442,7 @@
 <rect class="f4 sep1" x="775.2" y="176.5" width="10.2" height="10.3"><title>11274620 sub_11274620, 224 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="775.2" y="186.8" width="10.2" height="6.8"><title>11275FC0 sub_11275FC0, 148 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="775.2" y="193.6" width="10.2" height="6.2"><title>11275E50 sub_11275E50, 136 bytes, unidentified</title></rect>
-<rect class="f0 sep1" x="785.4" y="176.5" width="7.9" height="8.1"><title>11275ED8 atoi_simple, 136 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="785.4" y="176.5" width="7.9" height="8.1"><title>11275ED8 atoi, 136 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="793.2" y="176.5" width="5.8" height="8.1"><title>11274228 sub_11274228, 100 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="785.4" y="184.6" width="7.1" height="6.3"><title>11275F60 sub_11275F60, 96 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="792.5" y="184.6" width="6.5" height="6.3"><title>1127485C sub_1127485C, 88 bytes, unidentified</title></rect>
@@ -2567,7 +2567,7 @@
 <rect class="f4 sep1" x="588.9" y="394.5" width="5.9" height="4.7"><title>1121DC00 sub_1121DC00, 60 bytes, unidentified</title></rect>
 <rect class="f0 sep1" x="588.9" y="399.2" width="5.9" height="3.8"><title>1121CD14 get_errno_addr, 48 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="594.8" y="394.5" width="4.6" height="3.7"><title>1121D968 sub_1121D968, 36 bytes, unidentified</title></rect>
-<rect class="f0 sep1" x="599.4" y="394.5" width="3.6" height="3.7"><title>1121C478 strcpy_inline, 28 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="599.4" y="394.5" width="3.6" height="3.7"><title>1121C478 strcpy, 28 bytes, written, untested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f4 sep1" x="594.8" y="398.2" width="2.7" height="4.8"><title>1121D94C sub_1121D94C, 28 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="597.6" y="398.2" width="3.1" height="2.4"><title>1121D4B0 sub_1121D4B0, 16 bytes, unidentified</title></rect>
 <rect class="f4 sep1" x="597.6" y="400.6" width="3.1" height="2.4"><title>1121DE20 sub_1121DE20, 16 bytes, unidentified</title></rect>

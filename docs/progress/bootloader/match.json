@@ -3994,7 +3994,7 @@
    "file": "src/nucleus/tcc.c"
   },
   "11218F04": {
-   "name": "dmc_free_if_in_pool",
+   "name": "free",
    "status": "match",
    "score": 1.0,
    "file": "src/libc/pool_alloc.c"
@@ -4006,7 +4006,7 @@
    "file": "src/libc/pool_alloc.c"
   },
   "11218F3C": {
-   "name": "pool_alloc_or_fallback",
+   "name": "malloc",
    "status": "match",
    "score": 1.0,
    "file": "src/libc/pool_alloc.c"
@@ -4126,7 +4126,7 @@
    "file": "src/libc/printf_fmt.c"
   },
   "1121C478": {
-   "name": "strcpy_inline",
+   "name": "strcpy",
    "status": "match",
    "score": 1.0,
    "file": "src/libc/libc.c"
@@ -4190,6 +4190,18 @@
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/nucleus/pthread.c"
+  },
+  "11232AAC": {
+   "name": "strcmp",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/libc/str_compare.c"
+  },
+  "11232B00": {
+   "name": "strncmp",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/libc/str_compare.c"
   },
   "11235DCC": {
    "name": "nand_erase_good_blocks",
@@ -5350,7 +5362,7 @@
    "file": "src/boot/boot_info.c"
   },
   "11241948": {
-   "name": "memchr_nz",
+   "name": "strnchr",
    "status": "match",
    "score": 1.0,
    "file": "src/boot/boot_info.c"
@@ -5630,6 +5642,246 @@
    "status": "match",
    "score": 1.0,
    "file": "src/platform/model.c"
+  },
+  "11242E5C": {
+   "name": "zip_entry_is_empty",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11242E94": {
+   "name": "zip_entry_has_data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11242ECC": {
+   "name": "zip_cursor_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11242EE0": {
+   "name": "zip_read",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11242F18": {
+   "name": "zip_source_has",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11242F30": {
+   "name": "zip_entry_count",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11242F38": {
+   "name": "zip_check_header",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243020": {
+   "name": "zip_find_data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243090": {
+   "name": "zip_output_keep",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243098": {
+   "name": "zip_file_read_stored",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243108": {
+   "name": "zip_file_seek",
+   "status": "differs",
+   "score": 0.95,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "112431A8": {
+   "name": "zip_file_read_packed",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243280": {
+   "name": "zip_file_read",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "112432F4": {
+   "name": "zip_inflate_piece",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243338": {
+   "name": "zip_output_free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "1124334C": {
+   "name": "zip_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243384": {
+   "name": "zip_output_alloc",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "112433A0": {
+   "name": "zip_extract_stored",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243474": {
+   "name": "zip_print_error",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243500": {
+   "name": "zip_inflate_end",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243510": {
+   "name": "zip_file_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243550": {
+   "name": "zip_inflate_init_header",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243594": {
+   "name": "zip_inflate_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "112435D8": {
+   "name": "zip_extract_packed",
+   "status": "differs",
+   "score": 0.844,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "1124378C": {
+   "name": "zip_extract",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "112437C0": {
+   "name": "zip_extract_to",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243820": {
+   "name": "zip_read_memory",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "1124386C": {
+   "name": "zip_cursor_next",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "112438F0": {
+   "name": "zip_find_entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243978": {
+   "name": "zip_file_open_buffered",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243A34": {
+   "name": "zip_file_open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243A3C": {
+   "name": "zip_count_files",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243A80": {
+   "name": "zip_read_nand",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243AD4": {
+   "name": "zip_open_source",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243C38": {
+   "name": "zip_open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243C8C": {
+   "name": "zip_open_inner",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243D3C": {
+   "name": "zip_open_memory",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243D50": {
+   "name": "zip_mem_file_size",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243DA4": {
+   "name": "zip_mem_read_file",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
+  },
+  "11243DEC": {
+   "name": "zip_open_nand",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/zip/zip.c"
   },
   "11243E04": {
    "name": "crc32_init",
@@ -7432,7 +7684,7 @@
    "file": "src/libc/ctype.c"
   },
   "11275ED8": {
-   "name": "atoi_simple",
+   "name": "atoi",
    "status": "match",
    "score": 1.0,
    "file": "src/libc/libc.c"

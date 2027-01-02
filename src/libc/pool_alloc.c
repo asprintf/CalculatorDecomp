@@ -22,8 +22,8 @@ struct PoolRangeTable {
 extern struct PoolRangeTable g_pool_ranges;
 extern void *g_sysmem_pool_ptr;
 
-/* call DMC_Deallocate_Memory(p) if p and pool_free_by_range(p) are non-zero. */
-void dmc_free_if_in_pool(void *p)
+/* give memory back to the partition pool it came from, or else to the dynamic memory pool. */
+void free(void *p)
 {
     if (p && pool_free_by_range((unsigned int)p))
         DMC_Deallocate_Memory(p);
@@ -36,8 +36,8 @@ void pool_set_fallback(void *pool)
         g_sysmem_pool_ptr = pool;
 }
 
-/* allocate bytes from pool table or fallback pool g_sysmem_pool_ptr. */
-void *pool_alloc_or_fallback(int size)
+/* take memory from the first partition pool that fits, or else from the dynamic memory pool. */
+void *malloc(int size)
 {
     void *p;
     void *out;

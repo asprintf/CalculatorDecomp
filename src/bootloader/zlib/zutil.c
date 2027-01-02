@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -fno-inline -Dmalloc=pool_alloc_or_fallback -Dfree=dmc_free_if_in_pool */
+/* CFLAGS: -Os -fno-inline */
 /* zlib 1.2.3; these two lines are the only change to the file. */
 /* zutil.c -- target dependent utility functions for the compression library
  * Copyright (C) 1995-2005 Jean-loup Gailly.
