@@ -29,18 +29,18 @@ int zip_disk_create(const char *name, unsigned char where, const void *memory, c
     return NU_Create_File_Device(name, &g_zip_disk_driver, &disk);
 }
 
-int zip_disk_check(unsigned int dev)
+int zip_disk_check(unsigned short dev)
 {
     struct ZipDisk *disk;
 
-    return file_dev_get_data(dev, &disk, 0);
+    return FILE_Dev_Get_Data(dev, &disk, 0);
 }
 
-int zip_disk_ioctl(unsigned int dev, int cmd, void *arg)
+int zip_disk_ioctl(unsigned short dev, int cmd, void *arg)
 {
     struct FileDevInfo *info = arg;
     struct ZipDisk *disk;
-    int ret = file_dev_get_data(dev, &disk, 0);
+    int ret = FILE_Dev_Get_Data(dev, &disk, 0);
 
     if (ret == 0 && disk) {
         switch (cmd) {
@@ -54,7 +54,7 @@ int zip_disk_ioctl(unsigned int dev, int cmd, void *arg)
 }
 
 /* the device starts with the header, the zip follows. */
-int zip_disk_io(unsigned int dev, unsigned int sector, void *buf, unsigned short count, int reading)
+int zip_disk_io(unsigned short dev, unsigned int sector, void *buf, unsigned short count, int reading)
 {
     struct ZipDisk *disk;
     unsigned char *dst = buf;
@@ -63,13 +63,13 @@ int zip_disk_io(unsigned int dev, unsigned int sector, void *buf, unsigned short
     int ret;
 
     if (!reading)
-        return FS_ERR_PARAM;
-    ret = file_dev_get_data(dev, &disk, 0);
+        return NUF_BADPARM;
+    ret = FILE_Dev_Get_Data(dev, &disk, 0);
     if (ret || !disk)
         return ret;
     header = &disk->header;
     if (sector + count > disk->sectors)
-        return FS_ERR_PARAM;
+        return NUF_BADPARM;
     len = count * ZIP_DISK_SECTOR;
     len = len < header->size ? len : header->size;
     if (sector == 0) {
@@ -94,10 +94,10 @@ int zip_disk_io(unsigned int dev, unsigned int sector, void *buf, unsigned short
     return ret;
 }
 
-int zip_disk_close(unsigned int dev)
+int zip_disk_close(unsigned short dev)
 {
     struct ZipDisk *disk;
-    int ret = file_dev_get_data(dev, &disk, 0);
+    int ret = FILE_Dev_Get_Data(dev, &disk, 0);
 
     if (ret || !disk)
         return ret;
@@ -106,12 +106,12 @@ int zip_disk_close(unsigned int dev)
     return DMC_Deallocate_Memory(disk);
 }
 
-int zip_disk_open(unsigned int dev, const char *name, const void *params)
+int zip_disk_open(unsigned short dev, const char *name, const void *params)
 {
     void *pool = pool_table_get(35, 0);
     struct ZipDisk *disk = 0;
     struct ZipDiskHeader *header;
-    int ret = file_dev_get_data(dev, &disk, 0);
+    int ret = FILE_Dev_Get_Data(dev, &disk, 0);
 
     if (ret || disk)
         return ret;
@@ -127,11 +127,11 @@ int zip_disk_open(unsigned int dev, const char *name, const void *params)
     if (disk->where == ZIP_IN_FILE) {
         disk->file = fopen(disk->path, "rb");
         if (!disk->file) {
-            ret = FS_ERR_ACCESS;
+            ret = NUF_BADFILE;
             DMC_Deallocate_Memory(disk);
             disk = 0;
         }
     }
-    file_dev_set_data(dev, disk, 0);
+    FILE_Dev_Set_Data(dev, disk, 0);
     return ret;
 }

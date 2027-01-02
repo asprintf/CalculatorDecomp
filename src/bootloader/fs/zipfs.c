@@ -93,24 +93,24 @@ int zipfs_register(void)
     return NU_Register_File_System("ZIPFS", &ops);
 }
 
-void zipfs_reclaim(unsigned int dev)
+void zipfs_reclaim(unsigned short dev)
 {
     console_printf("OS FS: %s: dh: %d\n", "zipfs_reclaim", dev);
 }
 
-void zipfs_release(unsigned int dev)
+void zipfs_release(unsigned short dev)
 {
     console_printf("OS FS: %s: dh: %d\n", "zipfs_release", dev);
 }
 
-int zipfs_freespace(unsigned int dev, unsigned char *cluster_sectors, unsigned short *sector_size,
+int zipfs_freespace(unsigned short dev, unsigned char *cluster_sectors, unsigned short *sector_size,
                     unsigned int *free_clusters, unsigned int *clusters)
 {
     console_printf("OS FS: %s: dh: %d\n", "zipfs_freespace", dev);
     return 0;
 }
 
-int zipfs_get_format_info(unsigned int dev)
+int zipfs_get_format_info(unsigned short dev)
 {
     console_printf("OS FS: %s: dh: %d\n", "zipfs_get_format_info", dev);
     return 0;
@@ -119,31 +119,31 @@ int zipfs_get_format_info(unsigned int dev)
 int zipfs_rename(const char *path, const char *new_path)
 {
     console_printf("OS FS: %s\n", "zipfs_rename");
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
 int zipfs_remove_dir(const char *path)
 {
     console_printf("OS FS: %s:%s\n", "zipfs_remove_dir", path);
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
 int zipfs_make_dir(const char *path)
 {
     console_printf("OS FS: %s:%s\n", "zipfs_make_dir", path);
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
 int zipfs_flush(int fd)
 {
     console_printf("OS FS: %s: fd: %d\n", "zipfs_flush", fd);
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
-int zipfs_truncate(int fd)
+int zipfs_truncate(int fd, int offset)
 {
     console_printf("OS FS: %s: fd: %d\n", "zipfs_truncate", fd);
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
 int zipfs_get_attributes(unsigned char *attributes, const char *path)
@@ -152,13 +152,14 @@ int zipfs_get_attributes(unsigned char *attributes, const char *path)
     return 0;
 }
 
-int zipfs_set_attributes(void)
+int zipfs_set_attributes(const char *path, unsigned char attributes)
 {
     console_printf("OS FS: %s\n", "zipfs_set_attributes");
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
-int zipfs_utime(void)
+int zipfs_utime(struct DirEntry *entry, unsigned short access_date, unsigned short access_time, unsigned short update_date,
+                unsigned short update_time, unsigned short create_date, unsigned short create_time)
 {
     console_printf("OS FS: %s\n", "zipfs_utime");
     return 0;
@@ -167,7 +168,7 @@ int zipfs_utime(void)
 int zipfs_delete(const char *path)
 {
     console_printf("OS FS: %s: %s\n", "zipfs_delete", path);
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
 unsigned int zipfs_write(int fd, const void *src, unsigned int len)
@@ -176,25 +177,25 @@ unsigned int zipfs_write(int fd, const void *src, unsigned int len)
     return 0;
 }
 
-int zipfs_disk_abort(unsigned int dev)
+int zipfs_disk_abort(unsigned short dev)
 {
     console_printf("OS FS: %s: dh: %d\n", "zipfs_disk_abort", dev);
     return 0;
 }
 
-int zipfs_get_current_dir(unsigned int dev, int unused, char *dst)
+int zipfs_get_current_dir(unsigned short dev, const char *dir, char *dst)
 {
-    char *dir = 0;
-    int ret = mount_get_current_dir(dev, &dir);
+    char *current = 0;
+    int ret = FILE_Mount_Get_Current_Dir(dev, &current);
 
-    if (ret == 0 && dir)
-        strncpy(dst, dir, strlen(dir) + 1);
+    if (ret == 0 && current)
+        strncpy(dst, current, strlen(current) + 1);
     else
         strncpy(dst, "\\", 2);
     return ret;
 }
 
-int zipfs_free_current_dir(unsigned int dev, char *dir)
+int zipfs_free_current_dir(unsigned short dev, char *dir)
 {
     return DMC_Deallocate_Memory(dir);
 }
@@ -209,13 +210,13 @@ int zipfs_find_done(struct DirEntry *entry)
 }
 
 /* allocate the full name of a folder, with \ at the end. */
-int zipfs_make_current_dir(unsigned int dev, const char *path, char **dir)
+int zipfs_make_current_dir(unsigned short dev, const char *path, char **dir)
 {
     char *full, *current;
     int ret;
 
     if (strlen(path) > 255)
-        return FS_ERR_LONG_PATH;
+        return NUF_LONGPATH;
     if (path[1] == ':')
         path += 2;
     ret = DMC_Allocate_Memory(g_zipfs_pool, (void **)&full, 256, 0);
@@ -225,7 +226,7 @@ int zipfs_make_current_dir(unsigned int dev, const char *path, char **dir)
     if (*path == '\\') {
         strncpy(full, path, 256);
     } else {
-        ret = mount_get_current_dir(dev, &current);
+        ret = FILE_Mount_Get_Current_Dir(dev, &current);
         if (ret == 0)
             strncpy(full, current, 256);
         strncat(full, path, 256 - strlen(full));
@@ -237,7 +238,7 @@ int zipfs_make_current_dir(unsigned int dev, const char *path, char **dir)
 }
 
 /* write a zip to a device. */
-int zipfs_format(unsigned int dev, const void *params)
+int zipfs_format(unsigned short dev, const void *params)
 {
     const struct ZipfsFormat *f = params;
     struct FileDevInfo info;
@@ -247,7 +248,7 @@ int zipfs_format(unsigned int dev, const void *params)
     unsigned int total, len, left, count, sector, n;
     int ret;
 
-    ret = file_dev_ioctl(dev, FILE_DEV_GET_INFO, &info);
+    ret = FILE_Dev_Ioctl(dev, FILE_DEV_GET_INFO, &info);
     if (ret)
         goto done;
     if (ZIPFS_BUFFER % info.sector_size) {
@@ -256,11 +257,11 @@ int zipfs_format(unsigned int dev, const void *params)
     }
     if (info.sector_size * info.sectors < f->size) {
         info.sectors = f->size / info.sector_size + 1;
-        ret = file_dev_ioctl(dev, FILE_DEV_SET_SIZE, &info);
+        ret = FILE_Dev_Ioctl(dev, FILE_DEV_SET_SIZE, &info);
         if (ret)
             goto done;
     }
-    ret = file_dev_ioctl(dev, FILE_DEV_ERASE, &info);
+    ret = FILE_Dev_Ioctl(dev, FILE_DEV_ERASE, &info);
     if (ret)
         goto done;
     ret = DMC_Allocate_Memory(g_zipfs_pool, (void **)&buf, ZIPFS_BUFFER, 0);
@@ -287,7 +288,7 @@ int zipfs_format(unsigned int dev, const void *params)
     count = len / info.sector_size;
     if (len % info.sector_size)
         count++;
-    ret = file_dev_io(dev, 0, buf, count, 0);
+    ret = FILE_Dev_IO(dev, 0, buf, count, 0);
     if (ret)
         goto done;
     left = total - len;
@@ -304,7 +305,7 @@ int zipfs_format(unsigned int dev, const void *params)
                 n++;
                 memset(buf + len, 0xFF, ZIPFS_BUFFER - len);
             }
-            ret = file_dev_io(dev, sector, buf, n, 0);
+            ret = FILE_Dev_IO(dev, sector, buf, n, 0);
             sector += n;
             if (ret)
                 break;
@@ -312,7 +313,7 @@ int zipfs_format(unsigned int dev, const void *params)
         break;
     case ZIP_IN_MEMORY:
         n = (header->size - ZIPFS_BUFFER) / info.sector_size;
-        ret = file_dev_io(dev, count, (void *)src, n, 0);
+        ret = FILE_Dev_IO(dev, count, (void *)src, n, 0);
         if (ret)
             break;
         len = n * info.sector_size;
@@ -320,7 +321,7 @@ int zipfs_format(unsigned int dev, const void *params)
         if (left) {
             memset(buf, 0xFF, ZIPFS_BUFFER);
             memcpy(buf, src + len, left);
-            ret = file_dev_io(dev, count + n, buf, 1, 0);
+            ret = FILE_Dev_IO(dev, count + n, buf, 1, 0);
         }
         break;
     }
@@ -341,7 +342,7 @@ int zipfs_read_zip(void *dst, struct ZipSource *src, unsigned int pos, unsigned 
     int ret = 0;
 
     if (pos != sector * mount->sector_size) {
-        ret = file_dev_io(mount->dev, sector + src->start, mount->buffer, 1, 1);
+        ret = FILE_Dev_IO(mount->dev, sector + src->start, mount->buffer, 1, 1);
         if (ret == 0) {
             unsigned short skip = pos % sector_size;
 
@@ -355,7 +356,7 @@ int zipfs_read_zip(void *dst, struct ZipSource *src, unsigned int pos, unsigned 
     if (len) {
         if (len >= mount->sector_size) {
             n = len / mount->sector_size;
-            ret = file_dev_io(mount->dev, sector + src->start, out, n, 1);
+            ret = FILE_Dev_IO(mount->dev, sector + src->start, out, n, 1);
             if (ret == 0) {
                 len -= n * mount->sector_size;
                 sector += n;
@@ -363,7 +364,7 @@ int zipfs_read_zip(void *dst, struct ZipSource *src, unsigned int pos, unsigned 
             }
         }
         if (len) {
-            ret = file_dev_io(mount->dev, sector + src->start, mount->buffer, 1, 1);
+            ret = FILE_Dev_IO(mount->dev, sector + src->start, mount->buffer, 1, 1);
             if (ret == 0)
                 memcpy(out, mount->buffer, len);
         }
@@ -377,7 +378,7 @@ unsigned int zipfs_read_raw(struct OpenFile *f, void *dst, unsigned int len)
     struct ZipfsMount *mount = 0;
     struct ZipSource src;
 
-    mount_get_data(f->dev, &mount);
+    FILE_Mount_Get_Data(f->dev, &mount);
     if (!mount)
         return 0;
     src.start = 0;
@@ -408,14 +409,14 @@ int zipfs_find_next(struct DirEntry *entry)
         path_get_dir(s->name, s->entry_dir);
         path_get_name(s->name, s->name);
         path_split_name(s->name, short_name, ext);
-        if (strcmp(s->entry_dir, s->dir) == 0 && file_name_matches(s->name, s->pattern)) {
+        if (strcmp(s->entry_dir, s->dir) == 0 && FILE_Name_Matches(s->name, s->pattern)) {
             break;
         }
     }
     if (e) {
             entry->size = e->size;
             strncpy(entry->name, s->name, sizeof(entry->name));
-            file_make_short_name(entry->short_name, entry->short_ext, short_name, ext);
+            FILE_Make_Short_Name(entry->short_name, entry->short_ext, short_name, ext);
             entry->attributes = FILE_ATTR_READ_ONLY;
             if (zip_entry_is_empty(e))
                 entry->attributes |= FILE_ATTR_DIR;
@@ -423,7 +424,7 @@ int zipfs_find_next(struct DirEntry *entry)
     }
     DMC_Deallocate_Memory(entry->search);
     entry->search = 0;
-    return FS_ERR_NOT_FOUND;
+    return NUF_NOFILE;
 }
 
 int zipfs_find_first(struct DirEntry *entry, char *pattern)
@@ -433,23 +434,23 @@ int zipfs_find_first(struct DirEntry *entry, char *pattern)
     struct ZipfsMount *mount = 0;
     char short_name[9], ext[4];
 
-    mount_get_data(entry->dev, &mount);
+    FILE_Mount_Get_Data(entry->dev, &mount);
     if (!mount)
-        return FS_ERR_NOT_OPEN;
+        return NUF_NOT_OPENED;
     path_to_slashes(pattern);
     if (strcmp(pattern, ZIP_ITSELF) == 0) {
         path_split_name(mount->header.name, short_name, ext);
         entry->size = mount->header.size - sizeof(mount->header);
         strncpy(entry->name, mount->header.name, sizeof(entry->name));
-        file_make_short_name(entry->short_name, entry->short_ext, short_name, ext);
+        FILE_Make_Short_Name(entry->short_name, entry->short_ext, short_name, ext);
         entry->attributes = FILE_ATTR_READ_ONLY;
         entry->search = 0;
         return 0;
     }
     if (DMC_Allocate_Memory(g_zipfs_pool, (void **)&s, sizeof(*s), 0))
-        return FS_ERR_MEMORY;
+        return NUF_NO_MEMORY;
     entry->search = s;
-    if (mount_get_current_dir(entry->dev, &dir) == 0 && dir)
+    if (FILE_Mount_Get_Current_Dir(entry->dev, &dir) == 0 && dir)
         path_join_slashes(dir, pattern, s->dir);
     else
         path_join_slashes("/", pattern, s->dir);
@@ -465,7 +466,7 @@ int zipfs_close(int fd)
     struct OpenFile *f = open_file_get(fd);
 
     if (!f)
-        return FS_ERR_NOT_OPEN;
+        return NUF_NOT_OPENED;
     if (f->file)
         zip_file_close(f->file);
     open_file_free(fd);
@@ -477,7 +478,7 @@ int zipfs_seek(int fd, int offset, int whence)
     struct OpenFile *f = open_file_get(fd);
 
     if (!f)
-        return FS_ERR_NOT_OPEN;
+        return NUF_NOT_OPENED;
     if (f->file)
         return zip_file_seek(f->file, offset, whence);
     return zipfs_seek_raw(f, offset, whence);
@@ -495,7 +496,7 @@ unsigned int zipfs_read(int fd, void *dst, unsigned int len)
 }
 
 /* returns the number of the open file. */
-int zipfs_open(unsigned int dev, char *path, unsigned int flags)
+int zipfs_open(unsigned short dev, char *path, unsigned int flags, int mode)
 {
     char *dir = 0;
     struct ZipfsMount *mount = 0;
@@ -505,15 +506,15 @@ int zipfs_open(unsigned int dev, char *path, unsigned int flags)
     int itself = 0;
     unsigned int size = 0;
 
-    mount_get_data(dev, &mount);
+    FILE_Mount_Get_Data(dev, &mount);
     if (!mount)
-        return FS_ERR_NOT_OPEN;
+        return NUF_NOT_OPENED;
     path_to_slashes(path);
     if (strcmp(path, ZIP_ITSELF) == 0) {
         itself = 1;
         size = mount->header.size - sizeof(mount->header);
     }
-    if (mount_get_current_dir(dev, &dir) == 0 && dir)
+    if (FILE_Mount_Get_Current_Dir(dev, &dir) == 0 && dir)
         path_join_slashes(dir, path, full);
     else
         path_join_slashes("/", path, full);
@@ -525,16 +526,16 @@ int zipfs_open(unsigned int dev, char *path, unsigned int flags)
     } else {
         file = zip_file_open(mount->zip, name);
         if (!file)
-            return FS_ERR_NOT_FOUND;
+            return NUF_NOFILE;
         size = file->entry->size;
     }
     return open_file_add(dev, file, size);
 }
 
-int zipfs_unmount(unsigned int dev)
+int zipfs_unmount(unsigned short dev)
 {
     struct ZipfsMount *mount = 0;
-    int ret = mount_get_data(dev, &mount);
+    int ret = FILE_Mount_Get_Data(dev, &mount);
 
     if (!mount)
         return FS_ERR_NOT_MOUNTED;
@@ -546,11 +547,11 @@ int zipfs_unmount(unsigned int dev)
     mount->mounted = 0;
     mount->dev = 0;
     DMC_Deallocate_Memory(mount);
-    mount_set_data(dev, 0);
+    FILE_Mount_Set_Data(dev, 0);
     return ret;
 }
 
-int zipfs_mount(unsigned int dev)
+int zipfs_mount(unsigned short dev, const void *params)
 {
     struct FileDevInfo info;
     struct ZipfsMount *mount = 0;
@@ -558,7 +559,7 @@ int zipfs_mount(unsigned int dev)
     unsigned int count;
     int ret;
 
-    ret = file_dev_ioctl(dev, FILE_DEV_GET_INFO, &info);
+    ret = FILE_Dev_Ioctl(dev, FILE_DEV_GET_INFO, &info);
     if (ret)
         goto fail;
     ret = DMC_Allocate_Memory(g_zipfs_pool, (void **)&mount, sizeof(*mount), 0);
@@ -578,7 +579,7 @@ int zipfs_mount(unsigned int dev)
         ret = FS_ERR_SECTOR_SIZE;
         goto fail;
     }
-    ret = file_dev_io(dev, 0, mount->buffer, count, 1);
+    ret = FILE_Dev_IO(dev, 0, mount->buffer, count, 1);
     if (ret)
         goto fail;
     header = (struct ZipDiskHeader *)mount->buffer;
@@ -594,7 +595,7 @@ int zipfs_mount(unsigned int dev)
         goto fail;
     }
     mount->mounted = 1;
-    mount_set_data(dev, mount);
+    FILE_Mount_Set_Data(dev, mount);
     return ret;
 fail:
     if (mount) {

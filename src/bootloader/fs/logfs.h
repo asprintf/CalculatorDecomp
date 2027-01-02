@@ -79,24 +79,25 @@ struct LogfsSearch {
 int logfs_is_erased(const unsigned char *data, unsigned int len);
 int logfs_unregister(void);
 int logfs_register(void);
-void logfs_reclaim(unsigned int dev);
-void logfs_release(unsigned int dev);
-int logfs_get_format_info(unsigned int dev);
+void logfs_reclaim(unsigned short dev);
+void logfs_release(unsigned short dev);
+int logfs_get_format_info(unsigned short dev);
 int logfs_remove_dir(const char *path);
 int logfs_make_dir(const char *path);
 int logfs_flush(int fd);
-int logfs_truncate(int fd);
-int logfs_set_attributes(void);
-int logfs_utime(void);
-int logfs_disk_abort(unsigned int dev);
-int logfs_get_current_dir(unsigned int dev, int unused, char *dst);
-int logfs_free_current_dir(unsigned int dev, char *dir);
+int logfs_truncate(int fd, int offset);
+int logfs_set_attributes(const char *path, unsigned char attributes);
+int logfs_utime(struct DirEntry *entry, unsigned short access_date, unsigned short access_time, unsigned short update_date,
+                unsigned short update_time, unsigned short create_date, unsigned short create_time);
+int logfs_disk_abort(unsigned short dev);
+int logfs_get_current_dir(unsigned short dev, const char *dir, char *dst);
+int logfs_free_current_dir(unsigned short dev, char *dir);
 int logfs_find_done(struct DirEntry *entry);
 void logfs_clear_file(struct LogfsFile *file, unsigned int index);
-int logfs_make_current_dir(unsigned int dev, const char *path, char **dir);
-int logfs_freespace(unsigned int dev, unsigned char *cluster_sectors, unsigned short *sector_size,
+int logfs_make_current_dir(unsigned short dev, const char *path, char **dir);
+int logfs_freespace(unsigned short dev, unsigned char *cluster_sectors, unsigned short *sector_size,
                     unsigned int *free_clusters, unsigned int *clusters);
-int logfs_format(unsigned int dev, const void *params);
+int logfs_format(unsigned short dev, const void *params);
 int logfs_free_block(struct LogfsMount *mount, unsigned int index, unsigned int part);
 int logfs_delete_file(struct LogfsMount *mount, unsigned int index);
 void logfs_check_file_continuity(struct LogfsMount *mount, struct LogfsFile *file);
@@ -129,9 +130,9 @@ unsigned int logfs_write(int fd, const void *src, unsigned int len);
 unsigned int logfs_read(int fd, void *dst, unsigned int len);
 int logfs_close(int fd);
 int logfs_seek(int fd, int offset, int whence);
-int logfs_open(unsigned int dev, char *path, unsigned int flags);
-int logfs_unmount(unsigned int dev);
-int logfs_mount(unsigned int dev);
+int logfs_open(unsigned short dev, char *path, unsigned int flags, int mode);
+int logfs_unmount(unsigned short dev);
+int logfs_mount(unsigned short dev, const void *params);
 int logfs_init(void);
 
 #endif /* LOGFS_H */

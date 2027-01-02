@@ -4191,6 +4191,636 @@
    "score": 1.0,
    "file": "src/bootloader/nucleus/pthread.c"
   },
+  "11221004": {
+   "name": "FILE_Write_String",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "1122102C": {
+   "name": "FILE_Open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221030": {
+   "name": "FILE_Check_Date",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221064": {
+   "name": "FILE_Check_Time",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "112210A4": {
+   "name": "NU_Utime",
+   "status": "differs",
+   "score": 0.288,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "112212BC": {
+   "name": "FILE_Entry_Get_Drive",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "112212F0": {
+   "name": "NU_Done",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "1122135C": {
+   "name": "NU_Get_Next",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "112213BC": {
+   "name": "NU_Get_First",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221440": {
+   "name": "NU_Remove_Dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221490": {
+   "name": "NU_Make_Dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "112214E0": {
+   "name": "NU_Disk_Abort",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221540": {
+   "name": "NU_Close_Disk",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "112215D4": {
+   "name": "NU_Open_Disk",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221678": {
+   "name": "NU_Get_Default_Drive",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221688": {
+   "name": "NU_Set_Default_Drive",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "112216FC": {
+   "name": "NU_Current_Dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221788": {
+   "name": "NU_Set_Current_Dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221858": {
+   "name": "NU_Flush",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "1122189C": {
+   "name": "NU_Truncate",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "112218E8": {
+   "name": "NU_Seek",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "1122193C": {
+   "name": "NU_Write",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221990": {
+   "name": "NU_Read",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "112219E4": {
+   "name": "NU_Rename",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221A2C": {
+   "name": "NU_Delete",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221A6C": {
+   "name": "NU_Close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221AC4": {
+   "name": "NU_Open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221B4C": {
+   "name": "NU_FreeSpace",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_api.c"
+  },
+  "11221BB8": {
+   "name": "FILE_Fill_Unchecked",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_user.c"
+  },
+  "11221C0C": {
+   "name": "FILE_Task_Index",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_user.c"
+  },
+  "11221CA0": {
+   "name": "FILE_User_Index",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_user.c"
+  },
+  "11221CBC": {
+   "name": "FILE_Users_Free_Current_Dirs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_user.c"
+  },
+  "11221D64": {
+   "name": "FILE_Users_Init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_user.c"
+  },
+  "11221DAC": {
+   "name": "FILE_User_Get",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_user.c"
+  },
+  "11221E1C": {
+   "name": "FILE_User_Get_Error",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_user.c"
+  },
+  "11221E2C": {
+   "name": "FILE_User_Set_Error",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_user.c"
+  },
+  "11221E40": {
+   "name": "NU_Check_File_User",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_user.c"
+  },
+  "11221EC4": {
+   "name": "NU_Release_File_User",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_user.c"
+  },
+  "11222088": {
+   "name": "NU_Become_File_User",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_user.c"
+  },
+  "112221C0": {
+   "name": "FILE_Core_Init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "1122223C": {
+   "name": "NU_Unmount_File_System",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "11222390": {
+   "name": "NU_Unregister_File_System",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "11222630": {
+   "name": "NU_Mount_File_System",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "11222BA4": {
+   "name": "NU_Register_File_System",
+   "status": "differs",
+   "score": 0.77,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "1122310C": {
+   "name": "FILE_Mount_Of_Dev",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "11223190": {
+   "name": "FILE_Mount_Of_Drive",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "11223220": {
+   "name": "FILE_Mount_Get_Name",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "1122325C": {
+   "name": "FILE_Drive_Of_Path",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "112232C8": {
+   "name": "FILE_Mount_Of_Path",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "1122336C": {
+   "name": "FILE_Mount_Of_Drive_In_Path",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "11223410": {
+   "name": "FILE_Mount_Reclaim",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "11223448": {
+   "name": "FILE_Mount_Release",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_system.c"
+  },
+  "11223480": {
+   "name": "FILE_Unlock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_lock.c"
+  },
+  "11223494": {
+   "name": "FILE_Lock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_lock.c"
+  },
+  "112234AC": {
+   "name": "FILE_Locks_Init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_lock.c"
+  },
+  "11223540": {
+   "name": "FILE_Error_Printf",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "1122355C": {
+   "name": "pc_report_error",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "11223574": {
+   "name": "FILE_Copy",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "112235E0": {
+   "name": "FILE_Fill",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "1122364C": {
+   "name": "FILE_Compare",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "1122372C": {
+   "name": "FILE_Copy_String",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "112237A0": {
+   "name": "FILE_Load_LE16",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "112237CC": {
+   "name": "FILE_Load_LE32",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "11223824": {
+   "name": "FILE_Swap16",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "11223838": {
+   "name": "FILE_Swap32",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "1122385C": {
+   "name": "FILE_Copy16",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "11223870": {
+   "name": "FILE_Copy32",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "11223894": {
+   "name": "FILE_Atoi",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "11223928": {
+   "name": "FILE_Alloc",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_util.c"
+  },
+  "11223960": {
+   "name": "FILE_Table_Init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_table.c"
+  },
+  "112239EC": {
+   "name": "FILE_Table_Remove_Mount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_table.c"
+  },
+  "11223C80": {
+   "name": "FILE_Table_Get_FD",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_table.c"
+  },
+  "11223CBC": {
+   "name": "FILE_Table_Get_Mount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_table.c"
+  },
+  "11223D1C": {
+   "name": "FILE_Table_Remove",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_table.c"
+  },
+  "11223D6C": {
+   "name": "FILE_Table_Add",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_table.c"
+  },
+  "11223E70": {
+   "name": "FILE_Dev_Open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "11223EB4": {
+   "name": "FILE_Dev_Close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "11223EF8": {
+   "name": "FILE_Dev_Ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "11223F3C": {
+   "name": "FILE_Dev_Check",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "11223F90": {
+   "name": "FILE_Dev_IO",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "1122403C": {
+   "name": "FILE_Dev_Clear",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "11224070": {
+   "name": "FILE_Devs_Init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "112240A4": {
+   "name": "FILE_Dev_Find_Entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "11224170": {
+   "name": "NU_Remove_File_Device",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "11224214": {
+   "name": "NU_Create_File_Device",
+   "status": "differs",
+   "score": 0.361,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "11224488": {
+   "name": "FILE_Dev_Access_Flags",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "112244F8": {
+   "name": "FILE_Dev_Get_Flags",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "11224500": {
+   "name": "FILE_Dev_Set_Flags",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev.c"
+  },
+  "11224524": {
+   "name": "FILE_Dev_Get_Lock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "11224590": {
+   "name": "FILE_Dev_Set_Lock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "112245F8": {
+   "name": "FILE_Mount_Get_Data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "11224664": {
+   "name": "FILE_Mount_Set_Data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "112246CC": {
+   "name": "FILE_Dev_Data_Get",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "11224728": {
+   "name": "FILE_Dev_Get_Data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "1122480C": {
+   "name": "FILE_Dev_Set_Data",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "112248F4": {
+   "name": "FILE_Dev_Data_Alloc",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "112249A4": {
+   "name": "FILE_Dev_Find",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "11224A54": {
+   "name": "FILE_Dev_Get_Name",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "11224AC8": {
+   "name": "FILE_Dev_Data_Free",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "11224B18": {
+   "name": "FILE_Dev_Data_Init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "11224B78": {
+   "name": "FILE_Mount_Set_Current_Dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "11224BC4": {
+   "name": "FILE_Mount_Get_Current_Dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "11224C1C": {
+   "name": "FILE_Mount_Has_Current_Dir",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "11224C74": {
+   "name": "FILE_Mount_Free_Current_Dirs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
+  "11224DA0": {
+   "name": "FILE_Mount_Alloc_Current_Dirs",
+   "status": "differs",
+   "score": 0.918,
+   "file": "src/bootloader/nufile/file_dev_data.c"
+  },
   "11232AAC": {
    "name": "strcmp",
    "status": "match",

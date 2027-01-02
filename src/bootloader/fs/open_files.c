@@ -114,7 +114,7 @@ int open_file_alloc_buffers(unsigned int fd)
     int ret;
 
     if (!f)
-        return FS_ERR_MEMORY;
+        return NUF_NO_MEMORY;
     data = 0;
     ret = DMC_Allocate_Memory(pool, &data, g_read_buffer_size, 0);
     if (ret)
@@ -134,7 +134,7 @@ int open_file_alloc_buffers(unsigned int fd)
 }
 
 /* returns the number of the new file. */
-int open_file_add(unsigned int dev, void *file, unsigned int size)
+int open_file_add(unsigned short dev, void *file, unsigned int size)
 {
     void *pool = pool_table_get(35, 0);
     struct OpenFile *f;
@@ -144,7 +144,7 @@ int open_file_add(unsigned int dev, void *file, unsigned int size)
         if (!g_open_files[i])
             goto found;
     }
-    return FS_ERR_MEMORY;
+    return NUF_NO_MEMORY;
 found:
     ret = DMC_Allocate_Memory(pool, (void **)&f, sizeof(*f), 0);
     if (ret)

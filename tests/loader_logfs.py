@@ -59,22 +59,19 @@ class LogMachine(Machine):
         self.at.update({n: t.elf_funcs[n][0] if elf else t.addrs[n] for n in CALLED})
         for name in ("nand_get_pages_per_block", "nand_get_page_size", "nand_get_block_size", "nand_part_cmd_get_blocks",
                      "nand_part_cmd_get_start", "nand_raw_is_bad_block", "nand_read_skip_bad", "nand_write_skip_bad",
-                     "nand_erase_good_blocks", "time", "localtime", "pool_table_get", "console_printf", "file_mount_of_path",
-                     "file_dev_check", "NU_Create_File_Device"):
+                     "nand_erase_good_blocks", "time", "localtime", "pool_table_get", "console_printf", "FILE_Mount_Of_Path",
+                     "FILE_Dev_Check", "NU_Create_File_Device"):
             self.replace(name, getattr(self, name))
-        for name, fn in (("DMC_Allocate_Memory", self.allocate), ("DMC_Deallocate_Memory", self.release), ("mount_get_data", self.get_mount),
-                         ("mount_set_data", self.set_mount), ("file_dev_get_data", self.get_data), ("file_dev_set_data", self.set_data),
-                         ("mount_get_current_dir", self.get_dir)):
+        for name, fn in (("DMC_Allocate_Memory", self.allocate), ("DMC_Deallocate_Memory", self.release), ("FILE_Mount_Get_Data", self.get_mount),
+                         ("FILE_Mount_Set_Data", self.set_mount), ("FILE_Dev_Get_Data", self.get_data), ("FILE_Dev_Set_Data", self.set_data),
+                         ("FILE_Mount_Get_Current_Dir", self.get_dir)):
             self.replace(name, fn)
-        for i, name in enumerate(("file_dev_io", "file_dev_ioctl")):        # ldr ip, =table; ldr pc, [ip, r0, lsl #2]
-            for a in self.copies(name):
+        for i, name in enumerate(("FILE_Dev_IO", "FILE_Dev_Ioctl")):        # ldr ip, =table; ldr pc, [ip, r0, lsl #2]
+            for a in self.places(name):
                 self.uc.mem_write(a, struct.pack("<3I", 0xE59FC000, 0xE79CF100, TABLES + 32 * i))
 
-    def copies(self, name):
-        return {self.t.addrs[name]} | ({self.t.elf_funcs[name][0]} if name in self.t.elf_funcs else set())
-
     def replace(self, name, fn):
-        for a in self.copies(name):
+        for a in self.places(name):
             self.uc.mem_write(a, struct.pack("<I", 0xE12FFF1E))             # bx lr
             self.uc.hook_add(UC_HOOK_CODE, fn, None, a, a)
 
@@ -183,11 +180,11 @@ class LogMachine(Machine):
         kinds = [k[:1] for k in bytes(uc.mem_read(self.regs(1)[0], 120)).split(b"\0")[0].split(b"%")[1:]]
         self.log.append((text, [self.text(a) if k == b"s" else a for k, a in zip(kinds, args)]))
 
-    def file_mount_of_path(self, uc, *_):
+    def FILE_Mount_Of_Path(self, uc, *_):
         path = self.text(self.regs(1)[0])
         self.answer(0, 0, 0 if path[1:2] == b":" and path[:1] != b"A" else MOUNT)
 
-    def file_dev_check(self, *_):
+    def FILE_Dev_Check(self, *_):
         self.answer(0, 0, 0 if self.regs(1)[0] == LOG else -1 & 0xFFFFFFFF)
 
     def NU_Create_File_Device(self, uc, *_):

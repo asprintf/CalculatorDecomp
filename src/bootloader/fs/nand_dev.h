@@ -15,11 +15,11 @@ struct NandDev {
     unsigned int pages;             /* +0x208 */
 };
 
-int nand_dev_check(unsigned int dev);
-int nand_dev_ioctl(unsigned int dev, int cmd, void *arg);
-int nand_dev_io(unsigned int dev, unsigned int sector, void *buf, unsigned short count, int reading);
-int nand_dev_close(unsigned int dev);
+int nand_dev_check(unsigned short dev);
+int nand_dev_ioctl(unsigned short dev, int cmd, void *arg);
+int nand_dev_io(unsigned short dev, unsigned int sector, void *buf, unsigned short count, int reading);
+int nand_dev_close(unsigned short dev);
 void nand_dev_find_good_blocks(struct NandDev *d);
-int nand_dev_open(unsigned int dev, const char *name, const void *params);
+int nand_dev_open(unsigned short dev, const char *name, const void *params);
 
 #endif /* NAND_DEV_H */

@@ -30,6 +30,6 @@ unsigned int open_file_seek_number(unsigned int fd, int offset, int whence);
 void open_file_free(unsigned int fd);
 void open_files_free_all(void);
 int open_file_alloc_buffers(unsigned int fd);
-int open_file_add(unsigned int dev, void *file, unsigned int size);
+int open_file_add(unsigned short dev, void *file, unsigned int size);
 
 #endif /* OPEN_FILES_H */

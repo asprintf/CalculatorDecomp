@@ -5,6 +5,15 @@
 
 #define EINVAL             22
 
+/* What the file functions leave in p_errno, which get_errno_addr() gives the address of. */
+#define PENOENT            2        /* no such file or folder */
+#define PEBADF             9        /* not an open file */
+#define PEACCES            13       /* not allowed, for example writing a read-only file */
+#define PEEXIST            17       /* file exists */
+#define PEINVAL            22       /* bad parameter */
+#define PEMFILE            24       /* too many open files */
+#define PENOSPC            28       /* disk is full */
+
 typedef unsigned int pthread_t;
 
 struct sched_param {

@@ -24,22 +24,22 @@ int nand_dev_create(const char *name, int nand_part)
     return NU_Create_File_Device(name, &g_nand_dev_driver, &part);
 }
 
-int nand_dev_check(unsigned int dev)
+int nand_dev_check(unsigned short dev)
 {
     struct NandDev *d;
-    int ret = file_dev_get_data(dev, &d, 0);
+    int ret = FILE_Dev_Get_Data(dev, &d, 0);
 
     if (ret || !d)
-        return FS_ERR_NOT_OPEN;
+        return NUF_NOT_OPENED;
     return ret;
 }
 
-int nand_dev_ioctl(unsigned int dev, int cmd, void *arg)
+int nand_dev_ioctl(unsigned short dev, int cmd, void *arg)
 {
     struct NandDev *d;
     struct FileDevInfo *info = arg;
     const struct FlashDevSize *part = arg;
-    int ret = file_dev_get_data(dev, &d, 0);
+    int ret = FILE_Dev_Get_Data(dev, &d, 0);
 
     if (ret == 0 && d) {
         switch (cmd) {
@@ -56,7 +56,7 @@ int nand_dev_ioctl(unsigned int dev, int cmd, void *arg)
     return FS_ERR_IO_COMMAND;
 }
 
-int nand_dev_io(unsigned int dev, unsigned int sector, void *buf, unsigned short count, int reading)
+int nand_dev_io(unsigned short dev, unsigned int sector, void *buf, unsigned short count, int reading)
 {
     unsigned int block_pages = nand_get_pages_per_block();
     unsigned int pages = nand_get_pages_per_block();
@@ -66,11 +66,11 @@ int nand_dev_io(unsigned int dev, unsigned int sector, void *buf, unsigned short
     unsigned int block;
     int ret;
 
-    ret = file_dev_get_data(dev, &d, 0);
+    ret = FILE_Dev_Get_Data(dev, &d, 0);
     if (ret)
         return ret;
     if (sector + count > d->pages)
-        return FS_ERR_PARAM;
+        return NUF_BADPARM;
     len = count * page_size;
     block = d->good[sector / block_pages];
     addr = d->start + block * nand_get_block_size() + sector % pages * nand_get_page_size();
@@ -81,10 +81,10 @@ int nand_dev_io(unsigned int dev, unsigned int sector, void *buf, unsigned short
     return ret;
 }
 
-int nand_dev_close(unsigned int dev)
+int nand_dev_close(unsigned short dev)
 {
     struct NandDev *d;
-    int ret = file_dev_get_data(dev, &d, 0);
+    int ret = FILE_Dev_Get_Data(dev, &d, 0);
 
     if (ret == 0 && d)
         ret = DMC_Deallocate_Memory(d);
@@ -104,13 +104,13 @@ void nand_dev_find_good_blocks(struct NandDev *d)
     }
 }
 
-int nand_dev_open(unsigned int dev, const char *name, const void *params)
+int nand_dev_open(unsigned short dev, const char *name, const void *params)
 {
     void *pool = pool_table_get(35, 0);
     struct NandDev *d;
     int ret;
 
-    ret = file_dev_get_data(dev, &d, 0);
+    ret = FILE_Dev_Get_Data(dev, &d, 0);
     if (ret)
         return ret;
     if (d)
@@ -121,6 +121,6 @@ int nand_dev_open(unsigned int dev, const char *name, const void *params)
     memset(d, 0, sizeof(*d));
     d->nand_part = *(const unsigned char *)params;
     nand_dev_find_good_blocks(d);
-    file_dev_set_data(dev, d, 0);
+    FILE_Dev_Set_Data(dev, d, 0);
     return ret;
 }

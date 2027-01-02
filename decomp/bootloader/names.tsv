@@ -786,25 +786,113 @@ addr	name	evidence
 0x1121E0A8	posix_task_index	named from its code
 0x1121E1BC	posix_ptr_valid	named from its code
 0x1121FC58	filesystem_init	named from its code
+0x11221004	FILE_Write_String	named from its code
+0x1122102C	FILE_Open	jumps to NU_Open
+0x11221030	FILE_Check_Date	named from its code
+0x11221064	FILE_Check_Time	named from its code
+0x112210A4	NU_Utime	from its code, NU_ name unconfirmed
+0x112212BC	FILE_Entry_Get_Drive	named from its code
+0x112212F0	NU_Done	Nucleus FILE, from its code
+0x1122135C	NU_Get_Next	Nucleus FILE, from its code
+0x112213BC	NU_Get_First	Nucleus FILE, from its code
+0x11221440	NU_Remove_Dir	Nucleus FILE, from its code
+0x11221490	NU_Make_Dir	Nucleus FILE, from its code
+0x112214E0	NU_Disk_Abort	Nucleus FILE, from its code
+0x11221540	NU_Close_Disk	Nucleus FILE, from its code
+0x112215D4	NU_Open_Disk	Nucleus FILE, from its code
+0x11221678	NU_Get_Default_Drive	Nucleus FILE, from its code
+0x11221688	NU_Set_Default_Drive	Nucleus FILE, from its code
+0x112216FC	NU_Current_Dir	Nucleus FILE, from its code
+0x11221788	NU_Set_Current_Dir	Nucleus FILE, from its code
+0x11221858	NU_Flush	Nucleus FILE, from its code
+0x1122189C	NU_Truncate	Nucleus FILE, from its code
+0x112218E8	NU_Seek	Nucleus FILE, from its code
+0x1122193C	NU_Write	Nucleus FILE, from its code
+0x11221990	NU_Read	Nucleus FILE, from its code
+0x112219E4	NU_Rename	Nucleus FILE, from its code
+0x11221A2C	NU_Delete	Nucleus FILE, from its code
+0x11221A6C	NU_Close	Nucleus FILE, from its code
+0x11221AC4	NU_Open	Nucleus FILE, from its code
 0x11221B4C	NU_FreeSpace	Nucleus FILE, from its parameters
-0x1122223C	NU_Unmount_File_System	named from its code
-0x11222390	NU_Unregister_File_System	named from its code
-0x11222630	NU_Mount_File_System	named from its code
-0x11222BA4	NU_Register_File_System	named from its code
-0x112232C8	file_mount_of_path	named from its code
-0x11223EF8	file_dev_ioctl	named from its code
-0x11223F3C	file_dev_check	named from its code
-0x11223F90	file_dev_io	named from its code
-0x11224170	NU_Remove_File_Device	named from its code
-0x11224214	NU_Create_File_Device	named from its code
-0x112245F8	mount_get_data	named from its code
-0x11224664	mount_set_data	named from its code
-0x11224728	file_dev_get_data	named from its code
-0x1122480C	file_dev_set_data	named from its code
-0x112249A4	file_dev_find	named from its code
-0x11224BC4	mount_get_current_dir	named from its code
-0x1122EFFC	file_name_matches	named from its code
-0x1122F620	file_make_short_name	named from its code
+0x11221BB8	FILE_Fill_Unchecked	named from its code
+0x11221C0C	FILE_Task_Index	named from its code
+0x11221CA0	FILE_User_Index	named from its code
+0x11221CBC	FILE_Users_Free_Current_Dirs	named from its code
+0x11221D64	FILE_Users_Init	named from its code
+0x11221DAC	FILE_User_Get	named from its code
+0x11221E1C	FILE_User_Get_Error	named from its code
+0x11221E2C	FILE_User_Set_Error	named from its code
+0x11221E40	NU_Check_File_User	Nucleus FILE, from its code
+0x11221EC4	NU_Release_File_User	Nucleus FILE, from its code
+0x11222088	NU_Become_File_User	Nucleus FILE, from its code
+0x112221C0	FILE_Core_Init	named from its code
+0x1122223C	NU_Unmount_File_System	from its code, NU_ name unconfirmed
+0x11222390	NU_Unregister_File_System	from its code, NU_ name unconfirmed
+0x11222630	NU_Mount_File_System	from its code, NU_ name unconfirmed
+0x11222BA4	NU_Register_File_System	from its code, NU_ name unconfirmed
+0x1122310C	FILE_Mount_Of_Dev	named from its code
+0x11223190	FILE_Mount_Of_Drive	named from its code
+0x11223220	FILE_Mount_Get_Name	named from its code
+0x1122325C	FILE_Drive_Of_Path	named from its code
+0x112232C8	FILE_Mount_Of_Path	named from its code
+0x1122336C	FILE_Mount_Of_Drive_In_Path	named from its code
+0x11223410	FILE_Mount_Reclaim	named from its code
+0x11223448	FILE_Mount_Release	named from its code
+0x11223480	FILE_Unlock	named from its code
+0x11223494	FILE_Lock	named from its code
+0x112234AC	FILE_Locks_Init	named from its code
+0x11223540	FILE_Error_Printf	named from its code
+0x1122355C	pc_report_error	named in a description of Nucleus FILE, from its string
+0x11223574	FILE_Copy	named from its code
+0x112235E0	FILE_Fill	named from its code
+0x1122364C	FILE_Compare	named from its code
+0x1122372C	FILE_Copy_String	named from its code
+0x112237A0	FILE_Load_LE16	named from its code
+0x112237CC	FILE_Load_LE32	named from its code
+0x11223824	FILE_Swap16	named from its code
+0x11223838	FILE_Swap32	named from its code
+0x1122385C	FILE_Copy16	named from its code
+0x11223870	FILE_Copy32	named from its code
+0x11223894	FILE_Atoi	named from its code
+0x11223928	FILE_Alloc	named from its code
+0x11223960	FILE_Table_Init	named from its code
+0x112239EC	FILE_Table_Remove_Mount	named from its code
+0x11223C80	FILE_Table_Get_FD	named from its code
+0x11223CBC	FILE_Table_Get_Mount	named from its code
+0x11223D1C	FILE_Table_Remove	named from its code
+0x11223D6C	FILE_Table_Add	named from its code
+0x11223E70	FILE_Dev_Open	named from its code
+0x11223EB4	FILE_Dev_Close	named from its code
+0x11223EF8	FILE_Dev_Ioctl	named from its code
+0x11223F3C	FILE_Dev_Check	named from its code
+0x11223F90	FILE_Dev_IO	named from its code
+0x1122403C	FILE_Dev_Clear	named from its code
+0x11224070	FILE_Devs_Init	named from its code
+0x112240A4	FILE_Dev_Find_Entry	named from its code
+0x11224170	NU_Remove_File_Device	from its code, NU_ name unconfirmed
+0x11224214	NU_Create_File_Device	from its code, NU_ name unconfirmed
+0x11224488	FILE_Dev_Access_Flags	named from its code
+0x112244F8	FILE_Dev_Get_Flags	named from its code
+0x11224500	FILE_Dev_Set_Flags	named from its code
+0x11224524	FILE_Dev_Get_Lock	named from its code
+0x11224590	FILE_Dev_Set_Lock	named from its code
+0x112245F8	FILE_Mount_Get_Data	named from its code
+0x11224664	FILE_Mount_Set_Data	named from its code
+0x112246CC	FILE_Dev_Data_Get	named from its code
+0x11224728	FILE_Dev_Get_Data	named from its code
+0x1122480C	FILE_Dev_Set_Data	named from its code
+0x112248F4	FILE_Dev_Data_Alloc	named from its code
+0x112249A4	FILE_Dev_Find	named from its code
+0x11224A54	FILE_Dev_Get_Name	named from its code
+0x11224AC8	FILE_Dev_Data_Free	named from its code
+0x11224B18	FILE_Dev_Data_Init	named from its code
+0x11224B78	FILE_Mount_Set_Current_Dir	named from its code
+0x11224BC4	FILE_Mount_Get_Current_Dir	named from its code
+0x11224C1C	FILE_Mount_Has_Current_Dir	named from its code
+0x11224C74	FILE_Mount_Free_Current_Dirs	named from its code
+0x11224DA0	FILE_Mount_Alloc_Current_Dirs	named from its code
+0x1122EFFC	FILE_Name_Matches	named from its code
+0x1122F620	FILE_Make_Short_Name	named from its code
 0x11231BBC	__aeabi_uidiv	libgcc.a
 0x11231CB0	__aeabi_uidivmod	libgcc.a
 0x11231CD0	__aeabi_idiv	libgcc.a
@@ -1408,6 +1496,7 @@ addr	name	evidence
 0x11248FF0	QUI_Initialize	same code as boot ROM 0x000171C4, src/nucleus/nucleus_init.c
 0x1124901C	RLC_Release_Information	same code as boot ROM 0x000171F0, src/nucleus/nucleus_init.c
 0x11249028	SMI_Initialize	same code as boot ROM 0x000171FC, src/nucleus/nucleus_init.c
+0x112492BC	TCS_Change_Preemption	Nucleus PLUS, from its code
 0x112495C8	TMI_Initialize	same code as boot ROM 0x000175D4, src/nucleus/tmi.c
 0x112496CC	DMS_Allocate_Aligned_Memory	same code as boot ROM 0x000176D8, src/nucleus/dms.c
 0x112499D4	DMI_Initialize	same code as boot ROM 0x000179E0, src/nucleus/nucleus_init.c

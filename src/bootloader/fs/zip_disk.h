@@ -24,10 +24,10 @@ struct ZipDisk {
 
 int zip_disk_create(const char *name, unsigned char where, const void *memory, const char *path, unsigned int size);
 int zip_disk_remove(const char *name);
-int zip_disk_check(unsigned int dev);
-int zip_disk_ioctl(unsigned int dev, int cmd, void *arg);
-int zip_disk_io(unsigned int dev, unsigned int sector, void *buf, unsigned short count, int reading);
-int zip_disk_close(unsigned int dev);
-int zip_disk_open(unsigned int dev, const char *name, const void *params);
+int zip_disk_check(unsigned short dev);
+int zip_disk_ioctl(unsigned short dev, int cmd, void *arg);
+int zip_disk_io(unsigned short dev, unsigned int sector, void *buf, unsigned short count, int reading);
+int zip_disk_close(unsigned short dev);
+int zip_disk_open(unsigned short dev, const char *name, const void *params);
 
 #endif /* ZIP_DISK_H */

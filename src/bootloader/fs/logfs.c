@@ -73,17 +73,17 @@ int logfs_register(void)
     return NU_Register_File_System("LOGFS", &ops);
 }
 
-void logfs_reclaim(unsigned int dev)
+void logfs_reclaim(unsigned short dev)
 {
     console_printf("LOG FS: %s: dh: %d\n", "logfs_reclaim", dev);
 }
 
-void logfs_release(unsigned int dev)
+void logfs_release(unsigned short dev)
 {
     console_printf("LOG FS: %s: dh: %d\n", "logfs_release", dev);
 }
 
-int logfs_get_format_info(unsigned int dev)
+int logfs_get_format_info(unsigned short dev)
 {
     console_printf("LOG FS: %s: dh: %d\n", "logfs_get_format_info", dev);
     return 0;
@@ -92,58 +92,59 @@ int logfs_get_format_info(unsigned int dev)
 int logfs_remove_dir(const char *path)
 {
     console_printf("LOG FS: %s:%s\n", "logfs_remove_dir", path);
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
 int logfs_make_dir(const char *path)
 {
     console_printf("LOG FS: %s:%s\n", "logfs_make_dir", path);
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
 int logfs_flush(int fd)
 {
     console_printf("LOG FS: %s: fd:%d\n", "logfs_flush", fd);
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
-int logfs_truncate(int fd)
+int logfs_truncate(int fd, int offset)
 {
     console_printf("LOG FS: %s: fd: %d\n", "logfs_truncate", fd);
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
-int logfs_set_attributes(void)
+int logfs_set_attributes(const char *path, unsigned char attributes)
 {
     console_printf("LOG FS: %s\n", "logfs_set_attributes");
-    return FS_ERR_READ_ONLY;
+    return NUF_ACCES;
 }
 
-int logfs_utime(void)
+int logfs_utime(struct DirEntry *entry, unsigned short access_date, unsigned short access_time, unsigned short update_date,
+                unsigned short update_time, unsigned short create_date, unsigned short create_time)
 {
     console_printf("LOG FS: %s\n", "logfs_utime");
     return 0;
 }
 
-int logfs_disk_abort(unsigned int dev)
+int logfs_disk_abort(unsigned short dev)
 {
     console_printf("LOG FS: %s: dh: %d\n", "logfs_disk_abort", dev);
     return 0;
 }
 
-int logfs_get_current_dir(unsigned int dev, int unused, char *dst)
+int logfs_get_current_dir(unsigned short dev, const char *dir, char *dst)
 {
-    char *dir = 0;
-    int ret = mount_get_current_dir(dev, &dir);
+    char *current = 0;
+    int ret = FILE_Mount_Get_Current_Dir(dev, &current);
 
-    if (ret == 0 && dir)
-        strncpy(dst, dir, strlen(dir) + 1);
+    if (ret == 0 && current)
+        strncpy(dst, current, strlen(current) + 1);
     else
         strncpy(dst, "\\", 2);
     return ret;
 }
 
-int logfs_free_current_dir(unsigned int dev, char *dir)
+int logfs_free_current_dir(unsigned short dev, char *dir)
 {
     return DMC_Deallocate_Memory(dir);
 }
@@ -172,13 +173,13 @@ void logfs_clear_file(struct LogfsFile *file, unsigned int index)
 }
 
 /* allocate the full name of a folder, with \ at the end. */
-int logfs_make_current_dir(unsigned int dev, const char *path, char **dir)
+int logfs_make_current_dir(unsigned short dev, const char *path, char **dir)
 {
     char *full, *current;
     int ret;
 
     if (strlen(path) > 255)
-        return FS_ERR_LONG_PATH;
+        return NUF_LONGPATH;
     if (path[1] == ':')
         path += 2;
     ret = DMC_Allocate_Memory(g_logfs_pool, (void **)&full, 256, 0);
@@ -188,7 +189,7 @@ int logfs_make_current_dir(unsigned int dev, const char *path, char **dir)
     if (*path == '\\') {
         strncpy(full, path, 256);
     } else {
-        ret = mount_get_current_dir(dev, &current);
+        ret = FILE_Mount_Get_Current_Dir(dev, &current);
         if (ret == 0)
             strncpy(full, current, 256);
         strncat(full, path, 256 - strlen(full));
@@ -200,16 +201,16 @@ int logfs_make_current_dir(unsigned int dev, const char *path, char **dir)
 }
 
 /* a cluster is a block. */
-int logfs_freespace(unsigned int dev, unsigned char *cluster_sectors, unsigned short *sector_size,
+int logfs_freespace(unsigned short dev, unsigned char *cluster_sectors, unsigned short *sector_size,
                     unsigned int *free_clusters, unsigned int *clusters)
 {
     struct LogfsMount *mount = 0;
     unsigned int i, used = 0;
     int ret;
 
-    ret = mount_get_data(dev, &mount);
+    ret = FILE_Mount_Get_Data(dev, &mount);
     if (!mount)
-        return FS_ERR_NOT_OPEN;
+        return NUF_NOT_OPENED;
     *clusters = mount->blocks;
     *cluster_sectors = mount->block_pages;
     *sector_size = mount->page_size;
@@ -221,17 +222,17 @@ int logfs_freespace(unsigned int dev, unsigned char *cluster_sectors, unsigned s
     return ret;
 }
 
-int logfs_format(unsigned int dev, const void *params)
+int logfs_format(unsigned short dev, const void *params)
 {
     struct FileDevInfo info;
     int ret;
 
-    ret = file_dev_ioctl(dev, FILE_DEV_GET_INFO, &info);
+    ret = FILE_Dev_Ioctl(dev, FILE_DEV_GET_INFO, &info);
     if (ret)
         return ret;
     if (LOGFS_BUFFER % info.sector_size)
         return FS_ERR_FORMAT;
-    return file_dev_ioctl(dev, FILE_DEV_ERASE, &info);
+    return FILE_Dev_Ioctl(dev, FILE_DEV_ERASE, &info);
 }
 
 int logfs_free_block(struct LogfsMount *mount, unsigned int index, unsigned int part)
@@ -240,7 +241,7 @@ int logfs_free_block(struct LogfsMount *mount, unsigned int index, unsigned int 
     int ret;
 
     b->block = mount->files[index].blocks[part];
-    ret = file_dev_ioctl(mount->dev, FILE_DEV_FREE_BLOCK, b);
+    ret = FILE_Dev_Ioctl(mount->dev, FILE_DEV_FREE_BLOCK, b);
     if (ret)
         return ret;
     mount->files[index].blocks[part] = LOGFS_NO_BLOCK;
@@ -282,7 +283,7 @@ unsigned int logfs_find_file(struct LogfsMount *mount, const char *pattern, unsi
     unsigned int ret = LOGFS_NO_FILE;
 
     for (; index < LOGFS_FILES; index++) {
-        if (file_name_matches(mount->files[index].name, pattern)) {
+        if (FILE_Name_Matches(mount->files[index].name, pattern)) {
             ret = index;
             break;
         }
@@ -294,13 +295,13 @@ int logfs_find_next(struct DirEntry *entry)
 {
     struct LogfsSearch *s = entry->search;
     char short_name[9], ext[4];
-    int ret = FS_ERR_NOT_FOUND;
+    int ret = NUF_NOFILE;
 
     for (; s->index < LOGFS_FILES; s->index++) {
         path_get_dir(s->mount->files[s->index].name, s->file_dir);
         path_get_name(s->mount->files[s->index].name, s->name);
         path_split_name(s->name, short_name, ext);
-        if (strcmp(s->file_dir, s->dir) == 0 && file_name_matches(s->name, s->pattern)) {
+        if (strcmp(s->file_dir, s->dir) == 0 && FILE_Name_Matches(s->name, s->pattern)) {
             ret = 0;
             break;
         }
@@ -308,7 +309,7 @@ int logfs_find_next(struct DirEntry *entry)
     if (ret == 0) {
         entry->size = s->mount->files[s->index].size;
         strncpy(entry->name, s->name, sizeof(entry->name));
-        file_make_short_name(entry->short_name, entry->short_ext, short_name, ext);
+        FILE_Make_Short_Name(entry->short_name, entry->short_ext, short_name, ext);
         entry->attributes = 0;
         localtime(&s->mount->files[s->index].created);
         entry->created_time = 0;
@@ -328,15 +329,15 @@ int logfs_find_first(struct DirEntry *entry, char *pattern)
     char *dir = 0;
     struct LogfsMount *mount = 0;
 
-    mount_get_data(entry->dev, &mount);
+    FILE_Mount_Get_Data(entry->dev, &mount);
     if (!mount)
-        return FS_ERR_NOT_OPEN;
+        return NUF_NOT_OPENED;
     path_to_slashes(pattern);
     if (DMC_Allocate_Memory(g_logfs_pool, (void **)&s, sizeof(*s), 0))
-        return FS_ERR_MEMORY;
+        return NUF_NO_MEMORY;
     entry->search = s;
     s->mount = mount;
-    if (mount_get_current_dir(entry->dev, &dir) == 0 && dir)
+    if (FILE_Mount_Get_Current_Dir(entry->dev, &dir) == 0 && dir)
         path_join_slashes(dir, pattern, s->dir);
     else
         path_join_slashes("/", pattern, s->dir);
@@ -357,12 +358,12 @@ int logfs_get_attributes(unsigned char *attributes, const char *path)
     unsigned int i;
     int ret;
 
-    m = file_mount_of_path(path);
-    if (!m || file_dev_check(m->dev) != 0)
+    m = FILE_Mount_Of_Path(path);
+    if (!m || FILE_Dev_Check(m->dev) != 0)
         return FS_ERR_NOT_MOUNTED;
-    if (mount_get_data(m->dev, &mount) != 0 || !mount)
-        return FS_ERR_NOT_OPEN;
-    ret = mount_get_current_dir(m->dev, &dir);
+    if (FILE_Mount_Get_Data(m->dev, &mount) != 0 || !mount)
+        return NUF_NOT_OPENED;
+    ret = FILE_Mount_Get_Current_Dir(m->dev, &dir);
     if (ret == 0 && dir)
         path_join_slashes(dir, path, full);
     else
@@ -372,7 +373,7 @@ int logfs_get_attributes(unsigned char *attributes, const char *path)
         name++;
     i = logfs_find_file(mount, name, 0);
     if (i == LOGFS_NO_FILE)
-        return FS_ERR_NOT_FOUND;
+        return NUF_NOFILE;
     if (attributes)
         *attributes = mount->files[i].attributes;
     return ret;
@@ -387,12 +388,12 @@ int logfs_delete(const char *path)
     struct FileMount *m;
     unsigned int i;
 
-    m = file_mount_of_path(path);
-    if (!m || file_dev_check(m->dev) != 0)
+    m = FILE_Mount_Of_Path(path);
+    if (!m || FILE_Dev_Check(m->dev) != 0)
         return FS_ERR_NOT_MOUNTED;
-    if (mount_get_data(m->dev, &mount) != 0 || !mount)
-        return FS_ERR_NOT_OPEN;
-    if (mount_get_current_dir(m->dev, &dir) == 0 && dir)
+    if (FILE_Mount_Get_Data(m->dev, &mount) != 0 || !mount)
+        return NUF_NOT_OPENED;
+    if (FILE_Mount_Get_Current_Dir(m->dev, &dir) == 0 && dir)
         path_join_slashes(dir, path, full);
     else
         path_join_slashes("/", path, full);
@@ -401,7 +402,7 @@ int logfs_delete(const char *path)
         name++;
     i = logfs_find_file(mount, name, 0);
     if (i == LOGFS_NO_FILE)
-        return FS_ERR_NOT_FOUND;
+        return NUF_NOFILE;
     return logfs_delete_file(mount, i);
 }
 
@@ -414,7 +415,7 @@ unsigned int logfs_read_good_pages(struct LogfsMount *mount, unsigned int block,
     unsigned int n = 0;
 
     for (i = *page; i < mount->block_pages; i++) {
-        if (file_dev_io(mount->dev, block * mount->block_pages + i, dst, 1, 1) == 0) {
+        if (FILE_Dev_IO(mount->dev, block * mount->block_pages + i, dst, 1, 1) == 0) {
             n++;
             dst += mount->page_size;
             if (n == count) {
@@ -431,7 +432,7 @@ unsigned int logfs_read_good_pages(struct LogfsMount *mount, unsigned int block,
 
 int logfs_write_block(struct LogfsMount *mount, unsigned int block, unsigned char *src, unsigned int pages)
 {
-    return file_dev_io(mount->dev, block * mount->block_pages, src, pages, 0);
+    return FILE_Dev_IO(mount->dev, block * mount->block_pages, src, pages, 0);
 }
 
 /* read the bytes after the last whole page. Returns how many these are. */
@@ -439,7 +440,7 @@ unsigned int logfs_read_partial(struct LogfsMount *mount, struct LogfsFile *file
 {
     if (file->partial_len == 0 || file->partial_len > size)
         return 0;
-    if (file_dev_io(mount->dev, file->blocks[LOGFS_PARTIAL] * mount->block_pages + file->partial_page, mount->buffer,
+    if (FILE_Dev_IO(mount->dev, file->blocks[LOGFS_PARTIAL] * mount->block_pages + file->partial_page, mount->buffer,
                     1, 1))
         return 0;
     memcpy(dst, mount->buffer + (file->partial_len == mount->page_size - 1 ? 1 : 2), file->partial_len);
@@ -464,7 +465,7 @@ unsigned int logfs_read_file(struct LogfsMount *mount, struct LogfsFile *file, u
         }
         n = left < pages ? left : pages;
         n = n < mount->block_pages - i ? n : mount->block_pages - i;
-        file_dev_io(mount->dev, file->blocks[part] * mount->block_pages + i, dst, n, 1);
+        FILE_Dev_IO(mount->dev, file->blocks[part] * mount->block_pages + i, dst, n, 1);
         left -= n;
         dst += n * mount->page_size;
         pages -= n;
@@ -485,13 +486,13 @@ int logfs_scan_file_system(struct LogfsMount *mount)
 
     for (i = 0; i < mount->blocks; i++) {
         b->block = i;
-        if (file_dev_ioctl(mount->dev, FILE_DEV_READ_HEADER, b))
+        if (FILE_Dev_Ioctl(mount->dev, FILE_DEV_READ_HEADER, b))
             continue;
         /* Both messages print the address of b instead of its number. The numbers of a punished block are still used. */
         if (info->file > LOGFS_FILES || info->part > LOGFS_FILES) {
             console_printf("LOG FS: %s: Block %d was bad...so it was punished! (%d:%d)\n", "scanFileSystem", b,
                            info->file, info->part);
-            file_dev_ioctl(mount->dev, FILE_DEV_FREE_BLOCK, b);
+            FILE_Dev_Ioctl(mount->dev, FILE_DEV_FREE_BLOCK, b);
         }
         if (info->part == LOGFS_PARTIAL) {
             memcpy(mount->files[info->file].name, info->name, sizeof(info->name));
@@ -533,7 +534,7 @@ unsigned int logfs_alloc_block(struct LogfsMount *mount, unsigned int index, uns
             break;
     }
     b->block = i;
-    if (file_dev_ioctl(mount->dev, FILE_DEV_ALLOC_BLOCK, b))
+    if (FILE_Dev_Ioctl(mount->dev, FILE_DEV_ALLOC_BLOCK, b))
         return LOGFS_NO_BLOCK;
     mount->used[b->block] = 1;
     return b->block;
@@ -564,7 +565,7 @@ int logfs_write_partial(struct LogfsMount *mount, struct LogfsFile *file, const 
             dst += 2;
         }
         memcpy(dst, src, len);
-        if (file_dev_io(mount->dev, file->blocks[LOGFS_PARTIAL] * mount->block_pages + file->partial_page,
+        if (FILE_Dev_IO(mount->dev, file->blocks[LOGFS_PARTIAL] * mount->block_pages + file->partial_page,
                         mount->buffer, 1, 0) == 0)
             file->partial_len = len;
     }
@@ -606,19 +607,19 @@ int logfs_rename(const char *path, const char *new_path)
     struct FileMount *m;
     unsigned int i;
 
-    m = file_mount_of_path(path);
-    if (!m || file_dev_check(m->dev) != 0)
+    m = FILE_Mount_Of_Path(path);
+    if (!m || FILE_Dev_Check(m->dev) != 0)
         return FS_ERR_NOT_MOUNTED;
-    if (mount_get_data(m->dev, &mount) != 0 || !mount)
-        return FS_ERR_NOT_OPEN;
-    if (mount_get_current_dir(m->dev, &dir) == 0 && dir)
+    if (FILE_Mount_Get_Data(m->dev, &mount) != 0 || !mount)
+        return NUF_NOT_OPENED;
+    if (FILE_Mount_Get_Current_Dir(m->dev, &dir) == 0 && dir)
         path_join_slashes(dir, path, full);
     else
         path_join_slashes("/", path, full);
     name = *full == '/' ? full + 1 : full;
     i = logfs_find_file(mount, name, 0);
     if (i == LOGFS_NO_FILE)
-        return FS_ERR_NOT_FOUND;
+        return NUF_NOFILE;
     file = &mount->files[i];
     if (dir)
         path_join_slashes(dir, new_path, full);
@@ -640,7 +641,7 @@ void logfs_scan_partial(struct LogfsMount *mount, struct LogfsFile *file)
     } u;
 
     for (i = 0; i < mount->block_pages; i++) {
-        if (file_dev_io(mount->dev, file->blocks[LOGFS_PARTIAL] * mount->block_pages + i, mount->buffer, 1, 1)) {
+        if (FILE_Dev_IO(mount->dev, file->blocks[LOGFS_PARTIAL] * mount->block_pages + i, mount->buffer, 1, 1)) {
             bad = 1;
             continue;
         }
@@ -673,7 +674,7 @@ int logfs_end_partial(struct LogfsMount *mount, struct LogfsFile *file)
             file->partial_page = 0;
             file->partial_len = 0;
         } else {
-            ret = file_dev_io(mount->dev, file->blocks[LOGFS_PARTIAL] * mount->block_pages + file->partial_page,
+            ret = FILE_Dev_IO(mount->dev, file->blocks[LOGFS_PARTIAL] * mount->block_pages + file->partial_page,
                               mount->buffer, 1, 0);
             if (ret == 0) {
                 file->partial_len = 0;
@@ -705,7 +706,7 @@ unsigned int logfs_write_pages(struct LogfsMount *mount, struct LogfsFile *file,
             room = mount->block_pages;
         }
         n = room < count ? room : count;
-        ret = file_dev_io(mount->dev, file->blocks[part] * mount->block_pages + i, src, n, 0);
+        ret = FILE_Dev_IO(mount->dev, file->blocks[part] * mount->block_pages + i, src, n, 0);
         room -= n;
         count -= n;
         part++;
@@ -802,7 +803,9 @@ void logfs_clean_file(struct LogfsMount *mount, struct LogfsFile *file, unsigned
 /* whole pages of a file. If some cannot be read, the file is cleaned. */
 unsigned int logfs_count_pages(struct LogfsMount *mount, struct LogfsFile *file)
 {
-    unsigned int i, page, block;
+    unsigned int page;
+    unsigned int block;
+    unsigned int i;
     unsigned int bad = LOGFS_NO_BLOCK;
     unsigned int count = 0;
 
@@ -813,7 +816,7 @@ unsigned int logfs_count_pages(struct LogfsMount *mount, struct LogfsFile *file)
         if (block >= mount->blocks)
             break;
         for (page = 0; page < mount->block_pages; page++) {
-            if (file_dev_io(mount->dev, block * mount->block_pages + page, mount->buffer, 1, 1) == 0) {
+            if (FILE_Dev_IO(mount->dev, block * mount->block_pages + page, mount->buffer, 1, 1) == 0) {
                 if (logfs_is_erased(mount->buffer, mount->page_size))
                     break;
                 count++;
@@ -888,7 +891,7 @@ unsigned int logfs_write(int fd, const void *src, unsigned int len)
     if (!f)
         return 0;
     mount = 0;
-    mount_get_data(f->dev, &mount);
+    FILE_Mount_Get_Data(f->dev, &mount);
     if (!mount)
         return 0;
     while (len) {
@@ -926,7 +929,7 @@ unsigned int logfs_read(int fd, void *dst, unsigned int len)
     if (!f)
         return 0;
     mount = 0;
-    mount_get_data(f->dev, &mount);
+    FILE_Mount_Get_Data(f->dev, &mount);
     if (!mount)
         return 0;
     while (left > 0) {
@@ -958,7 +961,7 @@ int logfs_close(int fd)
     int ret = 0;
 
     if (f->write.len) {
-        ret = mount_get_data(f->dev, &mount);
+        ret = FILE_Mount_Get_Data(f->dev, &mount);
         if (mount) {
             logfs_write_buffer(mount, f);
             src = f->write.data + f->write.start;
@@ -980,7 +983,7 @@ int logfs_seek(int fd, int offset, int whence)
 }
 
 /* returns the number of the open file. */
-int logfs_open(unsigned int dev, char *path, unsigned int flags)
+int logfs_open(unsigned short dev, char *path, unsigned int flags, int mode)
 {
     char *dir = 0;
     struct LogfsMount *mount = 0;
@@ -990,10 +993,10 @@ int logfs_open(unsigned int dev, char *path, unsigned int flags)
     unsigned int i;
     int fd;
 
-    mount_get_data(dev, &mount);
+    FILE_Mount_Get_Data(dev, &mount);
     if (!mount)
-        return FS_ERR_NOT_OPEN;
-    if (mount_get_current_dir(dev, &dir) == 0 && dir)
+        return NUF_NOT_OPENED;
+    if (FILE_Mount_Get_Current_Dir(dev, &dir) == 0 && dir)
         path_join_slashes(dir, path, full);
     else
         path_join_slashes("/", path, full);
@@ -1012,7 +1015,7 @@ int logfs_open(unsigned int dev, char *path, unsigned int flags)
     }
     if (i != LOGFS_NO_FILE) {
         fd = open_file_add(dev, &mount->files[i], mount->files[i].size);
-        if (fd == FS_ERR_MEMORY || open_file_alloc_buffers(fd) == FS_ERR_MEMORY)
+        if (fd == NUF_NO_MEMORY || open_file_alloc_buffers(fd) == NUF_NO_MEMORY)
             goto no_memory;
         f = open_file_get(fd);
         if (f) {
@@ -1024,20 +1027,20 @@ int logfs_open(unsigned int dev, char *path, unsigned int flags)
             f->read.size = f->write.size / mount->page_size * mount->page_size;
         }
     } else {
-        fd = FS_ERR_NOT_FOUND;
+        fd = NUF_NOFILE;
     }
 done:
     return fd;
 no_memory:
     open_file_free(fd);
-    fd = FS_ERR_MEMORY;
+    fd = NUF_NO_MEMORY;
     goto done;
 }
 
-int logfs_unmount(unsigned int dev)
+int logfs_unmount(unsigned short dev)
 {
     struct LogfsMount *mount = 0;
-    int ret = mount_get_data(dev, &mount);
+    int ret = FILE_Mount_Get_Data(dev, &mount);
 
     if (!mount)
         return FS_ERR_NOT_MOUNTED;
@@ -1048,18 +1051,18 @@ int logfs_unmount(unsigned int dev)
     mount->mounted = 0;
     mount->dev = 0;
     DMC_Deallocate_Memory(mount);
-    mount_set_data(dev, 0);
+    FILE_Mount_Set_Data(dev, 0);
     return ret;
 }
 
-int logfs_mount(unsigned int dev)
+int logfs_mount(unsigned short dev, const void *params)
 {
     struct FileDevInfo info;
     struct LogfsMount *mount = 0;
     unsigned int i, count, page_size;
     int ret;
 
-    ret = file_dev_ioctl(dev, FILE_DEV_GET_INFO, &info);
+    ret = FILE_Dev_Ioctl(dev, FILE_DEV_GET_INFO, &info);
     if (ret)
         goto fail;
     ret = DMC_Allocate_Memory(g_logfs_pool, (void **)&mount, sizeof(*mount), 0);
@@ -1096,7 +1099,7 @@ int logfs_mount(unsigned int dev)
             goto fail;
     }
     mount->mounted = 1;
-    mount_set_data(dev, mount);
+    FILE_Mount_Set_Data(dev, mount);
     return ret;
 fail:
     if (mount) {

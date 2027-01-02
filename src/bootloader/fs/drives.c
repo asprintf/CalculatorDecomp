@@ -94,7 +94,7 @@ int zip_file_drive_mount(const char *drive, const char *path)
         snprintf_wrapper(name, sizeof(name), ZIP_FILE_DEV, *drive - 'A');
         if (zip_disk_create(name, ZIP_IN_FILE, 0, path, st.st_size) == 0) {
             created = 1;
-            if (file_dev_find(name, &dev) == 0 && file_dev_ioctl(dev, FILE_DEV_GET_INFO, &info) == 0
+            if (FILE_Dev_Find(name, &dev) == 0 && FILE_Dev_Ioctl(dev, FILE_DEV_GET_INFO, &info) == 0
                 && NU_Mount_File_System("ZIPFS", drive, name, 0) == 0)
                 return 1;
         }
@@ -112,7 +112,7 @@ unsigned int os_drive_blocks_for_zip(const char *path)
     unsigned short dev;
 
     snprintf_wrapper(name, sizeof(name), FLASH_DEV, OS_FLASH, OS_DEV);
-    if (stat(path, &st) != 0 || file_dev_find(name, &dev) != 0 || file_dev_ioctl(dev, FILE_DEV_GET_INFO, &info) != 0)
+    if (stat(path, &st) != 0 || FILE_Dev_Find(name, &dev) != 0 || FILE_Dev_Ioctl(dev, FILE_DEV_GET_INFO, &info) != 0)
         return 0;
     return (st.st_size + sizeof(struct ZipDiskHeader)) / (info.block_sectors * info.sector_size) + 1;
 }
@@ -184,7 +184,7 @@ int flash_drive_create_devices(const char *name, int nand_part, const struct Fla
     memcpy(whole, name, 3);
     ret = nand_dev_create(whole, nand_part);
     if (ret == 0) {
-        ret = file_dev_find(whole, &dev);
+        ret = FILE_Dev_Find(whole, &dev);
         if (ret == 0)
             ret = nand_part_dev_create(name, dev, part);
     }
@@ -202,8 +202,8 @@ void flash_drive_erase(const char *drive, const char *dev_name, const char *labe
     part.blocks = blocks;
     strncpy(part.label, label, sizeof(part.label));
     if (flash_drive_create_devices(name, nand_part, &part) == 0) {
-        if (file_dev_find(name, &dev) == 0)
-            file_dev_ioctl(dev, FILE_DEV_ERASE, &part);
+        if (FILE_Dev_Find(name, &dev) == 0)
+            FILE_Dev_Ioctl(dev, FILE_DEV_ERASE, &part);
         nand_part_dev_remove(name);
         nand_dev_remove(dev_name);
     }
@@ -316,12 +316,12 @@ int os_drive_erase(void)
     int ret;
 
     snprintf_wrapper(name, sizeof(name), FLASH_DEV, OS_FLASH, OS_DEV);
-    ret = file_dev_find(name, &dev);
+    ret = FILE_Dev_Find(name, &dev);
     if (ret == 0) {
         part.first_block = 0;
         part.blocks = os_data_cmd_get_os_fs_blocks();
         strncpy(part.label, "OS", sizeof(part.label));
-        ret = file_dev_ioctl(dev, FILE_DEV_ERASE, &part);
+        ret = FILE_Dev_Ioctl(dev, FILE_DEV_ERASE, &part);
     }
     return ret;
 }
@@ -339,21 +339,21 @@ int os_drive_set_blocks(unsigned int blocks)
     if (ret != 0)
         return ret;
     snprintf_wrapper(name, sizeof(name), FLASH_DEV, OS_FLASH, LOG_DEV);
-    ret = file_dev_find(name, &dev);
+    ret = FILE_Dev_Find(name, &dev);
     if (ret != 0)
         return ret;
     size.first_block = os_data_cmd_get_os_fs_blocks();
     size.blocks = nand_part_cmd_get_blocks(OS_FLASH_PART) - size.first_block;
-    ret = file_dev_ioctl(dev, FILE_DEV_SET_SIZE, &size);
+    ret = FILE_Dev_Ioctl(dev, FILE_DEV_SET_SIZE, &size);
     if (ret != 0)
         return ret;
     snprintf_wrapper(name, sizeof(name), FLASH_DEV, OS_FLASH, OS_DEV);
-    ret = file_dev_find(name, &dev);
+    ret = FILE_Dev_Find(name, &dev);
     if (ret != 0)
         return ret;
     size.first_block = 0;
     size.blocks = os_data_cmd_get_os_fs_blocks();
-    return file_dev_ioctl(dev, FILE_DEV_SET_SIZE, &size);
+    return FILE_Dev_Ioctl(dev, FILE_DEV_SET_SIZE, &size);
 }
 
 void os_flash_remove_devices(void)
@@ -377,7 +377,7 @@ int os_flash_create_devices(void)
     ret = nand_dev_create(OS_FLASH, OS_FLASH_PART);
     if (ret != 0)
         return ret;
-    ret = file_dev_find(OS_FLASH, &dev);
+    ret = FILE_Dev_Find(OS_FLASH, &dev);
     if (ret != 0)
         return ret;
     part.first_block = 0;

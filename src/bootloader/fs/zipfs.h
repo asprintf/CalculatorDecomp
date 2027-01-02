@@ -40,27 +40,28 @@ unsigned int zipfs_round_down(const struct ZipfsMount *mount, unsigned int pos);
 unsigned int zipfs_seek_raw(struct OpenFile *f, int offset, int whence);
 int zipfs_unregister(void);
 int zipfs_register(void);
-void zipfs_reclaim(unsigned int dev);
-void zipfs_release(unsigned int dev);
-int zipfs_freespace(unsigned int dev, unsigned char *cluster_sectors, unsigned short *sector_size,
+void zipfs_reclaim(unsigned short dev);
+void zipfs_release(unsigned short dev);
+int zipfs_freespace(unsigned short dev, unsigned char *cluster_sectors, unsigned short *sector_size,
                     unsigned int *free_clusters, unsigned int *clusters);
-int zipfs_get_format_info(unsigned int dev);
+int zipfs_get_format_info(unsigned short dev);
 int zipfs_rename(const char *path, const char *new_path);
 int zipfs_remove_dir(const char *path);
 int zipfs_make_dir(const char *path);
 int zipfs_flush(int fd);
-int zipfs_truncate(int fd);
+int zipfs_truncate(int fd, int offset);
 int zipfs_get_attributes(unsigned char *attributes, const char *path);
-int zipfs_set_attributes(void);
-int zipfs_utime(void);
+int zipfs_set_attributes(const char *path, unsigned char attributes);
+int zipfs_utime(struct DirEntry *entry, unsigned short access_date, unsigned short access_time, unsigned short update_date,
+                unsigned short update_time, unsigned short create_date, unsigned short create_time);
 int zipfs_delete(const char *path);
 unsigned int zipfs_write(int fd, const void *src, unsigned int len);
-int zipfs_disk_abort(unsigned int dev);
-int zipfs_get_current_dir(unsigned int dev, int unused, char *dst);
-int zipfs_free_current_dir(unsigned int dev, char *dir);
+int zipfs_disk_abort(unsigned short dev);
+int zipfs_get_current_dir(unsigned short dev, const char *dir, char *dst);
+int zipfs_free_current_dir(unsigned short dev, char *dir);
 int zipfs_find_done(struct DirEntry *entry);
-int zipfs_make_current_dir(unsigned int dev, const char *path, char **dir);
-int zipfs_format(unsigned int dev, const void *params);
+int zipfs_make_current_dir(unsigned short dev, const char *path, char **dir);
+int zipfs_format(unsigned short dev, const void *params);
 int zipfs_read_zip(void *dst, struct ZipSource *src, unsigned int pos, unsigned int len);
 unsigned int zipfs_read_raw(struct OpenFile *f, void *dst, unsigned int len);
 int zipfs_find_next(struct DirEntry *entry);
@@ -68,9 +69,9 @@ int zipfs_find_first(struct DirEntry *entry, char *pattern);
 int zipfs_close(int fd);
 int zipfs_seek(int fd, int offset, int whence);
 unsigned int zipfs_read(int fd, void *dst, unsigned int len);
-int zipfs_open(unsigned int dev, char *path, unsigned int flags);
-int zipfs_unmount(unsigned int dev);
-int zipfs_mount(unsigned int dev);
+int zipfs_open(unsigned short dev, char *path, unsigned int flags, int mode);
+int zipfs_unmount(unsigned short dev);
+int zipfs_mount(unsigned short dev, const void *params);
 int zipfs_init(void);
 
 #endif /* ZIPFS_H */

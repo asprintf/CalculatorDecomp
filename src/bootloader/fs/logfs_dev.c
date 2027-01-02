@@ -26,14 +26,14 @@ int logfs_dev_create(const char *name, unsigned short dev, const struct FlashDev
     return NU_Create_File_Device(name, &g_logfs_dev_driver, &d);
 }
 
-int logfs_dev_check(unsigned int dev)
+int logfs_dev_check(unsigned short dev)
 {
     struct LogfsDev *d;
-    int ret = file_dev_get_data(dev, &d, 0);
+    int ret = FILE_Dev_Get_Data(dev, &d, 0);
 
     if (ret)
         return ret;
-    return d ? 0 : FS_ERR_NOT_OPEN;
+    return d ? 0 : NUF_NOT_OPENED;
 }
 
 int logfs_dev_erase_block(struct LogfsDev *d, unsigned int block)
@@ -43,7 +43,7 @@ int logfs_dev_erase_block(struct LogfsDev *d, unsigned int block)
 
     part.first_block = block;
     part.blocks = 1;
-    ret = file_dev_ioctl(d->dev, FILE_DEV_ERASE, &part);
+    ret = FILE_Dev_Ioctl(d->dev, FILE_DEV_ERASE, &part);
     if (ret == 0)
         d->state[block] = BLOCK_FREE;
     return ret;
@@ -56,7 +56,7 @@ int logfs_dev_find_free(struct LogfsDev *d)
     unsigned short left = d->part.blocks;
     unsigned short block, next;
     unsigned int dirty = BLOCK_BUSY;
-    int ret = FS_ERR_NO_SPACE;
+    int ret = NUF_NOSPC;
 
     while (left--) {
         block = d->next;
@@ -87,7 +87,7 @@ int logfs_dev_free(struct LogfsDev *d, const struct LogfsBlock *b)
     unsigned int block;
 
     if (b->block >= d->part.blocks || d->flash_block[b->block] == BLOCK_FREE)
-        return FS_ERR_NO_SPACE;
+        return NUF_NOSPC;
     block = d->flash_block[b->block];
     d->flash_block[b->block] = BLOCK_FREE;
     d->state[block] = BLOCK_DIRTY;
@@ -101,16 +101,16 @@ int logfs_dev_alloc(struct LogfsDev *d, const struct LogfsBlock *b)
     int block, ret;
 
     if (b->block >= d->part.blocks || d->flash_block[b->block] != BLOCK_FREE)
-        return FS_ERR_NO_SPACE;
+        return NUF_NOSPC;
     block = logfs_dev_find_free(d);
-    if (block == FS_ERR_NO_SPACE)
-        return FS_ERR_NO_SPACE;
+    if (block == NUF_NOSPC)
+        return NUF_NOSPC;
     d->state[block] = BLOCK_BUSY;
     memset(d->buffer, 0xFF, d->part.page_size);
     header->block = b->block;
     strncpy(header->magic, LOGFS_MAGIC, sizeof(header->magic));
     memcpy(&header->info, &b->info, sizeof(header->info));
-    ret = file_dev_io(d->dev, block * d->part.block_pages, d->buffer, 1, 0);
+    ret = FILE_Dev_IO(d->dev, block * d->part.block_pages, d->buffer, 1, 0);
     if (ret == 0) {
         d->flash_block[b->block] = block;
         d->state[block] = b->block;
@@ -131,10 +131,10 @@ int logfs_dev_move(struct LogfsDev *d, unsigned int from, unsigned int blocks)
 
     if (number <= 255) {
         to = logfs_dev_find_free(d);
-        if (to == FS_ERR_NO_SPACE) {
+        if (to == NUF_NOSPC) {
             ret = to;
         } else {
-            ret = file_dev_io(d->dev, from * d->part.block_pages, d->buffer, 1, 1);
+            ret = FILE_Dev_IO(d->dev, from * d->part.block_pages, d->buffer, 1, 1);
             if (ret == 0) {
                 new_number = number;
                 if (number >= blocks) {
@@ -147,16 +147,16 @@ int logfs_dev_move(struct LogfsDev *d, unsigned int from, unsigned int blocks)
                         }
                     }
                     if (page >= blocks)
-                        ret = FS_ERR_NO_SPACE;
+                        ret = NUF_NOSPC;
                     header->block = new_number;
                 }
                 if (ret == 0) {
-                    ret = file_dev_io(d->dev, to * d->part.block_pages, d->buffer, 1, 0);
+                    ret = FILE_Dev_IO(d->dev, to * d->part.block_pages, d->buffer, 1, 0);
                     if (ret == 0) {
                         for (page = 1; page < d->part.block_pages; page++) {
-                            ret = file_dev_io(d->dev, from * d->part.block_pages + page, d->buffer, 1, 1);
+                            ret = FILE_Dev_IO(d->dev, from * d->part.block_pages + page, d->buffer, 1, 1);
                             if (ret == 0) {
-                                ret = file_dev_io(d->dev, to * d->part.block_pages + page, d->buffer, 1, 0);
+                                ret = FILE_Dev_IO(d->dev, to * d->part.block_pages + page, d->buffer, 1, 0);
                                 if (ret)
                                     break;
                             }
@@ -183,7 +183,7 @@ int logfs_dev_set_size(struct LogfsDev *d, const struct FlashDevSize *size)
     unsigned int old_first = d->part.first_block;
     unsigned int old_blocks;
     unsigned int i;
-    int ret = FS_ERR_NO_SPACE;
+    int ret = NUF_NOSPC;
 
     d->part.first_block = size->first_block;
     old_blocks = d->part.blocks;
@@ -217,12 +217,12 @@ int logfs_dev_read_header(struct LogfsDev *d, struct LogfsBlock *b)
     int ret;
 
     if (b->block >= d->part.blocks)
-        return FS_ERR_NO_SPACE;
+        return NUF_NOSPC;
     b->flash_block = d->flash_block[b->block];
     b->state = d->state[d->flash_block[b->block]];
     if (d->flash_block[b->block] > 255)
-        return FS_ERR_NO_SPACE;
-    ret = file_dev_io(d->dev, d->flash_block[b->block] * d->part.block_pages, d->buffer, 1, 1);
+        return NUF_NOSPC;
+    ret = FILE_Dev_IO(d->dev, d->flash_block[b->block] * d->part.block_pages, d->buffer, 1, 1);
     if (ret == 0)
         memcpy(&b->info, &header->info, sizeof(b->info));
     return ret;
@@ -239,24 +239,24 @@ int logfs_dev_io_block(struct LogfsDev *d, unsigned int *sector, unsigned char *
     int ret;
 
     if (block == BLOCK_FREE)
-        return FS_ERR_PARAM;
+        return NUF_BADPARM;
     n = n < pages ? n : pages;
-    ret = file_dev_io(d->dev, block * d->part.block_pages + *sector % pages + 1, *buf, n, reading);
+    ret = FILE_Dev_IO(d->dev, block * d->part.block_pages + *sector % pages + 1, *buf, n, reading);
     *count -= n;
     *sector += n;
     *buf += n * d->part.page_size;
     return ret;
 }
 
-int logfs_dev_io(unsigned int dev, unsigned int sector, void *buf, unsigned short count, int reading)
+int logfs_dev_io(unsigned short dev, unsigned int sector, void *buf, unsigned short count, int reading)
 {
     struct LogfsDev *d;
-    int ret = file_dev_get_data(dev, &d, 0);
+    int ret = FILE_Dev_Get_Data(dev, &d, 0);
 
     if (ret || !d)
         return ret;
     if (sector + count > d->part.blocks * (d->part.block_pages - 1))
-        return FS_ERR_PARAM;
+        return NUF_BADPARM;
     while (ret == 0 && count)
         ret = logfs_dev_io_block(d, &sector, (unsigned char **)&buf, &count, reading);
     return ret;
@@ -267,7 +267,7 @@ int logfs_dev_get_block_state(struct LogfsDev *d, unsigned int block, unsigned s
 {
     struct LogfsHeader *header = (struct LogfsHeader *)d->buffer;
 
-    if (file_dev_io(d->dev, block * d->part.block_pages, header, 1, 1) == 0) {
+    if (FILE_Dev_IO(d->dev, block * d->part.block_pages, header, 1, 1) == 0) {
         if (header->block <= 255) {
             if (strcmp(header->magic, LOGFS_MAGIC) == 0) {
                 if (number)
@@ -319,7 +319,7 @@ int logfs_dev_scan(struct LogfsDev *d)
     return 0;
 }
 
-int logfs_dev_ioctl(unsigned int dev, int cmd, void *arg)
+int logfs_dev_ioctl(unsigned short dev, int cmd, void *arg)
 {
     struct LogfsDev *d;
     struct LogfsMount *mount;
@@ -327,12 +327,12 @@ int logfs_dev_ioctl(unsigned int dev, int cmd, void *arg)
     struct FlashDevPart part;
     int ret;
 
-    if (mount_get_data(dev, &mount) != 0)
+    if (FILE_Mount_Get_Data(dev, &mount) != 0)
         mount = 0;
-    ret = file_dev_get_data(dev, &d, 0);
+    ret = FILE_Dev_Get_Data(dev, &d, 0);
     if (ret == 0) {
         if (!d) {
-            ret = FS_ERR_NOT_OPEN;
+            ret = NUF_NOT_OPENED;
         } else {
             switch (cmd) {
             case FILE_DEV_GET_INFO:
@@ -351,7 +351,7 @@ int logfs_dev_ioctl(unsigned int dev, int cmd, void *arg)
                     ret = FS_ERR_IN_USE;
                 } else {
                     memcpy(&part, &d->part, sizeof(part));
-                    ret = file_dev_ioctl(d->dev, FILE_DEV_ERASE, &part);
+                    ret = FILE_Dev_Ioctl(d->dev, FILE_DEV_ERASE, &part);
                     if (ret == 0)
                         logfs_dev_scan(d);
                 }
@@ -374,10 +374,10 @@ int logfs_dev_ioctl(unsigned int dev, int cmd, void *arg)
     return ret;
 }
 
-int logfs_dev_close(unsigned int dev)
+int logfs_dev_close(unsigned short dev)
 {
     struct LogfsDev *d;
-    int ret = file_dev_get_data(dev, &d, 0);
+    int ret = FILE_Dev_Get_Data(dev, &d, 0);
 
     if (ret == 0 && d) {
         if (d->buffer)
@@ -387,7 +387,7 @@ int logfs_dev_close(unsigned int dev)
     return ret;
 }
 
-int logfs_dev_open(unsigned int dev, const char *name, const void *params)
+int logfs_dev_open(unsigned short dev, const char *name, const void *params)
 {
     const struct LogfsDev *from = params;
     void *pool = pool_table_get(35, 0);
@@ -395,7 +395,7 @@ int logfs_dev_open(unsigned int dev, const char *name, const void *params)
     struct LogfsDev *d;
     int ret;
 
-    ret = file_dev_get_data(dev, &d, 0);
+    ret = FILE_Dev_Get_Data(dev, &d, 0);
     if (ret)
         return ret;
     if (d)
@@ -404,13 +404,13 @@ int logfs_dev_open(unsigned int dev, const char *name, const void *params)
     if (ret)
         return ret;
     memcpy(d, from, sizeof(*d));
-    file_dev_ioctl(from->dev, FILE_DEV_GET_INFO, &info);
+    FILE_Dev_Ioctl(from->dev, FILE_DEV_GET_INFO, &info);
     d->part.page_size = info.sector_size;
     d->part.block_pages = info.block_sectors;
     ret = DMC_Allocate_Memory(pool, (void **)&d->buffer, d->part.page_size, 0);
     if (ret == 0) {
         ret = logfs_dev_scan(d);
-        file_dev_set_data(dev, d, 0);
+        FILE_Dev_Set_Data(dev, d, 0);
     } else {
         DMC_Deallocate_Memory(d);
     }

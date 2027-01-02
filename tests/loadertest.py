@@ -14,7 +14,8 @@ their order, the return value, saved registers, and all memory written.
 -v       one line per function, with the conditional instructions that only went one way
 
 The unpacking functions of zlib run on real packed data instead, and the zip reader and ZIPFS on real files as well, see
-tests/loader_zlib.py. LOGFS and the NAND devices under it also run on a simulated NAND, see tests/loader_logfs.py.
+tests/loader_zlib.py. LOGFS and the NAND devices under it also run on a simulated NAND, see tests/loader_logfs.py,
+and the core of Nucleus FILE runs under the FAT code of the boot loader on made-up disks, see tests/loader_file.py.
 """
 import argparse, bisect, multiprocessing, os, random, re, struct, subprocess, sys, zlib
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -28,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 os.environ["TARGET"] = "bootloader"
 sys.path.insert(0, str(ROOT / "tests"))
-import link_test, loader_logfs, loader_zlib, match_c, target
+import link_test, loader_file, loader_logfs, loader_zlib, match_c, target
 
 T = target.TARGETS["bootloader"]
 BASE, RAM_END = T.base, 0x112E2000
@@ -47,6 +48,7 @@ MIN_CASES, MAX_CASES, MAX_BLOCKS, MAX_CALLS = 24, 1500, 20000, 120
 ALL_BLOCKS = 800000                         # all cases of one function: long loops get fewer cases
 # Small functions without side effects run for real, so their results mean something.
 PURE = ("memcpy", "memcpy_words", "memset", "memcmp", "strlen", "strncpy", "strcpy", "strnchr", "posix_ptr_valid")
+NO_ARGS = ("NU_Register_File_System",)      # what they call through a pointer has no parameters
 SIZES = {"DrvReq": 40}                      # what a callee may write through a pointer to this struct
 
 WORDS = struct.Struct("<1024I")
@@ -85,6 +87,8 @@ def kind(t):
         if re.search(r"\bchar\b", t) and "const" in t and t.count("*") == 1:
             return "str"
         m = re.search(r"struct (\w+)", t)
+        if "const" in t and re.search(r"\bshort\b", t) and t.count("*") == 1:
+            return "const:2"                # only these two bytes belong to it
         return "const" if "const" in t else "ptr:%d" % SIZES.get(m[1] if m else "", 4)
     if re.search(r"long long|double|uint64|int64", t):
         return "u64"
@@ -170,6 +174,7 @@ class Side:
                 self.reads[a] = u32(uc.mem_read(a, 4))
 
     def on_unmapped(self, uc, access, a, size, value, _):
+        self.fault = a
         for p in range(a & ~0xFFF, a + size, 0x1000):
             if p in self.pages:
                 continue
@@ -215,7 +220,7 @@ class Side:
         """Record a call and make up its result."""
         uc, t = self.uc, self.t
         name = t.name(a)
-        ret, params, variadic = t.protos.get(name, ("u32", ["u32"] * 4, False))
+        ret, params, variadic = t.protos.get(name, ("u32", ["u32"] * (0 if t.f.name in NO_ARGS else 4), False))
         regs = [uc.reg_read(r) for r in REGS[:4]]
         sp = uc.reg_read(SP)
         word = lambda i: regs[i] if i < 4 else u32(uc.mem_read(sp + 4 * (i - 4), 4))
@@ -233,7 +238,8 @@ class Side:
             if STACK <= v < SP0 and p[:3] in ("ptr", "con"):
                 n = int(p[4:]) if p[:3] == "ptr" else 16
                 n = min(max(n, 16), SP0 - v) & ~3
-                vals.append(tuple(self.sym(w) for w, in struct.iter_unpack("<I", uc.mem_read(v, n))))
+                vals.append(bytes(uc.mem_read(v, 2)) if p == "const:2" else
+                            tuple(self.sym(w) for w, in struct.iter_unpack("<I", uc.mem_read(v, n))))
                 if p[:3] == "ptr":
                     outs.append((v, int(p[4:])))
         if variadic:
@@ -272,7 +278,7 @@ class Side:
         for p in {a & ~0xFF for a in self.written if BASE <= a < RAM_END} | {a & ~0xFF for a in getattr(self, "touched", ())}:
             uc.mem_write(p, t.ram[p - BASE:p - BASE + 0x100])
         self.pages, self.written, self.trace, self.reads = [], set(), [], {}
-        self.case, self.blocks, self.drawn, self.why = case, 0, 0, ""
+        self.case, self.blocks, self.drawn, self.why, self.fault = case, 0, 0, "", 0
         self.rng = random.Random(case.seed)
         self.noise = t.noise(case.seed)
         ret, params, _ = f.proto
@@ -306,7 +312,7 @@ class Side:
             except UcError as e:
                 pc = uc.reg_read(PC)
                 if self.lo <= pc < self.hi or t.in_pure(pc):
-                    err = f"{e} at {pc - self.lo:#x}" if self.lo <= pc < self.hi else str(e)
+                    err = f"{e}, address {self.fault:#x}"
                     break
                 self.why = "call"               # through a made-up function pointer
             pc = uc.reg_read(PC)
@@ -629,7 +635,7 @@ def show(t):
 
 TESTER = None
 ZLIB_PARTS = 6
-LOGFS_PARTS = 12
+LOGFS_PARTS = FILE_PARTS = 12
 
 
 def work(i):
@@ -662,6 +668,15 @@ def work_logfs(part):
         return {"logfs_mount": "test harness: " + traceback.format_exc()[-600:]}, 0, False
 
 
+def work_file(part):
+    set_ranges()
+    try:
+        return loader_file.test(TESTER, part, FILE_PARTS)
+    except Exception:
+        import traceback
+        return {"NU_Open": "test harness: " + traceback.format_exc()[-600:]}, 0
+
+
 def zlib_results(parts):
     """Like the results of Tester.test(), for the functions that are only run on real packed data."""
     out = []
@@ -691,16 +706,19 @@ def main():
     packed = [i for i in todo if TESTER.funcs[i].name in loader_zlib.NAMES]
     todo = [i for i in todo if i not in packed]
     logs = any(TESTER.funcs[i].name in loader_logfs.CALLED for i in todo)
-    res, parts, runs = {}, [], []
+    core = any(loader_file.CORE[0] <= TESTER.funcs[i].addr < loader_file.CORE[1] for i in todo)
+    res, parts, runs, file_runs = {}, [], [], []
     with ProcessPoolExecutor(min(a.jobs, len(todo) + len(packed) or 1), multiprocessing.get_context("fork")) as pool:
         jobs = [pool.submit(work_zlib, n) for n in range(2 * ZLIB_PARTS if packed else 0)]
         log_jobs = [pool.submit(work_logfs, n) for n in range(LOGFS_PARTS if logs else 0)]
+        file_jobs = [pool.submit(work_file, n) for n in range(FILE_PARTS if core else 0)]
         names = {pool.submit(work, i): TESTER.funcs[i].name for i in todo}
         try:
             for job in as_completed(names):
                 res[names[job]] = job.result()
             parts = [job.result() for job in jobs]
             runs = [job.result() for job in log_jobs]
+            file_runs = [job.result() for job in file_jobs]
         except BrokenProcessPool:
             sys.exit("loadertest: a worker process crashed, probably in Unicorn; not finished: "
                      + " ".join(sorted(set(names.values()) - set(res))[:40]))
@@ -717,6 +735,11 @@ def main():
                 res[name] = (*res.get(name, (name, 0, 0, 0))[:4], error, [])
         print(f"loadertest: {sum(n for _, n, _ in runs)} runs of LOGFS on a simulated NAND"
               + ("" if any(used for *_, used in runs) else ", without a real flash: there is no rom/flash.img"))
+    if file_runs:
+        for bad, _ in file_runs:
+            for name, error in bad.items():
+                res[name] = (*res.get(name, (name, 0, 0, 0))[:4], error, [])
+        print(f"loadertest: {sum(n for _, n in file_runs)} runs of Nucleus FILE with FAT disks")
     bad = got = want = cases = 0
     for f in TESTER.funcs:
         if f.name not in res:

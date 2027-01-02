@@ -117,18 +117,24 @@ class Machine:
     def free(self, uc, *_):
         self.freed.append(uc.reg_read(A.UC_ARM_REG_R0))
 
+    def places(self, name):
+        """Where a function is: in the boot loader, and in our build as well if it is written already."""
+        ours = self.t.elf_funcs.get(name) if self.elf else None
+        return [self.t.addrs[name]] + ([ours[0]] if ours else [])
+
     def add_devices(self):
         """Devices for ZIPFS: 0 is a zip disk in memory, 1 a disk of SECTORS sectors."""
         uc, t = self.uc, self.t
-        for name, fn in (("DMC_Allocate_Memory", self.allocate), ("DMC_Deallocate_Memory", self.free), ("mount_get_data", self.get_mount),
-                         ("mount_set_data", self.set_mount), ("file_dev_get_data", self.get_data), ("file_dev_set_data", self.set_data),
-                         ("mount_get_current_dir", self.get_dir)):
-            uc.mem_write(t.addrs[name], struct.pack("<I", 0xE12FFF1E))
-            uc.hook_add(UC_HOOK_CODE, fn, None, t.addrs[name], t.addrs[name])
-        for name, fn, real in (("file_dev_io", self.disk_io, "zip_disk_io"), ("file_dev_ioctl", self.disk_ioctl, "zip_disk_ioctl")):
-            a = t.addrs[name]               # cmp r0, #0; ldreq pc, =real; bx lr
-            uc.mem_write(a, struct.pack("<4I", 0xE3500000, 0x059FF000, 0xE12FFF1E, self.at[real]))
-            uc.hook_add(UC_HOOK_CODE, fn, None, a + 8, a + 8)
+        for name, fn in (("DMC_Allocate_Memory", self.allocate), ("DMC_Deallocate_Memory", self.free), ("FILE_Mount_Get_Data", self.get_mount),
+                         ("FILE_Mount_Set_Data", self.set_mount), ("FILE_Dev_Get_Data", self.get_data), ("FILE_Dev_Set_Data", self.set_data),
+                         ("FILE_Mount_Get_Current_Dir", self.get_dir)):
+            for a in self.places(name):
+                uc.mem_write(a, struct.pack("<I", 0xE12FFF1E))
+                uc.hook_add(UC_HOOK_CODE, fn, None, a, a)
+        for name, fn, real in (("FILE_Dev_IO", self.disk_io, "zip_disk_io"), ("FILE_Dev_Ioctl", self.disk_ioctl, "zip_disk_ioctl")):
+            for a in self.places(name):     # cmp r0, #0; ldreq pc, =real; bx lr
+                uc.mem_write(a, struct.pack("<4I", 0xE3500000, 0x059FF000, 0xE12FFF1E, self.at[real]))
+                uc.hook_add(UC_HOOK_CODE, fn, None, a + 8, a + 8)
 
     def regs(self, n=4):
         return [self.uc.reg_read(r) for r in (A.UC_ARM_REG_R0, A.UC_ARM_REG_R1, A.UC_ARM_REG_R2, A.UC_ARM_REG_R3)[:n]]
