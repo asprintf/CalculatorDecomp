@@ -123,6 +123,210 @@
    "score": 1.0,
    "file": "src/bootloader/drivers/adc_client.c"
   },
+  "11201C90": {
+   "name": "adc_set_low_reference",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "11201C98": {
+   "name": "adc_start_hisr",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "11201D48": {
+   "name": "adc_lisr",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "11201D64": {
+   "name": "adc_stop",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "11201DA8": {
+   "name": "adc_add_sample",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "11201EE4": {
+   "name": "adc_done_hisr",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "11201F58": {
+   "name": "adc_set_period",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "11201FC4": {
+   "name": "adc_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "112020EC": {
+   "name": "adc_clock_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "112020F4": {
+   "name": "adc_start",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "11202180": {
+   "name": "adc_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "1120245C": {
+   "name": "adc_timer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "11202468": {
+   "name": "adc_get_average",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "112024CC": {
+   "name": "adc_get_mv",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "1120254C": {
+   "name": "adc_make_random",
+   "status": "differs",
+   "score": 0.881,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "112026B0": {
+   "name": "adc_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/adc.c"
+  },
+  "11202838": {
+   "name": "backlight_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight_client.c"
+  },
+  "1120286C": {
+   "name": "backlight_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight_client.c"
+  },
+  "11202894": {
+   "name": "backlight_cmd_dim",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight_client.c"
+  },
+  "112028C4": {
+   "name": "backlight_cmd_set_default_level",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight_client.c"
+  },
+  "112028F0": {
+   "name": "backlight_cmd_set_level",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight_client.c"
+  },
+  "11202920": {
+   "name": "backlight_cmd_get_level",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight_client.c"
+  },
+  "11202950": {
+   "name": "backlight_cmd_darker",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight_client.c"
+  },
+  "11202984": {
+   "name": "backlight_cmd_brighter",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight_client.c"
+  },
+  "112029B8": {
+   "name": "backlight_cmd_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight_client.c"
+  },
+  "112029E4": {
+   "name": "backlight_cmd_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight_client.c"
+  },
+  "11202A10": {
+   "name": "backlight_level_is_valid",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight.c"
+  },
+  "11202A34": {
+   "name": "backlight_set_range",
+   "status": "differs",
+   "score": 0.211,
+   "file": "src/bootloader/drivers/backlight.c"
+  },
+  "11202A5C": {
+   "name": "backlight_set_pwm",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight.c"
+  },
+  "11202A84": {
+   "name": "backlight_init_pwm",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight.c"
+  },
+  "11202AE8": {
+   "name": "backlight_shutdown",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight.c"
+  },
+  "11202B5C": {
+   "name": "backlight_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight.c"
+  },
+  "11202BB4": {
+   "name": "backlight_dim",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight.c"
+  },
+  "11202C40": {
+   "name": "backlight_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/backlight.c"
+  },
   "11203B4C": {
    "name": "auth_set_prod_tables",
    "status": "match",
@@ -525,6 +729,12 @@
    "score": 1.0,
    "file": "src/drivers/mf_data.c"
   },
+  "11208DF8": {
+   "name": "mf_cmd_get_backlight_range",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/mf_backlight.c"
+  },
   "11208E70": {
    "name": "mf_cmd_get_str_5300",
    "status": "match",
@@ -872,6 +1082,36 @@
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/spi_nand.c"
+  },
+  "1120C5D8": {
+   "name": "null_drv_read_value",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/null_drv.c"
+  },
+  "1120C5F8": {
+   "name": "null_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/null_drv.c"
+  },
+  "1120C6B0": {
+   "name": "null_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/null_drv.c"
+  },
+  "1120C6F0": {
+   "name": "null_cmd_read_value",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/null_drv.c"
+  },
+  "1120C744": {
+   "name": "null_cmd_nop",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/null_drv.c"
   },
   "1120C774": {
    "name": "os_data_clear_handle",
@@ -2403,6 +2643,78 @@
    "score": 1.0,
    "file": "src/drivers/timer.c"
   },
+  "112136A0": {
+   "name": "tuning_reset_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
+  "112136B4": {
+   "name": "tuning_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
+  "112136E8": {
+   "name": "tuning_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
+  "11213710": {
+   "name": "tuning_cmd_set_entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
+  "11213754": {
+   "name": "tuning_cmd_read",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
+  "11213790": {
+   "name": "tuning_cmd_save",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
+  "112137B8": {
+   "name": "tuning_cmd_load",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
+  "112137E4": {
+   "name": "tuning_erase",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
+  "112137F0": {
+   "name": "tuning_load",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
+  "11213820": {
+   "name": "tuning_save",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
+  "11213880": {
+   "name": "tuning_set_entry",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
+  "112138C4": {
+   "name": "tuning_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/tuning.c"
+  },
   "11213990": {
    "name": "run_init_array",
    "status": "match",
@@ -2541,6 +2853,12 @@
    "score": 1.0,
    "file": "src/bootloader/boot/loader.c"
   },
+  "11214610": {
+   "name": "debug_log",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/boot/debug_log.c"
+  },
   "1121463C": {
    "name": "boot_get_stage",
    "status": "match",
@@ -2583,6 +2901,36 @@
    "score": 1.0,
    "file": "src/boot/fatal_err.c"
   },
+  "11214738": {
+   "name": "EVC_Cleanup",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/evc.c"
+  },
+  "11214760": {
+   "name": "EVC_Retrieve_Events",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/evc.c"
+  },
+  "11214850": {
+   "name": "EVC_Create_Event_Group",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/evc.c"
+  },
+  "11214904": {
+   "name": "EVC_Set_Events",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/evc.c"
+  },
+  "11214A08": {
+   "name": "EVC_Delete_Event_Group",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/evc.c"
+  },
   "11214ADC": {
    "name": "SMC_Cleanup",
    "status": "match",
@@ -2612,6 +2960,30 @@
    "status": "match",
    "score": 1.0,
    "file": "src/nucleus/smc.c"
+  },
+  "11214DF4": {
+   "name": "TMS_Control_Timer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/tms.c"
+  },
+  "11214E88": {
+   "name": "TMS_Reset_Timer",
+   "status": "differs",
+   "score": 0.814,
+   "file": "src/bootloader/nucleus/tms.c"
+  },
+  "11214F04": {
+   "name": "TMS_Delete_Timer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/tms.c"
+  },
+  "11214F78": {
+   "name": "TMS_Create_Timer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/nucleus/tms.c"
   },
   "1121507C": {
    "name": "DMC_Memory_Block_Size",
@@ -3844,7 +4216,7 @@
    "file": "src/drivers/drv_mgr.c"
   },
   "1123A25C": {
-   "name": "misc_set_field_8",
+   "name": "misc_set_log",
    "status": "match",
    "score": 1.0,
    "file": "src/platform/model.c"

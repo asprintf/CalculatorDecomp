@@ -29,7 +29,7 @@ struct BootInfo {
     const unsigned char *dev_keys; /* +0x54 */
     unsigned short dev_keys_len;   /* +0x58 */
     unsigned short pad_5a;         /* +0x5A */
-    unsigned int pad_5c;           /* +0x5C */
+    unsigned int backlight;        /* +0x5C: bit 0 is set while it is on */
     unsigned int anim_frame;       /* +0x60: frame the boot animation stopped at */
     unsigned int load_time;        /* +0x64: ticks when the next stage was loaded */
     unsigned int console_port;     /* +0x68: serial port of the console */

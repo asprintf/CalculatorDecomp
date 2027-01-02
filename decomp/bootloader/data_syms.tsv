@@ -23,6 +23,8 @@ addr	name
 0x11285760	g_rsa_eay_method
 0x1128621C	g_data_load_start
 0x11286324	g_data_start
+0x112866C4	g_adc_priv
+0x11286924	g_drv_adc
 0x1128B0DC	g_nand_part_blocks
 0x1128B19C	g_pmu_timings
 0x1128B2DC	g_sram_is_slowest
@@ -75,6 +77,7 @@ addr	name
 0x1129D1F0	g_mmu_remap_end
 0x1129D400	g_bss_start
 0x1129D420	g_adc_handle
+0x1129D424	g_backlight_handle
 0x1129D454	g_auth
 0x1129D46C	g_crypt_sha_handle
 0x1129DD54	g_efuse_handle
@@ -95,6 +98,7 @@ addr	name
 0x1129FA34	g_uart_err
 0x1129FA40	g_console
 0x1129FA4C	g_uart_irq_slots
+0x1129FD54	g_tuning_handle
 0x1129FD98	g_nu_tick_start
 0x112A1E48	g_boot_state
 0x112A1E50	g_fatal_state

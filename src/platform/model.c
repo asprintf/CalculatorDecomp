@@ -23,9 +23,9 @@ void misc_set_chip_id(unsigned int id, unsigned char tag)
     g_misc_id.tag = tag;
 }
 
-void misc_set_field_8(unsigned int val)
+void misc_set_log(LogFn log)
 {
-    g_misc_id.field_08 = val;
+    g_misc_id.log = log;
 }
 
 int stub_zero_116a4(void) { return 0; }

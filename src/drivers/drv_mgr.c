@@ -214,7 +214,7 @@ int drv_register_and_init(struct Driver *drv, void *pool0, void *pool1)
     drv->pools[0] = pool0;
     drv->pools[1] = pool1;
     drv->verbose = g_verbose_log;
-    drv->field_58 = g_misc_id.field_08;
+    drv->log = g_misc_id.log;
     req.timeout = 0u;
     req.len = (unsigned int)pool0;
     req.cmd = 1u;

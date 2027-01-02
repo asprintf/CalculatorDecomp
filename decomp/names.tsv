@@ -719,7 +719,7 @@ addr	name	evidence
 0x0001156C	drv_table_start	first entry of the device table
 0x00011578	drv_open	src/drivers/drv_mgr.c
 0x00011604	drv_open_disabled	src/drivers/drv_mgr.c
-0x00011684	misc_set_field_8	src/platform/model.c
+0x00011684	misc_set_log	src/platform/model.c
 0x00011694	set_verbose_log	sets g_var_8360 = val
 0x000116A4	stub_zero_116a4	src/platform/model.c
 0x000116AC	stub_zero_116ac	src/platform/model.c

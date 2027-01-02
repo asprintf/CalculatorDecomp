@@ -6922,7 +6922,7 @@ def main():
         ("alloc_4k_table", ROM_BASE + 0x0001132C, [((), rec(Dyn_Alloc_Zero_Words=B))], []),
         ("alloc_1k_table", ROM_BASE + 0x00011338, [((), rec(Dyn_Alloc_Zero_Words=B))], []),
         ("misc_set_chip_id", ROM_BASE + 0x000113D4, [((u32(), u32()), {}) for _ in range(4)], []),
-        ("misc_set_field_8", ROM_BASE + 0x00011684, [((u32(),), {}) for _ in range(4)], []),
+        ("misc_set_log", ROM_BASE + 0x00011684, [((u32(),), {}) for _ in range(4)], []),
         ("is_phoenix_tag0", ROM_BASE + 0x00011784,
          [((), {**gvar("g_misc_id", i, tag), **rec(misc_cache_chip_id=0)})
           for i in (0x10, 0x101) for tag in (0, 1, 0x100)], []),

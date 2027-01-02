@@ -20,6 +20,21 @@ struct NuTimer {
     struct NuTimer *prev;      /* +0x10 */
 };
 
+/* A timer that calls a function. */
+struct NuAppTimer {
+    struct NuNode created;         /* +0x00 (12 B w/ trailing pad) */
+    unsigned int id;               /* +0x0C */
+    char name[8];                  /* +0x10 */
+    void (*routine)(unsigned int); /* +0x18 */
+    unsigned int expiration_id;    /* +0x1C */
+    unsigned char enabled;         /* +0x20 */
+    unsigned char pad_21[3];       /* +0x21 */
+    unsigned int expirations;      /* +0x24 */
+    unsigned int initial_time;     /* +0x28 */
+    unsigned int resched_time;     /* +0x2C */
+    struct NuTimer timer;          /* +0x30 */
+};
+
 /* Globals (addresses in decomp/data_syms.tsv) */
 extern unsigned int IOD_List_Protect, IOD_Total_Drivers;
 extern struct NuNode *IOD_Created_Drivers_List;

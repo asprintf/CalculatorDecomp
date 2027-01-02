@@ -36,6 +36,40 @@ addr	name	evidence
 0x11201BF8	adc_cmd_1003	named from its code
 0x11201C30	adc_read	returns mV, battery check uses channel 3
 0x11201C60	adc_cmd_read_raw	named from its code
+0x11201C90	adc_set_low_reference	named from its code
+0x11201C98	adc_start_hisr	HISR "ADCstart"
+0x11201D48	adc_lisr	given to TCC_Register_LISR
+0x11201D64	adc_stop	named from its code
+0x11201DA8	adc_add_sample	named from its code
+0x11201EE4	adc_done_hisr	HISR "ADCdone"
+0x11201F58	adc_set_period	named from its code
+0x11201FC4	adc_close	named from its code
+0x112020EC	adc_clock_on	named from its code
+0x112020F4	adc_start	named from its code
+0x11202180	adc_init	named from its code
+0x1120245C	adc_timer	given to TMS_Create_Timer
+0x11202468	adc_get_average	named from its code
+0x112024CC	adc_get_mv	named from its code
+0x1120254C	adc_make_random	named from its code
+0x112026B0	adc_drv_ioctl	device table
+0x11202838	backlight_get_handle	named from its code
+0x1120286C	backlight_ioctl	named from its code
+0x11202894	backlight_cmd_dim	named from its code
+0x112028C4	backlight_cmd_set_default_level	named from its code
+0x112028F0	backlight_cmd_set_level	named from its code
+0x11202920	backlight_cmd_get_level	named from its code
+0x11202950	backlight_cmd_darker	named from its code
+0x11202984	backlight_cmd_brighter	named from its code
+0x112029B8	backlight_cmd_on	named from its code
+0x112029E4	backlight_cmd_off	named from its code
+0x11202A10	backlight_level_is_valid	named from its code
+0x11202A34	backlight_set_range	named from its code
+0x11202A5C	backlight_set_pwm	named from its code
+0x11202A84	backlight_init_pwm	named from its code
+0x11202AE8	backlight_shutdown	named from its code
+0x11202B5C	backlight_init	named from its code
+0x11202BB4	backlight_dim	named from its code
+0x11202C40	backlight_drv_ioctl	device table
 0x112038A4	aes_ctr_crypt	named from its code
 0x11203B4C	auth_set_prod_tables	same code as boot ROM 0x00001000, src/boot/auth_tables.c
 0x11203B74	auth_set_dev_tables	same code as boot ROM 0x00001028, src/boot/auth_tables.c
@@ -109,6 +143,7 @@ addr	name	evidence
 0x11208C68	mf_get_handle	same code as boot ROM 0x00002E08, src/drivers/mf_data.c
 0x11208C9C	mf_ioctl	same code as boot ROM 0x00002E3C, src/drivers/mf_data.c
 0x11208D34	mf_cmd_get_code_size	same code as boot ROM 0x00002EA0, src/drivers/mf_data.c
+0x11208DF8	mf_cmd_get_backlight_range	named from its code
 0x11208E70	mf_cmd_get_str_5300	same code as boot ROM 0x00002FD0, src/drivers/mf_data.c
 0x11208EE0	mf_cmd_get_tag_5200	named from its code
 0x11208F44	mf_cmd_get_model_id	same code as boot ROM 0x000030AC, src/drivers/mf_data.c
@@ -427,8 +462,18 @@ addr	name	evidence
 0x11213524	timer_save_sp804_all	same code as boot ROM 0x000094DC, src/drivers/timer.c
 0x112135DC	timer_restore_sp804_all	same code as boot ROM 0x00009594, src/drivers/timer.c
 0x11213654	poll_until_timeout	same code as boot ROM 0x0000960C, src/drivers/timer.c
+0x112136A0	tuning_reset_handle	named from its code
+0x112136B4	tuning_get_handle	named from its code
 0x112136E8	tuning_ioctl	driver 26 in the device table
+0x11213710	tuning_cmd_set_entry	command 1002 of driver 26
+0x11213754	tuning_cmd_read	command 1001 of driver 26
 0x11213790	tuning_cmd_save	command 1004 of driver 26
+0x112137B8	tuning_cmd_load	command 1003 of driver 26
+0x112137E4	tuning_erase	named from its code
+0x112137F0	tuning_load	named from its code
+0x11213820	tuning_save	named from its code
+0x11213880	tuning_set_entry	named from its code
+0x112138C4	tuning_drv_ioctl	device table
 0x11213990	run_init_array	same code as boot ROM 0x00009658, src/boot/app_init.c
 0x112139BC	nu_nop	same code as boot ROM 0x00009684, src/boot/app_init.c
 0x112139C0	init_mem_pools	same code as boot ROM 0x00009688, src/boot/app_init.c
@@ -453,6 +498,7 @@ addr	name	evidence
 0x11214230	boot_main_task	named from its code
 0x11214420	boot_kernel_error	same code as boot ROM 0x0000D398, src/boot/boot.c
 0x1121444C	sys_create_mem_pools	from callers, boot ROM 0x0000DD50 differs
+0x11214610	debug_log	named from its code
 0x1121463C	boot_get_stage	from callers, boot ROM 0x0000DF6C differs
 0x11214644	boot_stage_banner	same code as boot ROM 0x0000DF74, src/boot/update.c
 0x11214650	fatal_set_hook0	same code as boot ROM 0x000097A4, src/boot/fatal_err.c
@@ -460,11 +506,20 @@ addr	name	evidence
 0x11214688	fatal_set_mode	same code as boot ROM 0x000097DC, src/boot/fatal_err.c
 0x112146A4	fatal_get_mode	same code as boot ROM 0x000097F8, src/boot/fatal_err.c
 0x112146C0	fatal_error_handler	same code as boot ROM 0x00009814, src/boot/fatal_err.c
+0x11214738	EVC_Cleanup	named from its code
+0x11214760	EVC_Retrieve_Events	named from its code
+0x11214850	EVC_Create_Event_Group	named from its code
+0x11214904	EVC_Set_Events	named from its code
+0x11214A08	EVC_Delete_Event_Group	named from its code
 0x11214ADC	SMC_Cleanup	same code as boot ROM 0x0000988C, src/nucleus/smc.c
 0x11214B04	SMC_Release_Semaphore	same code as boot ROM 0x000098B4, src/nucleus/smc.c
 0x11214B7C	SMC_Create_Semaphore	same code as boot ROM 0x0000992C, src/nucleus/smc.c
 0x11214C4C	SMC_Obtain_Semaphore	same code as boot ROM 0x000099FC, src/nucleus/smc.c
 0x11214D20	SMC_Delete_Semaphore	same code as boot ROM 0x00009AD0, src/nucleus/smc.c
+0x11214DF4	TMS_Control_Timer	named from its code
+0x11214E88	TMS_Reset_Timer	named from its code
+0x11214F04	TMS_Delete_Timer	named from its code
+0x11214F78	TMS_Create_Timer	named from its code
 0x1121507C	DMC_Memory_Block_Size	same code as boot ROM 0x00009BA4, src/nucleus/dmc.c
 0x112150F8	DMC_Resize_Memory	same code as boot ROM 0x00009C20, src/nucleus/dmc.c
 0x112152F0	DMC_Cleanup	same code as boot ROM 0x00009E18, src/nucleus/dmc.c
@@ -792,7 +847,7 @@ addr	name	evidence
 0x1123A144	drv_table_start	same code as boot ROM 0x0001156C, src/drivers/drv_mgr.c
 0x1123A150	drv_open	same code as boot ROM 0x00011578, src/drivers/drv_mgr.c
 0x1123A1DC	drv_open_disabled	same code as boot ROM 0x00011604, src/drivers/drv_mgr.c
-0x1123A25C	misc_set_field_8	by position as boot ROM 0x00011684, src/platform/model.c
+0x1123A25C	misc_set_log	by position as boot ROM 0x00011684, src/platform/model.c
 0x1123A26C	set_verbose_log	same code as boot ROM 0x00011694, src/boot/console.c
 0x1123A284	drv_get_nu_driver	same code as boot ROM 0x000116B4, src/platform/model.c
 0x1123A2A0	misc_cache_chip_id	same code as boot ROM 0x000116D0, src/platform/model.c

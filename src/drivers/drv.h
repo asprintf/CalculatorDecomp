@@ -3,6 +3,7 @@
 
 /* Driver manager: registration, open, close, commands and broadcasts. */
 
+#include "model.h"
 #include "nucleus/nucleus.h"
 
 /* A request to a driver. Commands below 1000 are common ones (see Drv_Common_Ioctl), the rest belong to the
@@ -34,7 +35,7 @@ struct Driver {
     void *priv;                 /* +0x4C */
     unsigned int verbose;       /* +0x50 */
     unsigned int pad_54;        /* +0x54 */
-    unsigned int field_58;      /* +0x58: copy of g_misc_id.field_08 */
+    LogFn log;                  /* +0x58: for messages of the driver, may be 0 */
     unsigned int reports_busy;  /* +0x5C: 1 if the driver answers command 103 */
     unsigned char pool_ids[2];  /* +0x60: pool table entries to take pools[] from */
     unsigned int id;            /* +0x64 */

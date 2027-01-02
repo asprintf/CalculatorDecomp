@@ -582,7 +582,7 @@
 <rect class="f0 sep1" x="430.0" y="385.8" width="4.9" height="4.4"><title>00011284 mmu_tlb_inv_mva, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="434.9" y="385.8" width="4.9" height="4.4"><title>0001132C alloc_4k_table, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="423.5" y="390.2" width="5.1" height="4.3"><title>00011338 alloc_1k_table, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
-<rect class="f0 sep1" x="423.5" y="394.5" width="5.1" height="4.3"><title>00011684 misc_set_field_8, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
+<rect class="f0 sep1" x="423.5" y="394.5" width="5.1" height="4.3"><title>00011684 misc_set_log, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="423.5" y="398.7" width="5.1" height="4.3"><title>00011694 set_verbose_log, 12 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="428.5" y="390.2" width="3.8" height="3.8"><title>00010F88 div_ceil_64k, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
 <rect class="f0 sep1" x="432.3" y="390.2" width="3.8" height="3.8"><title>00010F90 div_ceil_4k, 8 bytes, tested, byte-matched (GCC 4.4.1)</title></rect>
