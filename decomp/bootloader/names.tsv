@@ -28,14 +28,14 @@ addr	name	evidence
 0x11200848	sram_idle_slow	named from its code
 0x11200910	__aeabi_uidiv_veneer	long branch added by the linker
 0x11201AE4	adc_get_handle	driver 4 in the device table
-0x11201B18	adc_cmd_1008	named from its code
-0x11201B44	adc_cmd_1007	named from its code
+0x11201B18	adc_cmd_set_period	named from its code
+0x11201B44	adc_cmd_use_low_reference	named from its code
 0x11201B74	boot_seed_rand_chip_id	from callers, boot ROM 0x0000DEDC differs
 0x11201BA4	adc_cmd_1005	named from its code
 0x11201BD0	adc_cmd_1004	named from its code
 0x11201BF8	adc_cmd_1003	named from its code
 0x11201C30	adc_read	returns mV, battery check uses channel 3
-0x11201C60	adc_cmd_1001	named from its code
+0x11201C60	adc_cmd_read_raw	named from its code
 0x112038A4	aes_ctr_crypt	named from its code
 0x11203B4C	auth_set_prod_tables	same code as boot ROM 0x00001000, src/boot/auth_tables.c
 0x11203B74	auth_set_dev_tables	same code as boot ROM 0x00001028, src/boot/auth_tables.c
@@ -70,8 +70,8 @@ addr	name	evidence
 0x112041D0	sha256_hash_chunked	same code as boot ROM 0x00001574, src/drivers/crypt_sha.c
 0x11204294	display_get_handle	named from its code
 0x112042C8	display_ioctl	named from its code
-0x112043A8	display_cmd_1002	named from its code
-0x112043D4	display_cmd_1001	named from its code
+0x112043A8	display_cmd_off	named from its code
+0x112043D4	display_cmd_on	named from its code
 0x11204A90	efuse_get_handle	same code as boot ROM 0x00001638, src/drivers/efuse.c
 0x11204AC4	efuse_get_id	same code as boot ROM 0x0000166C, src/drivers/efuse.c
 0x11204B1C	efuse_read_id	same code as boot ROM 0x000016C4, src/drivers/efuse.c
@@ -110,7 +110,7 @@ addr	name	evidence
 0x11208C9C	mf_ioctl	same code as boot ROM 0x00002E3C, src/drivers/mf_data.c
 0x11208D34	mf_cmd_get_code_size	same code as boot ROM 0x00002EA0, src/drivers/mf_data.c
 0x11208E70	mf_cmd_get_str_5300	same code as boot ROM 0x00002FD0, src/drivers/mf_data.c
-0x11208EE0	mf_cmd_1004	named from its code
+0x11208EE0	mf_cmd_get_tag_5200	named from its code
 0x11208F44	mf_cmd_get_model_id	same code as boot ROM 0x000030AC, src/drivers/mf_data.c
 0x11208FA8	boot_set_tlv_cbs	same code as boot ROM 0x000030E0, src/drivers/mf_data.c
 0x11209108	sha256_hash	same code as boot ROM 0x00003240, src/drivers/mf_data.c
@@ -167,21 +167,21 @@ addr	name	evidence
 0x1120B85C	nand_print_bad_blocks	same code as boot ROM 0x00005634, src/drivers/spi_nand.c
 0x1120B900	nand_erase_block	same code as boot ROM 0x000056D8, src/drivers/spi_nand.c
 0x1120BA2C	nand_erase_blocks	same code as boot ROM 0x00005804, src/drivers/spi_nand.c
-0x1120C5D8	null_drv_cmd_1001	named from its code
+0x1120C5D8	null_drv_read_value	named from its code
 0x1120C5F8	null_drv_ioctl	device table
 0x1120C6B0	null_get_handle	named from its code
-0x1120C6F0	null_cmd_1001	named from its code
-0x1120C744	null_cmd_1000	named from its code
+0x1120C6F0	null_cmd_read_value	named from its code
+0x1120C744	null_cmd_nop	named from its code
 0x1120C774	os_data_clear_handle	named from its code
 0x1120C788	os_data_get_handle	driver 28 in the device table
 0x1120C7BC	os_data_ioctl	named from its code
 0x1120C7E4	os_data_cmd_get_time_name	named from its code
 0x1120C824	os_data_cmd_clear_times	named from its code
 0x1120C850	os_data_cmd_set_time	named from its code
-0x1120C880	os_data_cmd_set_14	named from its code
-0x1120C8B0	os_data_cmd_get_14	named from its code
-0x1120C8DC	os_data_cmd_set_10	named from its code
-0x1120C90C	os_data_cmd_get_10	named from its code
+0x1120C880	os_data_cmd_set_dev_cert_level	named from its code
+0x1120C8B0	os_data_cmd_get_dev_cert_level	named from its code
+0x1120C8DC	os_data_cmd_set_os_fs_blocks	named from its code
+0x1120C90C	os_data_cmd_get_os_fs_blocks	named from its code
 0x1120C93C	os_data_cmd_set_console_port	boot_main gives its getter to console_set_port
 0x1120C96C	os_data_cmd_get_console_port	named from its code
 0x1120C99C	os_data_cmd_reset_min_os_version	named from its code
@@ -193,10 +193,10 @@ addr	name	evidence
 0x1120CABC	os_data_count_fs_format	event 12 is "File System Auto-format"
 0x1120CAC4	os_data_cmd_read_log	named from its code
 0x1120CB00	os_data_read_log	named from its code
-0x1120CB04	os_data_cmd_set_08	named from its code
-0x1120CB30	os_data_cmd_get_08	named from its code
-0x1120CB60	os_data_cmd_set_04	named from its code
-0x1120CB90	os_data_cmd_get_04	named from its code
+0x1120CB04	os_data_cmd_set_other_installer	named from its code
+0x1120CB30	os_data_cmd_get_other_installer	named from its code
+0x1120CB60	os_data_cmd_set_boot_option	named from its code
+0x1120CB90	os_data_cmd_get_boot_option	named from its code
 0x1120CBC0	os_data_cmd_save	named from its code
 0x1120CBEC	os_data_cmd_load	named from its code
 0x1120CC18	os_data_event_name	named from its code
@@ -207,14 +207,14 @@ addr	name	evidence
 0x1120CD4C	os_data_load	named from its code
 0x1120CD8C	os_data_find_free_page	named from its code
 0x1120CDC0	os_data_save	named from its code
-0x1120CE14	os_data_set_04	named from its code
-0x1120CE40	os_data_set_08	named from its code
+0x1120CE14	os_data_set_boot_option	named from its code
+0x1120CE40	os_data_set_other_installer	named from its code
 0x1120CE6C	os_data_count_event	named from its code
 0x1120CE84	os_data_clear_events	named from its code
 0x1120CEA8	os_data_raise_min_os_version	named from its code
 0x1120CEC4	os_data_set_console_port	named from its code
-0x1120CEF0	os_data_set_10	named from its code
-0x1120CF1C	os_data_set_14	named from its code
+0x1120CEF0	os_data_set_os_fs_blocks	named from its code
+0x1120CF1C	os_data_set_dev_cert_level	named from its code
 0x1120CF48	os_data_set_time	named from its code
 0x1120CF68	os_data_clear_times	named from its code
 0x1120CF8C	os_data_reset_min_os_version	named from its code
@@ -256,8 +256,8 @@ addr	name	evidence
 0x1120DA08	pmu_pack_pll_cfg	named from its code
 0x1120DA44	pmu_select_pll_idx	named from its code
 0x1120DA84	pmu_encode_clk_freq_code	same code as boot ROM 0x00006124, src/drivers/pmu.c
-0x1120DAD8	pmu_inc_clamp_32	named from its code
-0x1120DAE4	pmu_dec_floor_3	named from its code
+0x1120DAD8	pmu_next_pll_mul	named from its code
+0x1120DAE4	pmu_prev_pll_mul	named from its code
 0x1120DAF0	pmu_step_clk_div	named from its code
 0x1120DB88	pmu_transition_band	named from its code
 0x1120DC68	pmu_apply_pending_freq	named from its code
@@ -311,14 +311,14 @@ addr	name	evidence
 0x1120EC2C	pmu_cmd_restore_clocks	same code as boot ROM 0x000072DC, src/drivers/pmu_client.c
 0x1120EC58	pmu_cmd_enter_sleep	same code as boot ROM 0x00007308, src/drivers/pmu_client.c
 0x1120EC88	pmu_cmd_apply_pending_freq	same code as boot ROM 0x00007338, src/drivers/pmu_client.c
-0x1120ECB8	pmu_cmd_1030	same code as boot ROM 0x00007368, src/drivers/pmu_client.c
-0x1120ECE8	pmu_cmd_1029	same code as boot ROM 0x00007398, src/drivers/pmu_client.c
+0x1120ECB8	pmu_cmd_get_last_step	same code as boot ROM 0x00007368, src/drivers/pmu_client.c
+0x1120ECE8	pmu_cmd_get_osc_step	same code as boot ROM 0x00007398, src/drivers/pmu_client.c
 0x1120ED18	pmu_cmd_set_mode	same code as boot ROM 0x000073C8, src/drivers/pmu_client.c
 0x1120ED44	pmu_cmd_get_freq_step	same code as boot ROM 0x000073F4, src/drivers/pmu_client.c
 0x1120ED70	pmu_cmd_set_818_bit4	same code as boot ROM 0x00007420, src/drivers/pmu_client.c
 0x1120ED9C	pmu_cmd_get_clock_reg	same code as boot ROM 0x0000744C, src/drivers/pmu_client.c
 0x1120EDCC	pmu_cmd_get_pll_clock	same code as boot ROM 0x0000747C, src/drivers/pmu_client.c
-0x1120EDFC	pmu_cmd_409	named from its code
+0x1120EDFC	pmu_cmd_hw_reset	named from its code
 0x1120EE28	pmu_cmd_reset	from callers, boot ROM 0x00007238 differs
 0x1120EE44	pmu_cmd_get_apb_clock	same code as boot ROM 0x000074AC, src/drivers/pmu_client.c
 0x1120EE70	clock_get_apb	same code as boot ROM 0x000074D8, src/drivers/pmu_client.c
@@ -420,15 +420,15 @@ addr	name	evidence
 0x11212DB0	sfc_write_data	from callers, boot ROM 0x000090E0 differs
 0x11212EA8	sfc_drv_ioctl	same code as boot ROM 0x000091C8, src/drivers/serial_flash.c
 0x112133F0	timer_drv_ioctl	same code as boot ROM 0x000093A8, src/drivers/timer.c
-0x112134C0	timer2_read_inv16	same code as boot ROM 0x00009478, src/drivers/timer.c
-0x112134DC	timer2_read_inv16_thunk	named from its code
+0x112134C0	timer2_read_ticks	same code as boot ROM 0x00009478, src/drivers/timer.c
+0x112134DC	timer2_read_ticks_thunk	named from its code
 0x112134E0	delay_ms	same code as boot ROM 0x00009498, src/drivers/timer.c
 0x11213520	delay_ms_thunk	from callers, boot ROM 0x000094D8 differs
 0x11213524	timer_save_sp804_all	same code as boot ROM 0x000094DC, src/drivers/timer.c
 0x112135DC	timer_restore_sp804_all	same code as boot ROM 0x00009594, src/drivers/timer.c
 0x11213654	poll_until_timeout	same code as boot ROM 0x0000960C, src/drivers/timer.c
 0x112136E8	tuning_ioctl	driver 26 in the device table
-0x11213790	tuning_cmd_1004	command 1004 of driver 26
+0x11213790	tuning_cmd_save	command 1004 of driver 26
 0x11213990	run_init_array	same code as boot ROM 0x00009658, src/boot/app_init.c
 0x112139BC	nu_nop	same code as boot ROM 0x00009684, src/boot/app_init.c
 0x112139C0	init_mem_pools	same code as boot ROM 0x00009688, src/boot/app_init.c
@@ -671,11 +671,11 @@ addr	name	evidence
 0x112368E8	nor_cmd_1030	same code as boot ROM 0x000129EC, src/drivers/nor_client.c
 0x1123692C	nor_cmd_erase	same code as boot ROM 0x00012A30, src/drivers/nor_client.c
 0x1123695C	nor_cmd_1021	same code as boot ROM 0x00012A60, src/drivers/nor_client.c
-0x11236990	nor_cmd_1020	same code as boot ROM 0x00012A94, src/drivers/nor_client.c
+0x11236990	nor_cmd_erase_sector	same code as boot ROM 0x00012A94, src/drivers/nor_client.c
 0x112369BC	nor_cmd_write	same code as boot ROM 0x00012AC0, src/drivers/nor_client.c
 0x11236A04	nor_cmd_1001	same code as boot ROM 0x00012B08, src/drivers/nor_client.c
 0x11236A4C	nor_cmd_1000	same code as boot ROM 0x00012B50, src/drivers/nor_client.c
-0x11236A90	nor_cmd_1031	same code as boot ROM 0x00012B94, src/drivers/nor_client.c
+0x11236A90	nor_cmd_get_info	same code as boot ROM 0x00012B94, src/drivers/nor_client.c
 0x11236AC0	sfc_get_handle	same code as boot ROM 0x00012BC4, src/drivers/serial_flash_client.c
 0x11236AF4	sfc_cmd_xip_off	same code as boot ROM 0x00012BF8, src/drivers/serial_flash_client.c
 0x11236B24	sfc_cmd_xip_on	same code as boot ROM 0x00012C28, src/drivers/serial_flash_client.c
@@ -684,9 +684,9 @@ addr	name	evidence
 0x11236BD8	sfc_cmd_read_data	same code as boot ROM 0x00012CDC, src/drivers/serial_flash_client.c
 0x11236C34	sfc_cmd_write_data	same code as boot ROM 0x00012D38, src/drivers/serial_flash_client.c
 0x11236C8C	sfc_cmd_start	same code as boot ROM 0x00012D90, src/drivers/serial_flash_client.c
-0x11236CD8	os_data_set_04_to_1	named from its code
-0x11236CE0	os_data_set_04_to_0	named from its code
-0x11236CE8	os_data_set_04_to_2	named from its code
+0x11236CD8	boot_option_set_installer	named from its code
+0x11236CE0	boot_option_set_os_loader	named from its code
+0x11236CE8	boot_option_set_diags	named from its code
 0x11236CF0	boot_choose_part	named from its code
 0x11236D2C	boot_info_get_last_mode	named from its code
 0x11236D94	boot_info_reset	named from its code
@@ -843,10 +843,10 @@ addr	name	evidence
 0x11240EFC	boot_build_date_str	same code as boot ROM 0x0000FB50, src/boot/boot_info.c
 0x11240F08	boot_copyright_str	same code as boot ROM 0x0000FB5C, src/boot/boot_info.c
 0x11240F14	boot_info_get_46	same code as boot ROM 0x0000FB68, src/boot/boot_info.c
-0x11240F3C	boot_info_get_44	same code as boot ROM 0x0000FB90, src/boot/boot_info.c
-0x11240F64	boot_info_get_4c	same code as boot ROM 0x0000FBB8, src/boot/boot_info.c
+0x11240F3C	boot_info_is_dev_boot_unit	same code as boot ROM 0x0000FB90, src/boot/boot_info.c
+0x11240F64	boot_info_get_loader_version	same code as boot ROM 0x0000FBB8, src/boot/boot_info.c
 0x11240F8C	boot_info_get_04	same code as boot ROM 0x0000FBE0, src/boot/boot_info.c
-0x11240FDC	boot_info_get_00	same code as boot ROM 0x0000FC08, src/boot/boot_info.c
+0x11240FDC	boot_info_get_version	same code as boot ROM 0x0000FC08, src/boot/boot_info.c
 0x11241004	auth_is_dev_boot_unit	named from its code
 0x1124106C	auth_is_dev_unit	named from its code
 0x112410C0	boot_get_version_str	same code as boot ROM 0x0000FC30, src/boot/boot_info.c
@@ -913,7 +913,7 @@ addr	name	evidence
 0x11243EAC	idle_swap_sleep_mode	same code as boot ROM 0x00012E98, src/platform/board.c
 0x11243EC8	idle_enter_cb	given to rtos_set_idle_cb
 0x11243FC4	idle_exit_cb	given to rtos_set_switch_cb
-0x11243FEC	pmu_enter_mode_16	named from its code
+0x11243FEC	pmu_power_off	named from its code
 0x112440F4	thunk_charger_init	named from its code
 0x11244194	charger_init	named from its code
 0x11244230	drv_broadcast_cmd_102	same code as boot ROM 0x000130AC, src/platform/board.c

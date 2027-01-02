@@ -147,7 +147,7 @@ unsigned int pmu_cmd_apply_pending_freq(void)
     return req.arg0;
 }
 
-unsigned char pmu_cmd_1030(void)
+unsigned char pmu_cmd_get_last_step(void)
 {
     struct DrvReq req;
     req.cmd = 0x406u;
@@ -155,7 +155,7 @@ unsigned char pmu_cmd_1030(void)
     return (unsigned char)req.arg0;
 }
 
-unsigned int pmu_cmd_1029(void)
+unsigned int pmu_cmd_get_osc_step(void)
 {
     struct DrvReq req;
     req.cmd = 0x405u;

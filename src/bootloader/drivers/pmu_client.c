@@ -6,7 +6,7 @@
 #include "pmu_reset.h"
 #include "drv.h"
 
-void pmu_cmd_409(void)
+void pmu_cmd_hw_reset(void)
 {
     struct DrvReq req;
     req.cmd = 0x409u;
@@ -18,5 +18,5 @@ void pmu_cmd_reset(void)
     if (g_pmu_client.direct_reads)
         pmu_hw_reset();
     else
-        pmu_cmd_409();
+        pmu_cmd_hw_reset();
 }

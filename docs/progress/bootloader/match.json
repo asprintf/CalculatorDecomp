@@ -76,13 +76,13 @@
    "file": "src/bootloader/drivers/adc_client.c"
   },
   "11201B18": {
-   "name": "adc_cmd_1008",
+   "name": "adc_cmd_set_period",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/adc_client.c"
   },
   "11201B44": {
-   "name": "adc_cmd_1007",
+   "name": "adc_cmd_use_low_reference",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/adc_client.c"
@@ -118,7 +118,7 @@
    "file": "src/bootloader/drivers/adc_client.c"
   },
   "11201C60": {
-   "name": "adc_cmd_1001",
+   "name": "adc_cmd_read_raw",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/adc_client.c"
@@ -532,7 +532,7 @@
    "file": "src/drivers/mf_data.c"
   },
   "11208EE0": {
-   "name": "mf_cmd_1004",
+   "name": "mf_cmd_get_tag_5200",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/mf_data_client.c"
@@ -910,25 +910,25 @@
    "file": "src/bootloader/drivers/os_data_client.c"
   },
   "1120C880": {
-   "name": "os_data_cmd_set_14",
+   "name": "os_data_cmd_set_dev_cert_level",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data_client.c"
   },
   "1120C8B0": {
-   "name": "os_data_cmd_get_14",
+   "name": "os_data_cmd_get_dev_cert_level",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data_client.c"
   },
   "1120C8DC": {
-   "name": "os_data_cmd_set_10",
+   "name": "os_data_cmd_set_os_fs_blocks",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data_client.c"
   },
   "1120C90C": {
-   "name": "os_data_cmd_get_10",
+   "name": "os_data_cmd_get_os_fs_blocks",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data_client.c"
@@ -1000,25 +1000,25 @@
    "file": "src/bootloader/drivers/os_data_client.c"
   },
   "1120CB04": {
-   "name": "os_data_cmd_set_08",
+   "name": "os_data_cmd_set_other_installer",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data_client.c"
   },
   "1120CB30": {
-   "name": "os_data_cmd_get_08",
+   "name": "os_data_cmd_get_other_installer",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data_client.c"
   },
   "1120CB60": {
-   "name": "os_data_cmd_set_04",
+   "name": "os_data_cmd_set_boot_option",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data_client.c"
   },
   "1120CB90": {
-   "name": "os_data_cmd_get_04",
+   "name": "os_data_cmd_get_boot_option",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data_client.c"
@@ -1084,13 +1084,13 @@
    "file": "src/bootloader/drivers/os_data.c"
   },
   "1120CE14": {
-   "name": "os_data_set_04",
+   "name": "os_data_set_boot_option",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data.c"
   },
   "1120CE40": {
-   "name": "os_data_set_08",
+   "name": "os_data_set_other_installer",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data.c"
@@ -1120,13 +1120,13 @@
    "file": "src/bootloader/drivers/os_data.c"
   },
   "1120CEF0": {
-   "name": "os_data_set_10",
+   "name": "os_data_set_os_fs_blocks",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data.c"
   },
   "1120CF1C": {
-   "name": "os_data_set_14",
+   "name": "os_data_set_dev_cert_level",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/os_data.c"
@@ -1378,13 +1378,13 @@
    "file": "src/drivers/pmu.c"
   },
   "1120DAD8": {
-   "name": "pmu_inc_clamp_32",
+   "name": "pmu_next_pll_mul",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/pmu.c"
   },
   "1120DAE4": {
-   "name": "pmu_dec_floor_3",
+   "name": "pmu_prev_pll_mul",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/pmu.c"
@@ -1708,13 +1708,13 @@
    "file": "src/drivers/pmu_client.c"
   },
   "1120ECB8": {
-   "name": "pmu_cmd_1030",
+   "name": "pmu_cmd_get_last_step",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/pmu_client.c"
   },
   "1120ECE8": {
-   "name": "pmu_cmd_1029",
+   "name": "pmu_cmd_get_osc_step",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/pmu_client.c"
@@ -1750,7 +1750,7 @@
    "file": "src/drivers/pmu_client.c"
   },
   "1120EDFC": {
-   "name": "pmu_cmd_409",
+   "name": "pmu_cmd_hw_reset",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/drivers/pmu_client.c"
@@ -2362,13 +2362,13 @@
    "file": "src/drivers/timer.c"
   },
   "112134C0": {
-   "name": "timer2_read_inv16",
+   "name": "timer2_read_ticks",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/timer.c"
   },
   "112134DC": {
-   "name": "timer2_read_inv16_thunk",
+   "name": "timer2_read_ticks_thunk",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/timer.c"
@@ -3310,7 +3310,7 @@
    "file": "src/drivers/nor_client.c"
   },
   "11236990": {
-   "name": "nor_cmd_1020",
+   "name": "nor_cmd_erase_sector",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/nor_client.c"
@@ -3334,7 +3334,7 @@
    "file": "src/drivers/nor_client.c"
   },
   "11236A90": {
-   "name": "nor_cmd_1031",
+   "name": "nor_cmd_get_info",
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/nor_client.c"
@@ -4150,13 +4150,13 @@
    "file": "src/boot/boot_info.c"
   },
   "11240F3C": {
-   "name": "boot_info_get_44",
+   "name": "boot_info_is_dev_boot_unit",
    "status": "match",
    "score": 1.0,
    "file": "src/boot/boot_info.c"
   },
   "11240F64": {
-   "name": "boot_info_get_4c",
+   "name": "boot_info_get_loader_version",
    "status": "match",
    "score": 1.0,
    "file": "src/boot/boot_info.c"
@@ -4168,7 +4168,7 @@
    "file": "src/boot/boot_info.c"
   },
   "11240FDC": {
-   "name": "boot_info_get_00",
+   "name": "boot_info_get_version",
    "status": "match",
    "score": 1.0,
    "file": "src/boot/boot_info.c"
@@ -4534,7 +4534,7 @@
    "file": "src/bootloader/platform/idle.c"
   },
   "11243FEC": {
-   "name": "pmu_enter_mode_16",
+   "name": "pmu_power_off",
    "status": "match",
    "score": 1.0,
    "file": "src/bootloader/platform/idle.c"

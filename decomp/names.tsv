@@ -223,8 +223,8 @@ addr	name	evidence
 0x000060A8	pmu_pll_idx_to_code	src/drivers/pmu.c
 0x000060EC	pmu_pack_pll_cfg	src/drivers/pmu.c
 0x00006124	pmu_encode_clk_freq_code	src/drivers/pmu.c: encode derived clock frequency band into bits 8..9 of PMU cfg word
-0x00006178	pmu_inc_clamp_32	if (v <= 32) v++
-0x00006184	pmu_dec_floor_3	if (v > 3) v--
+0x00006178	pmu_next_pll_mul	if (v <= 32) v++
+0x00006184	pmu_prev_pll_mul	if (v > 3) v--
 0x00006190	pmu_get_810_bit0	src/drivers/pmu.c: read bit 0 of PMU reg 0x810
 0x000061A4	pmu_set_800_mode	src/drivers/pmu.c
 0x00006210	pmu_clr_800_mode	src/drivers/pmu.c
@@ -281,8 +281,8 @@ addr	name	evidence
 0x000072DC	pmu_cmd_restore_clocks	src/drivers/pmu_client.c
 0x00007308	pmu_cmd_enter_sleep	src/drivers/pmu_client.c
 0x00007338	pmu_cmd_apply_pending_freq	src/drivers/pmu_client.c
-0x00007368	pmu_cmd_1030	src/drivers/pmu_client.c
-0x00007398	pmu_cmd_1029	src/drivers/pmu_client.c
+0x00007368	pmu_cmd_get_last_step	src/drivers/pmu_client.c
+0x00007398	pmu_cmd_get_osc_step	src/drivers/pmu_client.c
 0x000073C8	pmu_cmd_set_mode	src/drivers/pmu_client.c
 0x000073F4	pmu_cmd_get_freq_step	src/drivers/pmu_client.c
 0x00007420	pmu_cmd_set_818_bit4	src/drivers/pmu_client.c
@@ -390,8 +390,8 @@ addr	name	evidence
 0x000090E0	sfc_write_data	src/drivers/serial_flash.c: run a write command and send count bytes; returns the number written
 0x000091C8	sfc_drv_ioctl	src/drivers/serial_flash.c: commands of the serial flash controller
 0x000093A8	timer_drv_ioctl	src/drivers/timer.c
-0x00009478	timer2_read_inv16	src/drivers/timer.c: read inverted low 16 bits of timer2 register +0x24
-0x00009494	timer2_read_inv16_thunk	src/drivers/timer.c
+0x00009478	timer2_read_ticks	src/drivers/timer.c: read inverted low 16 bits of timer2 register +0x24
+0x00009494	timer2_read_ticks_thunk	src/drivers/timer.c
 0x00009498	delay_ms	src/drivers/timer.c
 0x000094D8	delay_ms_thunk	src/drivers/timer.c
 0x000094DC	timer_save_sp804_all	src/drivers/timer.c: snapshot SP804 timers and clear enable
@@ -654,10 +654,10 @@ addr	name	evidence
 0x0000FB50	boot_build_date_str	src/boot/boot_info.c: build date line of the banner
 0x0000FB5C	boot_copyright_str	src/boot/boot_info.c
 0x0000FB68	boot_info_get_46	src/boot/boot_info.c
-0x0000FB90	boot_info_get_44	src/boot/boot_info.c
-0x0000FBB8	boot_info_get_4c	src/boot/boot_info.c
+0x0000FB90	boot_info_is_dev_boot_unit	src/boot/boot_info.c
+0x0000FBB8	boot_info_get_loader_version	src/boot/boot_info.c
 0x0000FBE0	boot_info_get_04	src/boot/boot_info.c
-0x0000FC08	boot_info_get_00	src/boot/boot_info.c
+0x0000FC08	boot_info_get_version	src/boot/boot_info.c
 0x0000FC30	boot_get_version_str	src/boot/boot_info.c: lazy format boot version string
 0x0000FD64	boot_get_version_u32	src/boot/boot_info.c: parse ROM build number
 0x0000FDCC	thunk_boot_get_version_u32	src/boot/boot_info.c
@@ -799,11 +799,11 @@ addr	name	evidence
 0x000129EC	nor_cmd_1030	src/drivers/nor_client.c: command 1030; *io is the length in and the result out
 0x00012A30	nor_cmd_erase	src/drivers/nor_client.c
 0x00012A60	nor_cmd_1021	src/drivers/nor_client.c
-0x00012A94	nor_cmd_1020	src/drivers/nor_client.c
+0x00012A94	nor_cmd_erase_sector	src/drivers/nor_client.c
 0x00012AC0	nor_cmd_write	src/drivers/nor_client.c: write *io bytes from in1 to the NOR flash at a; *io returns the number written
 0x00012B08	nor_cmd_1001	src/drivers/nor_client.c: command 1001, with the same arguments as nor_cmd_write
 0x00012B50	nor_cmd_1000	src/drivers/nor_client.c: command 1000, with the same arguments as nor_cmd_write
-0x00012B94	nor_cmd_1031	src/drivers/nor_client.c
+0x00012B94	nor_cmd_get_info	src/drivers/nor_client.c
 0x00012BC4	sfc_get_handle	src/drivers/serial_flash_client.c
 0x00012BF8	sfc_cmd_xip_off	src/drivers/serial_flash_client.c
 0x00012C28	sfc_cmd_xip_on	src/drivers/serial_flash_client.c

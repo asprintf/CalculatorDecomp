@@ -39,13 +39,13 @@ const char *boot_copyright_str(void)
 
 unsigned short boot_info_get_46(void) { return BOOT_INFO->half_46; }
 
-unsigned short boot_info_get_44(void) { return BOOT_INFO->half_44; }
+unsigned short boot_info_is_dev_boot_unit(void) { return BOOT_INFO->is_dev_boot_unit; }
 
-unsigned int boot_info_get_4c(void) { return BOOT_INFO->word_4c; }
+unsigned int boot_info_get_loader_version(void) { return BOOT_INFO->loader_version; }
 
 unsigned int boot_info_get_04(void) { return BOOT_INFO->word_04; }
 
-unsigned int boot_info_get_00(void) { return BOOT_INFO->version; }
+unsigned int boot_info_get_version(void) { return BOOT_INFO->version; }
 
 /* lazily format boot version string (boot ROM: "5.0.0.42") into g_ver_str_buf. */
 char *boot_get_version_str(void)

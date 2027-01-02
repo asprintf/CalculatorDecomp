@@ -31,5 +31,5 @@ void boot_power_off(void)
     vic_clear_all_irqs();
     vic_select_irq(16);
     vic_enable_irq(16);
-    pmu_enter_mode_16();
+    pmu_power_off();
 }

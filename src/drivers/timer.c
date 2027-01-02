@@ -33,7 +33,7 @@ void timer_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
             req->status = -1;
             return;
         }
-        *p = (unsigned short)timer2_read_inv16();
+        *p = (unsigned short)timer2_read_ticks();
         return;
     }
     case 1002: {
@@ -52,21 +52,21 @@ void timer_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
 }
 
 /* ticks of the 32.768 kHz timer, counting up (the timer itself counts down). */
-unsigned int timer2_read_inv16(void)
+unsigned int timer2_read_ticks(void)
 {
     return (unsigned short)(~TIMER2->value2);
 }
 
-unsigned int timer2_read_inv16_thunk(void) { return timer2_read_inv16(); }
+unsigned int timer2_read_ticks_thunk(void) { return timer2_read_ticks(); }
 
 /* busy-wait delay using 32.768 kHz SP804 timer2. */
 void delay_ms(unsigned int ms)
 {
-    unsigned int start = timer2_read_inv16();
+    unsigned int start = timer2_read_ticks();
     unsigned short ticks = (unsigned short)__aeabi_uidiv(ms << 15, 1000u);
     if (ticks == 0)
         return;
-    while ((unsigned short)(timer2_read_inv16() - start) < ticks)
+    while ((unsigned short)(timer2_read_ticks() - start) < ticks)
         ;
 }
 
@@ -123,10 +123,10 @@ void timer_restore_sp804_all(const struct TimerSave *save)
 /* poll pred(arg) until nonzero or timer2-based timeout expires. */
 int poll_until_timeout(int (*pred)(), void *arg, unsigned int timeout)
 {
-    unsigned int t0 = timer2_read_inv16();
+    unsigned int t0 = timer2_read_ticks();
     int r = 0;
 
-    while (!r && timeout > (unsigned short)(timer2_read_inv16() - t0))
+    while (!r && timeout > (unsigned short)(timer2_read_ticks() - t0))
         r = pred(arg);
     if (!r)
         r = pred(arg);

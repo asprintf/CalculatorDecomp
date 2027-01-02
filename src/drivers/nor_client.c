@@ -46,7 +46,7 @@ int nor_cmd_1021(unsigned int idx, unsigned int a, unsigned int b)
     return req.status;
 }
 
-int nor_cmd_1020(unsigned int idx, unsigned int arg)
+int nor_cmd_erase_sector(unsigned int idx, unsigned int arg)
 {
     struct DrvReq req;
     req.cmd = 0x3FCu;
@@ -94,7 +94,7 @@ int nor_cmd_1000(unsigned int idx, unsigned int a, unsigned int in1, unsigned in
     return req.status;
 }
 
-int nor_cmd_1031(unsigned int idx, unsigned int arg)
+int nor_cmd_get_info(unsigned int idx, unsigned int arg)
 {
     struct DrvReq req;
     req.cmd = 0x407u;

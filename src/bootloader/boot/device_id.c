@@ -7,7 +7,7 @@
 
 unsigned short device_get_tag_5200(void)
 {
-    return mf_cmd_1004();
+    return mf_cmd_get_tag_5200();
 }
 
 int device_tag_is_1(void)

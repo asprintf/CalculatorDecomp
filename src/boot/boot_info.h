@@ -20,11 +20,11 @@ struct BootInfo {
     unsigned int svc_table;        /* +0x38: boot ROM service table */
     unsigned int wakeup_status;    /* +0x3C: see TI_PMU_wakeupStatus */
     unsigned int on_key_level;     /* +0x40: 0 if ON was held at startup */
-    unsigned short half_44;        /* +0x44 */
+    unsigned short is_dev_boot_unit; /* +0x44: a developer unit, whatever the certificate says */
     unsigned short half_46;        /* +0x46 */
     unsigned short has_dev_cert;   /* +0x48: a developer certificate for this calculator is in flash */
     unsigned short pad_4a;         /* +0x4A */
-    unsigned int word_4c;          /* +0x4C: the boot loader stores its version here */
+    unsigned int loader_version;   /* +0x4C: the boot loader stores its version here */
     unsigned int pad_50;           /* +0x50 */
     const unsigned char *dev_keys; /* +0x54 */
     unsigned short dev_keys_len;   /* +0x58 */
@@ -55,10 +55,10 @@ unsigned char version_minor(unsigned int v);
 unsigned short version_build(unsigned int v);
 const char *boot_empty_str(void);
 unsigned short boot_info_get_46(void);
-unsigned short boot_info_get_44(void);
-unsigned int boot_info_get_4c(void);
+unsigned short boot_info_is_dev_boot_unit(void);
+unsigned int boot_info_get_loader_version(void);
 unsigned int boot_info_get_04(void);
-unsigned int boot_info_get_00(void);
+unsigned int boot_info_get_version(void);
 int boot_const_290(void);
 int boot_const_2a0(void);
 

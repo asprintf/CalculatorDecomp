@@ -36,7 +36,7 @@ unsigned int boot_seed_rand_chip_id(void)
     crc = crc32_update_byte(crc, (unsigned char)((b >> 16) & 0xFFu));
     crc = crc32_update_byte(crc, (unsigned char)((b >> 24) & 0xFFu));
     crc = crc32_finish(crc);
-    srand(timer2_read_inv16_thunk() + crc);
+    srand(timer2_read_ticks_thunk() + crc);
     {
         unsigned int hi = (unsigned int)rand();
         hi <<= 16;

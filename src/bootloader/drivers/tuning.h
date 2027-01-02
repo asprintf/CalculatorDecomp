@@ -6,6 +6,6 @@
 struct DrvReq;
 
 int tuning_ioctl(struct DrvReq *req);
-int tuning_cmd_1004(void);
+int tuning_cmd_save(void);
 
 #endif /* TUNING_H */

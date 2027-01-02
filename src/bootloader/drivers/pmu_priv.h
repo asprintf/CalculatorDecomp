@@ -25,8 +25,8 @@ struct PmuPriv {
 /* Memory timing for PLL frequencies below max_freq. */
 struct PmuTiming {
     unsigned int max_freq;
-    unsigned int reg_04;
-    unsigned int reg_08;
+    unsigned int read_delay;
+    unsigned int refresh;
 };
 
 extern const struct PmuTiming g_pmu_timings[5];
@@ -35,14 +35,14 @@ extern const struct PmuPllEntry g_pmu_pll_tbl[];
 /* entry points of the code in SRAM */
 extern int (*g_sram_is_slowest)(void);
 extern void (*g_sram_idle_slow)(void);
-extern void (*g_sram_speed_up)(unsigned int pll, unsigned int reg_04, unsigned int reg_08);
+extern void (*g_sram_speed_up)(unsigned int pll, unsigned int read_delay, unsigned int refresh);
 extern void (*g_sram_power_off)(void);
 extern void (*g_sram_suspend)(void);
 extern void (*g_sram_loop_forever)(void);
 extern void (*g_sram_idle)(void);
 extern void (*g_sram_idle_ddr_refresh)(void);
-extern void (*g_sram_set_clock)(unsigned int pll, unsigned int reg_04, unsigned int reg_08);
-extern int (*g_sram_set_clock_ddr_refresh)(unsigned int reg_04, unsigned int pll, unsigned int reg_08);
+extern void (*g_sram_set_clock)(unsigned int pll, unsigned int read_delay, unsigned int refresh);
+extern int (*g_sram_set_clock_ddr_refresh)(unsigned int read_delay, unsigned int pll, unsigned int refresh);
 
 const struct PmuTiming *pmu_find_timing(unsigned int freq);
 const struct PmuTiming *pmu_pll_idx_to_timing(int idx);

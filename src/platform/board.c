@@ -82,11 +82,11 @@ void idle_enter_cb(void)
                 else
                     code = 9u;
             }
-            t0 = timer2_read_inv16_thunk();
+            t0 = timer2_read_ticks_thunk();
             gpio_pin27_set();
             res = pmu_cmd_enter_sleep((unsigned char)code);
             gpio_pin27_clr();
-            t1 = timer2_read_inv16_thunk();
+            t1 = timer2_read_ticks_thunk();
             switch (res) {
             case 9u:  g_idle_ticks_mode9 += (t1 - t0) & 0xFFFFu; break;
             case 10u: g_idle_ticks_mode10 += (t1 - t0) & 0xFFFFu; break;

@@ -34,9 +34,9 @@ void idle_enter_cb(void)
                 else
                     code = 13u;
             }
-            start = timer2_read_inv16_thunk();
+            start = timer2_read_ticks_thunk();
             res = pmu_cmd_enter_sleep((unsigned char)code);
-            now = timer2_read_inv16_thunk();
+            now = timer2_read_ticks_thunk();
             switch (res) {
             case 13u: g_idle_ticks_mode13 += (now - start) & 0xFFFFu; break;
             case 14u: g_idle_ticks_mode14 += (now - start) & 0xFFFFu; break;
@@ -54,7 +54,7 @@ void idle_exit_cb(void)
 }
 
 /* power off. */
-void pmu_enter_mode_16(void)
+void pmu_power_off(void)
 {
     pmu_cmd_set_mode(16);
 }

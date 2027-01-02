@@ -64,7 +64,7 @@ void boot_wait_and_reboot(void)
 
 void boot_power_off_hook(void)
 {
-    display_cmd_1002();
+    display_cmd_off();
 }
 
 void boot_fatal_error_hook(const char *file)
@@ -119,7 +119,7 @@ void boot_check_nand(void)
 /* use the developer key if flash holds a certificate for this calculator. */
 void boot_check_dev_cert(void)
 {
-    if (boot_info_get_44())
+    if (boot_info_is_dev_boot_unit())
         return;
     if (!dev_cert_matches_device())
         return;
@@ -144,7 +144,7 @@ void *boot_main_task(void *arg)
 {
     (void)arg;
     boot_read_wakeup();
-    BOOT_INFO->word_4c = thunk_boot_get_version_u32();
+    BOOT_INFO->loader_version = thunk_boot_get_version_u32();
     console_set_port((unsigned char)os_data_cmd_get_console_port());
     boot_set_progress(25);
     nand_print_info();
@@ -165,7 +165,7 @@ void *boot_main_task(void *arg)
     screen_clear_hide_cursor();
     image_show_background();
     boot_start_animation();
-    display_cmd_1001();
+    display_cmd_on();
     boot_set_progress(32);
     fatal_set_hook0(boot_kernel_error);
     boot_set_progress(35);
@@ -176,7 +176,7 @@ void *boot_main_task(void *arg)
         case BOOT_PART_OS:
             BOOT_INFO->flags &= ~1u;
             boot_load_and_exec_part(BOOT_PART_OS, "OS Loader", boot_progress_nop);
-            os_data_cmd_set_04(1);
+            os_data_cmd_set_boot_option(BOOT_OPTION_INSTALLER);
             BOOT_INFO->flags |= 1u;
             boot_reboot_or_poweroff(2, 0);
             break;

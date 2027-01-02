@@ -8,7 +8,7 @@ struct DrvReq;
 
 struct Driver *display_get_handle(void);
 int display_ioctl(struct DrvReq *req);
-int display_cmd_1001(void);
-int display_cmd_1002(void);
+int display_cmd_on(void);
+int display_cmd_off(void);
 
 #endif /* DISPLAY_H */

@@ -16,11 +16,11 @@
 
 struct OsData {
     unsigned int magic;                          /* +0x000 */
-    unsigned int word_04;                        /* +0x004: 2 if flash had no data yet */
-    unsigned int word_08;                        /* +0x008 */
+    unsigned int boot_option;                    /* +0x004: BOOT_OPTION_* */
+    unsigned int other_installer;                /* +0x008: start the second installer */
     unsigned int min_os_version;                 /* +0x00C: packed like boot_get_version_u32 */
-    unsigned int word_10;                        /* +0x010 */
-    unsigned int word_14;                        /* +0x014 */
+    unsigned int os_fs_blocks;                   /* +0x010: blocks of partition 11 the OS file system has */
+    unsigned int dev_cert_level;                 /* +0x014: DEV_CERT_* */
     unsigned int console_port;                   /* +0x018 */
     unsigned char unused[996];                   /* +0x01C: 0xFF */
     unsigned short events[OS_DATA_EVENTS];       /* +0x400: how often each event happened */
@@ -72,8 +72,8 @@ void os_data_set_defaults(struct OsData *data)
 {
     data->magic = OS_DATA_MAGIC;
     data->min_os_version = OS_VERSION_5_0;
-    data->word_04 = 0;
-    data->word_08 = 0;
+    data->boot_option = 0;
+    data->other_installer = 0;
     data->console_port = 0;
     memset(data->unused, 0xFF, sizeof data->unused);
     memset(data->events, 0, sizeof data->events + sizeof data->times);
@@ -82,7 +82,7 @@ void os_data_set_defaults(struct OsData *data)
 void os_data_set_defaults_new(struct OsData *data)
 {
     os_data_set_defaults(data);
-    data->word_04 = 2;
+    data->boot_option = BOOT_OPTION_DIAGS;
 }
 
 void os_data_load(struct OsData *data)
@@ -110,7 +110,7 @@ int os_data_save(struct OsData *data)
     int page = os_data_find_free_page();
 
     if (page == -1) {
-        tuning_cmd_1004();
+        tuning_cmd_save();
         page = nand_get_page_size() + start;
     }
     if (nand_write_units(page, data, sizeof *data) == sizeof *data)
@@ -119,31 +119,31 @@ int os_data_save(struct OsData *data)
     return -1;
 }
 
-int os_data_set_04(struct OsData *data, unsigned int val)
+int os_data_set_boot_option(struct OsData *data, unsigned int val)
 {
-    unsigned int old = data->word_04;
+    unsigned int old = data->boot_option;
     int rc;
 
     if (old == val)
         return 0;
-    data->word_04 = val;
+    data->boot_option = val;
     rc = os_data_save(data);
     if (rc != 0)
-        data->word_04 = old;
+        data->boot_option = old;
     return rc;
 }
 
-int os_data_set_08(struct OsData *data, unsigned int val)
+int os_data_set_other_installer(struct OsData *data, unsigned int val)
 {
-    unsigned int old = data->word_08;
+    unsigned int old = data->other_installer;
     int rc;
 
     if (old == val)
         return 0;
-    data->word_08 = val;
+    data->other_installer = val;
     rc = os_data_save(data);
     if (rc != 0)
-        data->word_08 = old;
+        data->other_installer = old;
     return rc;
 }
 
@@ -182,31 +182,31 @@ int os_data_set_console_port(struct OsData *data, unsigned int port)
     return rc;
 }
 
-int os_data_set_10(struct OsData *data, unsigned int val)
+int os_data_set_os_fs_blocks(struct OsData *data, unsigned int val)
 {
-    unsigned int old = data->word_10;
+    unsigned int old = data->os_fs_blocks;
     int rc;
 
     if (old == val)
         return 0;
-    data->word_10 = val;
+    data->os_fs_blocks = val;
     rc = os_data_save(data);
     if (rc != 0)
-        data->word_10 = old;
+        data->os_fs_blocks = old;
     return rc;
 }
 
-int os_data_set_14(struct OsData *data, unsigned int val)
+int os_data_set_dev_cert_level(struct OsData *data, unsigned int val)
 {
-    unsigned int old = data->word_14;
+    unsigned int old = data->dev_cert_level;
     int rc;
 
     if (old == val)
         return 0;
-    data->word_14 = val;
+    data->dev_cert_level = val;
     rc = os_data_save(data);
     if (rc != 0)
-        data->word_14 = old;
+        data->dev_cert_level = old;
     return rc;
 }
 
@@ -251,16 +251,16 @@ void os_data_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         req->status = os_data_save(data);
         break;
     case 0x3E9:
-        req->arg0 = data->word_04;
+        req->arg0 = data->boot_option;
         break;
     case 0x3EA:
-        req->status = os_data_set_04(data, req->arg0);
+        req->status = os_data_set_boot_option(data, req->arg0);
         break;
     case 0x3EB:
-        req->arg0 = data->word_08;
+        req->arg0 = data->other_installer;
         break;
     case 0x3EC:
-        req->status = os_data_set_08(data, req->arg0);
+        req->status = os_data_set_other_installer(data, req->arg0);
         break;
     case 0x3EF:
         memcpy((void *)req->arg1, data->events, sizeof data->events + sizeof data->times);
@@ -290,16 +290,16 @@ void os_data_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         req->status = os_data_set_console_port(data, req->arg0);
         break;
     case 0x3F6:
-        req->arg0 = data->word_10;
+        req->arg0 = data->os_fs_blocks;
         break;
     case 0x3F7:
-        req->status = os_data_set_10(data, req->arg0);
+        req->status = os_data_set_os_fs_blocks(data, req->arg0);
         break;
     case 0x3F8:
-        req->arg0 = data->word_14;
+        req->arg0 = data->dev_cert_level;
         break;
     case 0x3F9:
-        req->status = os_data_set_14(data, req->arg0);
+        req->status = os_data_set_dev_cert_level(data, req->arg0);
         break;
     case 0x3FC:
         req->status = os_data_set_time(data, req->arg0, req->arg1);

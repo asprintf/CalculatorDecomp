@@ -929,12 +929,12 @@
    "score": 1.0
   },
   "00006178": {
-   "name": "pmu_inc_clamp_32",
+   "name": "pmu_next_pll_mul",
    "status": "match",
    "score": 1.0
   },
   "00006184": {
-   "name": "pmu_dec_floor_3",
+   "name": "pmu_prev_pll_mul",
    "status": "match",
    "score": 1.0
   },
@@ -1204,12 +1204,12 @@
    "score": 1.0
   },
   "00007368": {
-   "name": "pmu_cmd_1030",
+   "name": "pmu_cmd_get_last_step",
    "status": "match",
    "score": 1.0
   },
   "00007398": {
-   "name": "pmu_cmd_1029",
+   "name": "pmu_cmd_get_osc_step",
    "status": "match",
    "score": 1.0
   },
@@ -1744,12 +1744,12 @@
    "score": 1.0
   },
   "00009478": {
-   "name": "timer2_read_inv16",
+   "name": "timer2_read_ticks",
    "status": "match",
    "score": 1.0
   },
   "00009494": {
-   "name": "timer2_read_inv16_thunk",
+   "name": "timer2_read_ticks_thunk",
    "status": "match",
    "score": 1.0
   },
@@ -2779,12 +2779,12 @@
    "score": 1.0
   },
   "0000FB90": {
-   "name": "boot_info_get_44",
+   "name": "boot_info_is_dev_boot_unit",
    "status": "match",
    "score": 1.0
   },
   "0000FBB8": {
-   "name": "boot_info_get_4c",
+   "name": "boot_info_get_loader_version",
    "status": "match",
    "score": 1.0
   },
@@ -2794,7 +2794,7 @@
    "score": 1.0
   },
   "0000FC08": {
-   "name": "boot_info_get_00",
+   "name": "boot_info_get_version",
    "status": "match",
    "score": 1.0
   },
@@ -3499,7 +3499,7 @@
    "score": 1.0
   },
   "00012A94": {
-   "name": "nor_cmd_1020",
+   "name": "nor_cmd_erase_sector",
    "status": "match",
    "score": 1.0
   },
@@ -3519,7 +3519,7 @@
    "score": 1.0
   },
   "00012B94": {
-   "name": "nor_cmd_1031",
+   "name": "nor_cmd_get_info",
    "status": "match",
    "score": 1.0
   },

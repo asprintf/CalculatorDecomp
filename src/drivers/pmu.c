@@ -217,7 +217,7 @@ unsigned int pmu_encode_clk_freq_code(unsigned int cfg)
 }
 
 /* increment v if v <= 32. */
-unsigned int pmu_inc_clamp_32(unsigned int v)
+unsigned int pmu_next_pll_mul(unsigned int v)
 {
     if (v <= 32U)
         v++;
@@ -225,7 +225,7 @@ unsigned int pmu_inc_clamp_32(unsigned int v)
 }
 
 /* decrement v if v > 3. */
-unsigned int pmu_dec_floor_3(unsigned int v)
+unsigned int pmu_prev_pll_mul(unsigned int v)
 {
     if (v > 3U)
         v--;
@@ -461,7 +461,7 @@ unsigned int pmu_step_clk_div(struct PmuPriv *pmu, int up)
         saved_mode = 0;
     }
     div = cur >> 24;
-    div = up ? pmu_inc_clamp_32(div) : pmu_dec_floor_3(div);
+    div = up ? pmu_next_pll_mul(div) : pmu_prev_pll_mul(div);
     next = pmu_encode_clk_freq_code((cur & 0x00FFFFFFu) | (div << 24));
     if (saved_mode) {
         pmu->saved_pll = next;

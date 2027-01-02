@@ -32,8 +32,8 @@ struct TimerSave {
     unsigned int clock_select[3];
 };
 
-unsigned int timer2_read_inv16(void);
-unsigned int timer2_read_inv16_thunk(void);
+unsigned int timer2_read_ticks(void);
+unsigned int timer2_read_ticks_thunk(void);
 void delay_ms(unsigned int ms);
 void delay_ms_thunk(unsigned int ms);
 int poll_until_timeout(int (*pred)(), void *arg, unsigned int timeout);

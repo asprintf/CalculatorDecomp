@@ -291,7 +291,7 @@ _SAFE_SCALAR_FUNCS = frozenset((
     "boot_set_progress", "crypt_sha_cmd_process_block", "crypt_sha_cmd_read_digest",
     "drv_broadcast_ready", "drv_broadcast_verbose", "nand_cmd_read_spare", "nand_cmd_write_spare",
     "nand_part_cmd_limit_to_chip", "nand_part_cmd_locate_all", "nand_part_cmd_restore_limit",
-    "nand_part_cmd_set_blocks", "nor_cmd_1021", "nor_cmd_1031", "pmu_clr_800_mode", "pmu_cmd_1009",
+    "nand_part_cmd_set_blocks", "nor_cmd_1021", "nor_cmd_get_info", "pmu_clr_800_mode", "pmu_cmd_1009",
     "pmu_cmd_1015", "pmu_cmd_enter_sleep", "pmu_cmd_get_rail", "pmu_cmd_periph_is_off",
     "pmu_cmd_periph_off", "pmu_cmd_periph_on", "pmu_cmd_set_800_mode", "pmu_cmd_set_818_bit4",
     "pmu_cmd_set_mode", "pmu_cmd_set_rail", "pmu_cmd_wakeup_ack", "pmu_cmd_wakeup_disable",
@@ -557,9 +557,9 @@ def main():
          [((), {0x90140000: struct.pack("<I", 0x12345678)})], [(0x90140000, 4)]),
         ("pmu_get_on_key_level", ROM_BASE + 0x00006008,
          [((), {0x90140810: struct.pack("<I", v)}) for v in (0, 1, 0x100, 0x101, 0xFFFFFFFF)], []),
-        ("pmu_inc_clamp_32", ROM_BASE + 0x00006178,
+        ("pmu_next_pll_mul", ROM_BASE + 0x00006178,
          [((v,), {}) for v in (0, 1, 31, 32, 33, 100, 0xFFFFFFFF)], []),
-        ("pmu_dec_floor_3", ROM_BASE + 0x00006184,
+        ("pmu_prev_pll_mul", ROM_BASE + 0x00006184,
          [((v,), {}) for v in (0, 1, 2, 3, 4, 5, 100, 0xFFFFFFFF)], []),
         ("pmu_get_810_bit0", ROM_BASE + 0x00006190,
          [((), {0x90140810: struct.pack("<I", v)}) for v in (0, 1, 2, 0x100, 0x101, 0xFFFFFFFF)], []),
@@ -583,7 +583,7 @@ def main():
         ("sfc_cmd_complete", ROM_BASE + 0x00008B88,
          [((BUF_BASE,), {BUF_BASE: struct.pack("<I", BUF_BASE + 0x100), BUF_BASE + 0x124: struct.pack("<I", v)})
           for v in (0, 1, 2, 3, 0xFFFFFFFF)], []),
-        ("timer2_read_inv16", ROM_BASE + 0x00009478,
+        ("timer2_read_ticks", ROM_BASE + 0x00009478,
          [((), {0x900D0024: struct.pack("<I", v)}) for v in (0, 1, 0x1234, 0xFFFF, 0xFFFFFFFF)], []),
         ("keypad_is_key_pressed", ROM_BASE + 0x0000E2AC,
          [((r, c), {0xA402CC60: bytes(rng.getrandbits(8) for _ in range(128))})
@@ -1084,7 +1084,7 @@ def main():
         ("pmu_cmd_1016", ROM_BASE + 0x000070C8), ("pmu_cmd_get_on_key_level", ROM_BASE + 0x00007180),
         ("pmu_cmd_get_810_bit4", ROM_BASE + 0x00007268), ("pmu_cmd_get_810_bit0", ROM_BASE + 0x00007298),
         ("pmu_cmd_810_bit0_is_clear", ROM_BASE + 0x000072C8), ("pmu_cmd_apply_pending_freq", ROM_BASE + 0x00007338),
-        ("pmu_cmd_1030",  ROM_BASE + 0x00007368), ("pmu_cmd_1029", ROM_BASE + 0x00007398),
+        ("pmu_cmd_get_last_step",  ROM_BASE + 0x00007368), ("pmu_cmd_get_osc_step", ROM_BASE + 0x00007398),
         ("pmu_cmd_get_freq_step",  ROM_BASE + 0x000073F4), ("pmu_cmd_get_clock_reg", ROM_BASE + 0x0000744C),
         ("pmu_cmd_get_pll_clock", ROM_BASE + 0x0000747C), ("pmu_cmd_get_apb_clock", ROM_BASE + 0x000074AC),
         ("pmu_cmd_get_ahb_clock", ROM_BASE + 0x000074F4), ("pmu_cmd_get_cpu_clock", ROM_BASE + 0x00007540),
@@ -1145,7 +1145,7 @@ def main():
                       [((2, 0x55), make_nor_env(2, status=-4))], [(LOG_BUF, 4), (LOG_BUF + 8, 4)]))
     drv_tests.append(("nor_cmd_erase", ROM_BASE + 0x00012A30,
                       [((2,), make_nor_env(2, status=0))], [(LOG_BUF, 4)]))
-    drv_tests.append(("nor_cmd_1020", ROM_BASE + 0x00012A94,
+    drv_tests.append(("nor_cmd_erase_sector", ROM_BASE + 0x00012A94,
                       [((2, 0x99), make_nor_env(2, status=-2))], [(LOG_BUF, 4), (LOG_BUF + 8, 4)]))
     drv_tests.append(("sfc_cmd_xip_off", ROM_BASE + 0x00012BF8,
                       [((), make_drv_env(handle_addr=0xA402EC18, status=-5))], [(LOG_BUF, 4)]))
@@ -1404,7 +1404,7 @@ def main():
         ("nor_cmd_1021", ROM_BASE + 0x00012A60,
          [((2, 0x55, 0x66), make_nor_env2(2, status=-4))],
          [(LOG_BUF2, 4), (LOG_BUF2 + 8, 4), (LOG_BUF2 + 20, 4)]),
-        ("nor_cmd_1031", ROM_BASE + 0x00012B94,
+        ("nor_cmd_get_info", ROM_BASE + 0x00012B94,
          [((2, 0x77), make_nor_env2(2, status=-2))],
          [(LOG_BUF2, 4), (LOG_BUF2 + 12, 4)]),
 
@@ -1760,7 +1760,7 @@ def main():
         ("sfc_wait_tx_ready", ROM_BASE + 0x000090B8,
          [((BUF_BASE,), {BUF_BASE: struct.pack("<I", BUF_BASE + 0x100), BUF_BASE + 0x118: struct.pack("<I", 3)}),
           ((BUF_BASE,), {BUF_BASE: struct.pack("<I", BUF_BASE + 0x100), BUF_BASE + 0x118: struct.pack("<I", 0)})], []),
-        ("timer2_read_inv16_thunk", ROM_BASE + 0x00009494,
+        ("timer2_read_ticks_thunk", ROM_BASE + 0x00009494,
          [((), {0x900D0004: struct.pack("<I", 0x1234)})], []),
         ("delay_ms_thunk", ROM_BASE + 0x000094D8,
          [((0,), {0x900D0004: struct.pack("<I", 0x100)})], []),
@@ -2376,7 +2376,7 @@ def main():
         CALL_LOG,
         0,
     )
-    # timer2_read_inv16 stub: increments *(u32*)(CALL_LOG+8) by 2 and returns it.
+    # timer2_read_ticks stub: increments *(u32*)(CALL_LOG+8) by 2 and returns it.
     TMR2_INC_CODE = struct.pack(
         "<6I",
         0xE59FC00C,  # ldr r12, [pc, #0xc] -> CALL_LOG + 8
@@ -5826,7 +5826,7 @@ def main():
         ("boot_seed_rand_chip_id", ROM_BASE + 0x0000DEDC,
          [((), {
              0x0000166C: STUB_RET0, syms["efuse_get_id"]: STUB_RET0,
-             0x00009494: STUB_RET_VAL(0x1234), syms["timer2_read_inv16_thunk"]: STUB_RET_VAL(0x1234),
+             0x00009494: STUB_RET_VAL(0x1234), syms["timer2_read_ticks_thunk"]: STUB_RET_VAL(0x1234),
           })],
          []),
         ("SMC_Release_Semaphore", ROM_BASE + 0x000098B4,
@@ -6621,7 +6621,7 @@ def main():
              BUF_BASE: struct.pack("<8I", 0, 0, 0, 0, 0, 0, 0, BUF_BASE + 0x200),
              BUF_BASE + 0x100: struct.pack("<10I", cmd, 0, 0xFF, 0, 0x11, 0, 0, 0x22, 0, ptr),
              BUF_BASE + 0x300: struct.pack("<H", 0x1234),
-             0x00009478: STUB_RET_VAL(0x5678), syms["timer2_read_inv16"]: STUB_RET_VAL(0x5678),
+             0x00009478: STUB_RET_VAL(0x5678), syms["timer2_read_ticks"]: STUB_RET_VAL(0x5678),
              0x00009498: STUB_BX_LR, syms["delay_ms"]: STUB_BX_LR,
           }) for cmd, ptr in (
               (1, 0), (6, 0), (7, 0), (100, 0), (101, 0),
@@ -6980,9 +6980,9 @@ def main():
          [((B, B + 0x20, B + 0x40, B + 0x60, B + 0x80),
            {**bn(B + 0x60, B + 0x200, m), **rec(BN_mod_exp_mont=1, BN_mod_exp_recp=2)}) for m in ([], [6], [7], [7, 1])], []),
     ]
-    for _nm, _ra in (("boot_info_get_46", ROM_BASE + 0x0000FB68), ("boot_info_get_44", ROM_BASE + 0x0000FB90),
-                     ("boot_info_get_4c", ROM_BASE + 0x0000FBB8), ("boot_info_get_04", ROM_BASE + 0x0000FBE0),
-                     ("boot_info_get_00", ROM_BASE + 0x0000FC08)):
+    for _nm, _ra in (("boot_info_get_46", ROM_BASE + 0x0000FB68), ("boot_info_is_dev_boot_unit", ROM_BASE + 0x0000FB90),
+                     ("boot_info_get_loader_version", ROM_BASE + 0x0000FBB8), ("boot_info_get_04", ROM_BASE + 0x0000FBE0),
+                     ("boot_info_get_version", ROM_BASE + 0x0000FC08)):
         batch_n_tests.append((_nm, _ra, [
             ((), {0xA4012EB0: rn.randbytes(0x50), 0xA403F600: rn.randbytes(0x50), **rec(is_firebird=v)})
             for v in (0, 1)], []))

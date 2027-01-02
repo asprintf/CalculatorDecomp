@@ -3,6 +3,6 @@
 
 /* Sleep while no task runs. */
 
-void pmu_enter_mode_16(void);
+void pmu_power_off(void);
 
 #endif /* IDLE_H */

@@ -5,7 +5,7 @@
 #include "mf_data.h"
 #include "drv.h"
 
-unsigned short mf_cmd_1004(void)
+unsigned short mf_cmd_get_tag_5200(void)
 {
     struct DrvReq req;
     req.cmd = 0x3ECu;

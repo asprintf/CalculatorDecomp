@@ -55,7 +55,7 @@ int pmu_select_pll_idx(struct PmuPriv *pmu, int idx)
     const struct PmuTiming *timing = pmu_pll_idx_to_timing(idx);
 
     pmu->freq_step = idx;
-    return g_sram_set_clock_ddr_refresh(timing->reg_04, pll, timing->reg_08);
+    return g_sram_set_clock_ddr_refresh(timing->read_delay, pll, timing->refresh);
 }
 
 /* change the PLL multiplier by one step, or only the saved value while the clock is at its slowest. */
@@ -70,13 +70,13 @@ unsigned int pmu_step_clk_div(struct PmuPriv *pmu, int up)
         slow = 1;
     }
     mul = cur >> 24;
-    mul = up ? pmu_inc_clamp_32(mul) : pmu_dec_floor_3(mul);
+    mul = up ? pmu_next_pll_mul(mul) : pmu_prev_pll_mul(mul);
     cur = pmu_encode_clk_freq_code((cur & 0x00FFFFFFu) | (mul << 24));
     if (slow) {
         pmu->saved_pll = cur;
     } else {
         const struct PmuTiming *timing = pmu_find_timing(pmu_calc_pll_freq(cur));
-        g_sram_set_clock(cur, timing->reg_04, timing->reg_08);
+        g_sram_set_clock(cur, timing->read_delay, timing->refresh);
     }
     return cur;
 }
@@ -153,7 +153,7 @@ void pmu_restore_clocks(struct PmuPriv *pmu)
 {
     if (g_sram_is_slowest()) {
         const struct PmuTiming *timing = pmu_find_timing(pmu_calc_pll_freq(pmu->saved_pll));
-        g_sram_speed_up(pmu->saved_pll, timing->reg_04, timing->reg_08);
+        g_sram_speed_up(pmu->saved_pll, timing->read_delay, timing->refresh);
     }
 }
 

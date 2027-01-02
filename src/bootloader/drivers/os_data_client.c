@@ -55,7 +55,7 @@ int os_data_cmd_set_time(unsigned int stage, unsigned int ticks)
     return os_data_ioctl(&req);
 }
 
-int os_data_cmd_set_14(unsigned int val)
+int os_data_cmd_set_dev_cert_level(unsigned int val)
 {
     struct DrvReq req;
     req.cmd = 0x3F9u;
@@ -64,7 +64,7 @@ int os_data_cmd_set_14(unsigned int val)
     return os_data_ioctl(&req);
 }
 
-unsigned char os_data_cmd_get_14(void)
+unsigned char os_data_cmd_get_dev_cert_level(void)
 {
     struct DrvReq req;
     req.cmd = 0x3F8u;
@@ -73,7 +73,7 @@ unsigned char os_data_cmd_get_14(void)
     return req.arg0;
 }
 
-int os_data_cmd_set_10(unsigned int val)
+int os_data_cmd_set_os_fs_blocks(unsigned int val)
 {
     struct DrvReq req;
     req.cmd = 0x3F7u;
@@ -82,7 +82,7 @@ int os_data_cmd_set_10(unsigned int val)
     return os_data_ioctl(&req);
 }
 
-unsigned int os_data_cmd_get_10(void)
+unsigned int os_data_cmd_get_os_fs_blocks(void)
 {
     struct DrvReq req;
     req.cmd = 0x3F6u;
@@ -186,7 +186,7 @@ int os_data_read_log(void *buf)
     return os_data_cmd_read_log(buf);
 }
 
-int os_data_cmd_set_08(unsigned int val)
+int os_data_cmd_set_other_installer(unsigned int val)
 {
     struct DrvReq req;
     req.cmd = 0x3ECu;
@@ -195,7 +195,7 @@ int os_data_cmd_set_08(unsigned int val)
     return os_data_ioctl(&req);
 }
 
-unsigned char os_data_cmd_get_08(void)
+unsigned char os_data_cmd_get_other_installer(void)
 {
     struct DrvReq req;
     req.cmd = 0x3EBu;
@@ -204,7 +204,7 @@ unsigned char os_data_cmd_get_08(void)
     return req.arg0;
 }
 
-int os_data_cmd_set_04(unsigned int val)
+int os_data_cmd_set_boot_option(unsigned int val)
 {
     struct DrvReq req;
     req.cmd = 0x3EAu;
@@ -213,7 +213,7 @@ int os_data_cmd_set_04(unsigned int val)
     return os_data_ioctl(&req);
 }
 
-unsigned char os_data_cmd_get_04(void)
+unsigned char os_data_cmd_get_boot_option(void)
 {
     struct DrvReq req;
     req.cmd = 0x3E9u;

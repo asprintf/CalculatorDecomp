@@ -15,7 +15,7 @@ struct Driver *adc_get_handle(void)
     return g_adc_handle;
 }
 
-int adc_cmd_1008(unsigned int arg)
+int adc_cmd_set_period(unsigned int arg)
 {
     struct DrvReq req;
     req.cmd = 0x3F0u;
@@ -24,7 +24,7 @@ int adc_cmd_1008(unsigned int arg)
     return req.status;
 }
 
-int adc_cmd_1007(unsigned int arg)
+int adc_cmd_use_low_reference(unsigned int arg)
 {
     struct DrvReq req;
     req.cmd = 0x3EFu;
@@ -77,7 +77,7 @@ int adc_read(int channel)
     return req.arg0;
 }
 
-unsigned int adc_cmd_1001(unsigned int channel)
+unsigned int adc_cmd_read_raw(unsigned int channel)
 {
     struct DrvReq req;
     req.cmd = 0x3E9u;
