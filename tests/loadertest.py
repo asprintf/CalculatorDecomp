@@ -65,6 +65,8 @@ def split_params(s):
 
 def kind(t):
     """How a value of C type `t` is made and compared."""
+    if re.search(r"unsigned int base$", t):
+        return "base"                       # address of a device's registers
     t = re.sub(r"\b(volatile|extern|static|register)\b", "", t)
     if "*" in t or "(" in t or "[" in t:
         if re.search(r"\bchar\b", t) and "const" in t and t.count("*") == 1:
@@ -404,6 +406,8 @@ class Tester:
             return 0 if x < 0.04 else STRINGS + 64 * r.randrange(64)
         if k[:3] in ("ptr", "con"):
             return 0 if x < 0.05 else BUFS + 0x100 * r.randrange(16 * BUF_PAGES)
+        if k == "base":
+            return r.choice(MMIO)[0] + 0x1000 * r.randrange(16) if x < 0.5 else BUFS + 0x100 * r.randrange(16 * BUF_PAGES)
         if k == "mmio":
             return r.getrandbits(32) if x < 0.5 else 0 if x < 0.65 else M32 if x < 0.8 else 1 << r.randrange(32)
         v = 0 if x < 0.2 else r.choice(d) if x < 0.5 and d else r.randrange(12) if x < 0.7 else \
@@ -505,6 +509,9 @@ class Tester:
             quiet += 1
             clean += a.err in ("", "noreturn") or a.err == "limit" and len(a.trace) > 3
             fail = self.compare(f, a, b)
+            if fail and "UC_ERR_MAP" in a.err + b.err:
+                # Unicorn sometimes misses a page that was just mapped: let a new emulator decide
+                fail = self.compare(f, Side(self, None).run(f, case), Side(self, True).run(f, case))
             if fail:
                 fail = f"case {n} args {[hex(x) for x in case.args]}: {fail}"
                 break
@@ -569,6 +576,8 @@ class Tester:
 
 
 def fit(v, k):
+    if k == "base":
+        return v & 0xFFFFFFFC
     if k in ("u8", "u16"):
         return v & (0xFF if k == "u8" else 0xFFFF)
     if k in ("s8", "s16"):

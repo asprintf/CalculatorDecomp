@@ -507,6 +507,174 @@
    "score": 1.0,
    "file": "src/drivers/crypt_sha.c"
   },
+  "11204294": {
+   "name": "display_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display_client.c"
+  },
+  "112042C8": {
+   "name": "display_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display_client.c"
+  },
+  "112042F0": {
+   "name": "display_cmd_capture",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display_client.c"
+  },
+  "1120431C": {
+   "name": "display_cmd_set_capture_buffer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display_client.c"
+  },
+  "1120434C": {
+   "name": "display_cmd_get_buffer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display_client.c"
+  },
+  "11204378": {
+   "name": "display_cmd_set_buffered",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display_client.c"
+  },
+  "112043A8": {
+   "name": "display_cmd_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display_client.c"
+  },
+  "112043D4": {
+   "name": "display_cmd_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display_client.c"
+  },
+  "11204400": {
+   "name": "display_set_dma_busy",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204410": {
+   "name": "display_clear_dma_busy",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204428": {
+   "name": "display_shown",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204430": {
+   "name": "display_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "112044C4": {
+   "name": "display_power_down",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "112044D4": {
+   "name": "display_suspend",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204530": {
+   "name": "display_show",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204570": {
+   "name": "display_resume",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "112045B8": {
+   "name": "display_start_capture",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204614": {
+   "name": "display_irq_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204690": {
+   "name": "display_start_buffering",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "112046F0": {
+   "name": "display_hisr",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "1120472C": {
+   "name": "display_wait_vcomp",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204758": {
+   "name": "display_timer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "1120475C": {
+   "name": "display_lisr",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204780": {
+   "name": "display_irq_deinit",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "112047B0": {
+   "name": "display_stop_buffering",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204808": {
+   "name": "display_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204854": {
+   "name": "display_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
+  "11204A3C": {
+   "name": "display_captured",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/display.c"
+  },
   "11204A90": {
    "name": "efuse_get_handle",
    "status": "match",
@@ -710,6 +878,372 @@
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/isrmgr.c"
+  },
+  "11207198": {
+   "name": "i2c_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "112071A0": {
+   "name": "i2c_set_target",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "112071B8": {
+   "name": "i2c_is_idle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "112071D0": {
+   "name": "i2c_drain_rx",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "112071F0": {
+   "name": "i2c_is_tx_empty",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "11207204": {
+   "name": "i2c_block_cmd_valid",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "11207218": {
+   "name": "i2c_open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "11207284": {
+   "name": "i2c_enable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "11207360": {
+   "name": "i2c_disable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "11207398": {
+   "name": "i2c_wait_tx_empty",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "112073C0": {
+   "name": "i2c_wait_idle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "112073E8": {
+   "name": "i2c_wait_rx_drained",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "11207410": {
+   "name": "i2c_read_regs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "112074F4": {
+   "name": "i2c_write_regs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "1120759C": {
+   "name": "i2c_write_byte",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "112075F4": {
+   "name": "i2c_read_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "112076C4": {
+   "name": "i2c_write_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "11207770": {
+   "name": "i2c_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c.c"
+  },
+  "112078F8": {
+   "name": "i2c_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c_client.c"
+  },
+  "1120792C": {
+   "name": "i2c_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c_client.c"
+  },
+  "11207954": {
+   "name": "i2c_cmd_set_target",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c_client.c"
+  },
+  "11207984": {
+   "name": "i2c_cmd_disable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c_client.c"
+  },
+  "112079B0": {
+   "name": "i2c_cmd_enable",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c_client.c"
+  },
+  "112079DC": {
+   "name": "i2c_cmd_write_byte",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c_client.c"
+  },
+  "11207A0C": {
+   "name": "i2c_cmd_write_regs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c_client.c"
+  },
+  "11207A44": {
+   "name": "i2c_cmd_read_regs",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c_client.c"
+  },
+  "11207A78": {
+   "name": "i2c_cmd_send",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c_client.c"
+  },
+  "11207ABC": {
+   "name": "i2c_cmd_write_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c_client.c"
+  },
+  "11207B18": {
+   "name": "i2c_cmd_read_block",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/i2c_client.c"
+  },
+  "11207B78": {
+   "name": "lcd_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_client.c"
+  },
+  "11207BAC": {
+   "name": "lcd_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_client.c"
+  },
+  "11207BD4": {
+   "name": "lcd_cmd_get_panel",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_client.c"
+  },
+  "11207C08": {
+   "name": "lcd_cmd_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_client.c"
+  },
+  "11207C34": {
+   "name": "lcd_cmd_get_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_client.c"
+  },
+  "11207C70": {
+   "name": "lcd_cmd_get_framebuffer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_client.c"
+  },
+  "11207CA4": {
+   "name": "lcd_cmd_get_width",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_client.c"
+  },
+  "11207CD4": {
+   "name": "lcd_cmd_get_height",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_client.c"
+  },
+  "11207D08": {
+   "name": "lcd_cmd_is_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_client.c"
+  },
+  "11207D3C": {
+   "name": "lcd_cmd_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_client.c"
+  },
+  "11207D68": {
+   "name": "lcd_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd.c"
+  },
+  "11207E00": {
+   "name": "lcd_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd.c"
+  },
+  "11207FE4": {
+   "name": "lcd_find_panel",
+   "status": "differs",
+   "score": 0.784,
+   "file": "src/bootloader/drivers/lcd_panel.c"
+  },
+  "1120804C": {
+   "name": "lcd_panel_name",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_panel.c"
+  },
+  "1120807C": {
+   "name": "lcd_panel_read",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_panel.c"
+  },
+  "11208178": {
+   "name": "lcd_panel_detect",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_panel.c"
+  },
+  "11208224": {
+   "name": "lcd_panel_write",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_panel.c"
+  },
+  "112082F4": {
+   "name": "lcd_panel_read_reg",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_panel.c"
+  },
+  "1120838C": {
+   "name": "lcd_panel_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_panel.c"
+  },
+  "112083DC": {
+   "name": "lcd_panel_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/lcd_panel.c"
+  },
+  "11208460": {
+   "name": "logos_unmount",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/logos.c"
+  },
+  "11208494": {
+   "name": "logos_close",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/logos.c"
+  },
+  "112084AC": {
+   "name": "logos_mount_defaults",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/logos.c"
+  },
+  "1120852C": {
+   "name": "logos_open",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/logos.c"
+  },
+  "1120858C": {
+   "name": "logo_parse_header",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/logos.c"
+  },
+  "11208864": {
+   "name": "logo_read_file",
+   "status": "differs",
+   "score": 0.553,
+   "file": "src/bootloader/drivers/logos.c"
+  },
+  "11208988": {
+   "name": "logo_load",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/logos.c"
+  },
+  "11208A64": {
+   "name": "logos_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/logos.c"
+  },
+  "11208B6C": {
+   "name": "logos_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/logos.c"
+  },
+  "11208BA0": {
+   "name": "logos_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/logos.c"
+  },
+  "11208BC8": {
+   "name": "logos_cmd_read_pixels",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/logos.c"
+  },
+  "11208C18": {
+   "name": "logos_cmd_get_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/logos.c"
   },
   "11208C68": {
    "name": "mf_get_handle",
@@ -2474,6 +3008,240 @@
    "status": "match",
    "score": 1.0,
    "file": "src/drivers/uart.c"
+  },
+  "11210DAC": {
+   "name": "spi_get_handle",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi_client.c"
+  },
+  "11210DF0": {
+   "name": "spi_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi_client.c"
+  },
+  "11210E20": {
+   "name": "spi_cmd_print_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi_client.c"
+  },
+  "11210E50": {
+   "name": "spi_cmd_clear_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi_client.c"
+  },
+  "11210E80": {
+   "name": "spi_cmd_get_default_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi_client.c"
+  },
+  "11210EB8": {
+   "name": "spi_cmd_transfer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi_client.c"
+  },
+  "11210F18": {
+   "name": "spi_cmd_read_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi_client.c"
+  },
+  "11210F54": {
+   "name": "spi_cmd_get_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi_client.c"
+  },
+  "11210F90": {
+   "name": "spi_cmd_set_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi_client.c"
+  },
+  "11210FCC": {
+   "name": "spi_set_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "1121103C": {
+   "name": "spi_get_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "112110B4": {
+   "name": "spi_get_default_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "112110FC": {
+   "name": "spi_apply_bits",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "1121112C": {
+   "name": "spi_apply_bit_order",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211154": {
+   "name": "spi_apply_role",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "112111DC": {
+   "name": "spi_apply_ints",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211374": {
+   "name": "spi_apply_fs_polarity",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "1121139C": {
+   "name": "spi_read_info",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211400": {
+   "name": "spi_read_phase",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "1121140C": {
+   "name": "spi_read_polarity",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211420": {
+   "name": "spi_read_bits",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211434": {
+   "name": "spi_read_slave",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211448": {
+   "name": "spi_read_loopback",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "1121145C": {
+   "name": "spi_read_lsb_first",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211470": {
+   "name": "spi_read_fs_low",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211484": {
+   "name": "spi_read_ints",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "112114D8": {
+   "name": "spi_power_on",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211514": {
+   "name": "spi_power_off",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211560": {
+   "name": "spi_apply_loopback",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "112115BC": {
+   "name": "spi_hw_init",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "112116B4": {
+   "name": "spi_check_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211734": {
+   "name": "spi_read_clock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "1121175C": {
+   "name": "spi_read_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "112117E4": {
+   "name": "spi_apply_clock",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "1121185C": {
+   "name": "spi_apply_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "112118B0": {
+   "name": "spi_clear_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "112118C4": {
+   "name": "spi_transfer",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211A10": {
+   "name": "spi_print_config",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
+  },
+  "11211F00": {
+   "name": "spi_drv_ioctl",
+   "status": "match",
+   "score": 1.0,
+   "file": "src/bootloader/drivers/spi.c"
   },
   "112127E0": {
    "name": "sfc_set_xip",

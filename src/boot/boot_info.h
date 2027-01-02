@@ -29,12 +29,15 @@ struct BootInfo {
     const unsigned char *dev_keys; /* +0x54 */
     unsigned short dev_keys_len;   /* +0x58 */
     unsigned short pad_5a;         /* +0x5A */
-    unsigned int backlight;        /* +0x5C: bit 0 is set while it is on */
+    unsigned int display_flags;    /* +0x5C: BOOT_BACKLIGHT_ON, BOOT_LCD_ON */
     unsigned int anim_frame;       /* +0x60: frame the boot animation stopped at */
     unsigned int load_time;        /* +0x64: ticks when the next stage was loaded */
     unsigned int console_port;     /* +0x68: serial port of the console */
     unsigned int flags;            /* +0x6C: bit 0 is clear while the OS loader is being started */
 };
+
+#define BOOT_BACKLIGHT_ON  1u
+#define BOOT_LCD_ON        2u
 
 #define BOOT_INFO_MAGIC 0xB1A7E3B1u
 

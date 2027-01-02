@@ -79,7 +79,7 @@ void backlight_shutdown(struct BacklightPriv *bl)
     pmu_cmd_set_800_mode(0, 0);
     PWM->enable = 0;
     bl->off = 1;
-    BOOT_INFO->backlight &= ~1u;
+    BOOT_INFO->display_flags &= ~BOOT_BACKLIGHT_ON;
 }
 
 void backlight_init(struct Driver *drv, int read_range)
@@ -140,14 +140,14 @@ void backlight_drv_ioctl(struct NuDriver *nu, struct DrvReq *req)
         pmu_cmd_periph_off(BACKLIGHT_PERIPH);
         pmu_cmd_set_800_mode(0, 0);
         bl->off = 1;
-        BOOT_INFO->backlight &= ~1u;
+        BOOT_INFO->display_flags &= ~BOOT_BACKLIGHT_ON;
         break;
     case 1002:
         pmu_cmd_set_800_mode(0, 1);
         pmu_cmd_periph_on(BACKLIGHT_PERIPH);
         backlight_set_pwm(bl->level, BACKLIGHT_PERIOD, bl->enabled);
         bl->off = 0;
-        BOOT_INFO->backlight |= 1u;
+        BOOT_INFO->display_flags |= BOOT_BACKLIGHT_ON;
         break;
     case 1003:
         if (bl->off == 0) {

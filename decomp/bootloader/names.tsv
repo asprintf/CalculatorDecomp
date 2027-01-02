@@ -104,8 +104,32 @@ addr	name	evidence
 0x112041D0	sha256_hash_chunked	same code as boot ROM 0x00001574, src/drivers/crypt_sha.c
 0x11204294	display_get_handle	named from its code
 0x112042C8	display_ioctl	named from its code
+0x112042F0	display_cmd_capture	command 1006 of driver 31
+0x1120431C	display_cmd_set_capture_buffer	command 1005 of driver 31
+0x1120434C	display_cmd_get_buffer	command 1004 of driver 31
+0x11204378	display_cmd_set_buffered	command 1003 of driver 31
 0x112043A8	display_cmd_off	named from its code
 0x112043D4	display_cmd_on	named from its code
+0x11204400	display_set_dma_busy	named from its code
+0x11204410	display_clear_dma_busy	named from its code
+0x11204428	display_shown	given to dma_start
+0x11204430	display_init	named from its code
+0x112044C4	display_power_down	named from its code
+0x112044D4	display_suspend	named from its code
+0x11204530	display_show	named from its code
+0x11204570	display_resume	named from its code
+0x112045B8	display_start_capture	named from its code
+0x11204614	display_irq_init	named from its code
+0x11204690	display_start_buffering	named from its code
+0x112046F0	display_hisr	HISR "LCD_HISR"
+0x1120472C	display_wait_vcomp	named from its code
+0x11204758	display_timer	given to TMS_Create_Timer
+0x1120475C	display_lisr	given to TCC_Register_LISR
+0x11204780	display_irq_deinit	named from its code
+0x112047B0	display_stop_buffering	named from its code
+0x11204808	display_close	named from its code
+0x11204854	display_drv_ioctl	device table
+0x11204A3C	display_captured	given to dma_start
 0x11204A90	efuse_get_handle	same code as boot ROM 0x00001638, src/drivers/efuse.c
 0x11204AC4	efuse_get_id	same code as boot ROM 0x0000166C, src/drivers/efuse.c
 0x11204B1C	efuse_read_id	same code as boot ROM 0x000016C4, src/drivers/efuse.c
@@ -140,6 +164,67 @@ addr	name	evidence
 0x1120676C	isrmgr_init	from callers, boot ROM 0x00002C7C differs
 0x1120686C	isrmgr_hisr_trigger	same code as boot ROM 0x00002D7C, src/drivers/isrmgr.c
 0x11206888	isrmgr_hisr_handler	boot ROM function with other sizes
+0x11207198	i2c_close	named from its code
+0x112071A0	i2c_set_target	named from its code
+0x112071B8	i2c_is_idle	named from its code
+0x112071D0	i2c_drain_rx	named from its code
+0x112071F0	i2c_is_tx_empty	named from its code
+0x11207204	i2c_block_cmd_valid	named from its code
+0x11207218	i2c_open	named from its code
+0x11207284	i2c_enable	named from its code
+0x11207360	i2c_disable	named from its code
+0x11207398	i2c_wait_tx_empty	named from its code
+0x112073C0	i2c_wait_idle	named from its code
+0x112073E8	i2c_wait_rx_drained	named from its code
+0x11207410	i2c_read_regs	named from its code
+0x112074F4	i2c_write_regs	named from its code
+0x1120759C	i2c_write_byte	named from its code
+0x112075F4	i2c_read_block	named from its code
+0x112076C4	i2c_write_block	named from its code
+0x11207770	i2c_drv_ioctl	device table
+0x112078F8	i2c_get_handle	named from its code
+0x1120792C	i2c_ioctl	named from its code
+0x11207954	i2c_cmd_set_target	command 1003 of driver 21
+0x11207984	i2c_cmd_disable	command 1002 of driver 21
+0x112079B0	i2c_cmd_enable	command 1001 of driver 21
+0x112079DC	i2c_cmd_write_byte	command 1006 of driver 21
+0x11207A0C	i2c_cmd_write_regs	command 1005 of driver 21
+0x11207A44	i2c_cmd_read_regs	command 1004 of driver 21
+0x11207A78	i2c_cmd_send	command 1009 of driver 21
+0x11207ABC	i2c_cmd_write_block	command 1008 of driver 21
+0x11207B18	i2c_cmd_read_block	command 1007 of driver 21
+0x11207B78	lcd_get_handle	named from its code
+0x11207BAC	lcd_ioctl	named from its code
+0x11207BD4	lcd_cmd_get_panel	command 1008 of driver 29
+0x11207C08	lcd_cmd_off	command 1007 of driver 29
+0x11207C34	lcd_cmd_get_info	command 1006 of driver 29
+0x11207C70	lcd_cmd_get_framebuffer	command 1005 of driver 29
+0x11207CA4	lcd_cmd_get_width	command 1004 of driver 29
+0x11207CD4	lcd_cmd_get_height	command 1003 of driver 29
+0x11207D08	lcd_cmd_is_on	command 1002 of driver 29
+0x11207D3C	lcd_cmd_on	command 1001 of driver 29
+0x11207D68	lcd_init	named from its code
+0x11207E00	lcd_drv_ioctl	device table
+0x11207FE4	lcd_find_panel	named from its code
+0x1120804C	lcd_panel_name	named from its code
+0x1120807C	lcd_panel_read	named from its code
+0x11208178	lcd_panel_detect	named from its code
+0x11208224	lcd_panel_write	named from its code
+0x112082F4	lcd_panel_read_reg	named from its code
+0x1120838C	lcd_panel_off	named from its code
+0x112083DC	lcd_panel_on	named from its code
+0x11208460	logos_unmount	named from its code
+0x11208494	logos_close	named from its code
+0x112084AC	logos_mount_defaults	named from its code
+0x1120852C	logos_open	named from its code
+0x1120858C	logo_parse_header	named from its code
+0x11208864	logo_read_file	named from its code
+0x11208988	logo_load	named from its code
+0x11208A64	logos_drv_ioctl	device table
+0x11208B6C	logos_get_handle	named from its code
+0x11208BA0	logos_ioctl	named from its code
+0x11208BC8	logos_cmd_read_pixels	command 1002 of driver 30
+0x11208C18	logos_cmd_get_info	command 1001 of driver 30
 0x11208C68	mf_get_handle	same code as boot ROM 0x00002E08, src/drivers/mf_data.c
 0x11208C9C	mf_ioctl	same code as boot ROM 0x00002E3C, src/drivers/mf_data.c
 0x11208D34	mf_cmd_get_code_size	same code as boot ROM 0x00002EA0, src/drivers/mf_data.c
@@ -434,6 +519,45 @@ addr	name	evidence
 0x11210CA4	uart_hw_configure	from callers, boot ROM 0x00008A1C differs
 0x11210D24	uart_irq_disable	same code as boot ROM 0x00008A98, src/drivers/uart.c
 0x11210D68	uart_irq_enable	same code as boot ROM 0x00008ADC, src/drivers/uart.c
+0x11210DAC	spi_get_handle	named from its code
+0x11210DF0	spi_ioctl	named from its code
+0x11210E20	spi_cmd_print_config	command 1009 of driver 10
+0x11210E50	spi_cmd_clear_config	command 1007 of driver 10
+0x11210E80	spi_cmd_get_default_config	command 1008 of driver 10
+0x11210EB8	spi_cmd_transfer	command 1005 of driver 10
+0x11210F18	spi_cmd_read_config	command 1006 of driver 10
+0x11210F54	spi_cmd_get_config	command 1002 of driver 10
+0x11210F90	spi_cmd_set_config	command 1001 of driver 10
+0x11210FCC	spi_set_config	named from its code
+0x1121103C	spi_get_config	named from its code
+0x112110B4	spi_get_default_config	named from its code
+0x112110FC	spi_apply_bits	named from its code
+0x1121112C	spi_apply_bit_order	named from its code
+0x11211154	spi_apply_role	named from its code
+0x112111DC	spi_apply_ints	named from its code
+0x11211374	spi_apply_fs_polarity	named from its code
+0x1121139C	spi_read_info	named from its code
+0x11211400	spi_read_phase	named from its code
+0x1121140C	spi_read_polarity	named from its code
+0x11211420	spi_read_bits	named from its code
+0x11211434	spi_read_slave	named from its code
+0x11211448	spi_read_loopback	named from its code
+0x1121145C	spi_read_lsb_first	named from its code
+0x11211470	spi_read_fs_low	named from its code
+0x11211484	spi_read_ints	named from its code
+0x112114D8	spi_power_on	named from its code
+0x11211514	spi_power_off	named from its code
+0x11211560	spi_apply_loopback	named from its code
+0x112115BC	spi_hw_init	named from its code
+0x112116B4	spi_check_config	named from its code
+0x11211734	spi_read_clock	named from its code
+0x1121175C	spi_read_config	named from its code
+0x112117E4	spi_apply_clock	named from its code
+0x1121185C	spi_apply_config	named from its code
+0x112118B0	spi_clear_config	named from its code
+0x112118C4	spi_transfer	named from its code
+0x11211A10	spi_print_config	prints the registers by name
+0x11211F00	spi_drv_ioctl	device table
 0x112127E0	sfc_set_xip	same code as boot ROM 0x00008B20, src/drivers/serial_flash.c
 0x11212824	sfc_rx_ready	by position as boot ROM 0x00008B64, src/drivers/serial_flash.c
 0x11212838	sfc_tx_ready	by position as boot ROM 0x00008B78, src/drivers/serial_flash.c
@@ -629,6 +753,9 @@ addr	name	evidence
 0x1121939C	thunk_vsprintf_ext_0	same code as boot ROM 0x00013B48, src/libc/printf_core.c
 0x112193A4	vsprintf_ext	same code as boot ROM 0x00013B50, src/libc/printf_core.c
 0x11219D28	vsnprintf_bounded	same code as boot ROM 0x000144D4, src/libc/printf_core.c
+0x1121ABFC	fclose	named from its code
+0x1121AE78	fopen	named from its code
+0x1121AF64	fread	named from its code
 0x1121B404	memcmp	same code as boot ROM 0x000153FC, src/libc/libc.c
 0x1121B49C	memcpy	from callers, boot ROM 0x00015494 differs
 0x1121B4A0	memset	same code as boot ROM 0x00015498, src/libc/libc.c
@@ -877,6 +1004,8 @@ addr	name	evidence
 0x1123AA10	drv_broadcast_verbose	same code as boot ROM 0x00011D60, src/drivers/drv_mgr.c
 0x1123AA40	drv_close_all	same code as boot ROM 0x00011D90, src/drivers/drv_mgr.c
 0x1123AA8C	drv_init_all	same code as boot ROM 0x00011DDC, src/drivers/drv_mgr.c
+0x1123AB58	zip_drive_unmount	named from its code
+0x1123ABD0	zip_drive_mount	named from its code
 0x11240C10	pool_table_set_default	boot ROM function with other sizes
 0x11240C24	pool_table_get_default	same code as boot ROM 0x00013590, src/platform/pool_table.c
 0x11240C3C	pool_table_set	boot ROM function with other sizes

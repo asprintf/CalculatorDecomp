@@ -45,4 +45,11 @@ int pthread_attr_setinheritsched(pthread_attr_t *attr, unsigned int inherit);
 int pthread_attr_setschedparam(pthread_attr_t *attr, const struct sched_param *param);
 int pthread_create(pthread_t *thread, const pthread_attr_t *attr, void *(*entry)(void *), void *arg);
 
+/* C library files */
+struct File;
+
+struct File *fopen(const char *path, const char *mode);
+int fclose(struct File *f);
+unsigned int fread(void *dst, unsigned int size, unsigned int count, struct File *f);
+
 #endif /* POSIX_H */
